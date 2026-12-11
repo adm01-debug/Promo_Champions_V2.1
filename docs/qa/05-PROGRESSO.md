@@ -67,7 +67,7 @@ Exemplo:
 
 - [x] 041 — Corrigir o custo de comissão do painel de ROI — onda 2 — Crítica - PR #642 - /roi com taxa 10% mostra custo = 10% da receita (antes 10x)
 - [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
-- [ ] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV**
+- [A] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV** — PR #1199: novo status `archived` (fora de WON_SALE_STATUSES), migration `20261218003000` com CHECK + `status_transitions`; `'closed'` não tocado (continua alias de ganho do sync Bitrix24, 86 vendas). Verificado contra Postgres 16 local, não produção (sem acesso a SQL de produção nesta sessão — medição do estrago do passo 1 pendente para o dono); aguardando aprovação (DDL + mudança de significado de receita)
 - [ ] 044 — Mapear "cotação expirada" para um status que não seja ganho — onda 2 — Crítica · **APROV**
 - [ ] 045 — Fazer os outros três pipelines moverem card — onda 2 — Alta · **APROV**
 - [ ] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV**
@@ -306,9 +306,9 @@ Exemplo:
 Problema encontrado durante a execução **não é corrigido na hora** (regra 4 das instruções
 do executor). Anote aqui, com arquivo:linha, e siga a etapa em curso.
 
-| Data | Etapa em curso | Achado | Evidência (arquivo:linha) |
-| ---- | -------------- | ------ | ------------------------- |
-|      |                |        |                           |
+| Data       | Etapa em curso | Achado                                                                                                                                                                                                                                                                              | Evidência (arquivo:linha)                                                             |
+| ---------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 2026-12-10 | 043            | `isOpenSaleStatus`/`OPEN_SALE_STATUSES` tratam qualquer status fora de WON/LOST como pipeline aberto; com `'archived'` existindo agora, venda arquivada conta como pipeline aberto para quem usa esses helpers (forecasts, cobertura de pipeline, SLA, notificações — ~20 arquivos) | `src/constants/index.ts:84-90`, espelho `supabase/functions/_shared/sale-statuses.ts` |
 
 ## Divergências encontradas
 

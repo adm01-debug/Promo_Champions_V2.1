@@ -43,7 +43,7 @@ describe('saleStatusToStage', () => {
       'negotiation',
       'won',
       'lost',
-      'closed',
+      'archived',
     ]) {
       expect(saleStatusToStage(s)).toBe(s);
     }
@@ -52,6 +52,10 @@ describe('saleStatusToStage', () => {
   it('venda concluída vai para "Venda Concluída" e cancelada para "Perdido"', () => {
     expect(saleStatusToStage('completed')).toBe('won');
     expect(saleStatusToStage('cancelled')).toBe('lost');
+  });
+
+  it('"closed" (alias de ganho do sync Bitrix24) vai para "Venda Concluída", não para "Arquivado" (Etapa 043)', () => {
+    expect(saleStatusToStage('closed')).toBe('won');
   });
 
   it('estágios abertos iniciais e status ausente vão para a primeira coluna', () => {
@@ -70,10 +74,13 @@ describe('usePipelineDeals', () => {
     const ids = (stage: keyof NonNullable<typeof result.current.data>) =>
       result.current.data![stage].map(d => d.id).sort();
 
-    expect(ids('won')).toEqual(['s-completed', 's-won']);
+    // 's-closed' (status='closed', alias de ganho do sync Bitrix24) cai em
+    // "won", não em "archived" — Etapa 043 (04-PLANO.md): arquivar não pode
+    // mais reaproveitar um valor que o banco trata como venda ganha.
+    expect(ids('won')).toEqual(['s-closed', 's-completed', 's-won']);
     expect(ids('lost')).toEqual(['s-cancelled']);
     expect(ids('lead')).toEqual(['s-null', 's-pending', 's-prospecting']);
     expect(ids('proposal')).toEqual(['s-proposal']);
-    expect(ids('closed')).toEqual(['s-closed']);
+    expect(ids('archived')).toEqual([]);
   });
 });
