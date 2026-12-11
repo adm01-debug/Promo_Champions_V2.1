@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-11 12:33 UTC
+
+- **migrations** adicionado (1): `20261218170000_20261218170000_remove_policies_permissivas_nps_commercial`
+
 ## 2026-12-10 22:42 UTC
 
 - **constraints** alterado (1): `public.cadence_tasks.cadence_tasks_status_check`

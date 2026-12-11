@@ -139618,6 +139618,11 @@
         "name": "20261218160000_cadence_tasks_aceita_processing_e_failed",
         "statements": null,
         "version": "20261218160000"
+      },
+      {
+        "name": "20261218170000_remove_policies_permissivas_nps_commercial",
+        "statements": null,
+        "version": "20261218170000"
       }
     ],
     "policies": [
