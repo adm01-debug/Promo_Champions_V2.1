@@ -26569,6 +26569,16 @@ export type Database = {
         Args: { p_password?: string; p_request_id: string }
         Returns: boolean
       }
+      bi_vendas_por_periodo: {
+        Args: { p_desde: string }
+        Returns: {
+          dia: string
+          mes: string
+          receita: number
+          semana: string
+          vendas: number
+        }[]
+      }
       win_rate_breakdown: {
         Args: { _days?: number; _dimension?: string }
         Returns: {
