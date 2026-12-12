@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    
+    <!-- Primary Meta Tags -->
+    <title>PROMO CHAMPIONS - Plataforma de Gestão de Vendas</title>
+    <meta name="title" content="PROMO CHAMPIONS - Plataforma de Gestão de Vendas" />
+    <meta name="description" content="Transforme sua equipe de vendas com gamificação, rankings competitivos e analytics avançados. SDRs, Closers e gestores em uma única plataforma.">
+    <meta name="author" content="PROMO CHAMPIONS" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PROMO CHAMPIONS" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="PROMO CHAMPIONS" />
+    <meta name="msapplication-TileColor" content="#7c3aed" />
+    <meta name="msapplication-tap-highlight" content="no" />
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://promo-champions-v2-1.vercel.app/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://promo-champions-v2-1.vercel.app/" />
+    <meta property="og:image" content="https://promo-champions-v2-1.vercel.app/icon-512.png">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@PromoChampions" />
+    <meta name="twitter:url" content="https://promo-champions-v2-1.vercel.app/" />
+    <meta name="twitter:image" content="https://promo-champions-v2-1.vercel.app/icon-512.png">
+    
+    <!-- DNS Prefetch & Preconnect for API -->
+    <link rel="dns-prefetch" href="https://usyxfpqlsspldubptrdl.supabase.co" />
+    <link rel="preconnect" href="https://usyxfpqlsspldubptrdl.supabase.co" crossorigin />
+    
+    <!-- Security: apenas diretivas válidas via <meta>. Headers reais (X-Frame-Options, HSTS, Permissions-Policy, frame-ancestors) são aplicados pelo hosting via HTTP (vercel.json).
+         script-src sem 'unsafe-inline' (o único <script> inline que existia —
+         registro do SW — foi extraído para register-sw.js) e sem 'unsafe-eval':
+         os únicos `new Function` de exceljs/jspdf são polyfills de ambiente
+         (setImmediate com string; File quando a File API não existe) que nunca
+         executam em browsers modernos — verificado estaticamente em
+         node_modules/{exceljs,jspdf}/dist (ver ADR-009). Se um export de
+         Excel/PDF falhar por CSP, revisitar esta diretiva. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://api.pwnedpasswords.com; base-uri 'self'; form-action 'self';" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    
+    <!-- Fonts - use display=swap and preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Etapa 22: era preload + onload="…rel='stylesheet'" (CSS assíncrono). Um
+         handler inline viola script-src sem 'unsafe-inline' — verificado em
+         browser real: a fonte caía para o fallback em silêncio. display=swap
+         já evita bloquear a renderização pelo font-face; o CSS é minúsculo. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+
+    <!-- Structured Data: Organization -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "PROMO CHAMPIONS",
+      "url": "https://promo-champions-v2-1.vercel.app/",
+      "logo": "https://promo-champions-v2-1.vercel.app/icon-512.png",
+      "description": "Plataforma Inteligente de Gestão de Vendas e Performance Comercial com gamificação, rankings e analytics avançados.",
+      "applicationCategory": "BusinessApplication"
+    }
+    </script>
+    
+  
+  
+  
+  
+  
+  
+  
+  <meta property="og:title" content="PROMO CHAMPIONS - Plataforma de Gestão de Vendas">
+  <meta name="twitter:title" content="PROMO CHAMPIONS - Plataforma de Gestão de Vendas">
+  <meta property="og:description" content="Transforme sua equipe de vendas com gamificação, rankings competitivos e analytics avançados. SDRs, Closers e gestores em uma única plataforma.">
+  <meta name="twitter:description" content="Transforme sua equipe de vendas com gamificação, rankings competitivos e analytics avançados. SDRs, Closers e gestores em uma única plataforma.">
+</head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Etapa 22 do plano de 50 etapas: era inline aqui; movido para
+         register-sw.js para permitir remover 'unsafe-inline' de script-src. -->
+    <script src="/register-sw.js" defer></script>
+  </body>
+</html>
