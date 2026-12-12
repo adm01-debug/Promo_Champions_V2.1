@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dbf688c053e1bd8314158deb5d4fb1a59e85258a",
+  "commit": "8528d88e95142e537c1ff7262d9dc4278a49681f",
   "branch": "main",
-  "data_commit": "2026-12-12T19:28:56Z",
+  "data_commit": "2026-12-12T17:11:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8528d88",
+    "data": "2026-12-12",
+    "assunto": "System.Collections.Hashtable[1284]"
+   },
+   {
+    "sha": "9f925a0",
+    "data": "2026-12-12",
+    "assunto": "System.Collections.Hashtable[1292]"
+   },
+   {
+    "sha": "6b2063e",
+    "data": "2026-12-12",
+    "assunto": "System.Collections.Hashtable[1303]"
+   },
+   {
+    "sha": "7fc8013",
+    "data": "2026-12-12",
+    "assunto": "fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)"
+   },
+   {
+    "sha": "7f11570",
+    "data": "2026-12-12",
+    "assunto": "fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)"
+   },
    {
     "sha": "dbf688c",
     "data": "2026-12-12",
@@ -106,34 +131,9 @@
     "sha": "918b622",
     "data": "2026-12-10",
     "assunto": "docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)"
-   },
-   {
-    "sha": "ec8b895",
-    "data": "2026-12-10",
-    "assunto": "fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)"
-   },
-   {
-    "sha": "b13b32e",
-    "data": "2026-12-10",
-    "assunto": "fix(db): rejeição de orçamento grava motivo em sales.loss_reason (EX-07) (#1225)"
-   },
-   {
-    "sha": "2524363",
-    "data": "2026-12-10",
-    "assunto": "chore: ignora .claude/worktrees/ (infra local do harness, nunca conteúdo de PR) (#1193)"
-   },
-   {
-    "sha": "b0940d9",
-    "data": "2026-12-10",
-    "assunto": "chore: sincroniza deno.lock com os bumps de axe-core, lint-staged e react-resizable-panels (#1196)"
-   },
-   {
-    "sha": "07354a7",
-    "data": "2026-12-09",
-    "assunto": "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)"
    }
   ],
-  "arquivos_mudados_7d": 825,
+  "arquivos_mudados_7d": 835,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 102
+    "mudancas": 104
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 27
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "deno.lock",
@@ -246,10 +246,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 5
-   },
-   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 5
    },
@@ -259,6 +255,10 @@
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 5
    },
    {
@@ -282,30 +282,30 @@
     "mudancas": 4
    },
    {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/migrations-drift.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/types-sync.yml",
-    "mudancas": 4
-   },
-   {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 12
+    "commits": 11
    },
    {
     "autor": "github-actions[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4483,
-  "arquivos_codigo": 3236,
-  "linhas_codigo": 529627,
+  "arquivos_total": 4486,
+  "arquivos_codigo": 3238,
+  "linhas_codigo": 530076,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 428,
   "migrations": 830,
   "cron_jobs": 67,
-  "testes": 567,
+  "testes": 568,
   "workflows": 30,
   "scripts": 85,
-  "docs_md": 262
+  "docs_md": 263
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -640,11 +640,11 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27240
+   "linhas": 27319
   },
   "src/lib": {
-   "arquivos": 127,
-   "linhas": 14143
+   "arquivos": 129,
+   "linhas": 14306
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -652,7 +652,7 @@
   },
   "src/pages": {
    "arquivos": 234,
-   "linhas": 53874
+   "linhas": 53902
   },
   "src/routes": {
    "arquivos": 5,
@@ -664,7 +664,7 @@
   },
   "src/test": {
    "arquivos": 27,
-   "linhas": 2384
+   "linhas": 2416
   },
   "src/types": {
    "arquivos": 4,
@@ -676,7 +676,7 @@
   },
   "supabase/functions": {
    "arquivos": 404,
-   "linhas": 77254
+   "linhas": 77286
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -688,7 +688,7 @@
   },
   "tests/e2e": {
    "arquivos": 54,
-   "linhas": 7364
+   "linhas": 7479
   },
   "tests/migrations": {
    "arquivos": 3,
@@ -706,7 +706,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26834
+   "linhas": 26913
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

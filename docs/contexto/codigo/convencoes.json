@@ -16,12 +16,12 @@
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (76)",
+   "src/lib (77)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (458)",
+   "co-localizado (*.test) (459)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -33,7 +33,7 @@
    "scripts/ci (4)"
   ],
   "docs": [
-   "docs (49)",
+   "docs (50)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(main): release 1.14.1 (#1305)",
-   "chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)",
-   "fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)",
-   "chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)",
-   "docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)"
+   "System.Collections.Hashtable[1284]",
+   "System.Collections.Hashtable[1292]",
+   "System.Collections.Hashtable[1303]",
+   "fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)",
+   "fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

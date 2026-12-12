@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 567,
+ "total": 568,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 475
+  "unit": 476
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 458
+   "arquivos": 459
   },
   {
    "padrao": "tests/",
@@ -3163,6 +3163,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/lib/csvImportParser.test.ts",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [
+    "src/lib/csvImportParser.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
    "tipo": "unit",
    "linhas": 50,
@@ -3836,11 +3845,11 @@
   {
    "arquivo": "src/pages/ImportExport.test.tsx",
    "tipo": "unit",
-   "linhas": 88,
+   "linhas": 115,
    "testa": [
     "src/pages/ImportExport.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/pages/InactivityTriggers.test.tsx",
@@ -4092,14 +4101,14 @@
   {
    "arquivo": "src/test/consoleGuard.test.ts",
    "tipo": "unit",
-   "linhas": 58,
+   "linhas": 80,
    "testa": [],
-   "casos": 5
+   "casos": 8
   },
   {
    "arquivo": "src/test/consoleGuard.ts",
    "tipo": "unit",
-   "linhas": 87,
+   "linhas": 104,
    "testa": [],
    "casos": 1
   },
@@ -4221,7 +4230,7 @@
   {
    "arquivo": "src/test/setup.ts",
    "tipo": "unit",
-   "linhas": 87,
+   "linhas": 80,
    "testa": [],
    "casos": 0
   },
@@ -4406,9 +4415,9 @@
   {
    "arquivo": "tests/e2e/auth-navigation.spec.ts",
    "tipo": "e2e",
-   "linhas": 219,
+   "linhas": 334,
    "testa": [],
-   "casos": 3
+   "casos": 8
   },
   {
    "arquivo": "tests/e2e/core-flows.spec.ts",
@@ -5200,6 +5209,7 @@
   "src/lib/auth/passwordErrorMessages.ts": 1,
   "src/lib/bi/markupOverviewHelpers.ts": 1,
   "src/lib/cadenciaHorasUteis.ts": 1,
+  "src/lib/csvImportParser.ts": 1,
   "src/lib/customerSuccess/saudeDoClienteV2.ts": 1,
   "src/lib/draftMigration.ts": 1,
   "src/lib/experiments/atribuicao.ts": 2,

@@ -12376,6 +12376,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
    "src/hooks/admin/useAuditLogs.ts",
+   "src/lib/csvImportParser.ts",
    "src/lib/excelExporter.ts",
    "src/services/clientService.ts",
    "src/utils/csvExport.ts",
@@ -14541,7 +14542,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/internal-service-auth.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/webhook-auth.ts"
   ],
   "supabase/functions/edge-retry-threshold-alert/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",

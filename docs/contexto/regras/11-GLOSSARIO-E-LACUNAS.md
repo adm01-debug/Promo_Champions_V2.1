@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dbf688c053` · branch `main` · 2026-12-12 20:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8528d88e95` · branch `main` · 2026-12-12 21:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -95,7 +95,7 @@
 | `commission_bonus_awards` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `commission_bonuses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `commission_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `commissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `commissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
 | `committee_coverage_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `committee_extraction_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `competitive_chat_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
@@ -193,7 +193,7 @@
 | `integration_health_checks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `integration_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `integration_secret_refs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `intent_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `intent_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `internal_edge_job_allowlist` | SSOT dos nomes aceitos por public.trigger_internal_edge_job(text). Incluir  | 3 colunas | migration |
 | `inventory_levels` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `ip_whitelist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |

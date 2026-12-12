@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dbf688c053e1bd8314158deb5d4fb1a59e85258a` (2026-12-12T19:28:56Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8528d88e95142e537c1ff7262d9dc4278a49681f` (2026-12-12T17:11:47-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3146), SQL (860), Markdown (262), JavaScript (86), JSON (36), YAML (32), Shell (7), Python (6)
+- linguagens: TypeScript (3148), SQL (860), Markdown (263), JavaScript (86), JSON (36), YAML (32), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4483 |
-| arquivos_codigo | 3236 |
-| linhas_codigo | 529627 |
+| arquivos_total | 4486 |
+| arquivos_codigo | 3238 |
+| linhas_codigo | 530076 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,21 +48,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 428 |
 | migrations | 830 |
 | cron_jobs | 67 |
-| testes | 567 |
+| testes | 568 |
 | workflows | 30 |
 | scripts | 85 |
-| docs_md | 262 |
+| docs_md | 263 |
 
 ## Onde ficam as coisas
 - telas: src/pages (177)
 - componentes: src/components (1213), src/pages (187), src/contexts (5)
 - hooks: src/hooks (552), src/components (12), src/contexts (6)
-- servicos_logica: src/lib (76), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (458), tests/ (59), outro (22)
+- servicos_logica: src/lib (77), src/services (6), src/config (4)
+- testes: co-localizado (*.test) (459), tests/ (59), outro (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
-- docs: docs (49), (raiz) (12), .github (2)
+- docs: docs (50), (raiz) (12), .github (2)
 - nomenclatura: {"componentes":"PascalCase (97%)","hooks":"use + PascalCase","servicos":"camelCase (96%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (92%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -155,7 +155,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/semantic | 0 | 0 | 5 | 5 | 0 | 0 |
 | hooks/sequences | 0 | 0 | 10 | 28 | 5 | 8 |
 | hooks/win-loss | 0 | 0 | 56 | 38 | 6 | 16 |
-| lib | 0 | 0 | 31 | 10 | 2 | 9 |
+| lib | 0 | 0 | 32 | 10 | 2 | 9 |
 | lib/pipeline | 0 | 0 | 7 | 0 | 0 | 0 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
@@ -650,27 +650,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31516 nós · 90758 arestas · 1435 comunidades · grafo do commit `dbf688c0`
-- comunidades maiores: schema.sql (686), CardContent (623), CardDescription (535), Button (533), Parcial (501) (495), cn (494), react (407), Parcial (325) (323), getCorsHeaders (320), TabsTrigger (283), date-fns (276), public (276)
+- 31532 nós · 90806 arestas · 1463 comunidades · grafo do commit `8528d88e`
+- comunidades maiores: schema.sql (667), Card (535), Parcial (501) (495), Button (421), lucide-react (381), badge.tsx (355), cn (351), vitest (339), getCorsHeaders (325), useUserRoles (325), Parcial (325) (323), public (306)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (27)
+- docs/qa/05-PROGRESSO.md (30)
 - package.json (23)
-- src/integrations/supabase/types.ts (21)
-- package-lock.json (19)
+- src/integrations/supabase/types.ts (22)
+- package-lock.json (18)
 - scripts/run-sql-tests.sh (13)
-- .github/workflows/pr-checks.yml (10)
+- .github/workflows/pr-checks.yml (9)
 - deno.lock (7)
 - scripts/automation.config.json (7)
 - .github/workflows/qa-exhaustive.yml (6)
 - CHANGELOG.md (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
-- .github/workflows/deploy.yml (5)
 - docs/estado/policies-snapshot.json (5)
 - src/components/layout/sidebar/sidebarMenuData.ts (5)
+- src/components/pipeline/PipelineBoard.tsx (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -831,6 +831,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/TECH_DEBT.md` — Quadro de débito técnico — Promo Champions V2.1 (65 linhas)
 - `docs/TELEMETRY_MODULE_DOCS.md` — 📊 Módulo de Telemetria de Queries — Documentação Completa (909 linhas)
 - `docs/TYPE_DEBT.md` — TYPE_DEBT — débito de tipagem do frontend (104 linhas)
+- `docs/WEBHOOKS_SAIDA.md` — Webhooks de saída — como o receptor valida a assinatura (26 linhas)
 - `docs/WINLOSS_WEBHOOK_OBSERVABILITY.md` (38 linhas)
 - `docs/ZERO_DOWNTIME_MIGRATIONS.md` — Migrations sem downtime — disciplina expand-contract (69 linhas)
 - `docs/accessibility-checklist.md` — ♿ Accessibility Checklist — Promo Champions v2 (55 linhas)
@@ -844,6 +845,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 ## Últimos commits
+- 2026-12-12 `8528d88` System.Collections.Hashtable[1284]
+- 2026-12-12 `9f925a0` System.Collections.Hashtable[1292]
+- 2026-12-12 `6b2063e` System.Collections.Hashtable[1303]
+- 2026-12-12 `7fc8013` fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)
+- 2026-12-12 `7f11570` fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)
 - 2026-12-12 `dbf688c` chore(main): release 1.14.1 (#1305)
 - 2026-12-12 `77c0dc1` chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)
 - 2026-12-12 `d8d94a8` fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)
@@ -854,11 +860,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `99e4647` chore(main): release 1.14.0 (#1077)
 - 2026-12-11 `47fd568` fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)
 - 2026-12-11 `b4187d0` fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)
-- 2026-12-11 `ad16d64` fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)
-- 2026-12-11 `4d0ff21` fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)
-- 2026-12-11 `6927d0f` fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)
-- 2026-12-10 `547ce14` docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)
-- 2026-12-10 `73b5b35` docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

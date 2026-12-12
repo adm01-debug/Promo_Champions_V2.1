@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dbf688c053` · branch `main` · 2026-12-12 20:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8528d88e95` · branch `main` · 2026-12-12 21:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -1265,7 +1265,7 @@ _nenhum item encontrado_
 | `follow_up_templates` | `created_at`, `created_by`, `updated_at` |
 | `follow_up_territory_rules` | `created_at`, `updated_at` |
 | `follow_up_notifications` | `created_at` |
-| `intent_audit_logs` | `created_at` |
+| `intent_audit_logs` | `created_at`, `created_by` |
 | `cadence_funnel_rules` | `created_at`, `updated_at` |
 | `lead_detailed_logs` | `created_at`, `created_by` |
 | `cadence_alert_templates` | `created_at`, `updated_at` |

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dbf688c053e1bd8314158deb5d4fb1a59e85258a",
+  "sha": "8528d88e95142e537c1ff7262d9dc4278a49681f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-12 20:03 UTC",
-  "files_total": 4488,
-  "code_files": 4096,
-  "code_lines": 579997
+  "generated_at": "2026-12-12 21:37 UTC",
+  "files_total": 4491,
+  "code_files": 4098,
+  "code_lines": 580367
  },
  "version": "1.3.2",
- "facts_hash": "9b19c5d68e047d73",
+ "facts_hash": "e2403a10d6b6e74f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -425,7 +425,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1675,
-   ".ts": 1470,
+   ".ts": 1472,
    ".sql": 860,
    ".mjs": 80,
    ".js": 6,
@@ -11614,6 +11614,20 @@
      {
       "name": "needs_review",
       "type": "boolean not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "needs_review",
+      "type": "boolean not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "review_reason",
+      "type": "string | null",
       "fk": "",
       "generated": "",
       "src": "src/integrations/supabase/types.ts"
@@ -26019,6 +26033,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -97994,7 +98015,7 @@
      "log_audit_event",
      "merge_clients"
     ],
-    "deps_count": 20
+    "deps_count": 21
    },
    {
     "path": "",
@@ -112976,8 +112997,8 @@
   },
   {
    "module": "src/lib",
-   "files": 127,
-   "lines": 14143,
+   "files": 129,
+   "lines": 14306,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -112992,6 +113013,7 @@
     "cadenciaHorasUteis.ts: PrioridadeFollowUp, PRIORIDADES_FOLLOW_UP, prioridadeOuPadrao, rotuloDoPrazo, quandoVence, inicioDoExpediente",
     "csv.ts: buildCsv, downloadCsv",
     "csvExporter.ts: exportToCSV",
+    "csvImportParser.ts: ImportRow, isValidImportEmail, isValidImportPhone, ParsedImportCsv, parseImportCsv, validateImportRecord",
     "dashboardSections.ts: DASHBOARD_SECTION_MAP, VALID_DASHBOARD_SECTIONS",
     "draftMigration.ts: migrateLegacyDraft",
     "edgeFetch.ts: fetchWithUserToken",
@@ -113026,8 +113048,7 @@
     "saudeDoClienteV2.ts: SaudeV2, FaixaDeSaude, ROTULO_DA_FAIXA, faixaDeSaude, PESO_DOS_FATORES, ROTULO_DO_FATOR",
     "atribuicao.ts: VarianteExperimento, hashEstavel, escolherVariante, LinhaDistribuicao, RelatorioDistribuicao, resumirDistribuicao",
     "registroDeDecisao.ts: DECISOES, Decisao, ROTULO_DA_DECISAO, MIN_APRENDIZADO, validarNovoTeste, validarDecisao",
-    "logger.ts: LogEntry, logger",
-    "pii.ts: maskEmail, maskPhone, maskDoc, maskFreeText"
+    "logger.ts: LogEntry, logger"
    ],
    "docs": [
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
@@ -113048,6 +113069,7 @@
     "node:fs",
     "node:module",
     "node:path",
+    "papaparse",
     "react",
     "react-router-dom",
     "sonner",
@@ -113070,6 +113092,8 @@
     "src/lib/cadenciaHorasUteis.ts",
     "src/lib/csv.ts",
     "src/lib/csvExporter.ts",
+    "src/lib/csvImportParser.test.ts",
+    "src/lib/csvImportParser.ts",
     "src/lib/dashboardSections.ts",
     "src/lib/date.ts",
     "src/lib/draftMigration.test.ts",
@@ -113142,15 +113166,13 @@
     "src/lib/pipeline/inspecaoDePipeline.test.ts",
     "src/lib/pipeline/inspecaoDePipeline.ts",
     "src/lib/pipeline/moverEmMassa.test.ts",
-    "src/lib/pipeline/moverEmMassa.ts",
-    "src/lib/pipeline/qualificacaoMql.test.ts",
-    "src/lib/pipeline/qualificacaoMql.ts"
+    "src/lib/pipeline/moverEmMassa.ts"
    ]
   },
   {
    "module": "src/pages",
    "files": 234,
-   "lines": 53874,
+   "lines": 53902,
    "tables": [
     "achievements",
     "activities",
@@ -113437,7 +113459,7 @@
   {
    "module": "src/test",
    "files": 27,
-   "lines": 2384,
+   "lines": 2416,
    "tables": [
     "sales"
    ],
@@ -113586,7 +113608,7 @@
   {
    "module": "supabase/functions",
    "files": 404,
-   "lines": 77254,
+   "lines": 77286,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -114082,14 +114104,15 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8315,
+   "lines": 8430,
    "tables": [
     "accounts",
     "audit_logs",
     "orders",
     "quote_items",
     "quotes",
-    "sales"
+    "sales",
+    "user_roles"
    ],
    "exports": [
     "routes.ts: A11yRoute, A11Y_ROUTES",
@@ -118829,7 +118852,8 @@
      "supabase/functions/cron-failure-alerter/index.ts",
      "supabase/functions/sdr-consecutive-alerts/index.ts",
      "supabase/functions/winloss-webhook-replay/index.ts",
-     "supabase/functions/winloss-webhook-timeline/index.ts"
+     "supabase/functions/winloss-webhook-timeline/index.ts",
+     "tests/e2e/auth-navigation.spec.ts"
     ],
     "insert": [
      "scripts/smoke-target-backend.ts"
@@ -129867,6 +129891,26 @@
     "msg": "unsubscribe_secret_missing"
    },
    {
+    "file": "supabase/functions/_shared/webhook-auth_test.ts",
+    "msg": "assinatura nao muda quando so o timestamp muda"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-auth_test.ts",
+    "msg": "corpo adulterado passou"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-auth_test.ts",
+    "msg": "formato inesperado: ${first.signature}"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-auth_test.ts",
+    "msg": "receptor nao valida a formula documentada"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-auth_test.ts",
+    "msg": "timestamp errado"
+   },
+   {
     "file": "supabase/functions/access-denied-alerts/index.ts",
     "msg": ", { recipients: allEmails.length });\n\n      // Send alert email\n      const subject = "
    },
@@ -132431,6 +132475,14 @@
     "text": "* Sem prioridade vale Média (mesma regra do BizProc 4852). */"
    },
    {
+    "file": "src/lib/csvImportParser.ts",
+    "text": "delimitador (Papa faz sozinho entre `,` `;` `\\t` `|`) e validacao de"
+   },
+   {
+    "file": "src/lib/csvImportParser.ts",
+    "text": "* Valida apenas o que o import grava. Campo vazio nao e erro -- e-mail e"
+   },
+   {
     "file": "src/lib/date.ts",
     "text": "* Datas de negócio (America/Sao_Paulo) para o frontend."
    },
@@ -133505,6 +133557,10 @@
    {
     "file": "supabase/functions/dispatch-webhook/index.ts",
     "text": "mesma regra antes de usar service_role e disparar destinos externos."
+   },
+   {
+    "file": "supabase/functions/dispatch-webhook/index.ts",
+    "text": "Legado: HMAC do corpo apenas, mantido para receptores ja integrados."
    },
    {
     "file": "supabase/functions/elevenlabs-stt/index.ts",
@@ -139403,6 +139459,11 @@
     "table": "commissions",
     "column": "is_first_sale",
     "rule": "default false"
+   },
+   {
+    "table": "commissions",
+    "column": "needs_review",
+    "rule": "obrigatório"
    },
    {
     "table": "commissions",
@@ -166518,6 +166579,12 @@
     "body": "const deduped = Array.from(new Set(ids ?? [])); if (deduped.length === 0) { return { ok: false, message: 'Selecione ao menos 1 entrega para reenviar.' }; } if (deduped.length > MAX_REPLAY_IDS) { return { ok: false, message: `Máximo de ${MAX_REPLAY_IDS} por reenvio (selecionado: ${deduped.length}).`, }; } const invalid = deduped.filter(id => typeof id !== 'string' || !UUID_RE.test(id)); if (invalid.length > 0) { const sample = invalid .slice(0, 3) .map(id => (id.length > 8 ? `${id.slice(0, 8)}…` …"
    },
    {
+    "file": "src/lib/csvImportParser.ts",
+    "name": "validateImportRecord",
+    "params": "record: Record<string, string | null | undefined>",
+    "body": "const errors: string[] = []; const email = (record.email ?? '').trim(); if (email && !isValidImportEmail(email)) errors.push(`email invalido: ${email}`); const phone = (record.phone ?? '').trim(); if (phone && !isValidImportPhone(phone)) errors.push(`telefone invalido: ${phone}`); return errors;"
+   },
+   {
     "file": "src/lib/generateMonthlyReport.ts",
     "name": "generateCurrentMonthReport",
     "params": "",
@@ -179632,6 +179699,50 @@
     "name": "reagendar para um dia grava 08:00 de São Paulo"
    },
    {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "parseImportCsv (etapa 129 / A-129)"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "mantem as colunas quando o campo entre aspas contem o delimitador"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "detecta "
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "ignora BOM, linhas vazias e espacos no cabecalho"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "nao inventa registro quando o arquivo so tem cabecalho"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "validateImportRecord (etapa 129 / A-129)"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "aceita contato valido e campo opcional vazio"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "recusa e-mail e telefone em formato invalido antes de gravar"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "validadores de contato"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "e-mail"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "telefone aceita mascara e DDI entre 8 e 15 digitos"
+   },
+   {
     "file": "src/lib/draftMigration.test.ts",
     "name": "migrateLegacyDraft"
    },
@@ -182268,6 +182379,14 @@
     "name": "aceita planilha XLSX no seletor de arquivo"
    },
    {
+    "file": "src/pages/ImportExport.test.tsx",
+    "name": "ImportExport - leitura do CSV (etapa 129 / A-129)"
+   },
+   {
+    "file": "src/pages/ImportExport.test.tsx",
+    "name": "campo com vírgula entre aspas não desloca as colunas seguintes"
+   },
+   {
     "file": "src/pages/InactivityTriggers.test.tsx",
     "name": "InactivityTriggers"
    },
@@ -183344,6 +183463,18 @@
     "name": "volta ao estado limpo depois do reset"
    },
    {
+    "file": "src/test/consoleGuard.test.ts",
+    "name": "reprova o teste que emite erro não declarado"
+   },
+   {
+    "file": "src/test/consoleGuard.test.ts",
+    "name": "deixa passar o teste que declarou a saída esperada"
+   },
+   {
+    "file": "src/test/consoleGuard.test.ts",
+    "name": "não reclama quando o teste não escreveu no console"
+   },
+   {
     "file": "src/test/csv-export.test.ts",
     "name": "CSV Export Utils"
    },
@@ -184162,6 +184293,18 @@
    {
     "file": "tests/e2e/auth-navigation.spec.ts",
     "name": "should allow user to request password reset"
+   },
+   {
+    "file": "tests/e2e/auth-navigation.spec.ts",
+    "name": "Guard de rota: papel real da sessão, sem mock"
+   },
+   {
+    "file": "tests/e2e/auth-navigation.spec.ts",
+    "name": "quem não é admin cai em /acesso-negado e a tentativa é registrada"
+   },
+   {
+    "file": "tests/e2e/auth-navigation.spec.ts",
+    "name": "admin abre a rota de admin sem redirect nem negativa"
    },
    {
     "file": "tests/e2e/core-flows.spec.ts",
@@ -248470,7 +248613,8 @@
     "created_at"
    ],
    "intent_audit_logs": [
-    "created_at"
+    "created_at",
+    "created_by"
    ],
    "cadence_advanced_stats": [],
    "cadence_funnel_rules": [
@@ -302772,6 +302916,47 @@
     "function exportToCSV"
    ]
   },
+  "src/lib/csvImportParser.test.ts": {
+   "path": "src/lib/csvImportParser.test.ts",
+   "lines": 90,
+   "is_test": true,
+   "tests": [
+    "parseImportCsv (etapa 129 / A-129)",
+    "mantem as colunas quando o campo entre aspas contem o delimitador",
+    "detecta ",
+    "ignora BOM, linhas vazias e espacos no cabecalho",
+    "nao inventa registro quando o arquivo so tem cabecalho",
+    "validateImportRecord (etapa 129 / A-129)",
+    "aceita contato valido e campo opcional vazio",
+    "recusa e-mail e telefone em formato invalido antes de gravar",
+    "validadores de contato",
+    "e-mail",
+    "telefone aceita mascara e DDI entre 8 e 15 digitos"
+   ]
+  },
+  "src/lib/csvImportParser.ts": {
+   "path": "src/lib/csvImportParser.ts",
+   "lines": 73,
+   "exports": [
+    "type ImportRow",
+    "const isValidImportEmail",
+    "const isValidImportPhone",
+    "interface ParsedImportCsv",
+    "function parseImportCsv",
+    "function validateImportRecord"
+   ],
+   "rule_comments": [
+    "delimitador (Papa faz sozinho entre `,` `;` `\\t` `|`) e validacao de",
+    "* Valida apenas o que o import grava. Campo vazio nao e erro -- e-mail e"
+   ],
+   "calc_fns": [
+    {
+     "name": "validateImportRecord",
+     "params": "record: Record<string, string | null | undefined>",
+     "body": "const errors: string[] = []; const email = (record.email ?? '').trim(); if (email && !isValidImportEmail(email)) errors.push(`email invalido: ${email}`); const phone = (record.phone ?? '').trim(); if (phone && !isValidImportPhone(phone)) errors.push(`telefone invalido: ${phone}`); return errors;"
+    }
+   ]
+  },
   "src/lib/dashboardSections.ts": {
    "path": "src/lib/dashboardSections.ts",
    "lines": 12,
@@ -307782,19 +307967,21 @@
   },
   "src/pages/ImportExport.test.tsx": {
    "path": "src/pages/ImportExport.test.tsx",
-   "lines": 88,
+   "lines": 115,
    "is_test": true,
    "tests": [
     "ImportExport - formatos de exportacao",
     "oferece CSV, XLSX e JSON",
     "XLSX usa o exportador de planilha em vez de montar CSV",
     "JSON baixa a base serializada sem passar pelo exportador de planilha",
-    "aceita planilha XLSX no seletor de arquivo"
+    "aceita planilha XLSX no seletor de arquivo",
+    "ImportExport - leitura do CSV (etapa 129 / A-129)",
+    "campo com vírgula entre aspas não desloca as colunas seguintes"
    ]
   },
   "src/pages/ImportExport.tsx": {
    "path": "src/pages/ImportExport.tsx",
-   "lines": 517,
+   "lines": 518,
    "exports": [
     "default ImportExport"
    ],
@@ -311914,7 +312101,7 @@
   },
   "src/test/consoleGuard.test.ts": {
    "path": "src/test/consoleGuard.test.ts",
-   "lines": 58,
+   "lines": 80,
    "is_test": true,
    "tests": [
     "consoleGuard",
@@ -311922,12 +312109,15 @@
     "trunca mensagens longas",
     "aponta o que não foi declarado e silencia o que foi",
     "aceita expressão regular como declaração",
-    "volta ao estado limpo depois do reset"
+    "volta ao estado limpo depois do reset",
+    "reprova o teste que emite erro não declarado",
+    "deixa passar o teste que declarou a saída esperada",
+    "não reclama quando o teste não escreveu no console"
    ]
   },
   "src/test/consoleGuard.ts": {
    "path": "src/test/consoleGuard.ts",
-   "lines": 87,
+   "lines": 104,
    "is_test": true,
    "exports": [
     "type ConsoleLevel",
@@ -311936,7 +312126,11 @@
     "function allowConsoleWarn",
     "function resetConsoleGuard",
     "function unexpectedConsoleOutput",
+    "function enforceConsoleGuard",
     "function installConsoleGuard"
+   ],
+   "errors": [
+    "Saída inesperada no console durante o teste:\\n${unexpected.join("
    ],
    "enums": [
     {
@@ -312147,11 +312341,8 @@
   },
   "src/test/setup.ts": {
    "path": "src/test/setup.ts",
-   "lines": 87,
-   "is_test": true,
-   "errors": [
-    "Saída inesperada no console durante o teste:\\n${unexpected.join("
-   ]
+   "lines": 80,
+   "is_test": true
   },
   "src/test/smoke-target-helpers.test.ts": {
    "path": "src/test/smoke-target-helpers.test.ts",
@@ -314198,7 +314389,7 @@
   },
   "supabase/functions/_shared/webhook-auth.ts": {
    "path": "supabase/functions/_shared/webhook-auth.ts",
-   "lines": 561,
+   "lines": 577,
    "exports": [
     "type EnvReader",
     "type WebhookAuthentication",
@@ -314206,6 +314397,7 @@
     "function hmacSha256Hex",
     "function hmacSha256Base64",
     "function hmacSha1Base64",
+    "function signWebhookPayload",
     "function verifyHmacSha256Signature",
     "function isFreshUnixTimestamp",
     "function verifyResendSvixSignature",
@@ -314239,7 +314431,14 @@
   },
   "supabase/functions/_shared/webhook-auth_test.ts": {
    "path": "supabase/functions/_shared/webhook-auth_test.ts",
-   "lines": 381,
+   "lines": 404,
+   "errors": [
+    "assinatura nao muda quando so o timestamp muda",
+    "corpo adulterado passou",
+    "formato inesperado: ${first.signature}",
+    "receptor nao valida a formula documentada",
+    "timestamp errado"
+   ],
    "status_values": [
     {
      "field": "status",
@@ -319940,7 +320139,7 @@
   },
   "supabase/functions/dispatch-webhook/index.ts": {
    "path": "supabase/functions/dispatch-webhook/index.ts",
-   "lines": 295,
+   "lines": 288,
    "tables": [
     {
      "table": "webhooks",
@@ -319973,7 +320172,8 @@
    ],
    "rule_comments": [
     "(b) `webhook-outbox-drain`, que entrega os nove eventos de negócio da",
-    "mesma regra antes de usar service_role e disparar destinos externos."
+    "mesma regra antes de usar service_role e disparar destinos externos.",
+    "Legado: HMAC do corpo apenas, mantido para receptores ja integrados."
    ],
    "pagination": [
     "100"
@@ -336405,12 +336605,34 @@
   },
   "tests/e2e/auth-navigation.spec.ts": {
    "path": "tests/e2e/auth-navigation.spec.ts",
-   "lines": 219,
+   "lines": 334,
    "is_test": true,
+   "tables": [
+    {
+     "table": "user_roles",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "user_roles": [
+     "role",
+     "user_id"
+    ]
+   },
    "navigates": [
     "/clientes"
    ],
+   "errors": [
+    "[e2e guard] não foi possível ler user_roles: ${error.message}"
+   ],
+   "params": [
+    {
+     "name": "ROTA_SO_ADMIN",
+     "value": "'/audit-logs'"
+    }
+   ],
    "temporal": [
+    ".poll(() => statusDaNegativa.length, { timeout: 15_000 })",
     "expires_in: 3600,"
    ],
    "tests": [
@@ -336419,7 +336641,10 @@
     "should allow a user to login and see the dashboard",
     "should navigate between pages after login",
     "should allow user to logout",
-    "should allow user to request password reset"
+    "should allow user to request password reset",
+    "Guard de rota: papel real da sessão, sem mock",
+    "quem não é admin cai em /acesso-negado e a tentativa é registrada",
+    "admin abre a rota de admin sem redirect nem negativa"
    ]
   },
   "tests/e2e/core-flows.spec.ts": {
@@ -338408,10 +338633,69 @@
   }
  },
  "git": {
-  "sha": "dbf688c053e1bd8314158deb5d4fb1a59e85258a",
+  "sha": "8528d88e95142e537c1ff7262d9dc4278a49681f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8528d88",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "System.Collections.Hashtable[1284]",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/lib/csvImportParser.test.ts",
+     "src/lib/csvImportParser.ts",
+     "src/pages/ImportExport.test.tsx",
+     "src/pages/ImportExport.tsx"
+    ]
+   },
+   {
+    "sha": "9f925a0",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "System.Collections.Hashtable[1292]",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "docs/qa/05-PROGRESSO.md",
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "src/test/consoleGuard.test.ts",
+     "src/test/consoleGuard.ts",
+     "src/test/setup.ts"
+    ]
+   },
+   {
+    "sha": "6b2063e",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "System.Collections.Hashtable[1303]",
+    "files": [
+     "docs/WEBHOOKS_SAIDA.md",
+     "supabase/functions/_shared/webhook-auth.ts",
+     "supabase/functions/_shared/webhook-auth_test.ts",
+     "supabase/functions/dispatch-webhook/index.ts"
+    ]
+   },
+   {
+    "sha": "7fc8013",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)",
+    "files": []
+   },
+   {
+    "sha": "7f11570",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/integrations/supabase/contracts.test.ts",
+     "src/integrations/supabase/types.ts",
+     "tests/e2e/auth-navigation.spec.ts"
+    ]
+   },
    {
     "sha": "dbf688c",
     "date": "2026-12-12",
@@ -338710,71 +338994,28 @@
     "files": [
      "deno.lock"
     ]
-   },
-   {
-    "sha": "cd40b73",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)",
-    "files": [
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/db/check-schema-sql-fresh.mjs",
-     "scripts/db/generate-schema-sql.py"
-    ]
-   },
-   {
-    "sha": "8454efd",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "7d71546",
-    "date": "2026-12-09",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump @axe-core/playwright from 4.14.0 to 4.14.1 (#1116)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "49f12a6",
-    "date": "2026-12-09",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.3 (#1117)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "1539f49",
-    "date": "2026-12-09",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    10
+    12
    ],
    [
-    "package.json",
-    6
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
-    "package-lock.json",
-    5
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
+    2
+   ],
+   [
+    "src/integrations/supabase/contracts.test.ts",
+    2
    ],
    [
     ".release-please-manifest.json",
@@ -338785,7 +339026,11 @@
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
     2
    ],
    [
@@ -338801,10 +339046,6 @@
     2
    ],
    [
-    "scripts/automation.config.json",
-    2
-   ],
-   [
     "scripts/run-sql-tests.sh",
     2
    ],
@@ -338813,35 +339054,27 @@
     2
    ],
    [
-    "docs/RUNBOOK.md",
+    "src/lib/csvImportParser.test.ts",
     1
    ],
    [
-    "docs/DEAD_TABLES.md",
+    "src/lib/csvImportParser.ts",
     1
    ],
    [
-    "src/hooks/useEligibleBonuses.ts",
+    "src/pages/ImportExport.test.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "src/pages/ImportExport.tsx",
     1
    ],
    [
-    "supabase/functions/access-denied-alerts/index.ts",
+    ".impeccable/hook.cache.json",
     1
    ],
    [
-    "supabase/functions/activity-goal-alerts/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/broadcast-sale-notification/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/check-lead-sla/index.ts",
+    "src/test/consoleGuard.test.ts",
     1
    ]
   ]

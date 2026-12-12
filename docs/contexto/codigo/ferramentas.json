@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3146)",
+   "TypeScript (3148)",
    "SQL (860)",
-   "Markdown (262)",
+   "Markdown (263)",
    "JavaScript (86)",
    "JSON (36)",
    "YAML (32)",
@@ -1431,6 +1431,11 @@
    "arquivo": "docs/TYPE_DEBT.md",
    "titulo": "TYPE_DEBT — débito de tipagem do frontend",
    "linhas": 104
+  },
+  {
+   "arquivo": "docs/WEBHOOKS_SAIDA.md",
+   "titulo": "Webhooks de saída — como o receptor valida a assinatura",
+   "linhas": 26
   },
   {
    "arquivo": "docs/WINLOSS_WEBHOOK_OBSERVABILITY.md",

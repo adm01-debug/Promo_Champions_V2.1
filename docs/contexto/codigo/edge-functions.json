@@ -2365,7 +2365,7 @@
    "nome": "dispatch-webhook",
    "entrada": "supabase/functions/dispatch-webhook/index.ts",
    "arquivos": 2,
-   "linhas": 347,
+   "linhas": 340,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2388,7 +2388,8 @@
     "cors.ts",
     "fetch-with-timeout.ts",
     "internal-service-auth.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "webhook-auth.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useWebhooks.ts"
