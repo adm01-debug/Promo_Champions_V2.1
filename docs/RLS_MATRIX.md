@@ -1,13 +1,42 @@
 # Matriz RLS — tabela × papel
 
-Fonte: policies efetivas em `supabase/migrations/` (replay determinístico) +
-specs E2E. Cobertura executável:
+**Medição de 12/12/2026.** Policies vivas lidas do snapshot de produção
+`origin/contexto:docs/contexto/supabase/policies.md` (commit `420671246`, coletado em
+11/12/2026 22:43 UTC — o snapshot é republicado a cada ~10 min pelo `contexto.yml`).
+Onde este documento divergir daquele snapshot, o snapshot ganha: ele é o banco.
 
-- `tests/e2e/rls-scope-salesperson.spec.ts` — salesperson não lê/escreve
-  linhas de terceiros (prova de escopo positiva).
-- `tests/e2e/sales-markup-rls-salesperson.spec.ts` — mascaramento de custos.
-- `tests/e2e/rls-authorization-edge-cases.spec.ts` — bloqueios anon/borda.
-- `src/hooks/rolePermissions.test.ts` — permissão declarada × policy viva.
+Números desta edição: **1050 policies em 420 objetos**; **100 tabelas ainda têm SELECT
+livre** para `authenticated`/`public` (o padrão A-43 que `nps_surveys` já não tem mais). Elas
+estão listadas no fim do documento, uma por linha — a fila de trabalho é a etapa 023, não esta.
+
+> Frescor do snapshot: a última coleta **bem-sucedida** foi a de 11/12 22:30 UTC. O cron é
+> horário (`3 * * * *`, `cancel-in-progress: false`), mas a fila de Actions do repositório está
+> saturada — as execuções de 12/12 00:53 e 02:00 terminaram `cancelled` e as seguintes não
+> chegaram a iniciar. Enquanto isso durar, todo documento que se diz "vivo" está com ~1 dia de
+> atraso: não é o banco mudando, é a coleta não rodando.
+
+> Estado do `supabase/schema.sql`: a cópia no repo ainda mostra a policy permissiva de
+> `nps_surveys` (`schema.sql:28903`, `USING (true)`) porque o arquivo não foi regerado depois da
+> remoção. Ela não existe em produção. Enquanto o arquivo não for regerado, use a seção gerada
+> no fim deste documento ou o snapshot como fonte.
+
+## Cobertura executável — onde cada coisa realmente roda
+
+Cobertura que não executa não é cobertura. A coluna "roda em" é o estado medido em
+12/12/2026, não a intenção:
+
+| Arquivo | O que cobre | Roda em |
+| --- | --- | --- |
+| `src/hooks/rolePermissions.test.ts` | permissão declarada × policy viva | **todo PR** — `npx vitest run`, job `test` do `pr-checks.yml` |
+| `supabase/tests/rls_test_suite.sql`, `rls_cadeia_de_dinheiro_assertions.sql`, `rls_desempenho_por_papel_assertions.sql` | grants e policies contra o banco | **job `sql-tests`**, quando `SUPABASE_DB_URL` existe; sem o secret o runner emite `::warning::` e sai 0 (`scripts/run-sql-tests.sh:88-90`) |
+| `tests/e2e/rls-scope-salesperson.spec.ts` | salesperson não lê/escreve linhas de terceiros (escopo positivo) | **não roda em PR** — o job `e2e` do `pr-checks.yml` só executa em `workflow_dispatch` (`if: github.event_name == 'workflow_dispatch'`) |
+| `tests/e2e/sales-markup-rls-salesperson.spec.ts` | mascaramento de custos | idem: só `workflow_dispatch` |
+| `tests/e2e/rls-authorization-edge-cases.spec.ts` | bloqueios anon/borda | idem: só `workflow_dispatch` |
+| `qa-exhaustive.yml` job `e2e-weekly` | os 4 projetos E2E, semanalmente | **segunda 03:00 UTC** (cron), e o job está vermelho desde 10/12 — ver etapa 040 |
+
+Ou seja: a prova automática de escopo por papel em **tela** existe mas não vigia a `main`
+diariamente; quem vigia policy no dia a dia é o `rolePermissions.test.ts` (regra declarada),
+o `sql-tests` (banco, quando há credencial) e a comparação gerada no fim deste documento.
 
 ## Como este documento se mantém verdadeiro
 
@@ -43,7 +72,7 @@ só é estável contra um snapshot fixo; por isso ele **não** está ligado ao C
 | `clients`           | `user_id` / `client_portfolio`        | carteira própria + policies legadas    | tudo                      | tudo    | Histórico de policies amplas — spec vigia                                                     |
 | `orders`            | `salesperson_id`/`user_id`            | próprios                               | tudo                      | tudo    | —                                                                                             |
 | `commissions`       | `salesperson_id`                      | próprios (leitura)                     | tudo                      | tudo    | Escrita só service/admin                                                                      |
-| `nps_surveys`       | `salesperson_id`                      | próprios                               | tudo                      | tudo    | Tinha policy `USING (true)` que anulava o escopo por OR (A-43) — removida em `20261217120000` |
+| `nps_surveys`       | `salesperson_id`                      | próprios                               | tudo                      | tudo    | Tinha policy `Authenticated users can view nps surveys` com `USING (true)`, que anulava o escopo por OR (A-43). **O defeito não existe mais em produção**: o snapshot de 11/12 22:43 traz 7 policies na tabela e nenhuma com `USING (true)` — SELECT, UPDATE e DELETE passam por `(salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())`. Nenhuma migration do repo prova a remoção (as três que citam a policy são a criação de 16/04 e os dois drops defensivos `20261218170000` e `20261219130000`, com versões datadas depois de hoje e portanto ainda não executadas): a remoção veio de SQL direto no painel. Os dois drops são `DROP POLICY IF EXISTS`, então rodar a fila de migrations não falha nem duplica. |
 | `call_recordings`   | `salesperson_id`                      | próprios                               | tudo                      | tudo    | Áudio em bucket privado                                                                       |
 | `quotes`            | `created_by`/`external_seller_id`     | próprios                               | tudo                      | tudo    | `quote_items` herda via FK da quote                                                           |
 | `user_mfa_settings` | `user_id`                             | só o próprio (totp_secret jamais vaza) | só o próprio              | tudo    | Segredo TOTP = coluna mais sensível                                                           |
@@ -61,7 +90,7 @@ só é estável contra um snapshot fixo; por isso ele **não** está ligado ao C
 
 <!-- gerado:inicio — não edite à mão -->
 
-Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
+Policies efetivas: **1050** em **420** objetos (fonte: snapshot `contexto`).
 
 - `public._internal_secrets` — 1 (ALL 1)
 - `public.ab_tests` — 1 (ALL 1)
@@ -80,7 +109,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.ai_agent_actions` — 1 (SELECT 1)
 - `public.ai_agent_runs` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
 - `public.ai_narrative_cache` — 2 (SELECT 1 · ALL 1)
-- `public.ai_sales_insights` — 1 (SELECT 1)
+- `public.ai_sales_insights` — 2 (SELECT 2)
 - `public.api_tokens` — 2 (SELECT 1 · ALL 1)
 - `public.app_config` — 2 (SELECT 1 · ALL 1)
 - `public.approval_decisions` — 2 (SELECT 1 · INSERT 1)
@@ -96,10 +125,10 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.battle_participants` — 4 (SELECT 1 · INSERT 2 · UPDATE 1)
 - `public.bitrix24_sync_logs` — 1 (SELECT 1)
 - `public.blocked_ips` — 1 (ALL 1)
-- `public.buying_committee` — 2 (SELECT 1 · ALL 1)
+- `public.buying_committee` — 3 (SELECT 1 · ALL 2)
 - `public.buying_committee_members` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.buying_signals` — 1 (SELECT 1)
-- `public.cadence_ab_assignments` — 2 (SELECT 1 · ALL 1)
+- `public.cadence_ab_assignments` — 3 (SELECT 1 · INSERT 1 · ALL 1)
 - `public.cadence_ab_tests` — 2 (SELECT 1 · ALL 1)
 - `public.cadence_advanced_stats` — 1 (SELECT 1)
 - `public.cadence_alert_templates` — 2 (SELECT 1 · ALL 1)
@@ -113,7 +142,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.call_conversation_metrics` — 2 (SELECT 1 · ALL 1)
 - `public.call_critical_moments` — 5 (SELECT 2 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.call_insights` — 2 (SELECT 1 · INSERT 1)
-- `public.call_intelligence_triggers` — 1 (SELECT 1)
+- `public.call_intelligence_triggers` — 2 (SELECT 1 · ALL 1)
 - `public.call_logs` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.call_metric_benchmarks` — 2 (SELECT 1 · ALL 1)
 - `public.call_objection_analysis` — 2 (SELECT 1 · ALL 1)
@@ -140,7 +169,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.clients` — 7 (SELECT 2 · INSERT 2 · UPDATE 2 · DELETE 1)
 - `public.coaching_actions` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.coaching_opportunities` — 2 (SELECT 1 · ALL 1)
-- `public.coaching_scorecard_config` — 1 (SELECT 1)
+- `public.coaching_scorecard_config` — 2 (SELECT 1 · ALL 1)
 - `public.coaching_sessions` — 3 (SELECT 1 · ALL 2)
 - `public.coaching_skill_benchmarks` — 2 (SELECT 1 · ALL 1)
 - `public.cohort_analyses` — 1 (ALL 1)
@@ -165,6 +194,8 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.credit_outbox` — 1 (SELECT 1)
 - `public.critical_moment_notifications` — 4 (SELECT 2 · INSERT 1 · UPDATE 1)
 - `public.cron_failure_alerts` — 1 (SELECT 1)
+- `public.cron_job_last_run` — 1 (SELECT 1)
+- `public.cron_job_last_run_cursor` — 1 (SELECT 1)
 - `public.cs_tickets` — 1 (SELECT 1)
 - `public.csat_ces_surveys` — 2 (SELECT 1 · ALL 1)
 - `public.custom_reports` — 2 (SELECT 1 · ALL 1)
@@ -216,7 +247,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.executive_briefings` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.expansion_opportunities` — 2 (SELECT 1 · ALL 1)
 - `public.expansion_playbooks` — 2 (SELECT 1 · ALL 1)
-- `public.experiment_assignments` — 2 (SELECT 1 · ALL 1)
+- `public.experiment_assignments` — 3 (SELECT 1 · INSERT 1 · ALL 1)
 - `public.experiment_variants` — 2 (SELECT 1 · ALL 1)
 - `public.experiments` — 2 (SELECT 1 · ALL 1)
 - `public.external_seller_map` — 2 (SELECT 1 · ALL 1)
@@ -264,7 +295,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.lead_source_configs` — 1 (SELECT 1)
 - `public.league_history` — 1 (SELECT 1)
 - `public.league_members` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
-- `public.leagues` — 1 (SELECT 1)
+- `public.leagues` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.login_alerts` — 2 (SELECT 1 · UPDATE 1)
 - `public.login_attempts` — 1 (SELECT 1)
 - `public.maintenance_log` — 1 (SELECT 1)
@@ -273,7 +304,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.migration_log` — 1 (ALL 1)
 - `public.monthly_sales_summary` — 1 (SELECT 1)
 - `public.mood_entries` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
-- `public.mql_qualifications` — 1 (ALL 1)
+- `public.mql_qualifications` — 2 (ALL 2)
 - `public.notification_preferences` — 5 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1 · ALL 1)
 - `public.notifications` — 7 (SELECT 3 · INSERT 2 · UPDATE 1 · DELETE 1)
 - `public.nps_surveys` — 7 (SELECT 1 · INSERT 2 · UPDATE 2 · DELETE 2)
@@ -297,23 +328,23 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.pipeline_coverage_recommendations` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.pipeline_coverage_snapshots` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.pipeline_inspection_snapshots` — 2 (SELECT 1 · INSERT 1)
-- `public.pipeline_inspections` — 2 (SELECT 1 · INSERT 1)
+- `public.pipeline_inspections` — 3 (SELECT 2 · INSERT 1)
 - `public.pipeline_stages` — 5 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1 · ALL 1)
 - `public.pipelines` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
-- `public.plan_rollback_ddl` — 1 (ALL 1)
+- `public.plan_rollback_ddl` — 2 (SELECT 1 · ALL 1)
 - `public.playbook_items` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.playbook_progress` — 6 (SELECT 2 · INSERT 1 · UPDATE 1 · DELETE 1 · ALL 1)
 - `public.playbooks` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.portfolio_settings` — 3 (SELECT 2 · ALL 1)
 - `public.price_alerts` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
 - `public.price_history` — 2 (SELECT 1 · INSERT 1)
-- `public.price_protection_rules` — 1 (SELECT 1)
-- `public.pricing_rules` — 1 (SELECT 1)
+- `public.price_protection_rules` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
+- `public.pricing_rules` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.prize_wheel_prizes` — 2 (SELECT 1 · ALL 1)
 - `public.prize_wheel_spins` — 2 (SELECT 1 · INSERT 1)
-- `public.product_stock_log` — 1 (SELECT 1)
+- `public.product_stock_log` — 2 (SELECT 1 · INSERT 1)
 - `public.product_usage` — 1 (SELECT 1)
-- `public.product_usage_events` — 2 (SELECT 1 · INSERT 1)
+- `public.product_usage_events` — 3 (SELECT 1 · INSERT 2)
 - `public.product_usage_summary` — 2 (SELECT 1 · ALL 1)
 - `public.products` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.progressive_goals` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
@@ -354,7 +385,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.reauthentication_requests` — 3 (SELECT 1 · INSERT 1 · DELETE 1)
 - `public.renewals` — 2 (SELECT 1 · ALL 1)
 - `public.report_embed_tokens` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
-- `public.report_executions` — 1 (SELECT 1)
+- `public.report_executions` — 2 (SELECT 1 · INSERT 1)
 - `public.report_schedules` — 1 (ALL 1)
 - `public.revenue_forecasts` — 2 (SELECT 1 · ALL 1)
 - `public.role_permissions` — 2 (SELECT 1 · ALL 1)
@@ -446,6 +477,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.webauthn_credentials` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.webhook_allowed_domains` — 1 (ALL 1)
 - `public.webhook_deliveries` — 1 (SELECT 1)
+- `public.webhook_dispatch_rate` — 1 (SELECT 1)
 - `public.webhook_events` — 1 (ALL 1)
 - `public.webhook_inbound_dedupe` — 2 (SELECT 1 · ALL 1)
 - `public.webhook_inbound_log` — 2 (SELECT 1 · ALL 1)
