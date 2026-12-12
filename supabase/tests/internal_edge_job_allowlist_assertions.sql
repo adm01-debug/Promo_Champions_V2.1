@@ -5,23 +5,33 @@
 -- funcao voltar a ter os nomes no corpo em vez de consultar
 -- public.internal_edge_job_allowlist, o teste falha.
 --
--- pre-migration: SELECT CASE WHEN to_regclass('public.internal_edge_job_allowlist') IS NOT NULL THEN 1 ELSE 0 END
+-- pre-migration: SELECT CASE WHEN to_regclass('public.internal_edge_job_allowlist') IS NOT NULL AND to_regprocedure('public.post_internal_edge_job(text,integer,integer)') IS NOT NULL THEN 1 ELSE 0 END
 DO $t$
 DECLARE
   v_def text;
+  v_dispatch text;
 BEGIN
   v_def := pg_get_functiondef('public.trigger_internal_edge_job(text)'::regprocedure);
+  v_dispatch := pg_get_functiondef('public.post_internal_edge_job(text, integer, integer)'::regprocedure);
 
   IF position('internal_edge_job_allowlist' in v_def) = 0 THEN
     RAISE EXCEPTION 'trigger_internal_edge_job voltou a carregar a allowlist literal';
   END IF;
 
-  IF position('net.http_post' in v_def) = 0 THEN
+  -- Desde 20261219310000 o disparo e delegado ao dispatcher com retry, entao o
+  -- http_post mora em post_internal_edge_job. O contrato aqui e que o caminho
+  -- do trigger leve ao despacho — direto ou delegado —, nunca que ele suma.
+  IF v_def !~* 'net\.http_post|post_internal_edge_job' THEN
     RAISE EXCEPTION 'trigger_internal_edge_job perdeu o despacho http_post';
   END IF;
 
-  IF position('internal_edge_job_secrets_missing' in v_def) = 0 THEN
+  IF v_def !~* 'internal_edge_job_secrets_missing'
+     AND v_dispatch !~* 'internal_edge_job_secrets_missing' THEN
     RAISE EXCEPTION 'trigger_internal_edge_job perdeu a checagem de segredos';
+  END IF;
+
+  IF v_dispatch !~* 'net\.http_post' THEN
+    RAISE EXCEPTION 'post_internal_edge_job perdeu o despacho http_post';
   END IF;
 
   -- Todo job ativo que chama a funcao precisa estar na allowlist, senao o
