@@ -216,6 +216,16 @@ remote_checks() {
   echo "[sql-tests] remote — award_bonus_if_eligible_assertions.sql (concessao de premiacao decide no servidor)"
   remote_suite_psql award_bonus_if_eligible_assertions.sql || rc=1
 
+  # Etapa 163 (A-24) varredura de PII: as duas suites estavam no repo desde as
+  # migrations F2720 e F3066 e nunca eram chamadas -- guarda desligada, mesmo
+  # padrao da etapa 029. Ambas rodam em transacao propria (BEGIN/ROLLBACK) e
+  # declararam o que precisam para se auto-desativar se a migration nao estiver
+  # aplicada (coluna jsonb / edge_call_failures).
+  echo "[sql-tests] remote — jsonb_pii_varredura_assertions.sql (PII em coluna jsonb livre e varrida)"
+  remote_suite_psql jsonb_pii_varredura_assertions.sql --single-transaction || rc=1
+  echo "[sql-tests] remote — quote_to_sale_audit_failure_assertions.sql (falha de auditoria na conversao fica visivel)"
+  remote_suite_psql quote_to_sale_audit_failure_assertions.sql --single-transaction || rc=1
+
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
