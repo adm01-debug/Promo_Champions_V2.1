@@ -95,6 +95,14 @@ function runSuite(file, extraEnv = {}) {
     );
     return { code: 0, out };
   } catch (err) {
+    if (err.code === 'ENOENT') {
+      console.error(
+        '[deno-suite] `deno` não foi encontrado no PATH. Instale o Deno 2.9.x ' +
+          '(https://docs.deno.com/runtime/getting_started/installation/) ou rode apenas ' +
+          '`npm run ci` (sem os testes de backend).',
+      );
+      process.exit(2);
+    }
     return {
       code: err.status ?? 1,
       out: `${err.stdout ?? ''}\n${err.stderr ?? ''}`,
