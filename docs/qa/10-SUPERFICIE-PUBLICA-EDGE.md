@@ -81,3 +81,26 @@ done < lista-de-funcoes.txt
 
 `401`/`403` = gateway fechado. Qualquer outro código = aberto (o handler
 respondeu). Rodar depois de qualquer deploy que mexa em `config.toml`.
+
+## Verificação automática (etapa 161)
+
+`scripts/check-edge-surface.mjs` compara, a cada dia, o `supabase/config.toml`
+com o `verify_jwt` efetivo que a Management API devolve
+(`GET /v1/projects/<ref>/functions`). Usa a API, e **não** sonda o endpoint com
+`POST`: sonda executa o handler em produção; a API só lê a configuração.
+
+O workflow `Edge Surface Drift` roda por agenda (`17 6 * * *`), por
+`workflow_dispatch` e em PR que toque o `config.toml` ou o próprio script.
+
+Por que **aviso** e não bloqueio: a divergência de hoje (7 abertas de fato
+contra 30 declaradas) é a etapa 160, que é decisão do dono. Bloqueio agora
+deixaria a CI vermelha sem corrigir nada. A promoção a bloqueio é o mesmo
+cuidado da etapa 039: uma semana limpa primeiro — então
+`workflow_dispatch` com `mode=block`, e depois fixar o default.
+
+O relatório também lista duas dívidas que **não** são divergência de segurança,
+mas importam para não perder trabalho: função declarada sem deploy (existe no
+repositório e não em produção) e função deployada sem bloco no `config.toml`.
+
+Sem `SUPABASE_ACCESS_TOKEN` o passo avisa e sai 0 — PR de fork não recebe
+segredo, e credencial ausente não pode virar PR vermelha.
