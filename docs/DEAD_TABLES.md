@@ -179,3 +179,15 @@ Uso deliberadamente parcial (não é falha de entrega; precisa de decisão):
 
 Migrations desta entrega aguardam aprovação do dono (DDL em produção): `20261215143417`, `20261216030000`,
 `20261216051501..04`, `20261216093817`, `20261216100000`, `20261216110000`, `20261216120000`.
+
+### Registro da aplicacao em producao (2026-12-12)
+
+A migration `20261219320000_drop_tabelas_orfas_classificadas.sql` (lista da secao D, classificada em 24/11) rodou
+em producao e **abortou na propria guarda**: as unicas duas tabelas com linha eram as que ganharam produtor em
+`20261216100000` — `cadence_advanced_stats=2` e `salesperson_performance_telemetry=168`. Nenhum `DROP` executou.
+
+Medicao que confirma a decisao da secao E: as 22 tabelas da secao D tem leitor em `src/` (hooks, paginas e
+testes), e as do lote `20261215143417` (preco, estoque, experimentos, `ab_tests`, `cadence_ab_assignments`)
+ganharam caminho de escrita sob RLS. Por isso a migration foi reescrita como **no-op desarmado**: a secao D fica
+como historico, nao como fila de execucao. Remocao real de tabela morta volta a exigir o rito da secao C
+(30 dias de observacao + medicao nova) e nasce como migration propria, curta.
