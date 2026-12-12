@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.14.1 (#1305)",
+   "chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)",
    "fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)",
    "chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)",
-   "docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)",
-   "fix: desarma o DROP das tabelas orfas classificadas (#1278)",
-   "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)"
+   "docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d8d94a80cf9dafda2fc3a137071edf37b8b24e5b",
+  "commit": "dbf688c053e1bd8314158deb5d4fb1a59e85258a",
   "branch": "main",
-  "data_commit": "2026-12-12T16:56:28Z",
+  "data_commit": "2026-12-12T19:28:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "dbf688c",
+    "data": "2026-12-12",
+    "assunto": "chore(main): release 1.14.1 (#1305)"
+   },
+   {
+    "sha": "77c0dc1",
+    "data": "2026-12-12",
+    "assunto": "chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)"
+   },
    {
     "sha": "d8d94a8",
     "data": "2026-12-12",
@@ -121,19 +131,9 @@
     "sha": "07354a7",
     "data": "2026-12-09",
     "assunto": "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)"
-   },
-   {
-    "sha": "cd40b73",
-    "data": "2026-12-09",
-    "assunto": "feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)"
-   },
-   {
-    "sha": "8454efd",
-    "data": "2026-12-09",
-    "assunto": "docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)"
    }
   ],
-  "arquivos_mudados_7d": 833,
+  "arquivos_mudados_7d": 825,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -234,6 +234,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 6
    },
@@ -243,10 +247,6 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 277
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 11
    }
   ]
  },

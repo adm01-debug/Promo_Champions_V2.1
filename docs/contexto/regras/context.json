@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d8d94a80cf9dafda2fc3a137071edf37b8b24e5b",
+  "sha": "dbf688c053e1bd8314158deb5d4fb1a59e85258a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-12 17:36 UTC",
+  "generated_at": "2026-12-12 20:03 UTC",
   "files_total": 4488,
   "code_files": 4096,
   "code_lines": 579997
@@ -338408,10 +338408,31 @@
   }
  },
  "git": {
-  "sha": "d8d94a80cf9dafda2fc3a137071edf37b8b24e5b",
+  "sha": "dbf688c053e1bd8314158deb5d4fb1a59e85258a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "dbf688c",
+    "date": "2026-12-12",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.14.1 (#1305)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "77c0dc1",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "d8d94a8",
     "date": "2026-12-12",
@@ -338740,32 +338761,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "f329ae6",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix: sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION (#1180)",
-    "files": [
-     "src/integrations/supabase/contracts.test.ts",
-     "src/integrations/supabase/types.ts"
-    ]
-   },
-   {
-    "sha": "ad08e10",
-    "date": "2026-12-09",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    9
+    10
    ],
    [
     "package.json",
@@ -338776,8 +338777,16 @@
     5
    ],
    [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
+    2
+   ],
+   [
     "src/integrations/supabase/types.ts",
-    3
+    2
    ],
    [
     "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
@@ -338789,10 +338798,6 @@
    ],
    [
     "scripts/check-migrations.mjs",
-    2
-   ],
-   [
-    "src/integrations/supabase/contracts.test.ts",
     2
    ],
    [
@@ -338816,14 +338821,6 @@
     1
    ],
    [
-    ".release-please-manifest.json",
-    1
-   ],
-   [
-    "CHANGELOG.md",
-    1
-   ],
-   [
     "src/hooks/useEligibleBonuses.ts",
     1
    ],
@@ -338841,6 +338838,10 @@
    ],
    [
     "supabase/functions/broadcast-sale-notification/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/check-lead-sla/index.ts",
     1
    ]
   ]
