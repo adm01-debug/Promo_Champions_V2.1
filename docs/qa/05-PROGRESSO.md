@@ -48,7 +48,7 @@ Exemplo:
 - [A] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV** — migration na main (consolidação #1232), aguardando aplicação em produção.
 - [x] 026 — Revogar o DML anônimo nas tabelas de orçamento, pedido e itens — onda 1 — Alta · **APROV**
 - [A] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV** — PR aberta: `REVOKE ALL ON TABLE public._internal_secrets, public.daily_challenge_rotations FROM anon, authenticated` (migration `20261217160000`). Confirmados os 28+ leitores em `supabase/functions/` (diretos e via `_shared/secret-refs.ts`/`cron-job-auth.ts`) — todos usam `service_role`; zero leitura em `src/`. Verificado em Postgres 16 local descartável (schema mínimo replicado): antes, `anon` com GRANT mas `SELECT` devolve 0 linhas (policy); depois do `REVOKE`, `SELECT` como `anon` falha com "permission denied" (42501). Não verificado contra produção — depende do merge + `auto-apply-migrations.yml`. — migration na main (consolidação #1232), aguardando aplicação em produção.
-- [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
+- [A] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV** — lotes 191-198 em 8 migrations (20261219470000-20261219540000), 387 tabelas, PR #1304
 - [x] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV** — PR #1304 - a suite `supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql` ja existia no repo desde a 025 e **nunca era executada**: nao estava em `scripts/run-sql-tests.sh`, entao a guarda estava desligada. Agora roda no `remote` como ratchet de 18 tabelas (venda, cliente, dinheiro, orcamento, pedido e segredo): falha se `anon` tiver SELECT/INSERT/UPDATE/DELETE em qualquer uma, falha se o grant de `authenticated`/`service_role` for removido junto, falha se `authenticated` ler `_internal_secrets`, e falha se uma tabela protegida desaparecer. Declara `-- pre-migration:` sobre `report_embed_tokens` e se auto-desativa enquanto a 026 nao estiver em producao. A proposta de `ALTER DEFAULT PRIVILEGES` (tabela nova nascer fechada) continua pendente: o teste dela, `revoga_anon_em_ddl_assertions.sql`, exige o event trigger `revoga_anon_em_ddl_public`, que e DDL em producao e depende do dono
 - [A] 030 — Relatório público recusa origem fora da lista — onda 1 — PR aberta (junto com a 031; ex-#1131): a edge `report-embed-public` responde **403** quando o `Origin` não está em `allowed_origins` (lista vazia ou sem `Origin` = recusa). A UI exige ao menos uma origem e inclui o domínio do próprio app (é o `Origin` que a edge vê). NÃO VERIFICADO em runtime: precisa do deploy e de `curl` com `Origin` fora da lista. — 12/12/2026: function confirmada em produção (183 functions no log de deploy); o 404 de token inexistente responde antes da checagem de Origin, e não há token válido nesta sessão, então o 403 não foi exercitado. Pendente: testar um embed real com origem fora da lista.
 - [x] 031 — Limite do relatório público vira persistente — onda 1 — PR aberta (junto com a 030; ex-#1132), **contém DDL**: saiu o `new Map()` e entrou `check_report_embed_rate`, que grava em `report_embed_rate` por token. Só fecha quando a migration `20261217090000` for aplicada e 61 chamadas em 1 minuto devolverem 429.
@@ -233,14 +233,14 @@ Exemplo:
 
 ## Onda 8 — Higiene, CI e observabilidade
 
-- [ ] 191 — Revogar o grant anônimo — lote de gamificação e corrida — onda 8 — Média · **APROV**
-- [ ] 192 — Revogar o grant anônimo — lote de cadências e sequências — onda 8 — Média · **APROV**
-- [ ] 193 — Revogar o grant anônimo — lote de relatórios e BI — onda 8 — Média · **APROV**
-- [ ] 194 — Revogar o grant anônimo — lote de coaching e avaliação — onda 8 — Média · **APROV**
-- [ ] 195 — Revogar o grant anônimo — lote de integrações e webhooks — onda 8 — Média · **APROV**
-- [ ] 196 — Revogar o grant anônimo — lote de administração e configuração — onda 8 — Média · **APROV**
-- [ ] 197 — Revogar o grant anônimo — lote de atividades, agenda e notificações — onda 8 — Média · **APROV**
-- [ ] 198 — Revogar o grant anônimo — lote de as tabelas restantes — onda 8 — Média · **APROV**
+- [A] 191 — Revogar o grant anônimo — lote de gamificação e corrida — onda 8 — Média · **APROV** — PR #1304, migration 20261219470000: 23 tabelas; producao responde 200 para anon em todas elas hoje (sonda HTTP); PR #1304
+- [A] 192 — Revogar o grant anônimo — lote de cadências e sequências — onda 8 — Média · **APROV** — PR #1304, migration 20261219480000: 17 tabelas; idem, grant anon aberto confirmado por sonda; PR #1304
+- [A] 193 — Revogar o grant anônimo — lote de relatórios e BI — onda 8 — Média · **APROV** — PR #1304, migration 20261219490000: 12 tabelas; idem; PR #1304
+- [A] 194 — Revogar o grant anônimo — lote de coaching e avaliação — onda 8 — Média · **APROV** — PR #1304, migration 20261219500000: 8 tabelas; idem; PR #1304
+- [A] 195 — Revogar o grant anônimo — lote de integrações e webhooks — onda 8 — Média · **APROV** — PR #1304, migration 20261219510000: 20 tabelas; idem; PR #1304
+- [A] 196 — Revogar o grant anônimo — lote de administração e configuração — onda 8 — Média · **APROV** — PR #1304, migration 20261219520000: 5 tabelas; idem (app_settings nao existe em producao, ficou fora); PR #1304
+- [A] 197 — Revogar o grant anônimo — lote de atividades, agenda e notificações — onda 8 — Média · **APROV** — PR #1304, migration 20261219530000: 5 tabelas; idem; PR #1304
+- [A] 198 — Revogar o grant anônimo — lote de as tabelas restantes — onda 8 — Média · **APROV** — PR #1304, migration 20261219540000: 297 tabelas restantes; idem; PR #1304
 - [ ] 199 — Remover gatilhos duplicados de `updated_at` — as 25 tabelas de maior volume de escrita — onda 8 — Média · **APROV**
 - [ ] 200 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV**
 - [ ] 201 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV**
