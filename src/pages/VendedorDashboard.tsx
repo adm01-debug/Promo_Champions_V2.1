@@ -39,6 +39,8 @@ import { PersonalAssistantSummaryCard } from '@/components/dashboard/PersonalAss
 import { MyAssignedTasks } from '@/components/dashboard/MyAssignedTasks';
 import { ClientContactAlertsWidget } from '@/components/vendedor/ClientContactAlertsWidget';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { useUserRoles } from '@/hooks/useUserRoles';
 
 import { formatBRL } from '@/lib/money';
 interface Sale {
@@ -216,10 +218,27 @@ const StatCard = ({
   );
 };
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Etapa 115: a rota era "autenticado, qualquer id" e este painel mostra
+ * comissao. O feed de vitorias e o ranking dão o link para todos os papeis,
+ * entao qualquer vendedor abria `/vendedor/<id-de-outro>` e via o dinheiro do
+ * colega. Agora: admin/gestor ve qualquer um, vendedor ve o proprio id.
+ * O `id` tambem passa a ser validado como UUID — ele vai por concatenacao
+ * para dentro de `.or(...)`, e filtro montado assim e porta de injecao.
+ */
 const VendedorDashboard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data, isLoading, error } = useVendedorData(id || '');
+  const { salesperson: me } = useAuth();
+  const { isAdminOrManager, isLoadingCurrentRole: rolesLoading } = useUserRoles();
+
+  const idEhUuid = !!id && UUID_RE.test(id);
+  const podeVer = isAdminOrManager || (!!me?.id && me.id === id);
+  const bloqueado = !rolesLoading && (!idEhUuid || !podeVer);
+
+  const { data, isLoading, error } = useVendedorData(bloqueado ? '' : id || '');
 
   const { salesperson, goal, currentSales, previousSales, allSales } = data || {
     salesperson: null as never,
@@ -274,6 +293,29 @@ const VendedorDashboard = () => {
     goal > 0 && daysRemaining > 0
       ? Math.max(0, (goal - totalRevenue) / daysRemaining)
       : 0;
+
+  if (bloqueado) {
+    return (
+      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-section-title mb-2">
+            {idEhUuid ? 'Acesso negado a este painel' : 'Endereço inválido'}
+          </h2>
+          <p className="text-muted-foreground mb-4">
+            {idEhUuid
+              ? 'O painel de outro vendedor mostra comissão e meta. Só admin ou gestor abre o painel de outra pessoa.'
+              : 'O identificador do vendedor precisa ser um UUID válido.'}
+          </p>
+          <Link to={me?.id ? `/vendedor/${me.id}` : '/vendedores'}>
+            <Button variant="outline">
+              {me?.id ? 'Ir para o meu painel' : 'Voltar para Vendedores'}
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!isLoading && (error || !data)) {
     return (
