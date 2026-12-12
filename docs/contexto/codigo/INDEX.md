@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f6f859cc8e8c8a2906589261c4bfc3d5d3f0f4cd` (2026-12-11T23:00:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d8d94a80cf9dafda2fc3a137071edf37b8b24e5b` (2026-12-12T16:56:28Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4483 |
 | arquivos_codigo | 3236 |
-| linhas_codigo | 529621 |
+| linhas_codigo | 529627 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -650,27 +650,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31513 nós · 90749 arestas · 1493 comunidades · grafo do commit `f6f859cc`
-- comunidades maiores: Card (680), schema.sql (630), Parcial (501) (495), Button (475), lucide-react (458), Índice (395), react (365), Badge (363), Input (348), getCorsHeaders (327), Parcial (325) (325), public (290)
+- 31514 nós · 90751 arestas · 1471 comunidades · grafo do commit `d8d94a80`
+- comunidades maiores: Card (1094), Button (824), schema.sql (653), Parcial (501) (495), Índice (395), Badge (379), vitest (332), getCorsHeaders (331), react (326), Parcial (325) (323), @tanstack/react-query (303), public (303)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (24)
+- docs/qa/05-PROGRESSO.md (26)
 - package.json (22)
-- src/integrations/supabase/types.ts (20)
+- src/integrations/supabase/types.ts (21)
 - package-lock.json (18)
 - scripts/run-sql-tests.sh (13)
 - .github/workflows/pr-checks.yml (10)
 - deno.lock (7)
 - scripts/automation.config.json (7)
 - .github/workflows/qa-exhaustive.yml (6)
-- src/components/pipeline/PipelineBoard.tsx (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
 - .github/workflows/deploy.yml (5)
 - CHANGELOG.md (5)
 - docs/estado/policies-snapshot.json (5)
+- src/components/layout/sidebar/sidebarMenuData.ts (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -818,7 +818,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/RLS_AUDIT_QUERIES.md` — Queries de auditoria RLS / grants — executar no banco real (187 linhas)
 - `docs/RLS_MATRIX.md` — Matriz RLS — tabela × papel (588 linhas)
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
-- `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (369 linhas)
+- `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (388 linhas)
 - `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (82 linhas)
 - `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
 - `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (137 linhas)
@@ -844,6 +844,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.14.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.13.0...promo-champions-v2-v1.14.0) (2026-12-11)
 
 ## Últimos commits
+- 2026-12-12 `d8d94a8` fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)
+- 2026-12-12 `2a6277e` chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)
+- 2026-12-12 `e8a0011` docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)
 - 2026-12-11 `f6f859c` fix: desarma o DROP das tabelas orfas classificadas (#1278)
 - 2026-12-11 `f1515fb` fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)
 - 2026-12-11 `99e4647` chore(main): release 1.14.0 (#1077)
@@ -856,9 +859,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `73b5b35` docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)
 - 2026-12-10 `d2ce92c` docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)
 - 2026-12-10 `7c6ae9a` docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)
-- 2026-12-10 `aa3f3cb` fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)
-- 2026-12-10 `f9f24f3` docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)
-- 2026-12-10 `918b622` docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

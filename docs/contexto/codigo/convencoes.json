@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)",
+   "chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)",
+   "docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)",
    "fix: desarma o DROP das tabelas orfas classificadas (#1278)",
-   "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)",
-   "chore(main): release 1.14.0 (#1077)",
-   "fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)",
-   "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)"
+   "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

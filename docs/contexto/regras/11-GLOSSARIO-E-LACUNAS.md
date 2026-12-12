@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f6f859cc8e` · branch `main` · 2026-12-12 04:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d8d94a80cf` · branch `main` · 2026-12-12 17:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -95,7 +95,7 @@
 | `commission_bonus_awards` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `commission_bonuses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `commission_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `commissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `commissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `committee_coverage_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `committee_extraction_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `competitive_chat_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |

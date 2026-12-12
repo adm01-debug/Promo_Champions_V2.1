@@ -18043,7 +18043,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26858,
+   "linhas": 26864,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
