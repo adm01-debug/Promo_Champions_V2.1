@@ -30,6 +30,24 @@ Referenciada pelo CLAUDE.md §1 (regras de migration).
   - `REVOKE ALL ... FROM PUBLIC, anon` + `GRANT` mínimo + checagem de role
     no corpo. Preferir `SECURITY INVOKER` quando possível.
 
+### Tabela de uso exclusivo do servidor: negar por policy **e** por grant
+
+Tabela que só `service_role` acessa (segredo, cache interno, rotação de desafio)
+precisa de **duas** camadas:
+
+```sql
+ALTER TABLE public.<tabela> ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "<tabela>_deny_all" ON public.<tabela> FOR ALL USING (false) WITH CHECK (false);
+REVOKE ALL ON TABLE public.<tabela> FROM PUBLIC, anon, authenticated;
+```
+
+A policy `USING (false)` sozinha ainda devolve HTTP 200 com `[]` ao papel
+anônimo — o grant existe e a resposta vaza a existência da tabela. Com o
+`REVOKE`, a resposta vira `401 / 42501`. Não remova a policy ao acrescentar o
+revoke: as duas juntas são o padrão (etapa 182, conferido em 12/12/2026:
+`_internal_secrets`, `daily_challenge_rotations` e `geocode_cache` respondem
+`42501` ao papel anônimo).
+
 ## updated_at obrigatório
 
 Toda tabela mutável tem trigger:
