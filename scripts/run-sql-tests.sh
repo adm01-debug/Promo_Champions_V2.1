@@ -188,6 +188,12 @@ remote_checks() {
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
 
+  # Etapa 237: quorum de aprovacao e contagem de pessoas distintas, nao de
+  # cliques; prazo vencido fecha como expirada. Grava fixture em auth.users
+  # dentro da transacao e desfaz no ROLLBACK. Respeita `-- pre-migration:`.
+  echo "[sql-tests] remote — quorum_aprovacao_assertions.sql (quorum conta pessoas, nao cliques)"
+  remote_suite_psql quorum_aprovacao_assertions.sql || rc=1
+
   # Etapa 235 (A-43, A-148): nenhuma das tabelas de desempenho/previsao/aprovacao
   # pode ter policy permissiva USING(true) -- por OR, uma so reabre a tabela
   # inteira. Declara `-- pre-migration:` e e pulada ate as etapas 018-022
