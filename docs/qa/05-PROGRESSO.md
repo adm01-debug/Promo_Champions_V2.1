@@ -179,8 +179,8 @@ Exemplo:
 - [ ] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta
 - [ ] 144 — Tirar o mock que substitui a regra sob teste — onda 5 — Alta
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
-- [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
-- [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
+- [x] 146 — Criar os testes que faltam para comissão — onda 5 — Alta — evidência: `supabase/tests/commission_status_transitions_assertions.sql` (matriz de 13 transições, inclusive as recusadas) + `src/pages/CommissionRules.test.tsx` (4 asserções: lista, cria sem `id`, edita preservando `id` — sem duplicar regra —, exclui só a regra escolhida). 8/8 verdes com o teste de 147.
+- [x] 147 — Criar o teste de concessão de premiação — onda 5 — Alta — evidência: `src/hooks/useAutoAwardBonuses.test.tsx` (4 asserções contra o hook de concessão: envia só `bonus_id`/valor/tipo, nunca `salesperson_id` nem `status`; não premia em painel alheio; não dispara sem sessão; não reenvia em re-render). 4/4 verdes.
 - [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
 - [ ] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média
 - [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
@@ -277,11 +277,11 @@ Exemplo:
 - [x] 232 — Criar o procedimento que mantém a matriz de RLS verdadeira — onda 8 — Média — `node scripts/gerar-rls-matriz.mjs` gera a seção efetiva de `docs/RLS_MATRIX.md` a partir do snapshot `contexto` (1026 policies, 417 objetos) e `--check` sai 0; não está ligado ao CI (snapshot muda a cada ~10 min)
 - [ ] 233 — Atualizar a documentação da API com a realidade dos endpoints — onda 8 — Média
 - [ ] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 8 — Média
-- [ ] 235 — Criar o teste de RLS por papel para as tabelas de desempenho — onda 8 — Alta
+- [x] 235 — Criar o teste de RLS por papel para as tabelas de desempenho — onda 8 — Alta — evidência: `supabase/tests/rls_desempenho_por_papel_assertions.sql`, registrada no `scripts/run-sql-tests.sh:196`. Prova no catálogo vivo que nenhuma tabela de desempenho/previsão/aprovação tem policy permissiva `USING(true)`, que por OR reabriria a tabela inteira.
 - [x] 236 — Criar o teste de RLS por papel para a cadeia de dinheiro — onda 8 — Alta — `supabase/tests/rls_cadeia_de_dinheiro_assertions.sql` (19 asserções, BEGIN/ROLLBACK) registrada em `scripts/run-sql-tests.sh`; conferida contra as policies do snapshot `contexto` e provada num Postgres local com réplica das policies (verde no estado correto; vermelha ao injetar `USING (true)`, INSERT aberto ou RLS desligada); execução contra produção fica a cargo do job de SQL da PR
-- [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
+- [x] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média — evidência: `supabase/tests/approval_quorum_assertions.sql` (novo, 5 asserções assumindo o papel de 3 aprovadores reais: 1 de 2 não aprova; voto repetido recusado; quórum fechado aprova; vencida fecha como `expired`; rejeição encerra na hora) + registro no `run-sql-tests.sh:203`. Prova de regressão em Postgres descartável: REPROVA na RPC que ignora `required_approvers` (`FAIL(237.1)`) e PASSA com a migration `20261219210000`. Front já coberto em `src/hooks/admin/useApprovalWorkflows.test.tsx:149-201`.
 - [ ] 238 — Criar o teste do mapeamento de status de cotação externa — onda 8 — Alta
-- [ ] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta
+- [x] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta — evidência: `supabase/tests/comissao_reabertura_venda_assertions.sql`, registrada no `scripts/run-sql-tests.sh:166`. Prova pela definição de `handle_sale_commissions()` que o `ON CONFLICT (sale_id, salesperson_id) DO NOTHING` existe — sem ele, o segundo fechamento abortava o UPDATE de `sales` (A-02).
 - [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
 - [ ] 241 — Verificar e registrar o fechamento da Onda 2 — onda 8 — Alta
 - [ ] 242 — Verificar e registrar o fechamento da Onda 3 — onda 8 — Alta
