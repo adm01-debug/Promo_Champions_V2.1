@@ -1,13 +1,30 @@
 # Matriz RLS — tabela × papel
 
-Fonte: policies efetivas em `supabase/migrations/` (replay determinístico) +
-specs E2E. Cobertura executável:
+Fonte: `docs/estado/policies-snapshot.json` (snapshot das policies vivas,
+medido em **09/12/2026**; 1052 linhas de policy) para a metade **efetiva**, e
+`supabase/migrations/` para o replay determinístico. A metade **intenção** é
+regra de negócio escrita à mão — não sai do banco. Cada linha abaixo foi
+conferida contra `pg_policies`, não só contra a intenção (etapa 231).
 
-- `tests/e2e/rls-scope-salesperson.spec.ts` — salesperson não lê/escreve
-  linhas de terceiros (prova de escopo positiva).
-- `tests/e2e/sales-markup-rls-salesperson.spec.ts` — mascaramento de custos.
-- `tests/e2e/rls-authorization-edge-cases.spec.ts` — bloqueios anon/borda.
-- `src/hooks/rolePermissions.test.ts` — permissão declarada × policy viva.
+## Cobertura executável — o que roda de fato
+
+Quatro provas existem no repositório, mas **nem toda execução executa todas**:
+os três specs de RLS pulam quando faltam credenciais, então um CI verde pode
+significar "não rodou".
+
+| Prova                                            | Onde roda                                           | Quando é pulada                                                                   |
+| ------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `tests/e2e/rls-scope-salesperson.spec.ts`        | `PR Checks` → projeto Playwright `chromium-desktop` | sem `VITE_SUPABASE_URL`/`PUBLISHABLE_KEY` ou sem sessão gerada por `global-setup` |
+| `tests/e2e/sales-markup-rls-salesperson.spec.ts` | idem                                                | idem (e o caso de dono exige sessão que seja `salesperson`, não admin/manager)    |
+| `tests/e2e/rls-authorization-edge-cases.spec.ts` | idem                                                | sem `VITE_SUPABASE_URL`/`PUBLISHABLE_KEY` (usa a chave anon, dispensa sessão)     |
+| `src/hooks/rolePermissions.test.ts`              | `Unit Tests` (Vitest)                               | nunca — roda sempre, sem rede                                                     |
+
+O job inteiro de E2E também é pulado quando os quatro secrets
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`,
+`E2E_TEST_PASSWORD`) não existem, por decisão de `scripts/e2e-precheck.mjs`.
+Consequência prática: **a matriz não é verificada automaticamente** — a
+cobertura acima é sinal, não garantia. O que garante hoje é o snapshot de
+policies comparado com esta tabela.
 
 ## Como este documento se mantém verdadeiro
 
@@ -37,18 +54,18 @@ só é estável contra um snapshot fixo; por isso ele **não** está ligado ao C
 
 ## Tabelas de maior risco e dono da linha
 
-| Tabela              | Dono da linha                         | salesperson                            | manager                   | admin   | Observações                                                                                   |
-| ------------------- | ------------------------------------- | -------------------------------------- | ------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| `sales`             | `salesperson_id`/`sdr_id`/`closer_id` | só as próprias (SELECT/INSERT/UPDATE)  | tudo (policies dedicadas) | tudo    | DELETE restrito a admin/manager                                                               |
-| `clients`           | `user_id` / `client_portfolio`        | carteira própria + policies legadas    | tudo                      | tudo    | Histórico de policies amplas — spec vigia                                                     |
-| `orders`            | `salesperson_id`/`user_id`            | próprios                               | tudo                      | tudo    | —                                                                                             |
-| `commissions`       | `salesperson_id`                      | próprios (leitura)                     | tudo                      | tudo    | Escrita só service/admin                                                                      |
-| `nps_surveys`       | `salesperson_id`                      | próprios                               | tudo                      | tudo    | Tinha policy `USING (true)` que anulava o escopo por OR (A-43) — removida em `20261217120000` |
-| `call_recordings`   | `salesperson_id`                      | próprios                               | tudo                      | tudo    | Áudio em bucket privado                                                                       |
-| `quotes`            | `created_by`/`external_seller_id`     | próprios                               | tudo                      | tudo    | `quote_items` herda via FK da quote                                                           |
-| `user_mfa_settings` | `user_id`                             | só o próprio (totp_secret jamais vaza) | só o próprio              | tudo    | Segredo TOTP = coluna mais sensível                                                           |
-| `login_attempts`    | — (auditoria de auth)                 | nada                                   | nada                      | leitura | Insert via service (auth hook)                                                                |
-| `user_2fa_log`      | `user_id`                             | só o próprio                           | nada                      | leitura | `REVOKE` + RLS reforçados na auditoria                                                        |
+| Tabela              | Dono da linha                         | salesperson                              | manager                         | admin                  | Observações                                                                                                                                                                                               |
+| ------------------- | ------------------------------------- | ---------------------------------------- | ------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sales`             | `salesperson_id`/`sdr_id`/`closer_id` | só as próprias (SELECT/INSERT/UPDATE)    | tudo (policies dedicadas)       | tudo                   | DELETE restrito a admin/manager                                                                                                                                                                           |
+| `clients`           | `user_id` / `client_portfolio`        | carteira própria + policies legadas      | tudo                            | tudo                   | Histórico de policies amplas — spec vigia                                                                                                                                                                 |
+| `orders`            | `salesperson_id`/`user_id`            | próprios                                 | tudo                            | tudo                   | —                                                                                                                                                                                                         |
+| `commissions`       | `salesperson_id`                      | próprios (leitura)                       | tudo                            | tudo                   | Escrita só service/admin                                                                                                                                                                                  |
+| `nps_surveys`       | `salesperson_id`                      | próprios                                 | tudo                            | tudo                   | Tinha policy `USING (true)` que anulava o escopo por OR (A-43) — removida em `20261217120000`                                                                                                             |
+| `call_recordings`   | `salesperson_id`                      | próprios                                 | tudo                            | tudo                   | Áudio em bucket privado                                                                                                                                                                                   |
+| `quotes`            | `created_by`/`external_seller_id`     | próprios                                 | tudo                            | tudo                   | `quote_items` herda via FK da quote                                                                                                                                                                       |
+| `user_mfa_settings` | `user_id`                             | nada por SELECT direto — próprio via RPC | nada por SELECT direto          | nada por SELECT direto | SELECT é `USING (false)` para `authenticated`: leitura só por RPC `SECURITY DEFINER` (`get_mfa_status()` filtra `user_id = auth.uid()`). Escrita só do próprio (INSERT/UPDATE com `auth.uid() = user_id`) |
+| `login_attempts`    | — (auditoria de auth)                 | nada                                     | nada                            | leitura                | Insert via service (auth hook)                                                                                                                                                                            |
+| `user_2fa_log`      | `user_id`                             | só o próprio                             | leitura (`is_admin_or_manager`) | leitura                | `REVOKE` + RLS reforçados na auditoria; a policy real é `auth.uid() = user_id OR is_admin_or_manager(auth.uid())` — **manager lê**, não só admin                                                          |
 
 ## Regras
 
