@@ -191,3 +191,35 @@ testes), e as do lote `20261215143417` (preco, estoque, experimentos, `ab_tests`
 ganharam caminho de escrita sob RLS. Por isso a migration foi reescrita como **no-op desarmado**: a secao D fica
 como historico, nao como fila de execucao. Remocao real de tabela morta volta a exigir o rito da secao C
 (30 dias de observacao + medicao nova) e nasce como migration propria, curta.
+
+## F. Divergencia entre o ledger e o banco real — `call_tracking` (etapa 159)
+
+`supabase/migrations/20260104182000_additional_tables.sql` declara
+`CREATE TABLE IF NOT EXISTS call_tracking (...)`, e a versao foi gravada no ledger por
+`20261117090000_marca_594_migrations_como_aplicadas.sql` como ja aplicada. **A tabela nao existe em producao.**
+
+Evidencia (reproduzida em 2026-12-12):
+
+| Verificacao | Resultado |
+| --- | --- |
+| `GET /rest/v1/call_tracking?select=*&limit=1` | HTTP 404 `PGRST205` — "Could not find the table 'public.call_tracking' in the schema cache" |
+| `GET /rest/v1/twilio_call_sessions?select=*&limit=1` (tabela irma) | HTTP 200 — existe e responde |
+| `grep -rn call_tracking` em `src/`, `supabase/functions/`, `scripts/`, `tools/`, `supabase/tests/` | 0 referencias de codigo; so documentacao |
+| `DROP TABLE ... call_tracking` em `supabase/migrations/` | 0 ocorrencias |
+| `call_tracking` em `supabase/schema.sql` | ausente |
+
+**Nada no aplicativo usa `call_tracking`.** O rastreamento de ligacao em uso e `twilio_call_sessions`
+(Twilio), que esta saudavel. O impacto em produto e zero.
+
+**Por que registrar em vez de corrigir:** nao e possivel decidir, so pelo repositorio, se a migration nunca
+rodou ou se rodou e a tabela foi derrubada a mao depois — o ledger nao tem marca de tempo de execucao por
+objeto. Criar a tabela so para "alinhar" produziria uma tabela morta nova; derrubar a versao do ledger exigiria
+`DELETE` no historico de migrations, o que nao se faz.
+
+**Consequencia para ambiente novo:** quem montar um banco a partir do ledger (`supabase db reset` ou replay)
+tera uma `call_tracking` vazia que producao nao tem. Por isso ela fica registrada aqui: se alguma consulta a
+`call_tracking` aparecer em codigo novo, ela funciona em ambiente reconstruido e **quebra em producao** — e a
+causa sera essa divergencia, nao a consulta.
+
+**Se algum dia a tabela for realmente necessaria:** criar migration nova com `IF NOT EXISTS` e um produtor e
+leitor reais; nunca reaproveitar a versao de 20260104182000, que ja esta marcada como aplicada.

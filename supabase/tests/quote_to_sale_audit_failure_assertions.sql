@@ -8,6 +8,9 @@
 -- devolve sucesso E existe o registro da falha.
 --
 -- Roda dentro de BEGIN/ROLLBACK proprio; nao deixa estado.
+--
+-- pre-migration: SELECT (to_regclass('public.edge_call_failures') IS NOT NULL
+-- pre-migration:         AND to_regprocedure('public.fn_convert_quote_to_sale(uuid)') IS NOT NULL)::int
 DO $$
 DECLARE
   v_uid   uuid;

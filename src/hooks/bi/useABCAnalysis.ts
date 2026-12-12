@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { WON_SALE_STATUSES } from '@/constants';
 
 interface ABCItem {
   name: string;
@@ -49,48 +48,19 @@ export const CONCENTRATION_WARNING_THRESHOLD_PCT = 50;
  */
 export const ABC_WINDOW_DAYS = 365;
 
-interface SaleRow {
-  amount: number | null;
-  product_name?: string | null;
-  client_name?: string | null;
-  client_id?: string | null;
-  created_at?: string | null;
+/** Linha de public.bi_abc_vendas (ver 20261219370000_bi_abc_agrega_no_banco.sql). */
+interface ABCAgregado {
+  eixo: 'produto' | 'cliente';
+  rotulo: string;
+  receita: number | null;
 }
 
-/**
- * Identidade do cliente numa venda: vem de `client_id`; `client_name` so entra
- * como rotulo de exibicao ou como chave quando `client_id` e nulo.
- */
-function resolveSaleClient(sale: SaleRow, clientNameById: Map<string, string>) {
-  const key = sale.client_id ?? (sale.client_name ? `name:${sale.client_name}` : null);
-  if (!key) return null;
-  const label =
-    (sale.client_id ? clientNameById.get(sale.client_id) : null) ??
-    sale.client_name ??
-    key;
-  return { key, label };
-}
-
-/** Receita por cliente dentro de [from, to), ja no formato de classifyABC. */
-function clientItemsInWindow(
-  sales: SaleRow[],
-  clientNameById: Map<string, string>,
-  from: number,
-  to: number
-) {
-  const map = new Map<string, { name: string; revenue: number }>();
-  sales.forEach(sale => {
-    const at = sale.created_at ? Date.parse(sale.created_at) : NaN;
-    if (!Number.isFinite(at) || at < from || at >= to) return;
-    const client = resolveSaleClient(sale, clientNameById);
-    if (!client) return;
-    const current = map.get(client.key);
-    map.set(client.key, {
-      name: client.label,
-      revenue: (current?.revenue || 0) + (sale.amount || 0),
-    });
-  });
-  return Array.from(map.values());
+/** Linha de public.bi_abc_janelas (ver 20261219380000_bi_abc_janelas_por_periodo.sql). */
+interface ABCJanela {
+  janela: 'recente' | 'anterior';
+  rotulo: string;
+  receita: number | null;
+  ancora: string | null;
 }
 
 function classifyABC(items: { name: string; revenue: number }[]): ABCItem[] {
@@ -120,81 +90,66 @@ export const useABCAnalysis = () => {
   return useQuery<ABCAnalysisResult>({
     queryKey: ['abc-analysis'],
     queryFn: async (): Promise<ABCAnalysisResult> => {
-      const [{ data: sales, error }, { data: clientRows, error: clientError }] =
-        await Promise.all([
-          supabase
-            .from('sales')
-            .select('amount, product_name, client_name, client_id, status, created_at')
-            .in('status', [...WON_SALE_STATUSES]),
-          supabase.from('clients').select('id, name'),
-        ]);
+      // A somatoria por produto e por cliente vem pronta do banco: antes o
+      // gancho baixava toda venda ganha e somava aqui, ficando um passo do teto
+      // de 1000 linhas do PostgREST (etapa 164, achado A-24).
+      const [
+        { data: agregado, error },
+        { data: janelas, error: janelaError },
+        { data: clientRows, error: clientError },
+      ] = await Promise.all([
+        supabase.from('bi_abc_vendas').select('eixo, rotulo, receita'),
+        supabase.from('bi_abc_janelas').select('janela, rotulo, receita, ancora'),
+        supabase.from('clients').select('id, name'),
+      ]);
 
       if (error) throw error;
+      if (janelaError) throw janelaError;
       if (clientError) throw clientError;
 
-      // sales.client_name repete o mesmo rotulo para clientes distintos, o que
-      // fundia dezenas de clientes num punhado de grupos e inflava a
-      // concentracao de receita. A identidade vem de client_id; client_name so
-      // entra como rotulo de exibicao ou como chave quando client_id e nulo.
+      // O rotulo do eixo cliente e a chave de identidade (client_id, ou
+      // 'name:<nome>' quando a venda nao tem cadastro) — a mesma regra que o
+      // banco usa. O nome de exibicao sai de `clients`.
       const clientNameById = new Map<string, string>(
         (clientRows || []).map(c => [c.id, c.name])
       );
+      const labelDaChave = (key: string) =>
+        clientNameById.get(key) ?? (key.startsWith('name:') ? key.slice(5) : key);
 
-      const productMap = new Map<string, number>();
-      const clientMap = new Map<string, { name: string; revenue: number }>();
+      const porEixo = (eixo: 'produto' | 'cliente') =>
+        (agregado || [])
+          .filter(row => row.eixo === eixo && row.rotulo !== null)
+          .map(row => ({
+            name: eixo === 'cliente' ? labelDaChave(row.rotulo!) : row.rotulo!,
+            revenue: row.receita ?? 0,
+          }));
 
-      (sales || []).forEach(sale => {
-        const amount = sale.amount || 0;
-        if (sale.product_name) {
-          productMap.set(
-            sale.product_name,
-            (productMap.get(sale.product_name) || 0) + amount
-          );
-        }
-        const client = resolveSaleClient(sale, clientNameById);
-        if (client) {
-          const current = clientMap.get(client.key);
-          clientMap.set(client.key, {
-            name: client.label,
-            revenue: (current?.revenue || 0) + amount,
-          });
-        }
-      });
+      const products = classifyABC(porEixo('produto'));
+      const clients = classifyABC(porEixo('cliente'));
 
-      const productItems = Array.from(productMap.entries()).map(([name, revenue]) => ({
-        name,
-        revenue,
-      }));
-      const clientItems = Array.from(clientMap.values());
+      const janela = (nome: 'recente' | 'anterior') =>
+        classifyABC(
+          (janelas || [])
+            .filter(row => row.janela === nome && row.rotulo !== null)
+            .map(row => ({ name: labelDaChave(row.rotulo!), revenue: row.receita ?? 0 }))
+        );
 
-      const products = classifyABC(productItems);
-      const clients = classifyABC(clientItems);
+      const clientsRecentWindow = janela('recente');
+      const clientsPreviousWindow = janela('anterior');
 
-      // Janelas ancoradas na venda ganha mais recente da propria base.
-      const WINDOW_MS = ABC_WINDOW_DAYS * 24 * 60 * 60 * 1000;
-      const timestamps = (sales || [])
-        .map(s => (s.created_at ? Date.parse(s.created_at) : NaN))
-        .filter(t => Number.isFinite(t));
-      const anchor = timestamps.length ? Math.max(...timestamps) + 1 : null;
+      // A ancora publicada pela view e a venda ganha mais recente; o gancho
+      // anterior somava +1 ms para medir a borda aberta da janela.
+      const ancoraMs = (janelas || [])
+        .map(row => (row.ancora ? Date.parse(row.ancora) : NaN))
+        .find(t => Number.isFinite(t));
+      const ancora = ancoraMs ?? null;
 
-      const clientsRecentWindow = anchor
-        ? classifyABC(
-            clientItemsInWindow(sales || [], clientNameById, anchor - WINDOW_MS, anchor)
-          )
-        : [];
-      const clientsPreviousWindow = anchor
-        ? classifyABC(
-            clientItemsInWindow(
-              sales || [],
-              clientNameById,
-              anchor - 2 * WINDOW_MS,
-              anchor - WINDOW_MS
-            )
-          )
-        : [];
+      // As duas janelas so ganham rotulo quando ambas tem dado — mesma regra
+      // do gancho anterior, que so rotulava quando as duas vinham preenchidas.
+      // A ancora e a venda ganha mais recente da base, publicada pela view.
       const windowLabel =
-        anchor && clientsRecentWindow.length && clientsPreviousWindow.length
-          ? `${ABC_WINDOW_DAYS} dias até ${new Date(anchor - 1).toLocaleDateString('pt-BR')}`
+        clientsRecentWindow.length && clientsPreviousWindow.length && ancora
+          ? `${ABC_WINDOW_DAYS} dias até ${new Date(ancora - 1).toLocaleDateString('pt-BR')}`
           : '';
 
       const countByClass = (items: ABCItem[]) => ({
@@ -203,8 +158,9 @@ export const useABCAnalysis = () => {
         C: items.filter(i => i.classification === 'C').length,
       });
 
-      const totalRevenue = (sales || []).reduce((sum, s) => sum + (s.amount || 0), 0);
-
+      // Receita total da curva de clientes. Venda sem produto e venda sem
+      // cliente (nem nome) continuam fora, como antes.
+      const totalRevenue = clients.reduce((sum, c) => sum + c.revenue, 0);
       // Único insight exibido: calculado a partir das vendas reais (concentração da receita).
       const neuralInsights: NeuralInsight[] = [];
       const topClients = clients.slice(0, 3);

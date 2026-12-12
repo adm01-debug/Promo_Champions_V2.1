@@ -4400,6 +4400,59 @@ export type Database = {
           },
         ]
       }
+      bi_abc_janelas: {
+        Row: {
+          ancora: string | null
+          janela: string | null
+          receita: number | null
+          rotulo: string | null
+          ultima_venda: string | null
+          vendas: number | null
+        }
+        Insert: {
+          ancora?: string | null
+          janela?: string | null
+          receita?: number | null
+          rotulo?: string | null
+          ultima_venda?: string | null
+          vendas?: number | null
+        }
+        Update: {
+          ancora?: string | null
+          janela?: string | null
+          receita?: number | null
+          rotulo?: string | null
+          ultima_venda?: string | null
+          vendas?: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      bi_abc_vendas: {
+        Row: {
+          eixo: string | null
+          receita: number | null
+          rotulo: string | null
+          ultima_venda: string | null
+          vendas: number | null
+        }
+        Insert: {
+          eixo?: string | null
+          receita?: number | null
+          rotulo?: string | null
+          ultima_venda?: string | null
+          vendas?: number | null
+        }
+        Update: {
+          eixo?: string | null
+          receita?: number | null
+          rotulo?: string | null
+          ultima_venda?: string | null
+          vendas?: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       clients: {
         Row: {
           activated_at: string | null
@@ -26521,6 +26574,16 @@ export type Database = {
       verify_reauth_request: {
         Args: { p_password?: string; p_request_id: string }
         Returns: boolean
+      }
+      bi_vendas_por_periodo: {
+        Args: { p_desde: string }
+        Returns: {
+          dia: string
+          mes: string
+          receita: number
+          semana: string
+          vendas: number
+        }[]
       }
       win_rate_breakdown: {
         Args: { _days?: number; _dimension?: string }
