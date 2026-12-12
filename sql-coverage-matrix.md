@@ -3,8 +3,8 @@
 Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 
 - Tabelas `public.*` criadas em migrations: **427**
-- Tocadas por ao menos uma suite: **97**
-- Sem nenhuma referência nas suites: **330**
+- Tocadas por ao menos uma suite: **100**
+- Sem nenhuma referência nas suites: **327**
 
 ## Cobertura por suite
 
@@ -28,6 +28,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `supabase/tests/internal_edge_job_allowlist_assertions.sql` | 1 |
 | `supabase/tests/jsonb_pii_varredura_assertions.sql` | 0 |
 | `supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql` | 16 |
+| `supabase/tests/quorum_aprovacao_assertions.sql` | 4 |
 | `supabase/tests/quote-to-sale-stress.sql` | 6 |
 | `supabase/tests/quote_to_sale_audit_failure_assertions.sql` | 5 |
 | `supabase/tests/retry_dispatcher_assertions.sql` | 2 |
@@ -55,9 +56,6 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `ai_agent_runs`
 - `ai_narrative_cache`
 - `ai_sales_insights`
-- `approval_decisions`
-- `approval_requests`
-- `approval_workflows`
 - `as`
 - `asset_usage_logs`
 - `audit_log`
@@ -386,6 +384,9 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `ai_agent_actions` | rls_test_suite |
 | `api_tokens` | credenciais_grants_diagnostics<br>rls_test_suite |
 | `app_config` | canonical_post_migration_assertions<br>dados_de_teste_diagnostics |
+| `approval_decisions` | quorum_aprovacao_assertions |
+| `approval_requests` | quorum_aprovacao_assertions |
+| `approval_workflows` | quorum_aprovacao_assertions |
 | `audit_logs` | quote_to_sale_audit_failure_assertions |
 | `automation_workflows` | rls_test_suite |
 | `available_spins` | credenciais_grants_diagnostics |
@@ -469,7 +470,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `territories` | conquista_territorio_e_conversao_coaching_assertions |
 | `territory_history` | conquista_territorio_e_conversao_coaching_assertions |
 | `to` | canonical_post_migration_assertions<br>conquista_territorio_e_conversao_coaching_assertions<br>quote-to-sale-stress<br>rls_test_suite |
-| `user_roles` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions<br>role_helpers_matrix_assertions |
+| `user_roles` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quorum_aprovacao_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions<br>role_helpers_matrix_assertions |
 | `webauthn_credentials` | credenciais_grants_diagnostics |
 | `win_loss_insights` | rls_test_suite |
 | `win_loss_patterns` | rls_test_suite |
