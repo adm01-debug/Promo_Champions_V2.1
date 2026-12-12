@@ -281,7 +281,7 @@ Exemplo:
 - [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
 - [x] 238 — Criar o teste do mapeamento de status de cotação externa — onda 8 — Alta — `status-mapping.test.ts` no tier unit: 10 testes verdes (deno 2.1, `deno test --no-lock`); inclui recusa de status desconhecido, sem default
 - [x] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta — `supabase/tests/comissao_reabertura_venda_assertions.sql` (prova `ON CONFLICT (sale_id, salesperson_id)`, recalcuo na reabertura e comissao paga intocavel), registrada em `scripts/run-sql-tests.sh:166` e auto-pulada por `-- pre-migration:` ate a etapa 067 ir a producao
-- [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
+- [x] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta — sondas de 2026-12-12 em `Verificações de fechamento de onda`: 005/007/038 verdes, 001 (cadastro publico aberto) e 004 (sem aprovador no environment) seguem abertas; achado novo do environment case -> PR #1300
 - [ ] 241 — Verificar e registrar o fechamento da Onda 2 — onda 8 — Alta
 - [ ] 242 — Verificar e registrar o fechamento da Onda 3 — onda 8 — Alta
 - [ ] 243 — Verificar e registrar o fechamento das Ondas 4 a 8 — onda 8 — Média
@@ -326,7 +326,25 @@ As etapas 240 a 243 pedem o registro consolidado por onda. Use esta seção para
 
 ### Onda 1 (etapa 240)
 
-_não executada_
+Executado em 2026-12-12, sondas rodadas contra o projeto `usyxfpqlsspldubptrdl` (produção).
+
+| Sonda | Estado inicial (auditoria) | Agora | Veredito |
+| --- | --- | --- | --- |
+| `GET /auth/v1/settings` -> `disable_signup` | `false` — cadastro público aberto | **`false`** | ❌ **etapa 001 aberta** |
+| 10 tabelas sensíveis no PostgREST anônimo (`sales`, `clients`, `client_portfolio`, `commissions`, `commission_bonus_awards`, `salespeople`, `sales_goals`, `user_roles`, `quotes`, `orders`) | HTTP 200 `[]` (grant de `anon` presente) | **401 em todas as 10** | ✅ 025 sem exposição na sonda atual (ver ressalva) |
+| `GET /functions/v1/get-client-ip` sem credencial | 200 | **401** (com a chave publishable continua 200) | ✅ endureceu |
+| `POST /functions/v1/new-device-alert` sem credencial | — | **401** | ✅ etapa 005 entregue |
+| `POST /functions/v1/notify-critical-pattern` sem credencial | — | **401** | ✅ etapa 007 entregue |
+| Secret `SUPABASE_DB_PASSWORD` no environment `Production` | ausente | **presente** | ⚠️ existe, mas o job não o recebia (ver abaixo) |
+| Ruleset `main-protection` (id 22148182) | — | **ativo**, com `pull_request`, `deletion`, `non_fast_forward` e `required_status_checks` | ✅ |
+
+**Ressalva sobre a célula de 025:** o 401 nas 10 tabelas não prova que o `REVOKE` foi aplicado — a publishable key sozinha não carrega JWT de `anon` na versão atual do gateway, então esta sonda mede coisa diferente da sonda original (feita com a anon key legada). O grant pode continuar lá. Quem transforma a célula em prova é a etapa 029, que cria o teste que impede o grant de voltar.
+
+**O que a sonda de deploy revelou (achado novo):** o environment do repositório chama `Production`, mas `.github/workflows/deploy.yml` declarava `environment: production`. GitHub não casa environment por case — o job entra num environment implícito vazio e todo secret dele chega em branco. Prova no run [48974850006](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/48974850006), step "Aplicar migrations pendentes": `SUPABASE_DB_PASSWORD:` vazio seguido de `##[warning]Secrets Supabase ausentes`. É por isso que todo deploy sai verde sem aplicar uma migration sequer. Correção na **PR #1300** (regra 8 — aguardando o dono).
+
+**Etapas da onda que continuam abertas:** 001 (cadastro público — configuração no painel do Supabase, não há diff), 004 (aprovador humano no environment `Production` — `protection_rules` = 0), 020, 023, 028, 035 e as que estão `[A]` aguardando a consolidação #1232 chegar em produção.
+
+**Veredito da Onda 1: não fechada.** 005, 007 e 038 estão verdes; o cadastro público segue aberto e o environment `Production` não tem aprovador — as duas etapas marcadas como críticas na entrada da onda.
 
 ### Onda 2 (etapa 241)
 
