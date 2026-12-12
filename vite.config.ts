@@ -1,10 +1,17 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import { resolve } from 'path';
-import { readdirSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+
+// Etapa 158 (A-15): nada no bundle dizia qual codigo estava no ar -- diante de
+// um problema ninguem sabia se o navegador rodava a release nova. A versao vem
+// do package.json e entra como <meta name="app-version"> no HTML de build.
+const appVersion = JSON.parse(
+  readFileSync(resolve(__dirname, 'package.json'), 'utf-8'),
+).version as string;
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -97,6 +104,14 @@ export default defineConfig({
     // Higiene: os .map sao gerados com sourcemap:'hidden' para dar pilha legivel ao
     // registro de erro (etapa 151). Depois do upload (quando ha token) eles nao podem
     // sobrar no pacote publicado — e a remocao nao pode depender do token existir.
+    // Etapa 158: injeta a versao real no HTML final. O placeholder fica em
+    // index.html para o arquivo continuar legivel sem build.
+    {
+      name: 'app-version-meta',
+      transformIndexHtml(html: string) {
+        return html.replaceAll('%APP_VERSION%', appVersion);
+      },
+    },
     // `enforce:'post'` mantem este closeBundle depois do plugin do Sentry.
     {
       name: 'remove-sourcemaps-after-upload',
