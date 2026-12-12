@@ -182,7 +182,7 @@ Exemplo:
 - [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
 - [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
-- [ ] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média
+- [x] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média · 12/12 · `enforceConsoleGuard()` no `afterEach` do `setup.ts`; prova: spec que emite `console.error` sem declarar reprova, com declaração passa (#1292)
 - [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
 - [ ] 151 — Ligar o destino do registro de erro do front — onda 5 — Alta · **APROV**
 - [x] 152 — Parar de dizer ao usuário que a equipe foi notificada — onda 5 — Alta — PR #672 - frase "equipe ja foi notificada" removida: grep por "notificada" em src/ sem ocorrencias
