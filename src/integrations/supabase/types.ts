@@ -26579,6 +26579,57 @@ export type Database = {
           vendas: number
         }[]
       }
+      bi_benchmark_do_ramo: {
+        Args: { p_cliente: string; p_days?: number; p_minimo?: number; p_ramo: string }
+        Returns: {
+          escopo: string
+          industry_avg: number
+          metric_name: string
+          unit: string
+        }[]
+      }
+      bi_compras_por_fornecedor: {
+        Args: { p_limit?: number }
+        Returns: {
+          fornecedor: string
+          itens: number
+          produtos: number
+          receita: number
+        }[]
+      }
+      bi_empresas_do_ramo: {
+        Args: { p_cliente?: string; p_ramo: string }
+        Returns: number
+      }
+      bi_sazonalidade_do_ramo: {
+        Args: { p_cliente?: string; p_months?: number; p_ramo: string }
+        Returns: {
+          avg_quotes_per_company: number
+          avg_revenue_per_company: number
+          companies_active: number
+          month: number
+          year: number
+        }[]
+      }
+      bi_top_clientes_do_periodo: {
+        Args: { p_ate: string; p_desde: string; p_limit?: number }
+        Returns: {
+          empresa: string
+          pedidos: number
+          receita: number
+          rotulo: string
+          tipo: string
+        }[]
+      }
+      bi_top_produtos_do_ramo: {
+        Args: { p_cliente?: string; p_days?: number; p_limit?: number; p_ramo: string }
+        Returns: {
+          growth_rate: number
+          product_id: string
+          product_name: string
+          total_sales: number
+        }[]
+      }
       win_rate_breakdown: {
         Args: { _days?: number; _dimension?: string }
         Returns: {

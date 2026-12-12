@@ -12,7 +12,9 @@ export const useClientSearch = (query: string) => {
         queryBuilder = queryBuilder.ilike('name', `%${query}%`);
       }
 
-      const { data, error } = await queryBuilder.limit(10);
+      // Com menos de 2 letras a lista e a sugestao inicial; sem ordem ela vinha
+      // em ordem arbitraria do banco e mudava a cada recarga.
+      const { data, error } = await queryBuilder.order('name').limit(10);
 
       if (error) throw error;
       return data;

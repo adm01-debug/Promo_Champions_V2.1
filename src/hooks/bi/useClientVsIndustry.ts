@@ -92,35 +92,21 @@ export const useClientVsIndustry = (clientId?: string, ramoAtividade?: string) =
     queryFn: async (): Promise<ClientVsIndustryRow[]> => {
       if (!clientId || !ramoAtividade) return [];
 
-      const { data: doRamo, error: erroRamo } = await supabase
-        .from('clients')
-        .select('id')
-        .ilike('ramo_atividade', ramoAtividade)
-        .neq('id', clientId)
-        .is('deleted_at', null);
-      if (erroRamo) throw erroRamo;
+      const { data, error } = await supabase.rpc('bi_benchmark_do_ramo', {
+        p_ramo: ramoAtividade,
+        p_cliente: clientId,
+        p_days: JANELA_DIAS,
+        p_minimo: MIN_EMPRESAS_SETOR,
+      });
+      if (error) throw error;
 
-      const idsDoSetor = (doRamo ?? []).map(c => c.id);
-      // Media de uma ou duas empresas nao e media de setor: sem base, o painel
-      // fica vazio em vez de comparar o cliente com um numero sem significado.
-      if (idsDoSetor.length < MIN_EMPRESAS_SETOR) return [];
-
-      const [cliente, setor] = await Promise.all([
-        supabase.rpc('get_industry_benchmark_stats', {
-          _company_ids: [clientId],
-          _days: JANELA_DIAS,
-        }),
-        supabase.rpc('get_industry_benchmark_stats', {
-          _company_ids: idsDoSetor,
-          _days: JANELA_DIAS,
-        }),
-      ]);
-      if (cliente.error) throw cliente.error;
-      if (setor.error) throw setor.error;
+      // Sem base setorial a funcao devolve vazio: media de uma ou duas
+      // empresas nao e media de setor.
+      const linhas = (data ?? []) as (BenchmarkRow & { escopo: string })[];
 
       return combinar(
-        (cliente.data ?? []) as BenchmarkRow[],
-        (setor.data ?? []) as BenchmarkRow[]
+        linhas.filter(l => l.escopo === 'cliente'),
+        linhas.filter(l => l.escopo === 'setor')
       );
     },
   });
