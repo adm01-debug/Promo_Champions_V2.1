@@ -38,7 +38,10 @@ export function parseImportCsv(text: string): ParsedImportCsv {
     // '' = deteccao automatica entre `,` `;` `\t` `|` `:` -- cobre CSV, TSV
     // e o CSV com `;` que o Excel em portugues gera.
     delimiter: '',
-    transformHeader: header => header.trim(),
+    // Coluna sem cabecalho (comum no export do Excel) continua no arquivo:
+    // o PapaParse guarda o valor sob a chave vazia e o `filter(h.length > 0)`
+    // logo abaixo descartava a coluna inteira, perdendo o dado sem avisar.
+    transformHeader: (header, index) => header.trim() || `coluna ${index + 1}`,
   });
 
   const headers = (result.meta.fields ?? []).filter(h => h.length > 0);
