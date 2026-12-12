@@ -10,7 +10,7 @@
  * no source", não prova de ausência de auth. Verifique a function antes de
  * confiar.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -205,7 +205,21 @@ const esc = s => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 const lines = [];
 lines.push('# API — Promo Champions V2.1', '');
 lines.push('> Catálogo gerado automaticamente por `scripts/gen-api-catalog.mjs` a');
-lines.push('> partir do código-fonte. Para atualizar: `node scripts/gen-api-catalog.mjs`.', '');
+lines.push('> partir do código-fonte. Não edite à mão: para atualizar rode', '> `node scripts/gen-api-catalog.mjs` (`npm run ci` reprova se estiver defasado).', '');
+lines.push('## Status dos endpoints — leia antes de integrar', '');
+lines.push('Este catálogo descreve o **código**. Um endpoint pode existir aqui e ainda');
+lines.push('não atender, por falta de segredo ou de deploy. Os casos conhecidos:', '');
+lines.push('| Endpoint | Situação | O que fazer |');
+lines.push('|----------|-----------|-------------|');
+lines.push('| `receive-quote-webhook` | **não usar — responde 500** (`Server misconfigured: missing QUOTE_SYNC_API_KEY`, `index.ts:9`). O caminho ativo é `receive-quote-sync` (HMAC). | Integre por `receive-quote-sync`. O destino deste endpoint está na etapa 048 (A-14/A-110) e não foi decidido. |');
+lines.push('| `receive-quote-sync` | ativo — assinatura HMAC, 401 quando inválida | é a entrada de cotação do parceiro. |');
+lines.push('');
+lines.push('Nenhuma function é declarada "pública" por padrão aqui. A coluna **Auth');
+lines.push('exigida** é heurística do código; "nenhuma detectada" **não** significa');
+lines.push('endpoint aberto intencionalmente — a superfície real (quais funções rodam com');
+lines.push('`verify_jwt = false`) está medida em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`, e a');
+lines.push('divergência com `supabase/config.toml` é a etapa 160 (A-114), pendente de');
+lines.push('decisão. Para chamar qualquer function, exija uma credencial explícita.', '');
 lines.push('## Visão geral', '');
 lines.push('- **Edge Functions** (Deno): `https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/<nome>`');
 lines.push('- **PostgREST** (CRUD das tabelas com RLS): `https://usyxfpqlsspldubptrdl.supabase.co/rest/v1/` — a especificação OpenAPI é gerada pelo próprio Supabase.');
@@ -260,5 +274,27 @@ if (missing.length === 0) lines.push('Nenhuma.');
 else for (const n of missing) lines.push(`- \`${n}\` — chamada em ${[...rpcCalls.get(n)].slice(0, 3).join(', ')}`);
 lines.push('');
 
-await import('node:fs').then(fs => fs.writeFileSync(OUT, lines.join('\n')));
-console.log(`docs/API.md gerado: ${rows.length} functions, ${routes.length} rotas, ${rpcDefs.size} RPCs (${missing.length} chamadas sem definição).`);
+const conteudo = lines.join('\n');
+
+// `--check` transforma o gerador em gate: o catálogo commitado não pode divergir
+// do código. Antes disso o último commit de docs/API.md era de 169 functions
+// enquanto o repo tinha 182 — o documento mentia havia meses (etapa 233).
+if (process.argv.includes('--check')) {
+  let atual = null;
+  try {
+    atual = readFileSync(OUT, 'utf8');
+  } catch {
+    atual = null;
+  }
+  if (atual !== conteudo) {
+    console.error(
+      `docs/API.md está defasado em relação ao código (${rows.length} functions hoje). ` +
+        'Rode `node scripts/gen-api-catalog.mjs` e commite o resultado.',
+    );
+    process.exit(1);
+  }
+  console.log(`docs/API.md em dia: ${rows.length} functions, ${routes.length} rotas, ${rpcDefs.size} RPCs.`);
+} else {
+  writeFileSync(OUT, conteudo);
+  console.log(`docs/API.md gerado: ${rows.length} functions, ${routes.length} rotas, ${rpcDefs.size} RPCs (${missing.length} chamadas sem definição).`);
+}
