@@ -161,6 +161,11 @@ remote_checks() {
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
   remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
 
+  # Etapas 199-205: nenhuma tabela com dois gatilhos de `updated_at` e nenhum
+  # indice com `indexdef` identico. Respeita `-- pre-migration:`.
+  echo "[sql-tests] remote — dedup_updated_at_e_indices_assertions.sql (gatilho/indice duplicado nao volta)"
+  remote_suite_psql dedup_updated_at_e_indices_assertions.sql || rc=1
+
   # Etapa 239: reabrir e refechar uma venda nao pode abortar a comissao.
   # Respeita `-- pre-migration:` e pula com aviso ate a migration ser aplicada.
   echo "[sql-tests] remote — comissao_reabertura_venda_assertions.sql (refechamento nao trava a venda)"

@@ -241,13 +241,13 @@ Exemplo:
 - [A] 196 — Revogar o grant anônimo — lote de administração e configuração — onda 8 — Média · **APROV** — PR #1304, migration 20261219520000: 5 tabelas; idem (app_settings nao existe em producao, ficou fora); PR #1304
 - [A] 197 — Revogar o grant anônimo — lote de atividades, agenda e notificações — onda 8 — Média · **APROV** — PR #1304, migration 20261219530000: 5 tabelas; idem; PR #1304
 - [A] 198 — Revogar o grant anônimo — lote de as tabelas restantes — onda 8 — Média · **APROV** — PR #1304, migration 20261219540000: 297 tabelas restantes; idem; PR #1304
-- [ ] 199 — Remover gatilhos duplicados de `updated_at` — as 25 tabelas de maior volume de escrita — onda 8 — Média · **APROV**
-- [ ] 200 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV**
-- [ ] 201 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV**
-- [ ] 202 — Remover gatilhos duplicados de `updated_at` — as restantes — onda 8 — Média · **APROV**
-- [ ] 203 — Remover índices exatamente duplicados — primeiros 5 grupos — onda 8 — Média · **APROV**
-- [ ] 204 — Remover índices exatamente duplicados — grupos 6 a 10 — onda 8 — Média · **APROV**
-- [ ] 205 — Remover índices exatamente duplicados — grupos 11 a 14 — onda 8 — Média · **APROV**
+- [A] 199 — Remover gatilhos duplicados de `updated_at` — as 25 tabelas de maior volume de escrita — onda 8 — Média · **APROV** — migration `20261219570000_dedup_triggers_updated_at_e_indices.sql` remove 46 gatilhos de `updated_at` excedentes e 27 indices duplicados; medido no catalogo real, nao na spec: 219 tabelas tinham gatilho de `updated_at` em 265 gatilhos, 44 tabelas com repeticao (32 pares da mesma funcao + 12 pares com funcoes equivalentes) e 27 grupos de indice com `indexdef` identico — a spec falava em 111 tabelas e 14 grupos. Depois da migration: 219 gatilhos para 219 tabelas (1 por tabela) e 1753 indices, nenhum par remanescente; `updated_at` provado ainda atualizando em `companies` e `workspace_accounts` (UPDATE dentro de transacao, ROLLBACK); `supabase/tests/dedup_updated_at_e_indices_assertions.sql` fixa o resultado e reprova quando um par volta (DDL: aguardando aplicacao em producao)
+- [A] 200 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV** — fechada pela mesma migration da 199 (nenhuma tabela ficou com dois gatilhos)
+- [A] 201 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV** — fechada pela mesma migration da 199
+- [A] 202 — Remover gatilhos duplicados de `updated_at` — as restantes — onda 8 — Média · **APROV** — fechada pela mesma migration da 199
+- [A] 203 — Remover índices exatamente duplicados — primeiros 5 grupos — onda 8 — Média · **APROV** — fechada pela mesma migration da 199 (27 grupos, nenhum dos `idx_fk_*` sustentava constraint)
+- [A] 204 — Remover índices exatamente duplicados — grupos 6 a 10 — onda 8 — Média · **APROV** — fechada pela mesma migration da 199
+- [A] 205 — Remover índices exatamente duplicados — grupos 11 a 14 — onda 8 — Média · **APROV** — fechada pela mesma migration da 199
 - [x] 206 — Classificar as 31 tabelas órfãs — onda 8 — Baixa — PR #700 - seção D de `docs/DEAD_TABLES.md` classifica as 31 do inventário: 2 estão em uso real no front (`useUserDashboardLayout.ts:52` é posterior ao snapshot; `useInsightComments.ts:26` usa `.from(variavel)`), 4 são infra de webhook/relatório mantidas, 3 são de autenticação (2FA caseiro e política de senha) e 22 seguem candidatas a limpeza — cada uma com migration de criação, bytes, policies e gatilhos; conferência provou 31 linhas, 0 faltando e 0 sobrando
 - [ ] 207 — Remover as policies e gatilhos das tabelas órfãs confirmadas — onda 8 — Baixa · **APROV**
 - [ ] 208 — Remover as tabelas órfãs aprovadas pelo dono — onda 8 — Baixa · **APROV**
