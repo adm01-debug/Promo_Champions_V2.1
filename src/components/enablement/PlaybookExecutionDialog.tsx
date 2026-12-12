@@ -96,13 +96,13 @@ export const PlaybookExecutionDialog = ({ playbook }: { playbook: Playbook }) =>
                   Checklist Tático
                 </h3>
                 <Badge variant="secondary" className="text-[10px]">
-                  {completedItems?.size || 0} / {playbook.items.length} concluídos
+                  {completedItems?.size || 0} / {playbook.items?.length ?? 0} concluídos
                 </Badge>
               </div>
 
               <ScrollArea className="h-[300px] pr-4">
                 <div className="space-y-3">
-                  {[...playbook.items]
+                  {[...(playbook.items ?? [])]
                     .sort((a, b) => a.item_order - b.item_order)
                     .map(item => {
                       const isCompleted = completedItems?.has(item.id);

@@ -211,73 +211,9 @@ export function useSDRMetrics(
   });
 }
 
-export function useProspectingFunnel() {
-  return useQuery({
-    queryKey: ['prospecting-funnel'],
-    queryFn: async () => {
-      try {
-        const ninetyDaysAgo = subDays(new Date(), 90);
-        const { data: sales, error } = await supabase
-          .from('sales')
-          .select('status')
-          .gte('created_at', ninetyDaysAgo.toISOString());
-
-        if (error) throw error;
-
-        const statusCounts: Record<string, number> = {
-          lead: 0,
-          qualified: 0,
-          proposal: 0,
-          negotiation: 0,
-          completed: 0,
-        };
-
-        sales?.forEach(sale => {
-          if (sale.status in statusCounts) statusCounts[sale.status]++;
-        });
-
-        const total = sales?.length || 1;
-
-        return [
-          {
-            stage: 'Leads',
-            count: statusCounts.lead,
-            percentage: (statusCounts.lead / total) * 100,
-            color: '#6366f1',
-          },
-          {
-            stage: 'Qualificados',
-            count: statusCounts.qualified,
-            percentage: (statusCounts.qualified / total) * 100,
-            color: '#8b5cf6',
-          },
-          {
-            stage: 'Proposta',
-            count: statusCounts.proposal,
-            percentage: (statusCounts.proposal / total) * 100,
-            color: '#a855f7',
-          },
-          {
-            stage: 'Negociação',
-            count: statusCounts.negotiation,
-            percentage: (statusCounts.negotiation / total) * 100,
-            color: '#d946ef',
-          },
-          {
-            stage: 'Fechados',
-            count: statusCounts.completed,
-            percentage: (statusCounts.completed / total) * 100,
-            color: '#22c55e',
-          },
-        ];
-      } catch (error) {
-        captureException(error, 'useProspectingFunnel');
-        throw error;
-      }
-    },
-    staleTime: 10 * 60 * 1000,
-  });
-}
+// Etapa 134: recorte unico do funil vive em `@/hooks/sdr/useProspectingFunnel`.
+// Reexportado aqui para nao quebrar quem ja importa deste modulo.
+export { useProspectingFunnel } from '@/hooks/sdr/useProspectingFunnel';
 
 export function useLeadTemperatureDistribution() {
   return useQuery({

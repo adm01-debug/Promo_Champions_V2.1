@@ -1,11 +1,26 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
+/**
+ * Funil de prospeccao — recorte unico do indicador (etapa 134).
+ *
+ * Existe uma segunda versao desta funcao em `@/hooks/useSDRMetrics`, que
+ * recortava os ultimos 90 dias. As duas usavam a mesma `queryKey`
+ * (`prospecting-funnel`), entao quem importasse a errada lia o cache da outra
+ * e mostrava numero diferente na mesma tela. Ficou este recorte: o funil e a
+ * foto do pipeline agora, nao uma janela movel — 90 dias cortava negociacao de
+ * ciclo longo (brinde personalizado passa disso) e fazia o "Fechados"
+ * desaparecer da tela sem erro nenhum. `useSDRMetrics` reexporta daqui.
+ */
 export function useProspectingFunnel() {
   return useQuery({
     queryKey: ['prospecting-funnel'],
+    staleTime: 10 * 60 * 1000,
     queryFn: async () => {
-      const { data: sales } = await supabase.from('sales').select('status');
+      const { data: sales, error } = await supabase.from('sales').select('status');
+      // Sem esta checagem a falha de leitura virava funil zerado, indistinguivel
+      // de "nao ha venda". O QueryCache global registra e a tela mostra o erro.
+      if (error) throw error;
 
       const statusCounts = {
         lead: 0,
