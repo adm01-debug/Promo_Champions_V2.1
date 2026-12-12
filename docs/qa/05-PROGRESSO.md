@@ -176,7 +176,7 @@ Exemplo:
 - [x] 140 — Dar justificativa real às supressões da regra de dependências — onda 5 — Média — PR #722 — `useSyncedSetting.ts` já estava sem a supressão (A-88 corrigido com `valueRef` + carimbos iguais) e ganhou `src/hooks/useSyncedSetting.test.tsx` (5 casos; contraprova com o valor da 1a render falha como o achado descreve); convenção de supressão registrada no `CONTRIBUTING.md`; restam 48 diretivas de `exhaustive-deps` para revisão em lotes
 - [x] 141 — Corrigir o reenvio da preferência antiga em `useSyncedSetting` — onda 5 — Alta - PR #667 - reconcile do useSyncedSetting le valor corrente e trata empate
 - [x] 142 — Avisar quando a conversa do assistente não for gravada — onda 5 — Média - PR #668 - aviso na conversa quando a mensagem do assistente nao for salva
-- [ ] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta
+- [x] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta · 12/12 · `core-flows.spec.ts` reescrito com sessão real e verificação de resultado (rota, título, KPIs, score da IA numérico ou estado vazio, validação de e-mail no login); sem `if (isVisible)` envolvendo asserção (#1294)
 - [ ] 144 — Tirar o mock que substitui a regra sob teste — onda 5 — Alta
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
 - [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta

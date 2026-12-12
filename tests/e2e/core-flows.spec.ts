@@ -1,59 +1,78 @@
+/**
+ * Fluxos centrais com resultado verificado (etapa 143 / achado A-142).
+ *
+ * Antes este arquivo era um roteiro de navegação: os três casos passavam sem
+ * verificar nada — `if (await elemento.isVisible())` envolvia cada asserção, e
+ * quando o elemento não existia o teste terminava em verde. Um teste assim não
+ * reprova quando a tela quebra; só gasta tempo.
+ *
+ * Aqui cada caso verifica o resultado: onde a tela parou, o que apareceu e o
+ * que o componente mostra. Quando o dado depende da base (lista de vendas), o
+ * caso verifica o resultado possível — venda na lista ou estado vazio — em vez
+ * de não verificar nada.
+ */
 import { test, expect } from '@playwright/test';
+import { HAS_AUTH, loadPage, restoreSession, skipReason } from './helpers/page-helpers';
 
-test.describe('Freight Quest - Core User Flows', () => {
-  test.beforeEach(async ({ page }) => {
-    // Navigate to the app
-    await page.goto('/');
-  });
+test.describe('Fluxos centrais', () => {
+  test.describe('com sessão real', () => {
+    test.skip(!HAS_AUTH, skipReason());
 
-  test('should navigate to dashboard and check for sale cards', async ({ page }) => {
-    // Navigate to dashboard (assuming redirect to /auth if not logged in, but we mock the state or use a path)
-    await page.goto('/dashboard');
-    
-    // Check if the dashboard is visible
-    // Wait for the "Pipeline" or "Sales" heading
-    const dashboardTitle = page.getByRole('heading', { name: /dashboard/i });
-    if (await dashboardTitle.isVisible()) {
-      await expect(dashboardTitle).toBeVisible();
-    } else {
-      // If redirected to auth, verify auth screen
-      await expect(page).toHaveURL(/.*auth/);
-    }
-  });
+    test.beforeEach(async ({ page }) => {
+      await restoreSession(page);
+    });
 
-  test('should open AI Insights on a Sale card', async ({ page }) => {
-    await page.goto('/dashboard');
-    
-    // Find a Sale HUD Card (assuming some data is pre-rendered or mocked)
-    const aiInsightsButton = page.getByTitle('Predição de IA').first();
-    
-    if (await aiInsightsButton.isVisible()) {
-      await aiInsightsButton.click();
-      
-      // Verify the Dialog opened
-      await expect(page.getByText('Inteligência Preditiva (IA)')).toBeVisible();
-      await expect(page.getByText('Score de Fechamento')).toBeVisible();
-      
-      // Close dialog
+    test('dashboard abre no painel de indicadores, sem cair no login', async ({
+      page,
+    }) => {
+      await loadPage(page, '/dashboard');
+
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await expect(page).toHaveTitle(/Dashboard/i);
+      await expect(page.getByText('Faturamento Total')).toBeVisible();
+      await expect(page.getByText('Conversão Global')).toBeVisible();
+
+      // Trocar o período não pode derrubar o painel nem recarregar a rota.
+      await page.getByRole('button', { name: 'Semana' }).click();
+      await expect(page.getByText('Faturamento Total')).toBeVisible();
+      await expect(page).toHaveURL(/\/dashboard$/);
+    });
+
+    test('vendas lista as vendas ou diz que não há nenhuma', async ({ page }) => {
+      await loadPage(page, '/vendas');
+
+      await expect(page).toHaveURL(/\/vendas$/);
+      await expect(page.getByRole('heading', { name: 'Vendas' })).toBeVisible();
+
+      const cartao = page.getByTitle('Predição de IA').first();
+      if ((await cartao.count()) === 0) {
+        await expect(page.getByText('Nenhuma venda encontrada')).toBeVisible();
+        return;
+      }
+
+      await cartao.click();
+
+      const dialogo = page.getByRole('dialog');
+      await expect(dialogo.getByText('Inteligência Preditiva (IA)')).toBeVisible();
+      await expect(dialogo.getByText('Score de Fechamento')).toBeVisible();
+      // O score é o número que o componente renderiza — não pode sair vazio.
+      await expect(dialogo.getByText(/^\d+%$/)).toBeVisible();
+
       await page.keyboard.press('Escape');
-    }
+      await expect(dialogo).toBeHidden();
+    });
   });
 
-  test('should show validation error on invalid login', async ({ page }) => {
-    await page.goto('/auth');
-    
-    const emailInput = page.getByPlaceholder(/email/i);
-    const passwordInput = page.getByPlaceholder(/senha/i);
-    const submitButton = page.getByRole('button', { name: /entrar|sign in/i });
-    
-    if (await emailInput.isVisible()) {
-      await emailInput.fill('invalid@example.com');
-      await passwordInput.fill('short');
-      await submitButton.click();
-      
-      // Expect error message (Shadcn toast or inline error)
-      const errorMsg = page.getByText(/inválido|error|falha/i);
-      await expect(errorMsg).toBeVisible();
-    }
+  test('login com e-mail inválido mostra a validação e fica na tela', async ({
+    page,
+  }) => {
+    await loadPage(page, '/auth');
+
+    await page.getByPlaceholder('seu@email.com').fill('invalido@sem-dominio');
+    await page.getByPlaceholder('••••••••').fill('1234567890');
+    await page.getByRole('button', { name: /ACESSAR CIRCUITO/i }).click();
+
+    await expect(page.getByText('Email inválido')).toBeVisible();
+    await expect(page).toHaveURL(/\/auth$/);
   });
 });
