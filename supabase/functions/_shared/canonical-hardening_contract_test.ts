@@ -300,3 +300,53 @@ Deno.test("crons Edge operacionais usam allowlist e segredo interno", async () =
   assertNotMatch(sql, /eyJ[A-Za-z0-9_-]{20,}/);
   assertNotMatch(sql, /\bDROP\s+(TABLE|COLUMN|FUNCTION)\b/i);
 });
+
+// Etapa 145 (A-144, A-148): as afirmacoes acima sao sobre o TEXTO da migration e
+// continuam validas como regressao do repositorio -- mas nao provam que o banco
+// esta assim. Quem prova isso sao as duas suites de catalogo abaixo, e este caso
+// existe para que ninguem as remova ou as deixe fora do runner sem perceber.
+Deno.test("suites de catalogo da etapa 145 existem e rodam no runner", async () => {
+  const [hardening, permissiva, runner] = await Promise.all([
+    Deno.readTextFile(
+      new URL("../../tests/hardening_catalogo_assertions.sql", import.meta.url),
+    ),
+    Deno.readTextFile(
+      new URL(
+        "../../tests/policy_permissiva_tabela_sensivel_assertions.sql",
+        import.meta.url,
+      ),
+    ),
+    Deno.readTextFile(
+      new URL("../../../scripts/run-sql-tests.sh", import.meta.url),
+    ),
+  ]);
+
+  assertMatch(
+    hardening,
+    /security_invoker=true/i,
+    "a suite de hardening precisa declarar a pre-condicao das views",
+  );
+  assertMatch(hardening, /has_function_privilege\('anon'/i);
+  assertMatch(hardening, /acldefault\('f'/i, "PUBLIC e o grantee 0 do ACL");
+  assertMatch(hardening, /FAIL\(145\.4\)/);
+
+  assertMatch(permissiva, /pg_policy/i);
+  assertMatch(permissiva, /polpermissive/i);
+  assertMatch(permissiva, /FAIL\(145\.3\)/);
+  // Ancorado no inicio da linha: o runner le o marcador com sed 's/^-- pre-migration:...',
+  // e o cabecalho da suite cita o marcador em prosa sem ativa-lo.
+  assertNotMatch(
+    permissiva,
+    /^-- pre-migration:/m,
+    "a suite de policy permissiva nao depende de migration pendente",
+  );
+
+  assertMatch(
+    runner,
+    /remote_suite_psql hardening_catalogo_assertions\.sql/,
+  );
+  assertMatch(
+    runner,
+    /remote_suite_psql policy_permissiva_tabela_sensivel_assertions\.sql/,
+  );
+});

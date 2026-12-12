@@ -216,6 +216,19 @@ remote_checks() {
   echo "[sql-tests] remote — award_bonus_if_eligible_assertions.sql (concessao de premiacao decide no servidor)"
   remote_suite_psql award_bonus_if_eligible_assertions.sql || rc=1
 
+  # Etapa 145 (A-144, A-148): o que os testes de contrato afirmavam sobre o TEXTO
+  # da migration passa a ser afirmado no catalogo vivo. A suite de hardening
+  # declara `-- pre-migration:` e se auto-desativa enquanto as views da migration
+  # 20260831130000 nao estiverem com security_invoker em producao.
+  echo "[sql-tests] remote — hardening_catalogo_assertions.sql (security_invoker, EXECUTE de anon, search_path, idempotencia)"
+  remote_suite_psql hardening_catalogo_assertions.sql || rc=1
+
+  # Etapa 145: policy permissiva USING(true) em qualquer tabela sensivel anula as
+  # restritivas por OR. Baseline docs/estado/policies-snapshot.json: nenhuma das
+  # 16 tabelas esta aberta, por isso e gate e nao ratchet.
+  echo "[sql-tests] remote — policy_permissiva_tabela_sensivel_assertions.sql (nenhuma USING(true) nas tabelas de negocio)"
+  remote_suite_psql policy_permissiva_tabela_sensivel_assertions.sql || rc=1
+
   # Etapa 163 (A-24) varredura de PII: as duas suites estavam no repo desde as
   # migrations F2720 e F3066 e nunca eram chamadas -- guarda desligada, mesmo
   # padrao da etapa 029. Ambas rodam em transacao propria (BEGIN/ROLLBACK) e
