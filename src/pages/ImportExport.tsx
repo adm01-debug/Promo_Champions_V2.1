@@ -29,6 +29,7 @@ import { Upload, Download, Check, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLogAuditEvent } from '@/hooks/admin/useAuditLogs';
 import { sanitizeCsvCell } from '@/utils/csvExport';
+import { parseClientCsv, triarClientes } from '@/utils/csvImport';
 import { exportToExcel } from '@/lib/excelExporter';
 
 type ExportFormat = 'csv' | 'xlsx' | 'json';
@@ -82,23 +83,10 @@ const ImportExport = () => {
 
   const parseCsv = useCallback(
     (text: string) => {
-      const lines = text.split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) {
-        toast.error('Arquivo vazio ou inválido');
-        return;
+      const { headers: hdrs, rows: data, errors } = parseClientCsv(text);
+      if (errors.length > 0) {
+        toast.warning(`${errors.length} linha(s) com problema de formato: ${errors[0]}`);
       }
-
-      const delimiter = lines[0].includes(';') ? ';' : ',';
-      const hdrs = lines[0].split(delimiter).map(h => h.trim().replace(/"/g, ''));
-      const data = lines.slice(1).map(line => {
-        const cols = line.split(delimiter).map(c => c.trim().replace(/"/g, ''));
-        const row: ParsedRow = {};
-        hdrs.forEach((h, i) => {
-          row[h] = cols[i] || '';
-        });
-        return row;
-      });
-
       applyParsedRows(hdrs, data);
     },
     [applyParsedRows]
@@ -166,29 +154,36 @@ const ImportExport = () => {
     });
   }, [rows, mappings]);
 
-  // O import so grava linhas com nome; o resto e descartado silenciosamente.
-  // A contagem abaixo torna o descarte visivel antes de confirmar.
-  const { acceptedCount, rejectedCount } = useMemo(() => {
-    const accepted = rows.filter(row =>
-      mappings.some(m => m.target === 'name' && (row[m.source] || '').trim())
-    ).length;
-    return { acceptedCount: accepted, rejectedCount: rows.length - accepted };
-  }, [rows, mappings]);
+  const mapRow = useCallback(
+    (row: ParsedRow) => {
+      const mapped: Record<string, string> = {};
+      mappings.forEach(m => {
+        if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
+      });
+      return mapped;
+    },
+    [mappings]
+  );
+
+  // Etapa 129: o que não passa na triagem — sem nome, e-mail ou telefone
+  // inválido — fica visível antes de confirmar, em vez de ser gravado.
+  const triage = useMemo(() => {
+    const { aceitos, semNome, contatoInvalido } = triarClientes(rows.map(mapRow));
+    return {
+      aceitos,
+      semNome,
+      contatoInvalido,
+      descartados: rows.length - aceitos.length,
+    };
+  }, [rows, mapRow]);
+
+  const acceptedCount = triage.aceitos.length;
+  const rejectedCount = triage.descartados;
 
   const importMutation = useMutation({
     mutationFn: async () => {
-      const records = rows
-        .map(row => {
-          const mapped: Record<string, string> = {};
-          mappings.forEach(m => {
-            if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
-          });
-          return mapped;
-        })
-        .filter(r => r.name);
-
       return await clientService.importClients(
-        records.map(r => ({
+        triage.aceitos.map(r => ({
           name: r.name || 'Sem nome',
           email: r.email || null,
           phone: r.phone || null,
@@ -431,7 +426,7 @@ const ImportExport = () => {
                     </tbody>
                   </table>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   <div className="rounded-lg border border-border/40 p-3">
                     <p className="text-xs text-muted-foreground">Serão importados</p>
                     <p className="text-xl font-display font-bold">{acceptedCount}</p>
@@ -440,7 +435,15 @@ const ImportExport = () => {
                     <p className="text-xs text-muted-foreground">
                       Descartados (sem nome)
                     </p>
-                    <p className="text-xl font-display font-bold">{rejectedCount}</p>
+                    <p className="text-xl font-display font-bold">{triage.semNome}</p>
+                  </div>
+                  <div className="rounded-lg border border-border/40 p-3">
+                    <p className="text-xs text-muted-foreground">
+                      Descartados (e-mail/telefone inválido)
+                    </p>
+                    <p className="text-xl font-display font-bold">
+                      {triage.contatoInvalido}
+                    </p>
                   </div>
                 </div>
                 <div className="flex gap-2 justify-end">
@@ -468,7 +471,7 @@ const ImportExport = () => {
                         {acceptedCount} registros na base de clientes e não pode ser
                         desfeita pela tela.
                         {rejectedCount > 0 &&
-                          ` ${rejectedCount} linha(s) sem nome serão descartadas.`}
+                          ` ${rejectedCount} linha(s) serão descartadas: ${triage.semNome} sem nome e ${triage.contatoInvalido} com e-mail ou telefone inválido.`}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

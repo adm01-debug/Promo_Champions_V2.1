@@ -162,7 +162,7 @@ Exemplo:
 - [x] 126 — Mostrar erro na tela de supressão de e-mails — onda 5 — Média — PR #663 - QueryErrorState com refetch nas 6 paginas; estado de erro em vez de "sem dados"
 - [x] 127 — Varrer o repositório por erro de leitura engolido — onda 5 — Média — PR #721 — `docs/qa/06-VARREDURA-ERRO-DE-LEITURA.md`: 101 consumidores diretos de react-query sem `isError`, 73 hooks que montam o retorno sem `error`, priorizados em dinheiro/dado pessoal/auditoria
 - [x] 128 — Impedir que uma seção inválida de painel trave a página inicial — onda 5 — Alta — PR #664 - VALID_DASHBOARD_SECTIONS em lib/dashboardSections valida antes de gravar e limpa valor invalido na leitura
-- [ ] 129 — Tornar a importação de clientes capaz de ler CSV de verdade — onda 5 — Alta · **APROV**
+- [x] 129 — Tornar a importação de clientes capaz de ler CSV de verdade — onda 5 — Alta · 12/12 · `parseClientCsv` em `src/utils/csvImport.ts` (Papa Parse, já dependência) no lugar do `split`; triagem por e-mail/telefone antes de gravar (#1293)
 - [x] 130 — Pedir confirmação explícita do volume antes de importar — onda 5 — Média — PR #669 - ImportExport pede confirmacao do volume antes de gravar
 - [x] 131 — Fazer o aviso de XP refletir o que foi creditado — onda 5 — Média - PR #666 - aviso de XP usa valor do servidor
 - [x] 132 — Invalidar o contador de tarefas de follow-up após mutação — onda 5 — Média — PR #665 - todays-cadence-tasks invalidado nas mutacoes e chave com userId
@@ -181,7 +181,7 @@ Exemplo:
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
 - [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
-- [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
+- [x] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média · 12/12 · 9 casos em `src/utils/csvImport.test.ts`: vírgula entre aspas, aspas escapadas, coluna faltando, `;`+BOM, cabeçalho repetido, triagem de contato (#1293)
 - [ ] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média
 - [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
 - [ ] 151 — Ligar o destino do registro de erro do front — onda 5 — Alta · **APROV**
