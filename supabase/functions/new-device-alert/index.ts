@@ -221,22 +221,32 @@ const handler = withRequestId('new-device-alert', async (req, ctx): Promise<Resp
     // Send email notification
     log('info', 'sending_device_alert_email', { to: maskEmail(data.user_email) });
 
-    await resend.emails.send({
-      from: alertFromEmail(),
-      to: [data.user_email],
-      subject: "⚠️ Novo dispositivo detectado em sua conta",
-      html: generateEmailHTML(data),
-    });
-
-    log('info', 'device_alert_email_sent', { to: maskEmail(data.user_email) });
+    let emailSent = false;
+    try {
+      await resend.emails.send({
+        from: alertFromEmail(),
+        to: [data.user_email],
+        subject: "⚠️ Novo dispositivo detectado em sua conta",
+        html: generateEmailHTML(data),
+      });
+      emailSent = true;
+      log('info', 'device_alert_email_sent', { to: maskEmail(data.user_email) });
+    } catch (emailError: unknown) {
+      // Remetente ausente (ALERT_FROM_EMAIL) ou falha do provedor: o alerta de
+      // login continua registrado como nao enviado, em vez de derrubar a funcao.
+      log('error', 'device_alert_email_failed', {
+        to: maskEmail(data.user_email),
+        error: emailError instanceof Error ? emailError.message : String(emailError),
+      });
+    }
 
     // Update alert as sent
     if (alert) {
       await supabase
         .from("login_alerts")
         .update({
-          email_sent: true,
-          email_sent_at: new Date().toISOString(),
+          email_sent: emailSent,
+          email_sent_at: emailSent ? new Date().toISOString() : null,
         })
         .eq("id", alert.id);
     }
@@ -246,7 +256,7 @@ const handler = withRequestId('new-device-alert', async (req, ctx): Promise<Resp
       recipient_email: data.user_email,
       subject: "Novo dispositivo detectado",
       function_name: "new-device-alert",
-      status: "sent",
+      status: emailSent ? "sent" : "failed",
       metadata: { device: data.browser, os: data.os, ip: data.ip_address },
     });
 

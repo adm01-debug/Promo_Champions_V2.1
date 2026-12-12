@@ -12,9 +12,12 @@ Alertas operacionais críticos são escalados para canais externos quando
 
 **Remetente Resend:** configure `ALERT_FROM_EMAIL` com um remetente do domínio
 verificado no Resend (ex.: `Alertas <alertas@promobrindes.com.br>`). Sem a env,
-o código usa `Alertas <onboarding@resend.dev>`, que **só entrega para o email
-da própria conta Resend** — todo email para terceiros falha com `403`. Definir
-`ALERT_FROM_EMAIL` é obrigatório em produção.
+`alertFromEmail()` **lança erro** e o envio fica registrado como falha
+(`email_logs.status = failed`, logs `*_email_failed`); não existe remetente de
+reserva. Antes havia o valor padrão `Alertas <onboarding@resend.dev>`, que o
+Resend só entrega ao email da própria conta — o alerta era gravado como
+enviado e não chegava a ninguém. Definir `ALERT_FROM_EMAIL` é obrigatório em
+produção (etapa 183 / achado A-107).
 
 ## Métricas externas
 

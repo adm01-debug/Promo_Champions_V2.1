@@ -96,4 +96,15 @@ describe('Notificacoes', () => {
 
     expect(screen.queryByText(/Não foi possível carregar/i)).toBeNull();
   });
+
+  // Etapa 183 (A-107): a tela anunciava "Ativo (onboarding@resend.dev)". Esse
+  // remetente so entrega ao email da conta Resend, entao o rotulo de sucesso
+  // escondia um canal que nao chegava a ninguem.
+  it('nao anuncia o remetente de teste como se o email estivesse ativo', async () => {
+    await renderPage();
+    await abrirAba(/Canais & Destinatários/i);
+
+    expect(screen.queryByText(/onboarding@resend\.dev/i)).toBeNull();
+    expect(screen.getByText('ALERT_FROM_EMAIL')).toBeTruthy();
+  });
 });
