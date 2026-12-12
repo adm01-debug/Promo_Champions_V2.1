@@ -174,7 +174,15 @@ jobs:
       # O gerador decide quais objetos a sonda de migration verifica em produção —
       # regressão silenciosa nele faz a sonda mentir sobre o que foi aplicado.
       - name: Testes dos guards de pin, de execução de processo e do gerador de probes
-        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs
+        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-edge-public-surface.test.mjs
+
+      # Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): o gateway NAO e a
+      # autoridade — medido em 12/12/2026, `generate-coaching-actions` (declarada
+      # verify_jwt = true) executa sem header de autorizacao. Quem abre a
+      # superficie e a propria funcao, entao funcao aberta sem credencial propria
+      # passa despercebida sem esta guarda.
+      - name: Superfície pública das edge functions não divergiu
+        run: npm run check:superficie-edge
 
   # Gate de higiene de migrations (pacote auditoria DB/integridade):
   # nomenclatura ^\d{8,14}_.*\.sql$, versões únicas, sem arquivo vazio; em PR,
