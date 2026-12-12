@@ -108,7 +108,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_email_bulk_drafts_recovery | BEFORE | UPDATE | ROW | enabled | public.track_bulk_draft_recovery |
 | trg_email_bulk_drafts_updated | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

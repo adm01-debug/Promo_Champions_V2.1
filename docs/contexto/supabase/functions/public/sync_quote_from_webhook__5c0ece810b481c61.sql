@@ -136,18 +136,27 @@ BEGIN
       AND prod.id IS NULL;
   END IF;
 
-  -- 5) Pipeline (sales) + vínculo sale_id no quote
+  -- 5) Pipeline (sales) + vínculo sale_id no quote.
+  --
+  -- Venda já existente: o UPDATE de `quotes` acima já disparou
+  -- tr_sync_quote_to_sale (AFTER UPDATE OF status, total_value), que grava
+  -- o novo status/amount em public.sales com a proteção de estado terminal
+  -- de sync_quote_to_sale_status() — esse é o único caminho de status
+  -- agora. Escrever `status`/`amount` aqui de novo era o segundo caminho,
+  -- sem proteção nenhuma, que sempre vencia por rodar depois (ver
+  -- comentário no topo do arquivo desta migration). Só seguem aqui os
+  -- campos que a trigger não cobre.
   IF v_sale_id IS NOT NULL THEN
     UPDATE public.sales SET
       client_name    = p_client_name,
       product_name   = p_sale_product_name,
-      amount         = p_total_value,
-      status         = p_pipeline_status,
       client_id      = v_client_id,
       salesperson_id = v_salesperson_id,
       updated_at     = v_now
     WHERE id = v_sale_id;
   ELSE
+    -- Venda nova: não há estado anterior para proteger, o status inicial
+    -- vem do mapeamento do webhook.
     INSERT INTO public.sales (
       client_name, product_name, amount, status, category,
       client_id, salesperson_id, source, created_at

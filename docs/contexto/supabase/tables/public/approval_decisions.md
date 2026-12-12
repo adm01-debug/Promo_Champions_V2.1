@@ -34,6 +34,7 @@
 | approval_decisions_approver_id_fkey | FOREIGN KEY | `FOREIGN KEY (approver_id) REFERENCES auth.users(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | approval_decisions_decision_check | CHECK | `CHECK (decision = ANY (ARRAY['approved'::text, 'rejected'::text]))` |  |  | sim |
 | approval_decisions_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| approval_decisions_request_approver_unique | UNIQUE | `UNIQUE (request_id, approver_id)` |  |  | sim |
 | approval_decisions_request_id_fkey | FOREIGN KEY | `FOREIGN KEY (request_id) REFERENCES approval_requests(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 
 
@@ -42,6 +43,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | approval_decisions_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX approval_decisions_pkey ON public.approval_decisions USING btree (id)` |
+| approval_decisions_request_approver_unique | btree | request_id, approver_id | sim | sim |  | `CREATE UNIQUE INDEX approval_decisions_request_approver_unique ON public.approval_decisions USING btree (request_id, approver_id)` |
 | idx_approval_decisions_approver_id | btree | approver_id | não | sim |  | `CREATE INDEX idx_approval_decisions_approver_id ON public.approval_decisions USING btree (approver_id)` |
 | idx_approval_decisions_request_id | btree | request_id | não | sim |  | `CREATE INDEX idx_approval_decisions_request_id ON public.approval_decisions USING btree (request_id)` |
 

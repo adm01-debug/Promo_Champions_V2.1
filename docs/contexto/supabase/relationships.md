@@ -273,6 +273,8 @@
 | public.quota_attainment_alerts | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.quota_attainment_forecasts | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.quota_attainment_predictions | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
+| public.quote_conversion_audit | order_id | public.orders | id | SET NULL | NO ACTION |
+| public.quote_conversion_audit | sale_id | public.sales | id | SET NULL | NO ACTION |
 | public.quote_items | product_id | public.products | id | SET NULL | NO ACTION |
 | public.quote_items | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quotes | client_id | public.clients | id | SET NULL | NO ACTION |

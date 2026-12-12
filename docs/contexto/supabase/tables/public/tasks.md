@@ -125,7 +125,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_tasks_changes | AFTER | UPDATE | ROW | enabled | private.handle_audit_logging |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_webhook_outbox_from_task | AFTER | UPDATE | ROW | enabled | public.tg_webhook_outbox_from_task |
 | update_tasks_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

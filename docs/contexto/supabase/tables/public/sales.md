@@ -86,7 +86,7 @@
 | sales_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | sales_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | sales_sdr_id_fkey | FOREIGN KEY | `FOREIGN KEY (sdr_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
-| sales_status_check | CHECK | `CHECK (status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text]))` |  |  | sim |
+| sales_status_check | CHECK | `CHECK (status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text]))` |  |  | sim |
 | sales_territory_id_fkey | FOREIGN KEY | `FOREIGN KEY (territory_id) REFERENCES territories(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
@@ -138,6 +138,7 @@
 | public.pipeline_inspections | pipeline_inspections_sale_id_fkey | sale_id | CASCADE |
 | public.playbook_progress | playbook_progress_sale_id_fkey | sale_id | CASCADE |
 | public.prospect_cadences | prospect_cadences_sale_id_fkey | sale_id | CASCADE |
+| public.quote_conversion_audit | quote_conversion_audit_sale_id_fkey | sale_id | SET NULL |
 | public.quotes | quotes_sale_id_fkey | sale_id | SET NULL |
 | public.sale_notifications_audit | sale_notifications_audit_sale_id_fkey | sale_id | SET NULL |
 | public.scheduled_sends | scheduled_sends_sale_id_fkey | sale_id | CASCADE |
@@ -323,7 +324,6 @@
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
 | refresh_monthly_summary_on_sale | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | private.trigger_refresh_monthly_summary |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | tr_auto_followup_on_sale | AFTER | UPDATE | ROW | enabled | public.auto_create_sale_followup |
 | tr_handle_sale_commissions | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_sale_commissions |
 | tr_handle_stock_on_sale | AFTER | UPDATE | ROW | enabled | public.handle_stock_management |
@@ -348,6 +348,7 @@
 | trg_broadcast_sale_completed | AFTER | INSERT OR UPDATE | ROW | enabled | public.broadcast_sale_completed |
 | trg_deal_stage_history | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_deal_stage_history |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
+| trg_flag_commission_for_review | AFTER | UPDATE | ROW | enabled | private.flag_commission_for_review |
 | trg_process_race_event_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.process_race_event_on_sale |
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
 | trg_refresh_ranking_apos_venda | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | private.refresh_ranking_after_sales_change |

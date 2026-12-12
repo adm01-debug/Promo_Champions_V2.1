@@ -114,9 +114,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.cadences | Admins and managers can insert cadences | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.cadences | Admins and managers can update cadences | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.cadences | Authenticated users can read cadences | SELECT | PERMISSIVE | authenticated | `true` |  |
-| public.call_coaching_scorecards | ccs_read_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.call_coaching_scorecards | Dono ou gestor veem scorecard de coaching da ligacao | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.call_coaching_scorecards | ccs_write_admin_manager | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| public.call_conversation_metrics | ccm_select_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.call_conversation_metrics | Dono ou gestor veem metricas de conversa da ligacao | SELECT | PERMISSIVE | authenticated | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM call_recordings cr   WHERE ((cr.id = call_conversation_metrics.recording_id) AND (cr.salesperson_id = get_current_salesperson_id())))))` |  |
 | public.call_conversation_metrics | ccm_write_admin_manager | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.call_critical_moments | Authenticated users can insert critical moments | INSERT | PERMISSIVE | public |  | `(auth.uid() = owner_id)` |
 | public.call_critical_moments | Users can view own critical moments | SELECT | PERMISSIVE | authenticated | `((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))` |  |
@@ -200,7 +200,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.coaching_actions | Admin or manager insert coaching | INSERT | PERMISSIVE | public |  | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.coaching_actions | Salesperson updates own coaching status | UPDATE | PERMISSIVE | public | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.coaching_actions | Salesperson views own coaching | SELECT | PERMISSIVE | public | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| public.coaching_opportunities | coaching_opp_read_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.coaching_opportunities | Dono ou gestor veem oportunidades de coaching | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.coaching_opportunities | coaching_opp_write_admin_manager | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.coaching_scorecard_config | Allow read for all authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
 | public.coaching_scorecard_config | coaching_scorecard_config_admin_write | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
@@ -363,7 +363,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.engagement_score_history | esh_admin_all | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.engagement_score_history | esh_select_owner | SELECT | PERMISSIVE | public | `user_owns_engagement_contact(contact_id, contact_type)` |  |
 | public.enriched_company_intelligence | Admins e Managers podem ver inteligência de empresas | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role])))))` |  |
-| public.entity_versions | Authenticated users can view versions | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.entity_versions | Admin ou gestor podem ver versoes de entidade | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.entity_versions | Users can insert versions | INSERT | PERMISSIVE | public |  | `((auth.uid() = changed_by) OR (changed_by IS NULL))` |
 | public.error_logs | Admins can view error logs | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.error_logs | Only admins can view error logs | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
@@ -436,10 +436,10 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.integration_secret_refs | Admins can insert secret refs | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
 | public.integration_secret_refs | Admins can update secret refs | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.integration_secret_refs | Owners can view their secret refs | SELECT | PERMISSIVE | authenticated | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
-| public.intent_audit_logs | Authenticated users can insert intent audit logs | INSERT | PERMISSIVE | authenticated |  | `true` |
+| public.intent_audit_logs | Authenticated users can insert intent audit logs | INSERT | PERMISSIVE | authenticated |  | `(created_by = auth.uid())` |
 | public.intent_audit_logs | Authenticated users can view intent audit logs | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.intent_audit_logs | Permitir leitura para todos autenticados | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
-| public.intent_audit_logs | Users can only insert their own intent logs | INSERT | PERMISSIVE | public |  | `(auth.uid() IS NOT NULL)` |
+| public.intent_audit_logs | Users can only insert their own intent logs | INSERT | PERMISSIVE | public |  | `(created_by = auth.uid())` |
 | public.internal_edge_job_allowlist | internal_edge_job_allowlist_admin_all | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.internal_edge_job_allowlist | internal_edge_job_allowlist_read | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.inventory_levels | Admin/manager can view inventory levels | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
@@ -661,14 +661,13 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.query_telemetry | Admins can view telemetry | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.query_telemetry | Authenticated users can insert own telemetry | INSERT | PERMISSIVE | authenticated |  | `(auth.uid() IS NOT NULL)` |
 | public.quota_attainment_actions | Admins/managers manage quota actions | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| public.quota_attainment_actions | Authenticated can view quota actions | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.quota_attainment_actions | Dono ou gestor veem acoes de atingimento de meta | SELECT | PERMISSIVE | authenticated | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM quota_attainment_forecasts qaf   WHERE ((qaf.id = quota_attainment_actions.forecast_id) AND (qaf.salesperson_id = get_current_salesperson_id())))))` |  |
 | public.quota_attainment_alerts | Admin/manager write alerts | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| public.quota_attainment_alerts | Authenticated read alerts | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.quota_attainment_alerts | Dono ou gestor veem alertas de atingimento de meta | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.quota_attainment_forecasts | Admins/managers manage quota forecasts | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| public.quota_attainment_forecasts | Authenticated can view quota forecasts | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.quota_attainment_forecasts | Dono ou gestor veem forecasts de atingimento de meta | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.quota_attainment_predictions | Admin/manager write predictions | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| public.quota_attainment_predictions | Allow read for all authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
-| public.quota_attainment_predictions | Authenticated read predictions | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.quota_attainment_predictions | Dono ou gestor veem predicoes de atingimento de meta | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.quote_conversion_audit | admins can read conversion audit | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.quote_items | Admins delete quote items | DELETE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.quote_items | Closers insert own quote items | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_items.quote_id) AND (is_admin_or_manager(auth.uid()) OR (q.created_by = get_current_salesperson_id())))))` |
@@ -783,7 +782,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.salesperson_badges | Authenticated can view earned badges | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.salesperson_badges | System can insert badges | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = get_current_salesperson_id())` |
 | public.salesperson_badges | Users can update own badges | UPDATE | PERMISSIVE | authenticated | `(salesperson_id = get_current_salesperson_id())` |  |
-| public.salesperson_coaching_aggregates | sca_read_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.salesperson_coaching_aggregates | Dono ou gestor veem agregado de coaching | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.salesperson_coaching_aggregates | sca_write_admin_manager | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.salesperson_commission_configs | Admins can manage commission configs | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.salesperson_commission_configs | Salespeople can view their own commission config | SELECT | PERMISSIVE | authenticated | `(get_current_salesperson_id() = salesperson_id)` |  |
@@ -843,7 +842,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.skill_assessments | Admin/manager delete skill_assessments | DELETE | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.skill_assessments | Admin/manager insert skill_assessments | INSERT | PERMISSIVE | authenticated |  | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.skill_assessments | Admin/manager update skill_assessments | UPDATE | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| public.skill_assessments | Authenticated read skill_assessments | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.skill_assessments | Dono ou gestor veem avaliacao de skill | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.skill_development_tracks | Admin/manager delete skill_tracks | DELETE | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.skill_development_tracks | Admin/manager insert skill_tracks | INSERT | PERMISSIVE | authenticated |  | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.skill_development_tracks | Admin/manager update skill_tracks | UPDATE | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |

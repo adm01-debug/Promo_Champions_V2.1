@@ -55,14 +55,14 @@
 
 ## Policies (RLS)
 
-### `ccm_select_authenticated`
+### `Dono ou gestor veem metricas de conversa da ligacao`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM call_recordings cr   WHERE ((cr.id = call_conversation_metrics.recording_id) AND (cr.salesperson_id = get_current_salesperson_id())))))` |
 | WITH CHECK |  |
 
 ### `ccm_write_admin_manager`

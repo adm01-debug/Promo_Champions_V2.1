@@ -100,7 +100,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_webhook_outbox_from_approval | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_webhook_outbox_from_approval |
 | update_approval_requests_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

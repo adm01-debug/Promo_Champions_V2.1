@@ -85,8 +85,6 @@
 | idx_clients_active | btree | id | não | sim | `(deleted_at IS NULL)` | `CREATE INDEX idx_clients_active ON public.clients USING btree (id) WHERE (deleted_at IS NULL)` |
 | idx_clients_cnpj | btree | cnpj | não | sim | `(cnpj IS NOT NULL)` | `CREATE INDEX idx_clients_cnpj ON public.clients USING btree (cnpj) WHERE (cnpj IS NOT NULL)` |
 | idx_clients_company | gin |  | não | sim |  | `CREATE INDEX idx_clients_company ON public.clients USING gin (to_tsvector('portuguese'::regconfig, company))` |
-| idx_clients_created | btree | created_at | não | sim |  | `CREATE INDEX idx_clients_created ON public.clients USING btree (created_at DESC)` |
-| idx_clients_deleted | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` | `CREATE INDEX idx_clients_deleted ON public.clients USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)` |
 | idx_clients_deleted_by | btree | deleted_by | não | sim |  | `CREATE INDEX idx_clients_deleted_by ON public.clients USING btree (deleted_by)` |
 | idx_clients_email | btree | email | não | sim |  | `CREATE INDEX idx_clients_email ON public.clients USING btree (email)` |
 | idx_clients_email_trgm | gin | email | não | sim |  | `CREATE INDEX idx_clients_email_trgm ON public.clients USING gin (email gin_trgm_ops)` |
@@ -180,7 +178,6 @@
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | log_clients_access | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.log_data_access |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | tr_auto_add_client_portfolio | AFTER | INSERT | ROW | enabled | public.auto_add_client_to_portfolio |
 | trg_webhook_outbox_from_client | AFTER | INSERT | ROW | enabled | public.tg_webhook_outbox_from_client |
 | update_clients_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |

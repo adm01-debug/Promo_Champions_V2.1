@@ -13656,6 +13656,32 @@
         "type": "boolean"
       },
       {
+        "comment": "true quando a venda associada mudou (valor, status ou exclusao logica) depois que esta comissao foi criada/recalculada. Sinalizacao apenas — nunca altera status ou valor sozinho. Etapa 068 do plano de QA.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "needs_review",
+        "nullable": false,
+        "position": 18,
+        "schema": "public",
+        "table": "commissions",
+        "type": "boolean"
+      },
+      {
+        "comment": "Motivo da sinalizacao em needs_review, para a tela de aprovacao exibir ao gestor.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "review_reason",
+        "nullable": true,
+        "position": 19,
+        "schema": "public",
+        "table": "commissions",
+        "type": "text"
+      },
+      {
         "comment": "Coluna id da tabela public.committee_coverage_history. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -25510,6 +25536,19 @@
         "schema": "public",
         "table": "intent_audit_logs",
         "type": "jsonb"
+      },
+      {
+        "comment": "Autor do INSERT (auth.uid() no momento da gravação). NULL = linha anterior a esta migration ou gravada pelo pipeline automático de e-mail (service_role, sem usuário autenticado) — ver supabase/functions/inbound-email-webhook.",
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_by",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "intent_audit_logs",
+        "type": "uuid"
       },
       {
         "comment": null,
@@ -44281,7 +44320,7 @@
         "position": 4,
         "schema": "public",
         "table": "sdr_alert_configs",
-        "type": "double precision"
+        "type": "numeric(15,2)"
       },
       {
         "comment": "Coluna is_active da tabela public.sdr_alert_configs. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: true.",
@@ -61149,6 +61188,24 @@
       },
       {
         "columns": [
+          "request_id",
+          "approver_id"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (request_id, approver_id)",
+        "name": "approval_decisions_request_approver_unique",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "approval_decisions",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
           "request_id"
         ],
         "deferrable": false,
@@ -70678,7 +70735,7 @@
           "score"
         ],
         "deferrable": false,
-        "definition": "CHECK (score IS NULL OR score >= 0 AND score <= 100) NOT VALID",
+        "definition": "CHECK (score IS NULL OR score >= 0 AND score <= 100)",
         "name": "lead_scores_score_range",
         "on_delete": null,
         "on_update": null,
@@ -70688,7 +70745,7 @@
         "schema": "public",
         "table": "lead_scores",
         "type": "CHECK",
-        "validated": false
+        "validated": true
       },
       {
         "columns": [
@@ -71864,7 +71921,7 @@
           "total"
         ],
         "deferrable": false,
-        "definition": "CHECK (total IS NULL OR total >= 0::numeric) NOT VALID",
+        "definition": "CHECK (total IS NULL OR total >= 0::numeric)",
         "name": "orders_total_non_negative",
         "on_delete": null,
         "on_update": null,
@@ -71874,7 +71931,7 @@
         "schema": "public",
         "table": "orders",
         "type": "CHECK",
-        "validated": false
+        "validated": true
       },
       {
         "columns": [
@@ -74117,6 +74174,25 @@
       },
       {
         "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL",
+        "name": "quote_conversion_audit_order_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "public",
+        "table": "quote_conversion_audit",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -74130,6 +74206,25 @@
         "schema": "public",
         "table": "quote_conversion_audit",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "sale_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL",
+        "name": "quote_conversion_audit_sale_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "sales",
+        "schema": "public",
+        "table": "quote_conversion_audit",
+        "type": "FOREIGN KEY",
         "validated": true
       },
       {
@@ -74382,6 +74477,23 @@
       },
       {
         "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text])) NOT VALID",
+        "name": "quotes_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quotes",
+        "type": "CHECK",
+        "validated": false
+      },
+      {
+        "columns": [
           "subtotal"
         ],
         "deferrable": false,
@@ -74402,7 +74514,7 @@
           "total_value"
         ],
         "deferrable": false,
-        "definition": "CHECK (total_value IS NULL OR total_value >= 0::numeric) NOT VALID",
+        "definition": "CHECK (total_value IS NULL OR total_value >= 0::numeric)",
         "name": "quotes_total_value_non_negative",
         "on_delete": null,
         "on_update": null,
@@ -74412,7 +74524,7 @@
         "schema": "public",
         "table": "quotes",
         "type": "CHECK",
-        "validated": false
+        "validated": true
       },
       {
         "columns": [
@@ -76560,7 +76672,7 @@
           "status"
         ],
         "deferrable": false,
-        "definition": "CHECK (status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text]))",
+        "definition": "CHECK (status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text]))",
         "name": "sales_status_check",
         "on_delete": null,
         "on_update": null,
@@ -82845,15 +82957,6 @@
         },
         {
           "active": true,
-          "command": "DELETE FROM public.webhook_inbound_dedupe WHERE received_at < now() - interval '30 days';",
-          "database": "postgres",
-          "jobid": 3,
-          "jobname": "purge-webhook-inbound-dedupe-30d",
-          "schedule": "0 3 * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "DELETE FROM public.quote_sync_inbound_log WHERE received_at < now() - interval '30 days';",
           "database": "postgres",
           "jobid": 4,
@@ -83223,15 +83326,6 @@
         },
         {
           "active": true,
-          "command": "SELECT public.retry_pending_internal_edge_jobs();",
-          "database": "postgres",
-          "jobid": 98,
-          "jobname": "retry-pending-internal-edge-jobs-2min",
-          "schedule": "*/2 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "SELECT public.trigger_internal_edge_job('supply-dispatch');",
           "database": "postgres",
           "jobid": 125,
@@ -83525,6 +83619,24 @@
           "jobid": 289,
           "jobname": "winloss-webhook-dispatcher-5min",
           "schedule": "2,7,12,17,22,27,32,37,42,47,52,57 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.expire_pending_approval_requests();",
+          "database": "postgres",
+          "jobid": 290,
+          "jobname": "expire-pending-approval-requests",
+          "schedule": "*/15 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.retry_pending_internal_edge_jobs();",
+          "database": "postgres",
+          "jobid": 291,
+          "jobname": "retry-pending-internal-edge-jobs-2min",
+          "schedule": "*/2 * * * *",
           "username": "postgres"
         }
       ]
@@ -84266,7 +84378,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "ebf3092ac38aa8db",
+        "definition_sha": "3e0a5fd961f68394",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -84508,6 +84620,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261219220000_sinaliza_comissao_para_revisao.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_flag_commission_for_review"
+          ],
+          "views": []
+        },
+        "comment": "Etapa 068 do plano de QA: sinaliza (needs_review + review_reason) a comissao pending/approved de uma venda quando amount, status ou deleted_at mudam, sem apagar ou alterar valor/status. Nao sinaliza o evento de primeiro fechamento (criacao da comissao).",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "c83e462a45f12022",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "flag_commission_for_review",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261112140200_activities_soft_delete_apostas_placar.sql",
               "hits": 1
             }
@@ -84663,11 +84812,17 @@
             {
               "file": "supabase/migrations/20260517132342_8859b5fc-de51-484f-ada7-1992f48a62c7.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219220000_sinaliza_comissao_para_revisao.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
-          "db": [],
+          "db": [
+            "private.flag_commission_for_review"
+          ],
           "triggers": [
             "public.sales.tr_handle_sale_commissions"
           ],
@@ -86083,7 +86238,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "645284eb16b5673e",
+        "definition_sha": "d24b27dc2c205f70",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -86998,9 +87153,13 @@
             {
               "file": "src/hooks/useAutoAwardBonuses.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219110000_award_bonus_valida_trigger_condition_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -87011,7 +87170,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "bd9f36f999e53713",
+        "definition_sha": "4dcf2d39c4695ed0",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -87709,9 +87868,13 @@
             {
               "file": "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "283:capture-salesperson-telemetry-daily"
           ],
@@ -89126,6 +89289,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_url text, p_events text[]",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/win-loss/useWebhookSubscriptions.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Etapa 093 (04-PLANO.md, A-102): cria assinatura de webhook winloss com segredo gerado no servidor, devolvido uma única vez. Checa admin no corpo (SECURITY DEFINER).",
+        "config": [
+          "search_path=public, extensions"
+        ],
+        "definition": null,
+        "definition_sha": "225a31ef4d5df43d",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "create_winloss_webhook_subscription",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, secret text)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -89157,6 +89355,45 @@
         "name": "data_subject_requests_guard_payload",
         "owner": "postgres",
         "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_request_id uuid, p_decision text, p_comments text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/admin/useApprovalWorkflows.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "9d20e3c12561b6df",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "decide_approval_request",
+        "owner": "postgres",
+        "returns": "approval_requests",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -89299,7 +89536,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "72a83beb0c6c24b6",
+        "definition_sha": "4d645dad992cf2c8",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -89704,6 +89941,43 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "290:expire-pending-approval-requests"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "ec1d6a2f7b77a84b",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "expire_pending_approval_requests",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -90633,9 +90907,13 @@
             {
               "file": "supabase/migrations/20260913150000_restore_sql_maintenance_crons.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "6:cleanup-webhook-dedupe"
           ],
@@ -90650,7 +90928,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "a3c618d0d3a131de",
+        "definition_sha": "bf8a916c14177b1a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -91119,6 +91397,43 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261219100000_sales_outbox_payload_contrato_finance.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.tg_sales_outbox_from_order"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "b7ebba0c0d743aa6",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_sales_outbox_payload",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "_window interval",
@@ -92227,7 +92542,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 94,
+          "code_total_files": 97,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93362,161 +93677,54 @@
             {
               "file": "supabase/migrations/20260706160203_849fd5c0-44df-47ae-8fe5-96a9dddd27e7.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261219290000_remove_gatilhos_duplicados_updated_at.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
-            "public.account_contacts.set_updated_at",
-            "public.account_plans.set_updated_at",
-            "public.accounts.set_updated_at",
-            "public.activity_goals.set_updated_at",
-            "public.agenda_events.set_updated_at",
-            "public.ai_agent_runs.set_updated_at",
-            "public.approval_requests.set_updated_at",
-            "public.approval_workflows.set_updated_at",
-            "public.automation_workflows.set_updated_at",
             "public.available_spins.set_updated_at",
-            "public.blocked_ips.set_updated_at",
             "public.buying_committee.set_updated_at",
-            "public.buying_committee_members.set_updated_at",
-            "public.cadence_ab_tests.set_updated_at",
             "public.cadence_alert_templates.set_updated_at",
-            "public.cadence_enrollment_rules.set_updated_at",
-            "public.cadence_funnel_rules.set_updated_at",
             "public.cadence_outcome_rules.set_updated_at",
-            "public.cadences.set_updated_at",
-            "public.call_critical_moments.set_updated_at",
             "public.call_metric_benchmarks.set_updated_at",
-            "public.call_recordings.set_updated_at",
-            "public.challenge_progress.set_updated_at",
-            "public.channel_credentials.set_updated_at",
-            "public.chat_conversations.set_updated_at",
-            "public.client_portfolio.set_updated_at",
-            "public.client_renewals.set_updated_at",
-            "public.clients.set_updated_at",
-            "public.coaching_actions.set_updated_at",
-            "public.coaching_sessions.set_updated_at",
-            "public.cohort_analyses.set_updated_at",
             "public.combo_tracking.set_updated_at",
-            "public.commercial_approval_requests.set_updated_at",
-            "public.commission_rules.set_updated_at",
-            "public.commissions.set_updated_at",
-            "public.competitors_registry.set_updated_at",
             "public.contact_engagement_score.set_updated_at",
             "public.contact_send_time_profile.set_updated_at",
-            "public.cs_tickets.set_updated_at",
-            "public.custom_reports.set_updated_at",
             "public.daily_challenge_progress.set_updated_at",
             "public.daily_challenges.set_updated_at",
             "public.dashboard_layouts.set_updated_at",
-            "public.deal_committee_coverage.set_updated_at",
-            "public.deal_health_scores.set_updated_at",
-            "public.deal_stakeholders.set_updated_at",
-            "public.deal_velocity_predictions.set_updated_at",
-            "public.demand_forecasts.set_updated_at",
-            "public.dialer_queues.set_updated_at",
-            "public.digital_signatures.set_updated_at",
-            "public.email_bulk_drafts.set_updated_at",
-            "public.email_bulk_jobs.set_updated_at",
-            "public.enriched_company_intelligence.set_updated_at",
-            "public.expansion_opportunities.set_updated_at",
-            "public.expansion_playbooks.set_updated_at",
             "public.external_seller_map.set_updated_at",
-            "public.feature_flags.set_updated_at",
             "public.follow_up_settings.set_updated_at",
-            "public.follow_up_templates.set_updated_at",
-            "public.follow_up_territory_rules.set_updated_at",
             "public.geo_blocked_regions.set_updated_at",
-            "public.icp_data.set_updated_at",
             "public.icp_parameters.set_updated_at",
-            "public.integration_autotest_settings.set_updated_at",
-            "public.integration_connections.set_updated_at",
-            "public.inventory_levels.set_updated_at",
-            "public.ip_whitelist.set_updated_at",
-            "public.lead_routing_rules.set_updated_at",
-            "public.lead_score_explanations.set_updated_at",
-            "public.lead_scores.set_updated_at",
             "public.league_members.set_updated_at",
-            "public.message_templates.set_updated_at",
             "public.monthly_sales_summary.set_updated_at",
-            "public.mql_qualifications.set_updated_at",
             "public.mql_qualifications.update_mql_qualifications_updated_at",
-            "public.notification_preferences.set_updated_at",
             "public.objection_library.set_updated_at",
-            "public.objections_library.set_updated_at",
-            "public.onboarding_journeys.set_updated_at",
             "public.orders.set_updated_at",
-            "public.outbound_messages.set_updated_at",
-            "public.password_reset_requests.set_updated_at",
-            "public.person_intelligence.set_updated_at",
             "public.pipelines.set_updated_at",
-            "public.playbooks.set_updated_at",
-            "public.portfolio_settings.set_updated_at",
-            "public.products.set_updated_at",
             "public.progressive_goals.set_updated_at",
-            "public.prospect_cadences.set_updated_at",
-            "public.push_subscriptions.set_updated_at",
-            "public.qbr_schedule.set_updated_at",
-            "public.quotes.set_updated_at",
-            "public.race_cars.set_updated_at",
-            "public.race_rivalries_persistent.set_updated_at",
-            "public.race_seasons.set_updated_at",
-            "public.race_teams.set_updated_at",
-            "public.race_user_preferences.set_updated_at",
-            "public.rate_limit_settings.set_updated_at",
-            "public.renewals.set_updated_at",
-            "public.report_schedules.set_updated_at",
-            "public.revenue_forecasts.set_updated_at",
-            "public.sales.set_updated_at",
-            "public.sales_enablement_assets.set_updated_at",
             "public.sales_streaks.set_updated_at",
             "public.sales_territories.set_updated_at",
-            "public.salespeople.set_updated_at",
             "public.salesperson_commission_configs.set_updated_at",
             "public.salesperson_custom_field_values.set_updated_at",
             "public.salesperson_leagues.set_updated_at",
-            "public.salesperson_preferences.set_updated_at",
-            "public.salesperson_xp.set_updated_at",
-            "public.saved_filters.set_updated_at",
             "public.scheduled_reports.set_updated_at",
             "public.sdr_alert_configs.set_updated_at",
             "public.sdr_performance_settings.set_updated_at",
-            "public.security_alert_settings.set_updated_at",
             "public.semantic_index.set_updated_at",
-            "public.sequence_enrollments.set_updated_at",
-            "public.sequences.set_updated_at",
-            "public.skill_assessments.set_updated_at",
-            "public.skill_development_tracks.set_updated_at",
-            "public.sla_policies.set_updated_at",
-            "public.sla_violations.set_updated_at",
-            "public.squads.set_updated_at",
-            "public.stage_bottleneck_insights.set_updated_at",
-            "public.stage_conversion_metrics.set_updated_at",
-            "public.stage_velocity_baselines.set_updated_at",
-            "public.supplier_orders.set_updated_at",
-            "public.supplier_products.set_updated_at",
-            "public.suppliers.set_updated_at",
-            "public.support_tickets.set_updated_at",
-            "public.task_assignments.set_updated_at",
-            "public.task_catalog.set_updated_at",
-            "public.tasks.set_updated_at",
             "public.team_custom_fields.set_updated_at",
-            "public.teams.set_updated_at",
             "public.territories.set_updated_at",
             "public.user_2fa.set_updated_at",
-            "public.user_app_settings.set_updated_at",
-            "public.user_mfa_settings.set_updated_at",
-            "public.user_roles.set_updated_at",
             "public.user_winloss_preferences.set_updated_at",
             "public.v4_callback_dead_letters.set_updated_at",
-            "public.webhooks.set_updated_at",
-            "public.weekly_challenges.set_updated_at",
             "public.winloss_alert_settings.set_updated_at",
-            "public.winloss_webhook_dead_letters.set_updated_at",
-            "public.workflow_rules.set_updated_at",
-            "public.workflows.set_updated_at"
+            "public.workflow_rules.set_updated_at"
           ],
           "views": []
         },
@@ -93830,7 +94038,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 171,
+          "code_total_files": 173,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -93845,6 +94053,7 @@
             "public.bulk_approve_assignments",
             "public.complete_agent_run",
             "public.create_agent_run",
+            "public.create_winloss_webhook_subscription",
             "public.finalize_race_season",
             "public.fn_admin_cleanup_stale_logs",
             "public.fn_admin_conversion_trail",
@@ -94229,9 +94438,7 @@
           ],
           "code_total_files": 1,
           "cron": [],
-          "db": [
-            "public.post_internal_edge_job"
-          ],
+          "db": [],
           "triggers": [],
           "views": []
         },
@@ -94380,7 +94587,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 209,
+          "code_total_files": 214,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -94402,6 +94609,7 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
+            "public.decide_approval_request",
             "public.enroll_quote_in_cadence",
             "public.get_deleted_records",
             "public.get_semantic_coverage",
@@ -94577,7 +94785,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 209,
+          "code_total_files": 214,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -94599,6 +94807,7 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
+            "public.decide_approval_request",
             "public.enroll_quote_in_cadence",
             "public.get_deleted_records",
             "public.get_semantic_coverage",
@@ -96148,12 +96357,17 @@
             {
               "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
-            "public.retry_pending_internal_edge_jobs"
+            "public.retry_pending_internal_edge_jobs",
+            "public.trigger_internal_edge_job"
           ],
           "triggers": [],
           "views": []
@@ -96163,7 +96377,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "5eb8a5f09eb29aa0",
+        "definition_sha": "ee239e541adccde0",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -96230,9 +96444,13 @@
             {
               "file": "supabase/migrations/20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219160000_amarra_intent_audit_logs_ao_autor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.trg_process_email_tracking_event"
@@ -96444,7 +96662,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "25a39f2ccb2eb5ce",
+        "definition_sha": "b50a87c02b10f4cc",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -96466,9 +96684,13 @@
             {
               "file": "supabase/migrations/20260712212417_ae1222eb-fbbd-453e-bc5f-b9c124c7af32.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219330000_maintenance_log_grava_falha.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "8:purge-telemetry-retention-daily"
           ],
@@ -96991,9 +97213,13 @@
             {
               "file": "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "284:refresh-cadence-advanced-stats-daily"
           ],
@@ -97055,51 +97281,6 @@
         "returns": "integer",
         "schema": "public",
         "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "",
-        "callers": {
-          "code": [
-            {
-              "file": "supabase/migrations/20260104181000_materialized_views_enhanced.sql",
-              "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261019153000_lgpd_gamificacao_r2.sql",
-              "hits": 2
-            },
-            {
-              "file": "supabase/migrations/20261027140000_lgpd_gamificacao_r3.sql",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 3,
-          "cron": [],
-          "db": [
-            "public.anonymize_data_subject"
-          ],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=pg_catalog, public, extensions, auth, storage, cron, net, private, vault, pg_temp"
-        ],
-        "definition": null,
-        "definition_sha": "6d3ee886944b773d",
-        "execute_api_roles": "service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "refresh_materialized_views",
-        "owner": "postgres",
-        "returns": "void",
-        "schema": "public",
-        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -97240,41 +97421,6 @@
         "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "",
-        "callers": {
-          "code": [
-            {
-              "file": "supabase/migrations/20260104184000_performance_indexes_additional.sql",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=pg_catalog, public, extensions, auth, storage, cron, net, private, vault, pg_temp"
-        ],
-        "definition": null,
-        "definition_sha": "2b26290b0875d439",
-        "execute_api_roles": "service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "reindex_tables",
-        "owner": "postgres",
-        "returns": "void",
-        "schema": "public",
-        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -97476,11 +97622,15 @@
             {
               "file": "supabase/migrations/20261124130000_reconcilia_retry_edge_jobs.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
-            "98:retry-pending-internal-edge-jobs-2min"
+            "291:retry-pending-internal-edge-jobs-2min"
           ],
           "db": [],
           "triggers": [],
@@ -97491,7 +97641,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "a0a3a1e5e1637708",
+        "definition_sha": "894e50f728becce3",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98412,7 +98562,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "43b70dac92f10dc8",
+        "definition_sha": "43f4c940e830ec5f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98442,11 +98592,17 @@
             {
               "file": "supabase/migrations/20261001213000_status_transitions_state_machine.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219200000_consolida_rebaixamento_cotacao_expirada.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.sync_quote_from_webhook"
+          ],
           "triggers": [
             "public.quotes.tr_sync_quote_to_sale"
           ],
@@ -98457,7 +98613,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "984bda84a1848f9a",
+        "definition_sha": "24dc92078907b017",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -98672,9 +98828,13 @@
             {
               "file": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219100000_sales_outbox_payload_contrato_finance.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -98687,7 +98847,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8c86c7330c8324d2",
+        "definition_sha": "895085894b5b95d7",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -99772,9 +99932,13 @@
             {
               "file": "supabase/migrations/20261214150000_agenda_crons_automatizacoes_perdidas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 27,
+          "code_total_files": 28,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -99839,7 +100003,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "77c50657f6d2045b",
+        "definition_sha": "8874ad3eceb7da64",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100552,10 +100716,11 @@
               "hits": 3
             }
           ],
-          "code_total_files": 94,
+          "code_total_files": 96,
           "cron": [],
           "db": [],
           "triggers": [
+            "public._internal_secrets.trg_internal_secrets_updated_at",
             "public.ab_tests.trg_ab_tests_updated_at",
             "public.account_contacts.trg_account_contacts_updated_at",
             "public.account_plans.update_account_plans_updated_at",
@@ -100564,10 +100729,12 @@
             "public.agenda_events.update_agenda_events_updated_at",
             "public.ai_agent_runs.trg_ai_agent_runs_updated_at",
             "public.ai_narrative_cache.trg_ai_narrative_cache_updated_at",
+            "public.app_config.trg_app_config_updated_at",
             "public.approval_requests.update_approval_requests_updated_at",
             "public.approval_workflows.update_approval_workflows_updated_at",
             "public.auto_task_queue_settings.trg_auto_task_queue_settings_updated_at",
             "public.automation_workflows.trg_automation_workflows_updated_at",
+            "public.bitrix24_sync_logs.trg_bitrix24_sync_logs_updated_at",
             "public.blocked_ips.update_blocked_ips_updated_at",
             "public.buying_committee_members.trg_bcm_updated_at",
             "public.cadence_ab_tests.update_ab_tests_updated_at",
@@ -100583,6 +100750,8 @@
             "public.challenge_progress.update_challenge_progress_updated_at",
             "public.channel_credentials.trg_channel_credentials_updated_at",
             "public.chat_conversations.update_chat_conversations_updated_at",
+            "public.churn_alert_settings.trg_churn_alert_settings_updated_at",
+            "public.client_churn_alerts_state.trg_client_churn_alerts_state_updated_at",
             "public.client_portfolio.update_client_portfolio_updated_at",
             "public.client_renewals.update_client_renewals_updated_at",
             "public.clients.update_clients_updated_at",
@@ -100599,6 +100768,7 @@
             "public.consent_records.update_consent_records_updated_at",
             "public.cs_tickets.update_cs_tickets_updated_at",
             "public.custom_reports.update_custom_reports_updated_at",
+            "public.data_retention_policies.trg_data_retention_policies_updated_at",
             "public.data_subject_requests.update_data_subject_requests_updated_at",
             "public.deal_committee_coverage.update_committee_coverage_updated_at",
             "public.deal_health_scores.trg_deal_health_scores_updated",
@@ -100615,9 +100785,11 @@
             "public.feature_flags.update_feature_flags_updated_at",
             "public.follow_up_templates.update_follow_up_templates_updated_at",
             "public.follow_up_territory_rules.update_follow_up_territory_rules_updated_at",
+            "public.geo_access_logs.trg_geo_access_logs_updated_at",
             "public.icp_data.update_icp_data_updated_at",
             "public.integration_autotest_settings.trg_integration_autotest_settings_updated",
             "public.integration_connections.trg_integration_connections_updated",
+            "public.integration_logs.trg_integration_logs_updated_at",
             "public.integration_secret_refs.trg_integration_secret_refs_updated_at",
             "public.inventory_levels.update_inventory_levels_updated_at",
             "public.ip_whitelist.update_ip_whitelist_updated_at",
@@ -100649,6 +100821,7 @@
             "public.race_seasons.trg_race_seasons_updated",
             "public.race_teams.update_race_teams_updated_at",
             "public.race_user_preferences.trg_race_user_preferences_updated_at",
+            "public.rate_limit_logs.trg_rate_limit_logs_updated_at",
             "public.rate_limit_settings.update_rate_limit_settings_updated_at",
             "public.renewals.trg_renewals_uat",
             "public.report_schedules.update_report_schedules_updated_at",
@@ -100670,6 +100843,7 @@
             "public.stage_bottleneck_insights.update_stage_bottleneck_insights_updated_at",
             "public.stage_conversion_metrics.update_stage_conversion_metrics_updated_at",
             "public.stage_inactivity_rules.trg_stage_inactivity_rules_updated",
+            "public.stage_probabilities.trg_stage_probabilities_updated_at",
             "public.stage_velocity_baselines.trg_svb_updated_at",
             "public.supplier_orders.update_supplier_orders_updated_at",
             "public.supplier_products.update_supplier_products_updated_at",
@@ -100682,6 +100856,7 @@
             "public.user_app_settings.user_app_settings_touch_updated_at",
             "public.user_mfa_settings.update_mfa_settings_updated_at",
             "public.user_roles.update_user_roles_updated_at",
+            "public.v4_callback_alert_settings.trg_v4_callback_alert_settings_updated_at",
             "public.v4_callback_metrics.v4_callback_metrics_updated_at",
             "public.webhook_allowed_domains.set_updated_at_webhook_allowed_domains",
             "public.webhook_dispatch_rate.set_updated_at_webhook_dispatch_rate",
@@ -100749,9 +100924,13 @@
             {
               "file": "supabase/migrations/20261001200000_atomic_quote_sync_rpc.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261219200000_consolida_rebaixamento_cotacao_expirada.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.sync_quote_from_webhook"
@@ -109989,20 +110168,6 @@
       },
       {
         "columns": [
-          "deleted_at"
-        ],
-        "definition": "CREATE INDEX idx_activities_deleted ON public.activities USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_activities_deleted",
-        "predicate": "(deleted_at IS NOT NULL)",
-        "schema": "public",
-        "table": "activities"
-      },
-      {
-        "columns": [
           "deleted_by"
         ],
         "definition": "CREATE INDEX idx_activities_deleted_by_fk ON public.activities USING btree (deleted_by)",
@@ -110506,6 +110671,21 @@
         "is_valid": true,
         "method": "btree",
         "name": "approval_decisions_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "approval_decisions"
+      },
+      {
+        "columns": [
+          "request_id",
+          "approver_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX approval_decisions_request_approver_unique ON public.approval_decisions USING btree (request_id, approver_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "approval_decisions_request_approver_unique",
         "predicate": null,
         "schema": "public",
         "table": "approval_decisions"
@@ -113113,34 +113293,6 @@
       },
       {
         "columns": [
-          "created_at"
-        ],
-        "definition": "CREATE INDEX idx_clients_created ON public.clients USING btree (created_at DESC)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_clients_created",
-        "predicate": null,
-        "schema": "public",
-        "table": "clients"
-      },
-      {
-        "columns": [
-          "deleted_at"
-        ],
-        "definition": "CREATE INDEX idx_clients_deleted ON public.clients USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_clients_deleted",
-        "predicate": "(deleted_at IS NOT NULL)",
-        "schema": "public",
-        "table": "clients"
-      },
-      {
-        "columns": [
           "deleted_by"
         ],
         "definition": "CREATE INDEX idx_clients_deleted_by ON public.clients USING btree (deleted_by)",
@@ -113859,6 +114011,20 @@
         "method": "btree",
         "name": "idx_commissions_created",
         "predicate": null,
+        "schema": "public",
+        "table": "commissions"
+      },
+      {
+        "columns": [
+          "needs_review"
+        ],
+        "definition": "CREATE INDEX idx_commissions_needs_review ON public.commissions USING btree (needs_review) WHERE (needs_review = true)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_commissions_needs_review",
+        "predicate": "(needs_review = true)",
         "schema": "public",
         "table": "commissions"
       },
@@ -116818,20 +116984,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "error_logs_pkey",
-        "predicate": null,
-        "schema": "public",
-        "table": "error_logs"
-      },
-      {
-        "columns": [
-          "created_at"
-        ],
-        "definition": "CREATE INDEX idx_error_logs_created ON public.error_logs USING btree (created_at DESC)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_error_logs_created",
         "predicate": null,
         "schema": "public",
         "table": "error_logs"
@@ -121083,20 +121235,6 @@
       },
       {
         "columns": [
-          "deleted_at"
-        ],
-        "definition": "CREATE INDEX idx_products_deleted ON public.products USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_products_deleted",
-        "predicate": "(deleted_at IS NOT NULL)",
-        "schema": "public",
-        "table": "products"
-      },
-      {
-        "columns": [
           "deleted_by"
         ],
         "definition": "CREATE INDEX idx_products_deleted_by_fk ON public.products USING btree (deleted_by)",
@@ -124864,21 +125002,6 @@
       },
       {
         "columns": [
-          "user_id",
-          "entity_type"
-        ],
-        "definition": "CREATE INDEX idx_saved_filters_user ON public.saved_filters USING btree (user_id, entity_type)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_saved_filters_user",
-        "predicate": null,
-        "schema": "public",
-        "table": "saved_filters"
-      },
-      {
-        "columns": [
           "user_id"
         ],
         "definition": "CREATE INDEX idx_saved_filters_user_id ON public.saved_filters USING btree (user_id)",
@@ -126692,20 +126815,6 @@
       },
       {
         "columns": [
-          "deleted_at"
-        ],
-        "definition": "CREATE INDEX idx_suppliers_deleted ON public.suppliers USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_suppliers_deleted",
-        "predicate": "(deleted_at IS NOT NULL)",
-        "schema": "public",
-        "table": "suppliers"
-      },
-      {
-        "columns": [
           "deleted_by"
         ],
         "definition": "CREATE INDEX idx_suppliers_deleted_by_fk ON public.suppliers USING btree (deleted_by)",
@@ -127282,20 +127391,6 @@
         "method": "btree",
         "name": "idx_teams_active",
         "predicate": "(deleted_at IS NULL)",
-        "schema": "public",
-        "table": "teams"
-      },
-      {
-        "columns": [
-          "deleted_at"
-        ],
-        "definition": "CREATE INDEX idx_teams_deleted ON public.teams USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_teams_deleted",
-        "predicate": "(deleted_at IS NOT NULL)",
         "schema": "public",
         "table": "teams"
       },
@@ -130111,6 +130206,12 @@
         "severity": "BAIXA"
       },
       {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['order_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.quote_conversion_audit.quote_conversion_audit_order_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.ab_tests.Admins and managers can manage ab_tests",
@@ -130611,7 +130712,19 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.call_coaching_scorecards.Dono ou gestor veem scorecard de coaching da ligacao",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.call_coaching_scorecards.ccs_write_admin_manager",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.call_conversation_metrics.Dono ou gestor veem metricas de conversa da ligacao",
         "severity": "BAIXA"
       },
       {
@@ -131002,6 +131115,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.coaching_actions.Salesperson views own coaching",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.coaching_opportunities.Dono ou gestor veem oportunidades de coaching",
         "severity": "BAIXA"
       },
       {
@@ -131853,6 +131972,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.entity_versions.Admin ou gestor podem ver versoes de entidade",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.entity_versions.Users can insert versions",
         "severity": "BAIXA"
       },
@@ -132184,6 +132309,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.integration_secret_refs.Owners can view their secret refs",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.intent_audit_logs.Authenticated users can insert intent audit logs",
         "severity": "BAIXA"
       },
       {
@@ -133341,7 +133472,19 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.quota_attainment_actions.Dono ou gestor veem acoes de atingimento de meta",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.quota_attainment_alerts.Admin/manager write alerts",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.quota_attainment_alerts.Dono ou gestor veem alertas de atingimento de meta",
         "severity": "BAIXA"
       },
       {
@@ -133353,13 +133496,19 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.quota_attainment_forecasts.Dono ou gestor veem forecasts de atingimento de meta",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.quota_attainment_predictions.Admin/manager write predictions",
         "severity": "BAIXA"
       },
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.quota_attainment_predictions.Allow read for all authenticated users",
+        "object": "public.quota_attainment_predictions.Dono ou gestor veem predicoes de atingimento de meta",
         "severity": "BAIXA"
       },
       {
@@ -133905,6 +134054,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.salesperson_coaching_aggregates.Dono ou gestor veem agregado de coaching",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.salesperson_coaching_aggregates.sca_write_admin_manager",
         "severity": "BAIXA"
       },
@@ -134200,6 +134355,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.skill_assessments.Admin/manager update skill_assessments",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.skill_assessments.Dono ou gestor veem avaliacao de skill",
         "severity": "BAIXA"
       },
       {
@@ -139623,6 +139784,141 @@
         "name": "20261218170000_remove_policies_permissivas_nps_commercial",
         "statements": null,
         "version": "20261218170000"
+      },
+      {
+        "name": "20261219100000_sales_outbox_payload_contrato_finance",
+        "statements": null,
+        "version": "20261219100000"
+      },
+      {
+        "name": "20261219110000_award_bonus_valida_trigger_condition_no_servidor",
+        "statements": null,
+        "version": "20261219110000"
+      },
+      {
+        "name": "20261219120000_restringe_leitura_entity_versions",
+        "statements": null,
+        "version": "20261219120000"
+      },
+      {
+        "name": "20261219130000_remove_policy_permissiva_nps_surveys_commercial_approval",
+        "statements": null,
+        "version": "20261219130000"
+      },
+      {
+        "name": "20261219140000_fecha_leitura_atingimento_de_meta",
+        "statements": null,
+        "version": "20261219140000"
+      },
+      {
+        "name": "20261219150000_fecha_leitura_avaliacao_individual_coaching",
+        "statements": null,
+        "version": "20261219150000"
+      },
+      {
+        "name": "20261219160000_amarra_intent_audit_logs_ao_autor",
+        "statements": null,
+        "version": "20261219160000"
+      },
+      {
+        "name": "20261219170000_revoke_anon_vendas_clientes_dinheiro",
+        "statements": null,
+        "version": "20261219170000"
+      },
+      {
+        "name": "20261219180000_revoga_dml_anonimo_segredos_e_configuracao",
+        "statements": null,
+        "version": "20261219180000"
+      },
+      {
+        "name": "20261219190000_separa_arquivado_de_ganho",
+        "statements": null,
+        "version": "20261219190000"
+      },
+      {
+        "name": "20261219200000_consolida_rebaixamento_cotacao_expirada",
+        "statements": null,
+        "version": "20261219200000"
+      },
+      {
+        "name": "20261219210000_aplica_quorum_e_prazo_de_aprovacao",
+        "statements": null,
+        "version": "20261219210000"
+      },
+      {
+        "name": "20261219220000_sinaliza_comissao_para_revisao",
+        "statements": null,
+        "version": "20261219220000"
+      },
+      {
+        "name": "20261219230000_check_is_first_activation_ignora_venda_excluida",
+        "statements": null,
+        "version": "20261219230000"
+      },
+      {
+        "name": "20261219240000_valida_constraints_integridade_negocio",
+        "statements": null,
+        "version": "20261219240000"
+      },
+      {
+        "name": "20261219250000_check_status_quotes",
+        "statements": null,
+        "version": "20261219250000"
+      },
+      {
+        "name": "20261219260000_threshold_alert_sdr_para_numeric",
+        "statements": null,
+        "version": "20261219260000"
+      },
+      {
+        "name": "20261219270000_fk_quote_conversion_audit",
+        "statements": null,
+        "version": "20261219270000"
+      },
+      {
+        "name": "20261219280000_remove_indices_exatamente_duplicados",
+        "statements": null,
+        "version": "20261219280000"
+      },
+      {
+        "name": "20261219290000_remove_gatilhos_duplicados_updated_at",
+        "statements": null,
+        "version": "20261219290000"
+      },
+      {
+        "name": "20261219300000_remove_refresh_reindex_v1_quebradas",
+        "statements": null,
+        "version": "20261219300000"
+      },
+      {
+        "name": "20261219310000_restaura_retry_do_trigger_internal_edge_job",
+        "statements": null,
+        "version": "20261219310000"
+      },
+      {
+        "name": "20261219320000_drop_tabelas_orfas_classificadas",
+        "statements": null,
+        "version": "20261219320000"
+      },
+      {
+        "name": "20261219330000_maintenance_log_grava_falha",
+        "statements": null,
+        "version": "20261219330000"
+      },
+      {
+        "name": "20261219340000_trigger_updated_at_11_tabelas_sem_gatilho",
+        "statements": null,
+        "version": "20261219340000"
+      },
+      {
+        "name": "20261219350000_unifica_retencao_dedupe_webhook",
+        "statements": null,
+        "version": "20261219350000"
+      },
+      {
+        "name": "20261219360000_gera_segredo_webhook_winloss_no_servidor",
+        "statements": null,
+        "version": "20261219360000"
       }
     ],
     "policies": [
@@ -140937,14 +141233,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "ccs_read_authenticated",
+        "name": "Dono ou gestor veem scorecard de coaching da ligacao",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "call_coaching_scorecards",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -140961,14 +141257,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "ccm_select_authenticated",
+        "name": "Dono ou gestor veem metricas de conversa da ligacao",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "call_conversation_metrics",
-        "using": "true",
+        "using": "(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1\n   FROM call_recordings cr\n  WHERE ((cr.id = call_conversation_metrics.recording_id) AND (cr.salesperson_id = get_current_salesperson_id())))))",
         "with_check": null
       },
       {
@@ -141969,14 +142265,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "coaching_opp_read_authenticated",
+        "name": "Dono ou gestor veem oportunidades de coaching",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "coaching_opportunities",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -143926,14 +144222,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "Authenticated users can view versions",
+        "name": "Admin ou gestor podem ver versoes de entidade",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "entity_versions",
-        "using": "true",
+        "using": "is_admin_or_manager(auth.uid())",
         "with_check": null
       },
       {
@@ -144811,7 +145107,7 @@
         "schema": "public",
         "table": "intent_audit_logs",
         "using": null,
-        "with_check": "true"
+        "with_check": "(created_by = auth.uid())"
       },
       {
         "cmd": "SELECT",
@@ -144847,7 +145143,7 @@
         "schema": "public",
         "table": "intent_audit_logs",
         "using": null,
-        "with_check": "(auth.uid() IS NOT NULL)"
+        "with_check": "(created_by = auth.uid())"
       },
       {
         "cmd": "ALL",
@@ -147503,14 +147799,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "Authenticated can view quota actions",
+        "name": "Dono ou gestor veem acoes de atingimento de meta",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "quota_attainment_actions",
-        "using": "true",
+        "using": "(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1\n   FROM quota_attainment_forecasts qaf\n  WHERE ((qaf.id = quota_attainment_actions.forecast_id) AND (qaf.salesperson_id = get_current_salesperson_id())))))",
         "with_check": null
       },
       {
@@ -147527,14 +147823,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "Authenticated read alerts",
+        "name": "Dono ou gestor veem alertas de atingimento de meta",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "quota_attainment_alerts",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -147551,14 +147847,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "Authenticated can view quota forecasts",
+        "name": "Dono ou gestor veem forecasts de atingimento de meta",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "quota_attainment_forecasts",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -147575,26 +147871,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "Allow read for all authenticated users",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "public"
-        ],
-        "schema": "public",
-        "table": "quota_attainment_predictions",
-        "using": "(auth.role() = 'authenticated'::text)",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Authenticated read predictions",
+        "name": "Dono ou gestor veem predicoes de atingimento de meta",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "quota_attainment_predictions",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -148967,14 +149251,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "sca_read_authenticated",
+        "name": "Dono ou gestor veem agregado de coaching",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "salesperson_coaching_aggregates",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -149687,14 +149971,14 @@
       },
       {
         "cmd": "SELECT",
-        "name": "Authenticated read skill_assessments",
+        "name": "Dono ou gestor veem avaliacao de skill",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "skill_assessments",
-        "using": "true",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -159349,6 +159633,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_internal_secrets_updated_at BEFORE UPDATE ON _internal_secrets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_internal_secrets_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "_internal_secrets",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_ab_tests_updated_at BEFORE UPDATE ON ab_tests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159357,17 +159652,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "ab_tests",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON account_contacts FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "account_contacts",
         "timing": "BEFORE"
       },
       {
@@ -159382,17 +159666,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON account_plans FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "account_plans",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_account_plans_updated_at BEFORE UPDATE ON account_plans FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159401,17 +159674,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "account_plans",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON accounts FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "accounts",
         "timing": "BEFORE"
       },
       {
@@ -159536,17 +159798,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON activity_goals FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "activity_goals",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_activity_goals_updated_at BEFORE UPDATE ON activity_goals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159558,17 +159809,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON agenda_events FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "agenda_events",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_agenda_events_updated_at BEFORE UPDATE ON agenda_events FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159577,17 +159817,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "agenda_events",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON ai_agent_runs FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "ai_agent_runs",
         "timing": "BEFORE"
       },
       {
@@ -159624,14 +159853,14 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON approval_requests FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
+        "definition": "CREATE TRIGGER trg_app_config_updated_at BEFORE UPDATE ON app_config FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
-        "function": "public.handle_updated_at",
+        "function": "public.update_updated_at_column",
         "level": "ROW",
-        "name": "set_updated_at",
+        "name": "trg_app_config_updated_at",
         "schema": "public",
         "status": "enabled",
-        "table": "approval_requests",
+        "table": "app_config",
         "timing": "BEFORE"
       },
       {
@@ -159654,17 +159883,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "approval_requests",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON approval_workflows FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "approval_workflows",
         "timing": "BEFORE"
       },
       {
@@ -159712,17 +159930,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON automation_workflows FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "automation_workflows",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_automation_workflows_updated_at BEFORE UPDATE ON automation_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159745,14 +159952,14 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON blocked_ips FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
+        "definition": "CREATE TRIGGER trg_bitrix24_sync_logs_updated_at BEFORE UPDATE ON bitrix24_sync_logs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
-        "function": "public.handle_updated_at",
+        "function": "public.update_updated_at_column",
         "level": "ROW",
-        "name": "set_updated_at",
+        "name": "trg_bitrix24_sync_logs_updated_at",
         "schema": "public",
         "status": "enabled",
-        "table": "blocked_ips",
+        "table": "bitrix24_sync_logs",
         "timing": "BEFORE"
       },
       {
@@ -159778,17 +159985,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON buying_committee_members FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "buying_committee_members",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_bcm_updated_at BEFORE UPDATE ON buying_committee_members FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159797,17 +159993,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "buying_committee_members",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON cadence_ab_tests FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "cadence_ab_tests",
         "timing": "BEFORE"
       },
       {
@@ -159833,17 +160018,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON cadence_enrollment_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "cadence_enrollment_rules",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_enrollment_rules_updated_at BEFORE UPDATE ON cadence_enrollment_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159852,17 +160026,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "cadence_enrollment_rules",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON cadence_funnel_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "cadence_funnel_rules",
         "timing": "BEFORE"
       },
       {
@@ -159910,17 +160073,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON cadences FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "cadences",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_cadences_updated_at BEFORE UPDATE ON cadences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159929,17 +160081,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "cadences",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON call_critical_moments FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "call_critical_moments",
         "timing": "BEFORE"
       },
       {
@@ -160009,17 +160150,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON call_recordings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "call_recordings",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_auto_coaching_after_summary AFTER INSERT OR UPDATE OF summarized_at ON call_recordings FOR EACH ROW EXECUTE FUNCTION trigger_auto_coaching_on_recording()",
         "events": "INSERT OR UPDATE",
         "function": "public.trigger_auto_coaching_on_recording",
@@ -160075,17 +160205,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON challenge_progress FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "challenge_progress",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_challenge_progress_updated_at BEFORE UPDATE ON challenge_progress FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160094,17 +160213,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "challenge_progress",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON channel_credentials FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "channel_credentials",
         "timing": "BEFORE"
       },
       {
@@ -160130,17 +160238,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON chat_conversations FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "chat_conversations",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_chat_conversations_updated_at BEFORE UPDATE ON chat_conversations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160149,6 +160246,28 @@
         "schema": "public",
         "status": "enabled",
         "table": "chat_conversations",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_churn_alert_settings_updated_at BEFORE UPDATE ON churn_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_churn_alert_settings_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "churn_alert_settings",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_client_churn_alerts_state_updated_at BEFORE UPDATE ON client_churn_alerts_state FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_client_churn_alerts_state_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "client_churn_alerts_state",
         "timing": "BEFORE"
       },
       {
@@ -160163,17 +160282,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON client_portfolio FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "client_portfolio",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_client_portfolio_updated_at BEFORE UPDATE ON client_portfolio FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160182,17 +160290,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "client_portfolio",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON client_renewals FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "client_renewals",
         "timing": "BEFORE"
       },
       {
@@ -160229,17 +160326,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON clients FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "clients",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER tr_auto_add_client_portfolio AFTER INSERT ON clients FOR EACH ROW EXECUTE FUNCTION auto_add_client_to_portfolio()",
         "events": "INSERT",
         "function": "public.auto_add_client_to_portfolio",
@@ -160273,17 +160359,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON coaching_actions FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "coaching_actions",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_coaching_actions_updated_at BEFORE UPDATE ON coaching_actions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160306,17 +160381,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON coaching_sessions FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "coaching_sessions",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_coaching_sessions_updated_at BEFORE UPDATE ON coaching_sessions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160325,17 +160389,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "coaching_sessions",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON cohort_analyses FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "cohort_analyses",
         "timing": "BEFORE"
       },
       {
@@ -160358,17 +160411,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "combo_tracking",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON commercial_approval_requests FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "commercial_approval_requests",
         "timing": "BEFORE"
       },
       {
@@ -160416,17 +160458,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON commission_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "commission_rules",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_commission_rules_updated_at BEFORE UPDATE ON commission_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160447,17 +160478,6 @@
         "status": "enabled",
         "table": "commissions",
         "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON commissions FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "commissions",
-        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON commissions FOR EACH ROW EXECUTE FUNCTION enforce_status_transition()",
@@ -160502,17 +160522,6 @@
         "status": "enabled",
         "table": "competitors_pricing",
         "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON competitors_registry FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "competitors_registry",
-        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_competitors_registry_updated_at BEFORE UPDATE ON competitors_registry FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
@@ -160570,17 +160579,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON cs_tickets FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "cs_tickets",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_cs_tickets_updated_at BEFORE UPDATE ON cs_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160589,17 +160587,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "cs_tickets",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON custom_reports FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "custom_reports",
         "timing": "BEFORE"
       },
       {
@@ -160647,6 +160634,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_data_retention_policies_updated_at BEFORE UPDATE ON data_retention_policies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_data_retention_policies_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "data_retention_policies",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_data_subject_requests_guard_payload BEFORE INSERT OR UPDATE OF payload ON data_subject_requests FOR EACH ROW EXECUTE FUNCTION data_subject_requests_guard_payload()",
         "events": "INSERT OR UPDATE",
         "function": "public.data_subject_requests_guard_payload",
@@ -160666,17 +160664,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "data_subject_requests",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON deal_committee_coverage FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "deal_committee_coverage",
         "timing": "BEFORE"
       },
       {
@@ -160702,17 +160689,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON deal_health_scores FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "deal_health_scores",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_deal_health_scores_updated BEFORE UPDATE ON deal_health_scores FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160735,17 +160711,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON deal_stakeholders FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "deal_stakeholders",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_deal_stakeholders_updated_at BEFORE UPDATE ON deal_stakeholders FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160757,17 +160722,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON deal_velocity_predictions FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "deal_velocity_predictions",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_dvp_updated_at BEFORE UPDATE ON deal_velocity_predictions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160776,17 +160730,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "deal_velocity_predictions",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON demand_forecasts FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "demand_forecasts",
         "timing": "BEFORE"
       },
       {
@@ -160812,17 +160755,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON dialer_queues FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "dialer_queues",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_dialer_queues_updated BEFORE UPDATE ON dialer_queues FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160834,17 +160766,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON digital_signatures FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "digital_signatures",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_digital_signatures_updated_at BEFORE UPDATE ON digital_signatures FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160853,17 +160774,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "digital_signatures",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "email_bulk_drafts",
         "timing": "BEFORE"
       },
       {
@@ -160886,17 +160796,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "email_bulk_drafts",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON email_bulk_jobs FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "email_bulk_jobs",
         "timing": "BEFORE"
       },
       {
@@ -160933,17 +160832,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON enriched_company_intelligence FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "enriched_company_intelligence",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_enriched_company_intelligence_updated_at BEFORE UPDATE ON enriched_company_intelligence FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160955,17 +160843,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON expansion_opportunities FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "expansion_opportunities",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_exp_opps_uat BEFORE UPDATE ON expansion_opportunities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -160974,17 +160851,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "expansion_opportunities",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON expansion_playbooks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "expansion_playbooks",
         "timing": "BEFORE"
       },
       {
@@ -161007,17 +160873,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "external_seller_map",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON feature_flags FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "feature_flags",
         "timing": "BEFORE"
       },
       {
@@ -161054,17 +160909,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON follow_up_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "follow_up_templates",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_follow_up_templates_updated_at BEFORE UPDATE ON follow_up_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161073,17 +160917,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "follow_up_templates",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON follow_up_territory_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "follow_up_territory_rules",
         "timing": "BEFORE"
       },
       {
@@ -161098,6 +160931,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_geo_access_logs_updated_at BEFORE UPDATE ON geo_access_logs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_geo_access_logs_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "geo_access_logs",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON geo_blocked_regions FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -161106,17 +160950,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "geo_blocked_regions",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON icp_data FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "icp_data",
         "timing": "BEFORE"
       },
       {
@@ -161153,17 +160986,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON integration_autotest_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "integration_autotest_settings",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_integration_autotest_settings_updated BEFORE UPDATE ON integration_autotest_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161172,17 +160994,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "integration_autotest_settings",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON integration_connections FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "integration_connections",
         "timing": "BEFORE"
       },
       {
@@ -161197,6 +161008,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_integration_logs_updated_at BEFORE UPDATE ON integration_logs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_integration_logs_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "integration_logs",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_integration_secret_refs_updated_at BEFORE UPDATE ON integration_secret_refs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161205,17 +161027,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "integration_secret_refs",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON inventory_levels FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "inventory_levels",
         "timing": "BEFORE"
       },
       {
@@ -161230,17 +161041,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON ip_whitelist FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "ip_whitelist",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_ip_whitelist_updated_at BEFORE UPDATE ON ip_whitelist FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161249,17 +161049,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "ip_whitelist",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON lead_routing_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "lead_routing_rules",
         "timing": "BEFORE"
       },
       {
@@ -161274,17 +161063,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON lead_score_explanations FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "lead_score_explanations",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_lead_score_explanations_updated BEFORE UPDATE ON lead_score_explanations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161293,17 +161071,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "lead_score_explanations",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON lead_scores FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "lead_scores",
         "timing": "BEFORE"
       },
       {
@@ -161340,17 +161107,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON message_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "message_templates",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_message_templates_updated_at BEFORE UPDATE ON message_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161384,17 +161140,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON mql_qualifications FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "mql_qualifications",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_mql_qualifications_updated_at BEFORE UPDATE ON mql_qualifications FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -161403,17 +161148,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "mql_qualifications",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON notification_preferences FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "notification_preferences",
         "timing": "BEFORE"
       },
       {
@@ -161439,17 +161173,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON objections_library FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "objections_library",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_objections_library_updated_at BEFORE UPDATE ON objections_library FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161458,17 +161181,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "objections_library",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON onboarding_journeys FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "onboarding_journeys",
         "timing": "BEFORE"
       },
       {
@@ -161571,17 +161283,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON outbound_messages FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "outbound_messages",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161590,17 +161291,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "outbound_messages",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON password_reset_requests FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "password_reset_requests",
         "timing": "BEFORE"
       },
       {
@@ -161623,17 +161313,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "performance_bets",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON person_intelligence FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "person_intelligence",
         "timing": "BEFORE"
       },
       {
@@ -161692,17 +161371,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON playbooks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "playbooks",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_playbooks_updated_at BEFORE UPDATE ON playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161711,17 +161379,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "playbooks",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON portfolio_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "portfolio_settings",
         "timing": "BEFORE"
       },
       {
@@ -161791,17 +161448,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON products FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "products",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_products_updated_at BEFORE UPDATE ON products FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161821,17 +161467,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "progressive_goals",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON prospect_cadences FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "prospect_cadences",
         "timing": "BEFORE"
       },
       {
@@ -161857,17 +161492,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON push_subscriptions FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "push_subscriptions",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_push_subscriptions_updated_at BEFORE UPDATE ON push_subscriptions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -161876,17 +161500,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "push_subscriptions",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON qbr_schedule FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "qbr_schedule",
         "timing": "BEFORE"
       },
       {
@@ -161917,17 +161530,6 @@
         "function": "public.bump_row_version",
         "level": "ROW",
         "name": "bump_version",
-        "schema": "public",
-        "status": "enabled",
-        "table": "quotes",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON quotes FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
         "schema": "public",
         "status": "enabled",
         "table": "quotes",
@@ -162044,17 +161646,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON race_cars FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "race_cars",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_race_cars_guard_counters BEFORE INSERT OR UPDATE ON race_cars FOR EACH ROW EXECUTE FUNCTION race_cars_guard_counters()",
         "events": "INSERT OR UPDATE",
         "function": "public.race_cars_guard_counters",
@@ -162088,17 +161679,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON race_rivalries_persistent FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "race_rivalries_persistent",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_race_rivalries_persistent_updated_at BEFORE UPDATE ON race_rivalries_persistent FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162107,17 +161687,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "race_rivalries_persistent",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON race_seasons FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "race_seasons",
         "timing": "BEFORE"
       },
       {
@@ -162132,17 +161701,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON race_teams FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "race_teams",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_race_teams_updated_at BEFORE UPDATE ON race_teams FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162151,17 +161709,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "race_teams",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON race_user_preferences FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "race_user_preferences",
         "timing": "BEFORE"
       },
       {
@@ -162176,14 +161723,14 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON rate_limit_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
+        "definition": "CREATE TRIGGER trg_rate_limit_logs_updated_at BEFORE UPDATE ON rate_limit_logs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
-        "function": "public.handle_updated_at",
+        "function": "public.update_updated_at_column",
         "level": "ROW",
-        "name": "set_updated_at",
+        "name": "trg_rate_limit_logs_updated_at",
         "schema": "public",
         "status": "enabled",
-        "table": "rate_limit_settings",
+        "table": "rate_limit_logs",
         "timing": "BEFORE"
       },
       {
@@ -162198,17 +161745,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON renewals FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "renewals",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON renewals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162220,17 +161756,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON report_schedules FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "report_schedules",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_report_schedules_updated_at BEFORE UPDATE ON report_schedules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162239,17 +161764,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "report_schedules",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON revenue_forecasts FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "revenue_forecasts",
         "timing": "BEFORE"
       },
       {
@@ -162306,17 +161820,6 @@
         "status": "enabled",
         "table": "sales",
         "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sales",
-        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER tr_auto_followup_on_sale AFTER UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION auto_create_sale_followup()",
@@ -162583,6 +162086,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_flag_commission_for_review AFTER UPDATE OF amount, status, deleted_at ON sales FOR EACH ROW EXECUTE FUNCTION private.flag_commission_for_review()",
+        "events": "UPDATE",
+        "function": "private.flag_commission_for_review",
+        "level": "ROW",
+        "name": "trg_flag_commission_for_review",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON sales FOR EACH ROW EXECUTE FUNCTION process_race_event_on_sale()",
         "events": "INSERT OR UPDATE",
         "function": "public.process_race_event_on_sale",
@@ -162693,17 +162207,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sales_enablement_assets",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_sea_updated_at BEFORE UPDATE ON sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162745,17 +162248,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "sales_territories",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON salespeople FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "salespeople",
         "timing": "BEFORE"
       },
       {
@@ -162803,17 +162295,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON salesperson_preferences FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "salesperson_preferences",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_salesperson_preferences_updated_at BEFORE UPDATE ON salesperson_preferences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162822,17 +162303,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "salesperson_preferences",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON salesperson_xp FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "salesperson_xp",
         "timing": "BEFORE"
       },
       {
@@ -162852,17 +162322,6 @@
         "function": "public.ensure_single_default_filter",
         "level": "ROW",
         "name": "ensure_single_default_filter_trigger",
-        "schema": "public",
-        "status": "enabled",
-        "table": "saved_filters",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON saved_filters FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
         "schema": "public",
         "status": "enabled",
         "table": "saved_filters",
@@ -162946,17 +162405,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON security_alert_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "security_alert_settings",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_security_alert_settings_updated_at BEFORE UPDATE ON security_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162979,17 +162427,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sequence_enrollments FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sequence_enrollments",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_seq_enrollments_updated_at BEFORE UPDATE ON sequence_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -162998,17 +162435,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "sequence_enrollments",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sequences FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sequences",
         "timing": "BEFORE"
       },
       {
@@ -163023,17 +162449,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON skill_assessments FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "skill_assessments",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_skill_assessments_updated_at BEFORE UPDATE ON skill_assessments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163042,17 +162457,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "skill_assessments",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON skill_development_tracks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "skill_development_tracks",
         "timing": "BEFORE"
       },
       {
@@ -163067,17 +162471,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sla_policies FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sla_policies",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_sla_policies_updated BEFORE UPDATE ON sla_policies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163086,17 +162479,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "sla_policies",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sla_violations FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sla_violations",
         "timing": "BEFORE"
       },
       {
@@ -163111,17 +162493,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON squads FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "squads",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_squads_updated_at BEFORE UPDATE ON squads FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163133,17 +162504,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON stage_bottleneck_insights FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "stage_bottleneck_insights",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_stage_bottleneck_insights_updated_at BEFORE UPDATE ON stage_bottleneck_insights FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163152,17 +162512,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "stage_bottleneck_insights",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON stage_conversion_metrics FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "stage_conversion_metrics",
         "timing": "BEFORE"
       },
       {
@@ -163188,14 +162537,14 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
+        "definition": "CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON stage_probabilities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
-        "function": "public.handle_updated_at",
+        "function": "public.update_updated_at_column",
         "level": "ROW",
-        "name": "set_updated_at",
+        "name": "trg_stage_probabilities_updated_at",
         "schema": "public",
         "status": "enabled",
-        "table": "stage_velocity_baselines",
+        "table": "stage_probabilities",
         "timing": "BEFORE"
       },
       {
@@ -163210,17 +162559,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON supplier_orders FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "supplier_orders",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_supplier_orders_updated_at BEFORE UPDATE ON supplier_orders FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163229,17 +162567,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "supplier_orders",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON supplier_products FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "supplier_products",
         "timing": "BEFORE"
       },
       {
@@ -163276,17 +162603,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON suppliers FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "suppliers",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_suppliers_updated_at BEFORE UPDATE ON suppliers FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163295,17 +162611,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "suppliers",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON support_tickets FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "support_tickets",
         "timing": "BEFORE"
       },
       {
@@ -163320,17 +162625,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON task_assignments FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "task_assignments",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER trg_task_assignments_updated BEFORE UPDATE ON task_assignments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163339,17 +162633,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "task_assignments",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON task_catalog FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "task_catalog",
         "timing": "BEFORE"
       },
       {
@@ -163373,17 +162656,6 @@
         "status": "enabled",
         "table": "tasks",
         "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON tasks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "tasks",
-        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_webhook_outbox_from_task AFTER UPDATE OF status ON tasks FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_task()",
@@ -163430,17 +162702,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON teams FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "teams",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_teams_updated_at BEFORE UPDATE ON teams FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163485,17 +162746,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON user_app_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "user_app_settings",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER user_app_settings_touch_updated_at BEFORE UPDATE ON user_app_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163504,17 +162754,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "user_app_settings",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON user_mfa_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "user_mfa_settings",
         "timing": "BEFORE"
       },
       {
@@ -163538,17 +162777,6 @@
         "status": "enabled",
         "table": "user_roles",
         "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON user_roles FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "user_roles",
-        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_audit_user_roles AFTER INSERT OR DELETE OR UPDATE ON user_roles FOR EACH ROW EXECUTE FUNCTION audit_user_roles_change()",
@@ -163581,6 +162809,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "user_winloss_preferences",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_v4_callback_alert_settings_updated_at BEFORE UPDATE ON v4_callback_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_v4_callback_alert_settings_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "v4_callback_alert_settings",
         "timing": "BEFORE"
       },
       {
@@ -163650,17 +162889,6 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON webhooks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "webhooks",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_webhooks_updated_at BEFORE UPDATE ON webhooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163680,17 +162908,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "website_visitor_logs",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON weekly_challenges FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "weekly_challenges",
         "timing": "BEFORE"
       },
       {
@@ -163749,17 +162966,6 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON winloss_webhook_dead_letters FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "winloss_webhook_dead_letters",
-        "timing": "BEFORE"
-      },
-      {
         "definition": "CREATE TRIGGER update_winloss_dlq_updated_at BEFORE UPDATE ON winloss_webhook_dead_letters FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -163801,17 +163007,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "workflow_rules",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON workflows FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
-        "events": "UPDATE",
-        "function": "public.handle_updated_at",
-        "level": "ROW",
-        "name": "set_updated_at",
-        "schema": "public",
-        "status": "enabled",
-        "table": "workflows",
         "timing": "BEFORE"
       },
       {

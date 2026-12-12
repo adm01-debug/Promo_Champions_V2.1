@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: desarma o DROP das tabelas orfas classificadas (#1278)",
+   "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)",
+   "chore(main): release 1.14.0 (#1077)",
    "fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)",
-   "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)",
-   "fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)",
-   "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)",
-   "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)"
+   "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -34,7 +34,7 @@
 | lead_scores_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | lead_scores_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | lead_scores_sale_id_key | UNIQUE | `UNIQUE (sale_id)` |  |  | sim |
-| lead_scores_score_range | CHECK | `CHECK (score IS NULL OR score >= 0 AND score <= 100) NOT VALID` |  |  | não |
+| lead_scores_score_range | CHECK | `CHECK (score IS NULL OR score >= 0 AND score <= 100)` |  |  | sim |
 
 
 ## Índices
@@ -93,7 +93,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_lead_scores_history | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_lead_score_history |
 | update_lead_scores_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

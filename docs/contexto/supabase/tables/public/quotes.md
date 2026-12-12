@@ -74,8 +74,9 @@
 | quotes_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quotes_prioridade_check | CHECK | `CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))` |  |  | sim |
 | quotes_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quotes_status_check | CHECK | `CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text])) NOT VALID` |  |  | não |
 | quotes_subtotal_non_negative | CHECK | `CHECK (subtotal IS NULL OR subtotal >= 0::numeric)` |  |  | sim |
-| quotes_total_value_non_negative | CHECK | `CHECK (total_value IS NULL OR total_value >= 0::numeric) NOT VALID` |  |  | não |
+| quotes_total_value_non_negative | CHECK | `CHECK (total_value IS NULL OR total_value >= 0::numeric)` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -177,7 +178,6 @@
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | tr_sync_quote_to_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_quote_to_sale_status |
 | trg_auto_enroll_quote_cadence | AFTER | INSERT OR UPDATE | ROW | enabled | private.auto_enroll_quote_cadence |
 | trg_award_xp_on_quote_approved_via_cadence | AFTER | UPDATE | ROW | enabled | private.award_xp_on_quote_approved_via_cadence |

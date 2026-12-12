@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "47fd5685bf42e25f2301ae196d5cdafe0ac3dac0",
+  "commit": "f6f859cc8e8c8a2906589261c4bfc3d5d3f0f4cd",
   "branch": "main",
-  "data_commit": "2026-12-11T22:30:42Z",
+  "data_commit": "2026-12-11T23:00:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f6f859c",
+    "data": "2026-12-11",
+    "assunto": "fix: desarma o DROP das tabelas orfas classificadas (#1278)"
+   },
+   {
+    "sha": "f1515fb",
+    "data": "2026-12-11",
+    "assunto": "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)"
+   },
+   {
+    "sha": "99e4647",
+    "data": "2026-12-11",
+    "assunto": "chore(main): release 1.14.0 (#1077)"
+   },
    {
     "sha": "47fd568",
     "data": "2026-12-11",
@@ -116,24 +131,9 @@
     "sha": "1539f49",
     "data": "2026-12-09",
     "assunto": "chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)"
-   },
-   {
-    "sha": "f329ae6",
-    "data": "2026-12-09",
-    "assunto": "fix: sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION (#1180)"
-   },
-   {
-    "sha": "ad08e10",
-    "data": "2026-12-09",
-    "assunto": "chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)"
-   },
-   {
-    "sha": "294aec6",
-    "data": "2026-12-09",
-    "assunto": "chore(deps): bump recharts from 3.10.1 to 3.11.3 (#1118)"
    }
   ],
-  "arquivos_mudados_7d": 937,
+  "arquivos_mudados_7d": 916,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 111
+    "mudancas": 110
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 102
+    "mudancas": 99
    },
    {
     "pasta": "src/components/analytics",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 73
+    "mudancas": 72
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "pasta": "src/hooks/race",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 60
+    "mudancas": 58
    },
    {
     "pasta": "src/components/pipeline",
@@ -189,11 +189,11 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 40
+    "mudancas": 38
    },
    {
     "pasta": "src/components/activities",
-    "mudancas": 38
+    "mudancas": 37
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -250,15 +250,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 5
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/Configuracoes.tsx",
     "mudancas": 5
    },
    {
@@ -294,14 +294,14 @@
     "mudancas": 4
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 279
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 9
+    "commits": 10
    }
   ]
  },
@@ -325,7 +325,7 @@
   "componentes": 1407,
   "hooks": 572,
   "edge_functions": 182,
-  "tabelas": 406,
+  "tabelas": 428,
   "migrations": 830,
   "cron_jobs": 67,
   "testes": 567,
@@ -940,32 +940,14 @@
    "receive-os-sync"
   ],
   "tabelas_sem_rls": [
+   "ab_tests",
+   "experiment_variants",
+   "experiments",
    "migration_log",
    "security_events"
   ],
   "tabelas_usadas_sem_definicao": [
-   "ab_tests",
-   "ai_sales_insights",
-   "cadence_advanced_stats",
-   "call_intelligence_triggers",
-   "call_metric_benchmarks",
-   "cohort_analyses",
-   "critical_moment_notifications",
-   "deal_risk_signals",
-   "experiment_assignments",
-   "experiment_variants",
-   "experiments",
-   "mql_qualifications",
-   "pipeline_inspections",
-   "pricing_rules",
-   "product_stock_log",
-   "product_usage_events",
-   "race_user_preferences",
-   "salesperson_performance_telemetry",
-   "sdr_performance_settings",
-   "table",
-   "win_calibration_buckets",
-   "win_probability_deal_calibrations"
+   "table"
   ],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],

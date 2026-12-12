@@ -39,7 +39,6 @@ BEGIN
      LIMIT 1;
 
     IF v_status IS NULL AND v_timed_out IS NULL THEN
-      -- Ainda em voo. Passou do limite: registra como falha, nunca em silencio.
       IF v_row.created_at < now() - make_interval(mins => v_stale_minutes) THEN
         UPDATE public.edge_retry_events
            SET outcome = 'exhausted', error_name = 'no_response',
@@ -50,7 +49,6 @@ BEGIN
       CONTINUE;
     END IF;
 
-    -- Sucesso. Em primeira tentativa nao houve retry: a pendencia e' descartada.
     IF v_status IS NOT NULL AND NOT COALESCE(v_timed_out, false)
        AND v_status >= 200 AND v_status < 300 THEN
       IF v_row.attempt > 1 THEN
@@ -66,8 +64,6 @@ BEGIN
       CONTINUE;
     END IF;
 
-    -- Entregue ao servidor mas a resposta estourou o timeout do pg_net: a edge
-    -- function pode ter executado. Nao re-enfileira para nao duplicar efeito.
     IF COALESCE(v_timed_out, false) THEN
       v_is_dns :=
         v_error_msg IS NOT NULL
@@ -83,7 +79,6 @@ BEGIN
       END IF;
     END IF;
 
-    -- Erro do cliente: repetir nao adianta.
     IF v_status IS NOT NULL AND v_status >= 400 AND v_status < 500 THEN
       UPDATE public.edge_retry_events
          SET outcome = 'non_retryable', status_code = v_status, error_name = 'http_4xx',
@@ -93,8 +88,6 @@ BEGIN
       CONTINUE;
     END IF;
 
-    -- 5xx por configuracao ausente (secret nao definido) falha igual em toda
-    -- tentativa: re-enfileirar so gasta invocacao e infla a taxa de 5xx.
     IF v_status IS NOT NULL AND v_status >= 500 AND v_status < 600 THEN
       SELECT r.content INTO v_body
         FROM net._http_response AS r
@@ -110,7 +103,6 @@ BEGIN
       END IF;
     END IF;
 
-    -- DNS nunca resolveu ou 5xx: re-tenta enquanto houver tentativa disponivel.
     IF v_row.attempt >= COALESCE(v_row.total_attempts, 3) THEN
       UPDATE public.edge_retry_events
          SET outcome = 'exhausted', status_code = v_status,

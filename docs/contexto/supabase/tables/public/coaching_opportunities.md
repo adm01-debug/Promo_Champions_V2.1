@@ -60,14 +60,14 @@ END, severity text NOT NULL DEFAULT 'low'::text, skill_focus text NOT NULL, reco
 
 ## Policies (RLS)
 
-### `coaching_opp_read_authenticated`
+### `Dono ou gestor veem oportunidades de coaching`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
 | WITH CHECK |  |
 
 ### `coaching_opp_write_admin_manager`

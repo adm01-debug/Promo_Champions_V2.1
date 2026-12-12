@@ -89,7 +89,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | update_webhooks_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

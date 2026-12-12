@@ -17,8 +17,12 @@ BEGIN
   FROM public.sales
   WHERE id = NEW.sale_id;
 
-  -- Terminal states must never be overwritten by a quote status change
-  IF v_current_sale_status IN ('won', 'completed', 'cancelled') THEN
+  -- Terminal states must never be overwritten by a quote status change.
+  -- 'closed' entrou aqui porque é exatamente o que o CASE abaixo produz
+  -- para 'approved', e é ganho canônico (WON_SALE_STATUSES em
+  -- src/constants/index.ts) — sem ele, essa mesma trigger rebaixava uma
+  -- cotação aprovada que voltasse a rascunho.
+  IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
     RETURN NEW;
   END IF;
 
@@ -35,27 +39,16 @@ BEGIN
   IF v_pipeline_status IS DISTINCT FROM v_current_sale_status THEN
     UPDATE public.sales
     SET
-      status      = v_pipeline_status,
-      amount      = NEW.total_value,
-      loss_reason = CASE
-        WHEN NEW.status = 'rejected' AND loss_reason IS NULL
-          THEN NEW.rejection_reason
-        ELSE loss_reason
-      END,
-      updated_at  = now()
+      status     = v_pipeline_status,
+      amount     = NEW.total_value,
+      updated_at = now()
     WHERE id = NEW.sale_id;
   ELSE
-    -- Status unchanged — still sync the amount (and the loss_reason, se a
-    -- rejeição chegou depois do motivo já estar em branco)
+    -- Status unchanged — still sync the amount
     UPDATE public.sales
     SET
-      amount      = NEW.total_value,
-      loss_reason = CASE
-        WHEN NEW.status = 'rejected' AND loss_reason IS NULL
-          THEN NEW.rejection_reason
-        ELSE loss_reason
-      END,
-      updated_at  = now()
+      amount     = NEW.total_value,
+      updated_at = now()
     WHERE id = NEW.sale_id;
   END IF;
 

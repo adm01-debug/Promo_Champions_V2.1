@@ -79,7 +79,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | update_report_schedules_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

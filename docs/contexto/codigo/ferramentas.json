@@ -43,7 +43,7 @@
  "workspaces": [],
  "package": {
   "nome": "promo-champions-v2",
-  "versao": "1.13.0",
+  "versao": "1.14.0",
   "scripts": {
    "a11y:baseline:update": "node scripts/update-a11y-baseline.mjs",
    "a11y:ratchet": "node scripts/check-a11y-ratchet.mjs",
@@ -1180,7 +1180,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 487
+   "linhas": 521
   },
   {
    "arquivo": "CLAUDE.md",
@@ -1260,7 +1260,7 @@
   {
    "arquivo": "docs/DEAD_TABLES.md",
    "titulo": "DEAD TABLES — Tabelas sem referência no código",
-   "linhas": 182
+   "linhas": 193
   },
   {
    "arquivo": "docs/DEAL_RISK_CRITERIA.md",
@@ -1544,7 +1544,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)",
+ "changelog_topo": "[1.14.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.13.0...promo-champions-v2-v1.14.0) (2026-12-11)",
  "env": {
   "declaradas_no_env_example": [
    "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -2556,6 +2556,9 @@
   ],
   "menu_com_papeis": [],
   "tabelas_sem_rls": [
+   "ab_tests",
+   "experiment_variants",
+   "experiments",
    "migration_log",
    "security_events"
   ]
@@ -2596,6 +2599,7 @@
    "integration_autotest_settings",
    "portfolio_settings",
    "rate_limit_settings",
+   "sdr_performance_settings",
    "security_alert_settings",
    "user_app_settings",
    "user_mfa_settings",

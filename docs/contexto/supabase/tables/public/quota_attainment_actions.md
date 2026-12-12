@@ -58,14 +58,14 @@
 | USING | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | WITH CHECK | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 
-### `Authenticated can view quota actions`
+### `Dono ou gestor veem acoes de atingimento de meta`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM quota_attainment_forecasts qaf   WHERE ((qaf.id = quota_attainment_actions.forecast_id) AND (qaf.salesperson_id = get_current_salesperson_id())))))` |
 | WITH CHECK |  |
 
 

@@ -101,7 +101,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_support_tickets_uat | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

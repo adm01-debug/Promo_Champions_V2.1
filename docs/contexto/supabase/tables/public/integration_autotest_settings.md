@@ -62,7 +62,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_integration_autotest_settings_updated | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

@@ -35,6 +35,8 @@
 | 15 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Coluna updated_at da tabela public.commissions. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 16 | `sdr_commission_amount` | `numeric` | sim | `0` |  | Coluna sdr_commission_amount da tabela public.commissions. Tipo PostgreSQL: numeric. Aceita NULL. Valor padrão: 0. |
 | 17 | `is_first_sale` | `boolean` | sim | `false` |  | Coluna is_first_sale da tabela public.commissions. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: false. |
+| 18 | `needs_review` | `boolean` | não | `false` |  | true quando a venda associada mudou (valor, status ou exclusao logica) depois que esta comissao foi criada/recalculada. Sinalizacao apenas — nunca altera status ou valor sozinho. Etapa 068 do plano de QA. |
+| 19 | `review_reason` | `text` | sim |  |  | Motivo da sinalizacao em needs_review, para a tela de aprovacao exibir ao gestor. |
 
 
 ## Constraints
@@ -56,6 +58,7 @@
 | commissions_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX commissions_pkey ON public.commissions USING btree (id)` |
 | commissions_sale_salesperson_key | btree | sale_id, salesperson_id | sim | sim |  | `CREATE UNIQUE INDEX commissions_sale_salesperson_key ON public.commissions USING btree (sale_id, salesperson_id)` |
 | idx_commissions_created | btree | created_at | não | sim |  | `CREATE INDEX idx_commissions_created ON public.commissions USING btree (created_at DESC)` |
+| idx_commissions_needs_review | btree | needs_review | não | sim | `(needs_review = true)` | `CREATE INDEX idx_commissions_needs_review ON public.commissions USING btree (needs_review) WHERE (needs_review = true)` |
 | idx_commissions_rule_id | btree | rule_id | não | sim |  | `CREATE INDEX idx_commissions_rule_id ON public.commissions USING btree (rule_id)` |
 | idx_commissions_salesperson | btree | salesperson_id | não | sim |  | `CREATE INDEX idx_commissions_salesperson ON public.commissions USING btree (salesperson_id)` |
 | idx_commissions_status | btree | status | não | sim |  | `CREATE INDEX idx_commissions_status ON public.commissions USING btree (status)` |
@@ -89,7 +92,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
 | update_commissions_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

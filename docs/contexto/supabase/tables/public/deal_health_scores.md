@@ -104,7 +104,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_deal_health_scores_updated | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 | trg_track_deal_health_change | AFTER | INSERT OR UPDATE | ROW | enabled | private.track_deal_health_change |
 

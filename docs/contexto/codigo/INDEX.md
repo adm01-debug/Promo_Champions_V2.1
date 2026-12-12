@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `47fd5685bf42e25f2301ae196d5cdafe0ac3dac0` (2026-12-11T22:30:42Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f6f859cc8e8c8a2906589261c4bfc3d5d3f0f4cd` (2026-12-11T23:00:46-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -45,7 +45,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | componentes | 1407 |
 | hooks | 572 |
 | edge_functions | 182 |
-| tabelas | 406 |
+| tabelas | 428 |
 | migrations | 830 |
 | cron_jobs | 67 |
 | testes | 567 |
@@ -638,8 +638,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - menu_sem_destino: 24 — ex.: Análises -> /dashboard/analises, Assistente IA -> /assistente, Colete um power-up -> powerup
 - edges_orfas: 31 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
 - edges_chamadas_sem_pasta: 4 — ex.: calendario-api, credito-solicitacao, receber-venda-aprovada
-- tabelas_sem_rls: 2 — ex.: migration_log, security_events
-- tabelas_usadas_sem_definicao: 22 — ex.: ab_tests, ai_sales_insights, cadence_advanced_stats
+- tabelas_sem_rls: 5 — ex.: ab_tests, experiment_variants, experiments
+- tabelas_usadas_sem_definicao: 1 — ex.: table
 - tabelas_com_drift_migration_vs_types: 0
 - rpcs_sem_definicao: 0
 - componentes_orfaos: 0
@@ -650,16 +650,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31509 nós · 90746 arestas · 1494 comunidades · grafo do commit `47fd5685`
-- comunidades maiores: react (770), schema.sql (636), Button (591), Parcial (501) (495), Card (453), CardHeader (354), Badge (330), CardContent (325), Parcial (325) (323), public (313), client.ts (294), vitest (283)
+- 31513 nós · 90749 arestas · 1493 comunidades · grafo do commit `f6f859cc`
+- comunidades maiores: Card (680), schema.sql (630), Parcial (501) (495), Button (475), lucide-react (458), Índice (395), react (365), Badge (363), Input (348), getCorsHeaders (327), Parcial (325) (325), public (290)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (24)
-- package.json (21)
+- package.json (22)
 - src/integrations/supabase/types.ts (20)
-- package-lock.json (17)
+- package-lock.json (18)
 - scripts/run-sql-tests.sh (13)
 - .github/workflows/pr-checks.yml (10)
 - deno.lock (7)
@@ -669,8 +669,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
 - .github/workflows/deploy.yml (5)
+- CHANGELOG.md (5)
 - docs/estado/policies-snapshot.json (5)
-- src/components/layout/sidebar/sidebarMenuData.ts (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -780,7 +780,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/ENVIRONMENTS.md` — GitHub Environments — Modelo de Segurança (73 linhas)
 - `.github/pull_request_template.md` (84 linhas)
 - `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (87 linhas)
-- `CHANGELOG.md` — Changelog (487 linhas)
+- `CHANGELOG.md` — Changelog (521 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
 - `CONTRIBUTING.md` — Contribuindo com Promo Champions v2 (78 linhas)
@@ -796,7 +796,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Promo_Champions_V2.1 (176 linhas)
 - `docs/DATA_DICTIONARY.md` — Dicionário de Dados — Promo Champions V2.1 (7105 linhas)
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (90 linhas)
-- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (182 linhas)
+- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (193 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
 - `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (415 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
@@ -841,9 +841,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (467 linhas)
 - subpastas de docs/: docs/auditoria (50), docs/estado (19), docs/runbooks (18), docs/decisions (14), docs/agentes (12), docs/qa (11), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
-- CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
+- CHANGELOG topo: [1.14.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.13.0...promo-champions-v2-v1.14.0) (2026-12-11)
 
 ## Últimos commits
+- 2026-12-11 `f6f859c` fix: desarma o DROP das tabelas orfas classificadas (#1278)
+- 2026-12-11 `f1515fb` fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)
+- 2026-12-11 `99e4647` chore(main): release 1.14.0 (#1077)
 - 2026-12-11 `47fd568` fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)
 - 2026-12-11 `b4187d0` fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)
 - 2026-12-11 `ad16d64` fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)
@@ -856,9 +859,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `aa3f3cb` fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)
 - 2026-12-10 `f9f24f3` docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)
 - 2026-12-10 `918b622` docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)
-- 2026-12-10 `ec8b895` fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)
-- 2026-12-10 `b13b32e` fix(db): rejeição de orçamento grava motivo em sales.loss_reason (EX-07) (#1225)
-- 2026-12-10 `2524363` chore: ignora .claude/worktrees/ (infra local do harness, nunca conteúdo de PR) (#1193)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

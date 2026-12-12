@@ -90,7 +90,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trig_update_icp_score | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_calculate_icp_score |
 | update_icp_data_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

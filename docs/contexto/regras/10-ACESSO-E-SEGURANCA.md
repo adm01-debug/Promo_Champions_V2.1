@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `47fd5685bf` · branch `main` · 2026-12-11 22:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f6f859cc8e` · branch `main` · 2026-12-12 04:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -933,7 +933,7 @@ _nenhum item encontrado_
 
 ## Multi-tenancy
 
-- Chave de tenant: **`account_id`** presente em 12 tabela(s): `sales`, `account_contacts`, `account_activities`, `support_tickets`, `renewals`, `product_usage_summary`, `onboarding_journeys`, `expansion_opportunities`, `csat_ces_surveys`, `qbr_schedule`, `account_plans`, `product_usage_events`
+- Chave de tenant: **`account_id`** presente em 12 tabela(s): `sales`, `account_contacts`, `account_activities`, `support_tickets`, `renewals`, `product_usage_events`, `product_usage_summary`, `onboarding_journeys`, `expansion_opportunities`, `csat_ces_surveys`, `qbr_schedule`, `account_plans`
 - Cobertura: 3% das tabelas. Abaixo de 60% — isolamento provavelmente por usuário (auth.uid()) ou misto; não flagado por tabela.
 
 ## Soft delete (registros 'apagados' continuam na tabela — filtre!)
@@ -960,6 +960,7 @@ _nenhum item encontrado_
 | `rate_limit_settings` | `is_active` |
 | `webhooks` | `is_active` |
 | `notifications` | `archived_at` |
+| `experiments` | `is_active` |
 | `quotes` | `deleted_at` |
 | `workflow_rules` | `is_active` |
 | `active_power_ups` | `is_active` |
@@ -989,13 +990,12 @@ _nenhum item encontrado_
 | `lead_source_configs` | `is_active` |
 | `price_protection_rules` | `is_active` |
 | `coaching_scorecard_config` | `is_active` |
+| `call_intelligence_triggers` | `is_active` |
+| `pricing_rules` | `active` |
 | `v4_callback_alert_settings` | `is_active` |
 | `commission_bonuses` | `is_active` |
 | `geo_blocked_regions` | `is_active` |
 | `prize_wheel_prizes` | `is_active` |
-| `call_intelligence_triggers` | `is_active` |
-| `experiments` | `is_active` |
-| `pricing_rules` | `active` |
 
 ## Auditoria (colunas de rastreio)
 
@@ -1085,12 +1085,14 @@ _nenhum item encontrado_
 | `webhook_events` | `created_at` |
 | `call_tracking` | `created_at` |
 | `notifications` | `created_at` |
+| `experiments` | `created_at` |
 | `password_history` | `created_at` |
 | `session_activity` | `created_at` |
 | `data_access_log` | `created_at` |
 | `user_2fa_log` | `created_at` |
 | `user_2fa_backup_codes` | `created_at` |
 | `security_events` | `created_at` |
+| `ab_tests` | `created_at`, `updated_at` |
 | `feature_flags` | `created_at`, `updated_at` |
 | `quotes` | `created_at`, `created_by`, `deleted_by`, `updated_at` |
 | `quote_sync_logs` | `created_at` |
@@ -1167,6 +1169,7 @@ _nenhum item encontrado_
 | `custom_reports` | `created_at`, `updated_at` |
 | `report_schedules` | `created_at`, `created_by`, `updated_at` |
 | `embedded_report_tokens` | `created_at`, `created_by` |
+| `cohort_analyses` | `created_at`, `updated_at` |
 | `scheduled_reports` | `created_at`, `created_by`, `updated_at` |
 | `report_embed_tokens` | `created_at`, `created_by` |
 | `sequences` | `created_at`, `updated_at` |
@@ -1196,6 +1199,7 @@ _nenhum item encontrado_
 | `coaching_actions` | `created_at`, `updated_at` |
 | `call_sentiment_timeline` | `created_at` |
 | `call_critical_moments` | `created_at`, `updated_at` |
+| `critical_moment_notifications` | `created_at` |
 | `deal_stakeholders` | `created_at`, `updated_at` |
 | `deal_committee_coverage` | `created_at`, `updated_at` |
 | `deal_velocity_predictions` | `created_at`, `updated_at` |
@@ -1210,6 +1214,7 @@ _nenhum item encontrado_
 | `pipeline_coverage_snapshots` | `created_at` |
 | `pipeline_coverage_recommendations` | `created_at` |
 | `quota_attainment_alerts` | `created_at` |
+| `call_metric_benchmarks` | `updated_at` |
 | `call_questions` | `created_at` |
 | `call_objections` | `created_at` |
 | `objection_library` | `updated_at` |
@@ -1236,6 +1241,7 @@ _nenhum item encontrado_
 | `race_teams` | `created_at`, `updated_at` |
 | `race_rivalries_persistent` | `created_at`, `updated_at` |
 | `race_overlay_telemetry` | `created_at` |
+| `race_user_preferences` | `created_at`, `updated_at` |
 | `win_loss_insight_comments` | `created_at` |
 | `user_winloss_preferences` | `updated_at` |
 | `winloss_webhook_subscriptions` | `created_at`, `created_by` |
@@ -1266,41 +1272,35 @@ _nenhum item encontrado_
 | `cadence_outcome_rules` | `created_at`, `updated_at` |
 | `duplicate_block_logs` | `created_at` |
 | `client_interactions` | `created_at` |
+| `product_stock_log` | `created_at` |
 | `activity_audit_logs` | `created_at` |
 | `sdr_alert_configs` | `created_at`, `updated_at` |
+| `sdr_performance_settings` | `created_at`, `updated_at` |
+| `mql_qualifications` | `created_at`, `updated_at` |
 | `lead_source_configs` | `created_at` |
 | `price_protection_rules` | `created_at`, `updated_at` |
 | `coaching_scorecard_config` | `created_at`, `updated_at` |
+| `call_intelligence_triggers` | `created_at`, `updated_at` |
 | `icp_parameters` | `created_at`, `updated_at` |
 | `league_history` | `created_at` |
 | `territories` | `updated_at` |
 | `monthly_sales_summary` | `updated_at` |
 | `sale_notifications_audit` | `created_at` |
+| `enriched_company_intelligence` | `created_at`, `updated_at` |
 | `buying_signals` | `created_at` |
 | `person_intelligence` | `created_at`, `updated_at` |
 | `account_plans` | `created_at`, `created_by`, `updated_at` |
 | `cs_tickets` | `created_at`, `updated_at` |
 | `client_renewals` | `created_at`, `updated_at` |
 | `quote_items` | `created_at` |
+| `pricing_rules` | `created_at`, `updated_at` |
 | `buying_committee` | `created_at`, `updated_at` |
+| `pipeline_inspections` | `created_at` |
+| `ai_sales_insights` | `created_at` |
 | `whatsapp_conversations` | `created_at` |
 | `web_vitals_samples` | `created_at` |
 | `external_seller_map` | `created_at`, `updated_at` |
 | `v4_callback_dead_letters` | `created_at`, `updated_at` |
-| `v4_callback_metrics` | `created_at`, `updated_at` |
-| `v4_callback_alert_settings` | `updated_at`, `updated_by` |
-| `webhook_inbound_dedupe` | `created_at` |
-| `quote_sync_inbound_log` | `created_at` |
-| `quotes_inbound` | `created_at`, `updated_at` |
-| `quote_conversion_audit` | `created_at` |
-| `cron_failure_alerts` | `created_at` |
-| `slow_query_alerts` | `created_at` |
-| `ai_narrative_cache` | `created_at`, `updated_at` |
-| `call_recording_ingest_jobs` | `created_at`, `updated_at` |
-| `dead_letter_replay_audit` | `created_at` |
-| `forecast_narrative_dead_letters` | `created_at` |
-| `edge_retry_events` | `created_at` |
-| `_internal_secrets` | `updated_at` |
 | … +47 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
@@ -1395,13 +1395,13 @@ _nenhum item encontrado_
 | `competitors_pricing` | `price` | `numeric(12,2)` |
 | `territories` | `total_revenue` | `numeric` |
 | `territories` | `total_deals` | `integer` |
+| `enriched_company_intelligence` | `total_funding` | `text` |
 | `quote_items` | `discount_amount` | `numeric(15,2)` |
 | `quote_items` | `total_price` | `numeric(15,2)` |
+| `pricing_rules` | `discount_percentage` | `numeric(5,2)` |
+| `pipeline_inspections` | `amount_at_inspection` | `numeric` |
 | `quotes_inbound` | `total` | `numeric(14,2)` |
 | `slow_query_alerts` | `total_exec_ms` | `double` |
 | `edge_retry_events` | `total_attempts` | `integer` |
 | `personal_assistant_nudges` | `feedback` | `text` |
 | `personal_assistant_nudges` | `feedback_at` | `timestamp` |
-| `enriched_company_intelligence` | `total_funding` | `text` |
-| `pipeline_inspections` | `amount_at_inspection` | `numeric` |
-| `pricing_rules` | `discount_percentage` | `numeric(5,2)` |

@@ -89,14 +89,14 @@
 | USING | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | WITH CHECK |  |
 
-### `Authenticated read skill_assessments`
+### `Dono ou gestor veem avaliacao de skill`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
 | WITH CHECK |  |
 
 
@@ -104,7 +104,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | update_skill_assessments_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

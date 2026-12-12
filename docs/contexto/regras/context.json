@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "47fd5685bf42e25f2301ae196d5cdafe0ac3dac0",
+  "sha": "f6f859cc8e8c8a2906589261c4bfc3d5d3f0f4cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-11 22:37 UTC",
+  "generated_at": "2026-12-12 04:49 UTC",
   "files_total": 4488,
   "code_files": 4096,
-  "code_lines": 580019
+  "code_lines": 579997
  },
  "version": "1.3.2",
- "facts_hash": "c2b6ac1d9de7620e",
+ "facts_hash": "d24203a19dc51c26",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -7275,6 +7275,142 @@
     "comment": "",
     "origin": "migration"
    },
+   "experiments": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT uuid_generate_v4() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "name",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "start_date",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "end_date",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "experiment_variants": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT uuid_generate_v4() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "experiment_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "name",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "weight",
+      "type": "integer DEFAULT 50 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "config",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "experiment_assignments": {
+    "columns": [
+     {
+      "name": "user_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "experiment_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "variant_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "assigned_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "password_history": {
     "columns": [
      {
@@ -7587,6 +7723,98 @@
     "constraints": [],
     "src": "supabase/schema.sql",
     "comment": "",
+    "origin": "migration"
+   },
+   "ab_tests": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT uuid_generate_v4() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "cadence_ab_test_id",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "decided_at",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "decided_by",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "decision",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "experiment_id",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "hypothesis",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "learnings",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "primary_metric",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "title",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.",
     "origin": "migration"
    },
    "feature_flags": {
@@ -13270,6 +13498,77 @@
     "comment": "",
     "origin": "migration"
    },
+   "deal_risk_signals": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sale_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "signal_type",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "severity",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "description",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "detected_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "resolved_at",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "resolved_by",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "metadata",
+      "type": "jsonb DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "accounts": {
     "columns": [
      {
@@ -14444,6 +14743,63 @@
     "comment": "",
     "origin": "migration"
    },
+   "product_usage_events": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "account_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "user_email",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "feature_key",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "event_type",
+      "type": "text DEFAULT 'feature_use'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "occurred_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "metadata",
+      "type": "jsonb DEFAULT '{}'::jsonb NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "product_usage_summary": {
     "columns": [
      {
@@ -15305,6 +15661,84 @@
      },
      {
       "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "cohort_analyses": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "owner_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "name",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "cohort_field",
+      "type": "text DEFAULT 'created_at'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "metric_field",
+      "type": "text DEFAULT 'amount'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "period_type",
+      "type": "text DEFAULT 'month'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "config",
+      "type": "jsonb DEFAULT '{}'::jsonb NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
       "type": "timestamp with time zone DEFAULT now() NOT NULL",
       "fk": "",
       "generated": "",
@@ -18347,6 +18781,56 @@
     "comment": "",
     "origin": "migration"
    },
+   "critical_moment_notifications": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "moment_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "recipient_user_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "delivered",
+      "type": "boolean DEFAULT true NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "read_at",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "deal_health_history": {
     "columns": [
      {
@@ -20251,6 +20735,70 @@
     "comment": "",
     "origin": "migration"
    },
+   "call_metric_benchmarks": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "metric",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "p25",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "p50",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "p75",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "target_min",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "target_max",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "call_question_analysis": {
     "columns": [
      {
@@ -21616,6 +22164,169 @@
      {
       "name": "confidence_score",
       "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "computed_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "win_calibration_buckets": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "stage",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "segment",
+      "type": "text DEFAULT 'all'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "bucket_min",
+      "type": "numeric NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "bucket_max",
+      "type": "numeric NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "actual_win_rate",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sample_size",
+      "type": "integer DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "computed_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "win_probability_deal_calibrations": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sale_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "stage",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "segment",
+      "type": "text DEFAULT 'all'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "owner_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "declared_probability",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "historical_win_rate",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "calibrated_probability",
+      "type": "numeric DEFAULT 0 NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "calibration_delta",
+      "type": "numeric GENERATED ALWAYS AS ((calibrated_probability - declared_probability)) STORED",
+      "fk": "",
+      "generated": "(calibrated_probability - declared_probability)",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "confidence",
+      "type": "text DEFAULT 'low'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "flag",
+      "type": "text DEFAULT 'aligned'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sample_size",
+      "type": "integer DEFAULT 0 NOT NULL",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -23342,6 +24053,70 @@
      },
      {
       "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "race_user_preferences": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "view_mode",
+      "type": "text DEFAULT 'focus'::text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "calm_mode",
+      "type": "boolean DEFAULT false NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "audio_muted",
+      "type": "boolean DEFAULT true NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tour_completed",
+      "type": "boolean DEFAULT false NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
       "type": "timestamp with time zone DEFAULT now() NOT NULL",
       "fk": "",
       "generated": "",
@@ -25237,6 +26012,49 @@
     "comment": "",
     "origin": "migration"
    },
+   "cadence_advanced_stats": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "cadence_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "click_rate",
+      "type": "numeric DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "bookings_count",
+      "type": "integer DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "recorded_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "cadence_funnel_rules": {
     "columns": [
      {
@@ -25769,6 +26587,49 @@
     "comment": "",
     "origin": "migration"
    },
+   "product_stock_log": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "product_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "change_amount",
+      "type": "integer NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "activity_audit_logs": {
     "columns": [
      {
@@ -25873,6 +26734,169 @@
      {
       "name": "updated_at",
       "type": "timestamp with time zone DEFAULT now() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "sdr_performance_settings": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "rejection_rate_threshold",
+      "type": "numeric DEFAULT 30",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "outcome_mix_alert_enabled",
+      "type": "boolean DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "mql_qualifications": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sale_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "qualified_by",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "budget_range",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "authority_level",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "need_urgency",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "timeline",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "pain_points",
+      "type": "text[]",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "competitors",
+      "type": "text[]",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "decision_process",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "qualification_status",
+      "type": "text DEFAULT 'pending'::text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "unqualified_reason",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "nurture_reason",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone DEFAULT now()",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -26147,6 +27171,63 @@
     "comment": "",
     "origin": "migration"
    },
+   "call_intelligence_triggers": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "trigger_keyword",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "action_type",
+      "type": "text DEFAULT 'battlecard'::text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "target_asset_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "performance_impact_factors": {
     "columns": [
      {
@@ -26186,6 +27267,49 @@
      },
      {
       "name": "recorded_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "salesperson_performance_telemetry": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "metric_type",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "metric_value",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "captured_at",
       "type": "timestamp with time zone DEFAULT now()",
       "fk": "",
       "generated": "",
@@ -26670,6 +27794,112 @@
      {
       "name": "error_log",
       "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "enriched_company_intelligence": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "company_name",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "domain",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "headcount_range",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "estimated_annual_revenue",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "funding_stage",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "total_funding",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tech_stack",
+      "type": "text[]",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "industry",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "hq_location",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "linkedin_url",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "last_enriched_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone DEFAULT now()",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -27339,6 +28569,77 @@
     "comment": "",
     "origin": "migration"
    },
+   "pricing_rules": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "name",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "rule_type",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "product_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "min_quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "discount_percentage",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "active",
+      "type": "boolean DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "buying_committee": {
     "columns": [
      {
@@ -27400,6 +28701,134 @@
      {
       "name": "updated_at",
       "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "pipeline_inspections": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sale_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "inspector_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "status_at_inspection",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "amount_at_inspection",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "forecast_category_at_inspection",
+      "type": "forecast_category",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "notes",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "risk_signals",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "next_steps_agreed",
+      "type": "text[]",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "ai_sales_insights": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sale_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "insight_type",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "insight_content",
+      "type": "jsonb NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "confidence_score",
+      "type": "double precision DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone DEFAULT now() NOT NULL",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -31619,1435 +33048,6 @@
     ],
     "constraints": [],
     "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "ab_tests": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT uuid_generate_v4() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "cadence_ab_test_id",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "decided_at",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "decided_by",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "decision",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "experiment_id",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "hypothesis",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "learnings",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "primary_metric",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "title",
-      "type": "string | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "updated_at",
-      "type": "string not null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.",
-    "origin": "migration"
-   },
-   "ai_sales_insights": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sale_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "insight_type",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "insight_content",
-      "type": "jsonb NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "confidence_score",
-      "type": "double precision DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "cadence_advanced_stats": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "cadence_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "click_rate",
-      "type": "numeric DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "bookings_count",
-      "type": "integer DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "recorded_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "call_intelligence_triggers": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "trigger_keyword",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "action_type",
-      "type": "text DEFAULT 'battlecard'::text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "target_asset_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean DEFAULT true",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "string not null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "call_metric_benchmarks": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "metric",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "p25",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "p50",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "p75",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "target_min",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "target_max",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "cohort_analyses": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "owner_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "name",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "description",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "cohort_field",
-      "type": "text DEFAULT 'created_at'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "metric_field",
-      "type": "text DEFAULT 'amount'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "period_type",
-      "type": "text DEFAULT 'month'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "config",
-      "type": "jsonb DEFAULT '{}'::jsonb NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "critical_moment_notifications": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "moment_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "recipient_user_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "delivered",
-      "type": "boolean DEFAULT true NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "read_at",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "deal_risk_signals": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sale_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "signal_type",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "severity",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "description",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "detected_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "resolved_at",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "resolved_by",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "metadata",
-      "type": "jsonb DEFAULT '{}'::jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "enriched_company_intelligence": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "company_name",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "domain",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "headcount_range",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "estimated_annual_revenue",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "funding_stage",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "total_funding",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "tech_stack",
-      "type": "text[]",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "industry",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "hq_location",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "linkedin_url",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "last_enriched_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "experiment_assignments": {
-    "columns": [
-     {
-      "name": "user_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "experiment_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "variant_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "assigned_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "experiment_variants": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT uuid_generate_v4() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "experiment_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "name",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "weight",
-      "type": "integer DEFAULT 50 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "config",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "experiments": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT uuid_generate_v4() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "name",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "description",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean DEFAULT true",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "start_date",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "end_date",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "mql_qualifications": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sale_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "qualified_by",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "budget_range",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "authority_level",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "need_urgency",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "timeline",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "pain_points",
-      "type": "text[]",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "competitors",
-      "type": "text[]",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "decision_process",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "qualification_status",
-      "type": "text DEFAULT 'pending'::text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "unqualified_reason",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "nurture_reason",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "pipeline_inspections": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sale_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "inspector_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "status_at_inspection",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "amount_at_inspection",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "forecast_category_at_inspection",
-      "type": "forecast_category",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "notes",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "risk_signals",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "next_steps_agreed",
-      "type": "text[]",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "pricing_rules": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "name",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "rule_type",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "min_quantity",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "discount_percentage",
-      "type": "numeric(5,2)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "active",
-      "type": "boolean DEFAULT true",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "string not null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "product_stock_log": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "change_amount",
-      "type": "integer NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "reason",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "product_usage_events": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "account_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "user_email",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "feature_key",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "event_type",
-      "type": "text DEFAULT 'feature_use'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "occurred_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "metadata",
-      "type": "jsonb DEFAULT '{}'::jsonb NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "race_user_preferences": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "user_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "view_mode",
-      "type": "text DEFAULT 'focus'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "calm_mode",
-      "type": "boolean DEFAULT false NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "audio_muted",
-      "type": "boolean DEFAULT true NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "tour_completed",
-      "type": "boolean DEFAULT false NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "salesperson_performance_telemetry": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "salesperson_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "metric_type",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "metric_value",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "captured_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "sdr_performance_settings": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "user_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "rejection_rate_threshold",
-      "type": "numeric DEFAULT 30",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "outcome_mix_alert_enabled",
-      "type": "boolean DEFAULT true",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamp with time zone DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "win_calibration_buckets": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "stage",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "segment",
-      "type": "text DEFAULT 'all'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "bucket_min",
-      "type": "numeric NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "bucket_max",
-      "type": "numeric NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "actual_win_rate",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sample_size",
-      "type": "integer DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "computed_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "win_probability_deal_calibrations": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid DEFAULT gen_random_uuid() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sale_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "stage",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "segment",
-      "type": "text DEFAULT 'all'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "owner_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "declared_probability",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "historical_win_rate",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "calibrated_probability",
-      "type": "numeric DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "calibration_delta",
-      "type": "numeric GENERATED ALWAYS AS ((calibrated_probability - declared_probability)) STORED",
-      "fk": "",
-      "generated": "(calibrated_probability - declared_probability)",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "confidence",
-      "type": "text DEFAULT 'low'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "flag",
-      "type": "text DEFAULT 'aligned'::text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sample_size",
-      "type": "integer DEFAULT 0 NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "computed_at",
-      "type": "timestamp with time zone DEFAULT now() NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -113929,7 +113929,7 @@
   {
    "module": "supabase/migrations",
    "files": 830,
-   "lines": 73813,
+   "lines": 73791,
    "tables": [
     "user_permissions_cache"
    ],
@@ -137316,6 +137316,71 @@
     "rule": "default now()"
    },
    {
+    "table": "experiments",
+    "column": "id",
+    "rule": "default uuid_generate_v4()"
+   },
+   {
+    "table": "experiments",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "experiments",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "experiments",
+    "column": "start_date",
+    "rule": "default now()"
+   },
+   {
+    "table": "experiments",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "experiment_variants",
+    "column": "id",
+    "rule": "default uuid_generate_v4()"
+   },
+   {
+    "table": "experiment_variants",
+    "column": "experiment_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "experiment_variants",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "experiment_variants",
+    "column": "weight",
+    "rule": "default 50"
+   },
+   {
+    "table": "experiment_assignments",
+    "column": "user_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "experiment_assignments",
+    "column": "experiment_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "experiment_assignments",
+    "column": "variant_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "experiment_assignments",
+    "column": "assigned_at",
+    "rule": "default now()"
+   },
+   {
     "table": "password_history",
     "column": "id",
     "rule": "default uuid_generate_v4()"
@@ -137444,6 +137509,21 @@
     "table": "security_events",
     "column": "created_at",
     "rule": "default now()"
+   },
+   {
+    "table": "ab_tests",
+    "column": "id",
+    "rule": "default uuid_generate_v4()"
+   },
+   {
+    "table": "ab_tests",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "ab_tests",
+    "column": "updated_at",
+    "rule": "obrigatório"
    },
    {
     "table": "feature_flags",
@@ -140091,6 +140171,41 @@
     "rule": "default now()"
    },
    {
+    "table": "deal_risk_signals",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "deal_risk_signals",
+    "column": "sale_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "deal_risk_signals",
+    "column": "signal_type",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "deal_risk_signals",
+    "column": "severity",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "deal_risk_signals",
+    "column": "description",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "deal_risk_signals",
+    "column": "detected_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "deal_risk_signals",
+    "column": "metadata",
+    "rule": "default '{}'::jsonb"
+   },
+   {
     "table": "accounts",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -140586,6 +140701,36 @@
     "rule": "default now()"
    },
    {
+    "table": "product_usage_events",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "product_usage_events",
+    "column": "account_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "product_usage_events",
+    "column": "feature_key",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "product_usage_events",
+    "column": "event_type",
+    "rule": "default 'feature_use'::text"
+   },
+   {
+    "table": "product_usage_events",
+    "column": "occurred_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "product_usage_events",
+    "column": "metadata",
+    "rule": "default '{}'::jsonb"
+   },
+   {
     "table": "product_usage_summary",
     "column": "account_id",
     "rule": "obrigatório"
@@ -140978,6 +141123,51 @@
    {
     "table": "embedded_report_tokens",
     "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "owner_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "cohort_field",
+    "rule": "default 'created_at'::text"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "metric_field",
+    "rule": "default 'amount'::text"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "period_type",
+    "rule": "default 'month'::text"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "config",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "cohort_analyses",
+    "column": "updated_at",
     "rule": "default now()"
    },
    {
@@ -142371,6 +142561,31 @@
     "rule": "default now()"
    },
    {
+    "table": "critical_moment_notifications",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "critical_moment_notifications",
+    "column": "moment_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "critical_moment_notifications",
+    "column": "recipient_user_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "critical_moment_notifications",
+    "column": "delivered",
+    "rule": "default true"
+   },
+   {
+    "table": "critical_moment_notifications",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
     "table": "deal_health_history",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -143436,6 +143651,46 @@
     "rule": "default now()"
    },
    {
+    "table": "call_metric_benchmarks",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "metric",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "p25",
+    "rule": "default 0"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "p50",
+    "rule": "default 0"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "p75",
+    "rule": "default 0"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "target_min",
+    "rule": "default 0"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "target_max",
+    "rule": "default 0"
+   },
+   {
+    "table": "call_metric_benchmarks",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
     "table": "call_question_analysis",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -144192,6 +144447,106 @@
    },
    {
     "table": "forecast_confidence_scores",
+    "column": "computed_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "stage",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "segment",
+    "rule": "default 'all'::text"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "bucket_min",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "bucket_max",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "actual_win_rate",
+    "rule": "default 0"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "sample_size",
+    "rule": "default 0"
+   },
+   {
+    "table": "win_calibration_buckets",
+    "column": "computed_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "sale_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "stage",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "segment",
+    "rule": "default 'all'::text"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "declared_probability",
+    "rule": "default 0"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "historical_win_rate",
+    "rule": "default 0"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "calibrated_probability",
+    "rule": "default 0"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "calibration_delta",
+    "rule": "CALCULADA = (calibrated_probability - declared_probability)"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "confidence",
+    "rule": "default 'low'::text"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "flag",
+    "rule": "default 'aligned'::text"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
+    "column": "sample_size",
+    "rule": "default 0"
+   },
+   {
+    "table": "win_probability_deal_calibrations",
     "column": "computed_at",
     "rule": "default now()"
    },
@@ -145141,6 +145496,46 @@
     "rule": "default now()"
    },
    {
+    "table": "race_user_preferences",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "user_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "view_mode",
+    "rule": "default 'focus'::text"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "calm_mode",
+    "rule": "default false"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "audio_muted",
+    "rule": "default true"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "tour_completed",
+    "rule": "default false"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "race_user_preferences",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
     "table": "win_loss_insight_comments",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -146016,6 +146411,26 @@
     "rule": "default now()"
    },
    {
+    "table": "cadence_advanced_stats",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "cadence_advanced_stats",
+    "column": "click_rate",
+    "rule": "default 0"
+   },
+   {
+    "table": "cadence_advanced_stats",
+    "column": "bookings_count",
+    "rule": "default 0"
+   },
+   {
+    "table": "cadence_advanced_stats",
+    "column": "recorded_at",
+    "rule": "default now()"
+   },
+   {
     "table": "cadence_funnel_rules",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -146291,6 +146706,21 @@
     "rule": "default now()"
    },
    {
+    "table": "product_stock_log",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "product_stock_log",
+    "column": "change_amount",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "product_stock_log",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
     "table": "activity_audit_logs",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -146342,6 +146772,51 @@
    },
    {
     "table": "sdr_alert_configs",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sdr_performance_settings",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "sdr_performance_settings",
+    "column": "rejection_rate_threshold",
+    "rule": "default 30"
+   },
+   {
+    "table": "sdr_performance_settings",
+    "column": "outcome_mix_alert_enabled",
+    "rule": "default true"
+   },
+   {
+    "table": "sdr_performance_settings",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sdr_performance_settings",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "mql_qualifications",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "mql_qualifications",
+    "column": "qualification_status",
+    "rule": "default 'pending'::text"
+   },
+   {
+    "table": "mql_qualifications",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "mql_qualifications",
     "column": "updated_at",
     "rule": "default now()"
    },
@@ -146481,6 +146956,36 @@
     "rule": "obrigatório"
    },
    {
+    "table": "call_intelligence_triggers",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "call_intelligence_triggers",
+    "column": "trigger_keyword",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "call_intelligence_triggers",
+    "column": "action_type",
+    "rule": "default 'battlecard'::text"
+   },
+   {
+    "table": "call_intelligence_triggers",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "call_intelligence_triggers",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "call_intelligence_triggers",
+    "column": "updated_at",
+    "rule": "obrigatório"
+   },
+   {
     "table": "performance_impact_factors",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -146493,6 +146998,21 @@
    {
     "table": "performance_impact_factors",
     "column": "recorded_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "salesperson_performance_telemetry",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "salesperson_performance_telemetry",
+    "column": "salesperson_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "salesperson_performance_telemetry",
+    "column": "captured_at",
     "rule": "default now()"
    },
    {
@@ -146683,6 +147203,31 @@
    {
     "table": "sale_notifications_audit",
     "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "enriched_company_intelligence",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "enriched_company_intelligence",
+    "column": "company_name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "enriched_company_intelligence",
+    "column": "last_enriched_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "enriched_company_intelligence",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "enriched_company_intelligence",
+    "column": "updated_at",
     "rule": "default now()"
    },
    {
@@ -146916,6 +147461,36 @@
     "rule": "default now()"
    },
    {
+    "table": "pricing_rules",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "pricing_rules",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "pricing_rules",
+    "column": "rule_type",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "pricing_rules",
+    "column": "active",
+    "rule": "default true"
+   },
+   {
+    "table": "pricing_rules",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "pricing_rules",
+    "column": "updated_at",
+    "rule": "obrigatório"
+   },
+   {
     "table": "buying_committee",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -146948,6 +147523,41 @@
    {
     "table": "buying_committee",
     "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "pipeline_inspections",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "pipeline_inspections",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "ai_sales_insights",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "ai_sales_insights",
+    "column": "insight_type",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ai_sales_insights",
+    "column": "insight_content",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ai_sales_insights",
+    "column": "confidence_score",
+    "rule": "default 0"
+   },
+   {
+    "table": "ai_sales_insights",
+    "column": "created_at",
     "rule": "default now()"
    },
    {
@@ -148923,616 +149533,6 @@
    {
     "table": "report_embed_rate",
     "column": "hit_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "ab_tests",
-    "column": "id",
-    "rule": "default uuid_generate_v4()"
-   },
-   {
-    "table": "ab_tests",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "ab_tests",
-    "column": "updated_at",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "ai_sales_insights",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "ai_sales_insights",
-    "column": "insight_type",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "ai_sales_insights",
-    "column": "insight_content",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "ai_sales_insights",
-    "column": "confidence_score",
-    "rule": "default 0"
-   },
-   {
-    "table": "ai_sales_insights",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "cadence_advanced_stats",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "cadence_advanced_stats",
-    "column": "click_rate",
-    "rule": "default 0"
-   },
-   {
-    "table": "cadence_advanced_stats",
-    "column": "bookings_count",
-    "rule": "default 0"
-   },
-   {
-    "table": "cadence_advanced_stats",
-    "column": "recorded_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "call_intelligence_triggers",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "call_intelligence_triggers",
-    "column": "trigger_keyword",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "call_intelligence_triggers",
-    "column": "action_type",
-    "rule": "default 'battlecard'::text"
-   },
-   {
-    "table": "call_intelligence_triggers",
-    "column": "is_active",
-    "rule": "default true"
-   },
-   {
-    "table": "call_intelligence_triggers",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "call_intelligence_triggers",
-    "column": "updated_at",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "metric",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "p25",
-    "rule": "default 0"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "p50",
-    "rule": "default 0"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "p75",
-    "rule": "default 0"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "target_min",
-    "rule": "default 0"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "target_max",
-    "rule": "default 0"
-   },
-   {
-    "table": "call_metric_benchmarks",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "owner_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "name",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "cohort_field",
-    "rule": "default 'created_at'::text"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "metric_field",
-    "rule": "default 'amount'::text"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "period_type",
-    "rule": "default 'month'::text"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "config",
-    "rule": "default '{}'::jsonb"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "cohort_analyses",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "critical_moment_notifications",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "critical_moment_notifications",
-    "column": "moment_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "critical_moment_notifications",
-    "column": "recipient_user_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "critical_moment_notifications",
-    "column": "delivered",
-    "rule": "default true"
-   },
-   {
-    "table": "critical_moment_notifications",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "sale_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "signal_type",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "severity",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "description",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "detected_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "deal_risk_signals",
-    "column": "metadata",
-    "rule": "default '{}'::jsonb"
-   },
-   {
-    "table": "enriched_company_intelligence",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "enriched_company_intelligence",
-    "column": "company_name",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "enriched_company_intelligence",
-    "column": "last_enriched_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "enriched_company_intelligence",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "enriched_company_intelligence",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "experiment_assignments",
-    "column": "user_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "experiment_assignments",
-    "column": "experiment_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "experiment_assignments",
-    "column": "variant_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "experiment_assignments",
-    "column": "assigned_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "experiment_variants",
-    "column": "id",
-    "rule": "default uuid_generate_v4()"
-   },
-   {
-    "table": "experiment_variants",
-    "column": "experiment_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "experiment_variants",
-    "column": "name",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "experiment_variants",
-    "column": "weight",
-    "rule": "default 50"
-   },
-   {
-    "table": "experiments",
-    "column": "id",
-    "rule": "default uuid_generate_v4()"
-   },
-   {
-    "table": "experiments",
-    "column": "name",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "experiments",
-    "column": "is_active",
-    "rule": "default true"
-   },
-   {
-    "table": "experiments",
-    "column": "start_date",
-    "rule": "default now()"
-   },
-   {
-    "table": "experiments",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "mql_qualifications",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "mql_qualifications",
-    "column": "qualification_status",
-    "rule": "default 'pending'::text"
-   },
-   {
-    "table": "mql_qualifications",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "mql_qualifications",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "pipeline_inspections",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "pipeline_inspections",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "pricing_rules",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "pricing_rules",
-    "column": "name",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "pricing_rules",
-    "column": "rule_type",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "pricing_rules",
-    "column": "active",
-    "rule": "default true"
-   },
-   {
-    "table": "pricing_rules",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "pricing_rules",
-    "column": "updated_at",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "product_stock_log",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "product_stock_log",
-    "column": "change_amount",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "product_stock_log",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "product_usage_events",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "product_usage_events",
-    "column": "account_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "product_usage_events",
-    "column": "feature_key",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "product_usage_events",
-    "column": "event_type",
-    "rule": "default 'feature_use'::text"
-   },
-   {
-    "table": "product_usage_events",
-    "column": "occurred_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "product_usage_events",
-    "column": "metadata",
-    "rule": "default '{}'::jsonb"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "user_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "view_mode",
-    "rule": "default 'focus'::text"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "calm_mode",
-    "rule": "default false"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "audio_muted",
-    "rule": "default true"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "tour_completed",
-    "rule": "default false"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "race_user_preferences",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "salesperson_performance_telemetry",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "salesperson_performance_telemetry",
-    "column": "salesperson_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "salesperson_performance_telemetry",
-    "column": "captured_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "sdr_performance_settings",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "sdr_performance_settings",
-    "column": "rejection_rate_threshold",
-    "rule": "default 30"
-   },
-   {
-    "table": "sdr_performance_settings",
-    "column": "outcome_mix_alert_enabled",
-    "rule": "default true"
-   },
-   {
-    "table": "sdr_performance_settings",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "sdr_performance_settings",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "stage",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "segment",
-    "rule": "default 'all'::text"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "bucket_min",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "bucket_max",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "actual_win_rate",
-    "rule": "default 0"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "sample_size",
-    "rule": "default 0"
-   },
-   {
-    "table": "win_calibration_buckets",
-    "column": "computed_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "id",
-    "rule": "default gen_random_uuid()"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "sale_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "stage",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "segment",
-    "rule": "default 'all'::text"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "declared_probability",
-    "rule": "default 0"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "historical_win_rate",
-    "rule": "default 0"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "calibrated_probability",
-    "rule": "default 0"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "calibration_delta",
-    "rule": "CALCULADA = (calibrated_probability - declared_probability)"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "confidence",
-    "rule": "default 'low'::text"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "flag",
-    "rule": "default 'aligned'::text"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "sample_size",
-    "rule": "default 0"
-   },
-   {
-    "table": "win_probability_deal_calibrations",
-    "column": "computed_at",
     "rule": "default now()"
    },
    {
@@ -211498,6 +211498,22 @@
      "type": "text"
     },
     {
+     "table": "win_calibration_buckets",
+     "column": "stage",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "text NOT NULL"
+    },
+    {
+     "table": "win_probability_deal_calibrations",
+     "column": "stage",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "text NOT NULL"
+    },
+    {
      "table": "coaching_sessions",
      "column": "status",
      "enum": "",
@@ -211677,6 +211693,14 @@
      "type": "text NOT NULL"
     },
     {
+     "table": "mql_qualifications",
+     "column": "qualification_status",
+     "enum": "",
+     "allowed": [],
+     "default": "pending",
+     "type": "text DEFAULT 'pending'::text"
+    },
+    {
      "table": "lead_churn_risk",
      "column": "status",
      "enum": "",
@@ -211691,6 +211715,14 @@
      "allowed": [],
      "default": "sent",
      "type": "text DEFAULT 'sent'::text"
+    },
+    {
+     "table": "enriched_company_intelligence",
+     "column": "funding_stage",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "text"
     },
     {
      "table": "cs_tickets",
@@ -211916,38 +211948,6 @@
      ],
      "default": "pending",
      "type": "text NOT NULL DEFAULT 'pending'"
-    },
-    {
-     "table": "enriched_company_intelligence",
-     "column": "funding_stage",
-     "enum": "",
-     "allowed": [],
-     "default": "",
-     "type": "text"
-    },
-    {
-     "table": "mql_qualifications",
-     "column": "qualification_status",
-     "enum": "",
-     "allowed": [],
-     "default": "pending",
-     "type": "text DEFAULT 'pending'::text"
-    },
-    {
-     "table": "win_calibration_buckets",
-     "column": "stage",
-     "enum": "",
-     "allowed": [],
-     "default": "",
-     "type": "text NOT NULL"
-    },
-    {
-     "table": "win_probability_deal_calibrations",
-     "column": "stage",
-     "enum": "",
-     "allowed": [],
-     "default": "",
-     "type": "text NOT NULL"
     }
    ],
    "usage": {
@@ -247205,13 +247205,13 @@
    "account_activities",
    "support_tickets",
    "renewals",
+   "product_usage_events",
    "product_usage_summary",
    "onboarding_journeys",
    "expansion_opportunities",
    "csat_ces_surveys",
    "qbr_schedule",
-   "account_plans",
-   "product_usage_events"
+   "account_plans"
   ],
   "tenant_missing": [],
   "tenant_cov": 0.03,
@@ -247295,6 +247295,10 @@
    [
     "notifications",
     "archived_at"
+   ],
+   [
+    "experiments",
+    "is_active"
    ],
    [
     "quotes",
@@ -247413,6 +247417,14 @@
     "is_active"
    ],
    [
+    "call_intelligence_triggers",
+    "is_active"
+   ],
+   [
+    "pricing_rules",
+    "active"
+   ],
+   [
     "v4_callback_alert_settings",
     "is_active"
    ],
@@ -247427,18 +247439,6 @@
    [
     "prize_wheel_prizes",
     "is_active"
-   ],
-   [
-    "call_intelligence_triggers",
-    "is_active"
-   ],
-   [
-    "experiments",
-    "is_active"
-   ],
-   [
-    "pricing_rules",
-    "active"
    ]
   ],
   "audit": {
@@ -247751,6 +247751,11 @@
    "notifications": [
     "created_at"
    ],
+   "experiments": [
+    "created_at"
+   ],
+   "experiment_variants": [],
+   "experiment_assignments": [],
    "password_history": [
     "created_at"
    ],
@@ -247768,6 +247773,10 @@
    ],
    "security_events": [
     "created_at"
+   ],
+   "ab_tests": [
+    "created_at",
+    "updated_at"
    ],
    "feature_flags": [
     "created_at",
@@ -247991,6 +248000,7 @@
     "created_at",
     "updated_at"
    ],
+   "deal_risk_signals": [],
    "accounts": [
     "created_at",
     "updated_at"
@@ -248031,6 +248041,7 @@
     "created_at",
     "updated_at"
    ],
+   "product_usage_events": [],
    "product_usage_summary": [],
    "onboarding_journeys": [
     "created_at",
@@ -248065,6 +248076,10 @@
    "embedded_report_tokens": [
     "created_at",
     "created_by"
+   ],
+   "cohort_analyses": [
+    "created_at",
+    "updated_at"
    ],
    "scheduled_reports": [
     "created_at",
@@ -248174,6 +248189,9 @@
     "created_at",
     "updated_at"
    ],
+   "critical_moment_notifications": [
+    "created_at"
+   ],
    "deal_health_history": [],
    "deal_stakeholders": [
     "created_at",
@@ -248232,6 +248250,9 @@
     "created_at"
    ],
    "call_conversation_metrics": [],
+   "call_metric_benchmarks": [
+    "updated_at"
+   ],
    "call_question_analysis": [],
    "call_questions": [
     "created_at"
@@ -248265,6 +248286,8 @@
    ],
    "forecast_accuracy": [],
    "forecast_confidence_scores": [],
+   "win_calibration_buckets": [],
+   "win_probability_deal_calibrations": [],
    "quota_attainment_forecasts": [],
    "quota_attainment_actions": [
     "created_at"
@@ -248335,6 +248358,10 @@
    ],
    "race_overlay_telemetry": [
     "created_at"
+   ],
+   "race_user_preferences": [
+    "created_at",
+    "updated_at"
    ],
    "win_loss_insight_comments": [
     "created_at"
@@ -248426,6 +248453,7 @@
    "intent_audit_logs": [
     "created_at"
    ],
+   "cadence_advanced_stats": [],
    "cadence_funnel_rules": [
     "created_at",
     "updated_at"
@@ -248449,10 +248477,21 @@
    "client_interactions": [
     "created_at"
    ],
+   "product_stock_log": [
+    "created_at"
+   ],
    "activity_audit_logs": [
     "created_at"
    ],
    "sdr_alert_configs": [
+    "created_at",
+    "updated_at"
+   ],
+   "sdr_performance_settings": [
+    "created_at",
+    "updated_at"
+   ],
+   "mql_qualifications": [
     "created_at",
     "updated_at"
    ],
@@ -248469,7 +248508,12 @@
     "created_at",
     "updated_at"
    ],
+   "call_intelligence_triggers": [
+    "created_at",
+    "updated_at"
+   ],
    "performance_impact_factors": [],
+   "salesperson_performance_telemetry": [],
    "icp_parameters": [
     "created_at",
     "updated_at"
@@ -248487,6 +248531,10 @@
    ],
    "sale_notifications_audit": [
     "created_at"
+   ],
+   "enriched_company_intelligence": [
+    "created_at",
+    "updated_at"
    ],
    "buying_signals": [
     "created_at"
@@ -248513,9 +248561,19 @@
    "quote_items": [
     "created_at"
    ],
+   "pricing_rules": [
+    "created_at",
+    "updated_at"
+   ],
    "buying_committee": [
     "created_at",
     "updated_at"
+   ],
+   "pipeline_inspections": [
+    "created_at"
+   ],
+   "ai_sales_insights": [
+    "created_at"
    ],
    "whatsapp_conversations": [
     "created_at"
@@ -248708,64 +248766,6 @@
     "updated_at"
    ],
    "report_embed_rate": [],
-   "ab_tests": [
-    "created_at",
-    "updated_at"
-   ],
-   "ai_sales_insights": [
-    "created_at"
-   ],
-   "cadence_advanced_stats": [],
-   "call_intelligence_triggers": [
-    "created_at",
-    "updated_at"
-   ],
-   "call_metric_benchmarks": [
-    "updated_at"
-   ],
-   "cohort_analyses": [
-    "created_at",
-    "updated_at"
-   ],
-   "critical_moment_notifications": [
-    "created_at"
-   ],
-   "deal_risk_signals": [],
-   "enriched_company_intelligence": [
-    "created_at",
-    "updated_at"
-   ],
-   "experiment_assignments": [],
-   "experiment_variants": [],
-   "experiments": [
-    "created_at"
-   ],
-   "mql_qualifications": [
-    "created_at",
-    "updated_at"
-   ],
-   "pipeline_inspections": [
-    "created_at"
-   ],
-   "pricing_rules": [
-    "created_at",
-    "updated_at"
-   ],
-   "product_stock_log": [
-    "created_at"
-   ],
-   "product_usage_events": [],
-   "race_user_preferences": [
-    "created_at",
-    "updated_at"
-   ],
-   "salesperson_performance_telemetry": [],
-   "sdr_performance_settings": [
-    "created_at",
-    "updated_at"
-   ],
-   "win_calibration_buckets": [],
-   "win_probability_deal_calibrations": [],
    "pii_probe_leads": [],
    "pii_probe_events": []
   },
@@ -249162,6 +249162,11 @@
     "integer"
    ],
    [
+    "enriched_company_intelligence",
+    "total_funding",
+    "text"
+   ],
+   [
     "quote_items",
     "discount_amount",
     "numeric(15,2)"
@@ -249170,6 +249175,16 @@
     "quote_items",
     "total_price",
     "numeric(15,2)"
+   ],
+   [
+    "pricing_rules",
+    "discount_percentage",
+    "numeric(5,2)"
+   ],
+   [
+    "pipeline_inspections",
+    "amount_at_inspection",
+    "numeric"
    ],
    [
     "quotes_inbound",
@@ -249195,21 +249210,6 @@
     "personal_assistant_nudges",
     "feedback_at",
     "timestamp"
-   ],
-   [
-    "enriched_company_intelligence",
-    "total_funding",
-    "text"
-   ],
-   [
-    "pipeline_inspections",
-    "amount_at_inspection",
-    "numeric"
-   ],
-   [
-    "pricing_rules",
-    "discount_percentage",
-    "numeric(5,2)"
    ]
   ]
  },
@@ -250915,6 +250915,8 @@
    "`deal_velocity_alerts.current_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`deal_velocity_alerts.hours_in_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`win_loss_analyses.lost_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`win_calibration_buckets.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`win_probability_deal_calibrations.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`coaching_sessions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`winloss_webhook_subscriptions.last_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`winloss_webhook_deliveries.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -250934,8 +250936,10 @@
    "`cadence_outcome_rules.to_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`duplicate_block_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`integration_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`mql_qualifications.qualification_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`lead_churn_risk.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sale_notifications_audit.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`enriched_company_intelligence.funding_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`cs_tickets.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`client_renewals.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`whatsapp_conversations.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -250956,10 +250960,6 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`enriched_company_intelligence.funding_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`mql_qualifications.qualification_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`win_calibration_buckets.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`win_probability_deal_calibrations.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "405/423 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
@@ -336113,7 +336113,7 @@
   },
   "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql": {
    "path": "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql",
-   "lines": 54
+   "lines": 69
   },
   "supabase/migrations/20261219280000_remove_indices_exatamente_duplicados.sql": {
    "path": "supabase/migrations/20261219280000_remove_indices_exatamente_duplicados.sql",
@@ -336136,7 +336136,7 @@
   },
   "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql": {
    "path": "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
-   "lines": 86
+   "lines": 49
   },
   "supabase/migrations/20261219330000_maintenance_log_grava_falha.sql": {
    "path": "supabase/migrations/20261219330000_maintenance_log_grava_falha.sql",
@@ -338389,10 +338389,41 @@
   }
  },
  "git": {
-  "sha": "47fd5685bf42e25f2301ae196d5cdafe0ac3dac0",
+  "sha": "f6f859cc8e8c8a2906589261c4bfc3d5d3f0f4cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f6f859c",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix: desarma o DROP das tabelas orfas classificadas (#1278)",
+    "files": [
+     "docs/DEAD_TABLES.md",
+     "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql"
+    ]
+   },
+   {
+    "sha": "f1515fb",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)",
+    "files": [
+     "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql"
+    ]
+   },
+   {
+    "sha": "99e4647",
+    "date": "2026-12-11",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.14.0 (#1077)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "47fd568",
     "date": "2026-12-11",
@@ -338711,53 +338742,28 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "29da585",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)",
-    "files": [
-     "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql"
-    ]
-   },
-   {
-    "sha": "7eba520",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)",
-    "files": [
-     "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql"
-    ]
-   },
-   {
-    "sha": "e9cb6df",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) (#1168)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
-     "src/components/reporting/EmbedTokenManagerDialog.tsx",
-     "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
-     "src/hooks/reporting/useEmbeddedReportPreview.ts",
-     "supabase/functions/report-embed-public/index.ts",
-     "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/qa/05-PROGRESSO.md",
+    "package.json",
     8
    ],
    [
-    "package.json",
+    "package-lock.json",
     7
    ],
    [
-    "package-lock.json",
-    6
+    "docs/qa/05-PROGRESSO.md",
+    7
+   ],
+   [
+    "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql",
+    2
    ],
    [
     "scripts/check-migrations.mjs",
@@ -338784,6 +338790,18 @@
     2
    ],
    [
+    "docs/DEAD_TABLES.md",
+    1
+   ],
+   [
+    ".release-please-manifest.json",
+    1
+   ],
+   [
+    "CHANGELOG.md",
+    1
+   ],
+   [
     "src/hooks/useEligibleBonuses.ts",
     1
    ],
@@ -338805,26 +338823,6 @@
    ],
    [
     "supabase/functions/check-lead-sla/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/new-device-alert/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/notify-critical-pattern/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/sdr-consecutive-alerts/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/send-alert-notifications/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/send-password-reset/index.ts",
     1
    ]
   ]

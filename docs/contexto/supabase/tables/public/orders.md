@@ -52,7 +52,7 @@
 | orders_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text]))` |  |  | sim |
-| orders_total_non_negative | CHECK | `CHECK (total IS NULL OR total >= 0::numeric) NOT VALID` |  |  | não |
+| orders_total_non_negative | CHECK | `CHECK (total IS NULL OR total >= 0::numeric)` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -62,6 +62,7 @@
 | public.credit_outbox | credit_outbox_order_id_fkey | order_id | CASCADE |
 | public.order_items | order_items_order_id_fkey | order_id | CASCADE |
 | public.order_status_events | order_status_events_order_id_fkey | order_id | CASCADE |
+| public.quote_conversion_audit | quote_conversion_audit_order_id_fkey | order_id | SET NULL |
 | public.sales_outbox | sales_outbox_order_id_fkey | order_id | CASCADE |
 | public.supply_outbox | supply_outbox_order_id_fkey | order_id | CASCADE |
 

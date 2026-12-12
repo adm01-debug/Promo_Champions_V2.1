@@ -50,14 +50,14 @@
 
 ## Policies (RLS)
 
-### `Authenticated users can view versions`
+### `Admin ou gestor podem ver versoes de entidade`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `is_admin_or_manager(auth.uid())` |
 | WITH CHECK |  |
 
 ### `Users can insert versions`

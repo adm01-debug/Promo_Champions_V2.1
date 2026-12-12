@@ -101,7 +101,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_audit_user_roles | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_user_roles_change |
 | update_user_roles_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

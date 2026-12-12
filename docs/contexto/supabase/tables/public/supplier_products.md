@@ -104,7 +104,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trigger_record_price_history | AFTER | UPDATE | ROW | enabled | public.record_price_history |
 | update_supplier_products_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

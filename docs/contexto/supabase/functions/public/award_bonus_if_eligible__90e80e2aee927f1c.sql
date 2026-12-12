@@ -8,8 +8,18 @@ DECLARE
   _sp_id uuid;
   _bonus record;
   _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date;
+  _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo';
   _existing uuid;
   _new_id uuid;
+  _trigger jsonb;
+  _milestone numeric;
+  _rank_top integer;
+  _streak_days integer;
+  _mtd_revenue numeric;
+  _current_streak integer;
+  _total_sales integer;
+  _rank integer;
+  _eligible boolean := false;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -29,6 +39,49 @@ BEGIN
 
   -- Se o bônus tem alvo individual, precisa ser o próprio vendedor
   IF _bonus.salesperson_id IS NOT NULL AND _bonus.salesperson_id <> _sp_id THEN
+    RETURN NULL;
+  END IF;
+
+  -- Elegibilidade real, no servidor: trigger_condition é a fonte de verdade.
+  -- O cliente (useEligibleBonuses) continua podendo mostrar progresso; o seu
+  -- `achieved` não autoriza mais nada a partir daqui.
+  _trigger := COALESCE(_bonus.trigger_condition, '{}'::jsonb);
+
+  IF jsonb_typeof(_trigger->'milestone_amount') = 'number' THEN
+    _milestone := (_trigger->>'milestone_amount')::numeric;
+    SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
+    FROM public.sales
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
+    _eligible := _mtd_revenue >= _milestone;
+
+  ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
+    _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    SELECT pos INTO _rank
+    FROM (
+      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
+      FROM public.sales
+      WHERE created_at >= _period_start
+      GROUP BY salesperson_id
+    ) ranked
+    WHERE salesperson_id = _sp_id;
+    _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
+
+  ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
+    _streak_days := ((_trigger->>'streak_days')::numeric)::integer;
+    SELECT COALESCE(current_streak, 0) INTO _current_streak
+    FROM public.sales_streaks WHERE salesperson_id = _sp_id;
+    _eligible := COALESCE(_current_streak, 0) >= _streak_days;
+
+  ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
+    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
+    _eligible := _total_sales >= 1;
+
+  ELSE
+    -- Trigger vazio ou chave não reconhecida: recusa (não concede).
+    _eligible := false;
+  END IF;
+
+  IF NOT _eligible THEN
     RETURN NULL;
   END IF;
 

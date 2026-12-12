@@ -5,7 +5,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | id | nome | schedule | ativo | database | usuário | comando |
 |---|---|---|---|---|---|---|
 | 1 | weekly-league-reset | `0 0 * * 1` | sim | postgres | postgres | `SELECT public.process_weekly_league_reset()` |
-| 3 | purge-webhook-inbound-dedupe-30d | `0 3 * * *` | sim | postgres | postgres | `DELETE FROM public.webhook_inbound_dedupe WHERE received_at < now() - interval '30 days';` |
 | 4 | purge-quote-sync-inbound-log-30d | `15 3 * * *` | sim | postgres | postgres | `DELETE FROM public.quote_sync_inbound_log WHERE received_at < now() - interval '30 days';` |
 | 6 | cleanup-webhook-dedupe | `0 */6 * * *` | sim | postgres | postgres | `SELECT public.fn_cleanup_webhook_dedupe();` |
 | 7 | cleanup-stale-logs-daily | `15 3 * * *` | sim | postgres | postgres | ` SELECT public.fn_cleanup_stale_logs(90); ` |
@@ -47,7 +46,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 87 | access-denied-alerts-hourly | `0 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('access-denied-alerts');` |
 | 88 | scheduled-reports-runner-hourly | `10 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('scheduled-reports-runner');` |
 | 95 | semantic-reindex-daily | `0 5 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('semantic-reindex-batch');` |
-| 98 | retry-pending-internal-edge-jobs-2min | `*/2 * * * *` | sim | postgres | postgres | `SELECT public.retry_pending_internal_edge_jobs();` |
 | 125 | supply-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('supply-dispatch');` |
 | 126 | credit-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('credit-dispatch');` |
 | 127 | winloss-webhook-drain-5min | `6-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-drain');` |
@@ -81,3 +79,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 287 | send-time-optimizer-weekly | `30 5 * * 1` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('send-time-optimizer');` |
 | 288 | snapshot-forecast-hourly | `15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('snapshot-forecast');` |
 | 289 | winloss-webhook-dispatcher-5min | `2,7,12,17,22,27,32,37,42,47,52,57 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');` |
+| 290 | expire-pending-approval-requests | `*/15 * * * *` | sim | postgres | postgres | `SELECT public.expire_pending_approval_requests();` |
+| 291 | retry-pending-internal-edge-jobs-2min | `*/2 * * * *` | sim | postgres | postgres | `SELECT public.retry_pending_internal_edge_jobs();` |

@@ -119,7 +119,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | tr_critical_moment_health | AFTER | INSERT OR UPDATE | ROW | enabled | private.trigger_recalculate_deal_health |
 | trg_ccm_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 | trg_notify_critical_moment | AFTER | INSERT | ROW | enabled | private.notify_critical_moment_created |

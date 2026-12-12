@@ -24,6 +24,7 @@
 | 4 | `details` | `jsonb` | sim |  |  | Coluna details da tabela public.intent_audit_logs. Tipo PostgreSQL: jsonb. Aceita NULL. |
 | 5 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.intent_audit_logs. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 6 | `rule_applied` | `jsonb` | sim |  |  | JSON containing the rule that triggered this log entry |
+| 7 | `created_by` | `uuid` | sim | `auth.uid()` |  | Autor do INSERT (auth.uid() no momento da gravação). NULL = linha anterior a esta migration ou gravada pelo pipeline automático de e-mail (service_role, sem usuário autenticado) — ver supabase/functions/inbound-email-webhook. |
 
 
 ## Constraints
@@ -51,7 +52,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `true` |
+| WITH CHECK | `(created_by = auth.uid())` |
 
 ### `Authenticated users can view intent audit logs`
 
@@ -81,7 +82,7 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING |  |
-| WITH CHECK | `(auth.uid() IS NOT NULL)` |
+| WITH CHECK | `(created_by = auth.uid())` |
 
 
 ## Triggers

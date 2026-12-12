@@ -71,7 +71,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | update_salesperson_xp_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

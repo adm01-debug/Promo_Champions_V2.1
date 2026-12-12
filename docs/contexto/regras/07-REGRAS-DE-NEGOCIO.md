@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `47fd5685bf` · branch `main` · 2026-12-11 22:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f6f859cc8e` · branch `main` · 2026-12-12 04:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1243,6 +1243,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `deal_velocity_alerts` | `current_stage` | **livre (sem enum/CHECK)** |  |
 | `deal_velocity_alerts` | `hours_in_stage` | **livre (sem enum/CHECK)** | `0` |
 | `win_loss_analyses` | `lost_stage` | **livre (sem enum/CHECK)** |  |
+| `win_calibration_buckets` | `stage` | **livre (sem enum/CHECK)** |  |
+| `win_probability_deal_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
 | `coaching_sessions` | `status` | **livre (sem enum/CHECK)** | `scheduled` |
 | `task_assignments` | `status` | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | `pending` |
 | `winloss_webhook_subscriptions` | `last_status` | **livre (sem enum/CHECK)** |  |
@@ -1264,8 +1266,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `cadence_outcome_rules` | `to_stage` | **livre (sem enum/CHECK)** |  |
 | `duplicate_block_logs` | `status` | **livre (sem enum/CHECK)** | `Blocked` |
 | `integration_logs` | `status` | **livre (sem enum/CHECK)** |  |
+| `mql_qualifications` | `qualification_status` | **livre (sem enum/CHECK)** | `pending` |
 | `lead_churn_risk` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `sale_notifications_audit` | `status` | **livre (sem enum/CHECK)** | `sent` |
+| `enriched_company_intelligence` | `funding_stage` | **livre (sem enum/CHECK)** |  |
 | `cs_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
 | `client_renewals` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `whatsapp_conversations` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1291,10 +1295,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `winloss_webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `sales_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
-| `enriched_company_intelligence` | `funding_stage` | **livre (sem enum/CHECK)** |  |
-| `mql_qualifications` | `qualification_status` | **livre (sem enum/CHECK)** | `pending` |
-| `win_calibration_buckets` | `stage` | **livre (sem enum/CHECK)** |  |
-| `win_probability_deal_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
 
 ### E.2 Mapas de transição declarados no código
 

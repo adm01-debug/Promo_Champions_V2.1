@@ -21,7 +21,7 @@
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | Coluna id da tabela public.sdr_alert_configs. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid(). |
 | 2 | `user_id` | `uuid` | não |  |  | Coluna user_id da tabela public.sdr_alert_configs. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: auth.users(id). |
 | 3 | `metric_type` | `text` | não |  |  | Coluna metric_type da tabela public.sdr_alert_configs. Tipo PostgreSQL: text. Não aceita NULL. |
-| 4 | `threshold_value` | `double precision` | não |  |  | Coluna threshold_value da tabela public.sdr_alert_configs. Tipo PostgreSQL: double precision. Não aceita NULL. |
+| 4 | `threshold_value` | `numeric(15,2)` | não |  |  | Coluna threshold_value da tabela public.sdr_alert_configs. Tipo PostgreSQL: double precision. Não aceita NULL. |
 | 5 | `is_active` | `boolean` | sim | `true` |  | Coluna is_active da tabela public.sdr_alert_configs. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: true. |
 | 6 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.sdr_alert_configs. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 7 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Coluna updated_at da tabela public.sdr_alert_configs. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |

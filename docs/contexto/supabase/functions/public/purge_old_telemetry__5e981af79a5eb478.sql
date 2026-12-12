@@ -32,22 +32,30 @@ BEGIN
     RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
   END IF;
 
-  FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
-    EXECUTE format(
-      'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
-      rec->>'t', rec->>'c'
-    ) INTO n USING cutoff;
-    table_name := rec->>'t';
-    rows_deleted := n;
-    total := total + n;
-    per_table := per_table || jsonb_build_object(rec->>'t', n);
-    RETURN NEXT;
-  END LOOP;
+  BEGIN
+    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
+      EXECUTE format(
+        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
+        rec->>'t', rec->>'c'
+      ) INTO n USING cutoff;
+      table_name := rec->>'t';
+      rows_deleted := n;
+      total := total + n;
+      per_table := per_table || jsonb_build_object(rec->>'t', n);
+      RETURN NEXT;
+    END LOOP;
 
-  INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
-  VALUES ('purge_old_telemetry', 'completed', now(), total,
-          jsonb_build_object('retention_days', _retention_days,
-                             'cutoff', cutoff,
-                             'per_table', per_table));
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
+    VALUES ('purge_old_telemetry', 'completed', now(), total,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table', per_table));
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
+    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table_before_failure', per_table));
+  END;
 END;
 $function$

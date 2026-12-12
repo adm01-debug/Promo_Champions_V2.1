@@ -87,7 +87,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | on_asset_ai_activation | AFTER | UPDATE | ROW | enabled | public.notify_asset_ai_status |
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_sea_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

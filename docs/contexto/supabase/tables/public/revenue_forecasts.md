@@ -93,7 +93,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_forecast_cache_invalidate | AFTER | UPDATE | ROW | enabled | public.trg_invalidate_forecast_narrative_cache |
 | update_revenue_forecasts_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

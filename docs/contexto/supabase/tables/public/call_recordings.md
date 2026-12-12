@@ -144,7 +144,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_auto_coaching_after_summary | AFTER | INSERT OR UPDATE | ROW | enabled | public.trigger_auto_coaching_on_recording |
 | trg_recording_generate_coaching | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_recording_generate_coaching |
 | trg_update_call_recording_tsv | BEFORE | INSERT OR UPDATE | ROW | enabled | public.update_call_recording_tsv |

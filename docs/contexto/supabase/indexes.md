@@ -45,7 +45,6 @@ Uso e tamanho em `stats.md`.
 | public.activities | idx_activities_client_id | btree | client_id | não | sim |  |
 | public.activities | idx_activities_created_at | btree | created_at | não | sim |  |
 | public.activities | idx_activities_created_brin | brin | created_at | não | sim |  |
-| public.activities | idx_activities_deleted | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
 | public.activities | idx_activities_deleted_by_fk | btree | deleted_by | não | sim |  |
 | public.activities | idx_activities_outcome | btree | outcome | não | sim |  |
 | public.activities | idx_activities_sale_id | btree | sale_id | não | sim |  |
@@ -82,6 +81,7 @@ Uso e tamanho em `stats.md`.
 | public.api_tokens | idx_api_tokens_team_id | btree | team_id | não | sim |  |
 | public.app_config | app_config_pkey | btree | key | sim | sim |  |
 | public.approval_decisions | approval_decisions_pkey | btree | id | sim | sim |  |
+| public.approval_decisions | approval_decisions_request_approver_unique | btree | request_id, approver_id | sim | sim |  |
 | public.approval_decisions | idx_approval_decisions_approver_id | btree | approver_id | não | sim |  |
 | public.approval_decisions | idx_approval_decisions_request_id | btree | request_id | não | sim |  |
 | public.approval_requests | approval_requests_pkey | btree | id | sim | sim |  |
@@ -265,8 +265,6 @@ Uso e tamanho em `stats.md`.
 | public.clients | idx_clients_active | btree | id | não | sim | `(deleted_at IS NULL)` |
 | public.clients | idx_clients_cnpj | btree | cnpj | não | sim | `(cnpj IS NOT NULL)` |
 | public.clients | idx_clients_company | gin |  | não | sim |  |
-| public.clients | idx_clients_created | btree | created_at | não | sim |  |
-| public.clients | idx_clients_deleted | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
 | public.clients | idx_clients_deleted_by | btree | deleted_by | não | sim |  |
 | public.clients | idx_clients_email | btree | email | não | sim |  |
 | public.clients | idx_clients_email_trgm | gin | email | não | sim |  |
@@ -318,6 +316,7 @@ Uso e tamanho em `stats.md`.
 | public.commissions | commissions_pkey | btree | id | sim | sim |  |
 | public.commissions | commissions_sale_salesperson_key | btree | sale_id, salesperson_id | sim | sim |  |
 | public.commissions | idx_commissions_created | btree | created_at | não | sim |  |
+| public.commissions | idx_commissions_needs_review | btree | needs_review | não | sim | `(needs_review = true)` |
 | public.commissions | idx_commissions_rule_id | btree | rule_id | não | sim |  |
 | public.commissions | idx_commissions_salesperson | btree | salesperson_id | não | sim |  |
 | public.commissions | idx_commissions_status | btree | status | não | sim |  |
@@ -526,7 +525,6 @@ Uso e tamanho em `stats.md`.
 | public.entity_versions | idx_versions_entity | btree | entity_type, entity_id | não | sim |  |
 | public.entity_versions | unique_entity_version | btree | entity_type, entity_id, version_number | sim | sim |  |
 | public.error_logs | error_logs_pkey | btree | id | sim | sim |  |
-| public.error_logs | idx_error_logs_created | btree | created_at | não | sim |  |
 | public.error_logs | idx_error_logs_severity_created_at | btree | severity, created_at | não | sim |  |
 | public.error_logs | idx_error_logs_user_created | btree | user_id, created_at | não | sim |  |
 | public.executive_briefings | executive_briefings_briefing_date_key | btree | briefing_date | sim | sim |  |
@@ -827,7 +825,6 @@ Uso e tamanho em `stats.md`.
 | public.products | idx_products_active | btree | id | não | sim | `(deleted_at IS NULL)` |
 | public.products | idx_products_category | btree | category | não | sim |  |
 | public.products | idx_products_category_trgm | gin | category | não | sim |  |
-| public.products | idx_products_deleted | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
 | public.products | idx_products_deleted_by_fk | btree | deleted_by | não | sim |  |
 | public.products | idx_products_name | btree | name | não | sim |  |
 | public.products | idx_products_name_trgm | gin | name | não | sim |  |
@@ -1092,7 +1089,6 @@ Uso e tamanho em `stats.md`.
 | public.salesperson_xp | salesperson_xp_salesperson_id_key | btree | salesperson_id | sim | sim |  |
 | public.saved_filters | idx_saved_filters_default | btree | user_id, entity_type, is_default | não | sim | `(is_default = true)` |
 | public.saved_filters | idx_saved_filters_entity_type | btree | entity_type | não | sim |  |
-| public.saved_filters | idx_saved_filters_user | btree | user_id, entity_type | não | sim |  |
 | public.saved_filters | idx_saved_filters_user_id | btree | user_id | não | sim |  |
 | public.saved_filters | saved_filters_pkey | btree | id | sim | sim |  |
 | public.saved_filters | unique_filter_name_per_user_entity | btree | user_id, entity_type, name | sim | sim |  |
@@ -1220,7 +1216,6 @@ Uso e tamanho em `stats.md`.
 | public.supplier_risk_assessments | supplier_risk_assessments_pkey | btree | id | sim | sim |  |
 | public.suppliers | idx_suppliers_active | btree | id | não | sim | `(deleted_at IS NULL)` |
 | public.suppliers | idx_suppliers_category | btree | category | não | sim |  |
-| public.suppliers | idx_suppliers_deleted | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
 | public.suppliers | idx_suppliers_deleted_by_fk | btree | deleted_by | não | sim |  |
 | public.suppliers | idx_suppliers_is_active | btree | is_active | não | sim |  |
 | public.suppliers | suppliers_pkey | btree | id | sim | sim |  |
@@ -1262,7 +1257,6 @@ Uso e tamanho em `stats.md`.
 | public.team_custom_fields | team_custom_fields_pkey | btree | id | sim | sim |  |
 | public.team_custom_fields | team_custom_fields_team_id_field_key_key | btree | team_id, field_key | sim | sim |  |
 | public.teams | idx_teams_active | btree | id | não | sim | `(deleted_at IS NULL)` |
-| public.teams | idx_teams_deleted | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
 | public.teams | idx_teams_deleted_by_fk | btree | deleted_by | não | sim |  |
 | public.teams | idx_teams_sdr_id | btree | sdr_id | não | sim |  |
 | public.teams | teams_pkey | btree | id | sim | sim |  |

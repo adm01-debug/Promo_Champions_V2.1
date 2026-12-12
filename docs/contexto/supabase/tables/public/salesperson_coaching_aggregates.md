@@ -55,14 +55,14 @@
 
 ## Policies (RLS)
 
-### `sca_read_authenticated`
+### `Dono ou gestor veem agregado de coaching`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
 | WITH CHECK |  |
 
 ### `sca_write_admin_manager`
