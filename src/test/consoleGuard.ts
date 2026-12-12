@@ -71,6 +71,23 @@ export function unexpectedConsoleOutput(): string[] {
   );
 }
 
+/**
+ * Reprova o teste em curso se ficou saída de console não declarada.
+ *
+ * Chamado pelo `afterEach` do `setup.ts` — é a ligação entre a captura e o
+ * resultado do teste, que antes não existia (a guarda só registrava).
+ */
+export function enforceConsoleGuard(): void {
+  const unexpected = unexpectedConsoleOutput();
+  if (unexpected.length === 0) return;
+
+  resetConsoleGuard();
+  throw new Error(
+    `Saída inesperada no console durante o teste:\n${unexpected.join('\n')}\n` +
+      'Declare a exceção com allowConsoleError()/allowConsoleWarn() se for intencional.'
+  );
+}
+
 /** Envolve `console.error`/`console.warn` uma única vez por arquivo de teste. */
 export function installConsoleGuard(): void {
   if (installed) return;
