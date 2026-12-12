@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useGamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
+import { LEVEL_THRESHOLDS, calculateLevelFromXP } from '@/lib/xpLevels';
 import { MyRaceCarMiniCard } from '@/components/profile/MyRaceCarMiniCard';
 import { XPHistoryTimeline } from '@/components/gamification/XPHistoryTimeline';
 
@@ -28,8 +29,6 @@ const LEAGUE_STYLES: Record<string, { color: string; icon: string }> = {
   gold: { color: 'from-rank-gold to-coins', icon: '🥇' },
   diamond: { color: 'from-info to-accent', icon: '💎' },
 };
-
-const XP_PER_LEVEL = 500;
 
 const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) => {
   const { data: profile, isLoading } = useGamifiedProfile(salespersonId);
@@ -51,9 +50,10 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
     );
   }
 
-  const level = Math.floor(profile.totalXp / XP_PER_LEVEL) + 1;
-  const xpInLevel = profile.totalXp % XP_PER_LEVEL;
-  const xpPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
+  // Mesma porta do banco (award_sale_xp) e do resto da UI: limiares de app_config.
+  const { level, xpInLevel, xpToNext, progress } = calculateLevelFromXP(profile.totalXp);
+  const xpPct = Math.round(progress);
+  const isMaxLevel = !Number.isFinite(xpToNext) || level >= LEVEL_THRESHOLDS.length;
   const leagueStyle = LEAGUE_STYLES[profile.league || 'bronze'] || LEAGUE_STYLES.bronze;
 
   const stats = [
@@ -142,7 +142,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
               <div className="flex items-center justify-between text-xs text-primary-foreground/80">
                 <span>XP: {profile.totalXp.toLocaleString('pt-BR')}</span>
                 <span>
-                  Nível {level} → {level + 1}
+                  {isMaxLevel ? `Nível ${level} (máximo)` : `Nível ${level} → ${level + 1}`}
                 </span>
               </div>
               <div className="h-2 bg-primary-foreground/20 rounded-full overflow-hidden">
@@ -154,7 +154,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
                 />
               </div>
               <p className="text-[10px] text-primary-foreground/60 text-right">
-                {xpInLevel}/{XP_PER_LEVEL} XP
+                {isMaxLevel ? `${xpInLevel} XP` : `${xpInLevel}/${xpToNext} XP`}
               </p>
             </div>
           </div>
