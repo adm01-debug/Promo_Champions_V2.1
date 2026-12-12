@@ -26,8 +26,14 @@ const MOCK_SESSION = {
   },
 };
 
+/** Chave de storage do supabase-js v2: `sb-<ref do projeto>-auth-token`. */
+const SUPABASE_REF = new URL(
+  process.env.VITE_SUPABASE_URL ?? 'https://usyxfpqlsspldubptrdl.supabase.co'
+).hostname.split('.')[0];
+const STORAGE_KEY = `sb-${SUPABASE_REF}-auth-token`;
+
 async function primeAuthentication(page: Page) {
-  await page.route('**/auth/v1/user*', (route) =>
+  await page.route('**/auth/v1/user*', route =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -35,7 +41,7 @@ async function primeAuthentication(page: Page) {
     })
   );
 
-  await page.route('**/rest/v1/**', (route) =>
+  await page.route('**/rest/v1/**', route =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -44,11 +50,27 @@ async function primeAuthentication(page: Page) {
     })
   );
 
-  await page.addInitScript((session) => {
-    const key = Object.keys(localStorage).find((k) => k.startsWith('sb-')) ?? 'sb-auth-token';
-    localStorage.setItem(key, JSON.stringify(session));
-    localStorage.setItem('supabase.auth.token', JSON.stringify(session));
-  }, MOCK_SESSION);
+  // Registrado depois do genérico: no Playwright a última rota é a que vence.
+  // Sem papel, `/analytics/win-loss` cai em /acesso-negado — o caso testado é a
+  // navegação, não a autorização.
+  await page.route(/\/rest\/v1\/user_roles\?/, route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'content-range': '0-0/1' },
+      body: JSON.stringify([
+        { id: 'role-e2e', user_id: MOCK_SESSION.user.id, role: 'admin' },
+      ]),
+    })
+  );
+
+  await page.addInitScript(
+    ({ session, key }) => {
+      localStorage.setItem(key, JSON.stringify(session));
+      localStorage.setItem('supabase.auth.token', JSON.stringify(session));
+    },
+    { session: MOCK_SESSION, key: STORAGE_KEY }
+  );
 }
 
 test.describe('Dashboard — navegação entre módulos', () => {
@@ -58,7 +80,7 @@ test.describe('Dashboard — navegação entre módulos', () => {
 
   test('rota raiz carrega sem erro para usuário autenticado', async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('pageerror', err => errors.push(err.message));
 
     await page.goto('/');
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {
@@ -70,7 +92,9 @@ test.describe('Dashboard — navegação entre módulos', () => {
 
   test('rota /analytics/win-loss é acessível diretamente', async ({ page }) => {
     await page.goto('/analytics/win-loss');
-    await expect(page.getByRole('heading', { level: 1, name: /Win\/Loss Analysis/i })).toBeVisible({
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Win\/Loss Analysis/i })
+    ).toBeVisible({
       timeout: 15_000,
     });
     await expect(page).toHaveURL(/\/analytics\/win-loss/);
@@ -80,20 +104,28 @@ test.describe('Dashboard — navegação entre módulos', () => {
     await page.goto('/competencias');
     await expect(page).toHaveURL(/\/competencias/);
     // Aguarda algum conteúdo semântico renderizar
-    await expect(page.locator('main, [role="main"], h1').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('main, [role="main"], h1').first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('rota /notificacoes carrega o centro de preferências', async ({ page }) => {
     await page.goto('/notificacoes');
     await expect(page).toHaveURL(/\/notificacoes/);
-    await expect(page.locator('main, [role="main"], h1').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('main, [role="main"], h1').first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('rotas privadas redirecionam anônimo para /auth', async ({ page }) => {
     // Sobrescreve auth para não autenticado
     await page.unroute('**/auth/v1/user*');
-    await page.route('**/auth/v1/user*', (route) =>
-      route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"unauthorized"}' })
+    await page.route('**/auth/v1/user*', route =>
+      route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: '{"error":"unauthorized"}',
+      })
     );
     await page.addInitScript(() => {
       localStorage.clear();
@@ -102,9 +134,12 @@ test.describe('Dashboard — navegação entre módulos', () => {
     const privateRoutes = ['/analytics/win-loss', '/competencias', '/notificacoes'];
     for (const route of privateRoutes) {
       await page.goto(route);
-      await expect(page, `Rota ${route} deveria redirecionar para /auth`).toHaveURL(/\/auth/, {
-        timeout: 10_000,
-      });
+      await expect(page, `Rota ${route} deveria redirecionar para /auth`).toHaveURL(
+        /\/auth/,
+        {
+          timeout: 10_000,
+        }
+      );
     }
   });
 });
