@@ -202,6 +202,20 @@ remote_checks() {
   echo "[sql-tests] remote — rls_cadeia_de_dinheiro_assertions.sql (escopo por papel da cadeia de dinheiro)"
   remote_suite_psql rls_cadeia_de_dinheiro_assertions.sql --single-transaction || rc=1
 
+  # Etapa 029 (A-04): o grant de anon nao volta nas tabelas de venda, cliente,
+  # dinheiro, orcamento, pedido e segredo. A suite existia no repo desde a
+  # etapa 025 e nunca era chamada aqui -- a guarda estava desligada. Ela declara
+  # `-- pre-migration:` e se auto-desativa se a migration de fechamento nao
+  # estiver em producao.
+  echo "[sql-tests] remote — grant_anon_nucleo_de_negocio_assertions.sql (grant de anon revogado no nucleo de negocio)"
+  remote_suite_psql grant_anon_nucleo_de_negocio_assertions.sql || rc=1
+
+  # Etapa 147 (A-07, A-08): a concessao de premiacao decide no servidor. Prova
+  # pela definicao em producao e por comportamento sintetico em BEGIN/ROLLBACK.
+  # Declara `-- pre-migration:` enquanto a 20261219110000 nao estiver aplicada.
+  echo "[sql-tests] remote — award_bonus_if_eligible_assertions.sql (concessao de premiacao decide no servidor)"
+  remote_suite_psql award_bonus_if_eligible_assertions.sql || rc=1
+
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
