@@ -11,7 +11,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlayCircle, Pause, Flag, Plus, Trash2, Trophy } from 'lucide-react';
+import { PlayCircle, Pause, Flag, Plus, Trash2, Trophy, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { uniqueChannelTopic } from '@/lib/supabase/realtime';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -192,6 +193,16 @@ export function SeasonsManagerTable() {
                         </Button>
                       </>
                     )}
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      asChild
+                      title="Abrir modo espectador (TV do escritório)"
+                    >
+                      <Link to={`/race-arena/spectator/${s.id}`} target="_blank" rel="noopener noreferrer">
+                        <Eye className="w-4 h-4" />
+                      </Link>
+                    </Button>
                     <Button
                       size="icon-sm"
                       variant="ghost"
