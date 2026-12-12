@@ -23,6 +23,7 @@ import {
   type ContactUrgency,
 } from '@/hooks/useClientsNeedingContact';
 import { WA_ME_URL } from '@/config/external';
+import { buildHelloChamadaUrl } from '@/lib/helloWeb';
 
 import { formatBRL } from '@/lib/money';
 interface Props {
@@ -178,6 +179,13 @@ export const ClientContactAlertsWidget = memo(function ClientContactAlertsWidget
             const style = urgencyStyles[alert.urgency];
             const Icon = style.icon;
             const phoneDigits = alert.phone ? sanitizePhone(alert.phone) : '';
+            // A ligacao sai pela central (Hello V3), nao pelo discador do
+            // aparelho de quem clicou: `null` quando o telefone cadastrado nao
+            // e um telefone brasileiro completo, e ai o botao nem aparece.
+            const helloUrl = buildHelloChamadaUrl(alert.phone, {
+              ref: alert.clientId,
+              nome: alert.clientName,
+            });
             return (
               <motion.li
                 key={`${alert.clientId ?? alert.clientName}-${alert.lastPurchaseDate}`}
@@ -233,20 +241,24 @@ export const ClientContactAlertsWidget = memo(function ClientContactAlertsWidget
                   <div className="flex items-center gap-1.5 shrink-0">
                     {phoneDigits && (
                       <>
-                        <Button
-                          asChild
-                          size="icon"
-                          variant="outline"
-                          className="h-8 w-8"
-                          title="Ligar"
-                        >
-                          <a
-                            href={`tel:${phoneDigits}`}
-                            aria-label={`Ligar para ${alert.clientName}`}
+                        {helloUrl && (
+                          <Button
+                            asChild
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8"
+                            title="Ligar pela central (Hello)"
                           >
-                            <Phone className="h-3.5 w-3.5" />
-                          </a>
-                        </Button>
+                            <a
+                              href={helloUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Ligar para ${alert.clientName}`}
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                            </a>
+                          </Button>
+                        )}
                         <Button
                           asChild
                           size="icon"
