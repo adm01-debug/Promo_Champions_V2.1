@@ -162,7 +162,7 @@ jobs:
           fi
           psql "$SUPABASE_DB_URL" -tA \
             -c "SELECT version FROM supabase_migrations.schema_migrations" > /tmp/ledger.txt
-          for f in $(ls supabase/migrations/*.sql | sort); do
+          for f in supabase/migrations/*.sql; do
             v="$(basename "$f")"; v="${v%%_*}"
             grep -qx "$v" /tmp/ledger.txt || echo "$v $(basename "$f")"
           done > /tmp/pending.txt

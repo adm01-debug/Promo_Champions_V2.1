@@ -152,7 +152,7 @@ jobs:
               | awk '{print $1}' | tr '\n' ' ') "
           fi
           ok=0; skip=0; bloq=0; failed=""
-          for f in $(ls supabase/migrations/*.sql | sort); do
+          for f in supabase/migrations/*.sql; do
             base="$(basename "$f")"
             version="${base%%_*}"
             case "$version" in
