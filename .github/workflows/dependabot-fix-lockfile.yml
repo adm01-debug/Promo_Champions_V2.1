@@ -7,11 +7,11 @@ on:
     types: [opened, synchronize, reopened]
     # Etapa 254: filtra por autor no GATILHO, nao no job.
     #
-    # Antes o `if:` do job filtrava por ator, e o workflow era disparado em
-    # TODA pull_request_target. Quando o job era filtrado, o GitHub marcava o
-    # run como `startup_failure`, nao `skipped` -- daí 100% de falha visivel
-    # nas PRs normais. Com o filtro aqui, o run so nasce quando o autor e o
-    # Dependabot.
+    # O filtro do job era `github.actor`, que e quem reexecuta -- o Dependabot
+    # nunca casa com ele -- e o run nascia `startup_failure` em 100% das vezes
+    # (60 de 60 runs entre 11/12 e 12/12, nenhum deno.lock gerado). Agora os
+    # dois filtros usam o autor do PR: aqui para economizar runner em PR normal,
+    # e no job como protecao real (um dispatch manual nao contorna isso).
   # Dispatch manual: o drift do deno.lock tambem aparece fora de PR do
   # Dependabot (ex.: bump aplicado direto na main). Sem isto, a unica forma de
   # regenerar o lockfile e abrir uma PR do Dependabot — e o gate
@@ -19,7 +19,7 @@ on:
   # Rode apontando o dispatch para a branch que deve receber o commit.
   workflow_dispatch:
 
-# Etapa 254: o guard de ator abaixo e a protecao que importa -- nao remova.
+# Etapa 254: o guard de autor abaixo e a protecao que importa -- nao remova.
 # Sem ele, QUALQUER PR faria checkout da propria branch e rodaria
 # `deno install --frozen=false` com o GITHUB_TOKEN de escrita do repo base.
 # O risco se mantem baixo porque: (a) o gatilho so dispara para o Dependabot
@@ -35,7 +35,12 @@ jobs:
     name: Atualizar deno.lock desatualizado
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    if: github.actor == 'dependabot[bot]' || github.event_name == 'workflow_dispatch'
+    # Etapa 254 (correcao): o filtro de ator FICAVA aqui e o workflow nascia
+    # `startup_failure` em 100% dos runs -- nenhum deno.lock nunca foi gerado
+    # por ele. `github.actor` e quem reexecuta, nao quem abriu o PR, e o
+    # Dependabot nunca foi reconhecido por esse valor. O filtro correto e o
+    # autor do PR (`github.event.pull_request.user.login`), junto do gatilho.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.user.login == 'dependabot[bot]'
     # Etapa 254: permissao no menor escopo -- so este job precisa escrever.
     permissions:
       contents: write
