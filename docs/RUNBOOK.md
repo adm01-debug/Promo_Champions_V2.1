@@ -7,13 +7,32 @@
 3. [Incidentes](#incidentes)
 4. [Monitoramento Externo de Uptime](#monitoramento-externo-de-uptime)
 5. [Troubleshooting](#troubleshooting)
-6. Runbooks por integração: `docs/runbooks/` ([Bitrix24](runbooks/bitrix24.md),
+6. [Alerta disparou — o que fazer](#alerta-disparou--o-que-fazer) ·
+   [Runbooks por integração](runbooks/alertas-operacionais.md) ([Bitrix24](runbooks/bitrix24.md),
    [Twilio](runbooks/twilio.md), [WhatsApp/Multichannel](runbooks/whatsapp-multichannel.md),
    [N8N](runbooks/n8n.md), [Email](runbooks/email-transacional.md),
    [ElevenLabs](runbooks/elevenlabs.md), [Plantão](runbooks/on-call.md))
 7. [FAQ de integrações externas](FAQ_TROUBLESHOOTING.md) ·
    [Hotfix](HOTFIX.md) · [Deploy real](DEPLOYMENT.md) ·
    [Migrations sem downtime](ZERO_DOWNTIME_MIGRATIONS.md)
+
+---
+
+## Alerta disparou — o que fazer
+
+1. **Identifique o alerta pelo nome que chegou** (ex.: `cron-failure-alerter`,
+   `wal-health-alert`, `edge-retry-threshold-alert`, `winloss-webhook-health-monitor`,
+   `slo.burn_rate`). A tabela alerta → procedimento está em
+   [runbooks/alertas-operacionais.md](runbooks/alertas-operacionais.md#runbooks-por-integração).
+2. **Abra o runbook do alerta** — todos seguem diagnóstico → mitigação →
+   escalação. O primeiro comando de diagnóstico costuma bastar para separar
+   "falha real" de "ruído".
+3. **`severity = critical`** escala sozinho para Slack (`SLACK_ALERT_WEBHOOK_URL`)
+   e e-mail (`ALERT_ESCALATION_EMAIL`). Se a escalação não chegou, o problema é
+   de env — ver [alertas-operacionais.md](runbooks/alertas-operacionais.md#escalação-externa).
+4. **Não desligue o alerta.** Alerta silenciado sem correção volta como falha
+   silenciosa; se ele é ruído de verdade, o ajuste (limiar, dedupe) é decisão do
+   dono e fica no próprio runbook.
 
 ---
 
