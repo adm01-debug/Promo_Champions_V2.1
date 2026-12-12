@@ -51,58 +51,45 @@ const calculateChange = (current: number, previous: number): number => {
   return Number((((current - previous) / previous) * 100).toFixed(1));
 };
 
+const REALTIME_COALESCE_MS = 800;
+
 export const useDashboardKPIs = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    // Optimized realtime invalidation: only invalidates if relevant tables change
+    // O resultado do painel vem de UMA RPC agregada (`get_dashboard_kpis`) sobre
+    // dois periodos: o payload de `postgres_changes` traz uma linha, nao o
+    // agregado (totalRevenue, conversionRate, avgTicket). Aplicar a linha no
+    // cache por `setQueriesData` deixaria os cartoes inconsistentes, entao a
+    // invalidacao segue sendo o caminho correto (etapa 170). O ganho real esta
+    // em nao refazer a RPC a cada evento: `sales` grava em lote, e 6 listeners
+    // disparavam 6 invalidacoes por rajada. Agora sao 2 listeners (um por
+    // tabela, `event: '*'`) e a invalidacao e coalescida em uma por janela.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const scheduleInvalidate = () => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+      }, REALTIME_COALESCE_MS);
+    };
+
     const channel = supabase
       .channel(uniqueChannelTopic('dashboard-kpis-realtime'))
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'sales' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        { event: '*', schema: 'public', table: 'sales' },
+        scheduleInvalidate
       )
       .on(
         'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'sales' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'daily_metrics' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'daily_metrics' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'DELETE', schema: 'public', table: 'sales' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'DELETE', schema: 'public', table: 'daily_metrics' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        { event: '*', schema: 'public', table: 'daily_metrics' },
+        scheduleInvalidate
       )
       .subscribe();
 
     return () => {
+      if (timer) clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
