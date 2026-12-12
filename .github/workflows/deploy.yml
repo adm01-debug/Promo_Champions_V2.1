@@ -106,11 +106,13 @@ jobs:
 
       - name: Migrations hygiene gate (check-migrations)
         run: |
-          if [ -f scripts/check-migrations.mjs ]; then
-            node scripts/check-migrations.mjs
-          else
-            echo "::warning::scripts/check-migrations.mjs ainda não existe na main (chega via PR de higiene de migrations) — gate pulado neste deploy."
+          # Arquivo ausente = ref errada/checkout incompleto, não "gate ainda não existe":
+          # ele está versionado. Pular em silêncio deixava o deploy verde sem validar.
+          if [ ! -f scripts/check-migrations.mjs ]; then
+            echo "::error::scripts/check-migrations.mjs ausente na ref validada — gate de migrations NÃO rodou."
+            exit 1
           fi
+          node scripts/check-migrations.mjs
 
   deploy:
     name: Deploy → production
@@ -133,10 +135,12 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
+          # Sem o token NADA é publicado: falhar aqui em vez de avisar e sair verde
+          # (foi assim que 182 edge functions ficaram no repo sem chegar em produção).
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "::warning::SUPABASE_ACCESS_TOKEN não configurado — deploy das edge functions fica para execução manual:"
-            echo "  supabase functions deploy --project-ref usyxfpqlsspldubptrdl"
-            exit 0
+            echo "::error::SUPABASE_ACCESS_TOKEN não configurado — nenhuma edge function foi publicada."
+            echo "Cadastre o secret no environment 'production': supabase functions deploy --project-ref usyxfpqlsspldubptrdl"
+            exit 1
           fi
           # Plano pago (teto acima de 171): deploya TODAS as edge functions do repo.
           # Descobre as functions dinamicamente (qualquer diretório com index.ts),
