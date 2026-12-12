@@ -94,6 +94,22 @@ export async function hmacSha1Base64(
   return toBase64(await hmac(secret, value, "SHA-1"));
 }
 
+/**
+ * Assinatura de saida no formato `t=<unix>,v1=<hex>`, a mesma convencao que os
+ * provedores externos usam do lado de entrada. O material assinado e
+ * `${timestamp}.${rawBody}`; o receptor recalcula e compara em tempo constante,
+ * e rejeita `t` fora da janela de MAX_SIGNATURE_AGE_MS (5 min).
+ */
+export async function signWebhookPayload(
+  secret: string,
+  rawBody: string,
+  sentAtSeconds = Math.floor(Date.now() / 1000),
+): Promise<{ timestamp: string; signature: string }> {
+  const timestamp = String(sentAtSeconds);
+  const digest = await hmacSha256Hex(secret, `${timestamp}.${rawBody}`);
+  return { timestamp, signature: `t=${timestamp},v1=${digest}` };
+}
+
 /** Aceita os formatos `hex` e `sha256=<hex>`. */
 export async function verifyHmacSha256Signature(
   secret: string,

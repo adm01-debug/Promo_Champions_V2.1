@@ -3,8 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { clientService } from '@/services/clientService';
 import { getLocalISODate } from '@/utils/dateHelpers';
-import { parseCsvText } from '@/lib/csv';
-import { suggestTarget, triageImportRows } from '@/lib/clientImport';
+import { suggestTarget } from '@/lib/clientImport';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -32,6 +31,7 @@ import { toast } from 'sonner';
 import { useLogAuditEvent } from '@/hooks/admin/useAuditLogs';
 import { sanitizeCsvCell } from '@/utils/csvExport';
 import { exportToExcel } from '@/lib/excelExporter';
+import { parseImportCsv, validateImportRecord } from '@/lib/csvImportParser';
 
 type ExportFormat = 'csv' | 'xlsx' | 'json';
 
@@ -83,8 +83,15 @@ const ImportExport = () => {
 
   const parseCsv = useCallback(
     (text: string) => {
-      const { headers: hdrs, rows: data } = parseCsvText(text);
-      applyParsedRows(hdrs, data as ParsedRow[]);
+      // Parser real (etapa 129 / A-129): o split por linha deslocava colunas
+      // sempre que um campo entre aspas tinha o delimitador dentro.
+      const { headers: hdrs, rows: data } = parseImportCsv(text);
+      if (!hdrs.length || !data.length) {
+        toast.error('Arquivo vazio ou inválido');
+        return;
+      }
+
+      applyParsedRows(hdrs, data);
     },
     [applyParsedRows]
   );
@@ -108,6 +115,7 @@ const ImportExport = () => {
         const header = String(cell.text ?? '').trim();
         if (header) cols.push({ header, index: col });
       });
+      const filled = cols.map(c => c.header);
       const data: ParsedRow[] = [];
       sheet.eachRow((row, rowNumber) => {
         if (rowNumber === 1) return;
@@ -118,7 +126,7 @@ const ImportExport = () => {
         data.push(parsed);
       });
 
-      applyParsedRows(cols.map(c => c.header), data);
+      applyParsedRows(filled, data);
     },
     [applyParsedRows]
   );
@@ -154,24 +162,45 @@ const ImportExport = () => {
     });
   }, [rows, mappings]);
 
-  // O import so grava linhas com nome e e-mail valido; o resto e descartado
-  // silenciosamente. A contagem abaixo torna o descarte visivel antes de confirmar.
-  const triage = useMemo(() => {
-    const mapped = rows.map(row => {
-      const target: Record<string, string> = {};
+  // O import so grava linhas com nome; o resto e descartado silenciosamente.
+  // A contagem abaixo torna o descarte visivel antes de confirmar.
+  // Desde a etapa 129 tambem e descartado (e contado) o registro com e-mail ou
+  // telefone invalido: antes ele entrava na base trocado, sem nenhum aviso.
+  const { acceptedCount, rejectedCount } = useMemo(() => {
+    let accepted = 0;
+    rows.forEach(row => {
+      const mapped: Record<string, string> = {};
       mappings.forEach(m => {
-        if (m.target !== 'skip') target[m.target] = row[m.source] || '';
+        if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
       });
-      return target;
+      if (mapped.name?.trim() && validateImportRecord(mapped).length === 0) {
+        accepted += 1;
+      }
     });
-    return triageImportRows(mapped);
+    return { acceptedCount: accepted, rejectedCount: rows.length - accepted };
   }, [rows, mappings]);
 
-  const acceptedCount = triage.accepted.length;
-  const rejectedCount = triage.semNome + triage.emailInvalido;
-
   const importMutation = useMutation({
-    mutationFn: async () => await clientService.importClients(triage.accepted),
+    mutationFn: async () => {
+      const records = rows
+        .map(row => {
+          const mapped: Record<string, string> = {};
+          mappings.forEach(m => {
+            if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
+          });
+          return mapped;
+        })
+        .filter(r => r.name && validateImportRecord(r).length === 0);
+
+      return await clientService.importClients(
+        records.map(r => ({
+          name: r.name || 'Sem nome',
+          email: r.email || null,
+          phone: r.phone || null,
+          company: r.company || null,
+        }))
+      );
+    },
     onSuccess: report => {
       setImportedCount(report.published);
       setStep('complete');
@@ -414,20 +443,11 @@ const ImportExport = () => {
                   </div>
                   <div className="rounded-lg border border-border/40 p-3">
                     <p className="text-xs text-muted-foreground">
-                      Descartados (sem nome ou e-mail inválido)
+                      Descartados (sem nome ou contato inválido)
                     </p>
                     <p className="text-xl font-display font-bold">{rejectedCount}</p>
                   </div>
                 </div>
-                {triage.emailInvalido > 0 && (
-                  <p className="text-sm text-muted-foreground" role="status">
-                    {triage.emailInvalido} linha(s) descartada(s) por e-mail em
-                    formato inválido (linha{' '}
-                    {triage.emailInvalidoLinhas.join(', ')}
-                    {triage.emailInvalido > 10 ? '…' : ''}). Corrija o arquivo e
-                    importe de novo.
-                  </p>
-                )}
                 <div className="flex gap-2 justify-end">
                   <Button variant="outline" size="sm" onClick={() => setStep('mapping')}>
                     Voltar
@@ -453,7 +473,7 @@ const ImportExport = () => {
                         {acceptedCount} registros na base de clientes e não pode ser
                         desfeita pela tela.
                         {rejectedCount > 0 &&
-                          ` ${rejectedCount} linha(s) sem nome ou com e-mail inválido serão descartadas.`}
+                          ` ${rejectedCount} linha(s) sem nome serão descartadas.`}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

@@ -5280,9 +5280,11 @@ export type Database = {
           created_at: string
           id: string
           is_first_sale: boolean | null
+          needs_review: boolean
           paid_at: string | null
           paid_by: string | null
           payment_notes: string | null
+          review_reason: string | null
           percentage: number
           rule_id: string | null
           sale_id: string
@@ -5300,9 +5302,11 @@ export type Database = {
           created_at?: string
           id?: string
           is_first_sale?: boolean | null
+          needs_review?: boolean
           paid_at?: string | null
           paid_by?: string | null
           payment_notes?: string | null
+          review_reason?: string | null
           percentage: number
           rule_id?: string | null
           sale_id: string
@@ -5319,9 +5323,11 @@ export type Database = {
           created_at?: string
           id?: string
           is_first_sale?: boolean | null
+          needs_review?: boolean
           paid_at?: string | null
           paid_by?: string | null
           payment_notes?: string | null
+          review_reason?: string | null
           percentage?: number
           rule_id?: string | null
           sale_id?: string
@@ -10039,6 +10045,7 @@ export type Database = {
       intent_audit_logs: {
         Row: {
           created_at: string
+          created_by: string | null
           details: Json | null
           event_type: string
           id: string
@@ -10048,6 +10055,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          created_by?: string | null
           details?: Json | null
           event_type: string
           id?: string
@@ -10056,6 +10064,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           details?: Json | null
           event_type?: string
           id?: string
@@ -14543,7 +14552,29 @@ export type Database = {
           sale_id?: string | null
           success?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quote_conversion_audit_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_conversion_audit_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_conversion_audit_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales_with_markup"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quote_items: {
         Row: {
@@ -24631,7 +24662,29 @@ export type Database = {
           success: boolean | null
         }
         ComputedFields: never
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quote_conversion_audit_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_conversion_audit_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_conversion_audit_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales_with_markup"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_quote_conversion_metrics_daily: {
         Row: {
@@ -25161,6 +25214,32 @@ export type Database = {
           secret: string
         }[]
       }
+      decide_approval_request: {
+        Args: { p_comments?: string; p_decision: string; p_request_id: string }
+        Returns: {
+          created_at: string
+          current_level: number
+          deal_id: string | null
+          deal_name: string | null
+          discount_percentage: number | null
+          expires_at: string | null
+          id: string
+          justification: string | null
+          original_value: number | null
+          requested_value: number
+          requester_id: string
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          workflow_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "approval_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       declare_step_winner: {
         Args: { _step_id: string; _variant_label: string }
         Returns: boolean
@@ -25229,6 +25308,10 @@ export type Database = {
       enroll_quote_in_cadence: {
         Args: { _cadence_id: string; _prioridade?: string; _quote_id: string }
         Returns: string
+      }
+      expire_pending_approval_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       finalize_race_season: { Args: { _season_id: string }; Returns: Json }
       find_matching_cadence_rule: {
@@ -25485,6 +25568,7 @@ export type Database = {
         }
         Returns: string
       }
+      fn_sales_outbox_payload: { Args: { p_order_id: string }; Returns: Json }
       fn_slo_burn_rate: {
         Args: { _window: string }
         Returns: {
@@ -26211,10 +26295,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
-      refresh_materialized_views: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       refresh_session: { Args: { session_id: string }; Returns: boolean }
       regenerate_backup_codes: {
         Args: Record<PropertyKey, never>
@@ -26228,7 +26308,6 @@ export type Database = {
         Args: { p_evidence?: string; p_phone: string }
         Returns: Json
       }
-      reindex_tables: { Args: Record<PropertyKey, never>; Returns: undefined }
       release_edge_job_lock: {
         Args: { _job_name: string; _request_id: string }
         Returns: undefined

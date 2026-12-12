@@ -11,7 +11,7 @@ import {
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
 import { isInternalServiceRequest } from '../_shared/internal-service-auth.ts';
-import { outgoingSignatureHeaders } from './signature.ts';
+import { hmacSha256Hex, signWebhookPayload } from '../_shared/webhook-auth.ts';
 
 interface DispatchRequest {
   webhook_id?: string;
@@ -184,10 +184,11 @@ Deno.serve(
           ...((wh.headers as Record<string, string>) || {}),
         };
         if (wh.secret) {
-          // Etapa 185: timestamp entra na assinatura (X-Webhook-Signature-V2).
-          // X-Webhook-Signature e mantido com o HMAC do corpo puro para nao
-          // quebrar receptores que ja validam esse formato.
-          Object.assign(headers, await outgoingSignatureHeaders(wh.secret, body));
+          // Legado: HMAC do corpo apenas, mantido para receptores ja integrados.
+          headers['X-Webhook-Signature'] = await hmacSha256Hex(wh.secret, body);
+          const signed = await signWebhookPayload(wh.secret, body);
+          headers['X-Webhook-Timestamp'] = signed.timestamp;
+          headers['X-Webhook-Signature-V2'] = signed.signature;
         }
 
         let status = 0,
