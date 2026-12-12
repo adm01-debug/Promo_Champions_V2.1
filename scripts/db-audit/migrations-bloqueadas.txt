@@ -3,8 +3,9 @@
 # Uma linha por versao; '#' inicia comentario. Remover a linha e a data de
 # liberacao, nao "forcar" a aplicacao enquanto o procedimento nao vencer.
 #
-# 19320000 — DROP irreversivel de 22 tabelas. docs/DEAD_TABLES.md secao C exige
-# 30 dias de observacao apos a classificacao (24/11/2026), o que libera em
-# 2026-12-24. A guarda da propria migration aborta se qualquer tabela ganhou
-# linha, mas ela nao ve escrita de job externo em tabela vazia.
-20261219320000 docs/DEAD_TABLES.md secao C: observar ate 2026-12-24 antes do DROP
+# Vazio em 12/12/2026. Ate esta data havia uma entrada, 20261219320000 (DROP
+# irreversivel de 22 tabelas). A migration foi revista na #1278 e virou no-op:
+# as 22 tabelas tinham leitor em src/ e 7 delas ganharam caminho de escrita sob
+# RLS em 20261215143417, entao o DROP apagaria recurso em uso. Ver
+# docs/DEAD_TABLES.md, secao "Registro da aplicacao em producao".
+# O mecanismo de bloqueio continua valendo para DROP futuro.
