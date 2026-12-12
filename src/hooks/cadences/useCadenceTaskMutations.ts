@@ -6,7 +6,14 @@ export function useCompleteCadenceTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ taskId, notes }: { taskId: string; notes?: string }) => {
+    mutationFn: async ({
+      taskId,
+      notes,
+    }: {
+      taskId: string;
+      notes?: string;
+      silent?: boolean;
+    }) => {
       const { data, error } = await supabase
         .from('cadence_tasks')
         .update({
@@ -21,11 +28,11 @@ export function useCompleteCadenceTask() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['todays-cadence-tasks'] });
       queryClient.invalidateQueries({ queryKey: ['prospect-cadences'] });
       queryClient.invalidateQueries({ queryKey: ['lead-detailed-logs'] });
-      toast.success('Tarefa concluída!');
+      if (!variables.silent) toast.success('Tarefa concluída!');
     },
     onError: error => {
       toast.error('Erro ao concluir tarefa');
