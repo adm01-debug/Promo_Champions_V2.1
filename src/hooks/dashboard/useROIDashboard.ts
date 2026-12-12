@@ -3,6 +3,19 @@ import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
 import { isWonSaleStatus } from '@/constants';
 
+/**
+ * Premissas fixas do painel de ROI (etapa 119, A-123).
+ *
+ * Ficam exportadas para a tela poder dizer qual premissa gerou o numero: sem
+ * isso "ROI -40%" na tela de contratacao parece fato, quando e estimativa com
+ * salario medio e fator de recompra chutados. Salario por vendedor viraria
+ * dado pessoal e exige tabela com policy de admin -- pendente de decisao.
+ */
+export const PREMISSAS_ROI = {
+  salarioBaseMensal: 3500,
+  multiplicadorLtv: 2.5,
+} as const;
+
 interface SalespersonROI {
   id: string;
   name: string;
@@ -106,8 +119,6 @@ export function useROIDashboard(periodMonths: number = 3) {
   const roiData = useMemo((): SalespersonROI[] => {
     if (!salespeople || !sales || !activities) return [];
 
-    const BASE_SALARY_MONTHLY = 3500; // Estimated average base salary
-
     return salespeople
       .map(sp => {
         const spSales = sales.filter(s => s.salesperson_id === sp.id);
@@ -116,7 +127,7 @@ export function useROIDashboard(periodMonths: number = 3) {
         const spActivities = activities.filter(a => a.salesperson_id === sp.id);
 
         const commissionPaid = totalRevenue * ((sp.commission_rate || 10) / 100);
-        const estimatedCost = BASE_SALARY_MONTHLY * periodMonths + commissionPaid;
+        const estimatedCost = PREMISSAS_ROI.salarioBaseMensal * periodMonths + commissionPaid;
 
         const roi =
           estimatedCost > 0 ? ((totalRevenue - estimatedCost) / estimatedCost) * 100 : 0;
@@ -126,7 +137,7 @@ export function useROIDashboard(periodMonths: number = 3) {
 
         // LTV: average deal value (simplified)
         const avgDealSize = wonSales.length > 0 ? totalRevenue / wonSales.length : 0;
-        const ltv = avgDealSize * 2.5; // Estimated repeat factor
+        const ltv = avgDealSize * PREMISSAS_ROI.multiplicadorLtv;
 
         // Payback: how many days to recover cost
         const daysInPeriod = periodMonths * 30;
@@ -200,6 +211,7 @@ export function useROIDashboard(periodMonths: number = 3) {
   return {
     roiData,
     summary,
+    premissas: PREMISSAS_ROI,
     isLoading: loadingSalespeople || loadingSales || loadingActivities,
     // Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,
     // CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao.

@@ -148,7 +148,7 @@ Exemplo:
 - [x] 116 — Ligar a recompensa de cadência ao provedor que falta — onda 4 — Média — o +15 XP já era creditado no servidor pelo trigger `trg_award_xp_on_quote_cadence_task_complete`; o drawer chamava um contexto sem provedor (nunca avisava). Aviso agora reflete o crédito real, teste cobre o `silent`; contexto passa a lançar em DEV sem provedor
 - [x] 117 — Marcar quando a probabilidade de fechamento é estimativa local — onda 4 — Média — PR #703 - 18 passed, 6 novos: card mostra "Estimativa local" quando o servidor nao responde e nao mostra quando responde
 - [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
-- [ ] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média · **APROV**
+- [A] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média — as duas premissas saíram da função para `PREMISSAS_ROI` exportado e a tela passou a dizer qual premissa gerou o número (teste cobre); ainda são constantes — virar campo por vendedor exige tabela com policy de admin (dado pessoal) e decisão do dono
 - [ ] 120 — Decidir o destino de `salesperson_commission_configs` — onda 4 — Média · **APROV**
 
 ## Onda 5 — Robustez: erros, estados, concorrência

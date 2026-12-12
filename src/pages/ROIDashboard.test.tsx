@@ -33,6 +33,7 @@ vi.mock('@/hooks/dashboard/useROIDashboard', () => ({
   useROIDashboard: () => ({
     roiData: [],
     summary: estado.isError ? resumoVazio : resumoCheio,
+    premissas: { salarioBaseMensal: 3500, multiplicadorLtv: 2.5 },
     isLoading: false,
     isError: estado.isError,
     refetch: vi.fn(),
@@ -62,6 +63,20 @@ describe('ROIDashboard', () => {
     expect(screen.getByRole('button', { name: /Tentar novamente/i })).toBeInTheDocument();
     // O painel de numeros nao pode aparecer junto com o aviso de falha.
     expect(screen.queryByTestId('ranking')).not.toBeInTheDocument();
+  });
+
+  it('diz qual premissa gerou o número (etapa 119)', async () => {
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    const premissas = await screen.findByTestId('premissas-roi');
+    expect(premissas).toHaveTextContent('3.500');
+    expect(premissas).toHaveTextContent('× 2.5');
   });
 
   it('sucesso mostra o painel de ROI', async () => {

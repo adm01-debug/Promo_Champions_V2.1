@@ -48,7 +48,8 @@ const periodOptions = [
 
 const ROIDashboard = () => {
   const [period, setPeriod] = useState(3);
-  const { roiData, summary, isLoading, isError, refetch } = useROIDashboard(period);
+  const { roiData, summary, premissas, isLoading, isError, refetch } =
+    useROIDashboard(period);
 
   const animatedROI = useCountUp(summary.overallROI, { duration: 1400, decimals: 1 });
   const animatedCAC = useCountUp(summary.avgCAC, { duration: 1400 });
@@ -151,6 +152,15 @@ const ROIDashboard = () => {
             ))}
           </div>
         </div>
+
+        {/* Etapa 119 (A-123): as premissas do calculo eram fixas no codigo e a
+            tela nao dizia qual usou -- o ROI parecia medido, era estimado. */}
+        <p className="text-xs text-muted-foreground" data-testid="premissas-roi">
+          Premissas do cálculo: salário base de{' '}
+          {formatBRL(premissas.salarioBaseMensal)} por vendedor/mês e LTV = ticket médio ×{' '}
+          {premissas.multiplicadorLtv}. Custos reais por vendedor ainda não são
+          cadastrados no sistema.
+        </p>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <motion.div
