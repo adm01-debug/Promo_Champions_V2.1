@@ -40,15 +40,15 @@ Exemplo:
 - [x] 016 — Restringir `rotate-daily-challenges` ao cron e ao administrador — onda 1 — Média - PR #647 - rotacao manual de desafios diarios exige admin
 - [x] 017 — Restringir o recálculo em massa de `lead-scoring` — onda 1 — Média - PR #648 - recalculo em massa do lead-scoring exige admin
 - [A] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV** — PR #1189 (renumerada nesta consolidação) — migration dropa as 2 policies `USING (true)`; verificado em Postgres local (não produção): vendedor A antes via 1 linha de terceiro em cada tabela, depois 0; admin continua vendo tudo — **medido em 12/12 no snapshot `contexto` (11/12 22:43): o defeito já não existe em produção** — `nps_surveys` tem 7 policies e nenhuma `USING (true)`; a remoção não veio de migration (o repo só tem a criação de 16/04 e dois drops defensivos posteriores, `20261218170000` e `20261219130000`), então a fila de migrations não conserta nada aqui: apenas registra o drop de forma idempotente.
-- [A] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV** — PR #1188 (renumerada nesta consolidação) — migration na main (consolidação #1232), aguardando aplicação em produção.
+- [A] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV** — PR #1188 (renumerada nesta consolidação) — **aplicação em produção NÃO confirmada**: o `SQL Suites` de 11/12 22:39 viu a policy nova (`Admin ou gestor podem ver versoes de entidade`) e a antiga removida, mas o snapshot `contexto` coletado 4 min depois (22:43) mostra o oposto — a divergência segue aberta e é o que mantém o job vermelho (ver etapa 231)
 - [ ] 020 — Fechar previsão e saúde de negócio para o time todo — onda 1 — Alta · **APROV**
 - [A] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV** — PR #1190 (renumerada nesta consolidação) — migration na main (consolidação #1232), aguardando aplicação em produção.
 - [A] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV** — PR #1191 (renumerada nesta consolidação): 5 policies de SELECT trocadas por dono-ou-gestor; verificado localmente (vendedor A vê 0 linhas de outro vendedor nas 5 tabelas, gestor preserva o total) — migration na main (consolidação #1232), aguardando aplicação em produção.
 - [ ] 023 — Varrer as 110 policies permissivas restantes e decidir caso a caso — onda 1 — Alta
 - [A] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV** — PR #1192 — created_by + WITH CHECK (created_by = auth.uid()), nullable (pipeline de e-mail grava via service_role); verificado em Postgres local, aguardando aprovação humana — migration na main (consolidação #1232), aguardando aplicação em produção.
-- [A] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV** — migration na main (consolidação #1232), aguardando aplicação em produção.
+- [A] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV** — migration na main (consolidação #1232), **medido em 12/12: aplicada em produção** — `anon` recebe `401 42501` em SELECT e INSERT nas 8 tabelas (`sales`, `clients`, `client_portfolio`, `commissions`, `commission_bonus_awards`, `salespeople`, `sales_goals`, `user_roles`); a frase anterior ("aguardando aplicação") estava errada.
 - [x] 026 — Revogar o DML anônimo nas tabelas de orçamento, pedido e itens — onda 1 — Alta · **APROV**
-- [A] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV** — PR aberta: `REVOKE ALL ON TABLE public._internal_secrets, public.daily_challenge_rotations FROM anon, authenticated` (migration `20261217160000`). Confirmados os 28+ leitores em `supabase/functions/` (diretos e via `_shared/secret-refs.ts`/`cron-job-auth.ts`) — todos usam `service_role`; zero leitura em `src/`. Verificado em Postgres 16 local descartável (schema mínimo replicado): antes, `anon` com GRANT mas `SELECT` devolve 0 linhas (policy); depois do `REVOKE`, `SELECT` como `anon` falha com "permission denied" (42501). Não verificado contra produção — depende do merge + `auto-apply-migrations.yml`. — migration na main (consolidação #1232), aguardando aplicação em produção.
+- [A] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV** — PR aberta: `REVOKE ALL ON TABLE public._internal_secrets, public.daily_challenge_rotations FROM anon, authenticated` (migration `20261217160000`). Confirmados os 28+ leitores em `supabase/functions/` (diretos e via `_shared/secret-refs.ts`/`cron-job-auth.ts`) — todos usam `service_role`; zero leitura em `src/`. Verificado em Postgres 16 local descartável (schema mínimo replicado): antes, `anon` com GRANT mas `SELECT` devolve 0 linhas (policy); depois do `REVOKE`, `SELECT` como `anon` falha com "permission denied" (42501). Não verificado contra produção — depende do merge + `auto-apply-migrations.yml`. — migration na main (consolidação #1232), **medido em 12/12: aplicada em produção** — `anon` recebe `401 42501` em SELECT e INSERT em `_internal_secrets`; a frase anterior ("aguardando aplicação") estava errada.
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
 - [A] 030 — Relatório público recusa origem fora da lista — onda 1 — PR aberta (junto com a 031; ex-#1131): a edge `report-embed-public` responde **403** quando o `Origin` não está em `allowed_origins` (lista vazia ou sem `Origin` = recusa). A UI exige ao menos uma origem e inclui o domínio do próprio app (é o `Origin` que a edge vê). NÃO VERIFICADO em runtime: precisa do deploy e de `curl` com `Origin` fora da lista.
@@ -282,7 +282,7 @@ Exemplo:
 - [x] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média — evidência: `supabase/tests/approval_quorum_assertions.sql` (novo, 5 asserções assumindo o papel de 3 aprovadores reais: 1 de 2 não aprova; voto repetido recusado; quórum fechado aprova; vencida fecha como `expired`; rejeição encerra na hora) + registro no `run-sql-tests.sh:203`. Prova de regressão em Postgres descartável: REPROVA na RPC que ignora `required_approvers` (`FAIL(237.1)`) e PASSA com a migration `20261219210000`. Front já coberto em `src/hooks/admin/useApprovalWorkflows.test.tsx:149-201`.
 - [x] 238 — Criar o teste do mapeamento de status de cotação externa — onda 8 — Alta — **Já estava na main desde 08/12 (commit `88c5f7dea`, PR #1088)**; faltava só o registro. Evidência verificada: `receive-quote-webhook/status-mapping.ts` (mapa + `mapQuoteStatus` que devolve `null` para status desconhecido, nunca valor padrão) e `status-mapping.test.ts` **10/10 verdes** com Deno 2.9.4 `--frozen` (mesma versão do CI) — cobre cada status conhecido, `expired` não virando ganho, desconhecido devolvendo `null`, vazio/espaço recusados e "não escorrega para lead". O chamador de fato recusa: `index.ts:176` (`if (mappedStatus === null)`) grava `failed` com a lista de aceitos em vez de adivinhar. O runner **descobre** a suite por varredura (136 arquivos, `status-mapping.test.ts` incluído) e o `pr-checks` roda o tier unit — o teste está no caminho que roda.
 - [x] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta — evidência: `supabase/tests/comissao_reabertura_venda_assertions.sql`, registrada no `scripts/run-sql-tests.sh:166`. Prova pela definição de `handle_sale_commissions()` que o `ON CONFLICT (sale_id, salesperson_id) DO NOTHING` existe — sem ele, o segundo fechamento abortava o UPDATE de `sales` (A-02).
-- [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
+- [x] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta — Sondas reexecutadas ao vivo em 12/12 contra produção, com `curl` e a chave publishable (nenhuma escrita: o `POST` manda corpo `[]`). Resultado na seção "Fechamento da Onda 1" ao fim deste arquivo, uma linha por sonda com o valor esperado e o medido. Três conclusões: (a) **025 e 027 estão vivas em produção** — `anon` recebe `401 42501` em SELECT e INSERT nas 8 tabelas do núcleo de negócio e em `_internal_secrets`, o que contradiz o que este tracker dizia ("aguardando aplicação"); (b) o item crítico realmente aberto é a **001** — `disable_signup: false` no `/auth/v1/settings`, então o cadastro público continua aberto; (c) o environment `Production` do GitHub tem **`protection_rules: []`**, ou seja deploy de produção não exige revisor. Fechada como verificação (o entregável era o registro), **Onda 1 não concluída**.
 - [ ] 241 — Verificar e registrar o fechamento da Onda 2 — onda 8 — Alta
 - [ ] 242 — Verificar e registrar o fechamento da Onda 3 — onda 8 — Alta
 - [ ] 243 — Verificar e registrar o fechamento das Ondas 4 a 8 — onda 8 — Média
@@ -379,3 +379,37 @@ explorável hoje**. Nenhum workflow ativo dispara a ação, então a etapa 003 (
 corrige o código) **segue na ordem normal** e não precisa ser tratada como
 incidente. Basta não esquecer de 003: no dia em que alguém criar um workflow com
 essa ação, a falha passa a valer.
+
+## Fechamento da Onda 1 — sondas reexecutadas em 12/12/2026 (etapa 240)
+
+Sondas rodadas contra produção (`https://usyxfpqlsspldubptrdl.supabase.co`) com a chave
+publishable, sem sessão de usuário — é o que a internet vê. Comandos: `curl` com `apikey`;
+para as edges, `POST` sem `Authorization`. Nada foi escrito: o `POST` manda corpo `[]`
+(inserção de zero linhas), que prova privilégio sem criar registro.
+
+| # | Sonda | Esperado pela auditoria | Resultado em 12/12 | Veredito |
+| --- | --- | --- | --- | --- |
+| 1 | `GET /auth/v1/settings` → `disable_signup` | `true` | **`false`** (e `mailer_autoconfirm: false`) | **aberto** — etapa 001 não aplicada: qualquer pessoa cria conta no Auth de produção (precisa confirmar e-mail para ter sessão, mas a conta nasce) |
+| 2 | `anon` `SELECT` e `INSERT` (`POST []`) em `sales`, `clients`, `client_portfolio`, `commissions`, `commission_bonus_awards`, `salespeople`, `sales_goals`, `user_roles` | `42501` | **401 `42501` nas 8 tabelas, nos dois verbos**, com `hint: GRANT ... to the current role` | **fechado** — as revogações das etapas 025/026 estão vivas em produção |
+| 3 | `anon` nos mesmos verbos em `_internal_secrets` | `42501` | **401 `42501`** nos dois verbos | **fechado** — etapa 027 viva em produção |
+| 4 | `GET /functions/v1/get-client-ip` com publishable | `200` | `200`, corpo `{"ip":"..."}` | **esperado** — A-26 é sobre o gateway, não sobre esta função |
+| 5 | `POST` sem credencial em `new-device-alert` e `notify-critical-pattern` | `401` | `401 UNAUTHORIZED_NO_AUTH_HEADER` nas duas | **fechado** |
+| 6 | environment `Production` do GitHub | `protection_rules` preenchido | **`protection_rules: []`** | **aberto** — deploy para produção não exige revisor; `copilot`, `pr-preview` e `Preview` também estão sem regra |
+| 7 | ruleset de `main` | ativo, exigindo os checks novos | `main-protection` **ativo**, `required_status_checks` = **só `CI Gate`** | coerente com o desenho: o que não estiver no `needs` do `ci-gate` não bloqueia merge |
+
+O que a tabela muda no entendimento da onda:
+
+- **025 e 027 não estão "aguardando aplicação em produção"** — o tracker dizia isso e a sonda
+  mostra o contrário: o `anon` não tem mais privilégio nessas tabelas. O rótulo delas foi
+  corrigido logo acima.
+- **O único item crítico realmente aberto da Onda 1 é a 001** (cadastro público). É mudança de
+  configuração do projeto no painel do Supabase, fora do alcance de migration.
+- **A `main` tem um check vermelho crônico que não bloqueia**: `SQL Suites` reprova por
+  divergência de **uma** policy em `public.entity_versions` (`+ Admin ou gestor podem ver
+  versoes de entidade` / `- Authenticated users can view versions`) contra o snapshot
+  `docs/estado/policies-snapshot.json`. O `CI Gate` fica verde porque `sql-tests` está fora do
+  `needs` — é exatamente a lacuna que a etapa 039 existe para fechar, e fechá-la antes de
+  resolver a divergência bloquearia todos os merges.
+
+**Estado da Onda 1: não concluída.** Bloqueiam o fechamento a 001 (configuração de Auth) e a
+divergência de policy que mantém o `SQL Suites` vermelho.
