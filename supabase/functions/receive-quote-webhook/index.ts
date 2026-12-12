@@ -3,6 +3,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateWebhookPayload, WebhookContracts, createValidationErrorResponse } from "../_shared/webhook-validator.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { detectFileSignature } from "../_shared/file-signature.ts";
+import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import {
   mapQuoteStatus,
   mapToPipelineStatus,
@@ -71,12 +72,21 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
     });
   }
 
+  // Rate-limit por IP antes de qualquer trabalho — este endpoint é público e não tem HMAC.
+  const rl = enforceRateLimit(req, {
+    name: "receive-quote-webhook",
+    limit: 300,
+    windowSeconds: 60,
+    bypassAuthenticated: false,
+  });
+  if (rl) return rl;
+
   // ── Auth obrigatória ─────────────────────────────────────────────
   if (!syncApiKey) {
-    console.error("[receive-quote-webhook] QUOTE_SYNC_API_KEY não configurada");
+    console.error("[receive-quote-webhook] chave de sincronização de cotações não configurada");
     return new Response(
-      JSON.stringify({ error: "Server misconfigured: missing QUOTE_SYNC_API_KEY" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ error: "webhook_unavailable" }),
+      { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "3600" } }
     );
   }
 

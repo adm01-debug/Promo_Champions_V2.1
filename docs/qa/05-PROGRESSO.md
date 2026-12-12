@@ -71,7 +71,7 @@ Exemplo:
 - [ ] 045 — Fazer os outros três pipelines moverem card — onda 2 — Alta · **APROV**
 - [x] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV** — PR #1202: `decide_approval_request` (RPC, lê `required_approvers` do workflow) + cron de prazo; verificado em Postgres local (2 aprovadores acima de R$10k — primeiro clique mantém `pending`, segundo libera `approved`); aguardando o dono (DDL + controle de desconto). — migration na main (consolidação #1232), aplicada em produção em 12/12/2026 (ledger sem pendências).
 - [ ] 047 — Só marcar "aprovado" depois de a mudança ser aplicada — onda 2 — Alta · **APROV**
-- [ ] 048 — Decidir e resolver a entrada de cotações do parceiro — onda 2 — Alta · **APROV**
+- [A] 048 — Decidir e resolver a entrada de cotações do parceiro — onda 2 — Alta — PR #1304 — **parcial por decisão, não por falta de execução.** O que foi feito: (a) `receive-quote-webhook` deixou de vazar o nome da variável de ambiente e de responder 500 — agora **503 `webhook_unavailable`** com `Retry-After`, mantendo o comportamento fail-closed; (b) ganhou `enforceRateLimit` (300 req/60s, `bypassAuthenticated: false`), igual a `receive-quote-sync:445-455`, que era a única pública sem limite; (c) `docs/API.md` passou a descrever o par de caminhos e a condição de religação. **O que não foi feito e por quê**: a spec manda remover o endpoint se o parceiro usa `receive-quote-sync`, e religar com chave se usa este — mas a evidência que decide isso é `SELECT origem, count(*) FROM quote_sync_inbound_log`, **inacessível nesta sessão** (sem senha válida do banco e Management API em 403). Remover às cegas quebraria integração de parceiro em produção, e configurar a chave antes da etapa 044 religaria um caminho com status desatualizado. Fica aguardando a decisão com a evidência.
 - [x] 049 — Fazer o botão "Reprocessar" reprocessar — onda 2 — Alta — PR #649 - useV4Callbacks: Reprocessar desabilitado com attempts>=5 e "Resetar tentativas" zera attempts/next_retry_at
 - [x] 050 — Dar policy de escrita a `cadence_alert_templates` — onda 2 — Alta · **APROV** — PR #756 — policy FOR ALL para admin/gestor, igual a cadence_enrollment_rules
 - [x] 051 — Dar policy de escrita a `cadence_outcome_rules` — onda 2 — Alta · **APROV** — PR #756 — policy FOR ALL para admin/gestor (as telas já mostram toast de erro, faltava só o banco)
@@ -406,3 +406,30 @@ mas as duas etapas que dependem de configuração fora do repositório — cadas
 e aprovador humano no environment `Production` (004) — **continuam abertas** e não podem ser
 fechadas por código. A onda, portanto, **não está concluída**: 2 de 40 etapas bloqueadas por
 configuração de painel.
+
+### Diagnóstico do bloqueio de migrations — 12/12/2026
+
+O relatório anterior dizia que nenhuma migration era aplicada porque
+`SUPABASE_DB_PASSWORD` não existia no environment `production`. **Isso está errado** e a
+medição abaixo corrige o diagnóstico.
+
+| Verificação | Resultado medido |
+| --- | --- |
+| Secret `SUPABASE_DB_PASSWORD` no environment `Production` | **existe** — criado em `2026-12-12T14:12:51Z` |
+| Run `48974850006` (12/12 12:49) — etapa "Aplicar migrations pendentes" | `SUPABASE_DB_PASSWORD` **vazio** → caiu no aviso e saiu verde; o secret ainda não existia |
+| Run `49018145013` (12/12 20:44) — mesma etapa, agora com o secret | **falhou**: `failed to connect to postgres: failed to connect to host=aws-0-us-east-2.pooler.supabase.com user=postgres.usyxfpqlsspldubptrdl` |
+| Sonda local com a senha do arquivo de credenciais, `aws-0-us-east-2` | `FATAL: password authentication failed` — **mesmo erro do CI** |
+| Sonda local, `aws-1-us-east-2` | `FATAL: (ENOTFOUND) tenant/user postgres.usyxfpqlsspldubptrdl` |
+| Sonda local, demais combinações região × `aws-0`/`aws-1` | `ENOTFOUND` — logo a região do projeto é **`us-east-2`** |
+| Conexão direta `db.usyxfpqlsspldubptrdl.supabase.co` | só registro `AAAA`; sem IPv6 funcional nesta máquina — **inacessível** |
+| Management API `GET /v1/projects/{ref}` e `POST /database/query` com o token `sbp_` do arquivo | **403** — token de projeto não tem privilégio de Management API |
+
+**Conclusão:** não falta secret. O que existe no `SUPABASE_DB_PASSWORD` **não autentica** no
+pooler — a senha do banco foi rotacionada depois de ser copiada para o arquivo de credenciais,
+e o secret foi criado com esse mesmo valor. Enquanto isso, **nenhuma** migration é aplicada
+pelo deploy, e não há canal de SQL (leitura ou escrita) a partir deste ambiente: sem `psql`
+conectável e sem Management API.
+
+Destravar exige uma das duas coisas, ambas fora do código: **resetar a senha do banco** no
+painel do Supabase e atualizar o secret `SUPABASE_DB_PASSWORD`, ou **usar um token de acesso
+pessoal com privilégio de organização** para a Management API.
