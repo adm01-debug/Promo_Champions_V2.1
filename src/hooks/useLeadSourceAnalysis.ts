@@ -72,8 +72,8 @@ export function useLeadSourceAnalysis(months: number = 3) {
       const { data: sales, error } = await supabase
         .from('sales')
         .select('*')
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
+        .gte('closed_at', startDate.toISOString())
+        .lte('closed_at', endDate.toISOString());
 
       if (error) throw error;
 
@@ -206,10 +206,11 @@ export function useLeadSourceTrend() {
         (from, to) =>
           supabase
             .from('sales')
-            .select('source, status, created_at')
+            .select('source, status, closed_at')
             .in('status', [...WON_SALE_STATUSES])
-            .gte('created_at', firstMonth.start.toISOString())
-            .lte('created_at', lastMonth.end.toISOString())
+            // Etapa 063: a origem e contada no mes do fechamento.
+            .gte('closed_at', firstMonth.start.toISOString())
+            .lte('closed_at', lastMonth.end.toISOString())
             .range(from, to),
         { label: 'useLeadSourceTrend:sales' }
       );
@@ -227,7 +228,8 @@ export function useLeadSourceTrend() {
         };
 
         sales.forEach(sale => {
-          const createdAt = new Date(sale.created_at);
+          if (!sale.closed_at) return;
+          const createdAt = new Date(sale.closed_at);
           if (createdAt >= start && createdAt <= end) {
             const source = (sale.source || 'other') as LeadSource;
             sourceCount[source]++;

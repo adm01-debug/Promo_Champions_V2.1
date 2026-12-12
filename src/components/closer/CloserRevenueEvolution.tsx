@@ -83,9 +83,10 @@ const useCloserRevenueEvolution = (period: PeriodFilter) => {
 
       const { data: sales } = await supabase
         .from('sales')
-        .select('salesperson_id, amount, created_at')
+        .select('salesperson_id, amount, closed_at')
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', startDate.toISOString())
+        // Etapa 063: a evolucao mensal soma o que fechou em cada mes.
+        .gte('closed_at', startDate.toISOString())
         .in(
           'salesperson_id',
           closers.map(c => c.id)
@@ -116,7 +117,10 @@ const useCloserRevenueEvolution = (period: PeriodFilter) => {
         closers.forEach(closer => {
           const closerSales =
             sales?.filter(sale => {
-              const saleDate = new Date(sale.created_at);
+              // Venda ganha sem closed_at (importada antes do backfill) nao
+              // tem data de fechamento para posicionar no grafico.
+              if (!sale.closed_at) return false;
+              const saleDate = new Date(sale.closed_at);
               return (
                 sale.salesperson_id === closer.id &&
                 saleDate >= periodStart &&

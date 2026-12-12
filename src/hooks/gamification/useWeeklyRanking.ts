@@ -28,8 +28,12 @@ export function useWeeklyRanking() {
           .select('salesperson_id, amount')
           .is('deleted_at', null)
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', weekStart.toISOString())
-          .lte('created_at', weekEnd.toISOString()),
+          // Etapa 063: a semana do ranking e a do FECHAMENTO, nao a da criacao.
+          // `closed_at` e carimbado por trg_sales_stamp_closed_at na transicao
+          // para ganho (e limpo na reabertura). `created_at` posicionava a venda
+          // na semana em que o negocio nasceu.
+          .gte('closed_at', weekStart.toISOString())
+          .lte('closed_at', weekEnd.toISOString()),
       ]);
 
       if (spResult.error) throw spResult.error;

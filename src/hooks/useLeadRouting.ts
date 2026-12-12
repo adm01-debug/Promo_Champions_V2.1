@@ -122,7 +122,8 @@ export const useSalespersonPerformance = () => {
             .select('amount')
             .eq('salesperson_id', sp.id)
             .in('status', ['won', 'completed'])
-            .gte('created_at', startOfMonth);
+            // Etapa 063: conversao do mes = fechamento no mes.
+            .gte('closed_at', startOfMonth);
 
           const { count } = await supabase
             .from('client_portfolio')
