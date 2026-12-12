@@ -1761,6 +1761,37 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts (schema:regen). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-161-check-edge-public-surface",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-edge-public-surface.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-edge-public-surface.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Guarda da etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): o gateway nao e a autoridade sobre a superficie publica, entao funcao aberta sem credencial propria passaria despercebida. Roda no portao obrigatorio. Referencias literais: package.json:scripts (check:superficie-edge), .github/workflows/pr-checks.yml, docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-161-check-edge-public-surface-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-edge-public-surface.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-edge-public-surface.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste da guarda da etapa 161, executado junto dos demais testes de guardas no portao obrigatorio. Referencia literal: .github/workflows/pr-checks.yml (node --test ... scripts/check-edge-public-surface.test.mjs). O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

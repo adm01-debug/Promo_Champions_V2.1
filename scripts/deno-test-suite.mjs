@@ -52,23 +52,66 @@ function* walk(dir) {
 }
 
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
-const liveFiles = new Set(manifest.suites.map((s) => s.file));
+const liveFiles = new Set(manifest.suites.map(s => s.file));
 const serviceRoleFiles = new Set(
-  manifest.suites.filter((s) => s.requer_service_role).map((s) => s.file),
+  manifest.suites.filter(s => s.requer_service_role).map(s => s.file)
 );
-const allFiles = [...walk(FUNCTIONS_DIR)]
-  .map((f) => relative(ROOT, f))
-  .sort();
+const allFiles = [...walk(FUNCTIONS_DIR)].map(f => relative(ROOT, f)).sort();
 
-const missing = [...liveFiles].filter((f) => !allFiles.includes(f));
+const missing = [...liveFiles].filter(f => !allFiles.includes(f));
 if (missing.length) {
   console.warn(
-    `::warning::Manifesto live lista suites inexistentes: ${missing.join(', ')}`,
+    `::warning::Manifesto live lista suites inexistentes: ${missing.join(', ')}`
   );
 }
 
-const unitFiles = allFiles.filter((f) => !liveFiles.has(f));
-const liveList = allFiles.filter((f) => liveFiles.has(f));
+exigirDeno();
+await avisarPortaOcupada();
+
+const unitFiles = allFiles.filter(f => !liveFiles.has(f));
+const liveList = allFiles.filter(f => liveFiles.has(f));
+
+/**
+ * `deno` ausente e dependencia faltando, nao teste reprovado. Sem esta guarda o
+ * execFileSync estoura ENOENT e o relatorio final culpa a suite — quem roda
+ * `npm run ci:full` sem Deno instalado precisa ler o que instalar, nao um
+ * "ENOENT" generico no meio de 130 arquivos.
+ */
+function exigirDeno() {
+  try {
+    execFileSync('deno', ['--version'], { stdio: 'ignore', timeout: 30_000 });
+  } catch {
+    console.error(
+      '::error::test:deno exige o Deno instalado (CI usa v2.9.x) e ele nao esta no PATH.\n' +
+        '  Instale: curl -fsSL https://deno.land/install.sh | sh\n' +
+        '  Ou rode so o front: npm run ci'
+    );
+    process.exit(1);
+  }
+}
+
+/**
+ * Suites que importam `index.ts` sofrem o `Deno.serve()` do topo do modulo, que
+ * sobe na porta 8000. Com qualquer servidor local ocupando 8000 elas reprovam
+ * com `AddrInUse (os error 98)` — erro de ambiente que parece falha de codigo e
+ * ja custou uma rodada de diagnostico. Avisa antes, para o relatorio nao culpar
+ * a suite.
+ */
+async function avisarPortaOcupada() {
+  const { createServer } = await import('node:net');
+  const livre = await new Promise(resolve => {
+    const srv = createServer();
+    srv.once('error', () => resolve(false));
+    srv.once('listening', () => srv.close(() => resolve(true)));
+    srv.listen(8000, '127.0.0.1');
+  });
+  if (!livre) {
+    console.warn(
+      '::warning::porta 8000 ocupada: suites que importam index.ts (que faz Deno.serve) vao falhar ' +
+        'com AddrInUse. Libere a porta (ex.: um "deno run" esquecido de outra sessao) antes de rodar.'
+    );
+  }
+}
 
 function runSuite(file, extraEnv = {}) {
   try {
@@ -91,7 +134,7 @@ function runSuite(file, extraEnv = {}) {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
         timeout: 180_000,
-      },
+      }
     );
     return { code: 0, out };
   } catch (err) {
@@ -133,7 +176,7 @@ function runTier(label, files, { liveMode }) {
     if (liveMode && CREDENTIAL_FAILURE.test(out)) {
       credSkipped.push(file);
       console.warn(
-        `::warning::${label}: ${file} pulada — credencial inválida/ausente (Invalid API key / env)`,
+        `::warning::${label}: ${file} pulada — credencial inválida/ausente (Invalid API key / env)`
       );
       continue;
     }
@@ -167,7 +210,7 @@ function checkDenoVersion() {
     console.error(
       `[deno-suite] Deno ${major}.${minor}.${match[3]} não entende deno.lock v${lockVersion}. ` +
         'Atualize para Deno 2.9.x (`deno upgrade`) — é a versão usada no CI. ' +
-        'Sem isso, TODAS as suites falham com "Unsupported lockfile version" e o resultado não mede o código.',
+        'Sem isso, TODAS as suites falham com "Unsupported lockfile version" e o resultado não mede o código.'
     );
     process.exit(1);
   }
@@ -184,7 +227,7 @@ if (mode === 'unit' || mode === 'all') {
 function skipAllLive(reason) {
   console.warn(
     `::warning::tier live pulado — ${reason}. ` +
-      `${liveList.length} suites live não executaram:`,
+      `${liveList.length} suites live não executaram:`
   );
   for (const f of liveList) console.warn(`::warning::  skip ${f}`);
   summary.live = { skippedAll: true, files: liveList, reason };
@@ -201,12 +244,12 @@ if (mode === 'live' || mode === 'all') {
       skipAllLive(
         anonStatus === 'invalid'
           ? 'VITE_SUPABASE_PUBLISHABLE_KEY inválida (backend respondeu 401)'
-          : `backend ${supaUrl} inacessível`,
+          : `backend ${supaUrl} inacessível`
       );
     } else {
       let runnable = liveList;
       const preSkipped = [];
-      const needsService = liveList.filter((f) => serviceRoleFiles.has(f));
+      const needsService = liveList.filter(f => serviceRoleFiles.has(f));
       if (needsService.length) {
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
         const serviceStatus = serviceKey
@@ -223,7 +266,7 @@ if (mode === 'live' || mode === 'all') {
             preSkipped.push(f);
             console.warn(`::warning::live: ${f} pulada — ${label}`);
           }
-          runnable = liveList.filter((f) => !serviceRoleFiles.has(f));
+          runnable = liveList.filter(f => !serviceRoleFiles.has(f));
         }
       }
       console.log(`[deno-suite] tier live: ${runnable.length} suites`);
@@ -233,17 +276,18 @@ if (mode === 'live' || mode === 'all') {
   }
 }
 
-const failures =
-  (summary.unit?.failed.length ?? 0) + (summary.live?.failed?.length ?? 0);
+const failures = (summary.unit?.failed.length ?? 0) + (summary.live?.failed?.length ?? 0);
 console.log('\n[deno-suite] resumo');
-console.log(`  unit: ${summary.unit?.passed.length ?? 0} ok / ${summary.unit?.failed.length ?? 0} falhas`);
+console.log(
+  `  unit: ${summary.unit?.passed.length ?? 0} ok / ${summary.unit?.failed.length ?? 0} falhas`
+);
 if (summary.live?.skippedAll) {
   console.log(`  live: ${summary.live.files.length} puladas (sem secrets)`);
 } else if (summary.live) {
   const skipped =
     summary.live.credSkipped.length + (summary.live.preSkipped?.length ?? 0);
   console.log(
-    `  live: ${summary.live.passed.length} ok / ${summary.live.failed.length} falhas / ${skipped} puladas por credencial`,
+    `  live: ${summary.live.passed.length} ok / ${summary.live.failed.length} falhas / ${skipped} puladas por credencial`
   );
 }
 

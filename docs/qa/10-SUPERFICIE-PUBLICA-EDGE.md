@@ -23,6 +23,50 @@ o que é público não consegue, porque a lista não descreve a realidade.
 > e **não foi medida** — repita a medição (seção final) antes de classificá-la.
 > As contagens de 7 e 21 abaixo são as de 07/12 e não foram refeitas.
 
+## Medição de 12/12/2026 — o gateway não é a autoridade
+
+Repetida ao vivo, sem header de autorização, sobre as **30** funções que o
+`config.toml` declara `verify_jwt = false`. Critério que separa gateway de
+função: `{"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` é o **gateway** barrando;
+qualquer outro corpo é a **função** executando e decidindo sozinha.
+
+| resposta | significado | quantidade |
+| -------- | ----------- | ---------- |
+| `405 Method not allowed` / `400` / `500` / `503` / `200` / `401 invalid_signature` | função executou → **aberta** | 29 |
+| `401 UNAUTHORIZED_NO_AUTH_HEADER` | gateway barrou | 1 (`secrets-health`, que é declarada fechada) |
+
+A conclusão de 07/12 ("21 declaradas abertas estão fechadas no gateway") **não se
+reproduz**: hoje as 29 declaradas abertas respondem de dentro da função. E o
+inverso também acontece — `generate-coaching-actions`, **declarada
+`verify_jwt = true`**, responde `Method not allowed` sem autorização. Ou seja:
+o `verify_jwt` do `config.toml` não descreve o gateway em nenhuma direção, e
+ler o arquivo para decidir o que é público engana.
+
+O que sustenta a segurança, então, é a **credencial própria de cada função** —
+conferida uma a uma em 12/12/2026: 27 das 29 validam algo (HMAC
+`x-webhook-signature`, `X-Cron-Secret` contra `_internal_secrets`, token de
+embed, `verifyUnsubscribeToken`, `X-Twilio-Signature`, `validateToken`,
+`getUser`), e as 2 restantes são públicas por desenho (`health`, `log-web-vitals`).
+
+Consequência para a etapa 160: **não há o que alinhar no `config.toml`** — mudar
+`verify_jwt` ali não muda o comportamento do gateway. O alinhamento correto é
+declarar a verdade onde ela é verificável, e isso é a guarda da etapa 161.
+
+## Guarda da etapa 161
+
+`scripts/check-edge-public-surface.mjs` (`npm run check:superficie-edge`) roda em
+toda PR e reprova quando:
+
+1. uma função aberta não valida credencial própria no `index.ts`;
+2. uma função aberta está sem credencial e sem justificativa escrita em
+   `ALLOWLIST`;
+3. uma entrada de `ALLOWLIST` virou obsoleta (a função deixou de ser aberta);
+4. o `index.ts` de uma função aberta não existe.
+
+Avisa (sem reprovar) quando o nome de uma função sugere webhook externo e ela não
+está declarada aberta nem registrada como interna em `INTERNAS_POR_DESENHO` —
+o caso que gerou o falso positivo desta auditoria.
+
 ## Funções realmente abertas no gateway
 
 | função                  | resposta sem JWT | por que é aberta                                 |

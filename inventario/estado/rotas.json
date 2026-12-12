@@ -1,12 +1,13 @@
 {
   "format_version": 1,
-  "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts e os imports de cada pagina)",
+  "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 186,
-    "paginas_distintas": 177,
-    "itens_de_menu": 222,
-    "urls_fora_do_menu": 21,
-    "hooks_distintos": 899,
+    "urls": 193,
+    "paginas_distintas": 184,
+    "itens_de_menu": 228,
+    "urls_fora_do_menu": 18,
+    "urls_com_atalho": 27,
+    "hooks_distintos": 1029,
     "problemas": 0
   },
   "urls": [
@@ -18,6 +19,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [
         {
@@ -41,6 +43,7 @@
       "acesso": "autenticado",
       "redireciona": "/dashboard/visao-geral",
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 0,
       "hooks": [],
       "buckets": [],
@@ -68,6 +71,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -155,6 +159,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 8,
       "hooks": [
         {
@@ -202,6 +207,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -225,7 +231,8 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 13,
+      "atalhos": [],
+      "arquivos_lidos": 17,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -234,16 +241,22 @@
         {
           "nome": "useOrder",
           "arquivo": "src/hooks/orders/useOrder.ts"
+        },
+        {
+          "nome": "useOrderNps",
+          "arquivo": "src/hooks/orders/useOrderNps.ts"
         }
       ],
       "buckets": [],
       "edges": [],
       "rpcs": [],
       "tabelas": [
+        "nps_surveys",
         "order_items",
         "order_status_events",
         "orders",
-        "page_analytics"
+        "page_analytics",
+        "quotes"
       ],
       "imports_quebrados": []
     },
@@ -261,6 +274,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 52,
       "hooks": [
         {
@@ -401,6 +415,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [],
       "buckets": [],
@@ -423,6 +438,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -451,6 +467,11 @@
           "rotulo": "Análise de Crédito",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Análise de Crédito"
         }
       ],
       "arquivos_lidos": 18,
@@ -506,6 +527,107 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/admin/apostas",
+      "componente": "AdminApostasPage",
+      "arquivo": "src/pages/admin/AdminApostasPage.tsx",
+      "protegida": true,
+      "acesso": "admin",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Apostas de Performance",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 3,
+      "hooks": [
+        {
+          "nome": "useAdminApostas",
+          "arquivo": "src/hooks/gamification/useAdminApostas.ts"
+        },
+        {
+          "nome": "useLiquidarApostas",
+          "arquivo": "src/hooks/gamification/useAdminApostas.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "admin_settle_performance_bets"
+      ],
+      "tabelas": [
+        "performance_bets"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/coaching-config",
+      "componente": "AdminCoachingConfigPage",
+      "arquivo": "src/pages/admin/AdminCoachingConfigPage.tsx",
+      "protegida": true,
+      "acesso": "admin",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Configuração de Coaching",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 7,
+      "hooks": [
+        {
+          "nome": "useAtivosDeEnablement",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useCallIntelligenceTriggers",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useCallMetricBenchmarks",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useCoachingScorecardConfig",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useRemoverBenchmark",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useRemoverGatilho",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useSalvarBenchmark",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useSalvarGatilho",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useSalvarScorecardConfig",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [
+        "call_intelligence_triggers",
+        "call_metric_benchmarks",
+        "coaching_scorecard_config",
+        "sales_enablement_assets"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/admin/comercial",
       "componente": "AdminComercial",
       "arquivo": "src/pages/admin/AdminComercial.tsx",
@@ -513,6 +635,11 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [
+        {
+          "rotulo": "Gestão Comercial"
+        }
+      ],
       "arquivos_lidos": 7,
       "hooks": [],
       "buckets": [],
@@ -541,6 +668,11 @@
           "rotulo": "Comissões (Admin)",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Comissões"
         }
       ],
       "arquivos_lidos": 9,
@@ -591,11 +723,20 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 54,
+      "atalhos": [
+        {
+          "rotulo": "Conexões"
+        }
+      ],
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useBitrix24",
+          "arquivo": "src/hooks/useBitrix24.ts"
         },
         {
           "nome": "useCreateConnection",
@@ -680,6 +821,8 @@
       ],
       "buckets": [],
       "edges": [
+        "bitrix24-oauth",
+        "bitrix24-sync",
         "dispatch-webhook",
         "edge-retry-threshold-alert",
         "external-db-bridge",
@@ -700,6 +843,7 @@
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "bitrix24_sync_logs",
         "call_recording_ingest_jobs",
         "edge_retry_events",
         "feature_flags",
@@ -729,6 +873,11 @@
           "rotulo": "Design Inbound",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Designs Recebidos"
         }
       ],
       "arquivos_lidos": 16,
@@ -783,6 +932,80 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/admin/experimentos",
+      "componente": "AdminExperimentosPage",
+      "arquivo": "src/pages/admin/AdminExperimentosPage.tsx",
+      "protegida": true,
+      "acesso": "admin_ou_gestor",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Experimentos",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 9,
+      "hooks": [
+        {
+          "nome": "useAlternarExperimento",
+          "arquivo": "src/hooks/experiments/useExperiments.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCriarExperimento",
+          "arquivo": "src/hooks/experiments/useExperiments.ts"
+        },
+        {
+          "nome": "useDecidirTeste",
+          "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts"
+        },
+        {
+          "nome": "useDistribuicaoDoExperimento",
+          "arquivo": "src/hooks/experiments/useExperiments.ts"
+        },
+        {
+          "nome": "useExcluirExperimento",
+          "arquivo": "src/hooks/experiments/useExperiments.ts"
+        },
+        {
+          "nome": "useExperimentos",
+          "arquivo": "src/hooks/experiments/useExperiments.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useRegistrarTeste",
+          "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts"
+        },
+        {
+          "nome": "useRegistroDeDecisoes",
+          "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [
+        "ab_tests",
+        "experiment_assignments",
+        "experiment_variants",
+        "experiments",
+        "salespeople"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/admin/fila-tarefas-automaticas",
       "componente": "AdminFilaTarefasAutomaticas",
       "arquivo": "src/pages/AdminFilaTarefasAutomaticas.tsx",
@@ -796,6 +1019,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 1,
       "hooks": [],
       "buckets": [],
@@ -820,6 +1044,11 @@
           "rotulo": "SLO da Plataforma",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Platform SLO"
         }
       ],
       "arquivos_lidos": 4,
@@ -871,6 +1100,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [
         {
@@ -913,6 +1143,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -950,7 +1181,12 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 1,
+      "atalhos": [
+        {
+          "rotulo": "Conversões Quote→Sale"
+        }
+      ],
+      "arquivos_lidos": 2,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -959,6 +1195,7 @@
         "fn_get_orders_conversion_seq_last"
       ],
       "tabelas": [
+        "quote_conversion_audit",
         "v_quote_conversion_history",
         "v_quote_conversion_metrics_daily"
       ],
@@ -978,7 +1215,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 19,
+      "atalhos": [],
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1042,6 +1280,7 @@
         "feature_flags",
         "quote_sync_inbound_log",
         "quotes_inbound",
+        "rate_limit_logs",
         "salespeople",
         "salespeople_public",
         "user_roles"
@@ -1062,8 +1301,13 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 134,
+      "atalhos": [],
+      "arquivos_lidos": 142,
       "hooks": [
+        {
+          "nome": "useAddRaceTeamMember",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
+        },
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
@@ -1081,12 +1325,24 @@
           "arquivo": "src/hooks/useCountUp.ts"
         },
         {
+          "nome": "useCreateRaceTeam",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
+        },
+        {
+          "nome": "useDeleteRaceTeam",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
+        },
+        {
           "nome": "useFeatureGate",
           "arquivo": "src/hooks/useFeatureFlags.ts"
         },
         {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useMeusCheckinsDaArena",
+          "arquivo": "src/hooks/race/useMeusCheckinsDaArena.ts"
         },
         {
           "nome": "useMonthlyChampion",
@@ -1113,6 +1369,10 @@
           "arquivo": "src/contexts/RaceCalmContext.tsx"
         },
         {
+          "nome": "useRaceCarOptions",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
+        },
+        {
           "nome": "useRaceCommentaryLogic",
           "arquivo": "src/hooks/race/useRaceCommentaryLogic.ts"
         },
@@ -1129,6 +1389,10 @@
           "arquivo": "src/hooks/race/useRacePredictions.ts"
         },
         {
+          "nome": "useRacePreferencesSync",
+          "arquivo": "src/hooks/race/useRacePreferencesSync.ts"
+        },
+        {
           "nome": "useRaceReactions",
           "arquivo": "src/hooks/race/useRaceReactions.ts"
         },
@@ -1143,6 +1407,10 @@
         {
           "nome": "useRaceScoringRules",
           "arquivo": "src/hooks/race/useRaceScoringRules.ts"
+        },
+        {
+          "nome": "useRaceSeasonOptions",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
         },
         {
           "nome": "useRaceSounds",
@@ -1169,6 +1437,10 @@
           "arquivo": "src/hooks/useReducedMotion.ts"
         },
         {
+          "nome": "useRemoveRaceTeamMember",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
+        },
+        {
           "nome": "useScreenShake",
           "arquivo": "src/hooks/race/useScreenShake.ts"
         },
@@ -1183,6 +1455,10 @@
         {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useUpdateRaceTeam",
+          "arquivo": "src/hooks/race/useManageRaceTeams.ts"
         },
         {
           "nome": "useUpsertScoringRule",
@@ -1211,6 +1487,8 @@
         "race_seasons",
         "race_team_members",
         "race_teams",
+        "race_user_daily_checkins",
+        "race_user_preferences",
         "sales",
         "salespeople"
       ],
@@ -1230,6 +1508,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 17,
       "hooks": [
         {
@@ -1286,6 +1565,11 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [
+        {
+          "rotulo": "Regras de Comissão"
+        }
+      ],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -1317,6 +1601,62 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/admin/regras-de-preco",
+      "componente": "AdminRegrasDePrecoPage",
+      "arquivo": "src/pages/admin/AdminRegrasDePrecoPage.tsx",
+      "protegida": true,
+      "acesso": "admin_ou_gestor",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Regras de preço",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 3,
+      "hooks": [
+        {
+          "nome": "useExcluirRegraEscalonamento",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        },
+        {
+          "nome": "useExcluirRegraProtecao",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        },
+        {
+          "nome": "useProdutosParaRegras",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        },
+        {
+          "nome": "useRegrasEscalonamento",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        },
+        {
+          "nome": "useRegrasProtecao",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        },
+        {
+          "nome": "useSalvarRegraEscalonamento",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        },
+        {
+          "nome": "useSalvarRegraProtecao",
+          "arquivo": "src/hooks/pricing/useRegrasDePreco.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [
+        "price_protection_rules",
+        "pricing_rules",
+        "products"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/admin/regras-inatividade",
       "componente": "AdminRegrasInatividade",
       "arquivo": "src/pages/AdminRegrasInatividade.tsx",
@@ -1330,6 +1670,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [],
       "buckets": [],
@@ -1337,6 +1678,162 @@
       "rpcs": [],
       "tabelas": [
         "stage_inactivity_rules"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/saude-operacional",
+      "componente": "AdminSaudeOperacionalPage",
+      "arquivo": "src/pages/admin/AdminSaudeOperacionalPage.tsx",
+      "protegida": true,
+      "acesso": "admin",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Saúde operacional",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Saúde operacional"
+        }
+      ],
+      "arquivos_lidos": 24,
+      "hooks": [
+        {
+          "nome": "useAllowlistJobs",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useArquivarAtividades",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCronSaude",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useDispatchRate",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useFeatureFlags",
+          "arquivo": "src/hooks/useFeatureFlags.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useLimpezaLogs",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useLimpezaRegistros",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useMfaEnforcement",
+          "arquivo": "src/hooks/auth/useMfaEnforcement.ts"
+        },
+        {
+          "nome": "useMigracoes",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "usePrevisaoArquivarAtividades",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "usePrevisaoLimpezaLogs",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "usePrevisaoLimpezaRegistros",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useReplayAuditoria",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useRestaurarRegistro",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useRollbackDdl",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useSessionManagement",
+          "arquivo": "src/hooks/useSessionManagement.ts"
+        },
+        {
+          "nome": "useSituacaoRegistro",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useSnapshotsTransacoes",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
+        },
+        {
+          "nome": "useVersoesEntidade",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useWebhooksEntrada",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        },
+        {
+          "nome": "useWebhooksSaida",
+          "arquivo": "src/hooks/admin/useSaudeOperacional.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "archive_old_activities",
+        "cleanup_old_records",
+        "fn_admin_cleanup_stale_logs",
+        "fn_list_cron_jobs",
+        "refresh_session",
+        "restore_record",
+        "validate_session"
+      ],
+      "tabelas": [
+        "access_denied_logs",
+        "active_sessions",
+        "activities",
+        "cron_failure_alerts",
+        "cron_job_last_run",
+        "cron_job_last_run_cursor",
+        "db_rollback_snapshots",
+        "dead_letter_replay_audit",
+        "entity_versions",
+        "feature_flags",
+        "internal_edge_job_allowlist",
+        "migration_log",
+        "plan_rollback_ddl",
+        "salespeople",
+        "user_roles",
+        "webhook_dispatch_rate",
+        "webhook_inbound_log",
+        "webhook_logs",
+        "winloss_webhook_subscriptions"
       ],
       "imports_quebrados": []
     },
@@ -1354,6 +1851,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [],
       "buckets": [],
@@ -1362,6 +1860,90 @@
       ],
       "rpcs": [],
       "tabelas": [],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/seguranca",
+      "componente": "AdminSegurancaPage",
+      "arquivo": "src/pages/admin/AdminSegurancaPage.tsx",
+      "protegida": true,
+      "acesso": "admin",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Segurança e acessos",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Segurança e acessos"
+        }
+      ],
+      "arquivos_lidos": 15,
+      "hooks": [
+        {
+          "nome": "useAcoesRateLimit",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useConsultaEmail",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useConsultaPais",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useFalhasDeLogin",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useRegioesBloqueadas",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useRegistrarEventoSeguranca",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useSecurityEvents",
+          "arquivo": "src/hooks/security/useSecurityEvents.ts"
+        },
+        {
+          "nome": "useSimularRateLimit",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useStatusMfaUsuarios",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        },
+        {
+          "nome": "useVisitantesIdentificados",
+          "arquivo": "src/hooks/security/useAdminSeguranca.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "check_failed_attempts",
+        "check_rate_limit",
+        "count_failed_login_attempts",
+        "count_reset_requests_24h",
+        "has_pending_reset_request",
+        "is_country_blocked",
+        "is_mfa_enabled",
+        "log_security_event"
+      ],
+      "tabelas": [
+        "geo_blocked_regions",
+        "login_attempts",
+        "rate_limit_settings",
+        "salespeople",
+        "security_events",
+        "website_visitor_logs"
+      ],
       "imports_quebrados": []
     },
     {
@@ -1376,6 +1958,11 @@
           "rotulo": "LGPD — Solicitações do Titular",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "LGPD — Titular"
         }
       ],
       "arquivos_lidos": 6,
@@ -1424,6 +2011,11 @@
           "rotulo": "Supressão de E-mails",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Supressão de E-mails"
         }
       ],
       "arquivos_lidos": 24,
@@ -1509,6 +2101,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 30,
       "hooks": [
         {
@@ -1612,6 +2205,11 @@
           "grupo": null
         }
       ],
+      "atalhos": [
+        {
+          "rotulo": "Telemetria"
+        }
+      ],
       "arquivos_lidos": 7,
       "hooks": [],
       "buckets": [],
@@ -1634,6 +2232,11 @@
           "rotulo": "Callbacks V4",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Callbacks V4"
         }
       ],
       "arquivos_lidos": 19,
@@ -1724,6 +2327,11 @@
           "grupo": null
         }
       ],
+      "atalhos": [
+        {
+          "rotulo": "Web Vitals"
+        }
+      ],
       "arquivos_lidos": 2,
       "hooks": [
         {
@@ -1753,6 +2361,11 @@
           "grupo": null
         }
       ],
+      "atalhos": [
+        {
+          "rotulo": "Histórico de Alertas"
+        }
+      ],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -1766,7 +2379,9 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "create_winloss_webhook_subscription"
+      ],
       "tabelas": [
         "teams",
         "winloss_webhook_alerts",
@@ -1786,6 +2401,11 @@
           "rotulo": "Webhooks — Regras de Alerta",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Alertas de Webhook"
         }
       ],
       "arquivos_lidos": 3,
@@ -1821,7 +2441,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 31,
+      "atalhos": [],
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAsyncReplayQueue",
@@ -1886,9 +2507,11 @@
       ],
       "buckets": [],
       "edges": [
-        "winloss-webhook-replay"
+        "winloss-webhook-replay",
+        "winloss-webhook-replay-batch"
       ],
       "rpcs": [
+        "create_winloss_webhook_subscription",
         "refresh_session",
         "validate_session"
       ],
@@ -1915,6 +2538,11 @@
       "acesso": "admin",
       "redireciona": null,
       "menu": [],
+      "atalhos": [
+        {
+          "rotulo": "Webhooks"
+        }
+      ],
       "arquivos_lidos": 3,
       "hooks": [
         {
@@ -1949,6 +2577,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 16,
       "hooks": [
         {
@@ -1991,6 +2620,7 @@
       "buckets": [],
       "edges": [
         "process-race-event",
+        "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -2030,6 +2660,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 11,
       "hooks": [
         {
@@ -2076,6 +2707,11 @@
           "rotulo": "Analytics",
           "perfil": "gestao",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Analytics Vendas"
         }
       ],
       "arquivos_lidos": 73,
@@ -2210,6 +2846,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -2234,6 +2871,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -2257,6 +2895,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -2292,6 +2931,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -2316,6 +2956,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -2340,6 +2981,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -2394,11 +3036,20 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 19,
+      "atalhos": [],
+      "arquivos_lidos": 25,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCalibracoesDosDeals",
+          "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts"
+        },
+        {
+          "nome": "useFaixasDeCalibracao",
+          "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts"
         },
         {
           "nome": "useGenerateLossCoaching",
@@ -2411,6 +3062,10 @@
         {
           "nome": "useLostAnalyses",
           "arquivo": "src/hooks/win-loss/useLossCoaching.ts"
+        },
+        {
+          "nome": "useRecalcularCalibracaoPorEtapa",
+          "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts"
         },
         {
           "nome": "useToast",
@@ -2432,11 +3087,15 @@
       "rpcs": [],
       "tabelas": [
         "deal_outcomes",
+        "deal_stage_history",
         "sales",
         "salespeople",
         "salespeople_public",
+        "stage_probabilities",
         "user_roles",
-        "win_loss_analyses"
+        "win_calibration_buckets",
+        "win_loss_analyses",
+        "win_probability_deal_calibrations"
       ],
       "imports_quebrados": []
     },
@@ -2454,6 +3113,7 @@
           "grupo": "Vendas"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -2507,9 +3167,10 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "decide_approval_request"
+      ],
       "tabelas": [
-        "approval_decisions",
         "approval_requests",
         "approval_workflows",
         "salespeople",
@@ -2551,7 +3212,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 77,
+      "atalhos": [],
+      "arquivos_lidos": 81,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2578,8 +3240,24 @@
           "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts"
         },
         {
+          "nome": "useCreateLeague",
+          "arquivo": "src/hooks/gamification/useManageLeagues.ts"
+        },
+        {
+          "nome": "useCreatePrize",
+          "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts"
+        },
+        {
           "nome": "useDailyMissions",
           "arquivo": "src/hooks/gamification/useDailyMissions.ts"
+        },
+        {
+          "nome": "useDeleteLeague",
+          "arquivo": "src/hooks/gamification/useManageLeagues.ts"
+        },
+        {
+          "nome": "useDeletePrize",
+          "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts"
         },
         {
           "nome": "useDirtyFields",
@@ -2610,6 +3288,10 @@
           "arquivo": "src/hooks/useKudos.ts"
         },
         {
+          "nome": "useLeagueCatalog",
+          "arquivo": "src/hooks/gamification/useLeagues.ts"
+        },
+        {
           "nome": "useLeagueEnrollment",
           "arquivo": "src/hooks/gamification/useLeagues.ts"
         },
@@ -2619,6 +3301,14 @@
         },
         {
           "nome": "usePrizeWheel",
+          "arquivo": "src/hooks/gamification/usePrizeWheel.ts"
+        },
+        {
+          "nome": "usePrizeWheelCatalog",
+          "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts"
+        },
+        {
+          "nome": "usePrizeWheelPrizes",
           "arquivo": "src/hooks/gamification/usePrizeWheel.ts"
         },
         {
@@ -2664,6 +3354,14 @@
         {
           "nome": "useUnsavedDialogGuard",
           "arquivo": "src/hooks/useUnsavedDialogGuard.ts"
+        },
+        {
+          "nome": "useUpdateLeague",
+          "arquivo": "src/hooks/gamification/useManageLeagues.ts"
+        },
+        {
+          "nome": "useUpdatePrize",
+          "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts"
         },
         {
           "nome": "useUserRoles",
@@ -2716,6 +3414,7 @@
         "league_members",
         "leagues",
         "performance_bets",
+        "prize_wheel_prizes",
         "prize_wheel_spins",
         "progressive_goals",
         "race_badges",
@@ -2756,6 +3455,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -2809,6 +3509,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 27,
       "hooks": [
         {
@@ -2888,6 +3589,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 38,
       "hooks": [
         {
@@ -2957,6 +3659,7 @@
       ],
       "buckets": [],
       "edges": [
+        "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -2986,6 +3689,11 @@
           "rotulo": "Audit Trail",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Audit Trail"
         }
       ],
       "arquivos_lidos": 9,
@@ -3025,7 +3733,8 @@
       "acesso": "publica",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 12,
+      "atalhos": [],
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3084,6 +3793,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 17,
       "hooks": [
         {
@@ -3165,6 +3875,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -3220,6 +3931,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -3249,6 +3961,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 34,
       "hooks": [
         {
@@ -3315,6 +4028,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 43,
       "hooks": [
         {
@@ -3398,6 +4112,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 34,
       "hooks": [
         {
@@ -3467,6 +4182,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 21,
       "hooks": [
         {
@@ -3502,6 +4218,7 @@
         "activities",
         "activity_goals",
         "commission_bonuses",
+        "competitive_ranking",
         "conversation_analyses",
         "sales",
         "sales_goals",
@@ -3519,6 +4236,7 @@
       "acesso": "autenticado",
       "redireciona": "/admin/conexoes",
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 0,
       "hooks": [],
       "buckets": [],
@@ -3535,6 +4253,7 @@
       "acesso": "autenticado",
       "redireciona": "/admin/conexoes",
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 0,
       "hooks": [],
       "buckets": [],
@@ -3562,6 +4281,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -3591,6 +4311,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -3626,7 +4347,8 @@
           "grupo": "Prospecção"
         }
       ],
-      "arquivos_lidos": 57,
+      "atalhos": [],
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -3637,8 +4359,20 @@
           "arquivo": "src/hooks/cadences/useABTests.ts"
         },
         {
+          "nome": "useAtualizarStatsDeCadencia",
+          "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts"
+        },
+        {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCadenceAbAssignments",
+          "arquivo": "src/hooks/cadences/useCadenceAbAssignments.ts"
+        },
+        {
+          "nome": "useCadenceAdvancedStats",
+          "arquivo": "src/hooks/cadences/useCadenceAbAssignments.ts"
         },
         {
           "nome": "useCadenceChannelExecution",
@@ -3783,6 +4517,10 @@
         {
           "nome": "useUpdateTemplate",
           "arquivo": "src/hooks/useMultichannel.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
@@ -3798,7 +4536,9 @@
         "process_lead_intent_event"
       ],
       "tabelas": [
+        "cadence_ab_assignments",
         "cadence_ab_tests",
+        "cadence_advanced_stats",
         "cadence_alert_templates",
         "cadence_enrollment_rules",
         "cadence_funnel_rules",
@@ -3815,7 +4555,8 @@
         "sales",
         "salespeople",
         "salesperson_preferences",
-        "tabela"
+        "tabela",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -3833,7 +4574,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 42,
+      "atalhos": [],
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3998,6 +4740,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -4051,8 +4794,13 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 53,
+      "atalhos": [],
+      "arquivos_lidos": 61,
       "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
         {
           "nome": "useBehavioralAnalysis",
           "arquivo": "src/hooks/useBehavioralAnalysis.ts"
@@ -4064,6 +4812,10 @@
         {
           "nome": "useClientByName",
           "arquivo": "src/hooks/crm/useClients.ts"
+        },
+        {
+          "nome": "useClientLeadScore",
+          "arquivo": "src/hooks/crm/useRecalculateLeadScore.ts"
         },
         {
           "nome": "useClientPredictions",
@@ -4106,16 +4858,36 @@
           "arquivo": "src/hooks/useICPData.ts"
         },
         {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
+        },
+        {
+          "nome": "useMarkEntityForReindex",
+          "arquivo": "src/hooks/semantic/useMarkEntityForReindex.ts"
+        },
+        {
+          "nome": "useRecalculateLeadScore",
+          "arquivo": "src/hooks/crm/useRecalculateLeadScore.ts"
         },
         {
           "nome": "useSendComposedEmail",
           "arquivo": "src/hooks/email/useComposeEmail.ts"
         },
         {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
           "nome": "useUpdateClient",
           "arquivo": "src/hooks/crm/useClients.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
@@ -4123,13 +4895,16 @@
         "ai-email-composer",
         "behavioral-analysis",
         "detect-stuck-deals",
+        "publish-client-to-singu",
         "recompute-stage-baselines",
         "semantic-index-entity",
         "send-transactional-email"
       ],
       "rpcs": [
         "get_current_salesperson_id",
-        "merge_clients"
+        "mark_entity_for_reindex",
+        "merge_clients",
+        "update_lead_score"
       ],
       "tabelas": [
         "activities",
@@ -4140,9 +4915,11 @@
         "deal_velocity_alerts",
         "icp_data",
         "sales",
+        "salespeople",
         "stage_velocity_baselines",
         "tabela",
-        "tasks"
+        "tasks",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -4160,6 +4937,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 25,
       "hooks": [
         {
@@ -4225,6 +5003,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 45,
       "hooks": [
         {
@@ -4353,6 +5132,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -4397,6 +5177,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 15,
       "hooks": [
         {
@@ -4473,6 +5254,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 8,
       "hooks": [
         {
@@ -4517,6 +5299,7 @@
           "grupo": "Social & Gamificação"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [],
       "buckets": [],
@@ -4543,7 +5326,12 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 82,
+      "atalhos": [
+        {
+          "rotulo": "Configurações"
+        }
+      ],
+      "arquivos_lidos": 87,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -4578,8 +5366,16 @@
           "arquivo": "src/hooks/useFeatureFlagsAdmin.ts"
         },
         {
+          "nome": "useDesativarLegacy2FA",
+          "arquivo": "src/hooks/security/useLegacy2FA.ts"
+        },
+        {
           "nome": "useDirtyFields",
           "arquivo": "src/hooks/useUnsavedDialogGuard.ts"
+        },
+        {
+          "nome": "useEsteDispositivo",
+          "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts"
         },
         {
           "nome": "useFollowUpSettings",
@@ -4594,12 +5390,32 @@
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
         {
+          "nome": "useLegacy2FA",
+          "arquivo": "src/hooks/security/useLegacy2FA.ts"
+        },
+        {
+          "nome": "useMeuHistoricoDeSenha",
+          "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts"
+        },
+        {
+          "nome": "useMeusAcessosADados",
+          "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts"
+        },
+        {
           "nome": "useMFA",
           "arquivo": "src/hooks/useMFA.ts"
         },
         {
           "nome": "useMfaSmsStatus",
           "arquivo": "src/hooks/security/useMfaSmsStatus.ts"
+        },
+        {
+          "nome": "useMinhasSessoes",
+          "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts"
+        },
+        {
+          "nome": "useMinhasTentativasMfa",
+          "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts"
         },
         {
           "nome": "usePortfolioSettings",
@@ -4678,10 +5494,13 @@
         "webauthn"
       ],
       "rpcs": [
+        "check_2fa_failed_attempts",
         "disable_sms",
         "disable_totp",
         "generate_api_token",
+        "generate_device_fingerprint",
         "get_mfa_status",
+        "is_known_device",
         "mfa_sms_status",
         "regenerate_backup_codes",
         "set_mfa_preferred_method",
@@ -4695,6 +5514,7 @@
         "activities",
         "api_tokens",
         "circuit_breaker_events",
+        "data_access_log",
         "error_logs",
         "feature_flags",
         "follow_up_audit_view",
@@ -4705,6 +5525,8 @@
         "geo_blocked_regions",
         "ip_whitelist",
         "known_devices",
+        "mfa_verification_attempts",
+        "password_history",
         "password_reset_requests",
         "permissions",
         "portfolio_settings",
@@ -4717,9 +5539,12 @@
         "score_change_logs",
         "security_alert_history",
         "security_alert_settings",
+        "session_activity",
         "tasks",
         "team_custom_fields",
         "teams",
+        "user_2fa",
+        "user_2fa_backup_codes",
         "user_mfa_settings",
         "user_roles",
         "whatsapp_template_versions"
@@ -4734,6 +5559,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 0,
       "hooks": [],
       "buckets": [],
@@ -4766,7 +5592,8 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 69,
+      "atalhos": [],
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -4789,8 +5616,20 @@
           "arquivo": "src/hooks/conversational/useSentimentTimeline.ts"
         },
         {
+          "nome": "useAtivosDeEnablement",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCallIntelligenceTriggers",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useCallMetricBenchmarks",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
         },
         {
           "nome": "useCallObjections",
@@ -4803,6 +5642,10 @@
         {
           "nome": "useCallRecordings",
           "arquivo": "src/hooks/conversational/useCallRecordings.ts"
+        },
+        {
+          "nome": "useCallTriggerSuggestions",
+          "arquivo": "src/hooks/conversational/useCallTriggerSuggestions.ts"
         },
         {
           "nome": "useCoachingActions",
@@ -4963,13 +5806,18 @@
         "call_conversation_metrics",
         "call_critical_moments",
         "call_insights",
+        "call_intelligence_triggers",
+        "call_metric_benchmarks",
         "call_objection_analysis",
         "call_objections",
         "call_question_analysis",
         "call_questions",
         "call_recordings",
+        "call_sentiment_summary",
         "call_sentiment_timeline",
+        "call_transcripts",
         "coaching_actions",
+        "coaching_scorecard_config",
         "committee_coverage_history",
         "competitor_mentions",
         "competitors_registry",
@@ -4995,6 +5843,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 22,
       "hooks": [
         {
@@ -5083,7 +5932,8 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 69,
+      "atalhos": [],
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -5106,8 +5956,20 @@
           "arquivo": "src/hooks/conversational/useSentimentTimeline.ts"
         },
         {
+          "nome": "useAtivosDeEnablement",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCallIntelligenceTriggers",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
+        },
+        {
+          "nome": "useCallMetricBenchmarks",
+          "arquivo": "src/hooks/coaching/useCoachingConfig.ts"
         },
         {
           "nome": "useCallObjections",
@@ -5120,6 +5982,10 @@
         {
           "nome": "useCallRecordings",
           "arquivo": "src/hooks/conversational/useCallRecordings.ts"
+        },
+        {
+          "nome": "useCallTriggerSuggestions",
+          "arquivo": "src/hooks/conversational/useCallTriggerSuggestions.ts"
         },
         {
           "nome": "useCoachingActions",
@@ -5280,13 +6146,18 @@
         "call_conversation_metrics",
         "call_critical_moments",
         "call_insights",
+        "call_intelligence_triggers",
+        "call_metric_benchmarks",
         "call_objection_analysis",
         "call_objections",
         "call_question_analysis",
         "call_questions",
         "call_recordings",
+        "call_sentiment_summary",
         "call_sentiment_timeline",
+        "call_transcripts",
         "coaching_actions",
+        "coaching_scorecard_config",
         "committee_coverage_history",
         "competitor_mentions",
         "competitors_registry",
@@ -5318,6 +6189,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 21,
       "hooks": [
         {
@@ -5400,7 +6272,8 @@
           "grupo": "CRM"
         }
       ],
-      "arquivos_lidos": 37,
+      "atalhos": [],
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAccountTiers",
@@ -5409,6 +6282,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCustomerHealthV2",
+          "arquivo": "src/hooks/customer-success/useCustomerHealthV2.ts"
         },
         {
           "nome": "useCustomerSuccess360",
@@ -5425,6 +6302,10 @@
         {
           "nome": "useEstadoPedidosCs360",
           "arquivo": "src/hooks/customer-success/useEstadoPedidosCs360.ts"
+        },
+        {
+          "nome": "useEventosDeUso",
+          "arquivo": "src/hooks/customer-success/useProductUsage.ts"
         },
         {
           "nome": "useExpansionPlaybooks",
@@ -5490,6 +6371,7 @@
         "renewal-automation"
       ],
       "rpcs": [
+        "compute_customer_health_v2",
         "refresh_session",
         "validate_session"
       ],
@@ -5499,6 +6381,7 @@
         "active_sessions",
         "expansion_playbooks",
         "feature_flags",
+        "product_usage_events",
         "salespeople",
         "user_roles"
       ],
@@ -5512,7 +6395,8 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 216,
+      "atalhos": [],
+      "arquivos_lidos": 218,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -5731,6 +6615,10 @@
           "arquivo": "src/hooks/gamification/usePrizeWheel.ts"
         },
         {
+          "nome": "usePrizeWheelPrizes",
+          "arquivo": "src/hooks/gamification/usePrizeWheel.ts"
+        },
+        {
           "nome": "useProgressiveGoals",
           "arquivo": "src/hooks/useProgressiveGoals.ts"
         },
@@ -5785,6 +6673,10 @@
         {
           "nome": "useSDRMetrics",
           "arquivo": "src/hooks/useSDRMetrics.ts"
+        },
+        {
+          "nome": "useSDRPerformanceSettings",
+          "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts"
         },
         {
           "nome": "useSelfBenchmark",
@@ -5921,6 +6813,7 @@
         "notification_preferences",
         "notifications",
         "performance_bets",
+        "prize_wheel_prizes",
         "prize_wheel_spins",
         "progressive_goals",
         "quota_attainment_predictions",
@@ -5937,6 +6830,7 @@
         "salesperson_leagues",
         "salesperson_xp",
         "sdr_alert_history",
+        "sdr_performance_settings",
         "sequence_enrollments",
         "sequences",
         "stage_probabilities",
@@ -5977,6 +6871,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 37,
       "hooks": [
         {
@@ -6085,7 +6980,8 @@
           "grupo": "Gestão HUD"
         }
       ],
-      "arquivos_lidos": 216,
+      "atalhos": [],
+      "arquivos_lidos": 218,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -6304,6 +7200,10 @@
           "arquivo": "src/hooks/gamification/usePrizeWheel.ts"
         },
         {
+          "nome": "usePrizeWheelPrizes",
+          "arquivo": "src/hooks/gamification/usePrizeWheel.ts"
+        },
+        {
           "nome": "useProgressiveGoals",
           "arquivo": "src/hooks/useProgressiveGoals.ts"
         },
@@ -6358,6 +7258,10 @@
         {
           "nome": "useSDRMetrics",
           "arquivo": "src/hooks/useSDRMetrics.ts"
+        },
+        {
+          "nome": "useSDRPerformanceSettings",
+          "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts"
         },
         {
           "nome": "useSelfBenchmark",
@@ -6494,6 +7398,7 @@
         "notification_preferences",
         "notifications",
         "performance_bets",
+        "prize_wheel_prizes",
         "prize_wheel_spins",
         "progressive_goals",
         "quota_attainment_predictions",
@@ -6510,6 +7415,7 @@
         "salesperson_leagues",
         "salesperson_xp",
         "sdr_alert_history",
+        "sdr_performance_settings",
         "sequence_enrollments",
         "sequences",
         "stage_probabilities",
@@ -6565,6 +7471,7 @@
           "grupo": "Gestão HUD"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [
         {
@@ -6594,11 +7501,16 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 164,
+      "atalhos": [],
+      "arquivos_lidos": 186,
       "hooks": [
         {
           "nome": "useActiveSalespeople",
           "arquivo": "src/hooks/win-loss/useWinLossData.ts"
+        },
+        {
+          "nome": "useAiSalesInsights",
+          "arquivo": "src/hooks/deal-workspace/useAiSalesInsights.ts"
         },
         {
           "nome": "useAnalyzeStageConversion",
@@ -6621,6 +7533,14 @@
           "arquivo": "src/contexts/AuthContext.tsx"
         },
         {
+          "nome": "useBuyingCommittee",
+          "arquivo": "src/hooks/deal-workspace/useBuyingCommittee.ts"
+        },
+        {
+          "nome": "useCalculateDealRisk",
+          "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts"
+        },
+        {
           "nome": "useCommitteeInsights",
           "arquivo": "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
         },
@@ -6633,6 +7553,10 @@
           "arquivo": "src/hooks/deal-intelligence/useDealHealth.ts"
         },
         {
+          "nome": "useDealRiskSignals",
+          "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts"
+        },
+        {
           "nome": "useDealStakeholders",
           "arquivo": "src/hooks/deal-intelligence/useDealStakeholders.ts"
         },
@@ -6643,6 +7567,10 @@
         {
           "nome": "useDebouncedValue",
           "arquivo": "src/hooks/useDebouncedValue.ts"
+        },
+        {
+          "nome": "useDeleteCommitteeMember",
+          "arquivo": "src/hooks/deal-workspace/useBuyingCommittee.ts"
         },
         {
           "nome": "useDeleteWinLossView",
@@ -6693,8 +7621,28 @@
           "arquivo": "src/hooks/win-loss/useReplayAudit.ts"
         },
         {
+          "nome": "useMarkEntityForReindex",
+          "arquivo": "src/hooks/semantic/useMarkEntityForReindex.ts"
+        },
+        {
+          "nome": "useMqlQualifications",
+          "arquivo": "src/hooks/deal-workspace/useMqlQualification.ts"
+        },
+        {
+          "nome": "useNegocio",
+          "arquivo": "src/hooks/deal-workspace/useDealSale.ts"
+        },
+        {
+          "nome": "useNegociosParaSelecao",
+          "arquivo": "src/hooks/deal-workspace/useDealSale.ts"
+        },
+        {
           "nome": "useNextBestWinLossDeal",
           "arquivo": "src/hooks/win-loss/useNextBestWinLossDeal.ts"
+        },
+        {
+          "nome": "usePipelineInspections",
+          "arquivo": "src/hooks/deal-workspace/usePipelineInspections.ts"
         },
         {
           "nome": "usePreviousKpisComputed",
@@ -6717,8 +7665,16 @@
           "arquivo": "src/hooks/deal-intelligence/useStageBaselines.ts"
         },
         {
+          "nome": "useRegisterInspection",
+          "arquivo": "src/hooks/deal-workspace/usePipelineInspections.ts"
+        },
+        {
           "nome": "useReplayAuditForDeadLetter",
           "arquivo": "src/hooks/win-loss/useReplayAudit.ts"
+        },
+        {
+          "nome": "useResolveRiskSignal",
+          "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts"
         },
         {
           "nome": "useRunWinLossAnalysis",
@@ -6727,6 +7683,14 @@
         {
           "nome": "useSalespersonWinLossStats",
           "arquivo": "src/hooks/win-loss/useWinLossSalespersonStats.ts"
+        },
+        {
+          "nome": "useSaveCommitteeMember",
+          "arquivo": "src/hooks/deal-workspace/useBuyingCommittee.ts"
+        },
+        {
+          "nome": "useSaveMqlQualification",
+          "arquivo": "src/hooks/deal-workspace/useMqlQualification.ts"
         },
         {
           "nome": "useSaveWinLossView",
@@ -6914,11 +7878,19 @@
         "extract-deal-stakeholders",
         "mine-win-loss-patterns",
         "recompute-stage-baselines",
-        "winloss-webhook-replay"
+        "semantic-index-entity",
+        "winloss-webhook-replay",
+        "winloss-webhook-replay-batch"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "calculate_deal_risk_score",
+        "create_winloss_webhook_subscription",
+        "mark_entity_for_reindex"
+      ],
       "tabelas": [
         "activities",
+        "ai_sales_insights",
+        "buying_committee",
         "call_insights",
         "committee_coverage_history",
         "deal_chat_history",
@@ -6926,10 +7898,13 @@
         "deal_health_history",
         "deal_health_scores",
         "deal_outcomes",
+        "deal_risk_signals",
         "deal_stage_history",
         "deal_stage_transitions",
         "deal_stakeholders",
         "deal_velocity_alerts",
+        "mql_qualifications",
+        "pipeline_inspections",
         "sales",
         "salespeople",
         "salespeople_public",
@@ -6974,6 +7949,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -7017,6 +7993,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -7025,7 +8002,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "publish-client-to-singu"
+      ],
       "rpcs": [
         "merge_clients"
       ],
@@ -7053,6 +8032,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 15,
       "hooks": [
         {
@@ -7138,6 +8118,7 @@
           "grupo": "Comunidade & Elite"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -7191,6 +8172,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -7227,6 +8209,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 8,
       "hooks": [
         {
@@ -7267,6 +8250,7 @@
       "acesso": "publica",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [
         {
@@ -7301,6 +8285,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 11,
       "hooks": [
         {
@@ -7352,7 +8337,8 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 7,
+      "atalhos": [],
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAccount",
@@ -7365,6 +8351,22 @@
         {
           "nome": "useAccountSummary",
           "arquivo": "src/hooks/engagement/useAccountEngagement.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTrackProductUsage",
+          "arquivo": "src/hooks/customer-success/useProductUsage.ts"
         }
       ],
       "buckets": [],
@@ -7377,7 +8379,9 @@
       ],
       "tabelas": [
         "account_contacts",
-        "accounts"
+        "accounts",
+        "product_usage_events",
+        "salespeople"
       ],
       "imports_quebrados": []
     },
@@ -7400,6 +8404,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -7467,6 +8472,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 18,
       "hooks": [
         {
@@ -7594,6 +8600,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -7636,6 +8643,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 13,
       "hooks": [
         {
@@ -7707,6 +8715,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -7750,6 +8759,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -7789,6 +8799,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -7847,6 +8858,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 24,
       "hooks": [
         {
@@ -7929,6 +8941,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 22,
       "hooks": [
         {
@@ -7988,6 +9001,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [],
       "buckets": [],
@@ -8013,6 +9027,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -8047,6 +9062,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 8,
       "hooks": [
         {
@@ -8081,6 +9097,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -8132,6 +9149,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -8167,6 +9185,7 @@
           "grupo": "Comunidade & Elite"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 8,
       "hooks": [
         {
@@ -8210,6 +9229,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -8262,6 +9282,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [],
       "buckets": [],
@@ -8288,6 +9309,11 @@
           "rotulo": "ICP",
           "perfil": "gestao",
           "grupo": "Prospecção"
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "ICP / Persona"
         }
       ],
       "arquivos_lidos": 17,
@@ -8319,6 +9345,7 @@
       ],
       "buckets": [],
       "edges": [
+        "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -8346,6 +9373,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -8354,7 +9382,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "publish-client-to-singu"
+      ],
       "rpcs": [
         "log_audit_event",
         "merge_clients"
@@ -8379,6 +9409,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 20,
       "hooks": [
         {
@@ -8421,6 +9452,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 26,
       "hooks": [
         {
@@ -8485,6 +9517,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 18,
       "hooks": [
         {
@@ -8546,6 +9579,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 31,
       "hooks": [
         {
@@ -8608,6 +9642,7 @@
       "buckets": [],
       "edges": [
         "process-race-event",
+        "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -8642,7 +9677,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 10,
+      "atalhos": [],
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8650,6 +9686,10 @@
         },
         {
           "nome": "useCreateRoutingRule",
+          "arquivo": "src/hooks/useLeadRoutingEngine.ts"
+        },
+        {
+          "nome": "useDeleteRoutingRule",
           "arquivo": "src/hooks/useLeadRoutingEngine.ts"
         },
         {
@@ -8716,6 +9756,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 21,
       "hooks": [
         {
@@ -8782,6 +9823,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [],
       "buckets": [],
@@ -8806,6 +9848,11 @@
           "rotulo": "Metas",
           "perfil": "gestao",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Metas Atuais"
         }
       ],
       "arquivos_lidos": 19,
@@ -8859,6 +9906,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 44,
       "hooks": [
         {
@@ -8932,6 +9980,7 @@
       ],
       "buckets": [],
       "edges": [
+        "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -8965,6 +10014,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [],
       "buckets": [],
@@ -8994,6 +10044,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 24,
       "hooks": [
         {
@@ -9053,6 +10104,7 @@
         "access_denied_logs",
         "active_sessions",
         "commission_bonuses",
+        "competitive_ranking",
         "feature_flags",
         "personal_assistant_briefings",
         "personal_assistant_nudges",
@@ -9072,6 +10124,7 @@
       "acesso": "autenticado",
       "redireciona": "/acompanhamento-pedidos",
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 0,
       "hooks": [],
       "buckets": [],
@@ -9088,6 +10141,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 13,
       "hooks": [
         {
@@ -9129,6 +10183,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -9172,6 +10227,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [
         {
@@ -9214,6 +10270,7 @@
           "grupo": "Social & Gamificação"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 26,
       "hooks": [
         {
@@ -9312,7 +10369,12 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 36,
+      "atalhos": [
+        {
+          "rotulo": "Notificações"
+        }
+      ],
+      "arquivos_lidos": 38,
       "hooks": [
         {
           "nome": "useArchiveNotification",
@@ -9375,6 +10437,10 @@
           "arquivo": "src/hooks/useSaleNotificationAudits.ts"
         },
         {
+          "nome": "useSDRPerformanceSettings",
+          "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts"
+        },
+        {
           "nome": "useSoundSettings",
           "arquivo": "src/hooks/useSoundSettings.ts"
         },
@@ -9418,6 +10484,7 @@
         "sales_goals",
         "salespeople",
         "sdr_alert_history",
+        "sdr_performance_settings",
         "user_app_settings",
         "user_roles"
       ],
@@ -9437,6 +10504,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -9484,6 +10552,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -9533,7 +10602,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 29,
+      "atalhos": [],
+      "arquivos_lidos": 34,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9584,6 +10654,10 @@
           "arquivo": "src/hooks/useQuotes.ts"
         },
         {
+          "nome": "useRegrasDoOrcamento",
+          "arquivo": "src/hooks/pricing/useRegrasDoOrcamento.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -9605,10 +10679,15 @@
         "get_auto_paused_count"
       ],
       "tabelas": [
+        "cadence_ab_assignments",
+        "cadence_ab_tests",
         "cadence_funnel_rules",
         "cadence_steps",
         "cadence_tasks",
         "cadences",
+        "price_protection_rules",
+        "pricing_rules",
+        "products",
         "prospect_cadences",
         "quotes",
         "sales",
@@ -9642,7 +10721,8 @@
           "grupo": "Comunidade & Elite"
         }
       ],
-      "arquivos_lidos": 11,
+      "atalhos": [],
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9661,6 +10741,10 @@
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
         {
+          "nome": "useMeuHistoricoDeLiga",
+          "arquivo": "src/hooks/gamification/useMeuHistoricoDeLiga.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -9677,6 +10761,7 @@
       "tabelas": [
         "collectible_badges",
         "kudos",
+        "league_history",
         "sales",
         "sales_streaks",
         "salespeople",
@@ -9705,6 +10790,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -9739,7 +10825,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 71,
+      "atalhos": [],
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useActiveCadencesBySaleIds",
@@ -9870,6 +10957,10 @@
           "arquivo": "src/hooks/useStageProbabilities.ts"
         },
         {
+          "nome": "useStageProbabilityRpc",
+          "arquivo": "src/hooks/pipeline/useStageProbabilityRpc.ts"
+        },
+        {
           "nome": "useStakeholdersBySaleIds",
           "arquivo": "src/hooks/pipeline/useDealCardContext.ts"
         },
@@ -9890,13 +10981,17 @@
       ],
       "rpcs": [
         "bulk_transition_sale_status",
+        "bulk_update_deal_stages",
         "enroll_quote_in_cadence",
         "get_auto_paused_count",
         "get_current_salesperson_id",
+        "get_stage_probability",
         "transition_sale_status"
       ],
       "tabelas": [
         "activities",
+        "cadence_ab_assignments",
+        "cadence_ab_tests",
         "cadence_funnel_rules",
         "cadence_steps",
         "cadence_tasks",
@@ -9922,6 +11017,7 @@
         "sla_policies",
         "stage_inactivity_rules",
         "stage_probabilities",
+        "status_transitions",
         "tasks"
       ],
       "imports_quebrados": []
@@ -9938,6 +11034,11 @@
           "rotulo": "Playbooks",
           "perfil": "gestao",
           "grupo": "Prospecção"
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Playbooks"
         }
       ],
       "arquivos_lidos": 16,
@@ -10002,6 +11103,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 26,
       "hooks": [
         {
@@ -10092,6 +11194,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -10129,6 +11232,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 23,
       "hooks": [
         {
@@ -10174,8 +11278,13 @@
           "grupo": "CRM"
         }
       ],
-      "arquivos_lidos": 17,
+      "atalhos": [],
+      "arquivos_lidos": 23,
       "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
         {
           "nome": "useCreateProduct",
           "arquivo": "src/hooks/useProducts.ts"
@@ -10183,6 +11292,18 @@
         {
           "nome": "useDeleteProduct",
           "arquivo": "src/hooks/useProducts.ts"
+        },
+        {
+          "nome": "useHistoricoDeEstoque",
+          "arquivo": "src/hooks/products/useProductStockLog.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useLancarAjusteDeEstoque",
+          "arquivo": "src/hooks/products/useProductStockLog.ts"
         },
         {
           "nome": "usePagination",
@@ -10193,15 +11314,27 @@
           "arquivo": "src/hooks/useProducts.ts"
         },
         {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
           "nome": "useUpdateProduct",
           "arquivo": "src/hooks/useProducts.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
       "edges": [],
       "rpcs": [],
       "tabelas": [
-        "products"
+        "product_stock_log",
+        "products",
+        "salespeople",
+        "stock_movements",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -10229,7 +11362,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 33,
+      "atalhos": [],
+      "arquivos_lidos": 34,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10345,6 +11479,7 @@
           "grupo": "Social & Gamificação"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 9,
       "hooks": [
         {
@@ -10388,7 +11523,8 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 143,
+      "atalhos": [],
+      "arquivos_lidos": 151,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10397,6 +11533,10 @@
         {
           "nome": "useCalmMode",
           "arquivo": "src/hooks/race/useCalmMode.ts"
+        },
+        {
+          "nome": "useCapturarSnapshotDaArena",
+          "arquivo": "src/hooks/race/useSnapshotsDaArena.ts"
         },
         {
           "nome": "useChampionsHistory",
@@ -10425,6 +11565,10 @@
         {
           "nome": "useLeaderTakeoverDetector",
           "arquivo": "src/hooks/race/useLeaderTakeoverDetector.ts"
+        },
+        {
+          "nome": "useMeusCheckinsDaArena",
+          "arquivo": "src/hooks/race/useMeusCheckinsDaArena.ts"
         },
         {
           "nome": "useMonthlyChampion",
@@ -10495,6 +11639,10 @@
           "arquivo": "src/hooks/race/useRacePredictions.ts"
         },
         {
+          "nome": "useRacePreferencesSync",
+          "arquivo": "src/hooks/race/useRacePreferencesSync.ts"
+        },
+        {
           "nome": "useRaceReactions",
           "arquivo": "src/hooks/race/useRaceReactions.ts"
         },
@@ -10547,6 +11695,10 @@
           "arquivo": "src/hooks/race/useRaceReactions.ts"
         },
         {
+          "nome": "useSnapshotsDaArena",
+          "arquivo": "src/hooks/race/useSnapshotsDaArena.ts"
+        },
+        {
           "nome": "useStartRaceSeason",
           "arquivo": "src/hooks/race/useStartRaceSeason.ts"
         },
@@ -10577,6 +11729,7 @@
         "page_analytics",
         "race_badges",
         "race_cars",
+        "race_daily_snapshots",
         "race_events",
         "race_leaderboard_view",
         "race_powerups",
@@ -10587,6 +11740,8 @@
         "race_seasons",
         "race_team_members",
         "race_teams",
+        "race_user_daily_checkins",
+        "race_user_preferences",
         "sales",
         "salespeople",
         "user_roles"
@@ -10601,6 +11756,7 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -10648,7 +11804,8 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 143,
+      "atalhos": [],
+      "arquivos_lidos": 151,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10657,6 +11814,10 @@
         {
           "nome": "useCalmMode",
           "arquivo": "src/hooks/race/useCalmMode.ts"
+        },
+        {
+          "nome": "useCapturarSnapshotDaArena",
+          "arquivo": "src/hooks/race/useSnapshotsDaArena.ts"
         },
         {
           "nome": "useChampionsHistory",
@@ -10685,6 +11846,10 @@
         {
           "nome": "useLeaderTakeoverDetector",
           "arquivo": "src/hooks/race/useLeaderTakeoverDetector.ts"
+        },
+        {
+          "nome": "useMeusCheckinsDaArena",
+          "arquivo": "src/hooks/race/useMeusCheckinsDaArena.ts"
         },
         {
           "nome": "useMonthlyChampion",
@@ -10755,6 +11920,10 @@
           "arquivo": "src/hooks/race/useRacePredictions.ts"
         },
         {
+          "nome": "useRacePreferencesSync",
+          "arquivo": "src/hooks/race/useRacePreferencesSync.ts"
+        },
+        {
           "nome": "useRaceReactions",
           "arquivo": "src/hooks/race/useRaceReactions.ts"
         },
@@ -10807,6 +11976,10 @@
           "arquivo": "src/hooks/race/useRaceReactions.ts"
         },
         {
+          "nome": "useSnapshotsDaArena",
+          "arquivo": "src/hooks/race/useSnapshotsDaArena.ts"
+        },
+        {
           "nome": "useStartRaceSeason",
           "arquivo": "src/hooks/race/useStartRaceSeason.ts"
         },
@@ -10837,6 +12010,7 @@
         "page_analytics",
         "race_badges",
         "race_cars",
+        "race_daily_snapshots",
         "race_events",
         "race_leaderboard_view",
         "race_powerups",
@@ -10847,6 +12021,8 @@
         "race_seasons",
         "race_team_members",
         "race_teams",
+        "race_user_daily_checkins",
+        "race_user_preferences",
         "sales",
         "salespeople",
         "user_roles"
@@ -10861,6 +12037,7 @@
       "acesso": "publica",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 3,
       "hooks": [],
       "buckets": [],
@@ -10885,7 +12062,8 @@
           "grupo": "Social & Gamificação"
         }
       ],
-      "arquivos_lidos": 133,
+      "atalhos": [],
+      "arquivos_lidos": 138,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10910,6 +12088,10 @@
         {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useMeusCheckinsDaArena",
+          "arquivo": "src/hooks/race/useMeusCheckinsDaArena.ts"
         },
         {
           "nome": "useMonthlyChampion",
@@ -10964,6 +12146,10 @@
           "arquivo": "src/hooks/race/useRacePredictions.ts"
         },
         {
+          "nome": "useRacePreferencesSync",
+          "arquivo": "src/hooks/race/useRacePreferencesSync.ts"
+        },
+        {
           "nome": "useRaceReactions",
           "arquivo": "src/hooks/race/useRaceReactions.ts"
         },
@@ -11040,6 +12226,8 @@
         "race_seasons",
         "race_team_members",
         "race_teams",
+        "race_user_daily_checkins",
+        "race_user_preferences",
         "sales",
         "salespeople"
       ],
@@ -11069,6 +12257,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 20,
       "hooks": [
         {
@@ -11107,6 +12296,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -11141,6 +12331,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -11178,6 +12369,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 13,
       "hooks": [
         {
@@ -11233,8 +12425,13 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 23,
+      "atalhos": [],
+      "arquivos_lidos": 31,
       "hooks": [
+        {
+          "nome": "useAlternarAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
         {
           "nome": "useCohortRetention",
           "arquivo": "src/hooks/reporting/useCohortRetention.ts"
@@ -11250,6 +12447,14 @@
         {
           "nome": "useCreateReportEmbedToken",
           "arquivo": "src/hooks/reporting/useReportEmbedTokens.ts"
+        },
+        {
+          "nome": "useCriarAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
+          "nome": "useCriarLinkInterno",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
         },
         {
           "nome": "useCustomReport",
@@ -11268,8 +12473,24 @@
           "arquivo": "src/hooks/reporting/useReportEmbedTokens.ts"
         },
         {
+          "nome": "useExecucoesDeRelatorio",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
+          "nome": "useExecutarAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
           "nome": "useFunnelComparison",
           "arquivo": "src/hooks/reporting/useFunnelComparison.ts"
+        },
+        {
+          "nome": "useLinksInternosDeRelatorio",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
+        },
+        {
+          "nome": "useRemoverAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
         },
         {
           "nome": "useReportEmbedTokens",
@@ -11278,6 +12499,14 @@
         {
           "nome": "useReportExecution",
           "arquivo": "src/hooks/reporting/useReportExecution.ts"
+        },
+        {
+          "nome": "useReportSchedules",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
+          "nome": "useRevogarLinkInterno",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
         },
         {
           "nome": "useRevokeReportEmbedToken",
@@ -11292,12 +12521,17 @@
       "edges": [
         "report-builder-execute"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "get_embedded_report_by_token"
+      ],
       "tabelas": [
         "clients",
         "custom_reports",
         "deal_stage_history",
+        "embedded_report_tokens",
         "report_embed_tokens",
+        "report_executions",
+        "report_schedules",
         "sales",
         "tabela",
         "teams"
@@ -11312,8 +12546,13 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 23,
+      "atalhos": [],
+      "arquivos_lidos": 31,
       "hooks": [
+        {
+          "nome": "useAlternarAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
         {
           "nome": "useCohortRetention",
           "arquivo": "src/hooks/reporting/useCohortRetention.ts"
@@ -11329,6 +12568,14 @@
         {
           "nome": "useCreateReportEmbedToken",
           "arquivo": "src/hooks/reporting/useReportEmbedTokens.ts"
+        },
+        {
+          "nome": "useCriarAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
+          "nome": "useCriarLinkInterno",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
         },
         {
           "nome": "useCustomReport",
@@ -11347,8 +12594,24 @@
           "arquivo": "src/hooks/reporting/useReportEmbedTokens.ts"
         },
         {
+          "nome": "useExecucoesDeRelatorio",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
+          "nome": "useExecutarAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
           "nome": "useFunnelComparison",
           "arquivo": "src/hooks/reporting/useFunnelComparison.ts"
+        },
+        {
+          "nome": "useLinksInternosDeRelatorio",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
+        },
+        {
+          "nome": "useRemoverAgendamento",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
         },
         {
           "nome": "useReportEmbedTokens",
@@ -11357,6 +12620,14 @@
         {
           "nome": "useReportExecution",
           "arquivo": "src/hooks/reporting/useReportExecution.ts"
+        },
+        {
+          "nome": "useReportSchedules",
+          "arquivo": "src/hooks/reporting/useReportSchedules.ts"
+        },
+        {
+          "nome": "useRevogarLinkInterno",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
         },
         {
           "nome": "useRevokeReportEmbedToken",
@@ -11371,15 +12642,52 @@
       "edges": [
         "report-builder-execute"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "get_embedded_report_by_token"
+      ],
       "tabelas": [
         "clients",
         "custom_reports",
         "deal_stage_history",
+        "embedded_report_tokens",
         "report_embed_tokens",
+        "report_executions",
+        "report_schedules",
         "sales",
         "tabela",
         "teams"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/relatorios-custom/link/:token",
+      "componente": "EmbeddedReportByTokenPage",
+      "arquivo": "src/pages/EmbeddedReportByTokenPage.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [],
+      "atalhos": [],
+      "arquivos_lidos": 4,
+      "hooks": [
+        {
+          "nome": "useRelatorioPorToken",
+          "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts"
+        },
+        {
+          "nome": "useReportExecution",
+          "arquivo": "src/hooks/reporting/useReportExecution.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "report-builder-execute"
+      ],
+      "rpcs": [
+        "get_embedded_report_by_token"
+      ],
+      "tabelas": [
+        "embedded_report_tokens"
       ],
       "imports_quebrados": []
     },
@@ -11397,6 +12705,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 10,
       "hooks": [
         {
@@ -11440,6 +12749,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [],
       "buckets": [],
@@ -11467,8 +12777,17 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 5,
+      "atalhos": [],
+      "arquivos_lidos": 12,
       "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCohortAnalyses",
+          "arquivo": "src/hooks/reports/useCohortAnalyses.ts"
+        },
         {
           "nome": "useCohortRetention",
           "arquivo": "src/hooks/reporting/useCohortRetention.ts"
@@ -11476,14 +12795,34 @@
         {
           "nome": "useCountUp",
           "arquivo": "src/hooks/useCountUp.ts"
+        },
+        {
+          "nome": "useDeleteCohortAnalysis",
+          "arquivo": "src/hooks/reports/useCohortAnalyses.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useSaveCohortAnalysis",
+          "arquivo": "src/hooks/reports/useCohortAnalyses.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
         }
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "compute_cohort_retention"
+      ],
       "tabelas": [
         "clients",
-        "sales"
+        "cohort_analyses",
+        "sales",
+        "salespeople"
       ],
       "imports_quebrados": []
     },
@@ -11501,6 +12840,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -11531,8 +12871,13 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 22,
+      "atalhos": [],
+      "arquivos_lidos": 30,
       "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
@@ -11542,21 +12887,40 @@
           "arquivo": "src/hooks/useCountUp.ts"
         },
         {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
           "nome": "useMarkupMinSamplePreference",
           "arquivo": "src/hooks/reports/useMarkupMinSamplePreference.ts"
         },
         {
+          "nome": "useMonthlySalesSummary",
+          "arquivo": "src/hooks/reports/useMonthlySalesSummary.ts"
+        },
+        {
           "nome": "useSalesReport",
           "arquivo": "src/hooks/reports/useSalesReport.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
       "edges": [],
       "rpcs": [],
       "tabelas": [
+        "monthly_sales_summary",
         "page_analytics",
         "sales_with_markup",
-        "salespeople_public"
+        "salespeople",
+        "salespeople_public",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -11568,6 +12932,7 @@
       "acesso": "publica",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 2,
       "hooks": [],
       "buckets": [],
@@ -11590,6 +12955,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -11622,6 +12988,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [
         {
@@ -11645,6 +13012,7 @@
       "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 96,
       "hooks": [
         {
@@ -11698,6 +13066,10 @@
         {
           "nome": "useDeleteCommitteeMember",
           "arquivo": "src/hooks/revenue/useRevenueIntelligenceHub.ts"
+        },
+        {
+          "nome": "useDeleteRoutingRule",
+          "arquivo": "src/hooks/useLeadRoutingEngine.ts"
         },
         {
           "nome": "useForecastAccuracy",
@@ -11904,6 +13276,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 11,
       "hooks": [
         {
@@ -11969,6 +13342,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 7,
       "hooks": [
         {
@@ -12009,6 +13383,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 25,
       "hooks": [
         {
@@ -12131,7 +13506,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 79,
+      "atalhos": [],
+      "arquivos_lidos": 81,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -12246,6 +13622,10 @@
           "arquivo": "src/hooks/useSDRMetrics.ts"
         },
         {
+          "nome": "useSDRPerformanceSettings",
+          "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts"
+        },
+        {
           "nome": "useSequences",
           "arquivo": "src/hooks/sequences/useSequences.ts"
         },
@@ -12270,6 +13650,7 @@
       "edges": [
         "dialer-queue-builder",
         "enrich-lead",
+        "publish-client-to-singu",
         "semantic-index-entity",
         "twilio-click-to-call"
       ],
@@ -12304,6 +13685,7 @@
         "salespeople",
         "salesperson_xp",
         "sdr_alert_history",
+        "sdr_performance_settings",
         "sequence_enrollments",
         "sequences",
         "tasks",
@@ -12326,6 +13708,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 24,
       "hooks": [
         {
@@ -12444,6 +13827,7 @@
           "grupo": "Prospecção"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 44,
       "hooks": [
         {
@@ -12598,6 +13982,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -12659,6 +14044,7 @@
           "grupo": "CRM"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 45,
       "hooks": [
         {
@@ -12731,6 +14117,7 @@
         "create-stagnant-tasks",
         "next-best-action",
         "process-race-event",
+        "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -12780,6 +14167,7 @@
           "grupo": "Comunidade & Elite"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 4,
       "hooks": [],
       "buckets": [],
@@ -12804,6 +14192,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -12819,7 +14208,7 @@
       "edges": [],
       "rpcs": [],
       "tabelas": [
-        "sales_territories",
+        "territories",
         "territory_history"
       ],
       "imports_quebrados": []
@@ -12838,6 +14227,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 6,
       "hooks": [
         {
@@ -12865,6 +14255,11 @@
           "rotulo": "Times",
           "perfil": "gestao",
           "grupo": "Gestão de Equipe"
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Atribuições SDR"
         }
       ],
       "arquivos_lidos": 15,
@@ -12920,6 +14315,7 @@
           "grupo": "Análises"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -12947,6 +14343,11 @@
           "rotulo": "Usage Analytics",
           "perfil": "admin",
           "grupo": null
+        }
+      ],
+      "atalhos": [
+        {
+          "rotulo": "Uso / Acessos"
         }
       ],
       "arquivos_lidos": 5,
@@ -12979,7 +14380,8 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 58,
+      "atalhos": [],
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAudio",
@@ -13074,6 +14476,10 @@
           "arquivo": "src/hooks/useSystemSoundSettings.ts"
         },
         {
+          "nome": "useTerritoryOptions",
+          "arquivo": "src/hooks/sales/useTerritoryOptions.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -13094,6 +14500,7 @@
       "edges": [
         "ai-email-composer",
         "process-race-event",
+        "publish-client-to-singu",
         "semantic-index-entity",
         "send-multichannel-message",
         "send-transactional-email"
@@ -13109,6 +14516,8 @@
         "achievements",
         "activities",
         "activity_goals",
+        "cadence_ab_assignments",
+        "cadence_ab_tests",
         "cadence_funnel_rules",
         "cadence_steps",
         "cadence_tasks",
@@ -13122,6 +14531,7 @@
         "sales_with_markup",
         "salespeople",
         "saved_filters",
+        "territories",
         "user_roles",
         "whatsapp_conversations"
       ],
@@ -13135,6 +14545,7 @@
       "acesso": "autenticado",
       "redireciona": "/vendas",
       "menu": [],
+      "atalhos": [],
       "arquivos_lidos": 0,
       "hooks": [],
       "buckets": [],
@@ -13151,7 +14562,8 @@
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [],
-      "arquivos_lidos": 43,
+      "atalhos": [],
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -13160,6 +14572,10 @@
         {
           "nome": "useAutoAwardBonuses",
           "arquivo": "src/hooks/useAutoAwardBonuses.ts"
+        },
+        {
+          "nome": "useCapturarTelemetria",
+          "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts"
         },
         {
           "nome": "useClientsNeedingContact",
@@ -13206,6 +14622,10 @@
           "arquivo": "src/hooks/sales/useSalespersonCustomFields.ts"
         },
         {
+          "nome": "useSalespersonTelemetry",
+          "arquivo": "src/hooks/useSalespersonTelemetry.ts"
+        },
+        {
           "nome": "useSpeechSynthesis",
           "arquivo": "src/hooks/assistant/useSpeechSynthesis.ts"
         },
@@ -13216,6 +14636,10 @@
         {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
@@ -13232,6 +14656,7 @@
         "activities",
         "clients",
         "commission_bonuses",
+        "competitive_ranking",
         "error_logs",
         "personal_assistant_nudges",
         "sales",
@@ -13239,9 +14664,11 @@
         "sales_streaks",
         "salespeople",
         "salesperson_custom_field_values",
+        "salesperson_performance_telemetry",
         "task_assignments",
         "tasks",
-        "team_custom_fields"
+        "team_custom_fields",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -13259,6 +14686,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 48,
       "hooks": [
         {
@@ -13361,6 +14789,7 @@
           "grupo": "Comunidade & Elite"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 12,
       "hooks": [
         {
@@ -13405,6 +14834,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 16,
       "hooks": [
         {
@@ -13497,7 +14927,8 @@
           "grupo": "Análises"
         }
       ],
-      "arquivos_lidos": 137,
+      "atalhos": [],
+      "arquivos_lidos": 138,
       "hooks": [
         {
           "nome": "useActiveSalespeople",
@@ -13754,9 +15185,12 @@
         "detect-winloss-at-risk",
         "export-winloss-pdf",
         "mine-win-loss-patterns",
-        "winloss-webhook-replay"
+        "winloss-webhook-replay",
+        "winloss-webhook-replay-batch"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "create_winloss_webhook_subscription"
+      ],
       "tabelas": [
         "activities",
         "call_insights",
@@ -13799,6 +15233,7 @@
           "grupo": "Gestão de Equipe"
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 18,
       "hooks": [
         {
@@ -13887,6 +15322,7 @@
           "grupo": null
         }
       ],
+      "atalhos": [],
       "arquivos_lidos": 5,
       "hooks": [
         {
@@ -13924,13 +15360,10 @@
     }
   ],
   "fora_do_menu": {
-    "criterio": "URL sem parametro, com pagina e sem item no menu lateral (acesso so por link/atalho)",
+    "criterio": "URL sem parametro, com pagina, sem item no menu lateral e sem atalho no Acesso Rapido do admin (acesso so por link dentro de outra tela)",
     "lista": [
       "/acesso-negado",
       "/admin/alertas-churn/historico",
-      "/admin/comercial",
-      "/admin/regras-comissao",
-      "/admin/webhooks-timeline",
       "/analytics/abc",
       "/analytics/closing-time",
       "/analytics/deal-velocity",
@@ -14031,6 +15464,12 @@
         "/revenue-intelligence"
       ]
     },
+    "useAcoesRateLimit": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
+      ]
+    },
     "useActiveCadencesBySaleIds": {
       "arquivo": "src/hooks/useCadences.ts",
       "urls": [
@@ -14096,10 +15535,22 @@
         "/analytics/objections"
       ]
     },
+    "useAddRaceTeamMember": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
+      ]
+    },
     "useAddStockMovement": {
       "arquivo": "src/hooks/useInventory.ts",
       "urls": [
         "/estoque"
+      ]
+    },
+    "useAdminApostas": {
+      "arquivo": "src/hooks/gamification/useAdminApostas.ts",
+      "urls": [
+        "/admin/apostas"
       ]
     },
     "useAdminFeatureFlags": {
@@ -14145,6 +15596,12 @@
         "/conversational-intelligence/insights"
       ]
     },
+    "useAiSalesInsights": {
+      "arquivo": "src/hooks/deal-workspace/useAiSalesInsights.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
     "useAllCommissions": {
       "arquivo": "src/hooks/useCommissions.ts",
       "urls": [
@@ -14167,6 +15624,25 @@
         "/metas-atividades",
         "/ranking",
         "/sdr"
+      ]
+    },
+    "useAllowlistJobs": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
+    "useAlternarAgendamento": {
+      "arquivo": "src/hooks/reporting/useReportSchedules.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
+    "useAlternarExperimento": {
+      "arquivo": "src/hooks/experiments/useExperiments.ts",
+      "urls": [
+        "/admin/experimentos"
       ]
     },
     "useAnalyzeAtRiskDeal": {
@@ -14275,6 +15751,12 @@
         "/notificacoes"
       ]
     },
+    "useArquivarAtividades": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
     "useAssetEfficiency": {
       "arquivo": "src/hooks/sales/useSalesEnablement.ts",
       "urls": [
@@ -14321,6 +15803,20 @@
         "/win-loss-intelligence"
       ]
     },
+    "useAtivosDeEnablement": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config",
+        "/conversational-intelligence",
+        "/conversational-intelligence/insights"
+      ]
+    },
+    "useAtualizarStatsDeCadencia": {
+      "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
     "useAudio": {
       "arquivo": "src/contexts/AudioContext.tsx",
       "urls": [
@@ -14351,9 +15847,11 @@
         "/admin/comissoes",
         "/admin/conexoes",
         "/admin/design-inbound",
+        "/admin/experimentos",
         "/admin/quote-sync-inbound",
         "/admin/race-arena",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
@@ -14373,6 +15871,7 @@
         "/cadencias",
         "/cadencias-orcamentos",
         "/calendario",
+        "/clientes",
         "/closer",
         "/coaching-inteligente",
         "/comissoes",
@@ -14390,6 +15889,7 @@
         "/desafios-diarios",
         "/email-tracking",
         "/engagement/abm",
+        "/engagement/abm/:accountId",
         "/engagement/dialer",
         "/engagement/send-time",
         "/feature-flags",
@@ -14406,6 +15906,7 @@
         "/notificacoes",
         "/orcamentos",
         "/perfil-gamer",
+        "/produtos",
         "/race-arena",
         "/race-arena/career",
         "/race-arena/closer",
@@ -14413,6 +15914,8 @@
         "/race-arena/sdr",
         "/race-arena/tv",
         "/relatorios-email",
+        "/relatorios/cohort",
+        "/relatorios/vendas",
         "/revenue-intelligence",
         "/revops",
         "/sales-enablement",
@@ -14548,6 +16051,12 @@
         "/dashboard/:section"
       ]
     },
+    "useBitrix24": {
+      "arquivo": "src/hooks/useBitrix24.ts",
+      "urls": [
+        "/admin/conexoes"
+      ]
+    },
     "useBlockedIPs": {
       "arquivo": "src/hooks/useIPBlocking.ts",
       "urls": [
@@ -14640,9 +16149,22 @@
       ]
     },
     "useBuyingCommittee": {
-      "arquivo": "src/hooks/revenue/useRevenueIntelligenceHub.ts",
+      "arquivo": "src/hooks/deal-workspace/useBuyingCommittee.ts",
       "urls": [
+        "/deal-intelligence",
         "/revenue-intelligence"
+      ]
+    },
+    "useCadenceAbAssignments": {
+      "arquivo": "src/hooks/cadences/useCadenceAbAssignments.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
+    "useCadenceAdvancedStats": {
+      "arquivo": "src/hooks/cadences/useCadenceAbAssignments.ts",
+      "urls": [
+        "/cadencias"
       ]
     },
     "useCadenceChannelExecution": {
@@ -14691,10 +16213,22 @@
         "/vendas"
       ]
     },
+    "useCalculateDealRisk": {
+      "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
     "useCalculateLeadScores": {
       "arquivo": "src/hooks/useLeadScoring.ts",
       "urls": [
         "/pipeline"
+      ]
+    },
+    "useCalibracoesDosDeals": {
+      "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts",
+      "urls": [
+        "/analytics/win-loss"
       ]
     },
     "useCallInsight": {
@@ -14703,11 +16237,27 @@
         "/conversational-intelligence/gravacoes"
       ]
     },
+    "useCallIntelligenceTriggers": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config",
+        "/conversational-intelligence",
+        "/conversational-intelligence/insights"
+      ]
+    },
     "useCallLogsForSale": {
       "arquivo": "src/hooks/dialer/usePowerDialer.ts",
       "urls": [
         "/engagement/dialer",
         "/sdr"
+      ]
+    },
+    "useCallMetricBenchmarks": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config",
+        "/conversational-intelligence",
+        "/conversational-intelligence/insights"
       ]
     },
     "useCallObjections": {
@@ -14737,6 +16287,13 @@
       "urls": [
         "/engagement/dialer",
         "/sdr"
+      ]
+    },
+    "useCallTriggerSuggestions": {
+      "arquivo": "src/hooks/conversational/useCallTriggerSuggestions.ts",
+      "urls": [
+        "/conversational-intelligence",
+        "/conversational-intelligence/insights"
       ]
     },
     "useCalmMode": {
@@ -14795,6 +16352,19 @@
       "arquivo": "src/hooks/sequences/useSendTimeOptimization.ts",
       "urls": [
         "/engagement/send-time"
+      ]
+    },
+    "useCapturarSnapshotDaArena": {
+      "arquivo": "src/hooks/race/useSnapshotsDaArena.ts",
+      "urls": [
+        "/race-arena/closer",
+        "/race-arena/sdr"
+      ]
+    },
+    "useCapturarTelemetria": {
+      "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts",
+      "urls": [
+        "/vendedor/:id"
       ]
     },
     "useCelebration": {
@@ -14938,6 +16508,12 @@
         "/kanban-clientes"
       ]
     },
+    "useClientLeadScore": {
+      "arquivo": "src/hooks/crm/useRecalculateLeadScore.ts",
+      "urls": [
+        "/clientes"
+      ]
+    },
     "useClientPhonesByIds": {
       "arquivo": "src/hooks/pipeline/useDealCardContext.ts",
       "urls": [
@@ -15063,6 +16639,12 @@
         "/conversational-intelligence/insights"
       ]
     },
+    "useCoachingScorecardConfig": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config"
+      ]
+    },
     "useCoachingSessions": {
       "arquivo": "src/hooks/coaching/useCoachingSessions.ts",
       "urls": [
@@ -15073,6 +16655,12 @@
       "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts",
       "urls": [
         "/coaching-inteligente"
+      ]
+    },
+    "useCohortAnalyses": {
+      "arquivo": "src/hooks/reports/useCohortAnalyses.ts",
+      "urls": [
+        "/relatorios/cohort"
       ]
     },
     "useCohortRetention": {
@@ -15210,6 +16798,18 @@
       "arquivo": "src/hooks/revenue-intelligence/useForecastAccuracy.ts",
       "urls": [
         "/revenue-intelligence"
+      ]
+    },
+    "useConsultaEmail": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
+      ]
+    },
+    "useConsultaPais": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
       ]
     },
     "useContactFrequencyRules": {
@@ -15421,6 +17021,12 @@
         "/feature-flags"
       ]
     },
+    "useCreateLeague": {
+      "arquivo": "src/hooks/gamification/useManageLeagues.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useCreateNPSSurvey": {
       "arquivo": "src/hooks/useNPSSurveys.ts",
       "urls": [
@@ -15445,6 +17051,12 @@
         "/playbooks"
       ]
     },
+    "useCreatePrize": {
+      "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useCreateProduct": {
       "arquivo": "src/hooks/useProducts.ts",
       "urls": [
@@ -15461,6 +17073,12 @@
       "arquivo": "src/hooks/useQuotes.ts",
       "urls": [
         "/orcamentos"
+      ]
+    },
+    "useCreateRaceTeam": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
       ]
     },
     "useCreateRecordingWithAnalysis": {
@@ -15573,6 +17191,26 @@
         "/admin/analise-credito"
       ]
     },
+    "useCriarAgendamento": {
+      "arquivo": "src/hooks/reporting/useReportSchedules.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
+    "useCriarExperimento": {
+      "arquivo": "src/hooks/experiments/useExperiments.ts",
+      "urls": [
+        "/admin/experimentos"
+      ]
+    },
+    "useCriarLinkInterno": {
+      "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
     "useCriticalMarkupSales": {
       "arquivo": "src/hooks/bi/useCriticalMarkupSales.ts",
       "urls": [
@@ -15618,6 +17256,12 @@
         "/admin/platform-slo"
       ]
     },
+    "useCronSaude": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
     "useCurrentStreak": {
       "arquivo": "src/hooks/gamification/useDailyStreakAchievements.ts",
       "urls": [
@@ -15648,6 +17292,12 @@
       "arquivo": "src/hooks/useCustomTheme.ts",
       "urls": [
         "/configuracoes"
+      ]
+    },
+    "useCustomerHealthV2": {
+      "arquivo": "src/hooks/customer-success/useCustomerHealthV2.ts",
+      "urls": [
+        "/customer-success-360"
       ]
     },
     "useCustomerSuccess": {
@@ -15804,6 +17454,12 @@
         "/revenue-intelligence"
       ]
     },
+    "useDealRiskSignals": {
+      "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
     "useDealSLAs": {
       "arquivo": "src/hooks/useDealSLAs.ts",
       "urls": [
@@ -15859,6 +17515,12 @@
       "arquivo": "src/hooks/admin/useApprovalWorkflows.ts",
       "urls": [
         "/aprovacoes"
+      ]
+    },
+    "useDecidirTeste": {
+      "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
+      "urls": [
+        "/admin/experimentos"
       ]
     },
     "useDeclareStepWinner": {
@@ -15927,6 +17589,12 @@
         "/clientes"
       ]
     },
+    "useDeleteCohortAnalysis": {
+      "arquivo": "src/hooks/reports/useCohortAnalyses.ts",
+      "urls": [
+        "/relatorios/cohort"
+      ]
+    },
     "useDeleteCommissionBonus": {
       "arquivo": "src/hooks/useCommissionBonuses.ts",
       "urls": [
@@ -15940,8 +17608,9 @@
       ]
     },
     "useDeleteCommitteeMember": {
-      "arquivo": "src/hooks/revenue/useRevenueIntelligenceHub.ts",
+      "arquivo": "src/hooks/deal-workspace/useBuyingCommittee.ts",
       "urls": [
+        "/deal-intelligence",
         "/revenue-intelligence"
       ]
     },
@@ -15984,6 +17653,12 @@
         "/feature-flags"
       ]
     },
+    "useDeleteLeague": {
+      "arquivo": "src/hooks/gamification/useManageLeagues.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useDeleteNotification": {
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
@@ -16015,6 +17690,12 @@
         "/playbooks"
       ]
     },
+    "useDeletePrize": {
+      "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useDeleteProduct": {
       "arquivo": "src/hooks/useProducts.ts",
       "urls": [
@@ -16033,6 +17714,12 @@
         "/orcamentos"
       ]
     },
+    "useDeleteRaceTeam": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
+      ]
+    },
     "useDeleteRecording": {
       "arquivo": "src/hooks/conversational/useCallRecordings.ts",
       "urls": [
@@ -16044,6 +17731,13 @@
       "urls": [
         "/relatorios-custom",
         "/relatorios-custom/:id"
+      ]
+    },
+    "useDeleteRoutingRule": {
+      "arquivo": "src/hooks/useLeadRoutingEngine.ts",
+      "urls": [
+        "/lead-routing",
+        "/revenue-intelligence"
       ]
     },
     "useDeleteSLAPolicy": {
@@ -16130,6 +17824,12 @@
         "/previsao-demanda"
       ]
     },
+    "useDesativarLegacy2FA": {
+      "arquivo": "src/hooks/security/useLegacy2FA.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
     "useDesignsInbound": {
       "arquivo": "src/hooks/designs-inbound/useDesignsInbound.ts",
       "urls": [
@@ -16197,6 +17897,18 @@
       "arquivo": "src/hooks/email/useFailedDrafts.ts",
       "urls": [
         "/admin/supressao-emails"
+      ]
+    },
+    "useDispatchRate": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
+    "useDistribuicaoDoExperimento": {
+      "arquivo": "src/hooks/experiments/useExperiments.ts",
+      "urls": [
+        "/admin/experimentos"
       ]
     },
     "useDuplicatePlaybook": {
@@ -16311,6 +18023,18 @@
         "/customer-success-360"
       ]
     },
+    "useEsteDispositivo": {
+      "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
+    "useEventosDeUso": {
+      "arquivo": "src/hooks/customer-success/useProductUsage.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useEvolutionCurves": {
       "arquivo": "src/hooks/useEvolutionCurves.ts",
       "urls": [
@@ -16318,6 +18042,38 @@
         "/arena",
         "/dashboard",
         "/dashboard/:section"
+      ]
+    },
+    "useExcluirExperimento": {
+      "arquivo": "src/hooks/experiments/useExperiments.ts",
+      "urls": [
+        "/admin/experimentos"
+      ]
+    },
+    "useExcluirRegraEscalonamento": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
+      ]
+    },
+    "useExcluirRegraProtecao": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
+      ]
+    },
+    "useExecucoesDeRelatorio": {
+      "arquivo": "src/hooks/reporting/useReportSchedules.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
+    "useExecutarAgendamento": {
+      "arquivo": "src/hooks/reporting/useReportSchedules.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
       ]
     },
     "useExecuteWorkflow": {
@@ -16331,6 +18087,12 @@
       "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts",
       "urls": [
         "/customer-success-360"
+      ]
+    },
+    "useExperimentos": {
+      "arquivo": "src/hooks/experiments/useExperiments.ts",
+      "urls": [
+        "/admin/experimentos"
       ]
     },
     "useExplainBatch": {
@@ -16365,6 +18127,18 @@
         "/admin/supressao-emails"
       ]
     },
+    "useFaixasDeCalibracao": {
+      "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts",
+      "urls": [
+        "/analytics/win-loss"
+      ]
+    },
+    "useFalhasDeLogin": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
+      ]
+    },
     "useFeatureFlag": {
       "arquivo": "src/hooks/useFeatureFlags.ts",
       "urls": [
@@ -16380,6 +18154,7 @@
         "/admin/design-inbound",
         "/admin/quote-sync-inbound",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
@@ -16600,6 +18375,12 @@
         "/relatorios"
       ]
     },
+    "useHistoricoDeEstoque": {
+      "arquivo": "src/hooks/products/useProductStockLog.ts",
+      "urls": [
+        "/produtos"
+      ]
+    },
     "useHourlySuccessProbability": {
       "arquivo": "src/hooks/useSDRMetrics.ts",
       "urls": [
@@ -16656,9 +18437,11 @@
         "/admin/comissoes",
         "/admin/conexoes",
         "/admin/design-inbound",
+        "/admin/experimentos",
         "/admin/quote-sync-inbound",
         "/admin/race-arena",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
@@ -16678,6 +18461,7 @@
         "/cadencias",
         "/cadencias-orcamentos",
         "/calendario",
+        "/clientes",
         "/closer",
         "/coaching-inteligente",
         "/comissoes",
@@ -16695,6 +18479,7 @@
         "/desafios-diarios",
         "/email-tracking",
         "/engagement/abm",
+        "/engagement/abm/:accountId",
         "/engagement/dialer",
         "/engagement/send-time",
         "/feature-flags",
@@ -16711,6 +18496,7 @@
         "/notificacoes",
         "/orcamentos",
         "/perfil-gamer",
+        "/produtos",
         "/race-arena",
         "/race-arena/career",
         "/race-arena/closer",
@@ -16718,6 +18504,8 @@
         "/race-arena/sdr",
         "/race-arena/tv",
         "/relatorios-email",
+        "/relatorios/cohort",
+        "/relatorios/vendas",
         "/revenue-intelligence",
         "/revops",
         "/sales-enablement",
@@ -16871,6 +18659,12 @@
         "/dashboard/:section"
       ]
     },
+    "useLancarAjusteDeEstoque": {
+      "arquivo": "src/hooks/products/useProductStockLog.ts",
+      "urls": [
+        "/produtos"
+      ]
+    },
     "useLatestBriefing": {
       "arquivo": "src/hooks/executive-briefing/useLatestBriefing.ts",
       "urls": [
@@ -16966,6 +18760,12 @@
         "/race-arena/sdr"
       ]
     },
+    "useLeagueCatalog": {
+      "arquivo": "src/hooks/gamification/useLeagues.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useLeagueEnrollment": {
       "arquivo": "src/hooks/gamification/useLeagues.ts",
       "urls": [
@@ -16983,16 +18783,47 @@
         "/vendedores"
       ]
     },
+    "useLegacy2FA": {
+      "arquivo": "src/hooks/security/useLegacy2FA.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
     "useLevelUpCelebration": {
       "arquivo": "src/hooks/gamification/useLevelUpCelebration.ts",
       "urls": [
         "/vendedores"
       ]
     },
+    "useLimpezaLogs": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
+    "useLimpezaRegistros": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
     "useLinkExternalSeller": {
       "arquivo": "src/hooks/admin/useExternalSellerMap.ts",
       "urls": [
         "/admin/quote-sync-inbound"
+      ]
+    },
+    "useLinksInternosDeRelatorio": {
+      "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
+    "useLiquidarApostas": {
+      "arquivo": "src/hooks/gamification/useAdminApostas.ts",
+      "urls": [
+        "/admin/apostas"
       ]
     },
     "useLiveIntelligenceFeed": {
@@ -17069,6 +18900,13 @@
         "/deals-esquecidos"
       ]
     },
+    "useMarkEntityForReindex": {
+      "arquivo": "src/hooks/semantic/useMarkEntityForReindex.ts",
+      "urls": [
+        "/clientes",
+        "/deal-intelligence"
+      ]
+    },
     "useMarkNotificationRead": {
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
@@ -17102,6 +18940,33 @@
         "/multichannel"
       ]
     },
+    "useMeuHistoricoDeLiga": {
+      "arquivo": "src/hooks/gamification/useMeuHistoricoDeLiga.ts",
+      "urls": [
+        "/perfil-gamer"
+      ]
+    },
+    "useMeuHistoricoDeSenha": {
+      "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
+    "useMeusAcessosADados": {
+      "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
+    "useMeusCheckinsDaArena": {
+      "arquivo": "src/hooks/race/useMeusCheckinsDaArena.ts",
+      "urls": [
+        "/admin/race-arena",
+        "/race-arena/closer",
+        "/race-arena/sdr",
+        "/race-arena/tv"
+      ]
+    },
     "useMfaEnforcement": {
       "arquivo": "src/hooks/auth/useMfaEnforcement.ts",
       "urls": [
@@ -17111,6 +18976,7 @@
         "/admin/design-inbound",
         "/admin/quote-sync-inbound",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
@@ -17135,10 +19001,28 @@
         "/dashboard/:section"
       ]
     },
+    "useMigracoes": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
     "useMinePatterns": {
       "arquivo": "src/hooks/deal-intelligence/useWinLoss.ts",
       "urls": [
         "/revenue-intelligence"
+      ]
+    },
+    "useMinhasSessoes": {
+      "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
+    "useMinhasTentativasMfa": {
+      "arquivo": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+      "urls": [
+        "/configuracoes"
       ]
     },
     "useMonthlyChampion": {
@@ -17154,6 +19038,12 @@
       "arquivo": "src/hooks/reports/useMonthlySalesBenchmark.ts",
       "urls": [
         "/benchmarking"
+      ]
+    },
+    "useMonthlySalesSummary": {
+      "arquivo": "src/hooks/reports/useMonthlySalesSummary.ts",
+      "urls": [
+        "/relatorios/vendas"
       ]
     },
     "useMotivoDePerda": {
@@ -17178,6 +19068,12 @@
       "arquivo": "src/components/pipeline/useMoverDeal.ts",
       "urls": [
         "/pipeline"
+      ]
+    },
+    "useMqlQualifications": {
+      "arquivo": "src/hooks/deal-workspace/useMqlQualification.ts",
+      "urls": [
+        "/deal-intelligence"
       ]
     },
     "useMyBonusAwards": {
@@ -17257,6 +19153,18 @@
       "arquivo": "src/hooks/useNPSSurveys.ts",
       "urls": [
         "/nps"
+      ]
+    },
+    "useNegocio": {
+      "arquivo": "src/hooks/deal-workspace/useDealSale.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
+    "useNegociosParaSelecao": {
+      "arquivo": "src/hooks/deal-workspace/useDealSale.ts",
+      "urls": [
+        "/deal-intelligence"
       ]
     },
     "useNextBestAction": {
@@ -17359,6 +19267,12 @@
       "urls": [
         "/acompanhamento-pedidos/:id",
         "/meus-pedidos/:id"
+      ]
+    },
+    "useOrderNps": {
+      "arquivo": "src/hooks/orders/useOrderNps.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "useOrderTracking": {
@@ -17469,6 +19383,12 @@
         "/pipeline"
       ]
     },
+    "usePipelineInspections": {
+      "arquivo": "src/hooks/deal-workspace/usePipelineInspections.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
     "usePipelinePulse": {
       "arquivo": "src/hooks/pipeline-pulse/usePipelinePulse.ts",
       "urls": [
@@ -17557,6 +19477,24 @@
         "/win-loss-intelligence"
       ]
     },
+    "usePrevisaoArquivarAtividades": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
+    "usePrevisaoLimpezaLogs": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
+    "usePrevisaoLimpezaRegistros": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
     "usePriceAlerts": {
       "arquivo": "src/hooks/usePriceHistory.ts",
       "urls": [
@@ -17585,6 +19523,20 @@
         "/dashboard/:section"
       ]
     },
+    "usePrizeWheelCatalog": {
+      "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
+    "usePrizeWheelPrizes": {
+      "arquivo": "src/hooks/gamification/usePrizeWheel.ts",
+      "urls": [
+        "/arena",
+        "/dashboard",
+        "/dashboard/:section"
+      ]
+    },
     "useProductRecommendations": {
       "arquivo": "src/hooks/useProductRecommendations.ts",
       "urls": [
@@ -17598,6 +19550,12 @@
         "/evolucao-precos",
         "/produtos",
         "/vendas"
+      ]
+    },
+    "useProdutosParaRegras": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
       ]
     },
     "useProgressiveGoals": {
@@ -17809,6 +19767,12 @@
         "/race-arena/tv"
       ]
     },
+    "useRaceCarOptions": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
+      ]
+    },
     "useRaceCommentary": {
       "arquivo": "src/hooks/race/useRaceCommentary.ts",
       "urls": [
@@ -17878,6 +19842,15 @@
         "/race-arena/tv"
       ]
     },
+    "useRacePreferencesSync": {
+      "arquivo": "src/hooks/race/useRacePreferencesSync.ts",
+      "urls": [
+        "/admin/race-arena",
+        "/race-arena/closer",
+        "/race-arena/sdr",
+        "/race-arena/tv"
+      ]
+    },
     "useRaceReactions": {
       "arquivo": "src/hooks/race/useRaceReactions.ts",
       "urls": [
@@ -17926,6 +19899,12 @@
         "/race-arena/closer",
         "/race-arena/sdr",
         "/race-arena/tv"
+      ]
+    },
+    "useRaceSeasonOptions": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
       ]
     },
     "useRaceSmartNotifications": {
@@ -18031,6 +20010,12 @@
         "/sdr"
       ]
     },
+    "useRecalcularCalibracaoPorEtapa": {
+      "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts",
+      "urls": [
+        "/analytics/win-loss"
+      ]
+    },
     "useRecalculateAccountScore": {
       "arquivo": "src/hooks/abm/useAccounts.ts",
       "urls": [
@@ -18042,6 +20027,12 @@
       "urls": [
         "/deal-intelligence",
         "/revenue-intelligence"
+      ]
+    },
+    "useRecalculateLeadScore": {
+      "arquivo": "src/hooks/crm/useRecalculateLeadScore.ts",
+      "urls": [
+        "/clientes"
       ]
     },
     "useRecentActivities": {
@@ -18122,11 +20113,29 @@
         "/deal-intelligence"
       ]
     },
+    "useRegioesBloqueadas": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
+      ]
+    },
+    "useRegisterInspection": {
+      "arquivo": "src/hooks/deal-workspace/usePipelineInspections.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
     "useRegisterVoiceConsent": {
       "arquivo": "src/hooks/dialer/useVoiceConsent.ts",
       "urls": [
         "/engagement/dialer",
         "/sdr"
+      ]
+    },
+    "useRegistrarEventoSeguranca": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
       ]
     },
     "useRegistrarPerda": {
@@ -18135,10 +20144,46 @@
         "/pipeline"
       ]
     },
+    "useRegistrarTeste": {
+      "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
+      "urls": [
+        "/admin/experimentos"
+      ]
+    },
+    "useRegistroDeDecisoes": {
+      "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
+      "urls": [
+        "/admin/experimentos"
+      ]
+    },
+    "useRegrasDoOrcamento": {
+      "arquivo": "src/hooks/pricing/useRegrasDoOrcamento.ts",
+      "urls": [
+        "/orcamentos"
+      ]
+    },
+    "useRegrasEscalonamento": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
+      ]
+    },
+    "useRegrasProtecao": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
+      ]
+    },
     "useReindexBatch": {
       "arquivo": "src/hooks/semantic/useReindexBatch.ts",
       "urls": [
         "/admin"
+      ]
+    },
+    "useRelatorioPorToken": {
+      "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
+      "urls": [
+        "/relatorios-custom/link/:token"
       ]
     },
     "useRemoveEmailOptOut": {
@@ -18153,6 +20198,31 @@
         "/portfolio"
       ]
     },
+    "useRemoveRaceTeamMember": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
+      ]
+    },
+    "useRemoverAgendamento": {
+      "arquivo": "src/hooks/reporting/useReportSchedules.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
+    "useRemoverBenchmark": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config"
+      ]
+    },
+    "useRemoverGatilho": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config"
+      ]
+    },
     "useReorderPlaybookItems": {
       "arquivo": "src/hooks/usePlaybooks.ts",
       "urls": [
@@ -18165,6 +20235,12 @@
         "/admin/webhooks-dead-letters",
         "/deal-intelligence",
         "/win-loss-intelligence"
+      ]
+    },
+    "useReplayAuditoria": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
       ]
     },
     "useReplayInvocations": {
@@ -18185,7 +20261,8 @@
       "urls": [
         "/dashboard-custom",
         "/relatorios-custom",
-        "/relatorios-custom/:id"
+        "/relatorios-custom/:id",
+        "/relatorios-custom/link/:token"
       ]
     },
     "useReportMetrics": {
@@ -18194,10 +20271,23 @@
         "/relatorios"
       ]
     },
+    "useReportSchedules": {
+      "arquivo": "src/hooks/reporting/useReportSchedules.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
     "useRescheduleCadenceTask": {
       "arquivo": "src/hooks/cadences/useQuoteCadenceMutations.ts",
       "urls": [
         "/cadencias-orcamentos"
+      ]
+    },
+    "useResolveRiskSignal": {
+      "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts",
+      "urls": [
+        "/deal-intelligence"
       ]
     },
     "useResolveSLAViolation": {
@@ -18210,6 +20300,12 @@
       "arquivo": "src/hooks/useNPSSurveys.ts",
       "urls": [
         "/nps"
+      ]
+    },
+    "useRestaurarRegistro": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
       ]
     },
     "useRestoreAsset": {
@@ -18285,6 +20381,13 @@
         "/revenue-intelligence"
       ]
     },
+    "useRevogarLinkInterno": {
+      "arquivo": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
+      "urls": [
+        "/relatorios-custom",
+        "/relatorios-custom/:id"
+      ]
+    },
     "useRevokeReportEmbedToken": {
       "arquivo": "src/hooks/reporting/useReportEmbedTokens.ts",
       "urls": [
@@ -18304,6 +20407,12 @@
       "urls": [
         "/comparador-precos",
         "/fornecedores"
+      ]
+    },
+    "useRollbackDdl": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
       ]
     },
     "useRollbackRateSeries": {
@@ -18401,6 +20510,15 @@
       "urls": [
         "/dashboard",
         "/dashboard/:section",
+        "/sdr"
+      ]
+    },
+    "useSDRPerformanceSettings": {
+      "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts",
+      "urls": [
+        "/dashboard",
+        "/dashboard/:section",
+        "/notificacoes",
         "/sdr"
       ]
     },
@@ -18582,6 +20700,12 @@
         "/sdr"
       ]
     },
+    "useSalespersonTelemetry": {
+      "arquivo": "src/hooks/useSalespersonTelemetry.ts",
+      "urls": [
+        "/vendedor/:id"
+      ]
+    },
     "useSalespersonWinLossStats": {
       "arquivo": "src/hooks/win-loss/useWinLossSalespersonStats.ts",
       "urls": [
@@ -18589,10 +20713,58 @@
         "/win-loss-intelligence"
       ]
     },
+    "useSalvarBenchmark": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config"
+      ]
+    },
+    "useSalvarGatilho": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config"
+      ]
+    },
+    "useSalvarRegraEscalonamento": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
+      ]
+    },
+    "useSalvarRegraProtecao": {
+      "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
+      "urls": [
+        "/admin/regras-de-preco"
+      ]
+    },
+    "useSalvarScorecardConfig": {
+      "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
+      "urls": [
+        "/admin/coaching-config"
+      ]
+    },
+    "useSaveCohortAnalysis": {
+      "arquivo": "src/hooks/reports/useCohortAnalyses.ts",
+      "urls": [
+        "/relatorios/cohort"
+      ]
+    },
+    "useSaveCommitteeMember": {
+      "arquivo": "src/hooks/deal-workspace/useBuyingCommittee.ts",
+      "urls": [
+        "/deal-intelligence"
+      ]
+    },
     "useSaveDashboardLayout": {
       "arquivo": "src/hooks/dashboard/useDashboardLayout.ts",
       "urls": [
         "/dashboard-custom"
+      ]
+    },
+    "useSaveMqlQualification": {
+      "arquivo": "src/hooks/deal-workspace/useMqlQualification.ts",
+      "urls": [
+        "/deal-intelligence"
       ]
     },
     "useSavePlaybook": {
@@ -18715,6 +20887,7 @@
     "useSecurityEvents": {
       "arquivo": "src/hooks/security/useSecurityEvents.ts",
       "urls": [
+        "/admin/seguranca",
         "/seguranca"
       ]
     },
@@ -18841,6 +21014,7 @@
         "/admin/design-inbound",
         "/admin/quote-sync-inbound",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
@@ -18856,6 +21030,18 @@
       "arquivo": "src/hooks/coaching/useCoachingSessions.ts",
       "urls": [
         "/coaching-inteligente"
+      ]
+    },
+    "useSimularRateLimit": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
+      ]
+    },
+    "useSituacaoRegistro": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
       ]
     },
     "useSkillAssessments": {
@@ -18887,6 +21073,19 @@
       "arquivo": "src/hooks/revenue-intelligence/useForecastAccuracy.ts",
       "urls": [
         "/revenue-intelligence"
+      ]
+    },
+    "useSnapshotsDaArena": {
+      "arquivo": "src/hooks/race/useSnapshotsDaArena.ts",
+      "urls": [
+        "/race-arena/closer",
+        "/race-arena/sdr"
+      ]
+    },
+    "useSnapshotsTransacoes": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
       ]
     },
     "useSnoozeItem": {
@@ -18951,6 +21150,12 @@
         "/pipeline"
       ]
     },
+    "useStageProbabilityRpc": {
+      "arquivo": "src/hooks/pipeline/useStageProbabilityRpc.ts",
+      "urls": [
+        "/pipeline"
+      ]
+    },
     "useStagnantDeals": {
       "arquivo": "src/hooks/useStagnantTasks.ts",
       "urls": [
@@ -18982,6 +21187,12 @@
         "/race-arena/closer",
         "/race-arena/sdr",
         "/race-arena/tv"
+      ]
+    },
+    "useStatusMfaUsuarios": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
       ]
     },
     "useStepVariantPerformance": {
@@ -19150,6 +21361,12 @@
         "/territory-optimization"
       ]
     },
+    "useTerritoryOptions": {
+      "arquivo": "src/hooks/sales/useTerritoryOptions.ts",
+      "urls": [
+        "/vendas"
+      ]
+    },
     "useTestChannelSend": {
       "arquivo": "src/hooks/multichannel/useChannelCredentials.ts",
       "urls": [
@@ -19179,9 +21396,11 @@
         "/admin/comissoes",
         "/admin/conexoes",
         "/admin/design-inbound",
+        "/admin/experimentos",
         "/admin/quote-sync-inbound",
         "/admin/race-arena",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-alert-settings",
@@ -19202,6 +21421,7 @@
         "/cadencias",
         "/cadencias-orcamentos",
         "/calendario",
+        "/clientes",
         "/closer",
         "/coaching-inteligente",
         "/comissoes",
@@ -19221,6 +21441,7 @@
         "/desafios-diarios",
         "/email-tracking",
         "/engagement/abm",
+        "/engagement/abm/:accountId",
         "/engagement/dialer",
         "/engagement/send-time",
         "/feature-flags",
@@ -19239,6 +21460,7 @@
         "/orcamentos",
         "/perfil-gamer",
         "/previsao-demanda",
+        "/produtos",
         "/race-arena",
         "/race-arena/career",
         "/race-arena/closer",
@@ -19246,6 +21468,8 @@
         "/race-arena/sdr",
         "/race-arena/tv",
         "/relatorios-email",
+        "/relatorios/cohort",
+        "/relatorios/vendas",
         "/revenue-intelligence",
         "/revops",
         "/sales-enablement",
@@ -19389,6 +21613,12 @@
       "urls": [
         "/race-arena/closer",
         "/race-arena/sdr"
+      ]
+    },
+    "useTrackProductUsage": {
+      "arquivo": "src/hooks/customer-success/useProductUsage.ts",
+      "urls": [
+        "/engagement/abm/:accountId"
       ]
     },
     "useTranscribeRecording": {
@@ -19620,6 +21850,12 @@
         "/cadencias"
       ]
     },
+    "useUpdateLeague": {
+      "arquivo": "src/hooks/gamification/useManageLeagues.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useUpdateNotificationPreference": {
       "arquivo": "src/hooks/useNotificationPreferences.ts",
       "urls": [
@@ -19663,6 +21899,12 @@
         "/portfolio"
       ]
     },
+    "useUpdatePrize": {
+      "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts",
+      "urls": [
+        "/arena"
+      ]
+    },
     "useUpdateProduct": {
       "arquivo": "src/hooks/useProducts.ts",
       "urls": [
@@ -19679,6 +21921,12 @@
       "arquivo": "src/hooks/useQuotes.ts",
       "urls": [
         "/orcamentos"
+      ]
+    },
+    "useUpdateRaceTeam": {
+      "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+      "urls": [
+        "/admin/race-arena"
       ]
     },
     "useUpdateRoutingRule": {
@@ -19824,6 +22072,7 @@
         "/admin/design-inbound",
         "/admin/quote-sync-inbound",
         "/admin/ranking-api",
+        "/admin/saude-operacional",
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
@@ -19833,6 +22082,8 @@
         "/assinatura-digital",
         "/assistente",
         "/automacao-inteligente",
+        "/cadencias",
+        "/clientes",
         "/coaching-inteligente",
         "/configuracoes",
         "/conversational-intelligence",
@@ -19851,13 +22102,16 @@
         "/lead-routing",
         "/meu-assistente",
         "/notificacoes",
+        "/produtos",
         "/race-arena",
         "/race-arena/closer",
         "/race-arena/sdr",
+        "/relatorios/vendas",
         "/revops",
         "/sales-enablement",
         "/tarefas",
         "/vendas",
+        "/vendedor/:id",
         "/win-loss-intelligence"
       ]
     },
@@ -19911,6 +22165,12 @@
         "/analytics/objections"
       ]
     },
+    "useVersoesEntidade": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
     "useVictoryFeed": {
       "arquivo": "src/hooks/useVictoryFeed.ts",
       "urls": [
@@ -19918,6 +22178,12 @@
         "/dashboard",
         "/dashboard/:section",
         "/victory-feed"
+      ]
+    },
+    "useVisitantesIdentificados": {
+      "arquivo": "src/hooks/security/useAdminSeguranca.ts",
+      "urls": [
+        "/admin/seguranca"
       ]
     },
     "useVoiceRecordingConsent": {
@@ -20070,6 +22336,18 @@
       "urls": [
         "/admin/conexoes",
         "/webhooks"
+      ]
+    },
+    "useWebhooksEntrada": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
+      ]
+    },
+    "useWebhooksSaida": {
+      "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
+      "urls": [
+        "/admin/saude-operacional"
       ]
     },
     "useWeeklyComparison": {

@@ -1,6 +1,6 @@
 # docs:
 #   gatilho: push na main que toque supabase/migrations ou o próprio sync, agendado (seg 05:49 UTC) e dispatch
-#   prova: src/integrations/supabase/types.ts igual ao banco oficial (supabase gen types --project-id usyxfpqlsspldubptrdl)
+#   prova: src/integrations/supabase/types.ts igual ao banco oficial (supabase gen types --project-id usyxfpqlsspldubptrdl); supabase/schema.sql regenerado por introspeccao do mesmo banco (etapa 037)
 #   falha: drift que quebra o typecheck vira issue [types-sync] (nada é aplicado); drift válido vira PR automation/types-sync com auto-merge
 #   avisa: PR de types e issue [types-sync]
 # nao-e-bug:
@@ -50,9 +50,10 @@ jobs:
     name: Ler banco oficial e gerar candidato
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     outputs:
       mudou: ${{ steps.validar.outputs.mudou }}
+      schema_mudou: ${{ steps.schema.outputs.schema_mudou }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,6 +83,25 @@ jobs:
           supabase gen types typescript --project-id "$PROJECT_REF" > "$RUNNER_TEMP/types.new.ts"
           echo "types.ts gerado: $(wc -c < "$RUNNER_TEMP/types.new.ts") bytes"
 
+      - name: Regenerar supabase/schema.sql do banco oficial (etapa 037)
+        id: schema
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN ausente — sem ele o schema.sql nao pode ser regenerado."
+            exit 1
+          fi
+          python3 scripts/db/generate-schema-sql.py
+          cp supabase/schema.sql "$RUNNER_TEMP/schema.new.sql"
+          git checkout -- supabase/schema.sql
+          if cmp -s "$RUNNER_TEMP/schema.new.sql" supabase/schema.sql; then
+            echo "schema_mudou=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "schema_mudou=true" >> "$GITHUB_OUTPUT"
+            echo "schema.sql regenerado: $(wc -c < "$RUNNER_TEMP/schema.new.sql") bytes"
+          fi
+
       - name: Validar origem e classificar drift
         id: validar
         run: |
@@ -95,13 +115,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar candidato para o job do PR
-        if: steps.validar.outputs.mudou == 'true'
+        if: steps.validar.outputs.mudou == 'true' || steps.schema.outputs.schema_mudou == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: types-sync-candidato-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/types.new.ts
             ${{ runner.temp }}/resumo.md
+            ${{ runner.temp }}/schema.new.sql
           if-no-files-found: error
           retention-days: 1
 
@@ -137,7 +158,7 @@ jobs:
   gates-e-pr:
     name: Gates e PR de sincronização (sem credencial do banco)
     needs: ler-banco
-    if: needs.ler-banco.outputs.mudou == 'true'
+    if: needs.ler-banco.outputs.mudou == 'true' || needs.ler-banco.outputs.schema_mudou == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:  # zizmor: ignore[excessive-permissions]
@@ -161,7 +182,10 @@ jobs:
       - name: Aplicar candidato no worktree
         run: |
           cp "$RUNNER_TEMP/candidato/types.new.ts" "$TYPES_PATH"
-          git diff --stat -- "$TYPES_PATH"
+          if [ "${{ needs.ler-banco.outputs.schema_mudou }}" = "true" ] && [ -f "$RUNNER_TEMP/candidato/schema.new.sql" ]; then
+            cp "$RUNNER_TEMP/candidato/schema.new.sql" supabase/schema.sql
+          fi
+          git diff --stat -- "$TYPES_PATH" supabase/schema.sql
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -213,6 +237,7 @@ jobs:
             echo '(`usyxfpqlsspldubptrdl`, `supabase gen types typescript --project-id`), feita por `.github/workflows/types-sync.yml`.'
             echo
             echo '- gate: `npm run typecheck` e `npm run typecheck:baseline` passaram com o arquivo novo'
+            echo '- `supabase/schema.sql` regenerado junto quando havia drift (etapa 037)'
             echo "- main de origem: \`$GITHUB_SHA\`"
             echo "- run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo
@@ -235,6 +260,7 @@ jobs:
           labels: types-sync
           add-paths: |
             src/integrations/supabase/types.ts
+            supabase/schema.sql
 
       # PR aberto com GITHUB_TOKEN não dispara workflows: os checks nascem em action_required.
       # Mesmo destravamento do inventario-estado-semanal.yml, restrito à branch deste PR.
