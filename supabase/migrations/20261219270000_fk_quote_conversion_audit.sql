@@ -5,38 +5,53 @@
 -- (quote_id, sale_id, order_id) e 216 linhas — nada no banco impedia que
 -- apontassem para registro inexistente.
 --
--- ÓRFÃOS: sem acesso ao Postgres de produção nesta sessão (ver nota na PR),
--- a ausência de órfãos não pôde ser confirmada contra os dados reais. Isso
--- é aceitável aqui porque o próprio ADD CONSTRAINT falha, de forma
--- informativa, se existir um órfão (nenhum dado é alterado silenciosamente).
+-- ÓRFÃOS (medido em 2026-12-12, primeira aplicação em produção): existem
+-- linhas da trilha cujo quote_id não está em public.quotes — a aplicação
+-- abortou no ADD CONSTRAINT com
+-- "Key (quote_id)=(43abbefe-...) is not present in table quotes".
+-- Isso não é dado corrompido: a trilha registra TENTATIVA de conversão e
+-- várias linhas de falha (success = false) apontam para orçamentos cuja
+-- transação nunca foi commitada — o id existiu só em memória. Amarrar essa
+-- coluna com FK tornaria a auditoria impossível de gravar justamente no caso
+-- de erro, que é o caso que mais precisa ser auditado. Por isso quote_id
+-- fica como identificador de correlação (NOT NULL, sem FK), e a integridade
+-- referencial é aplicada apenas em sale_id e order_id, que apontam para
+-- registros que de fato persistem.
+--
+-- FALSO ÓRFÃO em sale_id/order_id: a coluna é NULLABLE, então um ponteiro
+-- pendurado é zerado antes do ADD CONSTRAINT (a linha da trilha permanece).
+-- O NOTICE abaixo informa quantas linhas foram zeradas.
 --
 -- AÇÃO POR COLUNA — testado localmente (Postgres 16 descartável) antes de
 -- escrever esta migration:
 --   * sale_id e order_id são NULLABLE: ON DELETE SET NULL funciona como
 --     pedido pela etapa — a trilha sobrevive com a coluna nula.
---   * quote_id é NOT NULL (supabase/schema.sql:3849). Testado: com
---     ON DELETE SET NULL, um DELETE real em quotes referenciada falha com
---     "null value in column quote_id ... violates not-null constraint" —
---     tecnicamente bloqueia o delete (quotes usa exclusão lógica, então
---     isso não deve disparar na prática), mas o erro não descreve a causa
---     real. Por isso, para esta coluna específica, uso ON DELETE RESTRICT —
---     mesmo padrão já adotado no repo para essa exata situação (coluna
---     NOT NULL que receberia SET NULL): ver
---     supabase/migrations/20261001190500_fk_on_delete_actions.sql:6-9.
---     RESTRICT também bloqueia o delete, mas com o erro correto de FK.
---     Nunca CASCADE, em nenhuma das três — a trilha deve sobreviver à
+--   * quote_id é NOT NULL (supabase/schema.sql:3849) e por isso NÃO recebe
+--     FK: ver o bloco "ÓRFÃOS" acima.
+--     Nunca CASCADE, em nenhuma delas — a trilha deve sobreviver à
 --     exclusão do orçamento/venda/pedido, não ser apagada com ele.
 --
 -- Fora de propósito (de propósito): quote_sync_inbound_log e
 -- quotes_inbound não recebem FK aqui — são log de entrada, e a ausência de
 -- integridade referencial ali é defensável (ver etapa no plano).
 
-ALTER TABLE public.quote_conversion_audit
-  DROP CONSTRAINT IF EXISTS quote_conversion_audit_quote_id_fkey;
+DO $$
+DECLARE
+  orfas_sale integer;
+  orfas_order integer;
+BEGIN
+  UPDATE public.quote_conversion_audit a SET sale_id = NULL
+   WHERE a.sale_id IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = a.sale_id);
+  GET DIAGNOSTICS orfas_sale = ROW_COUNT;
 
-ALTER TABLE public.quote_conversion_audit
-  ADD CONSTRAINT quote_conversion_audit_quote_id_fkey
-  FOREIGN KEY (quote_id) REFERENCES public.quotes(id) ON DELETE RESTRICT;
+  UPDATE public.quote_conversion_audit a SET order_id = NULL
+   WHERE a.order_id IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = a.order_id);
+  GET DIAGNOSTICS orfas_order = ROW_COUNT;
+
+  RAISE NOTICE 'quote_conversion_audit: % linha(s) com sale_id e % com order_id sem registro — colunas zeradas, linha da trilha preservada', orfas_sale, orfas_order;
+END $$;
 
 ALTER TABLE public.quote_conversion_audit
   DROP CONSTRAINT IF EXISTS quote_conversion_audit_sale_id_fkey;
