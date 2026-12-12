@@ -4429,7 +4429,7 @@
   {
    "arquivo": "tests/e2e/dashboard-navigation.spec.ts",
    "tipo": "e2e",
-   "linhas": 111,
+   "linhas": 146,
    "testa": [],
    "casos": 4
   },

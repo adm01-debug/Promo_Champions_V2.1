@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8528d88e95142e537c1ff7262d9dc4278a49681f",
+  "commit": "96bf1ebbbcf729769e9c18faf7442d474e4b8319",
   "branch": "main",
-  "data_commit": "2026-12-12T17:11:47-03:00",
+  "data_commit": "2026-12-12T17:14:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "96bf1eb",
+    "data": "2026-12-12",
+    "assunto": "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)"
+   },
    {
     "sha": "8528d88",
     "data": "2026-12-12",
@@ -126,14 +131,9 @@
     "sha": "f9f24f3",
     "data": "2026-12-10",
     "assunto": "docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)"
-   },
-   {
-    "sha": "918b622",
-    "data": "2026-12-10",
-    "assunto": "docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)"
    }
   ],
-  "arquivos_mudados_7d": 835,
+  "arquivos_mudados_7d": 836,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4486,
   "arquivos_codigo": 3238,
-  "linhas_codigo": 530076,
+  "linhas_codigo": 530111,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -688,7 +688,7 @@
   },
   "tests/e2e": {
    "arquivos": 54,
-   "linhas": 7479
+   "linhas": 7514
   },
   "tests/migrations": {
    "arquivos": 3,
