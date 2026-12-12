@@ -98,7 +98,7 @@ export const SalesReportHeader: FC<Props> = ({
             variant="outline"
             size="sm"
             className="gap-2"
-            title="Exporta a série de markup médio por período"
+            title="Exporta a série de markup sobre a receita por período"
           >
             <TrendingUp className="h-4 w-4" />
             CSV Markup

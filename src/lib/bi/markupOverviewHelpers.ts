@@ -1,5 +1,7 @@
 import {
-  summarizeMarkup,
+  summarizeMarkupFromRevenue,
+  weightedMarkupPct,
+  type MarkupRevenueRow,
   type MarkupSummary,
   formatMarkupPct,
 } from '@/lib/markupHelpers';
@@ -9,6 +11,8 @@ import { buildCsv } from '@/lib/csv';
 export interface MarkupSaleRow {
   salesperson_id: string | null;
   markup_pct: number | null;
+  /** Valor da venda. Sem ele não dá para ponderar o markup pela receita. */
+  amount?: number | null;
 }
 
 export interface MarkupSellerRow {
@@ -28,16 +32,17 @@ export interface MarkupOverview {
 export const CRITICAL_MARKUP_THRESHOLD = 20;
 
 /**
- * Agrega vendas por vendedor calculando markup médio e nº de vendas críticas.
+ * Agrega vendas por vendedor calculando markup sobre a receita e nº de vendas críticas.
  * Vendas sem `salesperson_id` são ignoradas no ranking, mas contam no resumo geral.
  */
 export function aggregateMarkupOverview(
   rows: ReadonlyArray<MarkupSaleRow>,
   nameById: ReadonlyMap<string, string>
 ): MarkupOverview {
-  const summary = summarizeMarkup(rows.map(r => r.markup_pct));
+  const summary = summarizeMarkupFromRevenue(rows);
 
   const values = new Map<string, number[]>();
+  const revenueRowsBySeller = new Map<string, MarkupRevenueRow[]>();
   const totals = new Map<string, number>();
   const criticals = new Map<string, number>();
 
@@ -50,6 +55,9 @@ export function aggregateMarkupOverview(
       const list = values.get(id) ?? [];
       list.push(pct);
       values.set(id, list);
+      const revenueRows = revenueRowsBySeller.get(id) ?? [];
+      revenueRows.push({ amount: row.amount ?? null, markup_pct: pct });
+      revenueRowsBySeller.set(id, revenueRows);
       if (pct < CRITICAL_MARKUP_THRESHOLD) {
         criticals.set(id, (criticals.get(id) ?? 0) + 1);
       }
@@ -59,10 +67,13 @@ export function aggregateMarkupOverview(
   const sellers: MarkupSellerRow[] = [...totals.entries()]
     .map(([id, total]) => {
       const list = values.get(id) ?? [];
+      // Markup do vendedor ponderado pela receita dele. Quando a linha não traz o valor,
+      // cai na média aritmética dos percentuais — única leitura possível naquele payload.
       const average =
-        list.length > 0
+        weightedMarkupPct(revenueRowsBySeller.get(id) ?? []) ??
+        (list.length > 0
           ? Math.round((list.reduce((a, b) => a + b, 0) / list.length) * 100) / 100
-          : null;
+          : null);
       return {
         salespersonId: id,
         name: nameById.get(id) ?? 'Sem vendedor',
@@ -87,7 +98,7 @@ export function buildMarkupSellersCsv(sellers: ReadonlyArray<MarkupSellerRow>): 
     [...sellers],
     [
       { header: 'Vendedor', value: r => r.name },
-      { header: 'Markup médio', value: r => formatMarkupPct(r.average) },
+      { header: 'Markup sobre a receita (%)', value: r => formatMarkupPct(r.average) },
       { header: 'Vendas', value: r => r.total },
       { header: 'Vendas críticas (<20%)', value: r => r.criticalCount },
     ]
