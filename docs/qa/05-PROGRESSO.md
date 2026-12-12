@@ -91,7 +91,7 @@ Exemplo:
 
 - [ ] 063 — Unificar a data de fechamento de venda em uma definição — onda 3 — Alta · **APROV**
 - [A] 064 — Unificar o fuso horário de corte de período — onda 3 — Alta · **APROV** — parcial: `src/utils/dateHelpers.ts` agora delega ao contrato `_shared/business-date.ts` (fuso do negócio, não do navegador) e o teste virou determinístico; falta levar os cortes de semana/mês (`useWeeklyRanking`, `useGoalsDashboard`) ao mesmo contrato, o que muda número de ranking e meta e pede aval
-- [ ] 065 — Fazer meta ausente ser tratada do mesmo jeito em todas as telas — onda 3 — Média · **APROV**
+- [A] 065 — Fazer meta ausente ser tratada do mesmo jeito em todas as telas — onda 3 — Média — front: `TeamGoalProgress` dizia "0.0%" com o time sem meta e agora diz "Meta não lançada" (teste cobre); `MyGoalAlertCard` já tinha o nível `no-goal`. Falta unificar com `revops-hub` e `revenue-intelligence`, que herdam a meta do mês anterior — decisão do dono: herdar ou "não lançada" nas três camadas
 - [ ] 066 — Impedir que comissão paga volte a pendente — onda 3 — Alta · **APROV**
 - [ ] 067 — Tornar o trigger de comissão tolerante a refechamento — onda 3 — Alta · **APROV**
 - [x] 068 — Revisar a comissão quando a venda muda, é cancelada ou excluída — onda 3 — Alta · **APROV** — migration `20261218063000` na main e tela `/admin/comissoes` marca a comissão com aviso (linha âmbar + ícone + bloco no diálogo) quando `needs_review` existe.
