@@ -26569,6 +26569,33 @@ export type Database = {
         Args: { p_password?: string; p_request_id: string }
         Returns: boolean
       }
+      bi_atividades_por_vendedor: {
+        Args: { p_ate: string; p_desde: string }
+        Returns: {
+          calls: number
+          connected: number
+          emails: number
+          linkedin: number
+          meetings: number
+          no_answer: number
+          not_interested: number
+          qualified: number
+          salesperson_id: string
+          scheduled: number
+          total: number
+          whatsapp: number
+        }[]
+      }
+      bi_atividades_por_dia: {
+        Args: { p_ate: string; p_desde: string; p_salesperson_id?: string }
+        Returns: {
+          calls: number
+          dia: string
+          emails: number
+          meetings: number
+          total: number
+        }[]
+      }
       bi_vendas_por_periodo: {
         Args: { p_desde: string }
         Returns: {
