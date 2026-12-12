@@ -1,0 +1,9 @@
+name: Probe PRT
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo probe
