@@ -1,0 +1,11 @@
+# Migrations do repo que NAO podem ser aplicadas automaticamente pelo
+# apply-migration.yml (apply_pending=true). Formato: <versao> <motivo>.
+# Uma linha por versao; '#' inicia comentario. Remover a linha e a data de
+# liberacao, nao "forcar" a aplicacao enquanto o procedimento nao vencer.
+#
+# Vazio em 12/12/2026. Ate esta data havia uma entrada, 20261219320000 (DROP
+# irreversivel de 22 tabelas). A migration foi revista na #1278 e virou no-op:
+# as 22 tabelas tinham leitor em src/ e 7 delas ganharam caminho de escrita sob
+# RLS em 20261215143417, entao o DROP apagaria recurso em uso. Ver
+# docs/DEAD_TABLES.md, secao "Registro da aplicacao em producao".
+# O mecanismo de bloqueio continua valendo para DROP futuro.
