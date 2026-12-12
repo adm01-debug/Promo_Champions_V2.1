@@ -25,6 +25,10 @@ verify_jwt = false
 [functions.cron-failure-alerter]
 verify_jwt = false
 
+# Cron: auth por X-Cron-Secret (isAuthorizedCronRequest), nao por JWT.
+[functions.error-log-alerter]
+verify_jwt = false
+
 [functions.process-call-recording-ingest]
 verify_jwt = false
 
