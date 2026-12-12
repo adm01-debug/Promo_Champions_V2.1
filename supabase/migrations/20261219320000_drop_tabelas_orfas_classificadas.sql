@@ -1,85 +1,49 @@
 -- ============================================================================
--- Remove as 22 tabelas classificadas "Apagar" em docs/DEAD_TABLES.md, seção D
--- (etapa 206 do plano de QA, medidas em 2026-11-12, classificadas em
--- 2026-11-24). Critério: 0 linhas, sem produtor (function/trigger/cron) e
--- sem leitor em src/, supabase/functions/ ou tests/.
+-- Classificacao de 24/11/2026 (etapa 206): 22 tabelas marcadas "Apagar" em
+-- docs/DEAD_TABLES.md, secao D. Criterio original: 0 linhas, sem produtor
+-- (function/trigger/cron) e sem leitor em src/, supabase/functions/ ou tests/.
 --
--- NÃO MERGEAR SEM CONFIRMAR O ROW COUNT EM PRODUÇÃO PRIMEIRO.
--- O procedimento que o próprio repo se deu (DEAD_TABLES.md, seção C) exige
--- 30 dias de observação antes do DROP; a classificação é de 24/11/2026.
--- Esta migration tem uma guarda que aborta se qualquer uma ganhou linha
--- desde a medição — mas só roda quando alguém a aplicar. Verificação real
--- pendente: PAT do Supabase inválido nesta sessão, sem acesso a produção.
+-- REVISAO 2026-12-12 - ESTA MIGRATION ESTA DESARMADA, NAO DROPA NADA.
 --
--- DEPENDÊNCIA ENCONTRADA (não estava na classificação original de 24/11):
--- public.buying_signals.company_id tem FK para
--- enriched_company_intelligence(id) ON DELETE CASCADE. buying_signals está
--- em uso real (src/components/conversation-intelligence/*, src/hooks/
--- conversation-intelligence/*, supabase/functions/analyze-conversation),
--- mas company_id nunca é lido nem escrito por nenhum desses consumidores
--- (grep confirmou zero ocorrência da coluna fora do schema) — coluna morta
--- com FK órfã. O DROP da tabela-pai remove só essa constraint via CASCADE;
--- buying_signals e suas linhas não são tocadas.
+-- 1. A decisao do dono registrada em docs/DEAD_TABLES.md secao E ("nada e
+--    descartado, tudo ganha uso") revogou a lista da secao D. A secao D virou
+--    historico; nao e mais fila de execucao.
 --
--- Ordem de DROP: filhas antes das pais onde há FK interna ao próprio lote
--- (experiment_assignments -> experiment_variants/experiments).
+-- 2. Todas as 22 ganharam PRODUTOR ou LEITOR em codigo de aplicacao depois da
+--    classificacao:
+--      20261215143417_g4_preco_estoque_experimentos_cadencia.sql
+--        -> pricing_rules (AdminRegrasDePrecoPage/useRegrasDePreco),
+--           product_stock_log (ProductStockHistoryDialog/useProductStockLog),
+--           experiments + experiment_variants + experiment_assignments
+--           (AdminExperimentosPage/useExperiments).
+--      20261216100000_produtores_telemetria_e_stats_de_cadencia.sql
+--        -> cria refresh_cadence_advanced_stats() e
+--           capture_salesperson_telemetry(), com cron diario e botao do gestor;
+--           docs/DEAD_TABLES.md:176 registra a reativacao.
+--      20261216110000_ab_tests_registro_de_decisoes.sql
+--        -> da funcao real a ab_tests (registro de decisoes de teste).
+--      Leitura ativa: CadenceMetricsPanel, TelemetriaDoVendedorCard,
+--      CalibracaoPorEtapaPanel, InspecoesDePipelineCard, SinaisDeRiscoCard,
+--      InsightsDeIaCard, QualificacaoMqlCard, CohortAnalysesPanel,
+--      ProductUsageEventsPanel, AdminCoachingConfigPage,
+--      AdminExperimentosPage, useCriticalMoments, useRacePreferencesSync,
+--      useSDRPerformanceSettings.
 --
--- RISCO
--- Irreversível. Nenhuma das 22 tem escritor interno (function/trigger/cron)
--- nem leitor em código de aplicação, mas um job externo (n8n, ferramenta de
--- integração) poderia escrever sem deixar rastro no repo — por isso a guarda
--- abaixo e por isso o procedimento pede observação antes do merge.
+-- 3. Medicao real em producao durante a aplicacao desta cadeia: so tinham linha
+--    as duas que ganharam produtor (cadence_advanced_stats=2,
+--    salesperson_performance_telemetry=168). A guarda da versao anterior pegou
+--    exatamente isso e abortou antes de qualquer DROP - funcionou como devia.
+--
+-- Remover tabela morta de verdade segue o procedimento da secao C do
+-- DEAD_TABLES.md (30 dias de observacao) e nasce como migration propria, com
+-- lista curta e medicao nova. Nao reaproveita esta classificacao.
+--
+-- Esta versao nunca chegou ao ledger: a anterior abortou na guarda e nao foi
+-- registrada, por isso a reescrita e legitima. Se ja estiver aplicada, o corpo
+-- abaixo e inerte.
 -- ============================================================================
 
 DO $$
-DECLARE
-  v_tabela text;
-  v_count bigint;
-  v_com_linhas text[] := ARRAY[]::text[];
 BEGIN
-  FOR v_tabela IN SELECT unnest(ARRAY[
-    'ab_tests', 'ai_sales_insights', 'cadence_advanced_stats',
-    'call_intelligence_triggers', 'call_metric_benchmarks', 'cohort_analyses',
-    'critical_moment_notifications', 'deal_risk_signals',
-    'enriched_company_intelligence', 'experiment_assignments',
-    'experiment_variants', 'experiments', 'mql_qualifications',
-    'pipeline_inspections', 'pricing_rules', 'product_stock_log',
-    'product_usage_events', 'race_user_preferences',
-    'salesperson_performance_telemetry', 'sdr_performance_settings',
-    'win_calibration_buckets', 'win_probability_deal_calibrations'
-  ])
-  LOOP
-    EXECUTE format('SELECT count(*) FROM public.%I', v_tabela) INTO v_count;
-    IF v_count > 0 THEN
-      v_com_linhas := array_append(v_com_linhas, v_tabela || '=' || v_count);
-    END IF;
-  END LOOP;
-
-  IF array_length(v_com_linhas, 1) > 0 THEN
-    RAISE EXCEPTION 'abortado: tabela(s) com linhas desde a classificacao de 24/11/2026: %',
-      array_to_string(v_com_linhas, ', ');
-  END IF;
+  RAISE NOTICE 'drop_tabelas_orfas: desarmado - as 22 tabelas da classificacao de 24/11/2026 ganharam produtor/leitor (DEAD_TABLES.md secao E); nada foi removido';
 END $$;
-
-DROP TABLE IF EXISTS public.experiment_assignments;
-DROP TABLE IF EXISTS public.experiment_variants;
-DROP TABLE IF EXISTS public.experiments;
-DROP TABLE IF EXISTS public.enriched_company_intelligence CASCADE;
-DROP TABLE IF EXISTS public.ab_tests;
-DROP TABLE IF EXISTS public.ai_sales_insights;
-DROP TABLE IF EXISTS public.cadence_advanced_stats;
-DROP TABLE IF EXISTS public.call_intelligence_triggers;
-DROP TABLE IF EXISTS public.call_metric_benchmarks;
-DROP TABLE IF EXISTS public.cohort_analyses;
-DROP TABLE IF EXISTS public.critical_moment_notifications;
-DROP TABLE IF EXISTS public.deal_risk_signals;
-DROP TABLE IF EXISTS public.mql_qualifications;
-DROP TABLE IF EXISTS public.pipeline_inspections;
-DROP TABLE IF EXISTS public.pricing_rules;
-DROP TABLE IF EXISTS public.product_stock_log;
-DROP TABLE IF EXISTS public.product_usage_events;
-DROP TABLE IF EXISTS public.race_user_preferences;
-DROP TABLE IF EXISTS public.salesperson_performance_telemetry;
-DROP TABLE IF EXISTS public.sdr_performance_settings;
-DROP TABLE IF EXISTS public.win_calibration_buckets;
-DROP TABLE IF EXISTS public.win_probability_deal_calibrations;
