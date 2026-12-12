@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
+
+
+### Correções
+
+* desarma o DROP das tabelas orfas classificadas ([#1278](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1278)) ([f6f859c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f6f859cc8e8c8a2906589261c4bfc3d5d3f0f4cd))
+* torna aplicavel a FK da trilha de conversao de orcamento ([#1275](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1275)) ([f1515fb](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f1515fb434e5f0d107061204f5f7fbc85f5435ba))
+
 ## [1.14.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.13.0...promo-champions-v2-v1.14.0) (2026-12-11)
 
 
