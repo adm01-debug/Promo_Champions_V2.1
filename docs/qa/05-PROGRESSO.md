@@ -177,7 +177,7 @@ Exemplo:
 - [x] 141 — Corrigir o reenvio da preferência antiga em `useSyncedSetting` — onda 5 — Alta - PR #667 - reconcile do useSyncedSetting le valor corrente e trata empate
 - [x] 142 — Avisar quando a conversa do assistente não for gravada — onda 5 — Média - PR #668 - aviso na conversa quando a mensagem do assistente nao for salva
 - [ ] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta
-- [ ] 144 — Tirar o mock que substitui a regra sob teste — onda 5 — Alta
+- [x] 144 — Tirar o mock que substitui a regra sob teste — onda 5 — Alta — PR #1289 - `auth-navigation.spec.ts` ganhou o describe "Guard de rota" com sessao real: papel lido de `user_roles` com a propria sessao E2E, vendedor em `/audit-logs` cai em `/acesso-negado` e o POST em `access_denied_logs` responde < 400, admin abre sem redirect nem negativa; sem credencial o describe e skipado explicitamente. Os casos de mock continuam, mas declarados como smoke de API stubada
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
 - [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
