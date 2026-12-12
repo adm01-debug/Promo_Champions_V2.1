@@ -143,7 +143,7 @@ Exemplo:
 - [x] 110 — Dar entrada no menu às duas telas de alerta de webhook — onda 4 — Média — PR #707 - 2 passed em AdminQuickLinks (alertas de webhook no Acesso Rapido); contraprova 2 failed
 - [x] 111 — Dar entrada no menu às telas de conformidade (LGPD e opt-out) — onda 4 — Alta — PR #710 - 18 passed (LGPD e supressao de e-mails admin-only, travado por routeAccess.test.ts); contraprova 2 failed
 - [x] 112 — Remover a página de teste de retentativa de produção — onda 4 — Média — PR #704 - /admin/retry-test-status e o hook orfao removidos; gate no-orphans do dependency-cruiser segue verde
-- [ ] 113 — Varrer as 24 rotas órfãs e decidir cada uma — onda 4 — Média
+- [x] 113 — Varrer as 24 rotas órfãs e decidir cada uma — onda 4 — **Concluída**: nenhuma rota removida (link vivo fora do sistema). A única órfã real, `/admin/regras-comissao`, ganhou entrada no Acesso Rápido (`AdminQuickLinks.tsx`), ao lado de "Comissões". A causa dos falsos positivos recorrentes foi corrigida: o gerador do inventário agora lê `AdminQuickLinks.tsx` (`lerAtalhos`), cada URL tem `atalhos`, `fora_do_menu` caiu de 21 para 18 e entrou a checagem `atalho_sem_rota` (0 no repo). `npm run check:rotas` roda no CI e reprova `rotas.json` desatualizado — provado com drift (`exit 1`) e limpo (`exit 0`). Ver `docs/qa/06-ROTAS-FORA-DO-MENU.md`.
 - [ ] 114 — Fazer a página pública da corrida dizer o que está acontecendo — onda 4 — Média · **APROV**
 - [ ] 115 — Restringir o painel de vendedor por papel e validar o identificador — onda 4 — Média · **APROV**
 - [ ] 116 — Ligar a recompensa de cadência ao provedor que falta — onda 4 — Média · **APROV**

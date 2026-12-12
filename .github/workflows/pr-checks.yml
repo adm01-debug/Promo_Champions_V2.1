@@ -184,6 +184,14 @@ jobs:
       - name: Superfície pública das edge functions não divergiu
         run: npm run check:superficie-edge
 
+      # Etapa 113 (docs/qa/06-ROTAS-FORA-DO-MENU.md): o inventario de rotas e a
+      # fonte de consulta dos agentes, mas o doc prometia que o gerador leria o
+      # Acesso Rapido do admin e ele nao lia — por isso os mesmos 12 falsos
+      # positivos voltavam a cada auditoria. Agora ele le e o --check impede o
+      # rotas.json commitado de divergir do codigo.
+      - name: Inventário de rotas em dia
+        run: npm run check:rotas
+
   # Gate de higiene de migrations (pacote auditoria DB/integridade):
   # nomenclatura ^\d{8,14}_.*\.sql$, versões únicas, sem arquivo vazio; em PR,
   # migration nova exige versão estritamente maior que a base, CREATE TABLE

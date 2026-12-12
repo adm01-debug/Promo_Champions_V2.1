@@ -120,3 +120,28 @@ Tratamento seguido nesta entrega: entrada em `AdminQuickLinks.tsx`, ao lado de "
 - Próxima varredura: incluir `AdminQuickLinks.tsx` no gerador do inventário. Hoje ele só lê a sidebar, e
   é por isso que 12 rotas aparecem como "fora do menu" sem estarem órfãs. Sem esse ajuste, toda auditoria
   futura redescobre os mesmos 12 falsos positivos.
+
+### Cumprido em 12/12/2026 — o gerador agora lê o Acesso Rápido
+
+`scripts/inventario/gerar-rotas.mjs` passou a tratar `src/components/admin/AdminQuickLinks.tsx` como porta
+de entrada (`lerAtalhos`, `ARQ_ATALHOS`). Cada URL do inventário ganhou `atalhos: [{ rotulo }]`, e
+`fora_do_menu` deixou de contar rota alcançável pelo Acesso Rápido:
+
+| Medida | Antes | Depois |
+|---|---|---|
+| `resumo.urls_fora_do_menu` | 21 | **18** |
+| `resumo.urls_com_atalho` (chave nova) | — | 27 |
+| `resumo.problemas` | 0 | 0 |
+
+As 3 que saíram da lista (`/admin/analise-credito`, `/admin/design-inbound`, `/admin/platform-slo`) já
+estavam ligadas pelo Acesso Rápido e só apareciam ali porque o gerador não lia esse arquivo. As 18
+restantes não têm menu **nem** atalho — são alcançáveis por link dentro de outra tela ou são telas de
+fluxo (`/auth`, `/reset-password`, `/acesso-negado`, `/dashboard`, `/docs`).
+
+Também entrou a checagem `atalho_sem_rota` em `problemas`: atalho do Acesso Rápido apontando para `<Route>`
+inexistente agora quebra a varredura. Resultado no repo: **0** — os 27 atalhos apontam para rota real.
+
+E a causa de a promessa acima não ter sobrevivido virou guarda: `npm run check:rotas`
+(`gerar-rotas.mjs --check`) roda no job de guardas do `pr-checks.yml`, então `rotas.json` commitado não
+pode divergir do código. Provado nos dois sentidos: com o arquivo alterado o passo sai `exit 1`
+(*"rotas.json desatualizado"*); restaurado, `exit 0` (*"em dia"*).
