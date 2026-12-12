@@ -59,9 +59,10 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  -- `has_role` exige `_user_id = auth.uid()`, e `auth.uid()` é NULL quando quem
-  -- chama é service_role (edge function). Sem a primeira condição, o próprio cron
-  -- recebia 'access denied' — era o defeito que mantinha o alerter de cron morto.
+  -- `has_role` (versão de 20261005160000) exige `_user_id = auth.uid()`, e
+  -- `auth.uid()` é NULL quando quem chama é service_role (edge function). Sem a
+  -- primeira condição a RPC passa a negar acesso ao próprio cron no instante em
+  -- que aquela migration for aplicada — por isso a guarda explícita aqui.
   IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role'
      AND NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied';
@@ -100,9 +101,10 @@ AS $$
 DECLARE
   _marked INTEGER;
 BEGIN
-  -- `has_role` exige `_user_id = auth.uid()`, e `auth.uid()` é NULL quando quem
-  -- chama é service_role (edge function). Sem a primeira condição, o próprio cron
-  -- recebia 'access denied' — era o defeito que mantinha o alerter de cron morto.
+  -- `has_role` (versão de 20261005160000) exige `_user_id = auth.uid()`, e
+  -- `auth.uid()` é NULL quando quem chama é service_role (edge function). Sem a
+  -- primeira condição a RPC passa a negar acesso ao próprio cron no instante em
+  -- que aquela migration for aplicada — por isso a guarda explícita aqui.
   IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role'
      AND NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied';
@@ -126,10 +128,11 @@ REVOKE ALL ON FUNCTION public.fn_admin_mark_error_logs_alerted(UUID[], INTEGER) 
 GRANT EXECUTE ON FUNCTION public.fn_admin_mark_error_logs_alerted(UUID[], INTEGER) TO service_role;
 
 -- 4. Correção do alerter vizinho ---------------------------------------------
--- `cron-failure-alerter` chama esta RPC com service_role; desde
--- 20261005160000_restrict_role_helpers_to_self a guarda `has_role(auth.uid(),...)`
--- devolve FALSE nesse contexto e a função respondia 'access denied' — o job
--- rodava a cada 10 min e nunca alertava nada. Mesma guarda corrigida.
+-- `cron-failure-alerter` chama esta RPC com service_role. A guarda original
+-- `has_role(auth.uid(),'admin')` devolve FALSE nesse contexto na versão vigente
+-- de `has_role` (20261005160000_restrict_role_helpers_to_self) — provado em
+-- Postgres descartável. Produção ainda responde `[]` porque aquela migration não
+-- foi aplicada; aplicada sem esta correção, o job passaria a falhar todo tick.
 CREATE OR REPLACE FUNCTION public.fn_admin_get_new_cron_failures(_since_minutes INTEGER DEFAULT 30)
 RETURNS TABLE (
   jobid BIGINT,
