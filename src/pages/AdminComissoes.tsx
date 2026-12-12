@@ -24,7 +24,15 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle, XCircle, Search, FileText, Wallet, Settings } from 'lucide-react';
+import {
+  CheckCircle,
+  XCircle,
+  Search,
+  FileText,
+  Wallet,
+  Settings,
+  AlertTriangle,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   useAllCommissions,
@@ -34,6 +42,168 @@ import {
 } from '@/hooks/useCommissions';
 
 type SelectedCommission = Commission & { targetStatus: CommissionStatus };
+
+function CommissionDetailsDialog({
+  open,
+  onOpenChange,
+  commission,
+  notes,
+  onNotesChange,
+  onConfirm,
+  isPending,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  commission: SelectedCommission | null;
+  notes: string;
+  onNotesChange: (notes: string) => void;
+  onConfirm: () => void;
+  isPending: boolean;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="glass border-white/10 shadow-2xl">
+        <DialogHeader>
+          <DialogTitle className="text-section-title italic uppercase tracking-tighter">
+            {commission?.targetStatus
+              ? `Atualizar para ${statusBadge[commission.targetStatus as CommissionStatus].label}`
+              : 'Detalhes da Comissão'}
+          </DialogTitle>
+          <DialogDescription className="text-xs">
+            Vendedor: {commission?.salespeople?.name} | Valor:{' '}
+            {formatBRL(commission?.commission_amount ?? 0, { decimals: 2 })}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          {commission?.needs_review && (
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                <strong className="font-black uppercase tracking-widest">
+                  Revisar antes de continuar:{' '}
+                </strong>
+                {commission.review_reason ||
+                  'a venda associada mudou depois que esta comissão foi criada.'}
+              </span>
+            </div>
+          )}
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Notas de Pagamento / Observações
+            </label>
+            <Textarea
+              placeholder="Insira notas sobre o pagamento, comprovantes ou justificativas..."
+              className="bg-white/5 border-white/10 min-h-[100px] text-sm"
+              value={notes}
+              onChange={e => onNotesChange(e.target.value)}
+              readOnly={!commission?.targetStatus}
+            />
+          </div>
+
+          {commission?.approved_at && (
+            <div className="p-3 rounded-lg bg-white/5 border border-white/5 text-[10px] space-y-1">
+              <p className="flex justify-between">
+                <span className="text-muted-foreground uppercase tracking-widest">
+                  Aprovado em:
+                </span>
+                <span className="font-bold">
+                  {format(new Date(commission.approved_at), 'dd/MM/yyyy HH:mm')}
+                </span>
+              </p>
+              {commission.paid_at && (
+                <p className="flex justify-between">
+                  <span className="text-muted-foreground uppercase tracking-widest">
+                    Pago em:
+                  </span>
+                  <span className="font-bold">
+                    {format(new Date(commission.paid_at), 'dd/MM/yyyy HH:mm')}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="ghost"
+            onClick={() => onOpenChange(false)}
+            className="text-[10px] font-black uppercase tracking-widest"
+          >
+            Fechar
+          </Button>
+          {commission?.targetStatus && (
+            <Button
+              onClick={onConfirm}
+              disabled={isPending}
+              className="gradient-primary text-[10px] font-black uppercase tracking-widest px-8"
+            >
+              Confirmar Alteração
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CommissionRowActions({
+  commission,
+  onAction,
+  onDetails,
+}: {
+  commission: Commission;
+  onAction: (commission: Commission, status: CommissionStatus) => void;
+  onDetails: (commission: Commission) => void;
+}) {
+  return (
+    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {commission.status === 'pending' && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-400/10"
+          onClick={() => onAction(commission, 'approved')}
+          title="Aprovar"
+        >
+          <CheckCircle className="h-4 w-4" />
+        </Button>
+      )}
+      {commission.status === 'approved' && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+          onClick={() => onAction(commission, 'paid')}
+          title="Marcar como Paga"
+        >
+          <Wallet className="h-4 w-4" />
+        </Button>
+      )}
+      {(commission.status === 'pending' || commission.status === 'approved') && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-rose-400 hover:text-rose-300 hover:bg-rose-400/10"
+          onClick={() => onAction(commission, 'cancelled')}
+          title="Cancelar"
+        >
+          <XCircle className="h-4 w-4" />
+        </Button>
+      )}
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-8 w-8 text-muted-foreground hover:text-white"
+        onClick={() => onDetails(commission)}
+        title="Ver Detalhes"
+      >
+        <FileText className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
@@ -89,6 +259,12 @@ export default function AdminComissoes() {
 
   const handleAction = (commission: Commission, status: CommissionStatus) => {
     setSelectedCommission({ ...commission, targetStatus: status });
+    setNotes(commission.payment_notes || '');
+    setIsDialogOpen(true);
+  };
+
+  const handleDetails = (commission: Commission) => {
+    setSelectedCommission({ ...commission, targetStatus: commission.status });
     setNotes(commission.payment_notes || '');
     setIsDialogOpen(true);
   };
@@ -232,7 +408,10 @@ export default function AdminComissoes() {
                       filteredCommissions.map(c => (
                         <TableRow
                           key={c.id}
-                          className="border-white/5 hover:bg-white/5 transition-colors group"
+                          className={cn(
+                            'border-white/5 hover:bg-white/5 transition-colors group',
+                            c.needs_review && 'bg-amber-500/5 hover:bg-amber-500/10'
+                          )}
                         >
                           <TableCell>
                             <span className="font-bold text-sm">
@@ -266,65 +445,34 @@ export default function AdminComissoes() {
                             </span>
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'text-[9px] font-black uppercase tracking-widest px-3 py-1',
-                                statusBadge[c.status].className
+                            <div className="flex items-center gap-1.5">
+                              <Badge
+                                variant="outline"
+                                className={cn(
+                                  'text-[9px] font-black uppercase tracking-widest px-3 py-1',
+                                  statusBadge[c.status].className
+                                )}
+                              >
+                                {statusBadge[c.status].label}
+                              </Badge>
+                              {c.needs_review && (
+                                <span
+                                  title={
+                                    c.review_reason ||
+                                    'Venda associada mudou após esta comissão — revisar antes de aprovar/pagar.'
+                                  }
+                                >
+                                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />
+                                </span>
                               )}
-                            >
-                              {statusBadge[c.status].label}
-                            </Badge>
+                            </div>
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              {c.status === 'pending' && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-400/10"
-                                  onClick={() => handleAction(c, 'approved')}
-                                  title="Aprovar"
-                                >
-                                  <CheckCircle className="h-4 w-4" />
-                                </Button>
-                              )}
-                              {c.status === 'approved' && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
-                                  onClick={() => handleAction(c, 'paid')}
-                                  title="Marcar como Paga"
-                                >
-                                  <Wallet className="h-4 w-4" />
-                                </Button>
-                              )}
-                              {(c.status === 'pending' || c.status === 'approved') && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-rose-400 hover:text-rose-300 hover:bg-rose-400/10"
-                                  onClick={() => handleAction(c, 'cancelled')}
-                                  title="Cancelar"
-                                >
-                                  <XCircle className="h-4 w-4" />
-                                </Button>
-                              )}
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="h-8 w-8 text-muted-foreground hover:text-white"
-                                onClick={() => {
-                                  setSelectedCommission({ ...c, targetStatus: c.status });
-                                  setNotes(c.payment_notes || '');
-                                  setIsDialogOpen(true);
-                                }}
-                                title="Ver Detalhes"
-                              >
-                                <FileText className="h-4 w-4" />
-                              </Button>
-                            </div>
+                            <CommissionRowActions
+                              commission={c}
+                              onAction={handleAction}
+                              onDetails={handleDetails}
+                            />
                           </TableCell>
                         </TableRow>
                       ))
@@ -337,78 +485,15 @@ export default function AdminComissoes() {
         </div>
       </PageTransition>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="glass border-white/10 shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-section-title italic uppercase tracking-tighter">
-              {selectedCommission?.targetStatus
-                ? `Atualizar para ${statusBadge[selectedCommission.targetStatus as CommissionStatus].label}`
-                : 'Detalhes da Comissão'}
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              Vendedor: {selectedCommission?.salespeople?.name} | Valor:{' '}
-              {formatBRL(selectedCommission?.commission_amount ?? 0, { decimals: 2 })}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Notas de Pagamento / Observações
-              </label>
-              <Textarea
-                placeholder="Insira notas sobre o pagamento, comprovantes ou justificativas..."
-                className="bg-white/5 border-white/10 min-h-[100px] text-sm"
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                readOnly={!selectedCommission?.targetStatus}
-              />
-            </div>
-
-            {selectedCommission?.approved_at && (
-              <div className="p-3 rounded-lg bg-white/5 border border-white/5 text-[10px] space-y-1">
-                <p className="flex justify-between">
-                  <span className="text-muted-foreground uppercase tracking-widest">
-                    Aprovado em:
-                  </span>
-                  <span className="font-bold">
-                    {format(new Date(selectedCommission.approved_at), 'dd/MM/yyyy HH:mm')}
-                  </span>
-                </p>
-                {selectedCommission.paid_at && (
-                  <p className="flex justify-between">
-                    <span className="text-muted-foreground uppercase tracking-widest">
-                      Pago em:
-                    </span>
-                    <span className="font-bold">
-                      {format(new Date(selectedCommission.paid_at), 'dd/MM/yyyy HH:mm')}
-                    </span>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="ghost"
-              onClick={() => setIsDialogOpen(false)}
-              className="text-[10px] font-black uppercase tracking-widest"
-            >
-              Fechar
-            </Button>
-            {selectedCommission?.targetStatus && (
-              <Button
-                onClick={confirmAction}
-                disabled={updateStatus.isPending}
-                className="gradient-primary text-[10px] font-black uppercase tracking-widest px-8"
-              >
-                Confirmar Alteração
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CommissionDetailsDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        commission={selectedCommission}
+        notes={notes}
+        onNotesChange={setNotes}
+        onConfirm={confirmAction}
+        isPending={updateStatus.isPending}
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { alertFromEmail } from '../_shared/alert-escalation.ts';
 import { maskEmail } from '../_shared/pii.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
 
 interface LeadSLAViolation {
   id: string;
@@ -229,6 +230,11 @@ Deno.serve(
           critical_hours: criticalHours,
           request_id: ctx.requestId,
         },
+      });
+    } else if (violations.length > 0 && !resendApiKey) {
+      ctx.log('error', 'resend_key_missing');
+      await recordResendUnavailable('check-lead-sla', ctx.requestId, {
+        violations_count: violations.length,
       });
     }
 

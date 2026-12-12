@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.14.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.13.0...promo-champions-v2-v1.14.0) (2026-12-11)
+
+
+### Funcionalidades
+
+* **cadences:** aplica as regras de frequencia no envio ([#1159](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1159)) ([ac54226](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ac54226d667b8f32162c599fac5610d22554c5dd))
+* dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las ([#1165](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1165)) ([abc98dc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/abc98dc9bf6c28ed5dd098bf5e933b7796abd8bf))
+* **db:** resgata as migrations que nunca chegaram a main ([#1157](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1157)) ([e57c3a2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e57c3a2c762f36f4069f202d6ac7a68b99a3924d))
+* **schema:** resgata guarda e gerador do schema.sql da [#1127](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1127) ([#1181](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1181)) ([cd40b73](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cd40b7343b507e8e611268688ecb69da4f5a8303))
+* **sync:** espelha catalogo do Gifts V4 e cadastro de cliente no Singu ([#1161](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1161)) ([8265494](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8265494e5d4b37e7e64dd22749812a184fd581d2))
+
+
+### Correções
+
+* **ci:** deno test do receive-catalog-sync precisa de --allow-net ([#1228](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1228)) ([6927d0f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6927d0fd79272dc5d17d28f8b9f155d01199047c))
+* **ci:** registra check-migrations.test.mjs no automation.config.json (corrige PR [#1222](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1222)) ([#1233](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1233)) ([4d0ff21](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4d0ff21124a02e2154fe56ed284ee7ef04d18a10))
+* **ci:** workflow do dependabot deixa de falhar em toda PR (etapa 254) ([#1134](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1134)) ([5b13e33](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5b13e33bdad36c840cebe0b9bdd66d213b87703a))
+* **db:** agenda o cron que drena a fila de vendas para o Finance ([#1150](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1150)) ([bfe7f31](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bfe7f319beef15f61de06d75ca9d37f8e9932eb0))
+* **db:** allowlist de cron reconcilia a tabela, nao a ancora morta ([#1178](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1178)) ([29da585](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/29da585a3b997bea71dabf224589b80e723e2b82))
+* **db:** cadence_tasks_status_check aceita processing/failed (EX-05) ([#1226](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1226)) ([ec8b895](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ec8b8957e41011e7e51a71bebdd6e3f1379e65c6))
+* **db:** consolida 24 PRs travadas por colisao de versao monotonica das migrations ([#1232](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1232)) ([ad16d64](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ad16d6487f26adc8f968ad6a87632f5c403dcf48))
+* **db:** finaliza as automacoes que nunca chegaram ao cron ([#1151](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1151)) ([1e3cee4](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1e3cee426d94cc221b17139f27b74642c36a7eb4))
+* **db:** nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente ([#1174](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1174)) ([7eba520](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7eba520a3a6943422791da253aa5cd8bccd21f05))
+* **db:** papel anonimo perde acesso a cadeia de orcamento e pedido (etapa 026) ([#1139](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1139)) ([e928db1](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e928db127c2721ed45aea467571bf7db515fc55a))
+* **db:** rejeição de orçamento grava motivo em sales.loss_reason (EX-07) ([#1225](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1225)) ([b13b32e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b13b32eb5259bcee1c9dcde35e368225a3970a5a))
+* **db:** remove funcoes quebradas e fecha a guarda nula da gamificacao ([#1011](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1011) [#1012](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1012) [#1016](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1016)) ([#1074](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1074)) ([3d59037](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/3d5903783c6e30e19eeb7a4cc57716df98d960b7))
+* **db:** renumera migrations das PRs [#1214](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1214) e [#1215](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1215) (colisao de versao) ([#1231](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1231)) ([b4187d0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b4187d0e0b2a5063b96885be6ddd42de6ddd6d2f))
+* destrava os dois gates que estavam vermelhos na propria main ([#1164](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1164)) ([f28693a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f28693a863ff0b0e3e6f3fed94f97a2a2c8173f4))
+* nome acessível no slider de simulação do ticket médio ([#1169](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1169)) ([7879c85](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7879c8522c2ab192c4afb933a709f02734c2d85d))
+* recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) ([#1273](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1273)) ([47fd568](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/47fd5685bf42e25f2301ae196d5cdafe0ac3dac0))
+* relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) ([#1168](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1168)) ([e9cb6df](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e9cb6dfa77562ef7e08ce226cc213838b7eef5fa))
+* **rls:** migration remove policies permissivas de nps_surveys e commercial_approval_requests ([#1230](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1230)) ([aa3f3cb](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/aa3f3cba49f51bd25e3895a3f2f1bb9a77de36c0))
+* sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION ([#1180](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1180)) ([f329ae6](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f329ae6f7a1e0d7798db6e15d3382a07ac2ea132))
+
 ## [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 

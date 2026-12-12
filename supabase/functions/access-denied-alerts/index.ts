@@ -7,6 +7,7 @@ import { alertFromEmail, escalateCriticalAlert } from '../_shared/alert-escalati
 import { maskEmail } from '../_shared/pii.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronJob } from '../_shared/cron-job-auth.ts';
+import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
 
 type LogFn = RequestIdContext['log'];
 
@@ -161,6 +162,7 @@ const handler = withRequestId(
 
     if (!RESEND_API_KEY) {
       log('error', 'resend_key_missing');
+      await recordResendUnavailable('access-denied-alerts', ctx.requestId);
       return new Response(RESEND_MISSING_BODY, {
         status: 503,
         headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },

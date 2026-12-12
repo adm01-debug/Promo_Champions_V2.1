@@ -11,9 +11,10 @@ export interface EligibleBonus extends CommissionBonus {
 }
 
 /**
- * `partial` indica que a leitura de sequência ou da contagem total de vendas
- * falhou e as premiações foram avaliadas com esses valores zerados (QA-061).
- * A receita do mês, que sustenta marcos, continua sendo erro fatal.
+ * `partial` indica que a leitura de sequência, da contagem total de vendas ou
+ * do ranking mensal falhou e as premiações foram avaliadas com esses valores
+ * zerados/nulos (QA-061). A receita do mês, que sustenta marcos, continua
+ * sendo erro fatal.
  */
 export type EligibleBonusesResult = EligibleBonus[] & { partial?: boolean };
 
@@ -125,7 +126,7 @@ export function useEligibleBonuses(salespersonId: string | undefined) {
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
 
-      const [bonusesRes, salesRes, streakRes, allSalesRes] = await Promise.all([
+      const [bonusesRes, salesRes, streakRes, allSalesRes, rankRes] = await Promise.all([
         supabase
           .from('commission_bonuses')
           .select('*')
@@ -146,11 +147,20 @@ export function useEligibleBonuses(salespersonId: string | undefined) {
           .from('sales')
           .select('id', { count: 'exact', head: true })
           .eq('salesperson_id', salespersonId),
+        // Mesma fonte do ranking da equipe (view security-invoker sobre a MV
+        // mensal) — nunca recalcule o rank aqui, ou ele diverge da tela
+        // /ranking que o vendedor vê (ver useCompetitiveRanking.ts).
+        supabase
+          .from('competitive_ranking' as never)
+          .select('rank')
+          .eq('id', salespersonId)
+          .maybeSingle()
+          .returns<{ rank: number | null } | null>(),
       ]);
 
       if (bonusesRes.error) throw bonusesRes.error;
       if (salesRes.error) throw salesRes.error;
-      const partial = Boolean(streakRes.error || allSalesRes.error);
+      const partial = Boolean(streakRes.error || allSalesRes.error || rankRes.error);
 
       // eslint-disable-next-line no-restricted-syntax
       const bonuses = (bonusesRes.data ?? []) as unknown as CommissionBonus[];
@@ -160,13 +170,14 @@ export function useEligibleBonuses(salespersonId: string | undefined) {
       );
       const currentStreak = Number(streakRes.data?.current_streak ?? 0);
       const totalSalesCount = allSalesRes.count ?? 0;
+      const monthlyRank = rankRes.data?.rank ?? null;
 
       const ctx: EvaluationContext = {
         salespersonId,
         mtdRevenue,
         totalSalesCount,
         currentStreak,
-        monthlyRank: null, // pode ser injetado depois via prop
+        monthlyRank,
       };
 
       const result: EligibleBonusesResult = bonuses

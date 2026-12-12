@@ -14,9 +14,25 @@
 //      no mesmo arquivo.
 //   6. Migrations novas não podem conter literais *.supabase.co nem tokens
 //      JWT ('eyJhbGci' é o prefixo base64 de {"alg":"HS256",...}).
+//   7. Migrations novas não podem ter DELETE FROM sem WHERE nem TRUNCATE
+//      (ambos limpam a tabela inteira sem possibilidade de escopo). DROP
+//      TABLE/FUNCTION fica de fora desta regra de propósito: não aceita
+//      WHERE, é uso legítimo e recorrente (ex.: remover função morta), e já
+//      passa por revisão humana obrigatória via AGENTS.md §5.8 (toda DDL
+//      fica com PR aberta para o dono decidir). Escape: comentário
+//      '-- DELETE/TRUNCATE SEM WHERE: INTENCIONAL' em qualquer linha do
+//      arquivo.
+//
+//   8. (aviso, não bloqueia) PR que adiciona migration e não toca
+//      supabase/schema.sql gera ::warning::. schema.sql é a rede de segurança
+//      do schema (migrations não replayam — ver cabeçalho do arquivo) e
+//      envelhece sozinho se nada cobrar a regeneração. Fica aviso, não erro:
+//      a regeneração depende de introspecção do banco de produção, que não
+//      roda neste gate, e bloquear todo PR de migration até lá travaria toda
+//      a fila de PRs abertas que já adicionam migration sem tocar schema.sql.
 //
 // Renomeações (status R no diff) só validam o novo nome — não introduzem
-// SQL novo, então as regras 4-6 não se aplicam.
+// SQL novo, então as regras 4-8 não se aplicam.
 //
 // Uso:
 //   node scripts/check-migrations.mjs                  # invariantes do diretório
@@ -34,6 +50,26 @@ const FORBIDDEN_LITERALS = [
   { pattern: /[a-z0-9-]+\.supabase\.co/gi, label: 'URL *.supabase.co' },
   { pattern: /eyJhbGci[A-Za-z0-9_-]*/g, label: "token JWT (prefixo 'eyJhbGci')" },
 ];
+const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
+
+// Recebe SQL já sem comentários e sem literais de string (structuralView),
+// devolve uma mensagem por statement destrutivo sem escopo encontrado.
+// Statement = texto entre ';' — aproximação suficiente para este gate
+// (mesmo nível de precisão das regras 5-6 acima, que também não fazem
+// parsing completo de SQL); blocos DO $$ ... $$ ainda são cobertos porque
+// cada comando interno também termina em ';'.
+export function findDestructiveWithoutScope(strippedSql) {
+  const problems = [];
+  for (const statement of strippedSql.split(';')) {
+    if (/\bTRUNCATE\b/i.test(statement)) {
+      problems.push("TRUNCATE (limpa a tabela inteira, não aceita WHERE)");
+    }
+    if (/\bDELETE\s+FROM\b/i.test(statement) && !/\bWHERE\b/i.test(statement)) {
+      problems.push('DELETE FROM sem WHERE');
+    }
+  }
+  return problems;
+}
 
 const errors = [];
 const warnings = [];
@@ -141,10 +177,21 @@ if (baseRef) {
       0n,
     );
 
+    // Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff
+    // (qualquer status — M, A, R —, não só nas migrations). O padrão evita
+    // casar outro caminho que só contenha "supabase/schema.sql" como trecho.
+    const SCHEMA_SQL_PATTERN = /(^|\t)supabase\/schema\.sql(\t|$)/m;
+    const schemaSqlTouched = SCHEMA_SQL_PATTERN.test(diff);
+    let addedMigration = null;
+
     for (const line of diff.split('\n')) {
       const [status, ...paths] = line.split('\t');
       const code = status[0];
       const target = code === 'R' ? paths[1] : paths[0];
+
+      if (code === 'A' && target.startsWith(`${MIGRATIONS_DIR}/`) && addedMigration === null) {
+        addedMigration = target;
+      }
 
       if (code === 'R' && target.startsWith(`${MIGRATIONS_DIR}/`)) {
         const name = target.slice(MIGRATIONS_DIR.length + 1);
@@ -184,6 +231,11 @@ if (baseRef) {
           `${target}: CREATE TABLE sem 'ENABLE ROW LEVEL SECURITY' no mesmo arquivo`,
         );
       }
+      if (!DESTRUCTIVE_EXEMPTION.test(content)) {
+        for (const problem of findDestructiveWithoutScope(strippedContent)) {
+          fail(`${target}: ${problem}`);
+        }
+      }
       for (const { pattern, label } of FORBIDDEN_LITERALS) {
         // Reset lastIndex before each test(): RegExp objects with the g flag
         // retain lastIndex state across calls, causing non-deterministic results
@@ -193,6 +245,15 @@ if (baseRef) {
           fail(`${target}: contém literal proibido (${label})`);
         }
       }
+    }
+
+    if (addedMigration !== null && !schemaSqlTouched) {
+      warnings.push(
+        `${addedMigration}: adiciona migration e este PR não toca supabase/schema.sql — ` +
+          'schema.sql é a rede de segurança do schema (migrations não replayam) e fica ' +
+          'mais um passo desatualizado; regenere-o por introspecção do banco de produção ' +
+          'quando puder (Etapa 037, docs/qa/04-PLANO.md).',
+      );
     }
   }
 } else {

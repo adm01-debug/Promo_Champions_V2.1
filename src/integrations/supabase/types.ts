@@ -60,19 +60,64 @@ export type Database = {
       }
       ab_tests: {
         Row: {
+          cadence_ab_test_id: string | null
           created_at: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision: string | null
+          experiment_id: string | null
+          hypothesis: string | null
           id: string
+          learnings: string | null
+          primary_metric: string | null
+          title: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          cadence_ab_test_id?: string | null
           created_at?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          experiment_id?: string | null
+          hypothesis?: string | null
           id?: string
+          learnings?: string | null
+          primary_metric?: string | null
+          title?: string | null
+          updated_at?: string
         }
         Update: {
+          cadence_ab_test_id?: string | null
           created_at?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          experiment_id?: string | null
+          hypothesis?: string | null
           id?: string
+          learnings?: string | null
+          primary_metric?: string | null
+          title?: string | null
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ab_tests_cadence_ab_test_id_fkey"
+            columns: ["cadence_ab_test_id"]
+            isOneToOne: false
+            referencedRelation: "cadence_ab_tests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ab_tests_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "experiments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       access_denied_logs: {
         Row: {
@@ -2871,6 +2916,7 @@ export type Database = {
           is_active: boolean | null
           target_asset_id: string | null
           trigger_keyword: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -2880,6 +2926,7 @@ export type Database = {
           is_active?: boolean | null
           target_asset_id?: string | null
           trigger_keyword: string
+          updated_at?: string
         }
         Update: {
           action_type?: string | null
@@ -2888,6 +2935,7 @@ export type Database = {
           is_active?: boolean | null
           target_asset_id?: string | null
           trigger_keyword?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -4368,6 +4416,7 @@ export type Database = {
           last_enrichment_id: string | null
           last_interaction_at: string | null
           lat: number | null
+          lead_score: number | null
           lead_source: string | null
           lng: number | null
           name: string
@@ -4394,6 +4443,7 @@ export type Database = {
           last_enrichment_id?: string | null
           last_interaction_at?: string | null
           lat?: number | null
+          lead_score?: number | null
           lead_source?: string | null
           lng?: number | null
           name: string
@@ -4419,6 +4469,7 @@ export type Database = {
           last_enrichment_id?: string | null
           last_interaction_at?: string | null
           lat?: number | null
+          lead_score?: number | null
           lead_source?: string | null
           lng?: number | null
           name?: string
@@ -4601,6 +4652,7 @@ export type Database = {
           dimension_name: string
           id: string
           is_active: boolean | null
+          updated_at: string
           weight: number | null
         }
         ComputedFields: never
@@ -4610,6 +4662,7 @@ export type Database = {
           dimension_name: string
           id?: string
           is_active?: boolean | null
+          updated_at?: string
           weight?: number | null
         }
         Update: {
@@ -4618,6 +4671,7 @@ export type Database = {
           dimension_name?: string
           id?: string
           is_active?: boolean | null
+          updated_at?: string
           weight?: number | null
         }
         Relationships: []
@@ -13219,6 +13273,7 @@ export type Database = {
           min_margin_pct: number | null
           product_id: string | null
           target_position: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -13229,6 +13284,7 @@ export type Database = {
           min_margin_pct?: number | null
           product_id?: string | null
           target_position?: string | null
+          updated_at?: string
         }
         Update: {
           auto_apply?: boolean | null
@@ -13238,6 +13294,7 @@ export type Database = {
           min_margin_pct?: number | null
           product_id?: string | null
           target_position?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -13266,6 +13323,7 @@ export type Database = {
           name: string
           product_id: string | null
           rule_type: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -13277,6 +13335,7 @@ export type Database = {
           name: string
           product_id?: string | null
           rule_type: string
+          updated_at?: string
         }
         Update: {
           active?: boolean | null
@@ -13287,6 +13346,7 @@ export type Database = {
           name?: string
           product_id?: string | null
           rule_type?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -16083,6 +16143,33 @@ export type Database = {
           },
         ]
       }
+      report_embed_rate: {
+        Row: {
+          hit_at: string
+          id: string
+          token_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          hit_at?: string
+          id?: string
+          token_id: string
+        }
+        Update: {
+          hit_at?: string
+          id?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_embed_rate_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "report_embed_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_embed_tokens: {
         Row: {
           allowed_origins: string[]
@@ -16091,6 +16178,8 @@ export type Database = {
           expires_at: string | null
           id: string
           last_viewed_at: string | null
+          rate_limit_per_minute: number
+          rate_limit_window_seconds: number
           report_id: string
           revoked: boolean
           token: string
@@ -16104,6 +16193,8 @@ export type Database = {
           expires_at?: string | null
           id?: string
           last_viewed_at?: string | null
+          rate_limit_per_minute?: number
+          rate_limit_window_seconds?: number
           report_id: string
           revoked?: boolean
           token: string
@@ -16116,6 +16207,8 @@ export type Database = {
           expires_at?: string | null
           id?: string
           last_viewed_at?: string | null
+          rate_limit_per_minute?: number
+          rate_limit_window_seconds?: number
           report_id?: string
           revoked?: boolean
           token?: string
@@ -17029,6 +17122,57 @@ export type Database = {
           },
         ]
       }
+      sales_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          event: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          order_id: string
+          payload: NonNullable<Json>
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          event?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id: string
+          payload: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          event?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          payload?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_streaks: {
         Row: {
           current_streak: number
@@ -17154,57 +17298,6 @@ export type Database = {
             columns: ["current_owner_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      sales_outbox: {
-        Row: {
-          attempts: number
-          created_at: string
-          delivered_at: string | null
-          event: string
-          id: string
-          last_error: string | null
-          next_attempt_at: string
-          order_id: string
-          payload: NonNullable<Json>
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          attempts?: number
-          created_at?: string
-          delivered_at?: string | null
-          event?: string
-          id?: string
-          last_error?: string | null
-          next_attempt_at?: string
-          order_id: string
-          payload: NonNullable<Json>
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          attempts?: number
-          created_at?: string
-          delivered_at?: string | null
-          event?: string
-          id?: string
-          last_error?: string | null
-          next_attempt_at?: string
-          order_id?: string
-          payload?: NonNullable<Json>
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sales_outbox_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -24652,6 +24745,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      admin_settle_performance_bets: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_top_queries: {
         Args: { _limit?: number }
         Returns: {
@@ -24662,16 +24759,6 @@ export type Database = {
           query: string
           rows_returned: number
           total_exec_ms: number
-        }[]
-      }
-      aggregate_sales_stats: {
-        Args: { end_date: string; start_date: string; user_id: string }
-        Returns: {
-          total_deals: number
-          total_value: number
-          win_rate: number
-          won_deals: number
-          won_value: number
         }[]
       }
       anonymize_data_subject: {
@@ -24717,7 +24804,7 @@ export type Database = {
       }
       approve_agent_run: { Args: { _run_id: string }; Returns: undefined }
       archive_old_activities: { Args: { p_days_old?: number }; Returns: number }
-      archive_old_data: { Args: { days_old: number }; Returns: number }
+      assign_cadence_variant: { Args: { _ab_test_id: string }; Returns: string }
       assign_task_to_squad: {
         Args: {
           _catalog_id: string
@@ -24784,10 +24871,7 @@ export type Database = {
       }
       bulk_transition_sale_status: {
         Args: { p_new_status: string; p_sale_ids: string[] }
-        Returns: {
-          p_updated: number
-          p_skipped: Json
-        }
+        Returns: Record<string, unknown>
       }
       bulk_update_deal_stages: {
         Args: { p_deal_ids: string[]; p_new_stage: string }
@@ -24819,11 +24903,7 @@ export type Database = {
           positive_factors: Json
         }[]
       }
-      calculate_deal_health_score: {
-        Args: { p_deal_id: string }
-        Returns: number
-      }
-      calculate_deal_probability: { Args: { deal_id: string }; Returns: number }
+      calculate_deal_risk_score: { Args: { p_sale_id: string }; Returns: Json }
       calculate_lead_distribution: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -24836,18 +24916,11 @@ export type Database = {
           total_revenue: number
         }[]
       }
-      calculate_team_performance: {
-        Args: { p_end_date: string; p_start_date: string; p_team_id: string }
-        Returns: {
-          avg_deal_size: number
-          deals_count: number
-          revenue: number
-          user_email: string
-          user_id: string
-          win_rate: number
-        }[]
-      }
       canonical_phone_key: { Args: { p_phone: string }; Returns: string }
+      capture_salesperson_telemetry: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       check_2fa_failed_attempts: {
         Args: { p_user_id: string }
         Returns: number
@@ -24868,6 +24941,7 @@ export type Database = {
           reset_at: string
         }[]
       }
+      check_report_embed_rate: { Args: { _token_id: string }; Returns: boolean }
       check_sla_violations: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -24916,10 +24990,6 @@ export type Database = {
         Returns: Json
       }
       claim_winloss_outbox: { Args: { p_limit?: number }; Returns: Json }
-      cleanup_deleted_records: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       cleanup_expired_narrative_cache: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -24959,6 +25029,28 @@ export type Database = {
           p_start: string
         }
         Returns: number
+      }
+      compute_cohort_retention: {
+        Args: { _cohort_id: string; _periods?: number }
+        Returns: {
+          cohort_period: string
+          customers: number
+          period_offset: number
+          retention_pct: number
+        }[]
+      }
+      compute_customer_health_v2: {
+        Args: { _account_id: string }
+        Returns: {
+          account_id: string
+          csat_factor: number
+          health_score: number
+          nps_factor: number
+          recommended_action: string
+          renewal_factor: number
+          ticket_factor: number
+          usage_factor: number
+        }[]
       }
       compute_forecast_rollup: {
         Args: { _horizon_days?: number }
@@ -25009,6 +25101,13 @@ export type Database = {
         }
         Returns: string
       }
+      create_winloss_webhook_subscription: {
+        Args: { p_events: string[]; p_url: string }
+        Returns: {
+          id: string
+          secret: string
+        }[]
+      }
       declare_step_winner: {
         Args: { _step_id: string; _variant_label: string }
         Returns: boolean
@@ -25057,6 +25156,10 @@ export type Database = {
       }
       disable_sms: { Args: Record<PropertyKey, never>; Returns: boolean }
       disable_totp: { Args: Record<PropertyKey, never>; Returns: boolean }
+      encerrar_cadencias_no_prazo: {
+        Args: { p_agora?: string }
+        Returns: number
+      }
       enforce_telemetry_retention: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -25069,10 +25172,6 @@ export type Database = {
           p_source_table: string
         }
         Returns: boolean
-      }
-      encerrar_cadencias_no_prazo: {
-        Args: { p_agora?: string }
-        Returns: number
       }
       enroll_quote_in_cadence: {
         Args: { _cadence_id: string; _prioridade?: string; _quote_id: string }
@@ -25402,15 +25501,6 @@ export type Database = {
       generate_mfa_backup_codes: {
         Args: Record<PropertyKey, never>
         Returns: string[]
-      }
-      generate_sales_forecast: {
-        Args: { p_periods?: number; p_user_id?: string }
-        Returns: {
-          confidence_level: string
-          forecasted_revenue: number
-          period_end: string
-          period_start: string
-        }[]
       }
       gerar_codigo_sms_mfa: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ab_test_results: {
@@ -25778,6 +25868,7 @@ export type Database = {
         Returns: boolean
       }
       increment_combo: { Args: { p_salesperson_id: string }; Returns: boolean }
+      increment_embed_view: { Args: { p_token_id: string }; Returns: undefined }
       increment_goal_progress: {
         Args: { p_goal_id: string; p_increment?: number }
         Returns: boolean
@@ -26008,10 +26099,6 @@ export type Database = {
         Args: { _contact_id: string; _contact_type: string }
         Returns: number
       }
-      reconcile_forecast_accuracy: {
-        Args: { _days?: number }
-        Returns: undefined
-      }
       record_email_opt_out: {
         Args: {
           _email: string
@@ -26062,6 +26149,10 @@ export type Database = {
       record_successful_login_attempt: {
         Args: { p_user_agent?: string }
         Returns: undefined
+      }
+      refresh_cadence_advanced_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       refresh_cron_job_last_run: {
         Args: Record<PropertyKey, never>
@@ -26349,7 +26440,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      update_client_score: { Args: { client_id: string }; Returns: undefined }
       update_lead_score: { Args: { client_id: string }; Returns: undefined }
       update_own_profile: {
         Args: { p_avatar_url?: string; p_name?: string }

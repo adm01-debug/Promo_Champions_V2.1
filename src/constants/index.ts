@@ -38,6 +38,9 @@ export const DEAL_STATUS = {
  * 'open', valor legado fora do CHECK que ainda é consultado
  * (ex.: useFollowUpData). Coluna canônica: sales.status (texto);
  * deal_status é GENERATED derivado — ver migration 20261001220100.
+ * 'archived' — Etapa 043 (04-PLANO.md) / migration 20261218003000: status
+ * próprio da coluna "Arquivado" do quadro, fora de WON_SALE_STATUSES. Não é
+ * sinônimo de 'closed' (esse continua alias de GANHO do sync Bitrix24).
  */
 export type SaleStatus =
   | 'pending'
@@ -51,6 +54,7 @@ export type SaleStatus =
   | 'closed'
   | 'lost'
   | 'cancelled'
+  | 'archived'
   | 'open';
 
 export const SALE_STATUS_LABELS: Record<string, string> = {

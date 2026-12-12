@@ -7,6 +7,8 @@
     "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
     "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
     "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
+    "schema:regen": "python3 scripts/db/generate-schema-sql.py",
+    "schema:fresh": "node scripts/db/check-schema-sql-fresh.mjs",
     "dev": "vite --host",
     "dev:bun": "bunx vite --host",
     "dev:node": "vite --host",
@@ -143,7 +145,7 @@
     "react-intersection-observer": "^11.0.1",
     "react-leaflet": "^5.0.0",
     "react-markdown": "^10.1.0",
-    "react-resizable-panels": "^4.22.0",
+    "react-resizable-panels": "^4.27.0",
     "react-router-dom": "^7.18.7",
     "react-window": "^2.5.3",
     "recharts": "3.11.3",
@@ -155,16 +157,16 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.3",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.2",
     "@sentry/vite-plugin": "^11.12.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.13",
+    "@testing-library/user-event": "^14.6.14",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -178,7 +180,7 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "husky": "^9.0.0",
     "jsdom": "^31.0.1",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.3",
     "postcss": "^8.5.33",
     "prettier": "^3.9.6",
     "rollup-plugin-visualizer": "^7.3.0",
@@ -211,5 +213,5 @@
     },
     "unzipper": "^0.12.5"
   },
-  "version": "1.13.0"
+  "version": "1.14.0"
 }

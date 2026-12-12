@@ -15,6 +15,7 @@ import {
   unsubscribeFooterHtml,
   unsubscribeHeaders,
 } from "../_shared/unsubscribe.ts";
+import { recordResendUnavailable } from "../_shared/resend-unavailable-alert.ts";
 
 const MAX_EMAIL_LENGTH = 254;
 const MAX_SUBJECT_LENGTH = 200;
@@ -235,6 +236,11 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
   const from = Deno.env.get("BULK_EMAIL_FROM");
   if (!resendApiKey || !from || /[\r\n]/.test(from)) {
     ctx.log("error", "email_provider_not_configured");
+    if (!resendApiKey) {
+      await recordResendUnavailable("send-transactional-email", ctx.requestId, {
+        purpose: payload.purpose,
+      });
+    }
     return json(
       { ok: false, error: "email_provider_not_configured" },
       503,
