@@ -32,7 +32,7 @@ Cobertura que não executa não é cobertura. A coluna "roda em" é o estado med
 | `tests/e2e/rls-scope-salesperson.spec.ts` | salesperson não lê/escreve linhas de terceiros (escopo positivo) | **não roda em PR** — o job `e2e` do `pr-checks.yml` só executa em `workflow_dispatch` (`if: github.event_name == 'workflow_dispatch'`) |
 | `tests/e2e/sales-markup-rls-salesperson.spec.ts` | mascaramento de custos | idem: só `workflow_dispatch` |
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | bloqueios anon/borda | idem: só `workflow_dispatch` |
-| `qa-exhaustive.yml` job `e2e-weekly` | os 4 projetos E2E, semanalmente | **segunda 03:00 UTC** (cron), e o job está vermelho desde 10/12 — ver etapa 040 |
+| `qa-exhaustive.yml` job `e2e-weekly` | os 4 projetos E2E, semanalmente | **segunda 03:00 UTC** (cron). Medido em 12/12: último veredito verde foi 07/12; nas execuções de 09/12 e 10/12 o job terminou `cancelled` e **não produziu veredito** — em 10/12 quem reprovou foi o job irmão `qa-exhaustive`, no passo *Deno — dispatcher & edge contract tests*, e os passos seguintes (build, Lighthouse, a11y) ficaram `skipped` |
 
 Ou seja: a prova automática de escopo por papel em **tela** existe mas não vigia a `main`
 diariamente; quem vigia policy no dia a dia é o `rolePermissions.test.ts` (regra declarada),
