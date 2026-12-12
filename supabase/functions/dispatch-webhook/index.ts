@@ -11,6 +11,7 @@ import {
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
 import { isInternalServiceRequest } from '../_shared/internal-service-auth.ts';
+import { hmacSha256Hex, signWebhookPayload } from '../_shared/webhook-auth.ts';
 
 interface DispatchRequest {
   webhook_id?: string;
@@ -38,20 +39,6 @@ function isSafeWebhookUrl(value: unknown): value is string {
   } catch {
     return false;
   }
-}
-
-async function hmacSign(secret: string, body: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
-  return Array.from(new Uint8Array(sig))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
 }
 
 Deno.serve(
@@ -196,7 +183,13 @@ Deno.serve(
           'X-Webhook-Event': event_type,
           ...((wh.headers as Record<string, string>) || {}),
         };
-        if (wh.secret) headers['X-Webhook-Signature'] = await hmacSign(wh.secret, body);
+        if (wh.secret) {
+          // Legado: HMAC do corpo apenas, mantido para receptores ja integrados.
+          headers['X-Webhook-Signature'] = await hmacSha256Hex(wh.secret, body);
+          const signed = await signWebhookPayload(wh.secret, body);
+          headers['X-Webhook-Timestamp'] = signed.timestamp;
+          headers['X-Webhook-Signature-V2'] = signed.signature;
+        }
 
         let status = 0,
           respBody = '',
