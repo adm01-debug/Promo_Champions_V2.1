@@ -41,6 +41,7 @@ import { ClientContactAlertsWidget } from '@/components/vendedor/ClientContactAl
 import { useNavigate } from 'react-router-dom';
 
 import { formatBRL } from '@/lib/money';
+import { ehUuid } from '@/lib/ops/saudeOperacional';
 interface Sale {
   id: string;
   client_name: string;
@@ -55,6 +56,10 @@ const useVendedorData = (id: string) => {
   return useQuery({
     queryKey: ['vendedor-dashboard', id],
     queryFn: async () => {
+      // O id vem da URL e é interpolado em `.or(...)`: string livre aqui é
+      // porta de entrada de injeção de filtro. Recusa antes de consultar.
+      if (!ehUuid(id)) throw new Error('Identificador de vendedor inválido');
+
       const { data: salesperson, error: spError } = await supabase
         .from('salespeople')
         .select('*')
@@ -219,6 +224,7 @@ const StatCard = ({
 const VendedorDashboard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const idValido = ehUuid(id || '');
   const { data, isLoading, error } = useVendedorData(id || '');
 
   const { salesperson, goal, currentSales, previousSales, allSales } = data || {
@@ -280,7 +286,9 @@ const VendedorDashboard = () => {
       <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
         <div className="text-center">
           <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-          <h2 className="text-section-title mb-2">Vendedor não encontrado</h2>
+          <h2 className="text-section-title mb-2">
+            {idValido ? 'Vendedor não encontrado' : 'Identificador de vendedor inválido'}
+          </h2>
           <Link to="/vendedores">
             <Button variant="outline">Voltar para Vendedores</Button>
           </Link>
