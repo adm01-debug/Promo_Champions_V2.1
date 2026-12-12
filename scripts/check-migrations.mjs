@@ -137,7 +137,13 @@ for (const name of entries) {
 
 for (const name of entries) {
   if (!name.endsWith('.sql')) continue;
-  const sql = readFileSync(join(MIGRATIONS_DIR, name), 'utf8');
+  const raw = readFileSync(join(MIGRATIONS_DIR, name));
+  if (raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) {
+    fail(
+      `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 — remova os três primeiros bytes (BOM quebra ferramentas de replay)`,
+    );
+  }
+  const sql = raw.toString('utf8');
   if (stripComments(sql).trim() === '') {
     fail(`${MIGRATIONS_DIR}/${name}: migration vazia (apenas comentários/espaços)`);
   }
