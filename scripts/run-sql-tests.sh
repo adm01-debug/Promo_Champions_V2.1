@@ -225,6 +225,11 @@ remote_checks() {
   echo "[sql-tests] remote -- grant_anon_views_telemetria_assertions.sql (grant de anon revogado nas views de telemetria)"
   remote_suite_psql grant_anon_views_telemetria_assertions.sql || rc=1
 
+  # Etapa 35: a coleta dos relatorios de CSP so aceita service_role e nao
+  # devolve grant de escrita a anon/authenticated. Declara `-- pre-migration:`.
+  echo "[sql-tests] remote — csp_violation_reports_assertions.sql (coleta de relatorios de CSP fechada)"
+  remote_suite_psql csp_violation_reports_assertions.sql || rc=1
+
   echo "[sql-tests] remote — award_bonus_if_eligible_assertions.sql (concessao de premiacao decide no servidor)"
   remote_suite_psql award_bonus_if_eligible_assertions.sql || rc=1
 

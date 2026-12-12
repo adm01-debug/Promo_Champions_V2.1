@@ -9,8 +9,8 @@
 // Dedupe fica no banco (`fn_admin_get_new_error_logs` só devolve o que ainda não
 // foi alertado; `fn_admin_mark_error_logs_alerted` fecha o ciclo). Se o insert de
 // notificações falhar, nada é marcado — o próximo tick reprocessa.
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
+import { getServiceClient } from "../_shared/auth-client.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateNotificationBatch } from "../_shared/notification-categories.ts";
@@ -66,17 +66,20 @@ Deno.serve(withRequestId("error-log-alerter", async (req, ctx) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceKey) {
-      log("error", "Supabase service credentials missing");
+    let admin;
+    try {
+      // service_role porque o cron nao tem sessao de usuario: ele le
+      // `_internal_secrets` e varre `error_logs` de todos os clientes.
+      admin = getServiceClient("error-log-alerter: cron sem sessao le error_logs de todos os clientes");
+    } catch (error) {
+      log("error", "Supabase service credentials missing", {
+        motivo: error instanceof Error ? error.message : String(error),
+      });
       return new Response(JSON.stringify({ error: "service_not_configured", requestId }), {
         status: 503,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     try {
       const authorized = await isAuthorizedCronRequest(req, async () => {
         const { data, error } = await admin

@@ -88,6 +88,24 @@ não a checagem real, em DevTools, de que nenhuma violação de CSP aparece no
 console ao navegar pela aplicação. **Isso precisa ser feito por alguém com
 acesso a um browser antes ou logo depois do merge desta PR.**
 
+## Atualização (2026-12-12) — a premissa do "só `<meta>`" deixou de valer
+
+A hospedagem migrou para o Vercel e `vercel.json` passou a servir os headers
+reais: `Content-Security-Policy-Report-Only` completa em `/((?!embed/).*)` e no
+bloco `/embed/(.*)` (sem `frame-ancestors`), mais HSTS, `X-Frame-Options`,
+`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP e CORP.
+Confirmado por `curl -I` em `https://promo-champions-v2-1.vercel.app`.
+
+Isso resolve o item 2 abaixo e reabre o que este ADR considerava impossível: o
+modo observar-sem-bloquear agora é viável. A coleta foi entregue junto — a
+política aponta `report-uri`/`report-to` para a edge function `csp-report`, que
+grava em `public.csp_violation_reports` agrupado por fingerprint
+(migration `20261219560000`). **O `'unsafe-eval'` segue fora da política** até
+que os exports de Excel/PDF sejam exercitados num browser real: a evidência
+estática de `exceljs`/`jspdf` continua valendo, mas agora existe um canal para
+saber, com dado, quais diretivas quebrariam a aplicação antes de promovê-la a
+bloqueante.
+
 ## Pendências
 
 1. **Verificação em browser real** (item acima) — quem revisar esta PR deve

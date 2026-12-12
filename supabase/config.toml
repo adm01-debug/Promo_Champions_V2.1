@@ -152,3 +152,10 @@ verify_jwt = false
 # Devolve apenas {presente, tamanho} — nunca o valor. Exige JWT de admin.
 [functions.secrets-health]
 verify_jwt = true
+
+# Coletor dos relatorios de violacao de CSP (etapa 35 / ADR-009).
+# O browser posta o relatorio sem Authorization, entao verify_jwt = false;
+# a defesa contra flood e o agrupamento por fingerprint no RPC
+# fn_csp_report_ingest e o limite de 8 KB no handler.
+[functions.csp-report]
+verify_jwt = false
