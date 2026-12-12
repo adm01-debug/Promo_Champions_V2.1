@@ -219,6 +219,12 @@ remote_checks() {
   # Etapa 147 (A-07, A-08): a concessao de premiacao decide no servidor. Prova
   # pela definicao em producao e por comportamento sintetico em BEGIN/ROLLBACK.
   # Declara `-- pre-migration:` enquanto a 20261219110000 nao estiver aplicada.
+  # Etapa 181 (A-05): o grant de anon tambem nao volta nas views de telemetria
+  # e ranking sem sessao. Declara `-- pre-migration:` e se auto-desativa
+  # enquanto a 20261219550000 nao estiver em producao.
+  echo "[sql-tests] remote -- grant_anon_views_telemetria_assertions.sql (grant de anon revogado nas views de telemetria)"
+  remote_suite_psql grant_anon_views_telemetria_assertions.sql || rc=1
+
   echo "[sql-tests] remote — award_bonus_if_eligible_assertions.sql (concessao de premiacao decide no servidor)"
   remote_suite_psql award_bonus_if_eligible_assertions.sql || rc=1
 
