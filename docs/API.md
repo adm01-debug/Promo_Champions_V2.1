@@ -556,15 +556,15 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `award_xp_on_quote_approved_via_cadence`  | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql              | —                                     | —             |
 | `award_xp_on_quote_cadence_task_complete` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql              | —                                     | —             |
 | `backfill_orders_conversion_seq`          | 20260708134149_43dd5c32-2363-4663-8718-3469140ad8fd.sql              | service_role                          | —             |
-| `bi_atividades_por_dia`                   | 20261219420000_bi_atividades_agregadas_no_banco.sql                  | authenticated                         | 1 arquivo(s)  |
-| `bi_atividades_por_vendedor`              | 20261219420000_bi_atividades_agregadas_no_banco.sql                  | authenticated                         | 1 arquivo(s)  |
-| `bi_benchmark_do_ramo`                    | 20261219410000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
-| `bi_compras_por_fornecedor`               | 20261219400000_bi_topo_clientes_e_compras_no_banco.sql               | authenticated                         | 1 arquivo(s)  |
-| `bi_empresas_do_ramo`                     | 20261219410000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
-| `bi_sazonalidade_do_ramo`                 | 20261219410000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
-| `bi_top_clientes_do_periodo`              | 20261219400000_bi_topo_clientes_e_compras_no_banco.sql               | authenticated                         | 1 arquivo(s)  |
-| `bi_top_produtos_do_ramo`                 | 20261219410000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
-| `bi_vendas_por_periodo`                   | 20261219390000_bi_vendas_por_periodo.sql                             | authenticated                         | 1 arquivo(s)  |
+| `bi_atividades_por_dia`                   | 20261219440000_bi_atividades_agregadas_no_banco.sql                  | authenticated                         | 1 arquivo(s)  |
+| `bi_atividades_por_vendedor`              | 20261219440000_bi_atividades_agregadas_no_banco.sql                  | authenticated                         | 1 arquivo(s)  |
+| `bi_benchmark_do_ramo`                    | 20261219430000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
+| `bi_compras_por_fornecedor`               | 20261219420000_bi_topo_clientes_e_compras_no_banco.sql               | authenticated                         | 1 arquivo(s)  |
+| `bi_empresas_do_ramo`                     | 20261219430000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
+| `bi_sazonalidade_do_ramo`                 | 20261219430000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
+| `bi_top_clientes_do_periodo`              | 20261219420000_bi_topo_clientes_e_compras_no_banco.sql               | authenticated                         | 1 arquivo(s)  |
+| `bi_top_produtos_do_ramo`                 | 20261219430000_bi_setor_sem_baixar_carteira.sql                      | authenticated                         | 1 arquivo(s)  |
+| `bi_vendas_por_periodo`                   | 20261219410000_bi_vendas_por_periodo.sql                             | authenticated                         | 1 arquivo(s)  |
 | `broadcast_sale_completed`                | 20261027210000_r3_db_kpis_fixes.sql                                  | —                                     | —             |
 | `bulk_approve_assignments`                | 20260418151200_f3721bce-9ab4-4188-aacd-524d2fbc3ffe.sql              | —                                     | 1 arquivo(s)  |
 | `bulk_recompute_engagement`               | 20260417105640_f90fe72d-ce4d-4999-9ab0-239b02795e32.sql              | —                                     | —             |
