@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   allowConsoleError,
   allowConsoleWarn,
+  enforceConsoleGuard,
   formatConsoleArgs,
   installConsoleGuard,
   resetConsoleGuard,
@@ -53,5 +54,26 @@ describe('consoleGuard', () => {
 
     resetConsoleGuard();
     expect(unexpectedConsoleOutput()).toEqual([]);
+  });
+
+  it('reprova o teste que emite erro não declarado', () => {
+    installConsoleGuard();
+    console.error('Warning: Each child in a list should have a unique "key" prop.');
+
+    expect(enforceConsoleGuard).toThrow(/Saída inesperada no console/);
+    expect(unexpectedConsoleOutput()).toEqual([]);
+  });
+
+  it('deixa passar o teste que declarou a saída esperada', () => {
+    installConsoleGuard();
+    allowConsoleError('provocado pelo teste');
+    console.error('provocado pelo teste');
+
+    expect(enforceConsoleGuard).not.toThrow();
+  });
+
+  it('não reclama quando o teste não escreveu no console', () => {
+    resetConsoleGuard();
+    expect(enforceConsoleGuard).not.toThrow();
   });
 });
