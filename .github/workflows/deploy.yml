@@ -117,7 +117,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: validate
-    environment: production
+    environment: Production
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -187,7 +187,7 @@ jobs:
             echo "## Deploy — Promo Champions V2.1"
             echo ""
             echo "- Ref: \`${{ github.event.inputs.ref || github.sha }}\`"
-            echo "- Aprovado no environment: production"
+            echo "- Aprovado no environment: Production"
             echo ""
             echo "### Passos manuais pendentes (sem secrets no Actions)"
             echo "1. Frontend: confirmar o deploy no painel da Vercel"
