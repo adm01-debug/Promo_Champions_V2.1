@@ -1,13 +1,26 @@
 # Matriz RLS — tabela × papel
 
 Fonte: policies efetivas em `supabase/migrations/` (replay determinístico) +
-specs E2E. Cobertura executável:
+snapshot `contexto` (policies vivas). Medição da seção efetiva: 12/12/2026 —
+1049 policies em 420 objetos.
 
-- `tests/e2e/rls-scope-salesperson.spec.ts` — salesperson não lê/escreve
-  linhas de terceiros (prova de escopo positiva).
-- `tests/e2e/sales-markup-rls-salesperson.spec.ts` — mascaramento de custos.
-- `tests/e2e/rls-authorization-edge-cases.spec.ts` — bloqueios anon/borda.
-- `src/hooks/rolePermissions.test.ts` — permissão declarada × policy viva.
+Cobertura por papel — o que cada verificação prova e onde ela **realmente**
+roda. Medido no repositório em 12/12/2026, não na intenção:
+
+| Verificação | O que prova | Onde roda |
+| --- | --- | --- |
+| `supabase/tests/rls_cadeia_de_dinheiro_assertions.sql` | as 19 asserções da cadeia de dinheiro (vendas, comissões, premiações) sob o papel de um usuário comum | job **SQL Suites** de `.github/workflows/pr-checks.yml:403` → `scripts/run-sql-tests.sh` (contra o banco) |
+| `tests/e2e/rls-scope-salesperson.spec.ts` | salesperson não lê nem escreve linha de terceiro | job E2E de `.github/workflows/pr-checks.yml:584` (projeto `chromium-desktop`) |
+| `tests/e2e/sales-markup-rls-salesperson.spec.ts` | mascaramento de custo do produto para salesperson | mesmo job E2E |
+| `tests/e2e/rls-authorization-edge-cases.spec.ts` | bloqueio anon/borda | mesmo job E2E |
+| `src/hooks/rolePermissions.test.ts` | permissão declarada × policy viva | suíte unitária (`vitest`), sempre |
+
+**Limite de cada uma:** os três specs E2E têm `test.skip(!HAS_AUTH, ...)` no topo
+(`tests/e2e/helpers/auth.ts:32`), então sem `E2E_TEST_EMAIL`/`E2E_TEST_PASSWORD`
+configurados eles **passam sem provar nada** — verde ali não é prova de escopo.
+`rolePermissions.test.ts` compara o código de permissão com o texto das
+policies, não com o que o banco responde a um usuário real. As asserções SQL são
+a única prova por papel contra o banco.
 
 ## Como este documento se mantém verdadeiro
 
@@ -61,7 +74,7 @@ só é estável contra um snapshot fixo; por isso ele **não** está ligado ao C
 
 <!-- gerado:inicio — não edite à mão -->
 
-Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
+Policies efetivas: **1049** em **420** objetos (fonte: snapshot `contexto`).
 
 - `public._internal_secrets` — 1 (ALL 1)
 - `public.ab_tests` — 1 (ALL 1)
@@ -80,7 +93,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.ai_agent_actions` — 1 (SELECT 1)
 - `public.ai_agent_runs` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
 - `public.ai_narrative_cache` — 2 (SELECT 1 · ALL 1)
-- `public.ai_sales_insights` — 1 (SELECT 1)
+- `public.ai_sales_insights` — 2 (SELECT 2)
 - `public.api_tokens` — 2 (SELECT 1 · ALL 1)
 - `public.app_config` — 2 (SELECT 1 · ALL 1)
 - `public.approval_decisions` — 2 (SELECT 1 · INSERT 1)
@@ -96,10 +109,10 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.battle_participants` — 4 (SELECT 1 · INSERT 2 · UPDATE 1)
 - `public.bitrix24_sync_logs` — 1 (SELECT 1)
 - `public.blocked_ips` — 1 (ALL 1)
-- `public.buying_committee` — 2 (SELECT 1 · ALL 1)
+- `public.buying_committee` — 3 (SELECT 1 · ALL 2)
 - `public.buying_committee_members` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.buying_signals` — 1 (SELECT 1)
-- `public.cadence_ab_assignments` — 2 (SELECT 1 · ALL 1)
+- `public.cadence_ab_assignments` — 3 (SELECT 1 · INSERT 1 · ALL 1)
 - `public.cadence_ab_tests` — 2 (SELECT 1 · ALL 1)
 - `public.cadence_advanced_stats` — 1 (SELECT 1)
 - `public.cadence_alert_templates` — 2 (SELECT 1 · ALL 1)
@@ -113,7 +126,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.call_conversation_metrics` — 2 (SELECT 1 · ALL 1)
 - `public.call_critical_moments` — 5 (SELECT 2 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.call_insights` — 2 (SELECT 1 · INSERT 1)
-- `public.call_intelligence_triggers` — 1 (SELECT 1)
+- `public.call_intelligence_triggers` — 2 (SELECT 1 · ALL 1)
 - `public.call_logs` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.call_metric_benchmarks` — 2 (SELECT 1 · ALL 1)
 - `public.call_objection_analysis` — 2 (SELECT 1 · ALL 1)
@@ -140,7 +153,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.clients` — 7 (SELECT 2 · INSERT 2 · UPDATE 2 · DELETE 1)
 - `public.coaching_actions` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.coaching_opportunities` — 2 (SELECT 1 · ALL 1)
-- `public.coaching_scorecard_config` — 1 (SELECT 1)
+- `public.coaching_scorecard_config` — 2 (SELECT 1 · ALL 1)
 - `public.coaching_sessions` — 3 (SELECT 1 · ALL 2)
 - `public.coaching_skill_benchmarks` — 2 (SELECT 1 · ALL 1)
 - `public.cohort_analyses` — 1 (ALL 1)
@@ -165,6 +178,8 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.credit_outbox` — 1 (SELECT 1)
 - `public.critical_moment_notifications` — 4 (SELECT 2 · INSERT 1 · UPDATE 1)
 - `public.cron_failure_alerts` — 1 (SELECT 1)
+- `public.cron_job_last_run` — 1 (SELECT 1)
+- `public.cron_job_last_run_cursor` — 1 (SELECT 1)
 - `public.cs_tickets` — 1 (SELECT 1)
 - `public.csat_ces_surveys` — 2 (SELECT 1 · ALL 1)
 - `public.custom_reports` — 2 (SELECT 1 · ALL 1)
@@ -216,7 +231,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.executive_briefings` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.expansion_opportunities` — 2 (SELECT 1 · ALL 1)
 - `public.expansion_playbooks` — 2 (SELECT 1 · ALL 1)
-- `public.experiment_assignments` — 2 (SELECT 1 · ALL 1)
+- `public.experiment_assignments` — 3 (SELECT 1 · INSERT 1 · ALL 1)
 - `public.experiment_variants` — 2 (SELECT 1 · ALL 1)
 - `public.experiments` — 2 (SELECT 1 · ALL 1)
 - `public.external_seller_map` — 2 (SELECT 1 · ALL 1)
@@ -264,7 +279,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.lead_source_configs` — 1 (SELECT 1)
 - `public.league_history` — 1 (SELECT 1)
 - `public.league_members` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
-- `public.leagues` — 1 (SELECT 1)
+- `public.leagues` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.login_alerts` — 2 (SELECT 1 · UPDATE 1)
 - `public.login_attempts` — 1 (SELECT 1)
 - `public.maintenance_log` — 1 (SELECT 1)
@@ -273,7 +288,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.migration_log` — 1 (ALL 1)
 - `public.monthly_sales_summary` — 1 (SELECT 1)
 - `public.mood_entries` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
-- `public.mql_qualifications` — 1 (ALL 1)
+- `public.mql_qualifications` — 2 (ALL 2)
 - `public.notification_preferences` — 5 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1 · ALL 1)
 - `public.notifications` — 7 (SELECT 3 · INSERT 2 · UPDATE 1 · DELETE 1)
 - `public.nps_surveys` — 7 (SELECT 1 · INSERT 2 · UPDATE 2 · DELETE 2)
@@ -297,23 +312,23 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.pipeline_coverage_recommendations` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.pipeline_coverage_snapshots` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.pipeline_inspection_snapshots` — 2 (SELECT 1 · INSERT 1)
-- `public.pipeline_inspections` — 2 (SELECT 1 · INSERT 1)
+- `public.pipeline_inspections` — 3 (SELECT 2 · INSERT 1)
 - `public.pipeline_stages` — 5 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1 · ALL 1)
 - `public.pipelines` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
-- `public.plan_rollback_ddl` — 1 (ALL 1)
+- `public.plan_rollback_ddl` — 2 (SELECT 1 · ALL 1)
 - `public.playbook_items` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.playbook_progress` — 6 (SELECT 2 · INSERT 1 · UPDATE 1 · DELETE 1 · ALL 1)
 - `public.playbooks` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.portfolio_settings` — 3 (SELECT 2 · ALL 1)
 - `public.price_alerts` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
 - `public.price_history` — 2 (SELECT 1 · INSERT 1)
-- `public.price_protection_rules` — 1 (SELECT 1)
-- `public.pricing_rules` — 1 (SELECT 1)
+- `public.price_protection_rules` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
+- `public.pricing_rules` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.prize_wheel_prizes` — 2 (SELECT 1 · ALL 1)
 - `public.prize_wheel_spins` — 2 (SELECT 1 · INSERT 1)
-- `public.product_stock_log` — 1 (SELECT 1)
+- `public.product_stock_log` — 2 (SELECT 1 · INSERT 1)
 - `public.product_usage` — 1 (SELECT 1)
-- `public.product_usage_events` — 2 (SELECT 1 · INSERT 1)
+- `public.product_usage_events` — 3 (SELECT 1 · INSERT 2)
 - `public.product_usage_summary` — 2 (SELECT 1 · ALL 1)
 - `public.products` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.progressive_goals` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
@@ -325,7 +340,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.quota_attainment_actions` — 2 (SELECT 1 · ALL 1)
 - `public.quota_attainment_alerts` — 2 (SELECT 1 · ALL 1)
 - `public.quota_attainment_forecasts` — 2 (SELECT 1 · ALL 1)
-- `public.quota_attainment_predictions` — 3 (SELECT 2 · ALL 1)
+- `public.quota_attainment_predictions` — 2 (SELECT 1 · ALL 1)
 - `public.quote_conversion_audit` — 1 (SELECT 1)
 - `public.quote_items` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.quote_sync_inbound_log` — 1 (SELECT 1)
@@ -354,7 +369,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.reauthentication_requests` — 3 (SELECT 1 · INSERT 1 · DELETE 1)
 - `public.renewals` — 2 (SELECT 1 · ALL 1)
 - `public.report_embed_tokens` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
-- `public.report_executions` — 1 (SELECT 1)
+- `public.report_executions` — 2 (SELECT 1 · INSERT 1)
 - `public.report_schedules` — 1 (ALL 1)
 - `public.revenue_forecasts` — 2 (SELECT 1 · ALL 1)
 - `public.role_permissions` — 2 (SELECT 1 · ALL 1)
@@ -446,6 +461,7 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.webauthn_credentials` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
 - `public.webhook_allowed_domains` — 1 (ALL 1)
 - `public.webhook_deliveries` — 1 (SELECT 1)
+- `public.webhook_dispatch_rate` — 1 (SELECT 1)
 - `public.webhook_events` — 1 (ALL 1)
 - `public.webhook_inbound_dedupe` — 2 (SELECT 1 · ALL 1)
 - `public.webhook_inbound_log` — 2 (SELECT 1 · ALL 1)
@@ -495,15 +511,12 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.cadence_outcome_rules` — SELECT livre para `authenticated` (_Authenticated read for outcome rules_)
 - `public.cadence_steps` — SELECT livre para `authenticated` (_Authenticated users can read cadence_steps_)
 - `public.cadences` — SELECT livre para `authenticated` (_Authenticated users can read cadences_)
-- `public.call_coaching_scorecards` — SELECT livre para `authenticated` (_ccs_read_authenticated_)
-- `public.call_conversation_metrics` — SELECT livre para `authenticated` (_ccm_select_authenticated_)
 - `public.call_metric_benchmarks` — SELECT livre para `authenticated` (_cmb_select_authenticated_)
 - `public.call_objections` — SELECT livre para `authenticated` (_Authenticated read call objections_)
 - `public.call_question_analysis` — SELECT livre para `authenticated` (_auth read question analysis_)
 - `public.call_questions` — SELECT livre para `authenticated` (_auth read questions_)
 - `public.category_metrics` — SELECT livre para `authenticated` (_Authenticated users can read category_metrics_)
 - `public.churn_alert_settings` — SELECT livre para `authenticated` (_Anyone authenticated can read churn alert settings_)
-- `public.coaching_opportunities` — SELECT livre para `authenticated` (_coaching_opp_read_authenticated_)
 - `public.coaching_skill_benchmarks` — SELECT livre para `authenticated` (_coaching_bench_read_authenticated_)
 - `public.combo_tracking` — SELECT livre para `authenticated` (_Anyone can read combo_tracking_)
 - `public.committee_coverage_history` — SELECT livre para `authenticated` (_auth read coverage history_)
@@ -512,7 +525,6 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.deal_stage_transitions` — SELECT livre para `authenticated` (_auth read stage transitions_)
 - `public.deal_velocity_alerts` — SELECT livre para `authenticated` (_auth read velocity alerts_)
 - `public.duplicate_block_logs` — SELECT livre para `authenticated` (_Authenticated users can view duplicate block logs_)
-- `public.entity_versions` — SELECT livre para `authenticated` (_Authenticated users can view versions_)
 - `public.executive_briefings` — SELECT livre para `authenticated` (_Authenticated users can view briefings_)
 - `public.expansion_playbooks` — SELECT livre para `authenticated` (_Authenticated users can view expansion playbooks_)
 - `public.external_seller_map` — SELECT livre para `authenticated` (_Authenticated read seller map_)
@@ -538,10 +550,6 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.playbooks` — SELECT livre para `authenticated` (_Authenticated users can read playbooks_)
 - `public.prize_wheel_prizes` — SELECT livre para `authenticated` (_Autenticado le premios da roleta_)
 - `public.products` — SELECT livre para `authenticated` (_Authenticated users can read products_)
-- `public.quota_attainment_actions` — SELECT livre para `authenticated` (_Authenticated can view quota actions_)
-- `public.quota_attainment_alerts` — SELECT livre para `authenticated` (_Authenticated read alerts_)
-- `public.quota_attainment_forecasts` — SELECT livre para `authenticated` (_Authenticated can view quota forecasts_)
-- `public.quota_attainment_predictions` — SELECT livre para `authenticated` (_Authenticated read predictions_)
 - `public.race_badges` — SELECT livre para `authenticated` (_view_race_badges_)
 - `public.race_cars` — SELECT livre para `authenticated` (_view_race_cars_)
 - `public.race_daily_snapshots` — SELECT livre para `authenticated` (_race_daily_snapshots_select_authenticated_)
@@ -556,10 +564,8 @@ Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 - `public.sales_streaks` — SELECT livre para `authenticated` (_Anyone can read streaks_)
 - `public.sales_territories` — SELECT livre para `authenticated` (_Auth users can read territories_)
 - `public.salesperson_badges` — SELECT livre para `authenticated` (_Authenticated can view earned badges_)
-- `public.salesperson_coaching_aggregates` — SELECT livre para `authenticated` (_sca_read_authenticated_)
 - `public.salesperson_leagues` — SELECT livre para `authenticated` (_Anyone can read leagues_)
 - `public.salesperson_xp` — SELECT livre para `authenticated` (_Authenticated users can read salesperson_xp_)
-- `public.skill_assessments` — SELECT livre para `authenticated` (_Authenticated read skill_assessments_)
 - `public.skill_development_tracks` — SELECT livre para `authenticated` (_Authenticated read skill_tracks_)
 - `public.sla_policies` — SELECT livre para `authenticated` (_Authenticated can view SLA policies_)
 - `public.squad_members` — SELECT livre para `authenticated` (_Squad members viewable by authenticated_)
