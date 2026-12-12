@@ -67,7 +67,7 @@ Exemplo:
 
 - [x] 041 — Corrigir o custo de comissão do painel de ROI — onda 2 — Crítica - PR #642 - /roi com taxa 10% mostra custo = 10% da receita (antes 10x)
 - [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
-- [A] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV** — PR #1199: novo status `archived` (fora de WON_SALE_STATUSES), migration `20261218003000` com CHECK + `status_transitions`; `'closed'` não tocado (continua alias de ganho do sync Bitrix24, 86 vendas). Verificado contra Postgres 16 local, não produção (sem acesso a SQL de produção nesta sessão — medição do estrago do passo 1 pendente para o dono); aguardando aprovação (DDL + mudança de significado de receita) — migration na main (consolidação #1232), aguardando aplicação em produção.
+- [A] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV** — PR #1199: novo status `archived` (fora de WON_SALE_STATUSES), migration `20261218003000` com CHECK + `status_transitions`; `'closed'` não tocado (continua alias de ganho do sync Bitrix24, 86 vendas). Verificado contra Postgres 16 local, não produção (sem acesso a SQL de produção nesta sessão — medição do estrago do passo 1 pendente para o dono); aguardando aprovação (DDL + mudança de significado de receita) — migration na main (consolidação #1232). **Medido em 12/12: não aplicada** — 86 vendas `closed` e 86 comissões contra elas (R$ 22.658,56) continuam em produção; o novo status `archived` não aparece em nenhuma venda ainda.
 - [A] 044 — Mapear "cotação expirada" para um status que não seja ganho — onda 2 — Crítica · **APROV** — migration na main (consolidação #1232), aguardando aplicação em produção.
 - [ ] 045 — Fazer os outros três pipelines moverem card — onda 2 — Alta · **APROV**
 - [A] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV** — PR #1202: `decide_approval_request` (RPC, lê `required_approvers` do workflow) + cron de prazo; verificado em Postgres local (2 aprovadores acima de R$10k — primeiro clique mantém `pending`, segundo libera `approved`); aguardando o dono (DDL + controle de desconto). — migration na main (consolidação #1232), aguardando aplicação em produção.
@@ -127,7 +127,7 @@ Exemplo:
 - [x] 097 — Respeitar o limite de requisições dos terceiros fora do caminho de IA — onda 3 — Média - PR #657 - Retry-After respeitado em 429 no Bitrix24 e V4
 - [x] 098 — Validar o formato da resposta do sistema de atendimento — onda 3 — Média — PR #658 - requireArray em Zendesk/Intercom/Freshdesk com erro explicito e log de corte
 - [A] 099 — Unificar a retenção da deduplicação de webhook — onda 3 — Baixa · **APROV** — PR #1214: removido o job `purge-webhook-inbound-dedupe-30d` (30d); fica só `cleanup-webhook-dedupe` (90d, via `fn_cleanup_webhook_dedupe`); migration renumerada de `20261218170000` para `20261219050000` por colisão com `20261218170000_remove_policies_permissivas_nps_commercial.sql` já mergeada; verificado em Postgres 16 local — `cron.job ILIKE '%dedupe%'` passa de 2 jobs para 1, `prosrc` coerente com 90 dias; aguardando o dono (DDL em produção)
-- [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
+- [A] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV** — opção (a) do plano, porque a (b) travaria 100% dos fechamentos: `commission_rules` tem **0 linhas** em produção (medido 12/12 via PostgREST), então toda venda cai no fallback — 944 de 944 comissões com `rule_id` NULL e `percentage` 5.0, enquanto `salespeople.commission_rate` está entre 8 e 12%. Cálculo e resolução de regra **byte a byte iguais** a `20261212040000`; só o caminho "nenhuma regra casou" passou a gravar `needs_review = true` + `review_reason`, reusando o mecanismo da 068 (colunas já exibidas em `src/pages/AdminComissoes.tsx:79,413,458`). Backfill sinaliza o que está `pending`/`approved`; `paid` e `cancelled` intocadas. Verificado em Postgres 16 descartável (sem regra → 5% + sinal; com regra → 8% sem sinal; reabrir/refechar mantém o sinal; backfill pega a linha antiga e ignora a paga; re-executar não muda nada). Não aplicada em produção — DDL e regra de pagamento.
 
 ## Onda 4 — Funcionalidades incompletas
 
@@ -379,3 +379,27 @@ explorável hoje**. Nenhum workflow ativo dispara a ação, então a etapa 003 (
 corrige o código) **segue na ordem normal** e não precisa ser tratada como
 incidente. Basta não esquecer de 003: no dia em que alguém criar um workflow com
 essa ação, a falha passa a valer.
+
+---
+
+## Fechamento da Onda 2 — medida em 12/12/2026 (etapa 241)
+
+O plano pede cinco fluxos percorridos com usuário real de teste. **Não há como
+criar venda nem arrastar card daqui**: o acesso que esta sessão tem a produção é
+leitura (PostgREST com chave de serviço); nenhuma escrita foi feita. O que segue
+é o que dá para **provar pelo dado de produção** hoje, e o que fica para o dono.
+
+| Fluxo que 241 pede | O que foi medido | Veredito |
+| --- | --- | --- |
+| Venda criada → comissão na tela **e** no banco batem (042) | 957 vendas, 944 comissões. A tela lê `salespeople.commission_rate` (8% a 12% na base); o banco pagou **5,0% em 944 de 944**. Não batem. | **Reprovado** — é a 042 |
+| `/roi` com custo de comissão plausível (041) | `Σ commission_amount / Σ sales.amount` = R$ 295.217,13 sobre R$ 6.007.118,40 = **4,91%** — na casa de uma taxa de comissão, não 10×. O defeito de escala da 041 não aparece no banco. A tela em si não foi aberta. | **Parcial** — banco plausível, tela não verificada |
+| Arrastar para "Arquivado" → sem comissão nem XP (043) | Nenhuma venda tem `status = 'archived'`; o quadro não arquivou nada desde a 043 (o código está na main, a migration não está aplicada). Não deu para exercitar o fluxo. | **Não verificado** |
+| Comissão só em venda ganha (043/068) | Comissão existe em venda **cancelada (172 linhas, R$ 47.140,28)**, perdida (91, R$ 23.711,44), pendente (90), `closed` (86) e lead (42). Só 463 das 944 estão em venda `won`. | **Reprovado** — a 068 (sinaliza) não está aplicada e a 043 não resolve isso: comissão nasce no fechamento e ninguém a revê |
+| Salvar configuração de alerta de cadência (050) | Não exercitado — exige escrita. | **Não verificado** |
+| Arrastar card com a rede desligada (057) | Etapa fechada por teste automatizado na PR #650; não reproduzido em navegador. | **Não verificado ao vivo** |
+
+**Conclusão: a Onda 2 não fecha.** Dois dos cinco fluxos reprovam por dado, e o
+que reprova é a 042 (uma fonte só de comissão) com a 100 (fallback silencioso).
+Enquanto as duas não entrarem, a tela continua mostrando um número e o banco
+pagando outro — que é exatamente o que a Onda 2 existe para consertar.
+
