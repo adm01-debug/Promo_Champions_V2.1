@@ -85,3 +85,30 @@ describe('ImportExport - formatos de exportacao', () => {
     expect(input?.getAttribute('accept')).toContain('.xlsx');
   });
 });
+
+describe('ImportExport - leitura do CSV (etapa 129 / A-129)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    URL.createObjectURL = vi.fn(() => 'blob:mock');
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  it('campo com vírgula entre aspas não desloca as colunas seguintes', async () => {
+    const { container } = render(wrap(<ImportExport />));
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const csv = 'name,email,phone\n"Acme, Ltda",contato@acme.com,(11) 98765-4321\n';
+
+    await userEvent.upload(input, new File([csv], 'clientes.csv', { type: 'text/csv' }));
+    await waitFor(() =>
+      expect(screen.getByText(/registros encontrados/)).toBeInTheDocument()
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Pré-visualizar' }));
+
+    expect(await screen.findByText('Acme, Ltda')).toBeInTheDocument();
+    // Com o split antigo o telefone caía em "phone" só por sorte, e o e-mail
+    // em "Ltda" — aqui o valor tem de estar na coluna certa.
+    expect(screen.getByText('(11) 98765-4321')).toBeInTheDocument();
+    expect(screen.getByText('contato@acme.com')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Importar 1 registros/ })).toBeEnabled();
+  });
+});
