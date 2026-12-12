@@ -30,6 +30,7 @@ import { toast } from 'sonner';
 import { useLogAuditEvent } from '@/hooks/admin/useAuditLogs';
 import { sanitizeCsvCell } from '@/utils/csvExport';
 import { exportToExcel } from '@/lib/excelExporter';
+import { parseImportCsv, validateImportRecord } from '@/lib/csvImportParser';
 
 type ExportFormat = 'csv' | 'xlsx' | 'json';
 
@@ -82,22 +83,13 @@ const ImportExport = () => {
 
   const parseCsv = useCallback(
     (text: string) => {
-      const lines = text.split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) {
+      // Parser real (etapa 129 / A-129): o split por linha deslocava colunas
+      // sempre que um campo entre aspas tinha o delimitador dentro.
+      const { headers: hdrs, rows: data } = parseImportCsv(text);
+      if (!hdrs.length || !data.length) {
         toast.error('Arquivo vazio ou inválido');
         return;
       }
-
-      const delimiter = lines[0].includes(';') ? ';' : ',';
-      const hdrs = lines[0].split(delimiter).map(h => h.trim().replace(/"/g, ''));
-      const data = lines.slice(1).map(line => {
-        const cols = line.split(delimiter).map(c => c.trim().replace(/"/g, ''));
-        const row: ParsedRow = {};
-        hdrs.forEach((h, i) => {
-          row[h] = cols[i] || '';
-        });
-        return row;
-      });
 
       applyParsedRows(hdrs, data);
     },
@@ -168,10 +160,19 @@ const ImportExport = () => {
 
   // O import so grava linhas com nome; o resto e descartado silenciosamente.
   // A contagem abaixo torna o descarte visivel antes de confirmar.
+  // Desde a etapa 129 tambem e descartado (e contado) o registro com e-mail ou
+  // telefone invalido: antes ele entrava na base trocado, sem nenhum aviso.
   const { acceptedCount, rejectedCount } = useMemo(() => {
-    const accepted = rows.filter(row =>
-      mappings.some(m => m.target === 'name' && (row[m.source] || '').trim())
-    ).length;
+    let accepted = 0;
+    rows.forEach(row => {
+      const mapped: Record<string, string> = {};
+      mappings.forEach(m => {
+        if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
+      });
+      if (mapped.name?.trim() && validateImportRecord(mapped).length === 0) {
+        accepted += 1;
+      }
+    });
     return { acceptedCount: accepted, rejectedCount: rows.length - accepted };
   }, [rows, mappings]);
 
@@ -185,7 +186,7 @@ const ImportExport = () => {
           });
           return mapped;
         })
-        .filter(r => r.name);
+        .filter(r => r.name && validateImportRecord(r).length === 0);
 
       return await clientService.importClients(
         records.map(r => ({
@@ -438,7 +439,7 @@ const ImportExport = () => {
                   </div>
                   <div className="rounded-lg border border-border/40 p-3">
                     <p className="text-xs text-muted-foreground">
-                      Descartados (sem nome)
+                      Descartados (sem nome ou contato inválido)
                     </p>
                     <p className="text-xl font-display font-bold">{rejectedCount}</p>
                   </div>
