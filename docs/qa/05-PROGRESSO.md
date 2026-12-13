@@ -182,7 +182,7 @@ Exemplo:
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
 - [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
 - [x] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média · 12/12 · `enforceConsoleGuard()` no `afterEach` do `setup.ts`; prova: spec que emite `console.error` sem declarar reprova, com declaração passa (#1292)
-- [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
+- [A] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa · **APROV** — já feito na main: `playwright.config.ts` — o projeto `chromium-desktop` tem `testIgnore` para `quote-to-sale.*`, `pages-.*` e `mobile-auth-smoke.spec.ts`, com comentário no próprio arquivo dizendo que aquela era a duplicação da etapa 150 (A-146); os dois projetos móveis sobre `mobile-auth-smoke` continuam de propósito.
 - [ ] 151 — Ligar o destino do registro de erro do front — onda 5 — Alta · **APROV**
 - [x] 152 — Parar de dizer ao usuário que a equipe foi notificada — onda 5 — Alta — PR #672 - frase "equipe ja foi notificada" removida: grep por "notificada" em src/ sem ocorrencias
 - [ ] 153 — Descobrir por que o histórico de execução de rotina não diminui — onda 5 — Média
@@ -223,7 +223,7 @@ Exemplo:
 - [ ] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa
 - [ ] 183 — Corrigir o remetente da escalação de alerta — onda 7 — Média · **APROV**
 - [ ] 184 — Dar reenvio ao webhook genérico de saída — onda 7 — Média · **APROV**
-- [ ] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média
+- [A] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média · **APROV** — já feito na main: `supabase/functions/dispatch-webhook/index.ts:186-192` mantém `X-Webhook-Signature` (HMAC do corpo, legado, para quem já integrou) e acrescenta `X-Webhook-Timestamp` + `X-Webhook-Signature-V2` gerados por `signWebhookPayload` — o carimbo entra no material assinado, então requisição capturada e reexecutada deixa de passar.
 - [x] 186 — Corrigir o documento de integrações que descreve outro banco — onda 7 — Média — PR #705 - lote 13 de integracoes marcado como obsoleto, com as fontes vivas conferidas (inventario/estado/banco.json e edges.json)
 - [x] 187 — Varrer a documentação de estado por medições feitas fora do banco oficial — onda 7 — Média — PR #706 - docs de estado medidos no banco antigo marcados como obsoletos
 - [ ] 188 — Registrar quais crons da máquina de vendas estão realmente ativos — onda 7 — Baixa
@@ -264,7 +264,7 @@ Exemplo:
 - [x] 220 — Redistribuir o esforço de teste de backend — onda 8 — Média
 - [x] 221 — Incluir os testes de backend no comando de integração contínua local — onda 8 — Baixa — `ci:full` existe em `package.json:65` (ci + test:deno + test:sql); `test:deno` roda em `pr-checks.yml:388` (tier unit)
 - [x] 222 — Devolver o teto de complexidade ao valor anterior — onda 8 — Média — PR #698 - medido `npm run lint:complexity` = 131 warnings (112 de complexidade e 19 de tamanho de arquivo) em 121 arquivos; o teto do `package.json` já era 131, ou seja igual ao medido e sem folga; devolver a 126 exigiria refatorar 5 funções em uso (nenhum ofensor é código morto — `BICloser`, `Index`, `BISDR`, `RaceArena` e `PredictiveIntelligenceDashboard` estão em rotas ativas), proibido pelo próprio plano, então o teto ficou e a dívida foi registrada no `docs/TECH_DEBT.md` com a data da medição
-- [ ] 223 — Tirar o `continue-on-error` do job de release — onda 8 — Baixa · **APROV**
+- [A] 223 — Tirar o `continue-on-error` do job de release — onda 8 — Baixa · **APROV** — já feito na main: `.github/workflows/release-please.yml:37` tem `continue-on-error: true` no **step** `googleapis/release-please-action` (com comentário explicando que só ele é tolerante) e o job em si reprova — o passo "Disparar Deploy Pipeline da tag publicada" sai com `::error::` e `exit 1` quando falta `tag_name`.
 - [ ] 224 — Fazer o auto-merge do Dependabot respeitar os checks que importam — onda 8 — Média · **APROV**
 - [x] 225 — Rodar a varredura de acessibilidade e registrar a linha de base — onda 8 — Média
 - [x] 226 — Corrigir as violações de acessibilidade nos fluxos de dinheiro — onda 8 — Média
@@ -287,7 +287,7 @@ Exemplo:
 - [ ] 243 — Verificar e registrar o fechamento das Ondas 4 a 8 — onda 8 — Média
 - [ ] 244 — Tornar o portão de cobertura honesto sobre o que protege — onda 8 — Alta · **APROV**
 - [x] 245 — Fazer o verificador de tipos estritos falhar quando não conseguir rodar — onda 8 — Alta — PR #682 - config ausente, ENOENT/ENOBUFS, status nulo e status != 0 sem erro reconhecido saem com exit 1; os 4 caminhos foram forcados e provados
-- [ ] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV**
+- [A] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV** — já feito na main: `src/components/analytics/LTVBySegment.tsx:19` importa `WON_SALE_STATUSES` de `@/constants` e `:63` filtra com `.in('status', WON_SALE_STATUSES)` — a lista local que deixava `won` e `closed` de fora não existe mais, e o comportamento está fixado por `src/test/sale-status.test.ts`.
 - [ ] 247 — Levar as escritas de sistema para a máquina de estados — onda 8 — Média · **APROV**
 - [ ] 248 — Resolver a contradição do `ranking-api` — onda 8 — Média · **APROV**
 - [ ] 249 — Fazer o Deploy Pipeline falhar quando não deployar — onda 8 — Média · **APROV**
