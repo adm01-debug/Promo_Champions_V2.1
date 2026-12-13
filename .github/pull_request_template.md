@@ -23,6 +23,14 @@ Closes #
 - [ ] `eslint` passa sem warnings
 - [ ] Testes existentes continuam passando (`vitest run`)
 - [ ] Novos testes adicionados para lógica de negócio
+
+> **O que o gate de cobertura realmente protege:** o `Coverage ratchet` impede
+> **queda** acima de 0,05pp em relação ao `coverage-baseline.json` (piso global
+> ~4,6% de linhas) — ele **não** exige cobertura e **não** garante que a lógica
+> nova está testada. Quem cobra piso alto é a `Coverage ladder`, por módulo
+> crítico (`coverage-ladder-baseline.json`: `validators/`, `markupHelpers`,
+> `gamification.ts`, `orderTracking/`, `revenueForecast/`). Se você tocou um
+> desses módulos, o teste é obrigatório.
 - [ ] Build passa sem erros
 
 ## 🗄️ Evidência Pós-Aplicação

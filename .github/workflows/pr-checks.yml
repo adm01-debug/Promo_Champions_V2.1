@@ -298,7 +298,12 @@ jobs:
       # O threshold do vitest.config.ts media 16 arquivos escolhidos a dedo
       # (99,9% de <1% do código) e circulava como se fosse a cobertura do sistema.
       # O escopo é src/** inteiro e este passo garante que o número real só sobe.
-      - name: Coverage ratchet (nunca cai)
+      # O nome anterior ("nunca cai") prometia protecao por teste que o gate nao
+      # entrega: o piso e o proprio coverage-baseline.json (~4,6% de linhas), com
+      # tolerancia de 0,05pp. Ele impede REGRESSAO, nao exige progresso — etapa
+      # 244 do docs/qa/04-PLANO.md (achado A-56). O piso alto por modulo critico
+      # e a coverage ladder, no passo seguinte.
+      - name: Coverage ratchet (impede queda acima de 0.05pp; nao garante cobertura)
         run: npm run coverage:ratchet
 
       # Escada: o ratchet global pode diluir uma queda num módulo crítico.
