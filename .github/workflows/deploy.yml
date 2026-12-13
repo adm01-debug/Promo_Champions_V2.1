@@ -218,18 +218,28 @@ jobs:
           echo "Se a tag foi criada a partir de main, o sync automático já cobre."
           echo "Caso contrário, confirme o deploy no painel da Vercel."
 
-      # 'health' é deployada junto (deploy dinâmico de todas) e deve responder 200.
-      # HTTP diferente de 200 aqui é falha real de deploy — os passos abaixo avisam.
+      # Etapa 249 (A-60): este check tratava falha pós-deploy como informativa
+      # (`::warning::` e sai verde). É a última barreira antes de o dono
+      # considerar o deploy bom, então agora REPROVA — com três tentativas
+      # curtas antes, para não virar alarme falso por cold start/transiência.
+      # A rota é estática (`health` só lê APP_VERSION), não depende de dado.
       - name: Post-deploy health check (edge function 'health')
         run: |
           URL="https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/health"
-          CODE=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 20 "$URL" || true)
+          CODE="000"
+          for tentativa in 1 2 3; do
+            CODE=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 20 "$URL" || true)
+            if [ "$CODE" = "200" ]; then break; fi
+            echo "Tentativa $tentativa/3: HTTP $CODE — aguardando 10s"
+            sleep 10
+          done
           cat /tmp/health.json 2>/dev/null || true
           if [ "$CODE" = "200" ]; then
             echo "Health check OK ($CODE)"
-          else
-            echo "::warning::Health check retornou HTTP $CODE — a function 'health' agora é deployada (deploy dinâmico de todas); HTTP diferente de 200 é falha real."
+            exit 0
           fi
+          echo "::error::Health check retornou HTTP $CODE após 3 tentativas — o deploy NÃO está bom. 'health' é deployada pelo deploy dinâmico de todas as functions; HTTP diferente de 200 é falha real."
+          exit 1
 
       - name: Resumo do deploy
         run: |
