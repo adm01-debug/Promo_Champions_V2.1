@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
 import { Clock, AlertTriangle, CheckCircle2, Timer } from 'lucide-react';
 
 interface SLAMetrics {
@@ -15,26 +16,33 @@ interface SLAMetrics {
 }
 
 export const LeadSLAMonitor: FC = () => {
-  const { data, isLoading } = useQuery<SLAMetrics>({
+  const { data, isLoading, isError, refetch } = useQuery<SLAMetrics>({
     queryKey: ['lead-sla-metrics'],
     queryFn: async () => {
       // Get recent leads (sales with status pending)
-      const { data: leads } = await supabase
+      const { data: leads, error: leadsError } = await supabase
         .from('sales')
         .select('id, created_at, status')
         .eq('status', 'pending')
         .order('created_at', { ascending: false })
         .limit(100);
 
+      // leads descartado sem checar error fazia slaRate cair no fallback
+      // "100" (linha do respondedCount > 0 ? ... : 100) em qualquer falha de
+      // leitura — a tela mostrava SLA perfeito justo quando nao foi lido.
+      if (leadsError) throw leadsError;
+
       // Get first activity per lead to measure response time
       const leadIds = (leads || []).map(l => l.id);
-      const { data: activities } = await supabase
+      const { data: activities, error: activitiesError } = await supabase
         .from('activities')
         .select('sale_id, created_at')
         .is('deleted_at', null)
         // chunked-in-safe: leadIds já capados por .limit() upstream
         .in('sale_id', leadIds.length > 0 ? leadIds : ['none'])
         .order('created_at', { ascending: true });
+
+      if (activitiesError) throw activitiesError;
 
       // SLA configurável via public.app_config ('sla.lead_response_hours'), fallback 24h
       let SLA_HOURS = 24;
@@ -102,6 +110,25 @@ export const LeadSLAMonitor: FC = () => {
         </CardHeader>
         <CardContent>
           <Skeleton className="h-24 w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className="glass border-destructive/40 border-dashed">
+        <CardContent className="p-4 text-center space-y-2">
+          <AlertTriangle className="h-6 w-6 mx-auto text-destructive/50" />
+          <p className="text-xs font-medium text-destructive">
+            Não foi possível carregar o SLA de leads
+          </p>
+          <p className="text-xs text-muted-foreground">
+            A leitura falhou agora. O SLA não é 100% — ele não foi lido.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
         </CardContent>
       </Card>
     );
