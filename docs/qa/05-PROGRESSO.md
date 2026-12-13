@@ -178,7 +178,7 @@ Exemplo:
 - [ ] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta
 - [x] 144 — Tirar o mock que substitui a regra sob teste — onda 5 — Alta — PR #1289 - `auth-navigation.spec.ts` ganhou o describe "Guard de rota" com sessao real: papel lido de `user_roles` com a propria sessao E2E, vendedor em `/audit-logs` cai em `/acesso-negado` e o POST em `access_denied_logs` responde < 400, admin abre sem redirect nem negativa; sem credencial o describe e skipado explicitamente. Os casos de mock continuam, mas declarados como smoke de API stubada
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
-- [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
+- [A] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
 - [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
 - [x] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média · 12/12 · `enforceConsoleGuard()` no `afterEach` do `setup.ts`; prova: spec que emite `console.error` sem declarar reprova, com declaração passa (#1292)
