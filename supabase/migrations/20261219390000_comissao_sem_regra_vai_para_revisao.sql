@@ -1,3 +1,7 @@
+-- Versao: renumerada de 20261219370000 para 20261219390000 em 13/12/2026.
+-- Aquele slot ja estava ocupado por 20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql
+-- (PR #1287), e duas migrations com a mesma versao colidem no Apply Migration.
+-- 20261219380000 e usado pela PR #1283; 20261219390000 e o proximo slot livre.
 -- [Etapa 100 - 04-PLANO.md] Comissao sem regra deixa de ser paga em silencio.
 --
 -- PROBLEMA (A-03)
