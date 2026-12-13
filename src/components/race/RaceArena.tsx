@@ -8,6 +8,7 @@ import { RaceLapBadge } from './RaceLapBadge';
 import { RaceArenaOverlays } from './RaceArenaOverlays';
 import { RaceMiniMap } from './RaceMiniMap';
 import { CommentaryBubble } from './CommentaryBubble';
+import { TrackWeatherOverlay } from './TrackWeatherOverlay';
 
 import { ReplayButton } from './ReplayButton';
 import { StartLights } from './StartLights';
@@ -38,6 +39,8 @@ import { useRaceDisplayEvents } from '@/hooks/race/useRaceDisplayEvents';
 import { useRaceCommentaryLogic } from '@/hooks/race/useRaceCommentaryLogic';
 import { useRaceDetection } from '@/hooks/race/useRaceDetection';
 import { useRaceReactions } from '@/hooks/race/useRaceReactions';
+import { useRaceEvents } from '@/hooks/race/useRaceEvents';
+import { useTrackConditions } from '@/hooks/race/useTrackConditions';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useRaceViewMode } from '@/hooks/race/useRaceViewMode';
 import { useRacePreferencesSync } from '@/hooks/race/useRacePreferencesSync';
@@ -99,6 +102,18 @@ export function RaceArena({
   const carIds = sorted.map(c => c.car_id);
   const { data: reactionsData = [], liveBurst } = useRaceReactions(carIds, seasonId);
   const allReactions = [...liveBurst, ...reactionsData];
+
+  // Condição da pista: a season sai da prop quando a tela a informa e,
+  // caso contrário, das próprias linhas do leaderboard (season_id é
+  // obrigatório em RaceLeaderboardEntry), para que toda tela que monta a
+  // pista mostre o clima sem precisar repassar os dados.
+  const resolvedSeasonId = seasonId ?? cars[0]?.season_id ?? null;
+  const { data: raceEvents = [] } = useRaceEvents(resolvedSeasonId ?? undefined);
+  const trackConditions = useTrackConditions({
+    events: raceEvents,
+    leaderboard: cars,
+    seasonStart: seasonStartedAt ?? undefined,
+  });
 
   const { commentary, pushCommentary } = useRaceCommentaryLogic();
   const { tickerEvents, pushTickerEvent, broadcastEvents, pushBroadcast } =
@@ -520,7 +535,10 @@ export function RaceArena({
 
           {overlayChildren}
         </RaceTrack>
-        {weatherOverlay}
+        {weatherOverlay ??
+          (resolvedSeasonId ? (
+            <TrackWeatherOverlay condition={trackConditions.condition} />
+          ) : null)}
       </motion.div>
 
       <RaceArenaOverlays
