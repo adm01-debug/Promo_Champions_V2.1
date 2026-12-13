@@ -65,35 +65,66 @@ export function useSalespersonActivityReport(months: number = 1) {
 
       if (spError) throw spError;
 
-      // Fetch activities in period
-      const { data: activities, error: actError } = await supabase
-        .from('activities')
-        .select('*')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
+      // Contagem feita no banco (etapa 162): o `select('*')` anterior era cortado
+      // em 1000 linhas pelo PostgREST e o relatorio mostrava menos atividade do
+      // que houve, sem erro. A RPC devolve uma linha por vendedor x tipo x
+      // desfecho, entao a resposta cabe inteira.
+      const { data: counts, error: actError } = await supabase.rpc(
+        'fn_activity_counts_by_salesperson',
+        {
+          p_start: startDate.toISOString(),
+          p_end: endDate.toISOString(),
+        }
+      );
 
       if (actError) throw actError;
 
+      type ActivityCountRow = {
+        salesperson_id: string;
+        activity_type: string | null;
+        outcome: string | null;
+        total: number;
+      };
+
+      const bySalesperson = new Map<
+        string,
+        { types: Record<string, number>; outcomes: Record<string, number>; total: number }
+      >();
+
+      for (const row of (counts ?? []) as ActivityCountRow[]) {
+        let bucket = bySalesperson.get(row.salesperson_id);
+        if (!bucket) {
+          bucket = { types: {}, outcomes: {}, total: 0 };
+          bySalesperson.set(row.salesperson_id, bucket);
+        }
+        bucket.total += row.total;
+        if (row.activity_type) {
+          bucket.types[row.activity_type] = (bucket.types[row.activity_type] ?? 0) + row.total;
+        }
+        if (row.outcome) {
+          bucket.outcomes[row.outcome] = (bucket.outcomes[row.outcome] ?? 0) + row.total;
+        }
+      }
+
       // Calculate per-salesperson data
       const salespersonData: SalespersonActivityData[] = (salespeople || []).map(sp => {
-        const spActivities = (activities || []).filter(a => a.salesperson_id === sp.id);
+        const bucket = bySalesperson.get(sp.id);
+        const types = bucket?.types ?? {};
+        const outcomes = bucket?.outcomes ?? {};
 
-        const calls = spActivities.filter(a => a.activity_type === 'call').length;
-        const emails = spActivities.filter(a => a.activity_type === 'email').length;
-        const meetings = spActivities.filter(a => a.activity_type === 'meeting').length;
-        const linkedin = spActivities.filter(a => a.activity_type === 'linkedin').length;
-        const whatsapp = spActivities.filter(a => a.activity_type === 'whatsapp').length;
+        const calls = types['call'] ?? 0;
+        const emails = types['email'] ?? 0;
+        const meetings = types['meeting'] ?? 0;
+        const linkedin = types['linkedin'] ?? 0;
+        const whatsapp = types['whatsapp'] ?? 0;
 
-        const connected = spActivities.filter(a => a.outcome === 'connected').length;
-        const scheduled = spActivities.filter(a => a.outcome === 'scheduled').length;
-        const qualified = spActivities.filter(a => a.outcome === 'qualified').length;
-        const no_answer = spActivities.filter(a => a.outcome === 'no_answer').length;
-        const not_interested = spActivities.filter(
-          a => a.outcome === 'not_interested'
-        ).length;
+        const connected = outcomes['connected'] ?? 0;
+        const scheduled = outcomes['scheduled'] ?? 0;
+        const qualified = outcomes['qualified'] ?? 0;
+        const no_answer = outcomes['no_answer'] ?? 0;
+        const not_interested = outcomes['not_interested'] ?? 0;
 
-        const total = spActivities.length;
+        const total = bucket?.total ?? 0;
         const attempted = total;
 
         return {

@@ -197,7 +197,7 @@ Exemplo:
 
 ## Onda 6 — Performance e escala
 
-- [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
+- [A] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV** — RPC `public.fn_activity_counts_by_salesperson(p_start, p_end)` agrega por vendedor/tipo/desfecho no banco (SECURITY INVOKER, só `authenticated`/`service_role`); `useSalespersonActivityReport` deixou o `select('*')` sem limite — que o PostgREST cortava em 1000 — e consome a RPC. Teste `useSalespersonActivityReport.test.tsx` prova 1200 atividades contadas (acima do corte) e zeros para vendedor sem atividade. Aguardando aprovação (DDL): agregação muda números exibidos para cima onde havia mais de 1000 atividades no período.
 - [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
 - [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
 - [ ] 165 — Agregar no banco as métricas de closer e de vendedor — onda 6 — Média · **APROV**
