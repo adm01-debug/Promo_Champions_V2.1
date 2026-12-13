@@ -139,3 +139,23 @@ e um `.limit()` cego transforma um corte acidental em corte definitivo (§ "não
 **Regra de correção (para não repetir o erro):** agregue no banco (`select` com `count`/`sum`, ou RPC/view)
 quando a tela mostra **número** ou **ranking**; pagine com `.range()` + `count` quando a tela mostra **lista**.
 Em nenhum dos dois casos use `.limit(1000)` fixo.
+
+## 9. Complemento — varredura independente de 2026-12-13
+
+A varredura desta etapa foi refeita por outra sessão em 13/12, com método diferente (remove comentários
+antes de percorrer a cadeia de métodos, por isso `// paginacao-safe:` não quebra a contagem). Resultado:
+**619** leituras sem paginação em **322** arquivos, de 1.477 `.from()` totais — contra 589 aqui. A
+diferença é de método, não de código; os achados abaixo completam esta lista e não a contradizem.
+
+- **`audit_logs` (30.840 linhas, a maior tabela do banco) tem ZERO leituras sem paginação.** É a tabela
+  que mais cresce e está protegida em todo lugar. O risco real está em `activities` (2.229),
+  `notifications` (5.641) e `sales` (957).
+- **31 consultas já agregam no banco** (`head: true` + `count: 'exact'`) — não trazem linha nenhuma e não
+  são risco, mesmo em tabela de 30 mil linhas. É o padrão correto a copiar.
+- **Três filtros não cortam linha** e por isso continuam trazendo a tabela inteira apesar de "ter filtro":
+  `src/hooks/usePipeline.ts:118` e `src/hooks/useMultiplePipelines.ts:94` (`.is('deleted_at', null)` +
+  `select('*')`) e `src/pages/VendedorDashboard.tsx:93` (`.or(...)` + `select('*')`). O filtro só reduz
+  quando é igualdade que casa com poucas linhas.
+- **Duas consultas com `select('*')` e filtro condicional**, que passam do teto quando o filtro é omitido:
+  `src/hooks/useReportData.ts:47` (período opcional) e `src/hooks/useCommissions.ts:71` (filtro por
+  vendedor opcional). O caminho para as duas é `fetchAllRows` (`src/lib/supabase/fetchAllRows.ts:21`).
