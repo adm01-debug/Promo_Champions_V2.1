@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { WON_SALE_STATUSES } from '@/constants';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 interface ABCItem {
   name: string;
@@ -120,17 +121,21 @@ export const useABCAnalysis = () => {
   return useQuery<ABCAnalysisResult>({
     queryKey: ['abc-analysis'],
     queryFn: async (): Promise<ABCAnalysisResult> => {
-      const [{ data: sales, error }, { data: clientRows, error: clientError }] =
-        await Promise.all([
+      // Uma linha por venda ganha: a base passou do teto de ~1000 linhas do
+      // PostgREST, e o corte silencioso reduzia receita e concentracao.
+      const sales = await fetchAllRows(
+        (from, to) =>
           supabase
             .from('sales')
             .select('amount, product_name, client_name, client_id, status, created_at')
-            .in('status', [...WON_SALE_STATUSES]),
-          supabase.from('clients').select('id, name'),
-        ]);
-
-      if (error) throw error;
-      if (clientError) throw clientError;
+            .in('status', [...WON_SALE_STATUSES])
+            .range(from, to),
+        { label: 'useABCAnalysis:sales' }
+      );
+      const clientRows = await fetchAllRows(
+        (from, to) => supabase.from('clients').select('id, name').range(from, to),
+        { label: 'useABCAnalysis:clients' }
+      );
 
       // sales.client_name repete o mesmo rotulo para clientes distintos, o que
       // fundia dezenas de clientes num punhado de grupos e inflava a
