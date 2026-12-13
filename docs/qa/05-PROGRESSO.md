@@ -192,7 +192,7 @@ Exemplo:
 - [ ] 157 — Substituir a lista de nomes proibidos de `portfolio_settings` — onda 5 — Baixa · **APROV**
 - [ ] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
 - [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
-- [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV** — parcial: a medição de 07/12 (7 abertas, 21 fechadas de 28) está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`; o `config.toml` segue sem alinhar (decisão do dono) e `receive-catalog-sync` (#1161) não foi medida
+- [x] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **ENTREGUE** — medição ao vivo de **todas** as 182 funções em 13/12/2026: 182 existem em produção, **80** exigem JWT no gateway e **102** não exigem. O `config.toml` declarava 30; as **72** abertas e não declaradas passaram a ser declaradas, agrupadas pela credencial que o handler já exigia (12 `X-Cron-Secret`, 1 HMAC, 59 Bearer de usuário). Declaradas como abertas mas fechadas: **0**. Auditoria das 102: nenhuma aberta sem credencial própria, exceto `health` (sonda de uptime, sem banco). **Correção de método registrada:** `OPTIONS` não discrimina — o gateway devolve 200 de preflight em função fechada (`ai-copilot` e `get-client-ip` são 200 em OPTIONS e 401 no GET); a medição válida é GET/POST sem header, lendo `401 UNAUTHORIZED_NO_AUTH_HEADER`. Doc reescrito em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`; TOML validado com `tomllib` (104 blocos, 102 com `verify_jwt=false`).
 - [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
 
 ## Onda 6 — Performance e escala
