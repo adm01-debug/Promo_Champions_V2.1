@@ -83,10 +83,13 @@ export function CadenceOutcomeConfig() {
   const [alertTemplates, setAlertTemplates] = useState<AlertTemplateOption[]>([]);
 
   const fetchAlertTemplates = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('cadence_alert_templates')
       .select('id, name, type');
-    setAlertTemplates(data || []);
+    // error descartado aqui fazia os seletores de alerta push/email ficarem
+    // vazios em silêncio, indistinguível de "nenhum template cadastrado".
+    if (error) toast.error('Erro ao carregar templates de alerta');
+    else setAlertTemplates(data || []);
   }, []);
 
   const fetchRules = useCallback(async () => {

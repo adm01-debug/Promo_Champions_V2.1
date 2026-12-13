@@ -114,10 +114,18 @@ export function CelebrationOverlayProvider() {
 
   useEffect(() => {
     const loadSalespersonNames = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('salespeople')
         .select('id, name')
         .eq('is_active', true);
+      // error descartado aqui fazia o overlay de level-up/streak de um colega
+      // mostrar o nome do próprio usuário (fallback), sem nenhum aviso da
+      // falha de leitura. Não há tela dedicada para isto (cache em memória),
+      // então registra no console em vez de preencher o mapa com dado velho.
+      if (error) {
+        console.error('Erro ao carregar nomes de vendedores para celebração:', error);
+        return;
+      }
       if (data) data.forEach(sp => salespersonNamesRef.current.set(sp.id, sp.name));
     };
     loadSalespersonNames();
