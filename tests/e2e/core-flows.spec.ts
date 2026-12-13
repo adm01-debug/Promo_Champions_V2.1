@@ -1,59 +1,67 @@
 import { test, expect } from '@playwright/test';
+import { HAS_AUTH, skipReason } from './helpers/auth';
+import { loadPage, restoreSession } from './helpers/page-helpers';
+
+// Saudação do DashboardHeader: é o primeiro texto que só existe depois que a
+// sessão foi aceita e o dashboard montou (src/components/dashboard/DashboardHeader.tsx:46-49).
+const SAUDACAO = /Bom dia|Boa tarde|Boa noite|Boa madrugada/;
 
 test.describe('Freight Quest - Core User Flows', () => {
-  test.beforeEach(async ({ page }) => {
-    // Navigate to the app
-    await page.goto('/');
+  test.skip(!HAS_AUTH, `Sessão E2E ausente: ${skipReason()}`);
+
+  test('dashboard abre com a sessão e não devolve o usuário para /auth', async ({
+    page,
+  }) => {
+    await restoreSession(page);
+    await loadPage(page, '/dashboard');
+
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByText(SAUDACAO).first()).toBeVisible({ timeout: 20_000 });
   });
 
-  test('should navigate to dashboard and check for sale cards', async ({ page }) => {
-    // Navigate to dashboard (assuming redirect to /auth if not logged in, but we mock the state or use a path)
-    await page.goto('/dashboard');
-    
-    // Check if the dashboard is visible
-    // Wait for the "Pipeline" or "Sales" heading
-    const dashboardTitle = page.getByRole('heading', { name: /dashboard/i });
-    if (await dashboardTitle.isVisible()) {
-      await expect(dashboardTitle).toBeVisible();
-    } else {
-      // If redirected to auth, verify auth screen
-      await expect(page).toHaveURL(/.*auth/);
-    }
-  });
+  test('card de venda abre a predição de IA', async ({ page }) => {
+    await restoreSession(page);
+    await loadPage(page, '/dashboard');
 
-  test('should open AI Insights on a Sale card', async ({ page }) => {
-    await page.goto('/dashboard');
-    
-    // Find a Sale HUD Card (assuming some data is pre-rendered or mocked)
-    const aiInsightsButton = page.getByTitle('Predição de IA').first();
-    
-    if (await aiInsightsButton.isVisible()) {
-      await aiInsightsButton.click();
-      
-      // Verify the Dialog opened
-      await expect(page.getByText('Inteligência Preditiva (IA)')).toBeVisible();
-      await expect(page.getByText('Score de Fechamento')).toBeVisible();
-      
-      // Close dialog
-      await page.keyboard.press('Escape');
-    }
-  });
+    const botoesDeIA = page.getByRole('button', { name: 'Predição de IA' });
+    const total = await botoesDeIA.count();
+    test.skip(
+      total === 0,
+      'Nenhuma venda no ambiente E2E: sem card de venda não existe gatilho para o painel de IA'
+    );
 
-  test('should show validation error on invalid login', async ({ page }) => {
-    await page.goto('/auth');
-    
-    const emailInput = page.getByPlaceholder(/email/i);
-    const passwordInput = page.getByPlaceholder(/senha/i);
-    const submitButton = page.getByRole('button', { name: /entrar|sign in/i });
-    
-    if (await emailInput.isVisible()) {
-      await emailInput.fill('invalid@example.com');
-      await passwordInput.fill('short');
-      await submitButton.click();
-      
-      // Expect error message (Shadcn toast or inline error)
-      const errorMsg = page.getByText(/inválido|error|falha/i);
-      await expect(errorMsg).toBeVisible();
-    }
+    await botoesDeIA.first().click();
+
+    await expect(page.getByText('Inteligência Preditiva (IA)')).toBeVisible();
+    await expect(page.getByText('Score de Fechamento')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Inteligência Preditiva (IA)')).toHaveCount(0);
+  });
+});
+
+test.describe('Freight Quest - Login inválido', () => {
+  // Sem sessão E2E de propósito: este caso mede a validação do formulário.
+  test('e-mail malformado é barrado antes de chamar o servidor', async ({ page }) => {
+    const tentativasDeLogin: string[] = [];
+    page.on('request', requisicao => {
+      if (requisicao.url().includes('/auth/v1/token'))
+        tentativasDeLogin.push(requisicao.url());
+    });
+
+    await loadPage(page, '/auth');
+    await page.fill('#email', 'sem-arroba');
+    await page.fill('#password', 'senha-curta');
+    await page.getByRole('button', { name: /ACESSAR CIRCUITO/i }).click();
+
+    await expect(page).toHaveURL(/\/auth/);
+
+    const emailValido = await page
+      .locator('#email')
+      .evaluate((campo: HTMLInputElement) => campo.checkValidity());
+    expect(emailValido).toBe(false);
+
+    // Nenhuma tentativa gasta: o formulário não sai do navegador.
+    expect(tentativasDeLogin).toHaveLength(0);
   });
 });
