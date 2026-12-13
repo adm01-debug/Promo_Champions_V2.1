@@ -211,7 +211,7 @@ Exemplo:
 
 - [x] 171 — Filtrar o menu pelo papel do usuário — onda 7 — Alta — PR #675 - routeAccess derivado do roteador; menu e paleta filtrados
 - [x] 172 — Corrigir o modo de visualização do menu lido do navegador — onda 7 — Média — PR #675 - modo salvo validado contra o papel e removido quando invalido
-- [ ] 173 — Alinhar o rótulo "Administração" com quem realmente pode entrar — onda 7 — Média · **APROV**
+- [x] 173 — Alinhar o rótulo "Administração" com quem realmente pode entrar — onda 7 — Média · **ENTREGUE** — `AppSidebar.tsx:150` monta a seção com `filterItemsByAccess(adminOnlyItems, routeAccess)` e `:331` só a renderiza se sobrar item: cada papel vê exatamente o que a rota deixa abrir, então gestor recebe os 12 itens de rota `<Manager>` (comissões, premiações, auditoria de premiações, telemetria, webhooks, SLA, lead routing, workflows, solicitações do titular, supressão de e-mails, regras de preço, experimentos) e nenhum `<Admin>`, enquanto vendedor recebe seção vazia; a regra adotada foi a não destrutiva (gestor continua entrando no que já abria, agora com link). `routeAccess.test.ts` passa a travar os dois lados: seção vazia para vendedor e, para gestor, só rotas `manager` — 28 testes verdes
 - [x] 174 — Dar acesso à administração no celular — onda 7 — Alta — PR #675 - MobileDrawer renderiza adminOnlyItems em grupo colapsavel
 - [x] 175 — Pedir confirmação antes de excluir chave de funcionalidade — onda 7 — Alta — PR #676 - AlertDialog com nome da chave e desativar como opcao reversivel
 - [x] 176 — Corrigir os dois botões destrutivos da auditoria de premiações — onda 7 — Alta — PR #676 - icone Trash2, aria-label e AlertDialog nomeando vendedor e premio
