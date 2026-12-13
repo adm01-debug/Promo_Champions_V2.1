@@ -36,6 +36,7 @@ import {
 import { ROIRankingList } from '@/components/roi/ROIRankingList';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { useCountUp } from '@/hooks/useCountUp';
+import { descreverPremissas } from '@/lib/roiPremissas';
 
 import { formatBRL } from '@/lib/money';
 const formatPercent = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
@@ -48,7 +49,8 @@ const periodOptions = [
 
 const ROIDashboard = () => {
   const [period, setPeriod] = useState(3);
-  const { roiData, summary, isLoading, isError, refetch } = useROIDashboard(period);
+  const { roiData, summary, isLoading, isError, refetch, premissas } =
+    useROIDashboard(period);
 
   const animatedROI = useCountUp(summary.overallROI, { duration: 1400, decimals: 1 });
   const animatedCAC = useCountUp(summary.avgCAC, { duration: 1400 });
@@ -133,6 +135,14 @@ const ROIDashboard = () => {
             <p className="text-muted-foreground text-sm mt-1">
               Análise de retorno sobre investimento, CAC, LTV e payback
             </p>
+            {premissas ? (
+              <p
+                className="text-xs text-muted-foreground/80 mt-1"
+                data-testid="roi-premissas"
+              >
+                {descreverPremissas(premissas)}
+              </p>
+            ) : null}
           </div>
           <div className="flex gap-1 bg-muted/50 rounded-lg p-1 border border-border/50">
             {periodOptions.map(p => (
