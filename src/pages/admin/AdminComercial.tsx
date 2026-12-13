@@ -49,7 +49,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ApprovalRequest, AuditLog, CommercialGoal, ScoringRule } from '@/types';
 import type { Json } from '@/integrations/supabase/types';
-import { parseRows, toJson } from '@/lib/supabase/parseRows';
+import { parseRows } from '@/lib/supabase/parseRows';
 
 import { formatBRL } from '@/lib/money';
 export default function AdminComercial() {
