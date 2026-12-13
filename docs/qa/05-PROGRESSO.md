@@ -166,7 +166,7 @@ Exemplo:
 - [x] 131 — Fazer o aviso de XP refletir o que foi creditado — onda 5 — Média - PR #666 - aviso de XP usa valor do servidor
 - [x] 132 — Invalidar o contador de tarefas de follow-up após mutação — onda 5 — Média — PR #665 - todays-cadence-tasks invalidado nas mutacoes e chave com userId
 - [x] 133 — Unificar os dois ganchos que marcam etapa de playbook — onda 5 — Média - PR #666 - assinaturas realtime de XP
-- [ ] 134 — Unificar as duas versões do funil de prospecção — onda 5 — Baixa · **APROV**
+- [A] 134 — Unificar as duas versões do funil de prospecção — onda 5 — Baixa · **APROV**
 - [x] 135 — Persistir a preferência de tema do painel — onda 5 — Baixa — PR #665 - ja resolvida: src/contexts/DashboardThemeContext.tsx:25-44 le e valida dashboard-style-theme no localStorage e setTheme/toggleTheme gravam; confirmado no main
 - [x] 136 — Remover o filtro declarado e ignorado em `useClients` — onda 5 — Baixa — PR #691 - a chave nao carrega mais filtro morto: src/hooks/crm/useClients.ts:14 e ['clients'] e a paginada (:24) usa a query que clientService.getClientsPage consome de fato
 - [x] 137 — Filtrar as assinaturas em tempo real dos painéis — onda 5 — Baixa - PR #666 - aviso de XP nao conta duas vezes

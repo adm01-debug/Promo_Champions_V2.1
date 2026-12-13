@@ -69,7 +69,11 @@ export const useEnablementAssets = (category?: string, archived = false) => {
 
 export const usePlaybooks = (stage?: string) => {
   return useQuery({
-    queryKey: ['playbooks', stage],
+    // Etapa 134 (A-98): esta consulta devolve um shape diferente do
+    // `usePlaybooks` do planner (`@/hooks/playbooks/usePlaybookQueries`).
+    // Com a chave `['playbooks', stage]` compartilhada, o cache de um servia o
+    // outro. O prefixo `playbooks` mantem a invalidacao das mutacoes.
+    queryKey: ['playbooks', 'enablement', stage],
     queryFn: async () => {
       let q = supabase
         .from('playbooks')
