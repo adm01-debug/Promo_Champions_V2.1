@@ -205,7 +205,7 @@ Exemplo:
 - [x] 167 — Remover a consulta de 957 linhas cujo resultado é descartado — onda 6 — Baixa — PR #673 - consulta descartada _allTeamSales removida de useSalespersonCoaching
 - [ ] 168 — Medir as consultas lentas em produção antes de otimizar mais — onda 6 — Média
 - [ ] 169 — Criar os índices que a medição apontar — onda 6 — Média · **APROV**
-- [ ] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média
+- [A] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média — FEITO (`claude/perf-kpi-realtime-261213-1050`): o gatilho da etapa era `setQueriesData`, e não é o que cabe aqui. Em `postgres_changes` de UPDATE/DELETE o `payload.old` traz só a chave, então atualização pontual de agregado não tem como desfazer a contribuição da linha; invalidar continua certo. O desperdício medido está na quantidade: 6 assinaturas chamavam `invalidateQueries(['dashboard-kpis'])` a cada evento, e um lote (importação, webhook, fechamento em série) emite vários. As 6 passaram a chamar um agendador único de 750 ms (janela de coalescência), com `clearTimeout` na desmontagem para não invalidar depois de sair da tela. Nenhuma requisição por evento duplicado; 1 requisição por janela, com o dado final. A medição em duas abas com o painel aberto (aba de rede) é a verificação que fecha a etapa: NÃO VERIFICADO em ambiente real — exige sessão autenticada, e não há acesso de login nesta sessão.
 
 ## Onda 7 — Experiência de uso e consistência
 
