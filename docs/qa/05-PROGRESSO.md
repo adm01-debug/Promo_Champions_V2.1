@@ -197,7 +197,7 @@ Exemplo:
 
 ## Onda 6 — Performance e escala
 
-- [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
+- [x] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta — RPC `get_salesperson_activity_report` agrega no banco uma linha por vendedor; o hook `useSalespersonActivityReport` deixou de ler `activities` com `.select('*')` (2.229 linhas, corte silencioso em 1000 do PostgREST) e não faz mais contagem no navegador. `useActivityTrend` passou a usar `fetchAllRows` pelo mesmo motivo. Guarda de papel: `is_admin_or_manager()` vê a equipe, qualquer outro vê só a si mesmo; `p_salesperson_id` alheio é recusado. Verificado em Postgres 16 descartável: admin vê Ana 1200 / Bruno 650 (deletadas e fora do período excluídas) / Carla 0, inativo fora da lista; vendedor vê só a si e é bloqueado ao pedir outro; sem sessão recusado; período sem atividade devolve zeros; `anon=f`, `authenticated=t`, `service_role=t`. 3 testes de hook, `tsc --noEmit` limpo.
 - [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
 - [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
 - [ ] 165 — Agregar no banco as métricas de closer e de vendedor — onda 6 — Média · **APROV**
