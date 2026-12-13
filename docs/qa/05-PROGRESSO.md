@@ -147,7 +147,7 @@ Exemplo:
 - [ ] 115 — Restringir o painel de vendedor por papel e validar o identificador — onda 4 — Média — validacao de UUID feita (recusa antes de consultar, teste prova); falta a decisao do dono sobre papel (admin/gestor x vendedor ve o proprio) · **APROV**
 - [ ] 116 — Ligar a recompensa de cadência ao provedor que falta — onda 4 — Média · **APROV**
 - [x] 117 — Marcar quando a probabilidade de fechamento é estimativa local — onda 4 — Média — PR #703 - 18 passed, 6 novos: card mostra "Estimativa local" quando o servidor nao responde e nao mostra quando responde
-- [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
+- [x] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **ENTREGUE na main** — PR #1136, commit `e0c8ac909`: `report-embed-public/index.ts:321` chama `.rpc("increment_embed_view", { p_token_id })` em vez de ler-somar-gravar, então dois acessos simultâneos não gravam mais o mesmo valor; a marcação `[x]` existia no tracker em 4 revisões desde então e foi perdida numa reescrita do arquivo — restaurada aqui com a prova no código
 - [ ] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média · **APROV**
 - [ ] 120 — Decidir o destino de `salesperson_commission_configs` — onda 4 — Média · **APROV**
 
