@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { montarCallbackGifts } from "./contrato-gifts.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -156,8 +157,18 @@ Deno.serve(withRequestId("notify-v4-quote-status", async (req, _ctx) => {
     let responseText = "";
     let retryAfterMs: number | null = null;
     const t0 = Date.now();
+    // Contrato do Gifts (receive-crm-callback). Corpo impossível de aceitar não
+    // gasta tentativa HTTP: vira esgotado na hora, com o motivo no last_error.
+    const montado = montarCallbackGifts(item);
+    if (!montado.ok) {
+      outcomes.push({
+        id: item.id, ok: false, statusCode: 0, responseText: `[contrato] ${montado.motivo}`,
+        attempts: MAX_ATTEMPTS, latency: 0, exhausted: true, nextRetry: "", item,
+      });
+      continue;
+    }
     try {
-      const resp = await postWithTimeout(callbackUrl, item.payload, callbackApiKey);
+      const resp = await postWithTimeout(callbackUrl, montado.corpo, callbackApiKey);
       statusCode = resp.status;
       responseText = await resp.text();
       ok = resp.ok;
