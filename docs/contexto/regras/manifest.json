@@ -2,8 +2,8 @@
  "produtor": "ai-context-sync",
  "versao": "1.3.2",
  "perfil": "regras",
- "gerado_em": "2026-12-13 13:48 UTC",
- "commit": "04f23bbed5367de87abda1b5d2dcbcf0c92092ec",
+ "gerado_em": "2026-12-13 16:22 UTC",
+ "commit": "bd6116882f34111c5a6481a669c03a06fbfa5a27",
  "fonte": "código + migrations/types + manual/ (regras de negócio)",
  "entrada": "07-REGRAS-DE-NEGOCIO.md",
  "arquivos": [

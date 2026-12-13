@@ -13001,20 +13001,22 @@
     "RaceArena"
    ],
    "export_default": null,
-   "linhas": 632,
+   "linhas": 650,
    "dominio": "components/race",
    "hooks_locais": [
     "useRaceCalm",
     "useRaceCommentaryLogic",
     "useRaceDetection",
     "useRaceDisplayEvents",
+    "useRaceEvents",
     "useRacePreferencesSync",
     "useRaceReactions",
     "useRaceReplay",
     "useRaceSounds",
     "useRaceViewMode",
     "useReducedMotion",
-    "useScreenShake"
+    "useScreenShake",
+    "useTrackConditions"
    ],
    "tabelas": [],
    "edges": [],
@@ -13815,7 +13817,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {

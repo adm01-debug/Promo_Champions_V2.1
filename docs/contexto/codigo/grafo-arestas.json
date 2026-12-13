@@ -6201,6 +6201,7 @@
    "src/components/race/SlipstreamLines.tsx",
    "src/components/race/SpeedHUD.tsx",
    "src/components/race/StartLights.tsx",
+   "src/components/race/TrackWeatherOverlay.tsx",
    "src/components/race/raceTrackHelpers.ts",
    "src/components/race/track/TrackDustParticles.tsx",
    "src/components/race/track/TrackTireMarks.tsx",
@@ -6208,6 +6209,7 @@
    "src/hooks/race/useRaceCommentaryLogic.ts",
    "src/hooks/race/useRaceDetection.ts",
    "src/hooks/race/useRaceDisplayEvents.ts",
+   "src/hooks/race/useRaceEvents.ts",
    "src/hooks/race/useRaceLeaderboard.ts",
    "src/hooks/race/useRacePreferencesSync.ts",
    "src/hooks/race/useRaceReactions.ts",
@@ -6215,6 +6217,7 @@
    "src/hooks/race/useRaceSounds.ts",
    "src/hooks/race/useRaceViewMode.ts",
    "src/hooks/race/useScreenShake.ts",
+   "src/hooks/race/useTrackConditions.ts",
    "src/hooks/useReducedMotion.ts"
   ],
   "src/components/race/RaceArenaHeader.tsx": [

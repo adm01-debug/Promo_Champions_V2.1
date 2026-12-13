@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "04f23bbed5367de87abda1b5d2dcbcf0c92092ec",
+  "commit": "bd6116882f34111c5a6481a669c03a06fbfa5a27",
   "branch": "main",
-  "data_commit": "2026-12-13T07:34:18-03:00",
+  "data_commit": "2026-12-13T12:48:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "bd61168",
+    "data": "2026-12-13",
+    "assunto": "feat: mostra a condicao da pista em toda tela que monta a Arena (#1380)"
+   },
    {
     "sha": "04f23bb",
     "data": "2026-12-13",
@@ -126,18 +131,13 @@
     "sha": "7fc8013",
     "data": "2026-12-12",
     "assunto": "fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)"
-   },
-   {
-    "sha": "7f11570",
-    "data": "2026-12-12",
-    "assunto": "fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)"
    }
   ],
-  "arquivos_mudados_7d": 751,
+  "arquivos_mudados_7d": 706,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "pasta": "src/components/admin",
@@ -173,11 +173,11 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 57
+    "mudancas": 56
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 56
+    "mudancas": 55
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -262,10 +262,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 5
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": ".github/workflows/dependabot-fix-lockfile.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/graphify.yml",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4496,
   "arquivos_codigo": 3241,
-  "linhas_codigo": 530434,
+  "linhas_codigo": 530452,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -628,7 +628,7 @@
   },
   "src/components": {
    "arquivos": 1497,
-   "linhas": 228170
+   "linhas": 228188
   },
   "src/config": {
    "arquivos": 7,
