@@ -244,7 +244,8 @@ export default function AdminComercial() {
           p_justification: justification ?? null,
         } as never
       );
-      if (error) throw error;    },
+      if (error) throw error;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-approvals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-goals'] });
@@ -252,6 +253,20 @@ export default function AdminComercial() {
       queryClient.invalidateQueries({ queryKey: ['admin-commissions'] });
       queryClient.invalidateQueries({ queryKey: ['admin-audit-logs'] });
       toast({ title: 'Sucesso', description: 'Ação realizada com sucesso.' });
+    },
+    onError: (err: Error) => {
+      // Etapa 047: a RPC aplica a mudança e marca a decisão na MESMA transação,
+      // então quando ela falha nada foi marcado. Sem este ramo o erro morria em
+      // `mutate()` sem `await` — o pedido continuava pendente e a tela não dizia
+      // nada, que é exatamente o "aprovado sem efeito" que a etapa combate.
+      queryClient.invalidateQueries({ queryKey: ['admin-approvals'] });
+      toast({
+        title: 'Aprovação não aplicada',
+        description:
+          err?.message ||
+          'A mudança não foi gravada. A solicitação continua pendente.',
+        variant: 'destructive',
+      });
     },
   });
 
