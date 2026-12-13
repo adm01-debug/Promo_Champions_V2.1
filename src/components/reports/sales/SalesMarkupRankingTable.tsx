@@ -35,7 +35,7 @@ export const SalesMarkupRankingTable: FC<Props> = memo(({ data }) => {
           <div>
             <h2 className="text-section-title">Ranking de rentabilidade</h2>
             <p className="text-caption">
-              Markup sobre a receita de cada vendedor (vendas ganhas com custo conhecido)
+              Markup sobre a receita por vendedor (vendas ganhas com custo conhecido)
             </p>
           </div>
         </div>
