@@ -1,7 +1,7 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import React from 'react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Index from './Index';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -125,6 +125,16 @@ describe('Dashboard Integration Tests', () => {
       recurringRevenue: 23.1,
     },
   };
+
+  afterEach(async () => {
+    // O `lazy()` de Index dispara import dinâmico dos módulos do dashboard.
+    // Sem drenar aqui, o import que ainda está resolvendo encontra o ambiente
+    // já destruído e o `test:coverage` sai 1 com
+    // "Cannot load ... after the environment was torn down".
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
