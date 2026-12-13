@@ -5,7 +5,7 @@
 //   (ALLOWED_EVENT_TYPES + CallbackSchema, zod 3).
 // O receptor recusa com 400 qualquer corpo fora dele — era o caso do payload
 // cru da fila (new_status/total/updated_at), ver a migration
-// 20261219730000_callback_v4_status_completos_para_o_gifts.sql.
+// 20261219731000_callback_v4_status_completos_para_o_gifts.sql.
 //
 // Mapeamento de status do Champions (quotes.status) para event_type do Gifts:
 //   approved | accepted | won -> approved   (aprovação só existe no Champions, RN-24)
