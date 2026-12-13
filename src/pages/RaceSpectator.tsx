@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Flag, Eye } from 'lucide-react';
+import { Flag, Eye, AlertTriangle, LogIn } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { uniqueChannelTopic } from '@/lib/supabase/realtime';
 import { fmtCompact } from '@/components/race/raceFormatters';
+import { decidirEstadoEspectador } from '@/lib/raceSpectator';
 
 interface SpectatorRow {
   car_id: string;
@@ -24,20 +25,30 @@ export default function RaceSpectator() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const [rows, setRows] = useState<SpectatorRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+  const [autenticado, setAutenticado] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     if (!seasonId) return;
     let cancelled = false;
     async function load() {
-      const { data } = await supabase
-        .from('race_spectator_view')
-        .select(
-          'car_id, salesperson_id, salesperson_name, avatar_url, car_number, primary_color, total_sales, progress'
-        )
-        .eq('season_id', seasonId as string);
+      const [consulta, sessao] = await Promise.all([
+        supabase
+          .from('race_spectator_view')
+          .select(
+            'car_id, salesperson_id, salesperson_name, avatar_url, car_number, primary_color, total_sales, progress'
+          )
+          .eq('season_id', seasonId as string),
+        supabase.auth.getSession(),
+      ]);
       if (cancelled) return;
-      const sorted = (data ?? []).sort((a, b) => Number(b.progress) - Number(a.progress));
+      const sorted = (consulta.data ?? []).sort(
+        (a, b) => Number(b.progress) - Number(a.progress)
+      );
       setRows(sorted as SpectatorRow[]);
+      setErro(consulta.error ? consulta.error.message : null);
+      setAutenticado(!!sessao.data.session);
       setLoading(false);
     }
     load();
@@ -51,7 +62,14 @@ export default function RaceSpectator() {
       supabase.removeChannel(channel);
       window.clearInterval(interval);
     };
-  }, [seasonId]);
+  }, [seasonId, tentativa]);
+
+  const estado = decidirEstadoEspectador({
+    carregando: loading,
+    erro,
+    totalLinhas: rows.length,
+    autenticado,
+  });
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -73,8 +91,43 @@ export default function RaceSpectator() {
         </Badge>
       </header>
 
-      {loading ? (
+      {estado === 'carregando' ? (
         <p className="text-muted-foreground text-center py-12">Carregando pista…</p>
+      ) : estado === 'erro' ? (
+        <Card className="max-w-md mx-auto border-destructive/40">
+          <CardContent className="p-6 text-center space-y-3">
+            <AlertTriangle className="w-8 h-8 mx-auto text-destructive" />
+            <p className="text-sm font-bold">Não foi possível carregar a pista</p>
+            <p className="text-xs text-muted-foreground break-words">{erro}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                setTentativa(t => t + 1);
+              }}
+              className="text-xs font-bold uppercase tracking-widest text-primary hover:underline"
+            >
+              Tentar novamente
+            </button>
+          </CardContent>
+        </Card>
+      ) : estado === 'sem-acesso' ? (
+        <Card className="max-w-md mx-auto">
+          <CardContent className="p-6 text-center space-y-3">
+            <LogIn className="w-8 h-8 mx-auto text-primary" />
+            <p className="text-sm font-bold">O modo espectador precisa de login</p>
+            <p className="text-xs text-muted-foreground">
+              Sem sessão a pista não libera os pilotos. Entre na plataforma para
+              acompanhar a corrida.
+            </p>
+            <Link
+              to="/auth"
+              className="inline-block text-xs font-bold uppercase tracking-widest text-primary hover:underline"
+            >
+              Entrar
+            </Link>
+          </CardContent>
+        </Card>
       ) : rows.length === 0 ? (
         <p className="text-muted-foreground text-center py-12">Nenhum piloto na pista.</p>
       ) : (

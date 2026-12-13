@@ -372,3 +372,34 @@ essa ação, a falha passa a valer.
 - [A] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média — PR #1361 - a varredura real deu **546** consultas sem limite em 397 arquivos, não 101 (o número do plano contava inserts/updates como leitura): **65 exigem correção** em 45 arquivos e 9 tabelas, sendo **21 que truncam hoje** (`activities` 2.229, `deal_stage_history`/`deal_stage_transitions` 1.429, `tasks` 1.592, `lead_score_history` 2.181) e **44 que truncam em semanas** (`sales`, `sales_with_markup`, `lead_scores` 957; `commissions` 944; `deal_health_scores` 900); 278 filtram por chave e 203 ficam em backlog. Volumes remedidos em produção pelo PostgREST em 2026-12-20 (286 tabelas) — o snapshot do plano era de 2026-11-12 e já estava defasado (`notifications` 5.641 → **20.036**, `audit_logs` 93.322). Scanner reproduzível em `scripts/qa/consultas-sem-limite.mjs` + volumes em `scripts/qa/volumes-tabelas.json`; classificação completa em `docs/qa/CONSULTAS-SEM-LIMITE.md`
 | 163   | classificação das 101 consultas sem limite                                       | 546 sem limite / **65 a corrigir** (21 truncam hoje, 44 em semanas) / 278 por chave / 203 backlog; 9 tabelas; volumes remedidos (286) | 2026-12-20 |
 - [x] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta — RPC `get_salesperson_activity_report` agrega no banco uma linha por vendedor; o hook `useSalespersonActivityReport` deixou de ler `activities` com `.select('*')` (2.229 linhas, corte silencioso em 1000 do PostgREST) e não faz mais contagem no navegador. `useActivityTrend` passou a usar `fetchAllRows` pelo mesmo motivo. Guarda de papel: `is_admin_or_manager()` vê a equipe, qualquer outro vê só a si mesmo; `p_salesperson_id` alheio é recusado. Verificado em Postgres 16 descartável: admin vê Ana 1200 / Bruno 650 (deletadas e fora do período excluídas) / Carla 0, inativo fora da lista; vendedor vê só a si e é bloqueado ao pedir outro; sem sessão recusado; período sem atividade devolve zeros; `anon=f`, `authenticated=t`, `service_role=t`. 3 testes de hook, `tsc --noEmit` limpo.
+- [ ] 023 — Varrer as 110 policies permissivas restantes e decidir caso a caso — onda 1 — Alta
+- [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
+- [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
+- [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
+- [ ] 056 — Tornar transacional a mudança de status de orçamento — onda 2 — Alta · **APROV**
+- [ ] 066 — Impedir que comissão paga volte a pendente — onda 3 — Alta · **APROV**
+- [ ] 067 — Tornar o trigger de comissão tolerante a refechamento — onda 3 — Alta · **APROV**
+- [ ] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta · **APROV**
+- [ ] 070 — Fazer premiação respeitar a exclusão lógica — onda 3 — Alta · **APROV**
+- [ ] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
+- [ ] 079 — Dar restrições de valor a `commissions` e `quote_items` — onda 3 — Média · **APROV**
+- [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
+- [A] 114 — Fazer a página pública da corrida dizer o que está acontecendo — onda 4 — Média · **APROV**
+- [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
+- [ ] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média · **APROV**
+- [ ] 134 — Unificar as duas versões do funil de prospecção — onda 5 — Baixa · **APROV**
+- [ ] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta
+- [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
+- [ ] 156 — Remover a marca de ordem de bytes das duas migrations — onda 5 — Baixa · **APROV**
+- [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
+- [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
+- [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
+- [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
+- [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
+- [ ] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média
+- [ ] 173 — Alinhar o rótulo "Administração" com quem realmente pode entrar — onda 7 — Média · **APROV**
+- [ ] 228 — Unificar as duas tabelas de nível do vendedor — onda 8 — Média · **APROV**
+- [ ] 233 — Atualizar a documentação da API com a realidade dos endpoints — onda 8 — Média
+- [A] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 5 · **APROV** — o que já existia: `docs/RUNBOOK.md:21-33` (alerta disparou → identificar → abrir o runbook → nunca desligar) e `docs/runbooks/cron-failures.md` (job que **falha**). O que faltava eram os dois casos que **não** geram alerta: `docs/runbooks/cron-parado.md` novo (job agendado que não executa: `cron.job` → sem linha em `cron.job_run_details` → job de sonda para separar agendamento de pg_cron parado → allowlist/`functions_base_url` → reagendar copiando a migration, nunca inventando schedule) e `docs/runbooks/erro-no-front.md` novo (`error_logs`: agrupar por mensagem, correlacionar com o horário de release, LGPD ao abrir ticket). Os dois entraram na tabela de `docs/runbooks/alertas-operacionais.md:44-48`. Nenhum código tocado — só documentação.
+- [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
+- [x] 254 — Workflow com `pull_request_target` deixa de falhar em toda PR — onda 8 — **PR #1134**: causa raiz provada por API — o run nascia em toda `pull_request_target` (`actor: adm01-debug`) e o `if:` de ator marcava `startup_failure`, não `skipped`. Filtro movido para o gatilho (`branches`/autor) e `permissions: contents: write` movido do workflow para o job. Guard de ator documentado no arquivo.
