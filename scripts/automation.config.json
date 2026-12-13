@@ -1792,6 +1792,53 @@
         "manual"
       ],
       "reason": "Teste da guarda da etapa 161, executado junto dos demais testes de guardas no portao obrigatorio. Referencia literal: .github/workflows/pr-checks.yml (node --test ... scripts/check-edge-public-surface.test.mjs). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "check-edge-surface",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-edge-surface.mjs",
+        "scripts/check-edge-surface.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-edge-surface.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Etapa 161: compara a superficie publica real das edge functions com o verify_jwt declarado em supabase/config.toml. Analise offline (Management API ou --from-file), sem dispatcher; registrado para o doctor enxergar a proveniencia."
+    },
+    {
+      "id": "qa-consultas-sem-limite",
+      "kind": "legacy",
+      "files": [
+        "scripts/qa/consultas-sem-limite.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/qa/consultas-sem-limite.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Etapa 163: varre o codigo por consultas sem .limit()/.range() em tabelas que crescem e classifica o risco pelo volume medido em scripts/qa/volumes-tabelas.json. Analise offline, sem dispatcher."
+    },
+    {
+      "id": "qa-inventario-policies",
+      "kind": "legacy",
+      "files": [
+        "scripts/qa/inventario-policies.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/qa/inventario-policies.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Etapa 023: inventaria as policies USING (true)/WITH CHECK (true) a partir de docs/estado/policies-snapshot.json e separa desenho (tabela de referencia) de buraco (dado de pessoa, dinheiro ou credencial). Analise offline, sem dispatcher."
     }
   ],
   "ci": [
