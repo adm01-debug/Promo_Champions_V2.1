@@ -39,6 +39,9 @@ import { PersonalAssistantSummaryCard } from '@/components/dashboard/PersonalAss
 import { MyAssignedTasks } from '@/components/dashboard/MyAssignedTasks';
 import { ClientContactAlertsWidget } from '@/components/vendedor/ClientContactAlertsWidget';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { decidirAcessoPainelVendedor } from '@/lib/vendedorAcesso';
 
 import { formatBRL } from '@/lib/money';
 interface Sale {
@@ -51,7 +54,7 @@ interface Sale {
   created_at: string;
 }
 
-const useVendedorData = (id: string) => {
+const useVendedorData = (id: string, enabled = true) => {
   return useQuery({
     queryKey: ['vendedor-dashboard', id],
     queryFn: async () => {
@@ -109,7 +112,7 @@ const useVendedorData = (id: string) => {
         allSales: (allSales || []) as Sale[],
       };
     },
-    enabled: !!id,
+    enabled: enabled && !!id,
   });
 };
 
@@ -219,7 +222,20 @@ const StatCard = ({
 const VendedorDashboard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data, isLoading, error } = useVendedorData(id || '');
+  const { salesperson: meuCadastro, isLoading: authLoading } = useAuth();
+  const { isAdminOrManager, isLoadingCurrentRole } = useUserRoles();
+
+  // Etapa 115 (A-82): a rota era só "autenticada" e abria o painel financeiro
+  // de qualquer vendedor. Admin/gestor veem todos; os demais, só o próprio.
+  const acesso = decidirAcessoPainelVendedor({
+    id,
+    meuSalespersonId: meuCadastro?.id,
+    isAdminOrManager,
+  });
+  const aguardandoPapel = authLoading || isLoadingCurrentRole;
+  const podeCarregar = acesso === 'ok';
+
+  const { data, isLoading, error } = useVendedorData(id || '', podeCarregar);
 
   const { salesperson, goal, currentSales, previousSales, allSales } = data || {
     salesperson: null as never,
@@ -275,7 +291,25 @@ const VendedorDashboard = () => {
       ? Math.max(0, (goal - totalRevenue) / daysRemaining)
       : 0;
 
-  if (!isLoading && (error || !data)) {
+  if (!aguardandoPapel && acesso === 'sem-acesso') {
+    return (
+      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-section-title mb-2">Acesso não autorizado</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Você só pode ver o seu próprio painel. Fale com um gestor se precisar dos
+            números de outro vendedor.
+          </p>
+          <Button variant="outline" onClick={() => navigate(-1)}>
+            Voltar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!aguardandoPapel && !isLoading && (error || !data)) {
     return (
       <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
         <div className="text-center">

@@ -144,7 +144,7 @@ Exemplo:
 - [x] 112 — Remover a página de teste de retentativa de produção — onda 4 — Média — PR #704 - /admin/retry-test-status e o hook orfao removidos; gate no-orphans do dependency-cruiser segue verde
 - [x] 113 — Varrer as 24 rotas órfãs e decidir cada uma — onda 4 — Média — `docs/qa/06-ROTAS-FORA-DO-MENU.md` cruza as 55 rotas sem item de menu com `inventario/estado/rotas.json`, sidebar, `AdminQuickLinks` e `navigate()`/`<Link to>` no `src/`, e conclui que só 1 é inalcançável de fato; cada rota tem decisão registrada no arquivo
 - [ ] 114 — Fazer a página pública da corrida dizer o que está acontecendo — onda 4 — Média · **APROV**
-- [ ] 115 — Restringir o painel de vendedor por papel e validar o identificador — onda 4 — Média — validacao de UUID feita (recusa antes de consultar, teste prova); falta a decisao do dono sobre papel (admin/gestor x vendedor ve o proprio) · **APROV**
+- [A] 115 — Restringir o painel de vendedor por papel e validar o identificador — onda 4 — Média — validacao de UUID feita (recusa antes de consultar, teste prova); falta a decisao do dono sobre papel (admin/gestor x vendedor ve o proprio) · **APROV**
 - [ ] 116 — Ligar a recompensa de cadência ao provedor que falta — onda 4 — Média · **APROV**
 - [x] 117 — Marcar quando a probabilidade de fechamento é estimativa local — onda 4 — Média — PR #703 - 18 passed, 6 novos: card mostra "Estimativa local" quando o servidor nao responde e nao mostra quando responde
 - [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
