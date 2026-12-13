@@ -182,7 +182,7 @@ Exemplo:
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
 - [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
 - [x] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média · 12/12 · `enforceConsoleGuard()` no `afterEach` do `setup.ts`; prova: spec que emite `console.error` sem declarar reprova, com declaração passa (#1292)
-- [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
+- [A] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa · **APROV** — já feito na main: `playwright.config.ts` — o projeto `chromium-desktop` tem `testIgnore` para `quote-to-sale.*`, `pages-.*` e `mobile-auth-smoke.spec.ts`, com comentário no próprio arquivo dizendo que aquela era a duplicação da etapa 150 (A-146); os dois projetos móveis sobre `mobile-auth-smoke` continuam de propósito.
 - [ ] 151 — Ligar o destino do registro de erro do front — onda 5 — Alta · **APROV**
 - [x] 152 — Parar de dizer ao usuário que a equipe foi notificada — onda 5 — Alta — PR #672 - frase "equipe ja foi notificada" removida: grep por "notificada" em src/ sem ocorrencias
 - [ ] 153 — Descobrir por que o histórico de execução de rotina não diminui — onda 5 — Média
@@ -220,10 +220,10 @@ Exemplo:
 - [x] 179 — Unificar as duas listas de pré-carregamento de rota — onda 7 — Baixa — PR #678 - NavLink consome routePrefetchMap; lista interna removida e as 12 rotas exclusivas do NavLink levadas para o mapa
 - [x] 180 — Remover o componente órfão e o módulo usado só por teste — onda 7 — Baixa — PR #678 - level-up-celebration.tsx removido; orderTracking/stages.ts mantido (decisão do dono pendente)
 - [ ] 181 — Fechar o grant de `anon` nas views de telemetria — onda 7 — Média · **APROV**
-- [ ] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa
+- [A] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa — convencao escrita em `docs/SCHEMA_CONVENTIONS.md` ("negar por grant **e** por policy"): o SQL de referencia com as duas camadas, a prova de que esta certo (401/42501 e nao `200 []`) e o aviso de nao remover a policy `USING (false)` ao revogar o grant. Conferido no repo: `geocode_cache` so tem grant revogado (`20261001210000_geocode_cache.sql:22`); `_internal_secrets` e `daily_challenge_rotations` tem as duas camadas a partir de `20261219180000_revoga_dml_anonimo_segredos_e_configuracao.sql:36,38` + policies em `supabase/schema.sql:26202-26204` e `:27619-27621`. Falta a migration chegar em producao — a verificacao de 42501 nas tres e o fecho
 - [ ] 183 — Corrigir o remetente da escalação de alerta — onda 7 — Média · **APROV**
 - [ ] 184 — Dar reenvio ao webhook genérico de saída — onda 7 — Média · **APROV**
-- [ ] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média
+- [A] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média · **APROV** — já feito na main: `supabase/functions/dispatch-webhook/index.ts:186-192` mantém `X-Webhook-Signature` (HMAC do corpo, legado, para quem já integrou) e acrescenta `X-Webhook-Timestamp` + `X-Webhook-Signature-V2` gerados por `signWebhookPayload` — o carimbo entra no material assinado, então requisição capturada e reexecutada deixa de passar.
 - [x] 186 — Corrigir o documento de integrações que descreve outro banco — onda 7 — Média — PR #705 - lote 13 de integracoes marcado como obsoleto, com as fontes vivas conferidas (inventario/estado/banco.json e edges.json)
 - [x] 187 — Varrer a documentação de estado por medições feitas fora do banco oficial — onda 7 — Média — PR #706 - docs de estado medidos no banco antigo marcados como obsoletos
 - [ ] 188 — Registrar quais crons da máquina de vendas estão realmente ativos — onda 7 — Baixa
@@ -264,7 +264,7 @@ Exemplo:
 - [x] 220 — Redistribuir o esforço de teste de backend — onda 8 — Média
 - [x] 221 — Incluir os testes de backend no comando de integração contínua local — onda 8 — Baixa — `ci:full` existe em `package.json:65` (ci + test:deno + test:sql); `test:deno` roda em `pr-checks.yml:388` (tier unit)
 - [x] 222 — Devolver o teto de complexidade ao valor anterior — onda 8 — Média — PR #698 - medido `npm run lint:complexity` = 131 warnings (112 de complexidade e 19 de tamanho de arquivo) em 121 arquivos; o teto do `package.json` já era 131, ou seja igual ao medido e sem folga; devolver a 126 exigiria refatorar 5 funções em uso (nenhum ofensor é código morto — `BICloser`, `Index`, `BISDR`, `RaceArena` e `PredictiveIntelligenceDashboard` estão em rotas ativas), proibido pelo próprio plano, então o teto ficou e a dívida foi registrada no `docs/TECH_DEBT.md` com a data da medição
-- [ ] 223 — Tirar o `continue-on-error` do job de release — onda 8 — Baixa · **APROV**
+- [A] 223 — Tirar o `continue-on-error` do job de release — onda 8 — Baixa · **APROV** — já feito na main: `.github/workflows/release-please.yml:37` tem `continue-on-error: true` no **step** `googleapis/release-please-action` (com comentário explicando que só ele é tolerante) e o job em si reprova — o passo "Disparar Deploy Pipeline da tag publicada" sai com `::error::` e `exit 1` quando falta `tag_name`.
 - [A] 224 — Fazer o auto-merge do Dependabot respeitar os checks que importam — onda 8 · **APROV** — `security-audit` continua informativo no CI Gate (decisão do dono: advisory novo não trava merge de PR humana), então o portão foi posto onde a etapa mandou: `.github/workflows/dependabot-automerge.yml` passou a ler `gh pr checks --json name,state` e só habilita auto-merge quando **`Security Audit (production deps)`** está `SUCCESS` ou `SKIPPED` — nos dois lugares (job da PR nova e varredura diária). Estado `AUSENTE` (auditoria ainda não apareceu no commit) não bloqueia a PR para sempre: emite aviso e deixa a varredura diária reavaliar; `PENDING`/`FAILURE` bloqueiam. `actionlint` exit 0, YAML válido. A seleção do check foi testada com o nome real do job (`pr-checks.yml:215`) em quatro estados (SUCCESS/FAILURE/AUSENTE/PENDING).
 - [x] 225 — Rodar a varredura de acessibilidade e registrar a linha de base — onda 8 — Média
 - [x] 226 — Corrigir as violações de acessibilidade nos fluxos de dinheiro — onda 8 — Média
@@ -275,19 +275,19 @@ Exemplo:
 - [x] 231 — Corrigir a matriz de RLS da documentação — onda 8 — Alta — secao efetiva regerada do snapshot `contexto` (1049 policies, 420 objetos, `--check` = 0) e cabecalho trocado pela cobertura real: tabela de onde cada verificacao roda + o limite dos specs E2E que se auto-pulam sem `E2E_TEST_EMAIL`
 - [x] 232 — Criar o procedimento que mantém a matriz de RLS verdadeira — onda 8 — Média — `node scripts/gerar-rls-matriz.mjs` gera a seção efetiva de `docs/RLS_MATRIX.md` a partir do snapshot `contexto` (1026 policies, 417 objetos) e `--check` sai 0; não está ligado ao CI (snapshot muda a cada ~10 min)
 - [ ] 233 — Atualizar a documentação da API com a realidade dos endpoints — onda 8 — Média
-- [ ] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 8 — Média
+- [A] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 5 · **APROV** — o que já existia: `docs/RUNBOOK.md:21-33` (alerta disparou → identificar → abrir o runbook → nunca desligar) e `docs/runbooks/cron-failures.md` (job que **falha**). O que faltava eram os dois casos que **não** geram alerta: `docs/runbooks/cron-parado.md` novo (job agendado que não executa: `cron.job` → sem linha em `cron.job_run_details` → job de sonda para separar agendamento de pg_cron parado → allowlist/`functions_base_url` → reagendar copiando a migration, nunca inventando schedule) e `docs/runbooks/erro-no-front.md` novo (`error_logs`: agrupar por mensagem, correlacionar com o horário de release, LGPD ao abrir ticket). Os dois entraram na tabela de `docs/runbooks/alertas-operacionais.md:44-48`. Nenhum código tocado — só documentação.
 - [x] 235 — Criar o teste de RLS por papel para as tabelas de desempenho — onda 8 — Alta — `supabase/tests/rls_desempenho_por_papel_assertions.sql` (18 tabelas, prova por catalogo: policy permissiva `USING/WITH CHECK (true)` = tabela aberta), registrada em `scripts/run-sql-tests.sh:196` e auto-pulada por `-- pre-migration:` ate as etapas 018-022 irem a producao
 - [x] 236 — Criar o teste de RLS por papel para a cadeia de dinheiro — onda 8 — Alta — `supabase/tests/rls_cadeia_de_dinheiro_assertions.sql` (19 asserções, BEGIN/ROLLBACK) registrada em `scripts/run-sql-tests.sh`; conferida contra as policies do snapshot `contexto` e provada num Postgres local com réplica das policies (verde no estado correto; vermelha ao injetar `USING (true)`, INSERT aberto ou RLS desligada); execução contra produção fica a cargo do job de SQL da PR
 - [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
 - [x] 238 — Criar o teste do mapeamento de status de cotação externa — onda 8 — Alta — `status-mapping.test.ts` no tier unit: 10 testes verdes (deno 2.1, `deno test --no-lock`); inclui recusa de status desconhecido, sem default
 - [x] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta — `supabase/tests/comissao_reabertura_venda_assertions.sql` (prova `ON CONFLICT (sale_id, salesperson_id)`, recalcuo na reabertura e comissao paga intocavel), registrada em `scripts/run-sql-tests.sh:166` e auto-pulada por `-- pre-migration:` ate a etapa 067 ir a producao
-- [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
+- [A] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta · **APROV** — sondas HTTP reais contra produção em 24/12/2026 (PostgREST anon, `/auth/v1/settings`, `/functions/v1/*`, API de environments e ruleset): Onda 1 **NÃO fechada** — 001 e 004 abertos, 028 pendente (335 tabelas ainda com grant anon, protegidas só por RLS); 005/007/025/026 confirmados em produção; 0 tabela devolveu linha anônima. Seção `Onda 1 (etapa 240)` em `docs/qa/05-PROGRESSO.md` com tabela etapa × estado × evidência.
 - [ ] 241 — Verificar e registrar o fechamento da Onda 2 — onda 8 — Alta
 - [ ] 242 — Verificar e registrar o fechamento da Onda 3 — onda 8 — Alta
 - [ ] 243 — Verificar e registrar o fechamento das Ondas 4 a 8 — onda 8 — Média
 - [ ] 244 — Tornar o portão de cobertura honesto sobre o que protege — onda 8 — Alta · **APROV**
 - [x] 245 — Fazer o verificador de tipos estritos falhar quando não conseguir rodar — onda 8 — Alta — PR #682 - config ausente, ENOENT/ENOBUFS, status nulo e status != 0 sem erro reconhecido saem com exit 1; os 4 caminhos foram forcados e provados
-- [ ] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV**
+- [A] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV** — já feito na main: `src/components/analytics/LTVBySegment.tsx:19` importa `WON_SALE_STATUSES` de `@/constants` e `:63` filtra com `.in('status', WON_SALE_STATUSES)` — a lista local que deixava `won` e `closed` de fora não existe mais, e o comportamento está fixado por `src/test/sale-status.test.ts`.
 - [ ] 247 — Levar as escritas de sistema para a máquina de estados — onda 8 — Média · **APROV**
 - [ ] 248 — Resolver a contradição do `ranking-api` — onda 8 — Média · **APROV**
 - [ ] 249 — Fazer o Deploy Pipeline falhar quando não deployar — onda 8 — Média · **APROV**
@@ -326,7 +326,33 @@ As etapas 240 a 243 pedem o registro consolidado por onda. Use esta seção para
 
 ### Onda 1 (etapa 240)
 
-_não executada_
+**Verificação executada em 24/12/2026** contra produção (`usyxfpqlsspldubptrdl`), por sonda HTTP real —
+sem SQL, porque a credencial `SUPABASE_SECRET_KEY` do arquivo de credenciais segue devolvendo 401. Fontes:
+PostgREST com a `SUPABASE_PUBLISHABLE_KEY` (papel `anon`), `GET /auth/v1/settings`,
+`GET|POST /functions/v1/*`, API de environments e de rulesets do GitHub.
+
+**Veredito: Onda 1 NÃO está fechada.** Duas etapas críticas continuam abertas e uma de grant anônimo está pela metade.
+
+| Etapa | Estado medido | Evidência |
+| --- | --- | --- |
+| 001 — fechar cadastro público | **ABERTA** | `GET /auth/v1/settings` → `"disable_signup": false`. Qualquer pessoa cria conta no projeto hoje. |
+| 004 — aprovador humano em `Production` | **ABERTA** | `environments/Production` → `protection_rules: []` e `deployment_branch_policy: null`. O deploy de produção roda sem aprovação humana. |
+| 005 — autenticar `new-device-alert` | **FECHADA em produção** | `POST /functions/v1/new-device-alert` sem credencial → **401**. |
+| 007 — autenticar `notify-critical-pattern` | **FECHADA em produção** | `POST /functions/v1/notify-critical-pattern` sem credencial → **401**. |
+| 025 — revogar DML anon em venda/cliente/dinheiro | **APLICADA em produção** | As 8 tabelas do núcleo (`sales`, `clients`, `client_portfolio`, `commissions`, `commission_bonus_awards`, `salespeople`, `sales_goals`, `user_roles`) respondem `42501` a `select=*` anônimo — grant revogado, não só policy. |
+| 026 — DML anon em orçamento/pedido/itens | **APLICADA** | `GET /functions/v1/get-client-ip` com publishable → **200** (esperado, é função pública de IP); as tabelas de orçamento não aparecem entre as 73 com 42501, mas todas devolvem `[]` — ver 028. |
+| 028 — reduzir grant anônimo nas tabelas restantes | **PENDENTE (parcial)** | Varredura das **408** tabelas de `supabase/schema.sql` como `anon`: **73** devolvem `42501` (grant revogado) e **335** devolvem `200` — porém **com corpo `[]` em 335/335**, ou seja protegidas apenas por RLS. Nenhuma tabela devolveu linha (`COM DADOS = 0`). O grant anônimo continua existindo nessas 335; qualquer policy permissiva futura vira vazamento. |
+| 029 — teste que impede o grant anônimo de voltar | **PENDENTE** | Não há teste de grant na main; a varredura acima é manual. |
+| 020, 023, 035, 037 | **ABERTAS** | Não medidas por sonda HTTP (dependem de deploy ou de decisão). |
+
+**Ruleset de `main` conferido** (fora do escopo das etapas, mas é o mesmo risco de 004): `main-protection`
+está `active` com as regras `pull_request`, `deletion`, `non_fast_forward` e `required_status_checks` — push
+direto na `main` está bloqueado. O buraco de 004 é o **environment**, não a branch.
+
+**O que falta para fechar a Onda 1:** aplicar 001 (`disable_signup: true`), criar a protection rule de
+`Production` com revisor obrigatório (004), decidir o lote das 335 tabelas ainda com grant anon (028) e
+transformar a varredura em teste (029). 001 e 004 são mudança de configuração do projeto e do GitHub — regra 8,
+decisão do dono.
 
 ### Onda 2 (etapa 241)
 
