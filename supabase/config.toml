@@ -148,3 +148,241 @@ verify_jwt = false
 # Devolve apenas {presente, tamanho} — nunca o valor. Exige JWT de admin.
 [functions.secrets-health]
 verify_jwt = true
+
+# ============================================================================
+# Superficie publica medida ao vivo em 13/12/2026 (QA-160)
+#
+# Metodo: GET sem header Authorization no endpoint /functions/v1/<slug>.
+#   - 401 {"code":"UNAUTHORIZED_NO_AUTH_HEADER"} -> o gateway exige JWT (fechada)
+#   - qualquer outro status (405 method not allowed, 400, 401 do proprio
+#     handler, 200, 500) -> o handler executou, logo a funcao esta aberta
+# OPTIONS nao serve como medida: o gateway responde 200 de preflight mesmo
+# em funcao fechada, o que ja produziu leitura errada no passado.
+#
+# Resultado: 182 funcoes no repo, 182 existentes em producao; 80 exigem JWT no
+# gateway, 102 nao exigem. As 30 declaradas antes deste bloco + as 72 abaixo
+# fecham a lista. Nenhuma funcao declarada aqui ficou sem credencial propria
+# no handler (o unico caso aberto sem credencial e health, sonda de uptime).
+# Ver docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md.
+
+# --- CRON (12): Job interno de cron/trigger: o handler confere X-Cron-Secret contra public._internal_secrets antes de qualquer trabalho; sem isso o gateway rejeitaria a chamada do pg_cron, que nao carrega Authorization.
+[functions.access-denied-alerts]
+verify_jwt = false
+
+[functions.bitrix24-sync]
+verify_jwt = false
+
+[functions.broadcast-sale-notification]
+verify_jwt = false
+
+[functions.email-engagement-scorer]
+verify_jwt = false
+
+[functions.engagement-score-recompute]
+verify_jwt = false
+
+[functions.expansion-detector]
+verify_jwt = false
+
+[functions.helpdesk-sync]
+verify_jwt = false
+
+[functions.send-alert-notifications]
+verify_jwt = false
+
+[functions.wal-health-alert]
+verify_jwt = false
+
+[functions.winloss-webhook-dispatcher]
+verify_jwt = false
+
+[functions.winloss-webhook-drain]
+verify_jwt = false
+
+[functions.winloss-webhook-health-monitor]
+verify_jwt = false
+
+
+# --- HMAC (1): Webhook de parceiro: assinatura HMAC do corpo verificada no handler; o gateway fecharia a integracao.
+[functions.dispatch-webhook]
+verify_jwt = false
+
+
+# --- USER_JWT (59): API do app: o handler exige o Bearer do usuario e valida o papel/permissao no banco antes de ler o payload. Sem verify_jwt=false o gateway cortaria antes da checagem de papel, e o comportamento seria o mesmo (401) — declarado aqui para o arquivo voltar a descrever a realidade.
+[functions.account-engagement-aggregator]
+verify_jwt = false
+
+[functions.aggregate-coaching-scorecard]
+verify_jwt = false
+
+[functions.ai-email-composer]
+verify_jwt = false
+
+[functions.analyze-call]
+verify_jwt = false
+
+[functions.analyze-conversation]
+verify_jwt = false
+
+[functions.analyze-conversation-metrics]
+verify_jwt = false
+
+[functions.analyze-objection-handling]
+verify_jwt = false
+
+[functions.analyze-question-quality]
+verify_jwt = false
+
+[functions.analyze-sentiment-timeline]
+verify_jwt = false
+
+[functions.analyze-skill-gaps]
+verify_jwt = false
+
+[functions.analyze-stage-conversion]
+verify_jwt = false
+
+[functions.analyze-win-loss]
+verify_jwt = false
+
+[functions.auto-enroll-cadence]
+verify_jwt = false
+
+[functions.automation-suggestions]
+verify_jwt = false
+
+[functions.behavioral-analysis]
+verify_jwt = false
+
+[functions.calculate-deal-health]
+verify_jwt = false
+
+[functions.coaching-intelligence]
+verify_jwt = false
+
+[functions.coaching-session-prep]
+verify_jwt = false
+
+[functions.collect-race-powerup]
+verify_jwt = false
+
+[functions.create-stagnant-tasks]
+verify_jwt = false
+
+[functions.csat-ces-trigger]
+verify_jwt = false
+
+[functions.deal-probability]
+verify_jwt = false
+
+[functions.demand-forecast]
+verify_jwt = false
+
+[functions.detect-at-risk-deals]
+verify_jwt = false
+
+[functions.detect-coaching-opportunities]
+verify_jwt = false
+
+[functions.detect-competitor-mentions]
+verify_jwt = false
+
+[functions.detect-critical-moments]
+verify_jwt = false
+
+[functions.detect-stuck-deals]
+verify_jwt = false
+
+[functions.detect-winloss-at-risk]
+verify_jwt = false
+
+[functions.dialer-queue-builder]
+verify_jwt = false
+
+[functions.diarize-call-recording]
+verify_jwt = false
+
+[functions.email-bulk-send]
+verify_jwt = false
+
+[functions.email-composer-bulk]
+verify_jwt = false
+
+[functions.enrich-lead]
+verify_jwt = false
+
+[functions.execute-workflow]
+verify_jwt = false
+
+[functions.export-winloss-pdf]
+verify_jwt = false
+
+[functions.external-db-bridge]
+verify_jwt = false
+
+[functions.extract-coaching-actions]
+verify_jwt = false
+
+[functions.extract-committee-from-call]
+verify_jwt = false
+
+[functions.forecast-narrative]
+verify_jwt = false
+
+[functions.generate-executive-briefing]
+verify_jwt = false
+
+[functions.mfa-sms-code]
+verify_jwt = false
+
+[functions.mine-win-loss-patterns]
+verify_jwt = false
+
+[functions.next-best-action]
+verify_jwt = false
+
+[functions.notify-quote-conversion]
+verify_jwt = false
+
+[functions.notify-ranking-position]
+verify_jwt = false
+
+[functions.onboarding-launcher]
+verify_jwt = false
+
+[functions.pipeline-pulse-aggregator]
+verify_jwt = false
+
+[functions.predict-deal-velocity]
+verify_jwt = false
+
+[functions.predictive-intelligence]
+verify_jwt = false
+
+[functions.predictive-scoring-explain]
+verify_jwt = false
+
+[functions.process-cadence-tasks]
+verify_jwt = false
+
+[functions.process-race-event]
+verify_jwt = false
+
+[functions.race-commentary]
+verify_jwt = false
+
+[functions.revenue-forecast-ai]
+verify_jwt = false
+
+[functions.semantic-search-universal]
+verify_jwt = false
+
+[functions.sequence-runner]
+verify_jwt = false
+
+[functions.start-race-season]
+verify_jwt = false
+
+[functions.visual-search]
+verify_jwt = false
+

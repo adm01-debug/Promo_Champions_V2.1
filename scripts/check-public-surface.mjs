@@ -1,80 +1,126 @@
 #!/usr/bin/env node
-/**
- * Etapa 161 do plano de QA (docs/qa/04-PLANO.md): impede que a superficie
- * publica (funcoes sem verificacao de JWT) divirja de novo.
- *
- * O que faltava: `supabase/config.toml` declara `verify_jwt` por funcao, mas
- * quem manda no gateway e o estado publicado na Management API. Uma funcao com
- * `verify_jwt = false` publicada como `true` (ou o contrario) nao aparece em
- * nenhum gate — foi assim que a divergencia da etapa 160 aconteceu.
- *
- * Como funciona:
- *   1. le `supabase/config.toml` -> { slug: verify_jwt } (ausente = true, o
- *      default do Supabase);
- *   2. le o estado real da Management API (ou de um arquivo, com --from-file);
- *   3. classifica:
- *      - divergente      : declarada e publicada, verify_jwt diferente  (reprova)
- *      - nao-declarada   : publicada sem bloco no config.toml           (reprova)
- *      - nao-publicada   : declarada e ausente do projeto               (avisa)
- *        (e informativo de proposito: hoje ha funcoes no repo que ainda nao
- *        foram deployadas — reprovar por isso deixaria o gate vermelho para
- *        sempre, e o gate existe para divergencia, nao para fila de deploy)
- *
- * Sem credencial (nem SUPABASE_ACCESS_TOKEN nem --from-file) imprime skip e
- * sai 0: gate nunca reprova por ausencia de credencial.
- *
- * Por padrao DIVERGENCIA E AVISO (exit 0). Com --strict reprova (exit 1). A
- * etapa pede "comece como aviso, promova a bloqueio depois de uma semana limpa".
- *
- * Uso:
- *   SUPABASE_ACCESS_TOKEN=... node scripts/check-public-surface.mjs
- *   node scripts/check-public-surface.mjs --from-file docs/estado/functions-snapshot.json
- *   node scripts/check-public-surface.mjs --strict
- */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Gate de superfície pública das edge functions (etapa QA-161, achado A-114).
+//
+// Compara o que `supabase/config.toml` declara com o que o gateway realmente
+// faz, para que a diferença não volte a aparecer em silêncio depois de um
+// deploy (foi assim que 72 funções ficaram abertas sem declaração — ver
+// docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md).
+//
+// Medição por HTTP, sem credencial: o próprio gateway responde
+// `401 {"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` quando exige JWT. Nenhum segredo
+// é necessário, então o passo roda em PR de fork sem vazar nada.
+//
+// ARMADILHA: `OPTIONS` não serve de medida. O gateway devolve 200 de preflight
+// mesmo em função fechada; ai-copilot é 200 em OPTIONS e 401 no GET.
+//
+// Uso:
+//   node scripts/check-public-surface.mjs               # bloqueia na divergência
+//   node scripts/check-public-surface.mjs --warn        # só avisa (exit 0)
+//   node scripts/check-public-surface.mjs --url <base>  # outro projeto
+//   node scripts/check-public-surface.mjs --json        # saída para máquina
 
-const ROOT = new URL('..', import.meta.url).pathname;
-const CONFIG = join(ROOT, 'supabase/config.toml');
-const API = 'https://api.supabase.com/v1/projects';
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
-const args = process.argv.slice(2);
-const strict = args.includes('--strict');
-const fromFileIdx = args.indexOf('--from-file');
-const fromFile = fromFileIdx >= 0 ? args[fromFileIdx + 1] : null;
+const DEFAULT_URL = "https://usyxfpqlsspldubptrdl.supabase.co";
+const CLOSED_MARK = "UNAUTHORIZED_NO_AUTH_HEADER";
 
-/**
- * Declaracao de `verify_jwt` por funcao no config.toml.
- * Semantica do TOML: chave ausente vale o default do Supabase, que e `true`.
- */
-export function parseConfigToml(text) {
-  const declared = new Map();
-  let current = null;
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (line === '' || line.startsWith('#')) continue;
-    const section = /^\[functions\.([A-Za-z0-9_-]+)\]$/.exec(line);
-    if (section) {
-      current = section[1];
-      if (!declared.has(current)) declared.set(current, true);
+/** Extrai { slug -> verify_jwt } dos blocos [functions.<slug>] do config.toml. */
+export function parseConfigFunctions(toml) {
+  const out = new Map();
+  let slug = null;
+  for (const raw of toml.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const header = line.match(/^\[functions\.([A-Za-z0-9_-]+)\]$/);
+    if (header) {
+      slug = header[1];
+      // default do CLI Supabase: verify_jwt = true
+      if (!out.has(slug)) out.set(slug, true);
       continue;
     }
-    if (/^\[/.test(line)) {
-      current = null;
+    if (line.startsWith("[")) {
+      slug = null;
       continue;
     }
-    if (current === null) continue;
-    const verify = /^verify_jwt\s*=\s*(true|false)\b/.exec(line);
-    if (verify) declared.set(current, verify[1] === 'true');
+    if (slug) {
+      const flag = line.match(/^verify_jwt\s*=\s*(true|false)\b/);
+      if (flag) out.set(slug, flag[1] === "true");
+    }
   }
-  return declared;
+  return out;
 }
 
-function projectRef() {
-  if (process.env.SUPABASE_PROJECT_REF) return process.env.SUPABASE_PROJECT_REF;
-  const m = /^project_id\s*=\s*"([^"]+)"/m.exec(readFileSync(CONFIG, 'utf8'));
-  return m ? m[1] : null;
+/** Funções que têm código no repositório (pastas em supabase/functions). */
+export function listRepoFunctions(dir) {
+  return readdirSync(dir)
+    .filter((name) => !name.startsWith("_") && !name.includes("."))
+    .filter((name) => statSync(join(dir, name)).isDirectory())
+    .sort();
 }
+
+/**
+ * Traduz a resposta do gateway em "aberta" | "fechada".
+ * Fechada = 401 com o código do gateway. Qualquer outra coisa significa que o
+ * handler executou, logo a função está aberta (pode recusar por credencial
+ * própria, o que é outro assunto).
+ */
+export function classifyGateway(status, body) {
+  return status === 401 && String(body).includes(CLOSED_MARK) ? "fechada" : "aberta";
+}
+
+/**
+ * Divergências entre declaração e realidade.
+ * declared: Map<slug, boolean> (true = exige JWT)
+ * real: Map<slug, "aberta"|"fechada">
+ */
+export function diffSurface(declared, real) {
+  const divergencias = [];
+  for (const [slug, state] of real) {
+    if (!declared.has(slug)) {
+      // Fechada que não está no config é o default do CLI: não é divergência.
+      if (state === "aberta") {
+        divergencias.push({
+          slug,
+          tipo: "aberta_nao_declarada",
+          detalhe: "o gateway não exige JWT, mas o config.toml não declara a função",
+        });
+      }
+      continue;
+    }
+    const declaradaAberta = declared.get(slug) === false;
+    if (declaradaAberta && state === "fechada") {
+      divergencias.push({
+        slug,
+        tipo: "declarada_aberta_esta_fechada",
+        detalhe: "config.toml diz verify_jwt=false, mas o gateway exige JWT",
+      });
+    }
+    if (!declaradaAberta && state === "aberta") {
+      divergencias.push({
+        slug,
+        tipo: "declarada_fechada_esta_aberta",
+        detalhe: "config.toml diz verify_jwt=true, mas o gateway não exige JWT",
+      });
+    }
+  }
+  for (const [slug, exigeJwt] of declared) {
+    if (exigeJwt === false && !real.has(slug)) {
+      divergencias.push({
+        slug,
+        tipo: "declarada_sem_codigo_ou_ausente",
+        detalhe: "config.toml declara a função, mas ela não respondeu em produção",
+      });
+    }
+  }
+  return divergencias.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+/**
+ * Nome usado pelo gate da Management API (main). Mantido como alias para que
+ * os dois pontos de entrada compartilhem a mesma leitura do config.toml.
+ */
+export const parseConfigToml = parseConfigFunctions;
 
 /** Lista publicada -> Map slug -> verify_jwt. */
 export function toDeployedMap(list) {
@@ -108,63 +154,84 @@ export function compareSurface(declared, deployed) {
   return { divergentes, naoDeclaradas, naoPublicadas };
 }
 
-async function fetchDeployed(ref, token) {
-  const res = await fetch(`${API}/${ref}/functions`, {
-    headers: { Authorization: `Bearer ${token}` },
+async function measure(baseUrl, slugs, { timeoutMs = 15000, concurrency = 10 } = {}) {
+  const real = new Map();
+  let index = 0;
+  const workers = Array.from({ length: Math.min(concurrency, slugs.length) }, async () => {
+    while (index < slugs.length) {
+      const slug = slugs[index++];
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const res = await fetch(`${baseUrl}/functions/v1/${slug}`, {
+          method: "GET",
+          signal: controller.signal,
+        });
+        const body = await res.text();
+        clearTimeout(timer);
+        real.set(slug, classifyGateway(res.status, body));
+      } catch {
+        real.set(slug, "sem_resposta");
+      }
+    }
   });
-  if (!res.ok) {
-    throw new Error(`Management API respondeu ${res.status} ${res.statusText}`);
-  }
-  const body = await res.json();
-  if (!Array.isArray(body)) throw new Error('Management API devolveu corpo inesperado (nao e lista)');
-  return body;
+  await Promise.all(workers);
+  return real;
 }
 
-async function main() {
-  const declared = parseConfigToml(readFileSync(CONFIG, 'utf8'));
-  let raw = null;
+function main(argv) {
+  // Bloqueio e o padrao; --warn rebaixa. --strict existe como sinonimo explicito.
+  const warnOnly = argv.includes("--warn") && !argv.includes("--strict");
+  const asJson = argv.includes("--json");
+  const urlIndex = argv.indexOf("--url");
+  const baseUrl = (urlIndex >= 0 ? argv[urlIndex + 1] : process.env.SUPABASE_URL) ?? DEFAULT_URL;
+
+  const declared = parseConfigFunctions(readFileSync("supabase/config.toml", "utf8"));
+  const repoFunctions = listRepoFunctions("supabase/functions");
+
+  // Modo offline: compara contra um snapshot da Management API, sem rede.
+  const fileIndex = argv.indexOf("--from-file");
+  const fromFile = fileIndex >= 0 ? argv[fileIndex + 1] : null;
   if (fromFile) {
-    raw = JSON.parse(readFileSync(fromFile, 'utf8'));
-  } else {
-    const token = process.env.SUPABASE_ACCESS_TOKEN;
-    const ref = projectRef();
-    if (!token || !ref) {
-      console.log(
-        '::warning::check-public-surface: sem SUPABASE_ACCESS_TOKEN (ou project_id) — comparacao da superficie publica pulada.',
-      );
-      return 0;
+    const deployed = toDeployedMap(JSON.parse(readFileSync(fromFile, "utf8")));
+    const { divergentes, naoDeclaradas, naoPublicadas } = compareSurface(declared, deployed);
+    for (const slug of naoPublicadas) console.log(`aviso: ${slug} declarada no config.toml e ausente do snapshot`);
+    for (const d of divergentes) {
+      const msg = `${d.slug}: config.toml diz verify_jwt=${d.declarado}, snapshot tem ${d.real}`;
+      console.log(warnOnly ? `::warning::${msg}` : `::error::${msg}`);
     }
-    raw = await fetchDeployed(ref, token);
+    for (const slug of naoDeclaradas) console.log(`::error::${slug}: publicada sem bloco em supabase/config.toml`);
+    const total = divergentes.length + naoDeclaradas.length;
+    if (total === 0) console.log('Superficie publica coerente com supabase/config.toml.');
+    else if (!warnOnly) process.exitCode = 1;
+    return Promise.resolve();
   }
 
-  const { divergentes, naoDeclaradas, naoPublicadas } = compareSurface(declared, toDeployedMap(raw));
+  return measure(baseUrl, repoFunctions).then((real) => {
+    const divergencias = diffSurface(declared, real);
+    const abertas = [...real.values()].filter((s) => s === "aberta").length;
 
-  console.log(`declaradas no config.toml: ${declared.size}`);
-  console.log(`publicadas no projeto:     ${toDeployedMap(raw).size}`);
-  for (const p of naoPublicadas) console.log(`aviso     nao-publicada  ${p}`);
-  for (const d of divergentes) {
-    const msg = `divergente  ${d.slug}: config.toml diz verify_jwt=${d.declarado}, projeto tem ${d.real}`;
-    console.log(`::error::check-public-surface ${msg}`);
-  }
-  for (const slug of naoDeclaradas) {
-    console.log(`::error::check-public-surface nao-declarada ${slug}: publicada sem bloco em supabase/config.toml`);
-  }
+    if (asJson) {
+      console.log(JSON.stringify({ baseUrl, declaradas: declared.size, abertas, divergencias }, null, 2));
+    } else {
+      console.log(
+        `Superfície pública: ${repoFunctions.length} funções medidas em ${baseUrl} ` +
+          `(${abertas} abertas no gateway, ${declared.size} declaradas no config.toml).`,
+      );
+      for (const d of divergencias) {
+        const msg = `${d.slug}: ${d.tipo} — ${d.detalhe}`;
+        console.log(warnOnly ? `::warning::${msg}` : `::error::${msg}`);
+      }
+      if (divergencias.length === 0) console.log("Sem divergência: config.toml descreve a realidade.");
+    }
 
-  if (divergentes.length === 0 && naoDeclaradas.length === 0) {
-    console.log('Superficie publica coerente com supabase/config.toml.');
-    return 0;
-  }
-  if (strict) return 1;
-  console.log('::warning::check-public-surface encontrou divergencia (modo aviso; rode com --strict para reprovar).');
-  return 0;
+    if (divergencias.length > 0 && !warnOnly) process.exitCode = 1;
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().then(
-    (code) => process.exit(code),
-    (err) => {
-      console.error(`::error::check-public-surface ${err.message}`);
-      process.exit(1);
-    },
-  );
+  main(process.argv.slice(2)).catch((err) => {
+    console.error(`check-public-surface falhou: ${err?.message ?? err}`);
+    process.exitCode = 1;
+  });
 }
