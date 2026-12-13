@@ -5231,8 +5231,6 @@ export type Database = {
           paid_at: string | null
           paid_by: string | null
           payment_notes: string | null
-          needs_review: boolean
-          review_reason: string | null
           percentage: number
           review_reason: string | null
           rule_id: string | null
@@ -5255,8 +5253,6 @@ export type Database = {
           paid_at?: string | null
           paid_by?: string | null
           payment_notes?: string | null
-          needs_review?: boolean
-          review_reason?: string | null
           percentage: number
           review_reason?: string | null
           rule_id?: string | null
@@ -5278,8 +5274,6 @@ export type Database = {
           paid_at?: string | null
           paid_by?: string | null
           payment_notes?: string | null
-          needs_review?: boolean
-          review_reason?: string | null
           percentage?: number
           review_reason?: string | null
           rule_id?: string | null
