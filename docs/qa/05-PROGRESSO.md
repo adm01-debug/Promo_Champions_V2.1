@@ -406,3 +406,20 @@ explorável hoje**. Nenhum workflow ativo dispara a ação, então a etapa 003 (
 corrige o código) **segue na ordem normal** e não precisa ser tratada como
 incidente. Basta não esquecer de 003: no dia em que alguém criar um workflow com
 essa ação, a falha passa a valer.
+
+- [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
+- [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
+- [ ] 056 — Tornar transacional a mudança de status de orçamento — onda 2 — Alta · **APROV**
+- [ ] 066 — Impedir que comissão paga volte a pendente — onda 3 — Alta · **APROV**
+- [ ] 067 — Tornar o trigger de comissão tolerante a refechamento — onda 3 — Alta · **APROV**
+- [ ] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta · **APROV**
+- [ ] 079 — Dar restrições de valor a `commissions` e `quote_items` — onda 3 — Média · **APROV**
+- [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
+- [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
+- [A] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média [`public.app_config`: `roi.base_salary_monthly` e `roi.ltv_multiplier`, com o valor antigo como padrão e a premissa escrita na tela; sem DDL nova] · **APROV**
+- [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
+- [ ] 156 — Remover a marca de ordem de bytes das duas migrations — onda 5 — Baixa · **APROV**
+- [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
+- [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
+- [ ] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média
+- [x] 254 — Workflow com `pull_request_target` deixa de falhar em toda PR — onda 8 — **PR #1134**: causa raiz provada por API — o run nascia em toda `pull_request_target` (`actor: adm01-debug`) e o `if:` de ator marcava `startup_failure`, não `skipped`. Filtro movido para o gatilho (`branches`/autor) e `permissions: contents: write` movido do workflow para o job. Guard de ator documentado no arquivo.
