@@ -389,3 +389,12 @@ essa ação, a falha passa a valer.
 | 028 — reduzir grant anônimo nas tabelas restantes | **PENDENTE (parcial)** | Varredura das **408** tabelas de `supabase/schema.sql` como `anon`: **73** devolvem `42501` (grant revogado) e **335** devolvem `200` — porém **com corpo `[]` em 335/335**, ou seja protegidas apenas por RLS. Nenhuma tabela devolveu linha (`COM DADOS = 0`). O grant anônimo continua existindo nessas 335; qualquer policy permissiva futura vira vazamento. |
 | 029 — teste que impede o grant anônimo de voltar | **PENDENTE** | Não há teste de grant na main; a varredura acima é manual. |
 | 020, 023, 035, 037 | **ABERTAS** | Não medidas por sonda HTTP (dependem de deploy ou de decisão). |
+- [ ] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta · **APROV**
+- [x] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média — `src/lib/csvImportParser.test.ts` (etapa 129, PR #1284) já cobria campo entre aspas com vírgula, detecção de `;`, BOM/linhas vazias, arquivo só com cabeçalho e contato inválido. Nesta rodada (`claude/fix-importacao-triagem-motivo-261213-1110`) entraram os dois casos de borda que faltavam: linha com menos colunas que o cabeçalho (coluna ausente vira vazio, não desloca) e linha só com separadores (ignorada, não inventa registro). `npx vitest run src/lib/csvImportParser.test.ts` → 10/10. No mesmo commit, a triagem da tela passou a mostrar o motivo do descarte (sem nome × contato inválido) e a confirmação deixou de chamar todos os descartados de «sem nome» — recuperado da branch da #1293, que duplicava o parser em vez de usar o `papaparse` da main e por isso foi fechada.
+- [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
+- [ ] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa
+- [ ] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média
+- [ ] 223 — Tirar o `continue-on-error` do job de release — onda 8 — Baixa · **APROV**
+- [ ] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 8 — Média
+- [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
+- [ ] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV**
