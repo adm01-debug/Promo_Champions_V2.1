@@ -324,6 +324,17 @@ BEGIN
   IF position('invalid_decision' IN COALESCE(v_erro, '')) = 0 THEN
     RAISE EXCEPTION 'FAIL(237.22): decisao fora de approved/rejected foi aceita (erro: %)', COALESCE(v_erro, 'nenhum');
   END IF;
+
+  -- (9) Rejeicao encerra na hora, sem esperar quorum. Unica propriedade que
+  -- vivia em approval_quorum_assertions.sql e que faltava aqui.
+  PERFORM pg_temp.assumir(v_gerente1);
+  PERFORM public.decide_approval_request(v_req_b, 'rejected', 'sem condicao comercial');
+  PERFORM pg_temp.voltar();
+
+  SELECT status INTO v_status FROM public.approval_requests WHERE id = v_req_b;
+  IF v_status <> 'rejected' THEN
+    RAISE EXCEPTION 'FAIL(237.23): rejeicao com um voto deixou a solicitacao como %, esperado rejected', v_status;
+  END IF;
 END $t$;
 
 ROLLBACK;
