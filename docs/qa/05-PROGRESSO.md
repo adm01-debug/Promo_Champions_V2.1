@@ -79,7 +79,7 @@ Exemplo:
 - [x] 053 — Resolver a gravação de `lead_score_trends` — onda 2 — Média — PR #757 — useLeadScoring le `lead_score_history` (série do trigger record_lead_score_history) e o realtime escuta essa tabela; teste novo falha sem a troca
 - [A] 054 — Permitir marcar follow-up como enviado (e parar de engolir o erro) — onda 2 — Alta · **APROV** — PR #756 — policy de UPDATE para admin/gestor e FollowUpAudit passa a avisar quando o registro falha
 - [A] 055 — Permitir excluir a conversa do assistente — onda 2 — Média · **APROV** — PR #756 — policy de DELETE em chat_messages para o dono da conversa; deleteConversation aborta antes de apagar a conversa
-- [ ] 056 — Tornar transacional a mudança de status de orçamento — onda 2 — Alta · **APROV**
+- [x] 056 — Tornar transacional a mudança de status de orçamento — onda 2 — Alta · **APROV**
 - [x] 057 — Consertar a atualização otimista do pipeline — onda 2 — Alta — PR #650 - usePipeline: getQueriesData/setQueriesData por prefixo e restauracao por estagio no onError
 - [x] 058 — Consertar a atualização otimista de clientes — onda 2 — Alta — PR #691 - useClients: chave sem filtro morto (A-100) e invalidacao por prefixo confirmadas na main
 - [x] 059 — Consertar a atualização otimista de produtos — onda 2 — Média — PR #654 - useProducts usa getQueriesData/setQueriesData por prefixo ['products'] com restauracao por estagio no onError; reconferido na main e nos testes
