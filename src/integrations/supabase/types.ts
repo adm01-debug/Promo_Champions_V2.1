@@ -25895,6 +25895,30 @@ export type Database = {
           score: number
         }[]
       }
+      get_salesperson_activity_report: {
+        Args: {
+          p_start?: string
+          p_end?: string
+          p_salesperson_id?: string
+        }
+        Returns: {
+          salesperson_id: string
+          salesperson_name: string
+          avatar_url: string | null
+          role: string | null
+          total_activities: number
+          calls: number
+          emails: number
+          meetings: number
+          linkedin: number
+          whatsapp: number
+          connected: number
+          scheduled: number
+          qualified: number
+          no_answer: number
+          not_interested: number
+        }[]
+      }
       get_semantic_coverage: {
         Args: Record<PropertyKey, never>
         Returns: {
