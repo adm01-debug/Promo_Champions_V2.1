@@ -5,7 +5,9 @@
 //   1. Todo arquivo em supabase/migrations/ segue ^\d{8,14}_.*\.sql$
 //      (sem testes, docs ou versões com letras misturadas ao timestamp).
 //   2. Versões (prefixo antes do primeiro "_") são únicas.
-//   3. Nenhuma migration é vazia (só comentários/espaços).
+//   3. Nenhuma migration é vazia (só comentários/espaços) e nenhuma começa
+//      com BOM UTF-8 (EF BB BF): o BOM é invisível na revisão e quebra o
+//      replay por ferramentas de linha de comando.
 //
 // Regras sobre ARQUIVOS NOVOS (só com --base <ref>, diff contra a base do PR):
 //   4. Migration adicionada no PR precisa ter versão estritamente MAIOR que
@@ -138,6 +140,12 @@ for (const name of entries) {
 for (const name of entries) {
   if (!name.endsWith('.sql')) continue;
   const sql = readFileSync(join(MIGRATIONS_DIR, name), 'utf8');
+  if (sql.charCodeAt(0) === 0xfeff) {
+    fail(
+      `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 — remova os 3 bytes iniciais ` +
+        '(quebra replay por ferramenta de linha de comando e não aparece na revisão)',
+    );
+  }
   if (stripComments(sql).trim() === '') {
     fail(`${MIGRATIONS_DIR}/${name}: migration vazia (apenas comentários/espaços)`);
   }
