@@ -17,11 +17,13 @@ repositório diz abertas têm o JWT exigido pelo gateway. Ninguém está exposto
 por causa delas. O problema é o inverso: quem lê o `config.toml` para decidir
 o que é público não consegue, porque a lista não descreve a realidade.
 
-> **Atualização de 09/12/2026 (reconferência no repositório, sem nova medição
-> ao vivo):** o `config.toml` da `main` hoje declara **29** funções com
-> `verify_jwt = false`. A 29ª, `receive-catalog-sync`, entrou depois pela #1161
-> e **não foi medida** — repita a medição (seção final) antes de classificá-la.
-> As contagens de 7 e 21 abaixo são as de 07/12 e não foram refeitas.
+> **Atualização de 13/12/2026 (medição oficial, seção "O que o comparador
+> automático mediu"):** o `config.toml` da `main` declara **34** funções, e das
+> 32 com `verify_jwt = false` **todas as que estão deployadas passam pelo
+> gateway**. A contagem de "7 abertas / 21 fechadas" de 07/12 estava errada: o
+> `401` do próprio handler foi confundido com `401` do gateway. O que resta de
+> verdade são 2 funções declaradas e não deployadas (`csp-report`,
+> `error-log-alerter`).
 
 ## Funções realmente abertas no gateway
 
@@ -44,30 +46,47 @@ As cinco que respondem 400/500 falham na validação de payload ou de assinatura
 **depois** de passar pelo gateway — é o comportamento esperado para endpoint
 público: recusa por conteúdo, não por credencial.
 
-## Funções declaradas abertas e fechadas de fato
+## O que o comparador automático mediu em 13/12/2026 (etapa 161)
 
-`campaign-health-alert`, `check-v4-callback-alerts`, `credit-dispatch`,
-`cron-failure-alerter`, `deal-risk-digest`, `detect-client-churn-alerts`,
-`edge-retry-threshold-alert`, `email-bulk-retry`,
-`generate-urgent-client-tasks`, `inbound-email-webhook`,
-`multichannel-status-webhook`, `notify-v4-quote-status`,
-`process-call-recording-ingest`, `receive-credit-decision`,
-`receive-design-sync`, `receive-quote-sync`, `supply-dispatch`,
-`twilio-call-twiml`, `webhook-outbox-drain`, `whatsapp-inbound-webhook`,
-`ranking-api` (403).
+`Edge Surface Drift` roda `scripts/check-edge-surface.mjs` contra a Management
+API. Run `49050076756`, em 13/12/2026 01:39:
 
-Estas são chamadas por cron interno ou por gateway de parceiro que carrega
-`Authorization`, por isso funcionam mesmo com o gateway exigindo JWT.
+```text
+Superficie declarada: 34 funcoes | deployadas: 182
+verify_jwt: nenhuma divergencia entre config.toml e o gateway.
+2 declarada(s) no repositorio sem deploy: csp-report, error-log-alerter
+```
 
-## Por que não muda o `config.toml` nesta etapa
+Ou seja: **o `config.toml` hoje descreve o gateway**. As 30 funções declaradas
+`verify_jwt = false` são as que o gateway deixa passar; `publish-client-to-singu`
+e `secrets-health` exigem JWT nos dois lados.
 
-Corrigir as 21 exige confirmar, uma a uma, **quem** chama cada função — um
-cron que perde o header de repente quebra. A medição acima é o insumo; a
-decisão fica com o dono, porque altera a superfície pública.
+### A tabela de 07/12 estava errada
 
-O que **já está provado** e não muda comportamento: nenhuma das 28 está
-exposta além do que se esperava. As realmente abertas são 7, todas com defesa
-própria (assinatura, token na query ou dado público).
+Aquela medição classificou como "fechada de fato" toda função que respondia
+`401` sem `Authorization`. Só que o gateway responde
+`{"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` e **quase todo handler com auth própria
+responde `{"error":"unauthorized"}`** — mesmo código HTTP, origem diferente.
+Sondagem repetida em 13/12/2026 02:09 sobre as 34 declaradas: 30 passam pelo
+gateway e 2 exigem JWT (`publish-client-to-singu`, `secrets-health`) — exatamente
+o que o comparador reporta. As "21 fechadas" eram 401 do próprio handler.
+
+Corolário: `401` cru **não** serve para classificar a superfície. O discriminador
+é o corpo — `UNAUTHORIZED_NO_AUTH_HEADER` = gateway; qualquer outro corpo =
+handler. É por isso que a verificação oficial usa a Management API, não a sonda.
+
+### As duas dívidas que sobraram
+
+`csp-report` e `error-log-alerter` estão **declaradas no repositório e não
+deployadas** em produção (404 na sonda, e o comparador nomeia as duas).
+`csp-report` é o coletor de violação de CSP (ADR-009) e `error-log-alerter` é
+cron. O caminho é o Deploy Pipeline publicar as duas — não é divergência de
+`verify_jwt`.
+
+## Por que o `config.toml` não mudou
+
+O comparador de 13/12/2026 mostra zero divergência de `verify_jwt`: não há o que
+corrigir no arquivo. O que resta é deploy das duas funções acima.
 
 ## Como repetir a medição
 
@@ -92,9 +111,10 @@ com o `verify_jwt` efetivo que a Management API devolve
 O workflow `Edge Surface Drift` roda por agenda (`17 6 * * *`), por
 `workflow_dispatch` e em PR que toque o `config.toml` ou o próprio script.
 
-Por que **aviso** e não bloqueio: a divergência de hoje (7 abertas de fato
-contra 30 declaradas) é a etapa 160, que é decisão do dono. Bloqueio agora
-deixaria a CI vermelha sem corrigir nada. A promoção a bloqueio é o mesmo
+Por que **aviso** e não bloqueio: quando o comparador nasceu havia divergência
+real de `verify_jwt` (etapa 160). Em 13/12/2026 ele já não acusa nenhuma, mas
+segue informativo até uma semana limpa — promover a bloqueio sem essa janela é o
+que produz CI vermelha sem causa. A promoção a bloqueio é o mesmo
 cuidado da etapa 039: uma semana limpa primeiro — então
 `workflow_dispatch` com `mode=block`, e depois fixar o default.
 
