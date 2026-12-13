@@ -19,13 +19,16 @@ export function MyRaceCarMiniCard({ salespersonId }: MyRaceCarMiniCardProps) {
     queryKey: ['my-race-car', salespersonId],
     queryFn: async () => {
       if (!salespersonId) return null;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('race_cars')
         .select(
           'car_number, primary_color, secondary_color, nickname, total_wins, total_overtakes'
         )
         .eq('salesperson_id', salespersonId)
         .maybeSingle();
+      // Erro descartado aqui fazia o card sumir da tela igual a um vendedor
+      // sem carro configurado ainda, escondendo a falha de leitura.
+      if (error) throw error;
       return data;
     },
     enabled: !!salespersonId,
