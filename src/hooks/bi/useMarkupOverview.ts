@@ -23,7 +23,7 @@ export function useMarkupOverview(days: number) {
       const [salesRes, sellersRes] = await Promise.all([
         supabase
           .from('sales_with_markup')
-          .select('salesperson_id, markup_pct')
+          .select('salesperson_id, markup_pct, total_cost')
           .gte('created_at', since.toISOString())
           .limit(5000),
         supabase.from('salespeople').select('id,name'),

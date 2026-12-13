@@ -50,14 +50,14 @@ export function useSalesReport(period: ReportPeriod, refDate: Date) {
         supabase
           .from('sales_with_markup')
           .select(
-            'id, amount, status, created_at, client_name, product_name, salesperson_id, markup_pct'
+            'id, amount, status, created_at, client_name, product_name, salesperson_id, markup_pct, total_cost'
           )
           .gte('created_at', start.toISOString())
           .lte('created_at', end.toISOString()),
         supabase
           .from('sales_with_markup')
           .select(
-            'id, amount, status, created_at, client_name, product_name, salesperson_id, markup_pct'
+            'id, amount, status, created_at, client_name, product_name, salesperson_id, markup_pct, total_cost'
           )
           .gte('created_at', prevStart.toISOString())
           .lte('created_at', prevEnd.toISOString()),
