@@ -1,26 +1,18 @@
 # 05 — Progresso
-
 Checklist do plano de `04-PLANO.md`. **O executor marca aqui, etapa por etapa.**
-
 Legenda:
-
 - `[ ]` não começada
 - `[x]` concluída — verificação executada e evidência anotada
 - `[~]` divergente — o código já não corresponde à evidência da etapa; registre o que encontrou
 - `[A]` aguardando o dono — PR aberta, precisa de aprovação humana antes do merge
 - `[-]` não aplicável — outra etapa tornou esta desnecessária; diga qual
-
 `APROV` marca as etapas que **terminam com a PR aberta** aguardando o dono
 (`Precisa de aprovação humana antes do merge: sim`). São 119 das 255.
-
 Ao concluir, acrescente na própria linha: o número da PR e a evidência em uma frase.
 Exemplo:
 `- [x] 041 — Corrigir o custo de comissão do painel de ROI — onda 2 — Crítica — PR #640 — /roi com taxa 10% mostra custo = 10% da receita (antes 10x)`
-
 ---
-
 ## Onda 1 — Segurança e risco de perda de dado
-
 - [ ] 001 — Fechar o cadastro público do Supabase Auth — onda 1 — Crítica · **APROV**
 - [x] 002 — Medir se a cadeia de ataque do `update_stage` está explorável hoje — onda 1 — Crítica
 - [x] 003 — Escopar o `update_stage` do `execute-workflow` ao dono da venda — onda 1 — Crítica - PR #637 - update_stage escopado ao dono da venda via RLS
@@ -61,9 +53,7 @@ Exemplo:
 - [x] 038 — Gate de CI exige sucesso, não ausência de falha — onda 1 — **PR #1128**: `ci-gate` agora aprova só `success` e `skipped`; `cancelled` e job sem resultado reprovam. Provado com 5 JSONs de `needs` simulando cada resultado. `actionlint` limpo.
 - [ ] 039 — Gate de migrations e testes de SQL no portão obrigatório — onda 1 — PARCIAL (etapa 038 já na main pela #1167; falta a onda 2 da #1128): `cancelled` e job sem resultado já reprovam o `ci-gate` desde a #1167. FALTA incluir no `needs` do `ci-gate` o `sql-tests` (hoje vermelho na main: `check-rls-policies-diff` acusa policies novas sem snapshot atualizado) e o `gen-types-drift` (vermelho em PR: `types.ts` diverge do banco oficial; skipped em push:main). Entram quando ficarem verdes. `security-audit` e `edge-functions-lint` seguem informativos por decisão registrada.
 - [x] 040 — Testes de ponta a ponta alcançáveis — onda 1 — **PR #1129**: `detect-changes` deixou de calcular diff fora de PR (era o que devolvia `has_code=false` em `workflow_dispatch` e pulava tudo). Job `e2e-weekly` no `qa-exhaustive.yml` roda os 4 projetos (chromium-desktop, page-smoke, mobile-ios-safari, mobile-android-chrome) semanalmente, fora do caminho da PR. `quote-to-sale` não duplicado. Primeira execução real em 10/12 (run `48572388022`, `workflow_dispatch` na main): o job rodou os 4 projetos — 290 testes, precheck de credenciais aprovado, navegadores instalados — e **reprovou**: 327 falhas, de `/dashboard` e do smoke até as páginas de módulo, com ~22s por tentativa (teto de 20s do `goto` com `waitUntil: 'networkidle'`, `tests/e2e/helpers/page-helpers.ts:32`). O job foi morto por `timeout-minutes: 45` aos 46,5 min, antes do resumo. O mesmo workflow reprova no passo `Deno — dispatcher & edge contract tests` desde 08/12 por falta de `--allow-net` (PR #1228, aberta por tocar workflow). Nota: o job `e2e` do `pr-checks` só existe em `workflow_dispatch` (`pr-checks.yml:497`), então a suíte nunca teve uma execução verde em CI.
-
 ## Onda 2 — Fluxos principais quebrados
-
 - [x] 041 — Corrigir o custo de comissão do painel de ROI — onda 2 — Crítica - PR #642 - /roi com taxa 10% mostra custo = 10% da receita (antes 10x)
 - [A] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV** — PR #1311: `private.fn_commission_rule_for(salesperson, categoria, valor)` passou a ser a resolução única, usada pelo trigger e exposta ao front por `public.fn_commission_rate_for` / `fn_commission_rates_for_salespeople` (esta devolve `NULL` sem regra, para a tela mostrar "sem regra" em vez de inventar 10). **Achado no caminho**: a ordenação herdada `ORDER BY (salesperson_id = <vendedor>) DESC` punha NULL primeiro (NULLS FIRST é o padrão do DESC) e a comparação devolve NULL para regra global — a regra do vendedor **nunca** vencia a global. Medido com 5 regras: vendedor com 12% recebia 5%. Corrigido com `NULLS LAST` explícito. A migration absorveu a etapa 100 (PR #1282) para não haver dois `CREATE OR REPLACE` da mesma função: `needs_review`/`review_reason` e o backfill preservados byte a byte; fallback de 5% mantido. Verificado em Postgres 16 descartável (9 cenários): A 12/120; A+brindes 15/150; B+brindes 7/70; sem regra 5/50 com sinal; reabrir/refechar 12/240; `paid` intacta; SDR pela regra do SDR; lote 12/5/5; backfill marca `rule_id IS NULL` pending/approved. Não mexe nas 6 telas consumidoras: `useBICloser.ts`, `useGoalsDashboard.ts` e `useROIDashboard.ts` colidem com a #1304, `VendedorDashboard.tsx` com a #1295 (regra 3) — a conversão entra em PR própria. Aberta, precisa de aprovação humana (DDL + muda o valor pago a vendedor com regra própria).
 - [A] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV** — PR #1199: novo status `archived` (fora de WON_SALE_STATUSES), migration `20261218003000` com CHECK + `status_transitions`; `'closed'` não tocado (continua alias de ganho do sync Bitrix24, 86 vendas). Verificado contra Postgres 16 local, não produção (sem acesso a SQL de produção nesta sessão — medição do estrago do passo 1 pendente para o dono); aguardando aprovação (DDL + mudança de significado de receita) — migration na main (consolidação #1232), aguardando aplicação em produção.
@@ -86,9 +76,7 @@ Exemplo:
 - [x] 060 — Fazer a previsão de receita falhar visivelmente em vez de mentir — onda 2 — Alta - PR #651 - forecast falha visivelmente quando as metas falham
 - [x] 061 — Tratar o erro das consultas paralelas de premiação — onda 2 — Alta — PR #691 - card exibe erro com "Tentar de novo" e sela "dado parcial" quando sequencia/total falham; teste prova 2 falhas sem o fix
 - [x] 062 — Tratar o erro das consultas paralelas de metas, perfil e relatório de vendas — onda 2 — Média — PR #653 (b0ac35101) - useSalesReport.ts:70-72 e os hooks de metas e perfil checam os tres erros; reconferido na main, 14 testes passam
-
 ## Onda 3 — Integridade de dados e regras de negócio
-
 - [ ] 063 — Unificar a data de fechamento de venda em uma definição — onda 3 — Alta · **APROV**
 - [ ] 064 — Unificar o fuso horário de corte de período — onda 3 — Alta · **APROV**
 - [ ] 065 — Fazer meta ausente ser tratada do mesmo jeito em todas as telas — onda 3 — Média · **APROV**
@@ -127,9 +115,7 @@ Exemplo:
 - [x] 098 — Validar o formato da resposta do sistema de atendimento — onda 3 — Média — PR #658 - requireArray em Zendesk/Intercom/Freshdesk com erro explicito e log de corte
 - [A] 099 — Unificar a retenção da deduplicação de webhook — onda 3 — Baixa · **APROV** — PR #1214: removido o job `purge-webhook-inbound-dedupe-30d` (30d); fica só `cleanup-webhook-dedupe` (90d, via `fn_cleanup_webhook_dedupe`); migration renumerada de `20261218170000` para `20261219050000` por colisão com `20261218170000_remove_policies_permissivas_nps_commercial.sql` já mergeada; verificado em Postgres 16 local — `cron.job ILIKE '%dedupe%'` passa de 2 jobs para 1, `prosrc` coerente com 90 dias; aguardando o dono (DDL em produção)
 - [A] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV** — Absorvida pela PR #1311 (etapa 042): as duas faziam `CREATE OR REPLACE FUNCTION private.handle_sale_commissions()` e se atropelavam — a que aplicasse depois apagava o trabalho da outra. O corpo da #1282 (sinalização `needs_review`/`review_reason`, `needs_review = (needs_review OR ...)` na reabertura, `COMMENT ON FUNCTION` e o backfill de `rule_id IS NULL` pending/approved) foi preservado sem alteração; só os dois `SELECT` de resolução de regra passaram a chamar `private.fn_commission_rule_for`. A #1282 deve ser fechada em favor da #1311 — o conteúdo continua commitado em `085e4c7df`.
-
 ## Onda 4 — Funcionalidades incompletas
-
 - [x] 101 — Decidir o destino dos botões de exportação de Win/Loss — onda 4 — Média — PR #709 - 3 passed: exporta os 2 negocios, filtro "Perdas" reduz a 1 e exporta 1 linha com Desfecho: Perdido, "Limpar" volta a 2; contraprova com os 3 arquivos de producao em stash deu 3 failed
 - [x] 102 — Decidir o destino dos botões de filtro e exportação da auditoria comercial — onda 4 — Média — PR #711 - 3 passed (filtro, exportacao so das linhas filtradas com colunas e nome do arquivo, estado vazio com botao desabilitado); contraprova 3 failed
 - [x] 103 — Decidir o destino do botão de exportação de auditoria de preço — onda 4 — Média — PR #712 - 2 passed (CSV com as 4 secoes e fallback so-resumo); contraprova 2 failed
@@ -149,9 +135,7 @@ Exemplo:
 - [x] 117 — Marcar quando a probabilidade de fechamento é estimativa local — onda 4 — Média — PR #703 - 18 passed, 6 novos: card mostra "Estimativa local" quando o servidor nao responde e nao mostra quando responde
 - [x] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **ENTREGUE na main** — PR #1136, commit `e0c8ac909`: `report-embed-public/index.ts:321` chama `.rpc("increment_embed_view", { p_token_id })` em vez de ler-somar-gravar, então dois acessos simultâneos não gravam mais o mesmo valor; a marcação `[x]` existia no tracker em 4 revisões desde então e foi perdida numa reescrita do arquivo — restaurada aqui com a prova no código
 - [ ] 120 — Decidir o destino de `salesperson_commission_configs` — onda 4 — Média · **APROV**
-
 ## Onda 5 — Robustez: erros, estados, concorrência
-
 - [x] 121 — Criar o tratamento padrão de erro de leitura — onda 5 — Alta — PR #663 - QueryErrorState com refetch nas 6 paginas; estado de erro em vez de "sem dados"
 - [x] 122 — Mostrar erro em vez de "nenhuma comissão" — onda 5 — Alta — PR #663 - QueryErrorState com refetch nas 6 paginas; estado de erro em vez de "sem dados"
 - [x] 123 — Mostrar erro em vez de "nenhum registro" na trilha de auditoria — onda 5 — Alta — PR #663 - QueryErrorState com refetch nas 6 paginas; estado de erro em vez de "sem dados"
@@ -193,9 +177,7 @@ Exemplo:
 - [A] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa [registrada em `docs/DEAD_TABLES.md` A.1: migration `20260104182000:4`, zero `DROP`, ausente de `schema.sql` e sem consumidor; decisão: manter a migration, sem DDL nova]
 - [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV** — parcial: a medição de 07/12 (7 abertas, 21 fechadas de 28) está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`; o `config.toml` segue sem alinhar (decisão do dono) e `receive-catalog-sync` (#1161) não foi medida
 - [A] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV** — `scripts/check-public-surface.mjs` compara `verify_jwt` de `supabase/config.toml` (32 funções declaradas, ausência = `true`) com o estado publicado na Management API e classifica em divergente / não-declarada / não-publicada; `scripts/check-public-surface.test.mjs` (7 casos, `node --test`) prova os três veredictos; **aviso** no `pr-checks.yml` (`continue-on-error`, segredo no step — A-58), promove a bloqueio com `--strict`. Provado por fixture: coerente → exit 0, `log-web-vitals` publicado como `true` → acusa e `--strict` → exit 1. NÃO VERIFICADO contra a Management API real (o `SUPABASE_ACCESS_TOKEN` do arquivo de credenciais não responde). Regra 8 (workflow de CI) — PR aberta para o dono.
-
 ## Onda 6 — Performance e escala
-
 - [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
 - [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
 - [A] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV** — PR #1362 - os 4 pontos que liam tabela grande sem limite passaram a paginar com `fetchAllRows` (`useBICloser` ranking :280 e `deal_stage_history` :189, `useBISDR` contagem por SDR :149, `useABCAnalysis` vendas ganhas e clientes :126/:135). **Medido em produção**: `deal_stage_history` tem **1.429** linhas e a consulta antiga filtrava só por `entered_at` — com janela ampla (período custom ou ano anterior, 956+) **truncava hoje**; `sales` ganhas são **550** de 957, então os outros três ainda não truncavam, mas estavam a 55% do teto e crescem. Nenhum número muda: a agregação continua a mesma, só deixa de perder linha. Caminho divergente do plano (RPC de agregação): mantive a agregação no cliente porque a classificação ABC tem 9 testes de componente que cobrem a regra de negócio — mover para SQL trocaria teste por risco e ainda exigiria DDL. Prova nos dois sentidos: com o hook antigo o teste de 1.500 vendas devolve 100.000 (truncado), com o novo 150.000; `useABCAnalysis` 9/9, `src/hooks/bi` 17/17, `tsc --noEmit` limpo, prettier ok
@@ -205,9 +187,7 @@ Exemplo:
 - [ ] 168 — Medir as consultas lentas em produção antes de otimizar mais — onda 6 — Média
 - [ ] 169 — Criar os índices que a medição apontar — onda 6 — Média · **APROV**
 - [A] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média — FEITO (`claude/perf-kpi-realtime-261213-1050`): o gatilho da etapa era `setQueriesData`, e não é o que cabe aqui. Em `postgres_changes` de UPDATE/DELETE o `payload.old` traz só a chave, então atualização pontual de agregado não tem como desfazer a contribuição da linha; invalidar continua certo. O desperdício medido está na quantidade: 6 assinaturas chamavam `invalidateQueries(['dashboard-kpis'])` a cada evento, e um lote (importação, webhook, fechamento em série) emite vários. As 6 passaram a chamar um agendador único de 750 ms (janela de coalescência), com `clearTimeout` na desmontagem para não invalidar depois de sair da tela. Nenhuma requisição por evento duplicado; 1 requisição por janela, com o dado final. A medição em duas abas com o painel aberto (aba de rede) é a verificação que fecha a etapa: NÃO VERIFICADO em ambiente real — exige sessão autenticada, e não há acesso de login nesta sessão.
-
 ## Onda 7 — Experiência de uso e consistência
-
 - [x] 171 — Filtrar o menu pelo papel do usuário — onda 7 — Alta — PR #675 - routeAccess derivado do roteador; menu e paleta filtrados
 - [x] 172 — Corrigir o modo de visualização do menu lido do navegador — onda 7 — Média — PR #675 - modo salvo validado contra o papel e removido quando invalido
 - [x] 173 — Alinhar o rótulo "Administração" com quem realmente pode entrar — onda 7 — Média · **ENTREGUE** — `AppSidebar.tsx:150` monta a seção com `filterItemsByAccess(adminOnlyItems, routeAccess)` e `:331` só a renderiza se sobrar item: cada papel vê exatamente o que a rota deixa abrir, então gestor recebe os 12 itens de rota `<Manager>` (comissões, premiações, auditoria de premiações, telemetria, webhooks, SLA, lead routing, workflows, solicitações do titular, supressão de e-mails, regras de preço, experimentos) e nenhum `<Admin>`, enquanto vendedor recebe seção vazia; a regra adotada foi a não destrutiva (gestor continua entrando no que já abria, agora com link). `routeAccess.test.ts` passa a travar os dois lados: seção vazia para vendedor e, para gestor, só rotas `manager` — 28 testes verdes
@@ -228,9 +208,7 @@ Exemplo:
 - [ ] 188 — Registrar quais crons da máquina de vendas estão realmente ativos — onda 7 — Baixa
 - [ ] 189 — Reagendar os crons da máquina de vendas que estiverem faltando — onda 7 — Média · **APROV**
 - [x] 190 — Padronizar o formato de resposta de erro das funções — onda 7 — Baixa — PR #688 - regra registrada no `AGENTS.md` §7: função nova ou tocada usa `_shared/http-envelope.ts`, webhook de saída só troca de formato com contrato conferido; gate `check-claude-md-integrity.mjs` exit 0 (134849 bytes, 8 seções)
-
 ## Onda 8 — Higiene, CI e observabilidade
-
 - [ ] 191 — Revogar o grant anônimo — lote de gamificação e corrida — onda 8 — Média · **APROV**
 - [ ] 192 — Revogar o grant anônimo — lote de cadências e sequências — onda 8 — Média · **APROV**
 - [ ] 193 — Revogar o grant anônimo — lote de relatórios e BI — onda 8 — Média · **APROV**
@@ -296,44 +274,30 @@ Exemplo:
 - [A] 253 — Fazer o guard-rail de `service_role` ser verificado — onda 8 — Baixa · **APROV** — PR #1166: `npm run check:service-role` ligado ao `pr-checks.yml` (job `lint-and-typecheck`); passa na main (104 arquivos na baseline, nenhum uso novo); aguardando o dono (workflow)
 - [x] 254 — Workflow com `pull_request_target` deixa de falhar em toda PR — onda 8 — **PR #1134**: causa raiz provada por API — o run nascia em toda `pull_request_target` (`actor: adm01-debug`) e o `if:` de ator marcava `startup_failure`, não `skipped`. Filtro movido para o gatilho (`branches`/autor) e `permissions: contents: write` movido do workflow para o job. Guard de ator documentado no arquivo. — **2026-12-13:** `pull_request_target` foi **removido** — 816 de 816 runs por esse gatilho morrem em `startup_failure` desde 03/12, inclusive quando o autor é o Dependabot (29 runs); correção em **PR #1333** (`workflow_dispatch` + `schedule` de 2 em 2 h, que varre as PRs abertas do Dependabot e empurra o `deno.lock` na branch). PRs #1281, #1291 e #1314 fechadas: #1314 matava a automação (só dispatch) e #1291, com o código certo, nascia 11 mil linhas atrás da `main` e reverteria 11 arquivos já mergeados.
 - [x] 255 — Garantir a remoção dos mapas de código-fonte do pacote publicado — onda 8 — Baixa — PR #685 - plugin `remove-sourcemaps-after-upload` (`closeBundle`, `enforce:'post'`) apaga `dist/assets/*.map` com ou sem `SENTRY_AUTH_TOKEN`; build real provou 466 mapas antes e 0 depois, com o entry JS intacto
-
 ---
-
 ## Achados novos (não planejados)
-
 Problema encontrado durante a execução **não é corrigido na hora** (regra 4 das instruções
 do executor). Anote aqui, com arquivo:linha, e siga a etapa em curso.
-
 | Data       | Etapa em curso | Achado                                                                                                                                                                                                                                                                              | Evidência (arquivo:linha)                                                                                                                                                                               |
 | ---------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-10 | 043            | `isOpenSaleStatus`/`OPEN_SALE_STATUSES` tratam qualquer status fora de WON/LOST como pipeline aberto; com `'archived'` existindo agora, venda arquivada conta como pipeline aberto para quem usa esses helpers (forecasts, cobertura de pipeline, SLA, notificações — ~20 arquivos) | `src/constants/index.ts:84-90`, espelho `supabase/functions/_shared/sale-statuses.ts`                                                                                                                   |
 | 2026-12-10 | 071            | A linha da etapa 069 neste arquivo estava `[ ]`, mas a etapa já foi mergeada (ficou desatualizada, não foi marcada na hora)                                                                                                                                                         | commit `a35b9ea8a` / PR #692 "fix: meta e ranking ignoram venda excluida logicamente (QA-069)", em `origin/main`; `useGoalsDashboard.ts:73` e `useWeeklyRanking.ts:28` já têm `.is('deleted_at', null)` |
-
 ## Divergências encontradas
-
 Etapa cuja evidência não corresponde mais ao código atual (regra 2). Registre e vá para a
 próxima etapa independente.
-
 | Data       | Etapa | O que o plano dizia                                                                                                                                                                                                                                                                                                                                                        | O que você encontrou                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 2026-12-10 | 072   | "Nenhuma tela as chama" (`add_league_weekly_xp`, `increment_combo`, `increment_goal_progress`), logo revogar `EXECUTE` de `authenticated` nas três seria seguro.                                                                                                                                                                                                           | `increment_goal_progress` passou a ter chamador real no front: `src/hooks/gamification/useIncrementGoalProgress.ts:33` chama `supabase.rpc('increment_goal_progress', …)` com o client do usuário (publishable key, `src/integrations/supabase/client.ts:9`), usado por `src/components/competitive/RegistrarAvancoMetaDialog.tsx` dentro de `src/components/competitive/ProgressiveGoals.tsx`. O próprio comentário do hook diz "até agora não tinha chamador no front" — ou seja, foi adicionado depois da auditoria de 22-23/11. Revogar o grant quebraria o registro manual de avanço de meta do vendedor. `add_league_weekly_xp` e `increment_combo` continuam sem chamador em `src/` nem `supabase/functions/` (só aparecem em `src/integrations/supabase/types.ts`), então para essas duas a premissa da etapa ainda vale — mas a etapa pede uma migration única para o grupo, e não autorizo mim mesmo a dividi-la sem o dono decidir se quer um caminho alternativo para `increment_goal_progress` (ex.: RPC `SECURITY DEFINER` que valide o dono da meta no servidor, já é o que a função faz, então o risco real de hoje é menor do que o achado A-137 supõe).                                                                                                                                                                                          |
 | 2026-12-10 | 089   | A correção de A-104 já estava escrita em `supabase/migrations/20261124120000_retry_trigger_internal_edge_job.sql:107-116` (polling de `net._http_response` dentro de `trigger_internal_edge_job`); bastava confirmar se fora aplicada em produção — e, se sim, o problema restante seria A-111 (bloqueio do trabalhador do pg_cron por até ~24s, a calibrar na etapa 090). | A `20261124120000` nunca chegou a rodar em produção com esse desenho: a PR seguinte, `20261124130000_reconcilia_retry_edge_jobs.sql`, já a substitui no mesmo dia porque o polling citado pelo plano não funciona (`net.http_post` só despacha a requisição _depois_ do COMMIT da transação — medição real em produção: `request_id 344276` tinha 8,0s de lag, igual à janela de polling). A correção boa separa disparo e reconciliação: `trigger_internal_edge_job` chama `post_internal_edge_job` (grava pendência em `edge_retry_events` com `error_name='pending'`) e um cron próprio, `retry_pending_internal_edge_jobs` (agendado a cada 2 min desde `20261124130000:282-287`), lê `net._http_response` fora da transação e decide sucesso/retry/exhausted — sem bloquear o trabalhador. **Porém** duas migrations mais recentes recriaram `trigger_internal_edge_job` com o corpo antigo, sem a chamada a `post_internal_edge_job`: `20261208460000_crons_customer_success.sql:15-97` (regressão 1, revertida por `20261208530000_webhook_outbox_generico.sql:470-520`) e `20261209015000_allowlist_de_cron_vira_tabela.sql:104-152` (regressão 2). Corrigido nesta consolidação pela PR #1216 (migration `20261219310000_restaura_retry_do_trigger_internal_edge_job.sql`), que restaura a chamada a `post_internal_edge_job` no corpo vigente da função. |
-
 | 2026-12-12 | 089 | A consolidação da etapa 089 (`20261219310000_restaura_retry_do_trigger_internal_edge_job.sql`) recriou `post_internal_edge_job` copiando o corpo de `20261124130000`, que é **anterior** a `20261124160000_timeout_por_funcao_no_dispatcher.sql`: a linha `timeout_milliseconds := public.internal_edge_job_timeout_ms(...)` voltou ao default de 5 s e as quatro funções com `timeout_dns` medido em produção voltaram a estourar antes do handshake. O gate `SQL Suites` passou a reprovar em toda PR (`retry_dispatcher_assertions.sql:106: post_internal_edge_job_nao_passa_timeout_milliseconds`) e `internal_edge_job_allowlist_assertions.sql:20` reprovava porque exigia `net.http_post` literal no corpo do trigger, contrariando a delegação deliberada de `20261124130000`. | Corrigido na PR desta linha: migration `20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql` (mesmo corpo, com o timeout de volta) + suíte de allowlist passa a exigir o **caminho** de despacho (direto ou delegado) e confere o `net.http_post` em `post_internal_edge_job`. Reproduzido e revalidado em Postgres descartável local: falha idêntica à da CI antes, `retry_exit=0` e `allowlist_exit=0` depois. |
-
 ## Verificações de fechamento de onda
-
 As etapas 240 a 243 pedem o registro consolidado por onda. Use esta seção para elas.
-
 ### Onda 1 (etapa 240)
-
 **Verificação executada em 24/12/2026** contra produção (`usyxfpqlsspldubptrdl`), por sonda HTTP real —
 sem SQL, porque a credencial `SUPABASE_SECRET_KEY` do arquivo de credenciais segue devolvendo 401. Fontes:
 PostgREST com a `SUPABASE_PUBLISHABLE_KEY` (papel `anon`), `GET /auth/v1/settings`,
 `GET|POST /functions/v1/*`, API de environments e de rulesets do GitHub.
-
 **Veredito: Onda 1 NÃO está fechada.** Duas etapas críticas continuam abertas e uma de grant anônimo está pela metade.
-
 | Etapa                                             | Estado medido            | Evidência                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 001 — fechar cadastro público                     | **ABERTA**               | `GET /auth/v1/settings` → `"disable_signup": false`. Qualquer pessoa cria conta no projeto hoje.                                                                                                                                                                                                                                                                  |
@@ -345,32 +309,21 @@ PostgREST com a `SUPABASE_PUBLISHABLE_KEY` (papel `anon`), `GET /auth/v1/setting
 | 028 — reduzir grant anônimo nas tabelas restantes | **PENDENTE (parcial)**   | Varredura das **408** tabelas de `supabase/schema.sql` como `anon`: **73** devolvem `42501` (grant revogado) e **335** devolvem `200` — porém **com corpo `[]` em 335/335**, ou seja protegidas apenas por RLS. Nenhuma tabela devolveu linha (`COM DADOS = 0`). O grant anônimo continua existindo nessas 335; qualquer policy permissiva futura vira vazamento. |
 | 029 — teste que impede o grant anônimo de voltar  | **PENDENTE**             | Não há teste de grant na main; a varredura acima é manual.                                                                                                                                                                                                                                                                                                        |
 | 020, 023, 035, 037                                | **ABERTAS**              | Não medidas por sonda HTTP (dependem de deploy ou de decisão).                                                                                                                                                                                                                                                                                                    |
-
 **Ruleset de `main` conferido** (fora do escopo das etapas, mas é o mesmo risco de 004): `main-protection`
 está `active` com as regras `pull_request`, `deletion`, `non_fast_forward` e `required_status_checks` — push
 direto na `main` está bloqueado. O buraco de 004 é o **environment**, não a branch.
-
 **O que falta para fechar a Onda 1:** aplicar 001 (`disable_signup: true`), criar a protection rule de
 `Production` com revisor obrigatório (004), decidir o lote das 335 tabelas ainda com grant anon (028) e
 transformar a varredura em teste (029). 001 e 004 são mudança de configuração do projeto e do GitHub — regra 8,
 decisão do dono.
-
 ### Onda 2 (etapa 241)
-
 _não executada_
-
 ### Onda 3 (etapa 242)
-
 _não executada_
-
 ### Ondas 4 a 8 (etapa 243)
-
 _não executada_
-
 ## Medições pedidas pelo plano
-
 Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída aqui.
-
 | Etapa | O que medir                                                                      | Resultado | Data |
 | ----- | -------------------------------------------------------------------------------- | --------- | ---- |
 | 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
@@ -382,28 +335,57 @@ Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída
 | 206   | classificação das 31 tabelas órfãs                                               |           |      |
 | 218   | consumo de IA antes/depois do fechamento dos endpoints                           |           |      |
 | 225   | linha de base de acessibilidade (`npm run a11y:report`)                          |           |      |
-
 ## Nota de medição — etapa 002 (`update_stage`)
-
 **Executado em 07/12/2026** pelo banco de produção (Management API), exatamente a
 consulta do plano:
-
 ```sql
 SELECT id, name, is_active FROM public.automation_workflows
 WHERE is_active AND actions::text ILIKE '%update_stage%';
 ```
-
 **Resultado: `[]` — nenhuma linha.**
-
 Para descartar falso negativo, foram checadas as variantes `updatestage`,
 `update-stage` e `stage` (todas `0`) e os **7 workflows** existentes foram lidos
 por nome e pelo início das ações: 5 ativos (`log_activity`, `create_task`,
 `create_call_now_task`, `assign_owner`, `send_notification`) e 2 inativos.
-
 **Conclusão:** a cadeia de ataque do `update_stage` está **latente, não
 explorável hoje**. Nenhum workflow ativo dispara a ação, então a etapa 003 (que
 corrige o código) **segue na ordem normal** e não precisa ser tratada como
 incidente. Basta não esquecer de 003: no dia em que alguém criar um workflow com
 essa ação, a falha passa a valer.
-
 - [A] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média [`public.app_config`: `roi.base_salary_monthly` e `roi.ltv_multiplier`, com o valor antigo como padrão e a premissa escrita na tela; sem DDL nova] · **APROV**
+- [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
+- [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
+- [ ] 056 — Tornar transacional a mudança de status de orçamento — onda 2 — Alta · **APROV**
+- [ ] 066 — Impedir que comissão paga volte a pendente — onda 3 — Alta · **APROV**
+- [ ] 067 — Tornar o trigger de comissão tolerante a refechamento — onda 3 — Alta · **APROV**
+- [x] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta — ja na main: os dois consumidores de numero filtram exclusao logica na propria consulta — `useGoalsDashboard.ts:71-75` (`.is('deleted_at', null)` antes do `.in('status', WON_SALE_STATUSES)`) e `useWeeklyRanking.ts` no mesmo padrao. Verificado lendo o codigo da `main`: nenhum dos dois le `sales` sem o filtro. O que resta do achado (usar `created_at` como data de venda) e outra causa e vive na etapa 063.
+- [x] 070 — Fazer premiação respeitar a exclusão lógica — onda 3 — Alta — as duas consultas a `sales` de `useEligibleBonuses.ts` (meta do mes e contagem de "primeira venda") passaram a usar `.is('deleted_at', null)`. Guarda de regressao em `src/hooks/useEligibleBonuses.exclusao.guard.test.ts` exige os dois filtros — sem eles o teste falha com `expected 1 to be 2`. Verificado: 9 testes de `useEligibleBonuses` passando.
+- [ ] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
+- [ ] 079 — Dar restrições de valor a `commissions` e `quote_items` — onda 3 — Média · **APROV**
+- [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
+- [ ] 115 — Restringir o painel de vendedor por papel e validar o identificador — onda 4 — Média — validacao de UUID feita (recusa antes de consultar, teste prova); falta a decisao do dono sobre papel (admin/gestor x vendedor ve o proprio) · **APROV**
+- [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
+- [ ] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média · **APROV**
+- [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
+- [ ] 156 — Remover a marca de ordem de bytes das duas migrations — onda 5 — Baixa · **APROV**
+- [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
+- [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
+- [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
+- [ ] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média
+- [ ] 173 — Alinhar o rótulo "Administração" com quem realmente pode entrar — onda 7 — Média · **APROV**
+- [ ] 228 — Unificar as duas tabelas de nível do vendedor — onda 8 — Média · **APROV**
+- [ ] 233 — Atualizar a documentação da API com a realidade dos endpoints — onda 8 — Média
+- [A] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 5 · **APROV** — o que já existia: `docs/RUNBOOK.md:21-33` (alerta disparou → identificar → abrir o runbook → nunca desligar) e `docs/runbooks/cron-failures.md` (job que **falha**). O que faltava eram os dois casos que **não** geram alerta: `docs/runbooks/cron-parado.md` novo (job agendado que não executa: `cron.job` → sem linha em `cron.job_run_details` → job de sonda para separar agendamento de pg_cron parado → allowlist/`functions_base_url` → reagendar copiando a migration, nunca inventando schedule) e `docs/runbooks/erro-no-front.md` novo (`error_logs`: agrupar por mensagem, correlacionar com o horário de release, LGPD ao abrir ticket). Os dois entraram na tabela de `docs/runbooks/alertas-operacionais.md:44-48`. Nenhum código tocado — só documentação.
+- [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
+- [x] 254 — Workflow com `pull_request_target` deixa de falhar em toda PR — onda 8 — **PR #1134**: causa raiz provada por API — o run nascia em toda `pull_request_target` (`actor: adm01-debug`) e o `if:` de ator marcava `startup_failure`, não `skipped`. Filtro movido para o gatilho (`branches`/autor) e `permissions: contents: write` movido do workflow para o job. Guard de ator documentado no arquivo.
+| Etapa | Estado medido | Evidência |
+| --- | --- | --- |
+| 001 — fechar cadastro público | **ABERTA** | `GET /auth/v1/settings` → `"disable_signup": false`. Qualquer pessoa cria conta no projeto hoje. |
+| 004 — aprovador humano em `Production` | **ABERTA** | `environments/Production` → `protection_rules: []` e `deployment_branch_policy: null`. O deploy de produção roda sem aprovação humana. |
+| 005 — autenticar `new-device-alert` | **FECHADA em produção** | `POST /functions/v1/new-device-alert` sem credencial → **401**. |
+| 007 — autenticar `notify-critical-pattern` | **FECHADA em produção** | `POST /functions/v1/notify-critical-pattern` sem credencial → **401**. |
+| 025 — revogar DML anon em venda/cliente/dinheiro | **APLICADA em produção** | As 8 tabelas do núcleo (`sales`, `clients`, `client_portfolio`, `commissions`, `commission_bonus_awards`, `salespeople`, `sales_goals`, `user_roles`) respondem `42501` a `select=*` anônimo — grant revogado, não só policy. |
+| 026 — DML anon em orçamento/pedido/itens | **APLICADA** | `GET /functions/v1/get-client-ip` com publishable → **200** (esperado, é função pública de IP); as tabelas de orçamento não aparecem entre as 73 com 42501, mas todas devolvem `[]` — ver 028. |
+| 028 — reduzir grant anônimo nas tabelas restantes | **PENDENTE (parcial)** | Varredura das **408** tabelas de `supabase/schema.sql` como `anon`: **73** devolvem `42501` (grant revogado) e **335** devolvem `200` — porém **com corpo `[]` em 335/335**, ou seja protegidas apenas por RLS. Nenhuma tabela devolveu linha (`COM DADOS = 0`). O grant anônimo continua existindo nessas 335; qualquer policy permissiva futura vira vazamento. |
+| 029 — teste que impede o grant anônimo de voltar | **PENDENTE** | Não há teste de grant na main; a varredura acima é manual. |
+| 020, 023, 035, 037 | **ABERTAS** | Não medidas por sonda HTTP (dependem de deploy ou de decisão). |
