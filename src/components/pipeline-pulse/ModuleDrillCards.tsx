@@ -67,6 +67,10 @@ export const ModuleDrillCards: FC<Props> = ({ onNavigate }) => (
               size="sm"
               variant="ghost"
               className="w-full justify-between h-7 text-xs"
+              onClick={event => {
+                event.stopPropagation();
+                onNavigate(m.tab);
+              }}
             >
               Abrir hub completo <ArrowRight className="h-3 w-3" />
             </Button>

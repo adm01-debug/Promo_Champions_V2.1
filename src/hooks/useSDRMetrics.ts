@@ -211,6 +211,10 @@ export function useSDRMetrics(
   });
 }
 
+// Etapa 134: recorte unico do funil vive em `@/hooks/sdr/useProspectingFunnel`.
+// Reexportado aqui para nao quebrar quem ja importa deste modulo.
+export { useProspectingFunnel } from '@/hooks/sdr/useProspectingFunnel';
+
 export function useLeadTemperatureDistribution() {
   return useQuery({
     queryKey: ['lead-temperature-distribution'],
@@ -322,8 +326,3 @@ export function useHourlySuccessProbability() {
     staleTime: 30 * 60 * 1000,
   });
 }
-
-// Etapa 134 (A-98): o funil de prospeccao tem uma unica implementacao, em
-// hooks/sdr/useProspectingFunnel. Reexportado aqui para preservar os
-// consumidores que ainda importam deste modulo.
-export { PROSPECTING_FUNNEL_WINDOW_DAYS, useProspectingFunnel } from '@/hooks/sdr/useProspectingFunnel';

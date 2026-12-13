@@ -3,7 +3,13 @@ project_id = "usyxfpqlsspldubptrdl"
 [functions.campaign-health-alert]
 verify_jwt = false
 
+[functions.csp-report]
+verify_jwt = false
+
 [functions.detect-client-churn-alerts]
+verify_jwt = false
+
+[functions.error-log-alerter]
 verify_jwt = false
 
 [functions.generate-coaching-actions]

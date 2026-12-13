@@ -538,21 +538,27 @@ async function syncDealsFromBitrix(
     // write-back e precisam casar aqui para não virar sale nova no pull.
     const dealIds = [...new Set(deals.map(d => d.ID))];
     const existingByDealId = new Map<string, string>();
+    // Status atual de cada venda já existente: é o que decide se a mudança de
+    // etapa vinda do Bitrix é uma transição válida (máquina de estados) ou um
+    // rebaixamento que precisa ser recusado.
+    const statusById = new Map<string, string | null>();
     let hasExternalDealId = true;
     try {
       const dealIdRows = await chunkedIn<{
         id: string;
         external_deal_id: string | null;
+        status: string | null;
       }>(
         dealIds,
         chunk =>
           supabase
             .from('sales')
-            .select('id, external_deal_id')
+            .select('id, external_deal_id, status')
             .in('external_deal_id', chunk),
         { maxConcurrency: 4, label: 'bitrix24-sync.existing_deals_by_deal_id' }
       );
       dealIdRows.forEach(s => {
+        statusById.set(s.id, s.status);
         if (s.external_deal_id) existingByDealId.set(s.external_deal_id, s.id);
       });
     } catch (lookupError) {
@@ -574,12 +580,12 @@ async function syncDealsFromBitrix(
     ];
     const existingSalesRows =
       allClientNames.length > 0
-        ? await chunkedIn<{ id: string; client_name: string; product_name: string }>(
+        ? await chunkedIn<{ id: string; client_name: string; product_name: string; status: string | null }>(
             allClientNames,
             chunk =>
               supabase
                 .from('sales')
-                .select('id, client_name, product_name')
+                .select('id, client_name, product_name, status')
                 .in('client_name', chunk),
             { maxConcurrency: 4, label: 'bitrix24-sync.existing_deals_by_client' }
           )
@@ -587,6 +593,7 @@ async function syncDealsFromBitrix(
 
     const existingSaleMap = new Map<string, string>();
     existingSalesRows.forEach(s => {
+      if (!statusById.has(s.id)) statusById.set(s.id, s.status);
       existingSaleMap.set(`${s.client_name}::${s.product_name}`, s.id);
     });
 
@@ -608,18 +615,51 @@ async function syncDealsFromBitrix(
         existingByDealId.get(deal.ID) ?? existingSaleMap.get(key);
 
       if (existingId) {
-        updateOps.push(
-          supabase
-            .from('sales')
-            .update({
-              amount,
-              status,
-              updated_at: syncNow,
-              // Backfill do vínculo em linhas sincronizadas antes da coluna existir
-              ...(hasExternalDealId ? { external_deal_id: deal.ID } : {}),
-            })
-            .eq('id', existingId)
-        );
+        const currentStatus = statusById.get(existingId) ?? null;
+        const patch: Record<string, unknown> = {
+          amount,
+          updated_at: syncNow,
+          // Backfill do vínculo em linhas sincronizadas antes da coluna existir
+          ...(hasExternalDealId ? { external_deal_id: deal.ID } : {}),
+        };
+
+        if (currentStatus && currentStatus !== status) {
+          // Mudança de etapa: passa pela máquina de estados em vez de escrever
+          // `status` cru. Um rebaixamento proibido (ex.: venda ganha voltando
+          // para estágio aberto) é recusado e registrado — o sync continua
+          // valendo para os demais campos, sem perder o status correto.
+          updateOps.push(
+            (async () => {
+              const { error: transitionError } = await supabase.rpc(
+                'transition_sale_status',
+                { p_sale_id: existingId, p_new_status: status }
+              );
+              if (transitionError) {
+                logWithRequestId(
+                  'warn',
+                  'bitrix24-sync',
+                  requestId,
+                  'status_transition_rejected',
+                  {
+                    saleId: existingId,
+                    dealId: deal.ID,
+                    from: currentStatus,
+                    to: status,
+                    error: transitionError.message,
+                  }
+                );
+              }
+              await supabase.from('sales').update(patch).eq('id', existingId);
+            })()
+          );
+        } else {
+          updateOps.push(
+            supabase
+              .from('sales')
+              .update({ ...patch, status })
+              .eq('id', existingId)
+          );
+        }
       } else {
         insertRows.push({
           client_name: clientName,

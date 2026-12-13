@@ -7,10 +7,10 @@ import {
   isWithinInterval,
 } from 'date-fns';
 import { isWonSaleStatus } from '@/constants';
-import { aggregateMarkupPct } from '@/lib/markupHelpers';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL as __formatBRL } from '@/lib/money';
+import { aggregateMarkupPct } from '@/lib/markupHelpers';
 export type ReportPeriod = 'weekly' | 'monthly';
 
 export interface SaleRow {
@@ -22,7 +22,7 @@ export interface SaleRow {
   product_name: string | null;
   salesperson_id: string | null;
   markup_pct?: number | null;
-  /** Custo total da venda; mascarado (null) para vendedor. Base do markup ponderado. */
+  /** Custo da venda; a consulta traz a coluna e a RLS pode devolver null ao vendedor. */
   total_cost?: number | null;
 }
 
@@ -36,7 +36,7 @@ interface ReportKpis {
   salesCount: number;
   avgTicket: number;
   conversionRate: number;
-  /** Markup % médio das vendas ganhas com custo conhecido. 0 quando não há custo. */
+  /** Markup % agregado do período, ponderado pela receita. 0 quando não há custo. */
   avgMarkup: number;
   /** Quantidade de vendas ganhas com markup calculável (base do avgMarkup). */
   markupSample: number;
@@ -88,7 +88,7 @@ export interface MarkupPoint {
   sample: number;
 }
 
-/** Linha do ranking de rentabilidade (markup médio) por vendedor. */
+/** Linha do ranking de rentabilidade (markup sobre a receita) por vendedor. */
 export interface MarkupRankingRow {
   salespersonId: string;
   name: string;
@@ -130,8 +130,8 @@ export function buildKpis(sales: SaleRow[]): ReportKpis {
   const avgTicket = salesCount > 0 ? revenue / salesCount : 0;
   const conversionRate = sales.length > 0 ? (salesCount / sales.length) * 100 : 0;
 
-  // Markup do período = margem total sobre custo total (A-138/etapa 073).
-  // Considera apenas vendas ganhas com custo conhecido (markup_pct != null).
+  // Markup do periodo ponderado por custo: uma venda grande pesa mais que uma pequena.
+  // Sem custo visivel (papel de vendedor) o agregador cai na media simples (etapa 073).
   const withMarkup = completed.filter(
     s =>
       s.markup_pct !== null &&
@@ -257,7 +257,7 @@ export function buildMarkupRanking(
     )
     .forEach(s => {
       const id = s.salesperson_id as string;
-      const acc = map.get(id) ?? { rows: [] as SaleRow[], revenue: 0 };
+      const acc = map.get(id) ?? { rows: [], revenue: 0 };
       acc.rows.push(s);
       acc.revenue += Number(s.amount ?? 0);
       map.set(id, acc);
@@ -267,6 +267,8 @@ export function buildMarkupRanking(
     .map(([id, acc]) => ({
       salespersonId: id,
       name: salespeople.find(p => p.id === id)?.name ?? 'Desconhecido',
+      // Markup do vendedor ponderado pelo custo dele, nao media dos percentuais.
+      // Sem custo visivel (papel de vendedor) cai na media simples (etapa 073).
       avgMarkup: aggregateMarkupPct(acc.rows) ?? 0,
       sample: acc.rows.length,
       revenue: acc.revenue,
@@ -300,7 +302,7 @@ export function buildTopDeals(
 
 export const formatBRL = (value: number) => __formatBRL(value);
 /**
- * Série temporal do markup médio (apenas vendas ganhas com custo conhecido).
+ * Série temporal do markup sobre a receita (apenas vendas ganhas com custo conhecido).
  * Buckets diários (semanal) ou semanais (mensal), espelhando buildRevenueSeries.
  * Buckets sem amostra retornam `value: null` para o Recharts criar gap em vez de zero enganoso.
  */
@@ -320,6 +322,8 @@ export function buildMarkupSeries(
 
   const avg = (rows: SaleRow[]): { value: number | null; sample: number } => {
     if (rows.length === 0) return { value: null, sample: 0 };
+    // Cada bucket e receita sobre custo; sem custo visivel cai na media dos percentuais
+    // (o agregador ja faz esse fallback), sem derivar custo que a RLS esconde.
     return { value: aggregateMarkupPct(rows), sample: rows.length };
   };
 

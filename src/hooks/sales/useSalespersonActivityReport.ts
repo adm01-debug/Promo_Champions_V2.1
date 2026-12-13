@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { getLocalISODate } from '@/utils/dateHelpers';
-import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 export interface SalespersonActivityData {
   salesperson_id: string;
@@ -66,43 +65,39 @@ export function useSalespersonActivityReport(months: number = 1) {
 
       if (spError) throw spError;
 
-      // Contagens por vendedor/tipo agregadas no banco (etapa 162 / A-24).
-      // Antes era `.select('*')` sem limite: `activities` já tem 2.229 linhas,
-      // o PostgREST cortava em 1000 e o relatório mostrava menos do que houve.
-      const { data: counts, error: actError } = await supabase.rpc(
-        'get_salesperson_activity_report',
-        {
-          p_start: startDate.toISOString(),
-          p_end: endDate.toISOString(),
-        }
+      // Contagem no banco (etapa 162): baixar `activities` inteiro truncava em
+      // 1000 linhas sem erro, e o painel subcontava atividade, taxa de conexao
+      // e produtividade por dia.
+      const { data: porVendedor, error: actError } = await supabase.rpc(
+        'bi_atividades_por_vendedor',
+        { p_desde: startDate.toISOString(), p_ate: endDate.toISOString() }
       );
 
       if (actError) throw actError;
 
-      type ActivityCountRow = {
-        salesperson_id: string;
-        total_activities: number | string;
-        calls: number | string;
-        emails: number | string;
-        meetings: number | string;
-        linkedin: number | string;
-        whatsapp: number | string;
-        connected: number | string;
-        scheduled: number | string;
-        qualified: number | string;
-        no_answer: number | string;
-        not_interested: number | string;
-      };
-
-      // count() do Postgres volta como bigint — o supabase-js pode entregar
-      // string. Number() em tudo para não somar texto.
-      const bySalesperson = new Map<string, ActivityCountRow>(
-        ((counts ?? []) as ActivityCountRow[]).map(row => [row.salesperson_id, row])
+      const contagem = new Map(
+        (
+          (porVendedor ?? []) as Array<{
+            salesperson_id: string;
+            total: number | string;
+            calls: number | string;
+            emails: number | string;
+            meetings: number | string;
+            linkedin: number | string;
+            whatsapp: number | string;
+            connected: number | string;
+            scheduled: number | string;
+            qualified: number | string;
+            no_answer: number | string;
+            not_interested: number | string;
+          }>
+        ).map(row => [row.salesperson_id, row])
       );
 
+      // Calculate per-salesperson data
       const salespersonData: SalespersonActivityData[] = (salespeople || []).map(sp => {
-        const row = bySalesperson.get(sp.id);
-        const n = (v: number | string | undefined) => Number(v ?? 0);
+        const row = contagem.get(sp.id);
+        const n = (valor: number | string | undefined) => Number(valor ?? 0);
 
         const calls = n(row?.calls);
         const emails = n(row?.emails);
@@ -116,7 +111,7 @@ export function useSalespersonActivityReport(months: number = 1) {
         const no_answer = n(row?.no_answer);
         const not_interested = n(row?.not_interested);
 
-        const total = n(row?.total_activities);
+        const total = n(row?.total);
         const attempted = total;
 
         return {
@@ -196,51 +191,41 @@ export function useActivityTrend(salespersonId?: string, days: number = 30) {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
-      let query = supabase
-        .from('activities')
-        .select('created_at, activity_type')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
-
-      if (salespersonId) {
-        query = query.eq('salesperson_id', salespersonId);
-      }
-
-      // `fetchAllRows` em vez de `await query`: 30 dias de todas as equipes
-      // passam do teto de 1000 do PostgREST e a linha do tempo encolhia
-      // silenciosamente. Aqui a granularidade é o dia, então uma linha por
-      // atividade é aceitável — o problema era o corte, não o volume.
-      const activities = await fetchAllRows<{
-        created_at: string;
-        activity_type: string;
-      }>((from, to) => query.range(from, to), {
-        label: 'useActivityTrend',
+      // Contagem por dia no banco (etapa 162), pelo mesmo motivo do relatorio
+      // da equipe: a leitura direta de `activities` truncava sem avisar.
+      const { data, error } = await supabase.rpc('bi_atividades_por_dia', {
+        p_desde: startDate.toISOString(),
+        p_ate: endDate.toISOString(),
+        p_salesperson_id: salespersonId ?? undefined,
       });
+      if (error) throw error;
+
+      const porDia = new Map(
+        (
+          (data ?? []) as Array<{
+            dia: string;
+            total: number | string;
+            calls: number | string;
+            emails: number | string;
+            meetings: number | string;
+          }>
+        ).map(row => [row.dia, row])
+      );
 
       // Group by date
       const dailyData: Record<string, ActivityTrendData> = {};
 
       for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
         const dateStr = getLocalISODate(d);
+        const row = porDia.get(dateStr);
         dailyData[dateStr] = {
           date: dateStr,
-          calls: 0,
-          emails: 0,
-          meetings: 0,
-          total: 0,
+          calls: Number(row?.calls ?? 0),
+          emails: Number(row?.emails ?? 0),
+          meetings: Number(row?.meetings ?? 0),
+          total: Number(row?.total ?? 0),
         };
       }
-
-      (activities || []).forEach(activity => {
-        const dateStr = getLocalISODate(new Date(activity.created_at));
-        if (dailyData[dateStr]) {
-          dailyData[dateStr].total++;
-          if (activity.activity_type === 'call') dailyData[dateStr].calls++;
-          if (activity.activity_type === 'email') dailyData[dateStr].emails++;
-          if (activity.activity_type === 'meeting') dailyData[dateStr].meetings++;
-        }
-      });
 
       return Object.values(dailyData).sort((a, b) => a.date.localeCompare(b.date));
     },

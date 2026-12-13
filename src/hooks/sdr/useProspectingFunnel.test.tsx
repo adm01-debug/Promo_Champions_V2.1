@@ -1,31 +1,39 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({
-  linhas: [] as Array<{ status: string }>,
+  vendas: [] as { status: string }[],
   erro: null as { message: string } | null,
-  filtros: [] as Array<{ coluna: string; valor: string }>,
+  select: vi.fn(),
+  from: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: () => ({
-      select: () => ({
-        gte: (coluna: string, valor: string) => {
-          db.filtros.push({ coluna, valor });
-          return Promise.resolve({ data: db.linhas, error: db.erro });
+    from: (tabela: string) => {
+      db.from(tabela);
+      const b: Record<string, unknown> = {
+        select: (...args: unknown[]) => {
+          db.select(tabela, ...args);
+          return b;
         },
-        then: (resolve: (v: { data: unknown; error: unknown }) => unknown) =>
-          resolve({ data: db.linhas, error: db.erro }),
-      }),
-    }),
+        gte: () => {
+          throw new Error('o funil de pipeline nao aplica janela de datas');
+        },
+        then: (ok: (v: unknown) => unknown) =>
+          Promise.resolve({ data: db.vendas, error: db.erro }).then(ok),
+      };
+      return b;
+    },
   },
 }));
 
-import { useProspectingFunnel as doMetrics } from '@/hooks/useSDRMetrics';
-import { useProspectingFunnel } from './useProspectingFunnel';
+import { useProspectingFunnel as funilCanonico } from './useProspectingFunnel';
+import { useProspectingFunnel as funilReexportado } from '@/hooks/useSDRMetrics';
+import { usePlaybooks as playbooksCanonico } from '@/hooks/playbooks/usePlaybookQueries';
+import { usePlaybooks as playbooksEnablement } from '@/hooks/sales/useSalesEnablement';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider
@@ -35,50 +43,35 @@ const wrapper = ({ children }: { children: ReactNode }) => (
   </QueryClientProvider>
 );
 
-/**
- * Etapa 134 (A-98): so pode existir uma implementacao do funil de prospeccao.
- */
-describe('useProspectingFunnel (etapa 134)', () => {
-  beforeEach(() => {
-    db.linhas = [];
-    db.erro = null;
-    db.filtros = [];
+describe('etapa 134 — um recorte por indicador', () => {
+  it('as duas portas do funil sao a mesma funcao', () => {
+    expect(funilReexportado).toBe(funilCanonico);
   });
 
-  it('reexporta a mesma implementacao de useSDRMetrics (sem duplicata)', () => {
-    expect(useProspectingFunnel).toBe(doMetrics);
+  it('as duas portas de usePlaybooks sao a mesma funcao', () => {
+    expect(playbooksEnablement).toBe(playbooksCanonico);
   });
 
-  it('aplica o recorte de 90 dias e conta as etapas do funil', async () => {
-    db.linhas = [
+  it('o funil conta o pipeline inteiro, sem janela de datas', async () => {
+    db.vendas = [
       { status: 'lead' },
       { status: 'lead' },
       { status: 'proposal' },
       { status: 'completed' },
-      { status: 'lost' },
     ];
-
-    const { result } = renderHook(() => useProspectingFunnel(), { wrapper });
+    const { result } = renderHook(() => funilCanonico(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(db.filtros).toHaveLength(1);
-    expect(db.filtros[0].coluna).toBe('created_at');
-    const janelaDias = Math.round(
-      (Date.now() - new Date(db.filtros[0].valor).getTime()) / 86_400_000
-    );
-    expect(janelaDias).toBeGreaterThanOrEqual(89);
-    expect(janelaDias).toBeLessThanOrEqual(91);
+    expect(db.select).toHaveBeenCalledWith('sales', 'status');
+    const leads = result.current.data?.find(s => s.stage === 'Leads');
+    expect(leads?.count).toBe(2);
+    expect(leads?.percentage).toBe(50);
+  });
 
-    const funil = result.current.data ?? [];
-    expect(funil.map(f => f.stage)).toEqual([
-      'Leads',
-      'Qualificados',
-      'Proposta',
-      'Negociação',
-      'Fechados',
-    ]);
-    expect(funil.find(f => f.stage === 'Leads')?.count).toBe(2);
-    expect(funil.find(f => f.stage === 'Fechados')?.count).toBe(1);
-    expect(funil.find(f => f.stage === 'Negociação')?.count).toBe(0);
+  it('falha de leitura vira erro, nao funil zerado', async () => {
+    db.erro = { message: 'permission denied' };
+    const { result } = renderHook(() => funilCanonico(), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
   });
 });

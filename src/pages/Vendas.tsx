@@ -189,7 +189,7 @@ const Vendas = () => {
                 {/* Resumo de rentabilidade da seleção atual */}
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/10 pt-3">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Markup médio
+                    Markup s/ receita
                   </span>
                   <span className="text-sm font-bold text-foreground tabular-nums">
                     {formatMarkupPct(markupSummary.average)}

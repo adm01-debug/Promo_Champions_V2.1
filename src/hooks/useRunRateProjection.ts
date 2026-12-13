@@ -133,8 +133,9 @@ export function useRunRateProjection(
             `salesperson_id.eq.${salespersonId},sdr_id.eq.${salespersonId},closer_id.eq.${salespersonId}`
           )
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+          // Etapa 063: a projecao parte do que ja foi fechado no mes.
+          .gte('closed_at', monthStart.toISOString())
+          .lte('closed_at', monthEnd.toISOString()),
         supabase
           .from('sales_goals')
           .select('goal_amount')

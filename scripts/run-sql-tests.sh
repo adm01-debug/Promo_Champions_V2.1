@@ -169,6 +169,11 @@ remote_checks() {
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
   remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
 
+  # Etapas 199-205: nenhuma tabela com dois gatilhos de `updated_at` e nenhum
+  # indice com `indexdef` identico. Respeita `-- pre-migration:`.
+  echo "[sql-tests] remote — dedup_updated_at_e_indices_assertions.sql (gatilho/indice duplicado nao volta)"
+  remote_suite_psql dedup_updated_at_e_indices_assertions.sql || rc=1
+
   # Etapa 239: reabrir e refechar uma venda nao pode abortar a comissao.
   # Respeita `-- pre-migration:` e pula com aviso ate a migration ser aplicada.
   echo "[sql-tests] remote — comissao_reabertura_venda_assertions.sql (refechamento nao trava a venda)"
@@ -202,6 +207,12 @@ remote_checks() {
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
 
+  # Etapa 237: quorum de aprovacao e contagem de pessoas distintas, nao de
+  # cliques; prazo vencido fecha como expirada. Grava fixture em auth.users
+  # dentro da transacao e desfaz no ROLLBACK. Respeita `-- pre-migration:`.
+  echo "[sql-tests] remote — quorum_aprovacao_assertions.sql (quorum conta pessoas, nao cliques)"
+  remote_suite_psql quorum_aprovacao_assertions.sql || rc=1
+
   # Etapa 235 (A-43, A-148): nenhuma das tabelas de desempenho/previsao/aprovacao
   # pode ter policy permissiva USING(true) -- por OR, uma so reabre a tabela
   # inteira. Declara `-- pre-migration:` e e pulada ate as etapas 018-022
@@ -222,6 +233,54 @@ remote_checks() {
   # migration pendente, e e ela que pega a reabertura de uma policy.
   echo "[sql-tests] remote — rls_cadeia_de_dinheiro_assertions.sql (escopo por papel da cadeia de dinheiro)"
   remote_suite_psql rls_cadeia_de_dinheiro_assertions.sql --single-transaction || rc=1
+
+  # Etapa 029 (A-04): o grant de anon nao volta nas tabelas de venda, cliente,
+  # dinheiro, orcamento, pedido e segredo. A suite existia no repo desde a
+  # etapa 025 e nunca era chamada aqui -- a guarda estava desligada. Ela declara
+  # `-- pre-migration:` e se auto-desativa se a migration de fechamento nao
+  # estiver em producao.
+  echo "[sql-tests] remote — grant_anon_nucleo_de_negocio_assertions.sql (grant de anon revogado no nucleo de negocio)"
+  remote_suite_psql grant_anon_nucleo_de_negocio_assertions.sql || rc=1
+
+  # Etapa 147 (A-07, A-08): a concessao de premiacao decide no servidor. Prova
+  # pela definicao em producao e por comportamento sintetico em BEGIN/ROLLBACK.
+  # Declara `-- pre-migration:` enquanto a 20261219110000 nao estiver aplicada.
+  # Etapa 181 (A-05): o grant de anon tambem nao volta nas views de telemetria
+  # e ranking sem sessao. Declara `-- pre-migration:` e se auto-desativa
+  # enquanto a 20261219550000 nao estiver em producao.
+  echo "[sql-tests] remote -- grant_anon_views_telemetria_assertions.sql (grant de anon revogado nas views de telemetria)"
+  remote_suite_psql grant_anon_views_telemetria_assertions.sql || rc=1
+
+  # Etapa 35: a coleta dos relatorios de CSP so aceita service_role e nao
+  # devolve grant de escrita a anon/authenticated. Declara `-- pre-migration:`.
+  echo "[sql-tests] remote — csp_violation_reports_assertions.sql (coleta de relatorios de CSP fechada)"
+  remote_suite_psql csp_violation_reports_assertions.sql || rc=1
+
+  echo "[sql-tests] remote — award_bonus_if_eligible_assertions.sql (concessao de premiacao decide no servidor)"
+  remote_suite_psql award_bonus_if_eligible_assertions.sql || rc=1
+
+  # Etapa 145 (A-144, A-148): o que os testes de contrato afirmavam sobre o TEXTO
+  # da migration passa a ser afirmado no catalogo vivo. A suite de hardening
+  # declara `-- pre-migration:` e se auto-desativa enquanto as views da migration
+  # 20260831130000 nao estiverem com security_invoker em producao.
+  echo "[sql-tests] remote — hardening_catalogo_assertions.sql (security_invoker, EXECUTE de anon, search_path, idempotencia)"
+  remote_suite_psql hardening_catalogo_assertions.sql || rc=1
+
+  # Etapa 145: policy permissiva USING(true) em qualquer tabela sensivel anula as
+  # restritivas por OR. Baseline docs/estado/policies-snapshot.json: nenhuma das
+  # 16 tabelas esta aberta, por isso e gate e nao ratchet.
+  echo "[sql-tests] remote — policy_permissiva_tabela_sensivel_assertions.sql (nenhuma USING(true) nas tabelas de negocio)"
+  remote_suite_psql policy_permissiva_tabela_sensivel_assertions.sql || rc=1
+
+  # Etapa 163 (A-24) varredura de PII: as duas suites estavam no repo desde as
+  # migrations F2720 e F3066 e nunca eram chamadas -- guarda desligada, mesmo
+  # padrao da etapa 029. Ambas rodam em transacao propria (BEGIN/ROLLBACK) e
+  # declararam o que precisam para se auto-desativar se a migration nao estiver
+  # aplicada (coluna jsonb / edge_call_failures).
+  echo "[sql-tests] remote — jsonb_pii_varredura_assertions.sql (PII em coluna jsonb livre e varrida)"
+  remote_suite_psql jsonb_pii_varredura_assertions.sql --single-transaction || rc=1
+  echo "[sql-tests] remote — quote_to_sale_audit_failure_assertions.sql (falha de auditoria na conversao fica visivel)"
+  remote_suite_psql quote_to_sale_audit_failure_assertions.sql --single-transaction || rc=1
 
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.

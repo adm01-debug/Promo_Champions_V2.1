@@ -1,5 +1,7 @@
 -- F2720: varredura automatica de PII em JSONB livre.
 -- Transacional: tudo o que acontece aqui rola para tras no ROLLBACK.
+-- pre-migration: SELECT (to_regprocedure('public.anonymize_jsonb_pii(text, uuid, text, text, boolean)') IS NOT NULL
+-- pre-migration:         AND to_regprocedure('public.jsonb_folhas(jsonb)') IS NOT NULL)::int
 BEGIN;
 
 DROP TABLE IF EXISTS public.pii_probe_leads;

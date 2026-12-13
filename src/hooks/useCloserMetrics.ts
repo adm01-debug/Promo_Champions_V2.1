@@ -219,7 +219,8 @@ export function useTopClosers() {
           .from('sales')
           .select('salesperson_id, amount')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString());
+          // Etapa 063: receita do mes = venda fechada no mes.
+          .gte('closed_at', monthStart.toISOString());
 
         if (salesErr) throw salesErr;
 
@@ -260,7 +261,9 @@ export function useRecentClosedDeals() {
           .from('sales')
           .select('*')
           .in('status', [...WON_SALE_STATUSES])
-          .order('updated_at', { ascending: false })
+          // Etapa 063: `updated_at` mudava com qualquer edicao e reordenava
+          // a lista de "ultimos fechamentos"; a data do fechamento e closed_at.
+          .order('closed_at', { ascending: false })
           .limit(10);
 
         if (error) throw error;

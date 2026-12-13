@@ -192,6 +192,92 @@ e confirmar que o alerta externo chega em <5 min.
 2. RLS blocking? Testar query como service_role
 3. Role incorreto? Verificar `user_roles` table
 
+### `cron.job_run_details` cresce e não diminui (etapa 153)
+
+`cleanup-stale-logs-daily` (`SELECT public.fn_cleanup_stale_logs(90)`, 03:15) **passa
+verde e não encolhe o histórico do pg_cron** — não é defeito dele. O corpo da função
+(`supabase/migrations/20260711153757_a957a586-...sql:8-45`) só limpa **10 tabelas do
+schema `public`**, todas por `created_at < now() - 90 dias`:
+
+`access_denied_logs`, `geo_access_logs`, `rate_limit_logs`, `email_tracking_events`,
+`login_attempts`, `webhook_inbound_log`, `error_logs`, `duplicate_block_logs`,
+`mfa_verification_attempts`, `page_analytics`.
+
+`cron.job_run_details` fica no schema `cron`, é propriedade de `supabase_admin` e o role
+de migration recebe `42501: must be owner of table job_run_details` — **não dá para
+apagar nem indexar**. Está medido em
+`supabase/migrations/20261125100000_cron_job_run_details_sem_seq_scan.sql:1-24`
+(269.138 linhas / 65 MB em 22/11/2026, ~4.390 linhas/dia).
+
+Decisão registrada: **não** tentar `DELETE FROM cron.job_run_details` (já falhou e está
+documentado) e **não** aumentar a frequência dos jobs. O custo que o volume causava — seq
+scan de 156 ms por job dentro de `detect_stalled_cron_jobs()` — já foi eliminado pela
+tabela espelho `public.cron_job_last_run` (`20261125100000`), e o pico de contenção caiu
+com o espalhamento de schedules (`20261125110000`). O volume é aceito; para reduzi-lo de
+verdade só desligando jobs, o que é decisão de negócio, não de operação.
+
+Monitorar por `public.cron_job_last_run` (barato) e não por `cron.job_run_details` (caro).
+
+### Webhook de saída bloqueado — domínio não liberado (etapa 095)
+
+O despachante (`supabase/functions/winloss-webhook-dispatcher/index.ts`) recusa qualquer
+destino fora de `public.webhook_allowed_domains`, e a lista é **fail-CLOSED**: vazia,
+todo webhook de saída é bloqueado. Isso é intencional (proteção contra SSRF) — não
+"conserte" populando com `%` nem removendo o filtro.
+
+Caminho normal: `/webhooks` → aba **Domínios Liberados** → informe o host (`api.cliente.com`)
+ou o sufixo de um nível (`*.cliente.com`) e uma descrição. A tela valida o mesmo formato do
+CHECK `webhook_allowed_domains_pattern_formato` antes de gravar. Só administradores leem e
+alteram (policy "Admins manage webhook_allowed_domains"; `anon` sem grant).
+
+Fallback por SQL, quando a tela não estiver acessível:
+
+```sql
+INSERT INTO public.webhook_allowed_domains (pattern, description)
+VALUES ('api.cliente.com', 'Integração X — liberado em <data>');
+```
+
+Conferir:
+
+```sql
+SELECT pattern, description, created_at FROM public.webhook_allowed_domains ORDER BY pattern;
+```
+
+Domínio que aparece na coluna "Entregas Recentes" com erro de destino bloqueado: libere o
+host e reprocesse a entrega pela própria tela. Liberar `*.cliente.com` também libera
+`api.cliente.com`, mas **não** libera `cliente.com` nem `a.b.cliente.com` (um nível só).
+
+### Assinatura dos webhooks de saída (etapa 185)
+
+Todo webhook de saída assinado (`dispatch-webhook`) envia três cabeçalhos quando o webhook
+tem `secret`:
+
+| Cabeçalho | Conteúdo | Uso |
+| --- | --- | --- |
+| `X-Webhook-Event` | tipo do evento | roteamento |
+| `X-Webhook-Timestamp` | epoch em segundos | janela de validade |
+| `X-Webhook-Signature` | HMAC-SHA256 **hex** do corpo bruto | formato antigo, mantido |
+| `X-Webhook-Signature-V2` | `t=<epoch>,v1=<hex>` do HMAC de `"<epoch>.<corpo bruto>"` | formato recomendado |
+
+**Receptor novo (recomendado).** Recalcule `HMAC_SHA256(secret, timestamp + "." + corpo_cru)`,
+compare em tempo constante com `v1` e recuse `t` com mais de **5 minutos** de diferença —
+mesma fórmula e mesma janela que `supabase/functions/_shared/webhook-auth.ts` já exige de
+quem envia webhooks para nós. É o que impede um POST capturado de ser reexecutado.
+
+```python
+ts, v1 = dict(part.split("=", 1) for part in header.split(","))
+esperado = hmac.new(secret.encode(), f"{ts}.{raw_body}".encode(), hashlib.sha256).hexdigest()
+assert hmac.compare_digest(esperado, v1)
+assert abs(time.time() - int(ts)) <= 300
+```
+
+**Receptor antigo** que valida `X-Webhook-Signature` (hex do corpo puro) continua funcionando
+sem mudança — o cabeçalho não foi alterado. Nada precisa ser feito, mas migrar para o V2 é o
+que fecha o replay.
+
+A assinatura é gerada em `supabase/functions/dispatch-webhook/signature.ts`; os testes
+(`signature_test.ts`) calculam o HMAC de forma independente, como um receptor faria.
+
 ### Push Notifications Não Chegam
 
 1. Verificar `push_subscriptions` table — subscription existe?

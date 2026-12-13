@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Flag, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { uniqueChannelTopic } from '@/lib/supabase/realtime';
@@ -20,24 +19,31 @@ interface SpectatorRow {
   progress: number;
 }
 
-/** Modo Espectador público — sem dados sensíveis. Ideal para TVs do escritório. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Modo Espectador público — sem dados sensíveis. Ideal para TVs do escritório.
+ *
+ * Etapa 114: a view é `security_invoker`, então para quem não tem sessão ela
+ * devolve 0 linhas sem erro. A tela tratava isso como "nenhum piloto na pista",
+ * o que é mentira quando existe corrida em andamento. Agora o estado vazio só
+ * é afirmado quando há sessão; sem sessão a tela explica e oferece o login.
+ */
 export default function RaceSpectator() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const [rows, setRows] = useState<SpectatorRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  // A view é `security_invoker`: para o anônimo ela devolve 0 linhas SEM erro.
-  // Antes, isso caía em "Nenhum piloto na pista." e a TV do escritório mostrava
-  // uma corrida vazia como se não houvesse piloto. Agora os três estados são
-  // distinguidos: sem sessão (a view não entrega), erro de leitura e vazio real.
-  const [readFailure, setReadFailure] = useState(false);
-  const [needsLogin, setNeedsLogin] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [state, setState] = useState<'loading' | 'ready' | 'no-access' | 'invalid' | 'error'>(
+    'loading'
+  );
 
   useEffect(() => {
     if (!seasonId) return;
+    if (!UUID_RE.test(seasonId)) {
+      setState('invalid');
+      return;
+    }
     let cancelled = false;
     async function load() {
-      const { data: session } = await supabase.auth.getSession();
       const { data, error } = await supabase
         .from('race_spectator_view')
         .select(
@@ -45,11 +51,19 @@ export default function RaceSpectator() {
         )
         .eq('season_id', seasonId as string);
       if (cancelled) return;
-      setReadFailure(Boolean(error));
-      setNeedsLogin(!session.session);
+      if (error) {
+        setState('error');
+        return;
+      }
       const sorted = (data ?? []).sort((a, b) => Number(b.progress) - Number(a.progress));
       setRows(sorted as SpectatorRow[]);
-      setLoading(false);
+      if (sorted.length > 0) {
+        setState('ready');
+        return;
+      }
+      const { data: session } = await supabase.auth.getSession();
+      if (cancelled) return;
+      setState(session?.session ? 'ready' : 'no-access');
     }
     load();
     const channel = supabase
@@ -62,7 +76,7 @@ export default function RaceSpectator() {
       supabase.removeChannel(channel);
       window.clearInterval(interval);
     };
-  }, [seasonId, reloadKey]);
+  }, [seasonId]);
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -84,28 +98,30 @@ export default function RaceSpectator() {
         </Badge>
       </header>
 
-      {loading ? (
+      {state === 'invalid' ? (
+        <p className="text-muted-foreground text-center py-12">
+          Endereço inválido. Abra o modo espectador pelo botão da temporada, na tela{' '}
+          <i>Gerenciar temporadas</i>.
+        </p>
+      ) : state === 'error' ? (
+        <p className="text-muted-foreground text-center py-12">
+          Não foi possível carregar a pista agora. A tela tenta de novo a cada 30 segundos.
+        </p>
+      ) : state === 'loading' ? (
         <p className="text-muted-foreground text-center py-12">Carregando pista…</p>
-      ) : readFailure ? (
-        <div className="text-center py-12 space-y-3">
-          <p className="text-muted-foreground">
-            Não foi possível carregar a corrida agora. A tela tenta de novo sozinha a cada 30 segundos.
-          </p>
-          <Button variant="outline" size="sm" onClick={() => setReloadKey((k) => k + 1)}>
-            Tentar de novo
-          </Button>
-        </div>
-      ) : needsLogin ? (
-        <div className="text-center py-12 space-y-3">
-          <p className="text-muted-foreground">
-            O modo espectador precisa de uma sessão ativa: a corrida não é legível sem login.
-          </p>
-          <Button variant="outline" size="sm" asChild>
-            <a href="/login">Entrar</a>
-          </Button>
-        </div>
       ) : rows.length === 0 ? (
-        <p className="text-muted-foreground text-center py-12">Nenhum piloto na pista.</p>
+        state === 'no-access' ? (
+          <div className="text-center py-12 space-y-3">
+            <p className="text-muted-foreground">
+              A pista não é exibida sem sessão iniciada.
+            </p>
+            <Link to="/auth" className="text-sm font-semibold text-primary hover:underline">
+              Entrar para acompanhar ao vivo
+            </Link>
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-center py-12">Nenhum piloto na pista.</p>
+        )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {rows.map((r, i) => (

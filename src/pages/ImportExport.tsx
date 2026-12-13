@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { clientService } from '@/services/clientService';
 import { getLocalISODate } from '@/utils/dateHelpers';
+import { suggestTarget } from '@/lib/clientImport';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -74,8 +75,7 @@ const ImportExport = () => {
     setMappings(
       hdrs.map(h => ({
         source: h,
-        target:
-          TARGET_FIELDS.find(f => h.toLowerCase().includes(f.value))?.value || 'skip',
+        target: suggestTarget(h),
       }))
     );
     setStep('mapping');
@@ -107,17 +107,21 @@ const ImportExport = () => {
         return;
       }
 
-      const hdrs: string[] = [];
+      // A coluna do cabecalho e a coluna da celula precisam ser o MESMO indice.
+      // Com `hdrs[col - 1]` + `filter(Boolean)` uma coluna vazia no meio encolhia
+      // o array e a leitura seguinte pegava a coluna errada (achado A-78).
+      const cols: { header: string; index: number }[] = [];
       sheet.getRow(1).eachCell({ includeEmpty: false }, (cell, col) => {
-        hdrs[col - 1] = String(cell.text ?? '').trim();
+        const header = String(cell.text ?? '').trim();
+        if (header) cols.push({ header, index: col });
       });
-      const filled = hdrs.filter(Boolean);
+      const filled = cols.map(c => c.header);
       const data: ParsedRow[] = [];
       sheet.eachRow((row, rowNumber) => {
         if (rowNumber === 1) return;
         const parsed: ParsedRow = {};
-        filled.forEach((h, i) => {
-          parsed[h] = String(row.getCell(i + 1).text ?? '').trim();
+        cols.forEach(c => {
+          parsed[c.header] = String(row.getCell(c.index).text ?? '').trim();
         });
         data.push(parsed);
       });

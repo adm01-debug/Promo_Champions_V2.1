@@ -1,148 +1,165 @@
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const from = vi.fn();
-const rpc = vi.fn();
-
-const salespeopleRows = [
-  { id: 'sp-a', name: 'Ana', avatar_url: null, role: 'salesperson' },
-  { id: 'sp-b', name: 'Bruno', avatar_url: null, role: 'salesperson' },
-  { id: 'sp-c', name: 'Carla', avatar_url: null, role: 'salesperson' },
-];
-
-type ReportRow = {
-  salesperson_id: string;
-  salesperson_name: string;
+let salespeople: Array<{
+  id: string;
+  name: string;
   avatar_url: string | null;
   role: string;
-  total_activities: number;
-  calls: number;
-  emails: number;
-  meetings: number;
-  linkedin: number;
-  whatsapp: number;
-  connected: number;
-  scheduled: number;
-  qualified: number;
-  no_answer: number;
-  not_interested: number;
-};
+}> = [];
+let porVendedor: Array<Record<string, number | string>> = [];
+let porDia: Array<Record<string, number | string>> = [];
+let erroContagem: { message: string } | null = null;
 
-const zeroRow = (salesperson_id: string, name: string): ReportRow => ({
-  salesperson_id,
-  salesperson_name: name,
-  avatar_url: null,
-  role: 'salesperson',
-  total_activities: 0,
-  calls: 0,
-  emails: 0,
-  meetings: 0,
-  linkedin: 0,
-  whatsapp: 0,
-  connected: 0,
-  scheduled: 0,
-  qualified: 0,
-  no_answer: 0,
-  not_interested: 0,
+// A contagem passou a vir do banco (etapa 162): o mock responde por RPC e
+// falha se o gancho voltar a ler `activities` direto, que truncava em 1000.
+vi.mock('@/integrations/supabase/client', () => {
+  const salesQuery = {
+    select: () => salesQuery,
+    eq: () => Promise.resolve({ data: salespeople, error: null }),
+  };
+  return {
+    supabase: {
+      from: (tabela: string) => {
+        if (tabela === 'salespeople') return salesQuery;
+        throw new Error(`tabela inesperada: ${tabela}`);
+      },
+      rpc: (nome: string, args: Record<string, unknown>) => {
+        if (nome === 'bi_atividades_por_vendedor') {
+          return Promise.resolve({
+            data: erroContagem ? null : porVendedor,
+            error: erroContagem,
+          });
+        }
+        if (nome === 'bi_atividades_por_dia') {
+          return Promise.resolve({ data: porDia, error: null });
+        }
+        throw new Error(`RPC inesperada: ${nome} ${JSON.stringify(args)}`);
+      },
+    },
+  };
 });
 
-let countRows: ReportRow[] = [];
+import { getLocalISODate } from '@/utils/dateHelpers';
+import {
+  useActivityTrend,
+  useSalespersonActivityReport,
+} from './useSalespersonActivityReport';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: (table: string) => {
-      from(table);
-      const query = {
-        select: () => query,
-        eq: () => Promise.resolve({ data: salespeopleRows, error: null }),
-      };
-      return query;
-    },
-    rpc: (...args: unknown[]) => {
-      rpc(...args);
-      return Promise.resolve({ data: countRows, error: null });
-    },
-  },
-}));
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(
+    QueryClientProvider,
+    { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
+    children
+  );
 
-const { useSalespersonActivityReport } = await import('./useSalespersonActivityReport');
-
-function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return createElement(QueryClientProvider, { client }, children);
-}
-
-describe('useSalespersonActivityReport — contagem no banco (etapa 162)', () => {
+describe('useSalespersonActivityReport', () => {
   beforeEach(() => {
-    from.mockClear();
-    rpc.mockClear();
-    countRows = [];
+    salespeople = [];
+    porVendedor = [];
+    porDia = [];
+    erroContagem = null;
   });
 
-  it('conta pela RPC agregada e não pede activities inteira', async () => {
-    countRows = [
+  it('usa a contagem do banco e calcula as taxas', async () => {
+    salespeople = [{ id: 'sp-1', name: 'Ana', avatar_url: null, role: 'salesperson' }];
+    porVendedor = [
       {
-        ...zeroRow('sp-a', 'Ana'),
-        total_activities: 1200,
-        calls: 1000,
-        emails: 200,
-        connected: 640,
-        no_answer: 360,
+        salesperson_id: 'sp-1',
+        total: '400',
+        calls: '100',
+        emails: '120',
+        meetings: '80',
+        linkedin: '50',
+        whatsapp: '50',
+        connected: '200',
+        scheduled: '100',
+        qualified: '40',
+        no_answer: '150',
+        not_interested: '50',
       },
     ];
 
     const { result } = renderHook(() => useSalespersonActivityReport(1), { wrapper });
+
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(rpc).toHaveBeenCalledWith('get_salesperson_activity_report', {
-      p_start: expect.any(String),
-      p_end: expect.any(String),
-    });
-
-    // Nenhuma consulta a `activities` com seleção de linhas — era o que estourava o corte de 1000.
-    expect(from).not.toHaveBeenCalledWith('activities');
-
-    const ana = result.current.data?.salespeople.find(sp => sp.salesperson_id === 'sp-a');
-    // 1200 atividades: acima do corte de 1000 que truncava o relatório antigo.
-    expect(ana?.total_activities).toBe(1200);
-    expect(ana?.calls).toBe(1000);
-    expect(ana?.emails).toBe(200);
-    expect(ana?.connected).toBe(640);
-    expect(ana?.no_answer).toBe(360);
-    expect(ana?.connection_rate).toBeCloseTo((640 / 1200) * 100, 5);
+    const linha = result.current.data?.salespeople[0];
+    expect(linha?.total_activities).toBe(400);
+    expect(linha?.calls).toBe(100);
+    expect(linha?.connection_rate).toBe(50);
+    expect(linha?.scheduling_rate).toBe(25);
+    expect(linha?.qualification_rate).toBe(10);
+    expect(result.current.data?.teamSummary.total_activities).toBe(400);
   });
 
-  it('devolve zeros para vendedor sem atividade no período', async () => {
-    countRows = [
-      { ...zeroRow('sp-a', 'Ana'), total_activities: 5, meetings: 5, scheduled: 5 },
+  it('mantém 400 atividades mesmo quando o volume passa de 1000 no total', async () => {
+    salespeople = [
+      { id: 'sp-1', name: 'Ana', avatar_url: null, role: 'salesperson' },
+      { id: 'sp-2', name: 'Beto', avatar_url: null, role: 'salesperson' },
+      { id: 'sp-3', name: 'Caio', avatar_url: null, role: 'salesperson' },
     ];
+    porVendedor = salespeople.map(sp => ({
+      salesperson_id: sp.id,
+      total: 400,
+      calls: 400,
+      emails: 0,
+      meetings: 0,
+      linkedin: 0,
+      whatsapp: 0,
+      connected: 0,
+      scheduled: 0,
+      qualified: 0,
+      no_answer: 0,
+      not_interested: 0,
+    }));
 
     const { result } = renderHook(() => useSalespersonActivityReport(1), { wrapper });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    const carla = result.current.data?.salespeople.find(
-      sp => sp.salesperson_id === 'sp-c'
-    );
-    expect(carla?.total_activities).toBe(0);
-    expect(carla?.calls).toBe(0);
-    expect(carla?.connection_rate).toBe(0);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.teamSummary.total_activities).toBe(1200);
   });
 
-  it('soma o time inteiro, não só o topo', async () => {
-    countRows = [
-      { ...zeroRow('sp-a', 'Ana'), total_activities: 700, calls: 700 },
-      { ...zeroRow('sp-b', 'Bruno'), total_activities: 600, calls: 600 },
-    ];
+  it('zera os números de quem não tem atividade na janela', async () => {
+    salespeople = [{ id: 'sp-9', name: 'Zeca', avatar_url: null, role: 'salesperson' }];
 
     const { result } = renderHook(() => useSalespersonActivityReport(1), { wrapper });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(result.current.data?.teamSummary.total_activities).toBe(1300);
-    expect(result.current.data?.teamSummary.total_calls).toBe(1300);
-    expect(result.current.data?.teamSummary.top_performer_id).toBe('sp-a');
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.salespeople[0].total_activities).toBe(0);
+    expect(result.current.data?.salespeople[0].connection_rate).toBe(0);
+  });
+
+  it('propaga erro da contagem', async () => {
+    salespeople = [{ id: 'sp-1', name: 'Ana', avatar_url: null, role: 'salesperson' }];
+    erroContagem = { message: 'permission denied' };
+
+    const { result } = renderHook(() => useSalespersonActivityReport(1), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+describe('useActivityTrend', () => {
+  beforeEach(() => {
+    porDia = [];
+  });
+
+  it('preenche os dias sem atividade com zero', async () => {
+    const hoje = getLocalISODate(new Date());
+    porDia = [{ dia: hoje, total: '7', calls: '4', emails: '2', meetings: '1' }];
+
+    const { result } = renderHook(() => useActivityTrend(undefined, 2), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const serie = result.current.data ?? [];
+    expect(serie.length).toBeGreaterThanOrEqual(2);
+    const comDados = serie.find(d => d.total === 7);
+    expect(comDados).toBeDefined();
+    expect(comDados?.calls).toBe(4);
+    expect(serie.filter(d => d.total === 0).length).toBeGreaterThan(0);
   });
 });

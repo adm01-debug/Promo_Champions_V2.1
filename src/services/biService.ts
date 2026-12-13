@@ -54,8 +54,9 @@ export const biService = {
         .select('salesperson_id, amount, status')
         .is('deleted_at', null)
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', prevMonthStart.toISOString())
-        .lte('created_at', prevMonthEnd.toISOString()),
+        // Etapa 063: comparativo de receita usa o fechamento.
+        .gte('closed_at', prevMonthStart.toISOString())
+        .lte('closed_at', prevMonthEnd.toISOString()),
       supabase
         .from('sales_goals')
         .select('salesperson_id, goal_amount')
@@ -211,16 +212,17 @@ export const biService = {
         .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', monthStart.toISOString())
-        .lte('created_at', monthEnd.toISOString()),
+        .gte('closed_at', monthStart.toISOString())
+        .lte('closed_at', monthEnd.toISOString()),
       supabase
         .from('sales')
         .select('amount')
         .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', prevMonthStart.toISOString())
-        .lte('created_at', prevMonthEnd.toISOString()),
+        // Etapa 063: comparativo de receita usa o fechamento.
+        .gte('closed_at', prevMonthStart.toISOString())
+        .lte('closed_at', prevMonthEnd.toISOString()),
       supabase
         .from('sales')
         .select('id, status, created_at')
@@ -271,8 +273,9 @@ export const biService = {
         .select('salesperson_id, amount')
         .is('deleted_at', null)
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', monthStart.toISOString())
-        .lte('created_at', monthEnd.toISOString()),
+        // Etapa 063: ranking do mes conta fechamento.
+        .gte('closed_at', monthStart.toISOString())
+        .lte('closed_at', monthEnd.toISOString()),
       supabase
         .from('achievements')
         .select('achievement_date')

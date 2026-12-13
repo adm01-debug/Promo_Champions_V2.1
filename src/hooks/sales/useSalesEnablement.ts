@@ -27,24 +27,9 @@ export interface EnablementAsset {
   efficiency?: AssetEfficiency;
 }
 
-export interface Playbook {
-  id: string;
-  title: string;
-  description: string | null;
-  stage: string | null;
-  created_at: string;
-  items: PlaybookItem[];
-}
-
-export interface PlaybookItem {
-  id: string;
-  playbook_id: string;
-  content: string;
-  item_type: 'text' | 'asset' | 'checklist';
-  asset_id: string | null;
-  item_order: number;
-  is_required: boolean;
-}
+// Etapa 134: `Playbook`/`PlaybookItem` vivem em `@/hooks/playbooks/usePlaybookQueries`.
+// Duas definicoes do mesmo registro deixavam os tipos divergirem em silencio.
+export type { Playbook, PlaybookItem } from '@/hooks/playbooks/usePlaybookQueries';
 
 /**
  * `archived` lista os materiais arquivados (is_active = false). A RLS só
@@ -67,31 +52,11 @@ export const useEnablementAssets = (category?: string, archived = false) => {
   });
 };
 
-// Chave distinta de `usePlaybooksByStage` (etapa 134): as duas usavam
-// ['playbooks', stage] e se contaminavam no cache. O prefixo 'playbooks'
-// continua valido para a invalidacao das mutacoes.
-export const usePlaybooks = (stage?: string) => {
-  return useQuery({
-    queryKey: ['playbooks', 'enabled', stage ?? null],
-    queryFn: async () => {
-      let q = supabase
-        .from('playbooks')
-        .select(
-          `
-          *,
-          items:playbook_items(*)
-        `
-        )
-        .order('created_at', { ascending: false });
-
-      if (stage) q = q.eq('stage', stage);
-
-      const { data, error } = await q;
-      if (error) throw error;
-      return (data ?? []) as Playbook[];
-    },
-  });
-};
+// Etapa 134: existia aqui uma segunda `usePlaybooks` com a mesma `queryKey`
+// (`playbooks`) e outro recorte: uma unica query com embed `items:playbook_items(*)`
+// e ordem por `created_at`, contra a canonica que ordena os itens por `item_order`.
+// O checklist de execucao depende dessa ordem, entao fica a canonica.
+export { usePlaybooks } from '@/hooks/playbooks/usePlaybookQueries';
 
 export const useAssetEfficiency = (assetId: string) => {
   return useQuery({

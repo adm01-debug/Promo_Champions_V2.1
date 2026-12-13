@@ -120,23 +120,24 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
         supabase
           .from('sales')
           .select(
-            'id, amount, status, category, source, client_name, created_at, updated_at'
+            'id, amount, status, category, source, client_name, created_at, closed_at, updated_at'
           )
           .eq('salesperson_id', targetSalespersonId)
-          .gte('created_at', dateRange.start.toISOString())
-          .lte('created_at', dateRange.end.toISOString()),
+          // Etapa 063: a competencia de receita do closer e o fechamento.
+          .gte('closed_at', dateRange.start.toISOString())
+          .lte('closed_at', dateRange.end.toISOString()),
         supabase
           .from('sales')
           .select('id, amount, status')
           .eq('salesperson_id', targetSalespersonId)
-          .gte('created_at', previousRange.start.toISOString())
-          .lte('created_at', previousRange.end.toISOString()),
+          .gte('closed_at', previousRange.start.toISOString())
+          .lte('closed_at', previousRange.end.toISOString()),
         supabase
           .from('sales')
           .select('id, amount, status')
           .eq('salesperson_id', targetSalespersonId)
-          .gte('created_at', lastYearRange.start.toISOString())
-          .lte('created_at', lastYearRange.end.toISOString()),
+          .gte('closed_at', lastYearRange.start.toISOString())
+          .lte('closed_at', lastYearRange.end.toISOString()),
         supabase
           .from('sales_goals')
           .select('goal_amount')
@@ -166,10 +167,10 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
           .lte('created_at', dateRange.end.toISOString()),
         supabase
           .from('sales')
-          .select('client_name, amount, category, created_at, status')
+          .select('client_name, amount, category, created_at, closed_at, status')
           .eq('salesperson_id', targetSalespersonId)
           .in('status', [...WON_SALE_STATUSES])
-          .order('created_at', { ascending: false })
+          .order('closed_at', { ascending: false })
           .limit(500),
       ]);
 
