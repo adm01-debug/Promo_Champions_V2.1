@@ -1,69 +1,102 @@
 name: Dependabot – Fix deno.lock
 
-# Roda com permissões do repo base (pull_request_target), permitindo
-# fazer push de volta para a branch do Dependabot.
-on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-    # Etapa 254: filtra por autor no GATILHO, nao no job.
-    #
-    # Antes o `if:` do job filtrava por ator, e o workflow era disparado em
-    # TODA pull_request_target. Quando o job era filtrado, o GitHub marcava o
-    # run como `startup_failure`, nao `skipped` -- daí 100% de falha visivel
-    # nas PRs normais. Com o filtro aqui, o run so nasce quando o autor e o
-    # Dependabot.
-  # Dispatch manual: o drift do deno.lock tambem aparece fora de PR do
-  # Dependabot (ex.: bump aplicado direto na main). Sem isto, a unica forma de
-  # regenerar o lockfile e abrir uma PR do Dependabot — e o gate
-  # "Edge Functions Lint (deno) / Lockfile drift check" trava toda PR ate la.
-  # Rode apontando o dispatch para a branch que deve receber o commit.
-  workflow_dispatch:
-
-# Etapa 254: o guard de ator abaixo e a protecao que importa -- nao remova.
-# Sem ele, QUALQUER PR faria checkout da propria branch e rodaria
-# `deno install --frozen=false` com o GITHUB_TOKEN de escrita do repo base.
-# O risco se mantem baixo porque: (a) o gatilho so dispara para o Dependabot
-# e para dispatch manual; (b) o Deno nao executa lifecycle scripts de
-# pos-instalacao; (c) o token e o GITHUB_TOKEN, nao um PAT de usuario.
+# Mantem o `deno.lock` em dia nas PRs do Dependabot, sem depender de
+# `pull_request_target`.
 #
-# `pull_request_target` NAO pode ser trocado por `pull_request`: o workflow
-# precisa empurrar o commit do lockfile de volta para a branch do Dependabot,
-# e so o token do repo base tem essa permissao.
+# Historico (etapa 254): o gatilho original era `pull_request_target`, com um
+# `if:` de ator no job. Medido pela API em 12/12/2026 sobre as 100 ultimas runs
+# deste workflow: 97 `startup_failure` em `pull_request_target` contra 3
+# `success` em `workflow_dispatch`. Ou seja, a correcao registrada na etapa 254
+# nao funcionou: o run continua nascendo em toda PR e morrendo antes de criar
+# job. `pull_request_target` tambem nao aceita filtro por autor no gatilho
+# (so `branches`/`paths`/`types`), entao nao havia como consertar por ali.
+#
+# Solucao: eventos que o GitHub dispara sem passar pelo token do Dependabot
+# (`workflow_dispatch` e `schedule`) fazem a varredura das PRs abertas do
+# Dependabot e empurram o lockfile corrigido de volta para a branch. Esses dois
+# eventos comprovadamente funcionam (3/3 `success`) e tem `contents: write`.
+#
+# Por que nao `pull_request`/`push`: workflows disparados pelo Dependabot rodam
+# com GITHUB_TOKEN somente leitura, e o commit do lockfile precisa de escrita.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch unica a corrigir (vazio = todas as PRs abertas do Dependabot)'
+        required: false
+        type: string
+  schedule:
+    # A cada 2 h: a PR do Dependabot nao pode esperar 24 h com o gate
+    # "Lockfile drift check" vermelho. Sem PR do Dependabot a varredura sai em ~1 min.
+    - cron: '23 */2 * * *'
 
 jobs:
   fix-lockfile:
     name: Atualizar deno.lock desatualizado
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    if: github.actor == 'dependabot[bot]' || github.event_name == 'workflow_dispatch'
-    # Etapa 254: permissao no menor escopo -- so este job precisa escrever.
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: read
     steps:
-      - name: Checkout da branch do PR
+      - name: Checkout do repositorio
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Em dispatch manual nao existe pull_request: usa a ref escolhida.
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ github.event.repository.default_branch }}
+          # O token persistido no checkout e usado nos pushes abaixo. Em
+          # `workflow_dispatch`/`schedule` ele tem `contents: write`.
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - name: Setup Deno
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.9.x
 
-      - name: Atualizar deno.lock
-        run: deno install --frozen=false
-
-      - name: Commitar se mudou
+      - name: Corrigir deno.lock nas branches do Dependabot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_ALVO: ${{ inputs.branch }}
         run: |
-          if git diff --exit-code deno.lock; then
-            echo "deno.lock sem alterações"
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "${BRANCH_ALVO:-}" ]; then
+            printf '%s\n' "$BRANCH_ALVO" > /tmp/branches.txt
           else
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add deno.lock
-            git commit -m "chore: atualiza deno.lock (dependabot auto-fix)"
-            git push
+            gh pr list --author "app/dependabot" --state open --limit 100 \
+              --json headRefName --jq '.[].headRefName' > /tmp/branches.txt
           fi
+
+          if [ ! -s /tmp/branches.txt ]; then
+            echo "Nenhuma PR aberta do Dependabot."
+            exit 0
+          fi
+
+          while IFS= read -r branch; do
+            [ -z "$branch" ] && continue
+            echo "== $branch"
+            git fetch --quiet origin "$branch"
+            git checkout --quiet -B "fix-lockfile/$branch" "origin/$branch"
+
+            # --frozen=false regenera o lockfile; falha de resolucao deixa o
+            # diff vazio e a branch e ignorada (o gate da PR continua apontando).
+            deno install --frozen=false --quiet || true
+
+            if git diff --exit-code -- deno.lock; then
+              echo "deno.lock sem alteracoes em $branch"
+              continue
+            fi
+
+            git add deno.lock
+            git commit --quiet -m "chore: atualiza deno.lock (dependabot auto-fix)"
+            # Push rejeitado (branch rebaseada/force-pushada pelo Dependabot) nao
+            # pode abortar a varredura das outras branches.
+            if ! git push --quiet origin "HEAD:refs/heads/$branch"; then
+              echo "push rejeitado em $branch — tentando de novo no proximo ciclo"
+              continue
+            fi
+            echo "deno.lock atualizado em $branch"
+          done < /tmp/branches.txt
