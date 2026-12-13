@@ -197,7 +197,12 @@ Exemplo:
 
 ## Onda 6 — Performance e escala
 
-- [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
+- [A] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
+      RPC `get_salesperson_activity_report(p_start, p_end, p_salesperson_id)` agrega no banco (uma linha por vendedor,
+      `deleted_at IS NULL` dentro da função) e o hook passou a consumir as contagens em vez de trazer 2.229 atividades.
+      Escopo da RPC: admin/gestor vê a equipe, qualquer outro papel só a si mesmo (a página vive sob `<Manager>`).
+      `useActivityTrend` — mesmo problema no mesmo arquivo — passou a usar `fetchAllRows`, porque ali a granularidade
+      é o dia e a paginação preserva exatamente o agrupamento por fuso local que já existia.
 - [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
 - [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
 - [ ] 165 — Agregar no banco as métricas de closer e de vendedor — onda 6 — Média · **APROV**

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { getLocalISODate } from '@/utils/dateHelpers';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 export interface SalespersonActivityData {
   salesperson_id: string;
@@ -65,35 +66,60 @@ export function useSalespersonActivityReport(months: number = 1) {
 
       if (spError) throw spError;
 
-      // Fetch activities in period
-      const { data: activities, error: actError } = await supabase
-        .from('activities')
-        .select('*')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
+      // Contagens por vendedor/tipo agregadas no banco (etapa 162 / A-24).
+      // Antes era `.select('*')` sem limite: `activities` já tem 2.229 linhas,
+      // o PostgREST cortava em 1000 e o relatório mostrava menos do que houve.
+      const { data: counts, error: actError } = await supabase.rpc(
+        'get_salesperson_activity_report',
+        {
+          p_start: startDate.toISOString(),
+          p_end: endDate.toISOString(),
+        }
+      );
 
       if (actError) throw actError;
 
-      // Calculate per-salesperson data
-      const salespersonData: SalespersonActivityData[] = (salespeople || []).map(sp => {
-        const spActivities = (activities || []).filter(a => a.salesperson_id === sp.id);
+      type ActivityCountRow = {
+        salesperson_id: string;
+        total_activities: number | string;
+        calls: number | string;
+        emails: number | string;
+        meetings: number | string;
+        linkedin: number | string;
+        whatsapp: number | string;
+        connected: number | string;
+        scheduled: number | string;
+        qualified: number | string;
+        no_answer: number | string;
+        not_interested: number | string;
+      };
 
-        const calls = spActivities.filter(a => a.activity_type === 'call').length;
-        const emails = spActivities.filter(a => a.activity_type === 'email').length;
-        const meetings = spActivities.filter(a => a.activity_type === 'meeting').length;
-        const linkedin = spActivities.filter(a => a.activity_type === 'linkedin').length;
-        const whatsapp = spActivities.filter(a => a.activity_type === 'whatsapp').length;
+      // count() do Postgres volta como bigint — o supabase-js pode entregar
+      // string. Number() em tudo para não somar texto.
+      const bySalesperson = new Map<string, ActivityCountRow>(
+        ((counts ?? []) as ActivityCountRow[]).map((row) => [
+          row.salesperson_id,
+          row,
+        ])
+      );
 
-        const connected = spActivities.filter(a => a.outcome === 'connected').length;
-        const scheduled = spActivities.filter(a => a.outcome === 'scheduled').length;
-        const qualified = spActivities.filter(a => a.outcome === 'qualified').length;
-        const no_answer = spActivities.filter(a => a.outcome === 'no_answer').length;
-        const not_interested = spActivities.filter(
-          a => a.outcome === 'not_interested'
-        ).length;
+      const salespersonData: SalespersonActivityData[] = (salespeople || []).map((sp) => {
+        const row = bySalesperson.get(sp.id);
+        const n = (v: number | string | undefined) => Number(v ?? 0);
 
-        const total = spActivities.length;
+        const calls = n(row?.calls);
+        const emails = n(row?.emails);
+        const meetings = n(row?.meetings);
+        const linkedin = n(row?.linkedin);
+        const whatsapp = n(row?.whatsapp);
+
+        const connected = n(row?.connected);
+        const scheduled = n(row?.scheduled);
+        const qualified = n(row?.qualified);
+        const no_answer = n(row?.no_answer);
+        const not_interested = n(row?.not_interested);
+
+        const total = n(row?.total_activities);
         const attempted = total;
 
         return {
@@ -184,8 +210,16 @@ export function useActivityTrend(salespersonId?: string, days: number = 30) {
         query = query.eq('salesperson_id', salespersonId);
       }
 
-      const { data: activities, error } = await query;
-      if (error) throw error;
+      // `fetchAllRows` em vez de `await query`: 30 dias de todas as equipes
+      // passam do teto de 1000 do PostgREST e a linha do tempo encolhia
+      // silenciosamente. Aqui a granularidade é o dia, então uma linha por
+      // atividade é aceitável — o problema era o corte, não o volume.
+      const activities = await fetchAllRows<{
+        created_at: string;
+        activity_type: string;
+      }>((from, to) => query.range(from, to), {
+        label: 'useActivityTrend',
+      });
 
       // Group by date
       const dailyData: Record<string, ActivityTrendData> = {};
