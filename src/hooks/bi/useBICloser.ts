@@ -178,7 +178,16 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
       const previousSales = previousSalesRes.data || [];
       const lastYearSales = lastYearSalesRes.data || [];
       const goal = goalRes.data?.goal_amount || 0;
-      const commissionRate = salespersonRes.data?.commission_rate || 10;
+      // Etapa 042 (A-122): estimar com a regra que o banco paga, nao com a taxa
+      // digitada em `salespeople.commission_rate` (padrao 10 contra regra de 5).
+      const { data: taxaDoBanco } =
+        targetSalespersonId != null
+          ? await supabase.rpc('fn_commission_rate_for', { p_salesperson_id: targetSalespersonId })
+          : { data: null };
+      const commissionRate =
+        taxaDoBanco == null
+          ? salespersonRes.data?.commission_rate || 10
+          : Number(taxaDoBanco);
       const pipelineDeals = pipelineRes.data || [];
       const allClosers = allClosersRes.data || [];
       const dealOutcomes = dealOutcomesRes.data || [];

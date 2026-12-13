@@ -106,6 +106,19 @@ export function useSalespeopleRanking(period: PeriodFilter = 'month') {
 
       if (salesError) throw salesError;
 
+      // Etapa 042 (A-122): a comissao da lista passa a usar a mesma regra que o
+      // banco paga. Uma chamada em lote evita N RPCs para N vendedores.
+      const idsDosVendedores = (salespeople || []).map(sp => sp.id);
+      const { data: taxasDoBanco } = await supabase.rpc('fn_commission_rates_for_salespeople', {
+        p_ids: idsDosVendedores,
+      });
+      const taxaPorVendedor = new Map<string, number>(
+        ((taxasDoBanco ?? []) as { salesperson_id: string; percentage: number }[]).map(r => [
+          r.salesperson_id,
+          Number(r.percentage),
+        ])
+      );
+
       // Calculate stats for each salesperson
       const salespeopleWithStats: SalespersonWithStats[] = (salespeople || []).map(sp => {
         const spSales = (sales || []).filter(s => s.salesperson_id === sp.id);
@@ -122,11 +135,12 @@ export function useSalespeopleRanking(period: PeriodFilter = 'month') {
         }
 
         const goalProgress = adjustedGoal > 0 ? (totalSales / adjustedGoal) * 100 : 0;
-        const commission = totalSales * (Number(sp.commission_rate) / 100);
+        const taxaEfetiva = taxaPorVendedor.get(sp.id) ?? Number(sp.commission_rate);
+        const commission = totalSales * (taxaEfetiva / 100);
 
         return {
           ...sp,
-          commission_rate: Number(sp.commission_rate),
+          commission_rate: taxaPorVendedor.get(sp.id) ?? Number(sp.commission_rate),
           totalSales,
           completedSales: spSales.length,
           goalAmount: adjustedGoal,
