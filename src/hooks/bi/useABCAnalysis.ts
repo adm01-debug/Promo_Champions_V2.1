@@ -107,6 +107,11 @@ export const useABCAnalysis = () => {
       if (janelaError) throw janelaError;
       if (clientError) throw clientError;
 
+      // O tipo gerado descreve estas colunas de forma frouxa (`eixo` e `janela`
+      // como string); o contrato real de cada view esta nas interfaces acima.
+      const agregadoRows = (agregado ?? []) as ABCAgregado[];
+      const janelaRows = (janelas ?? []) as ABCJanela[];
+
       // O rotulo do eixo cliente e a chave de identidade (client_id, ou
       // 'name:<nome>' quando a venda nao tem cadastro) — a mesma regra que o
       // banco usa. O nome de exibicao sai de `clients`.
@@ -117,7 +122,7 @@ export const useABCAnalysis = () => {
         clientNameById.get(key) ?? (key.startsWith('name:') ? key.slice(5) : key);
 
       const porEixo = (eixo: 'produto' | 'cliente') =>
-        (agregado || [])
+        agregadoRows
           .filter(row => row.eixo === eixo && row.rotulo !== null)
           .map(row => ({
             name: eixo === 'cliente' ? labelDaChave(row.rotulo!) : row.rotulo!,
@@ -129,7 +134,7 @@ export const useABCAnalysis = () => {
 
       const janela = (nome: 'recente' | 'anterior') =>
         classifyABC(
-          (janelas || [])
+          janelaRows
             .filter(row => row.janela === nome && row.rotulo !== null)
             .map(row => ({ name: labelDaChave(row.rotulo!), revenue: row.receita ?? 0 }))
         );
@@ -139,7 +144,7 @@ export const useABCAnalysis = () => {
 
       // A ancora publicada pela view e a venda ganha mais recente; o gancho
       // anterior somava +1 ms para medir a borda aberta da janela.
-      const ancoraMs = (janelas || [])
+      const ancoraMs = janelaRows
         .map(row => (row.ancora ? Date.parse(row.ancora) : NaN))
         .find(t => Number.isFinite(t));
       const ancora = ancoraMs ?? null;
