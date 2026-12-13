@@ -99,8 +99,8 @@ describe('Regression: Gamification', () => {
   it('getLevelInfo returns correct info by level number', () => {
     const info = getLevelInfo(5);
     expect(info.level).toBe(5);
-    expect(info.title).toBe('Proficiente');
-    expect(info.emoji).toBe('🔥');
+    expect(info.title).toBe('Habilidoso');
+    expect(info.emoji).toBe('🎯');
   });
 
   it('getLevelInfo clamps invalid levels', () => {

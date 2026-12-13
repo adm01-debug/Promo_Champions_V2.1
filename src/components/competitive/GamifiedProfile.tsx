@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useGamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
+import { calculateLevelFromXP, getLevelInfo } from '@/lib/xpLevels';
 import { MyRaceCarMiniCard } from '@/components/profile/MyRaceCarMiniCard';
 import { XPHistoryTimeline } from '@/components/gamification/XPHistoryTimeline';
 
@@ -28,8 +29,6 @@ const LEAGUE_STYLES: Record<string, { color: string; icon: string }> = {
   gold: { color: 'from-rank-gold to-coins', icon: '🥇' },
   diamond: { color: 'from-info to-accent', icon: '💎' },
 };
-
-const XP_PER_LEVEL = 500;
 
 const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) => {
   const { data: profile, isLoading } = useGamifiedProfile(salespersonId);
@@ -51,9 +50,15 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
     );
   }
 
-  const level = Math.floor(profile.totalXp / XP_PER_LEVEL) + 1;
-  const xpInLevel = profile.totalXp % XP_PER_LEVEL;
-  const xpPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
+  // Etapa 228 (A-133): o card calculava nivel com 500 XP fixos, enquanto o selo
+  // e o banco usam as faixas de `xp.level_thresholds`. Agora todos usam a mesma.
+  const {
+    level,
+    xpInLevel,
+    xpToNext,
+    progress: xpPct,
+  } = calculateLevelFromXP(profile.totalXp);
+  const levelTitle = getLevelInfo(level).title;
   const leagueStyle = LEAGUE_STYLES[profile.league || 'bronze'] || LEAGUE_STYLES.bronze;
 
   const stats = [
@@ -124,7 +129,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
                 <h2 className="text-xl font-black">{profile.name}</h2>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 text-xs">
-                    Nv.{level}
+                    Nv.{level} · {levelTitle}
                   </Badge>
                   <Badge className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 text-xs">
                     {leagueStyle.icon}{' '}
@@ -154,7 +159,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
                 />
               </div>
               <p className="text-[10px] text-primary-foreground/60 text-right">
-                {xpInLevel}/{XP_PER_LEVEL} XP
+                {xpInLevel}/{xpToNext} XP
               </p>
             </div>
           </div>
