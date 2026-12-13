@@ -188,7 +188,7 @@ Exemplo:
 - [ ] 153 — Descobrir por que o histórico de execução de rotina não diminui — onda 5 — Média
 - [x] 154 — Fazer o filtro de comissões não descartar linha sem nome — onda 5 — Baixa — PR #701 - o filtro aplicava `includes` sobre `salespeople?.name`/`sales?.client_name`: com os dois nulos o predicado virava `undefined` e a linha saía da tabela mesmo com a busca vazia; agora a busca é normalizada (`trim`) e o filtro só roda quando há termo, com `''` para campo ausente — 4 casos em `src/pages/AdminComissoes.test.tsx` passam 4/4 com o fix e falham 1/4 sem ele (contraprova com o fix revertido)
 - [ ] 155 — Validar valor de venda no servidor, não só no navegador — onda 5 — Baixa · **APROV**
-- [ ] 156 — Remover a marca de ordem de bytes das duas migrations — onda 5 — Baixa · **APROV**
+- [x] 156 — Remover a marca de ordem de bytes das duas migrations — onda 5 — Baixa — ja atendida pela main: `20261120000000_t15_multichannel_retry.sql` e `20261121000000_fix_search_path_similarity_e_pgvector.sql` comecam com `--` (`2d2d20` no `od -c`), sem BOM; varredura das primeiras 400 migrations da main tambem zero BOM
 - [ ] 157 — Substituir a lista de nomes proibidos de `portfolio_settings` — onda 5 — Baixa · **APROV**
 - [ ] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
 - [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
@@ -223,7 +223,7 @@ Exemplo:
 - [ ] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa
 - [ ] 183 — Corrigir o remetente da escalação de alerta — onda 7 — Média · **APROV**
 - [ ] 184 — Dar reenvio ao webhook genérico de saída — onda 7 — Média · **APROV**
-- [ ] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média
+- [x] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média — ja atendida pela main: `dispatch-webhook/index.ts:186-192` envia `X-Webhook-Timestamp` + `X-Webhook-Signature-V2` (`t=<ts>,v1=<hex>` sobre `${ts}.${corpo}`) via `signWebhookPayload` (`_shared/webhook-auth.ts:103-111`) e mantem o legado em `X-Webhook-Signature`; teste `_shared/webhook-auth_test.ts:387-388` prova que a assinatura muda quando so o timestamp muda; formato documentado para receptores em `docs/WEBHOOKS_SAIDA.md`
 - [x] 186 — Corrigir o documento de integrações que descreve outro banco — onda 7 — Média — PR #705 - lote 13 de integracoes marcado como obsoleto, com as fontes vivas conferidas (inventario/estado/banco.json e edges.json)
 - [x] 187 — Varrer a documentação de estado por medições feitas fora do banco oficial — onda 7 — Média — PR #706 - docs de estado medidos no banco antigo marcados como obsoletos
 - [ ] 188 — Registrar quais crons da máquina de vendas estão realmente ativos — onda 7 — Baixa
@@ -287,7 +287,7 @@ Exemplo:
 - [ ] 243 — Verificar e registrar o fechamento das Ondas 4 a 8 — onda 8 — Média
 - [ ] 244 — Tornar o portão de cobertura honesto sobre o que protege — onda 8 — Alta · **APROV**
 - [x] 245 — Fazer o verificador de tipos estritos falhar quando não conseguir rodar — onda 8 — Alta — PR #682 - config ausente, ENOENT/ENOBUFS, status nulo e status != 0 sem erro reconhecido saem com exit 1; os 4 caminhos foram forcados e provados
-- [ ] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV**
+- [x] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média — ja atendida pela main: `src/components/analytics/LTVBySegment.tsx` usa `WON_SALE_STATUSES` da constante compartilhada em vez de lista propria e filtra `deleted_at is null`
 - [ ] 247 — Levar as escritas de sistema para a máquina de estados — onda 8 — Média · **APROV**
 - [ ] 248 — Resolver a contradição do `ranking-api` — onda 8 — Média · **APROV**
 - [ ] 249 — Fazer o Deploy Pipeline falhar quando não deployar — onda 8 — Média · **APROV**
