@@ -553,7 +553,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `auto_set_forecast_category` | 20260416231940_a82b593c-b778-454c-b3ac-97ab40286cfd.sql | — | — |
 | `auto_victory_post` | 20260814190000_fix_broken_sales_triggers.sql | — | — |
 | `award_achievement_if_not_exists` | 20260513192607_6ac577a4-6ab2-4c3e-b5c7-656f81de14b1.sql | — | — |
-| `award_bonus_if_eligible` | 20261219110000_award_bonus_valida_trigger_condition_no_servidor.sql | authenticated | 1 arquivo(s) |
+| `award_bonus_if_eligible` | 20261219610000_premiacao_percentual_valor_calculado_no_servidor.sql | authenticated | 1 arquivo(s) |
 | `award_sale_xp` | 20261202004500_award_sale_xp_mantem_total_e_backfill.sql | authenticated, service_role | 1 arquivo(s) |
 | `award_salesperson_xp` | 20261019153000_lgpd_gamificacao_r2.sql | service_role | — |
 | `award_xp_on_quote_approved_via_cadence` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
@@ -587,6 +587,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `calculate_team_performance` | 20260104181001_stored_procedures_additional.sql | — | — |
 | `canonical_phone_key` | 20261019153000_lgpd_gamificacao_r2.sql | authenticated, service_role | — |
 | `capture_salesperson_telemetry` | 20261216100000_produtores_telemetria_e_stats_de_cadencia.sql | authenticated, service_role | — |
+| `channel_credentials_limpa_segredos` | 20261219590000_channel_credentials_segredo_fora_do_navegador.sql | — | — |
 | `check_2fa_failed_attempts` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
 | `check_battle_achievements` | 20260619145322_df537bec-72b5-4e50-8778-17637a1e009d.sql | — | — |
 | `check_failed_attempts` | 20260104183000_security_enhancements.sql | — | 1 arquivo(s) |
@@ -628,6 +629,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `count_reset_requests_24h` | 20251231131342_a0f87441-d86b-49d8-a197-f97973da46fc.sql | — | 1 arquivo(s) |
 | `create_activities_from_action_items` | 20261202180000_action_items_viram_tarefas.sql | authenticated | 1 arquivo(s) |
 | `create_agent_run` | 20261027131000_agent_runs_r3_rls_lockdown.sql | — | — |
+| `create_channel_credential` | 20261219590000_channel_credentials_segredo_fora_do_navegador.sql | authenticated | — |
 | `create_version` | 20250102000003_versioning.sql | — | — |
 | `create_winloss_webhook_subscription` | 20261219360000_gera_segredo_webhook_winloss_no_servidor.sql | authenticated | 1 arquivo(s) |
 | `data_subject_requests_guard_payload` | 20261027140000_lgpd_gamificacao_r3.sql | authenticated, service_role | — |
@@ -884,7 +886,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `sync_performance_bets` | 20261112140200_activities_soft_delete_apostas_placar.sql | — | — |
 | `sync_product_stock_from_log` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | — | — |
 | `sync_quote_from_webhook` | 20261219200000_consolida_rebaixamento_cotacao_expirada.sql | service_role | — |
-| `sync_quote_to_sale_status` | 20261219200000_consolida_rebaixamento_cotacao_expirada.sql | — | — |
+| `sync_quote_to_sale_status` | 20261219580000_quote_sync_usa_maquina_de_estados.sql | — | — |
 | `sync_sales_statuses` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `sync_territory_ownership` | 20261208541000_territorio_fonte_unica.sql | — | — |
 | `sync_total_xp` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
