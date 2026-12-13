@@ -186,13 +186,14 @@ Total: 169 functions.
 | `snapshot-forecast`              | JWT do usuário · verify_jwt                      | qualquer | period_start, period_end, source                                                           | JSON {error, inserted}                                       |
 | `visual-search`                  | nenhuma detectada no handler · verify_jwt        | qualquer | —                                                                                          | JSON {error, results, count}                                 |
 
-### Integrações (6)
+### Integrações (7)
 
 | Function                      | Auth exigida                                           | Método   | Payload (campos principais)                                      | Resposta                                                   |
 | ----------------------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
 | `bitrix24-oauth`              | nenhuma detectada no handler · verify_jwt              | qualquer | form-urlencoded/texto · query: code, action                      | HTML {success, connected, needsReauth, domain, error, mes… |
 | `bitrix24-sync`               | nenhuma detectada no handler · verify_jwt              | qualquer | action, triggered_by                                             | JSON {success, message, duration_ms, timestamp, error}     |
 | `dispatch-webhook`            | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST  | —                                                                | JSON {error, dispatched}                                   |
+| `dispatch-webhook-retry`      | `X-Cron-Secret` ou service_role · sem verify_jwt       | só POST  | —                                                                | JSON {error, found, retried, exhausted, scheduled}         |
 | `external-db-bridge`          | JWT do usuário · verify_jwt                            | qualquer | table, rpcName, columns, filters, data, limit, offset, countMode | JSON {error, data}                                         |
 | `helpdesk-sync`               | nenhuma detectada no handler · verify_jwt              | qualquer | provider, account_id                                             | JSON {error, ok}                                           |
 | `test-integration-connection` | Bearer manual · verify_jwt                             | qualquer | —                                                                | SSE/stream {error, ok}                                     |

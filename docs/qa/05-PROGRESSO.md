@@ -222,7 +222,7 @@ Exemplo:
 - [ ] 181 — Fechar o grant de `anon` nas views de telemetria — onda 7 — Média · **APROV**
 - [ ] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa
 - [ ] 183 — Corrigir o remetente da escalação de alerta — onda 7 — Média · **APROV**
-- [ ] 184 — Dar reenvio ao webhook genérico de saída — onda 7 — Média · **APROV**
+- [A] 184 — Dar reenvio ao webhook genérico de saída — onda 7 — Média · **APROV** — fila de reenvio: migration `20261219650000_webhook_deliveries_reenvio.sql` (colunas `next_retry_at`/`retry_exhausted`/`last_retry_at`, indice parcial e cron `webhook-deliveries-reenvio` cada 5 min); edge `dispatch-webhook-retry` com `MAX_ATTEMPTS=5`, recuo exponencial de 60 s ate 30 min com jitter, `Retry-After` respeitado e dead letter em `retry_exhausted`; `dispatch-webhook` grava `next_retry_at` na falha; `deno test backoff_test.ts` 4/4, `deno check` limpo, `tsc --noEmit` limpo. DDL e cron entram pelo apply-migration (regra 8)
 - [ ] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média
 - [x] 186 — Corrigir o documento de integrações que descreve outro banco — onda 7 — Média — PR #705 - lote 13 de integracoes marcado como obsoleto, com as fontes vivas conferidas (inventario/estado/banco.json e edges.json)
 - [x] 187 — Varrer a documentação de estado por medições feitas fora do banco oficial — onda 7 — Média — PR #706 - docs de estado medidos no banco antigo marcados como obsoletos

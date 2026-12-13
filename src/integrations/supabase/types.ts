@@ -21413,6 +21413,9 @@ export type Database = {
       webhook_deliveries: {
         Row: {
           attempts: number
+          last_retry_at: string | null
+          next_retry_at: string | null
+          retry_exhausted: boolean
           created_at: string
           duration_ms: number | null
           error_message: string | null
@@ -21427,6 +21430,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attempts?: number
+          last_retry_at?: string | null
+          next_retry_at?: string | null
+          retry_exhausted?: boolean
           created_at?: string
           duration_ms?: number | null
           error_message?: string | null
@@ -21440,6 +21446,9 @@ export type Database = {
         }
         Update: {
           attempts?: number
+          last_retry_at?: string | null
+          next_retry_at?: string | null
+          retry_exhausted?: boolean
           created_at?: string
           duration_ms?: number | null
           error_message?: string | null

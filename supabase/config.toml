@@ -19,6 +19,9 @@ verify_jwt = false
 [functions.notify-v4-quote-status]
 verify_jwt = false
 
+[functions.dispatch-webhook-retry]
+verify_jwt = false
+
 [functions.check-v4-callback-alerts]
 verify_jwt = false
 
