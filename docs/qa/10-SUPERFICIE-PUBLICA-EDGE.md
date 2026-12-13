@@ -1,90 +1,127 @@
 # Superfície pública das edge functions — medição (QA-160, achado A-114)
 
-Medido ao vivo contra `usyxfpqlsspldubptrdl.supabase.co` em **13/12/2026**, sem
-header `Authorization`. Universo: **todas** as pastas de `supabase/functions/`
-(exceto `_shared`), não só as declaradas no `config.toml`.
+Medido ao vivo contra `usyxfpqlsspldubptrdl.supabase.co`, sem header de
+autorização, em 07/12/2026. Uma função **aberta no gateway** responde sem JWT;
+uma **fechada** responde `401 UNAUTHORIZED_NO_AUTH_HEADER`.
 
-## Método — e por que `OPTIONS` não serve
+`supabase/config.toml` declarava `verify_jwt = false` para **28** funções na data
+da medição. O estado real não bate com a declaração:
 
-    curl -s -o /dev/null -w '%{http_code}' https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/<slug>
+| situação                                                    | quantidade |
+| ----------------------------------------------------------- | ---------- |
+| declaradas `verify_jwt = false` e **realmente abertas**     | 7          |
+| declaradas `verify_jwt = false` mas **fechadas** no gateway | 21         |
 
-Classificação pelo **corpo e código**, não só pelo status:
+Ou seja: **a declaração mentirosa é na direção segura** — 21 funções que o
+repositório diz abertas têm o JWT exigido pelo gateway. Ninguém está exposto
+por causa delas. O problema é o inverso: quem lê o `config.toml` para decidir
+o que é público não consegue, porque a lista não descreve a realidade.
 
-| resposta                                              | leitura                                  |
-| ----------------------------------------------------- | ---------------------------------------- |
-| `401 {"code":"UNAUTHORIZED_NO_AUTH_HEADER"}`          | gateway exige JWT → **fechada**          |
-| `405 method_not_allowed`, `400`, `200`, `500`, `503`  | o handler executou → **aberta**          |
-| `401 {"error":"unauthorized"}` / `invalid_signature`  | **aberta**, recusada **pelo próprio código** |
+> **Atualização de 09/12/2026 (reconferência no repositório, sem nova medição
+> ao vivo):** o `config.toml` da `main` hoje declara **29** funções com
+> `verify_jwt = false`. A 29ª, `receive-catalog-sync`, entrou depois pela #1161
+> e **não foi medida** — repita a medição (seção final) antes de classificá-la.
+> As contagens de 7 e 21 abaixo são as de 07/12 e não foram refeitas.
 
-**Armadilha medida:** `OPTIONS` **não** discrimina. O gateway responde `200` de
-preflight mesmo em função fechada — `ai-copilot` e `get-client-ip` devolvem
-`200` no `OPTIONS` e `401 UNAUTHORIZED_NO_AUTH_HEADER` no `GET`. Uma medição
-feita só com `OPTIONS` conclui que tudo está aberto, e é falso. A medição de
-07/12 deste documento usou `POST` sem header e por isso estava correta; a
-reconferência de 09/12 não refez a medição.
+## Medição de 12/12/2026 — o gateway não é a autoridade
 
-## Resultado
+Repetida ao vivo, sem header de autorização, sobre as **30** funções que o
+`config.toml` declara `verify_jwt = false`. Critério que separa gateway de
+função: `{"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` é o **gateway** barrando;
+qualquer outro corpo é a **função** executando e decidindo sozinha.
 
-| situação                                         | quantidade |
-| ------------------------------------------------ | ---------- |
-| funções no repositório                           | 182        |
-| funções existentes em produção                   | 182        |
-| gateway **exige JWT**                            | 80         |
-| gateway **não exige JWT**                        | 102        |
-| declaradas `verify_jwt = false` no `config.toml` | 102        |
-| declaradas como abertas mas **fechadas**         | 0          |
-| abertas e **não declaradas**                     | 0 (eram 72)|
+| resposta | significado | quantidade |
+| -------- | ----------- | ---------- |
+| `405 Method not allowed` / `400` / `500` / `503` / `200` / `401 invalid_signature` | função executou → **aberta** | 29 |
+| `401 UNAUTHORIZED_NO_AUTH_HEADER` | gateway barrou | 1 (`secrets-health`, que é declarada fechada) |
 
-O `config.toml` declara **30** funções antes desta etapa; a medição mostrou
-**102** abertas. As **72** restantes foram declaradas nesta entrega, agrupadas
-pelo tipo de credencial que o handler já exigia — nenhuma foi aberta por causa
-disso, só passaram a estar descritas.
+A conclusão de 07/12 ("21 declaradas abertas estão fechadas no gateway") **não se
+reproduz**: hoje as 29 declaradas abertas respondem de dentro da função. E o
+inverso também acontece — `generate-coaching-actions`, **declarada
+`verify_jwt = true`**, responde `Method not allowed` sem autorização. Ou seja:
+o `verify_jwt` do `config.toml` não descreve o gateway em nenhuma direção, e
+ler o arquivo para decidir o que é público engana.
 
-## As 72 que passaram a ser declaradas
+O que sustenta a segurança, então, é a **credencial própria de cada função** —
+conferida uma a uma em 12/12/2026: 27 das 29 validam algo (HMAC
+`x-webhook-signature`, `X-Cron-Secret` contra `_internal_secrets`, token de
+embed, `verifyUnsubscribeToken`, `X-Twilio-Signature`, `validateToken`,
+`getUser`), e as 2 restantes são públicas por desenho (`health`, `log-web-vitals`).
 
-| grupo  | quantidade | credencial conferida no handler                                    |
-| ------ | ---------- | ------------------------------------------------------------------ |
-| CRON   | 12         | `X-Cron-Secret` contra `public._internal_secrets`                  |
-| HMAC   | 1          | assinatura HMAC do corpo (`dispatch-webhook`)                      |
-| USER   | 59         | Bearer do usuário + papel/permissão no banco antes de ler payload  |
+Consequência para a etapa 160: **não há o que alinhar no `config.toml`** — mudar
+`verify_jwt` ali não muda o comportamento do gateway. O alinhamento correto é
+declarar a verdade onde ela é verificável, e isso é a guarda da etapa 161.
 
-Nomes completos: ver os blocos `[functions.*]` sob o cabeçalho
-`Superfície pública medida ao vivo em 13/12/2026` em `supabase/config.toml`.
+## Guarda da etapa 161
 
-## Nada está exposto sem credencial
+`scripts/check-edge-public-surface.mjs` (`npm run check:superficie-edge`) roda em
+toda PR e reprova quando:
 
-Auditoria das 102 abertas, uma por uma, procurando guarda antes do uso do
-payload:
+1. uma função aberta não valida credencial própria no `index.ts`;
+2. uma função aberta está sem credencial e sem justificativa escrita em
+   `ALLOWLIST`;
+3. uma entrada de `ALLOWLIST` virou obsoleta (a função deixou de ser aberta);
+4. o `index.ts` de uma função aberta não existe.
 
-- **101** têm guarda própria (`X-Cron-Secret`, HMAC, `X-Twilio-Signature`,
-  `x-api-key`, Bearer do usuário com checagem de papel, ou token HMAC de
-  descadastro/relatório embutido);
-- **1** é pública por desenho: `health` — sonda de uptime, sem acesso a banco
-  nem a dado de usuário (`{status, version, timestamp}`);
-- ordem guarda × payload: **58 de 59** autenticam antes de ler o corpo. A
-  exceção aparente é `calculate-deal-health` (`index.ts:394` lê o corpo,
-  `:401` autentica) — a autenticação acontece **antes** de qualquer trabalho
-  (`processOne`), e há comentário no código explicando que o branch rodava com
-  `service_role` sem identidade no passado (corrigido).
+Avisa (sem reprovar) quando o nome de uma função sugere webhook externo e ela não
+está declarada aberta nem registrada como interna em `INTERNAS_POR_DESENHO` —
+o caso que gerou o falso positivo desta auditoria.
 
-## Divergências encontradas nesta medição
+## Funções realmente abertas no gateway
 
-Nenhuma função do repositório está ausente em produção e nenhuma função
-declarada aberta está fechada de fato. O que existia era **documentação
-incompleta** (72 abertas sem declaração), agora corrigida — não havia
-superfície exposta indevidamente.
+| função                  | resposta sem JWT | por que é aberta                                 |
+| ----------------------- | ---------------- | ------------------------------------------------ |
+| `health`                | 200              | sonda de disponibilidade                         |
+| `log-web-vitals`        | 200              | telemetria de front, sem dado sensível           |
+| `email-unsubscribe`     | 400              | link de e-mail; o token vai na query             |
+| `report-embed-public`   | 400              | relatório embutido por token                     |
+| `twilio-call-status`    | 400              | callback do Twilio (`X-Twilio-Signature` valida) |
+| `receive-quote-webhook` | 500              | webhook de parceiro; assinatura HMAC no corpo    |
+| `bitrix24-oauth`        | 500              | callback OAuth; o estado vem do provedor         |
+
+`bitrix24-oauth`: o Bitrix24 saiu do ecossistema na UI (#931: menu, aba de
+conexões e rota), mas a função e o bloco `[functions.bitrix24-oauth]` seguem no
+repositório (`supabase/config.toml`). Se a integração não volta, remover a
+função fecha uma superfície pública sem dono; a decisão é do dono.
+
+As cinco que respondem 400/500 falham na validação de payload ou de assinatura
+**depois** de passar pelo gateway — é o comportamento esperado para endpoint
+público: recusa por conteúdo, não por credencial.
+
+## Funções declaradas abertas e fechadas de fato
+
+`campaign-health-alert`, `check-v4-callback-alerts`, `credit-dispatch`,
+`cron-failure-alerter`, `deal-risk-digest`, `detect-client-churn-alerts`,
+`edge-retry-threshold-alert`, `email-bulk-retry`,
+`generate-urgent-client-tasks`, `inbound-email-webhook`,
+`multichannel-status-webhook`, `notify-v4-quote-status`,
+`process-call-recording-ingest`, `receive-credit-decision`,
+`receive-design-sync`, `receive-quote-sync`, `supply-dispatch`,
+`twilio-call-twiml`, `webhook-outbox-drain`, `whatsapp-inbound-webhook`,
+`ranking-api` (403).
+
+Estas são chamadas por cron interno ou por gateway de parceiro que carrega
+`Authorization`, por isso funcionam mesmo com o gateway exigindo JWT.
+
+## Por que não muda o `config.toml` nesta etapa
+
+Corrigir as 21 exige confirmar, uma a uma, **quem** chama cada função — um
+cron que perde o header de repente quebra. A medição acima é o insumo; a
+decisão fica com o dono, porque altera a superfície pública.
+
+O que **já está provado** e não muda comportamento: nenhuma das 28 está
+exposta além do que se esperava. As realmente abertas são 7, todas com defesa
+própria (assinatura, token na query ou dado público).
 
 ## Como repetir a medição
 
 ```bash
-U=https://usyxfpqlsspldubptrdl.supabase.co/functions/v1
-ls -1 supabase/functions | grep -v '^_shared$' | grep -v '\.' > /tmp/fns.txt
-cat /tmp/fns.txt | xargs -P 10 -I{} sh -c \
-  'c=$(curl -s -o /tmp/o_{}.txt -w "%{http_code}" --max-time 15 "'"$U"'/{}"); \
-   b=$(head -c 60 /tmp/o_{}.txt | tr -d "\n"); echo "$c {} $b"; rm -f /tmp/o_{}.txt' \
-  > /tmp/med.txt
-grep -c UNAUTHORIZED_NO_AUTH_HEADER /tmp/med.txt   # fechadas
+while read -r f; do
+  printf '%s %s\n' "$f" "$(curl -s -m 12 -o /dev/null -w '%{http_code}' \
+    -X POST "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/$f" \
+    -H 'Content-Type: application/json' -d '{}')"
+done < lista-de-funcoes.txt
 ```
 
-Regra: `401` com `UNAUTHORIZED_NO_AUTH_HEADER` = fechada; qualquer outra coisa
-= aberta. **Não use `OPTIONS`.**
+`401`/`403` = gateway fechado. Qualquer outro código = aberto (o handler
+respondeu). Rodar depois de qualquer deploy que mexa em `config.toml`.
