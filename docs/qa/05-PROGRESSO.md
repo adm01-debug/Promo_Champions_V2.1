@@ -199,7 +199,7 @@ Exemplo:
 
 - [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
 - [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
-- [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
+- [A] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV** — PR #PRNUM - os 4 pontos que liam tabela grande sem limite passaram a paginar com `fetchAllRows` (`useBICloser` ranking :280 e `deal_stage_history` :189, `useBISDR` contagem por SDR :149, `useABCAnalysis` vendas ganhas e clientes :126/:135). **Medido em produção**: `deal_stage_history` tem **1.429** linhas e a consulta antiga filtrava só por `entered_at` — com janela ampla (período custom ou ano anterior, 956+) **truncava hoje**; `sales` ganhas são **550** de 957, então os outros três ainda não truncavam, mas estavam a 55% do teto e crescem. Nenhum número muda: a agregação continua a mesma, só deixa de perder linha. Caminho divergente do plano (RPC de agregação): mantive a agregação no cliente porque a classificação ABC tem 9 testes de componente que cobrem a regra de negócio — mover para SQL trocaria teste por risco e ainda exigiria DDL. Prova nos dois sentidos: com o hook antigo o teste de 1.500 vendas devolve 100.000 (truncado), com o novo 150.000; `useABCAnalysis` 9/9, `src/hooks/bi` 17/17, `tsc --noEmit` limpo, prettier ok
 - [ ] 165 — Agregar no banco as métricas de closer e de vendedor — onda 6 — Média · **APROV**
 - [ ] 166 — Agregar no banco as análises de cliente — onda 6 — Média
 - [x] 167 — Remover a consulta de 957 linhas cujo resultado é descartado — onda 6 — Baixa — PR #673 - consulta descartada _allTeamSales removida de useSalespersonCoaching

@@ -19,11 +19,20 @@ let clientRows: Array<{ id: string; name: string }> = [];
 // nunca era exercitado.
 vi.mock('@/integrations/supabase/client', () => {
   const makeQuery = (rows: () => unknown[]) => {
+    // Espelha o PostgREST: `range(from, to)` devolve só a pagina pedida e,
+    // sem `range`, a resposta para no teto de 1000 linhas.
+    let from = 0;
+    let to = 999;
     const query = {
       select: () => query,
       in: () => query,
+      range: (f: number, t: number) => {
+        from = f;
+        to = t;
+        return query;
+      },
       then: (resolve: (value: { data: unknown[]; error: null }) => unknown) =>
-        Promise.resolve({ data: rows(), error: null }).then(resolve),
+        Promise.resolve({ data: rows().slice(from, to + 1), error: null }).then(resolve),
     };
     return query;
   };
@@ -212,6 +221,23 @@ describe('useABCAnalysis', () => {
       'Sem Cadastro',
     ]);
     expect(result.current.data?.totalRevenue).toBe(500);
+  });
+
+  it('agrega a base inteira quando ela passa do teto de 1000 linhas', async () => {
+    // 1.500 vendas: uma consulta única devolveria 1.000 e a receita sairia 33%
+    // menor, sem erro nenhum.
+    salesRows = Array.from({ length: 1500 }, (_, i) => ({
+      amount: 100,
+      product_name: 'Caneca',
+      client_name: `Cliente ${i + 1}`,
+      status: 'won',
+    }));
+
+    const { result } = renderHook(() => useABCAnalysis(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.totalRevenue).toBe(150000);
+    expect(result.current.data?.clients).toHaveLength(1500);
   });
 
   it('sem vendas, não gera nenhum insight', async () => {
