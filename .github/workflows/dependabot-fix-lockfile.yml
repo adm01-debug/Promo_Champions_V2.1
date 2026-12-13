@@ -1,17 +1,24 @@
 name: Dependabot – Fix deno.lock
 
-# Roda com permissões do repo base (pull_request_target), permitindo
-# fazer push de volta para a branch do Dependabot.
+# Roda com permissões do repo base, permitindo fazer push de volta para a
+# branch do Dependabot.
+#
+# `pull_request_target` FOI REMOVIDO em 13/12/2026. Medicao do painel de
+# Actions: dos 1895 runs deste workflow, 816 terminaram em `startup_failure` e
+# TODOS por `pull_request_target`; desde 2026-12-03 esse gatilho falha em 100%
+# dos casos, inclusive quando o autor e o Dependabot (29 dos 816 tem
+# actor=dependabot[bot], ou seja o `if:` do job seria verdadeiro e o run morre
+# antes de avaliar qualquer job). O arquivo nao mudou na virada (nenhum commit
+# em .github entre 01/12 e 04/12) e os pins de action sao os mesmos dos outros
+# 45 workflows que funcionam, entao a causa esta no gatilho, do lado do GitHub,
+# e nao foi possivel obte-la pela API: /jobs devolve total_count 0, /logs
+# devolve 404 e o run so traz o texto generico "workflow file issue".
+# O que FUNCIONA e `workflow_dispatch`: 100% dos runs por dispatch concluem.
+# Enquanto o gatilho automatico nao for substituido por um que funcione, o
+# workflow fica so no dispatch — melhor do que 100% de vermelho no painel sem
+# nunca regenerar um lockfile.
+
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-    # Etapa 254: filtra por autor no GATILHO, nao no job.
-    #
-    # Antes o `if:` do job filtrava por ator, e o workflow era disparado em
-    # TODA pull_request_target. Quando o job era filtrado, o GitHub marcava o
-    # run como `startup_failure`, nao `skipped` -- daí 100% de falha visivel
-    # nas PRs normais. Com o filtro aqui, o run so nasce quando o autor e o
-    # Dependabot.
   # Dispatch manual: o drift do deno.lock tambem aparece fora de PR do
   # Dependabot (ex.: bump aplicado direto na main). Sem isto, a unica forma de
   # regenerar o lockfile e abrir uma PR do Dependabot — e o gate
@@ -22,8 +29,8 @@ on:
 # Etapa 254: o guard de ator abaixo e a protecao que importa -- nao remova.
 # Sem ele, QUALQUER PR faria checkout da propria branch e rodaria
 # `deno install --frozen=false` com o GITHUB_TOKEN de escrita do repo base.
-# O risco se mantem baixo porque: (a) o gatilho so dispara para o Dependabot
-# e para dispatch manual; (b) o Deno nao executa lifecycle scripts de
+# O risco se mantem baixo porque: (a) o unico gatilho e o dispatch manual;
+# (b) o Deno nao executa lifecycle scripts de
 # pos-instalacao; (c) o token e o GITHUB_TOKEN, nao um PAT de usuario.
 #
 # `pull_request_target` NAO pode ser trocado por `pull_request`: o workflow
