@@ -28,13 +28,21 @@ export const QUOTE_STATUS_MAP = {
 
 export type InternalQuoteStatus = (typeof QUOTE_STATUS_MAP)[keyof typeof QUOTE_STATUS_MAP];
 
-/** Status de venda no pipeline, por status interno de cotação. */
+/**
+ * Status de venda no pipeline, por status interno de cotação.
+ *
+ * `expired` vai para `cancelled` (perdida), igual ao trigger do banco
+ * `sync_quote_to_sale_status`. Antes ia para `closed`, que é status de GANHO
+ * (WON_SALE_STATUSES): um orçamento que chegasse do Gifts já vencido criava a
+ * venda como ganha, e o trigger não corrige depois porque não mexe em venda
+ * já em `closed`/`cancelled`. Receita, ranking e comissão inflados.
+ */
 export const PIPELINE_STATUS_MAP = {
   draft: "lead",
   sent: "proposal",
   approved: "won",
   rejected: "lost",
-  expired: "closed",
+  expired: "cancelled",
 } as const satisfies Record<InternalQuoteStatus, string>;
 
 /** Lista dos status externos aceitos, para a mensagem de recusa. */

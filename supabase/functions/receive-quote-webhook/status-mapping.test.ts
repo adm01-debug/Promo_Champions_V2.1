@@ -30,9 +30,20 @@ Deno.test("mapeia cada status externo conhecido para o interno esperado", () => 
 
 Deno.test("expirada nao vira ganho — o caso que custa receita e comissao", () => {
   assertEquals(mapQuoteStatus("expired"), "expired");
-  assertEquals(mapToPipelineStatus("expired"), "closed");
-  // Nenhum dos status de ganho pode sair de uma cotacao vencida.
-  assertEquals(mapToPipelineStatus(mapQuoteStatus("expired")!), "closed");
+  assertEquals(mapToPipelineStatus("expired"), "cancelled");
+  // Nenhum dos status de ganho pode sair de uma cotacao vencida: 'closed' e
+  // GANHO (WON_SALE_STATUSES), e era o que este mapa devolvia antes.
+  const ganhos = ["won", "completed", "closed"];
+  const daVencida = mapToPipelineStatus(mapQuoteStatus("expired")!);
+  assertEquals(daVencida, "cancelled");
+  assertEquals(ganhos.includes(daVencida as string), false);
+});
+
+Deno.test("so cotacao aprovada vira status de ganho no pipeline", () => {
+  const ganhos = ["won", "completed", "closed"];
+  for (const [interno, pipeline] of Object.entries(PIPELINE_STATUS_MAP)) {
+    assertEquals(ganhos.includes(pipeline), interno === "approved", `${interno} -> ${pipeline}`);
+  }
 });
 
 Deno.test("aceita variacao de caixa e espaco em volta, como o parceiro manda", () => {
