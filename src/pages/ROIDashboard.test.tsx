@@ -33,6 +33,7 @@ vi.mock('@/hooks/dashboard/useROIDashboard', () => ({
   useROIDashboard: () => ({
     roiData: [],
     summary: estado.isError ? resumoVazio : resumoCheio,
+    assumptions: { baseSalaryMonthly: 3500, ltvRepeatFactor: 2.5, fromConfig: true },
     isLoading: false,
     isError: estado.isError,
     refetch: vi.fn(),

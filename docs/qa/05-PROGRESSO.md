@@ -148,7 +148,7 @@ Exemplo:
 - [ ] 116 — Ligar a recompensa de cadência ao provedor que falta — onda 4 — Média · **APROV**
 - [x] 117 — Marcar quando a probabilidade de fechamento é estimativa local — onda 4 — Média — PR #703 - 18 passed, 6 novos: card mostra "Estimativa local" quando o servidor nao responde e nao mostra quando responde
 - [ ] 118 — Fazer o contador de visualizações do relatório público ser atômico — onda 4 — Baixa · **APROV**
-- [ ] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média · **APROV**
+- [A] 119 — Tirar o salário e o LTV fixos do painel de ROI — onda 4 — Média · **APROV** — PR #1314: salário base mensal e fator de repetição de LTV saem de `public.app_config` (`roi.base_salary_monthly`, `roi.ltv_repeat_factor`); leitura por `useRoiAssumptions()` com fallback para os valores antigos (3500 / 2.5), então nenhum ROI muda até alguém editar a configuração; a tela de ROI mostra a premissa usada e avisa quando está no padrão. `tsc` limpo e 2/2 em `src/pages/ROIDashboard.test.tsx`; aguardando aprovação humana (DDL) — migration `20261219640000_premissas_roi_configuraveis.sql`
 - [ ] 120 — Decidir o destino de `salesperson_commission_configs` — onda 4 — Média · **APROV**
 
 ## Onda 5 — Robustez: erros, estados, concorrência

@@ -39,7 +39,77 @@ interface ROISummary {
   worstPerformer: SalespersonROI | null;
 }
 
+/**
+ * Premissas do calculo. Antes eram literais no codigo (`BASE_SALARY_MONTHLY =
+ * 3500` e `ltv = ticket medio * 2.5`); a tela decidia contratacao com numero
+ * que ninguem conseguia explicar. Agora vivem em `public.app_config`
+ * (chaves `roi.base_salary_monthly` e `roi.ltv_repeat_factor`).
+ */
+export interface ROIAssumptions {
+  baseSalaryMonthly: number;
+  ltvRepeatFactor: number;
+  /** `true` quando os valores vieram de `app_config`; `false` no fallback. */
+  fromConfig: boolean;
+}
+
+export const ROI_ASSUMPTION_DEFAULTS = {
+  baseSalaryMonthly: 3500,
+  ltvRepeatFactor: 2.5,
+} as const;
+
+const ROI_CONFIG_KEYS = ['roi.base_salary_monthly', 'roi.ltv_repeat_factor'] as const;
+
+function toPositiveNumber(value: unknown): number | null {
+  const n = typeof value === 'string' ? Number(value) : value;
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * Le as premissas de `app_config`. Se a leitura falhar, devolve os defaults com
+ * `fromConfig: false` — a tela mostra que a premissa nao foi configurada em vez
+ * de mentir que veio do banco.
+ */
+export function useRoiAssumptions() {
+  return useQuery({
+    queryKey: ['app-config', 'roi'],
+    queryFn: async (): Promise<ROIAssumptions> => {
+      const { data, error } = await supabase
+        .from('app_config' as never)
+        .select('key, value')
+        .in('key', [...ROI_CONFIG_KEYS]);
+
+      if (error) throw error;
+
+      const rows = (data ?? []) as { key: string; value: unknown }[];
+      const byKey = new Map(rows.map(r => [r.key, r.value]));
+
+      const baseSalaryMonthly =
+        toPositiveNumber(byKey.get('roi.base_salary_monthly')) ??
+        ROI_ASSUMPTION_DEFAULTS.baseSalaryMonthly;
+      const ltvRepeatFactor =
+        toPositiveNumber(byKey.get('roi.ltv_repeat_factor')) ??
+        ROI_ASSUMPTION_DEFAULTS.ltvRepeatFactor;
+
+      return {
+        baseSalaryMonthly,
+        ltvRepeatFactor,
+        fromConfig: rows.length > 0,
+      };
+    },
+    staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+  });
+}
+
 export function useROIDashboard(periodMonths: number = 3) {
+  // `?? defaults` de proposito: sem configuracao (ou com a leitura falhando) o
+  // ROI continua sendo calculado como antes, agora dizendo qual premissa usou.
+  const { data: premissas } = useRoiAssumptions();
+  const assumptions = useMemo<ROIAssumptions>(
+    () => premissas ?? { ...ROI_ASSUMPTION_DEFAULTS, fromConfig: false },
+    [premissas]
+  );
+
   const startDate = useMemo(() => {
     const d = new Date();
     d.setMonth(d.getMonth() - periodMonths);
@@ -106,7 +176,6 @@ export function useROIDashboard(periodMonths: number = 3) {
   const roiData = useMemo((): SalespersonROI[] => {
     if (!salespeople || !sales || !activities) return [];
 
-    const BASE_SALARY_MONTHLY = 3500; // Estimated average base salary
 
     return salespeople
       .map(sp => {
@@ -116,7 +185,7 @@ export function useROIDashboard(periodMonths: number = 3) {
         const spActivities = activities.filter(a => a.salesperson_id === sp.id);
 
         const commissionPaid = totalRevenue * ((sp.commission_rate || 10) / 100);
-        const estimatedCost = BASE_SALARY_MONTHLY * periodMonths + commissionPaid;
+        const estimatedCost = assumptions.baseSalaryMonthly * periodMonths + commissionPaid;
 
         const roi =
           estimatedCost > 0 ? ((totalRevenue - estimatedCost) / estimatedCost) * 100 : 0;
@@ -126,7 +195,7 @@ export function useROIDashboard(periodMonths: number = 3) {
 
         // LTV: average deal value (simplified)
         const avgDealSize = wonSales.length > 0 ? totalRevenue / wonSales.length : 0;
-        const ltv = avgDealSize * 2.5; // Estimated repeat factor
+        const ltv = avgDealSize * assumptions.ltvRepeatFactor;
 
         // Payback: how many days to recover cost
         const daysInPeriod = periodMonths * 30;
@@ -161,7 +230,7 @@ export function useROIDashboard(periodMonths: number = 3) {
         };
       })
       .sort((a, b) => b.roi - a.roi);
-  }, [salespeople, sales, activities, periodMonths]);
+  }, [salespeople, sales, activities, periodMonths, assumptions]);
 
   const summary = useMemo((): ROISummary => {
     if (!roiData.length) {
@@ -200,6 +269,7 @@ export function useROIDashboard(periodMonths: number = 3) {
   return {
     roiData,
     summary,
+    assumptions,
     isLoading: loadingSalespeople || loadingSales || loadingActivities,
     // Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,
     // CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao.

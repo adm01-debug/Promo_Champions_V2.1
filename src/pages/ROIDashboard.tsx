@@ -48,7 +48,8 @@ const periodOptions = [
 
 const ROIDashboard = () => {
   const [period, setPeriod] = useState(3);
-  const { roiData, summary, isLoading, isError, refetch } = useROIDashboard(period);
+  const { roiData, summary, assumptions, isLoading, isError, refetch } =
+    useROIDashboard(period);
 
   const animatedROI = useCountUp(summary.overallROI, { duration: 1400, decimals: 1 });
   const animatedCAC = useCountUp(summary.avgCAC, { duration: 1400 });
@@ -150,6 +151,29 @@ const ROIDashboard = () => {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Premissas do calculo (etapa 119): antes eram literais no codigo e a
+            tela nao dizia de onde vinham o salario base nem o fator de LTV. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <span>
+            Premissas: salario base{' '}
+            <span className="font-semibold text-foreground">
+              {formatBRL(assumptions?.baseSalaryMonthly ?? 0)}
+            </span>
+            /mes por vendedor
+          </span>
+          <span>
+            LTV estimado = ticket medio x{' '}
+            <span className="font-semibold text-foreground">
+              {(assumptions?.ltvRepeatFactor ?? 0).toFixed(1)}
+            </span>
+          </span>
+          <span className={assumptions?.fromConfig ? 'text-success' : undefined}>
+            {assumptions?.fromConfig
+              ? 'Configurado em app_config'
+              : 'Valores padrao do sistema — configure em app_config'}
+          </span>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
