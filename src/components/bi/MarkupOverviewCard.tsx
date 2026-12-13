@@ -83,9 +83,9 @@ export const MarkupOverviewCard = memo(({ className }: Props) => {
           <>
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-label text-muted-foreground">Markup médio</p>
+                <p className="text-label text-muted-foreground">Markup sobre a receita</p>
                 <p className="text-2xl font-bold tracking-tight">
-                  {formatMarkupPct(summary.average)}
+                  {formatMarkupPct(summary.weightedAverage ?? summary.average)}
                 </p>
               </div>
               <div className="rounded-lg border border-border bg-muted/30 p-3">
@@ -121,7 +121,7 @@ export const MarkupOverviewCard = memo(({ className }: Props) => {
 
             <div className="space-y-2">
               <p className="text-label text-muted-foreground">
-                Top vendedores por markup médio
+                Top vendedores por markup sobre a receita
               </p>
               {topSellers.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Sem vendas atribuídas.</p>

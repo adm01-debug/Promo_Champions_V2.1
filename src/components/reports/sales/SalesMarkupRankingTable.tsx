@@ -35,7 +35,7 @@ export const SalesMarkupRankingTable: FC<Props> = memo(({ data }) => {
           <div>
             <h2 className="text-section-title">Ranking de rentabilidade</h2>
             <p className="text-caption">
-              Markup médio por vendedor (vendas ganhas com custo conhecido)
+              Markup sobre a receita por vendedor (vendas ganhas com custo conhecido)
             </p>
           </div>
         </div>
@@ -80,7 +80,7 @@ export const SalesMarkupRankingTable: FC<Props> = memo(({ data }) => {
                 <tr className="border-b border-border/60 text-left text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">#</th>
                   <th className="py-2 pr-3 font-medium">Vendedor</th>
-                  <th className="py-2 pr-3 font-medium text-right">Markup médio</th>
+                  <th className="py-2 pr-3 font-medium text-right">Markup s/ receita</th>
                   <th className="py-2 pr-3 font-medium text-right">Vendas</th>
                   <th className="py-2 font-medium text-right">Receita</th>
                 </tr>

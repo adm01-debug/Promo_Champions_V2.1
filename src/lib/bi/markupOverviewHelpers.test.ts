@@ -99,8 +99,22 @@ describe('buildMarkupSellersCsv', () => {
     const csv = buildMarkupSellersCsv([
       { salespersonId: 'v1', name: 'Ana', average: 42.5, criticalCount: 1, total: 3 },
     ]);
-    expect(csv).toContain('Vendedor;Markup médio;Vendas;Vendas críticas (<20%)');
+    expect(csv).toContain(
+      'Vendedor;Markup sobre a receita;Vendas;Vendas críticas (<20%)'
+    );
     expect(csv).toContain('Ana;42,5%;3;1');
+  });
+
+  it('pondera markup do período e por vendedor pelo custo (etapa 073)', () => {
+    const r = aggregateMarkupOverview(
+      [
+        { salesperson_id: 'v1', markup_pct: 300, total_cost: 100 },
+        { salesperson_id: 'v1', markup_pct: 8, total_cost: 200000 },
+      ],
+      names
+    );
+    expect(r.summary.weightedAverage).toBeCloseTo(8.15, 2);
+    expect(r.sellers[0]?.average).toBeCloseTo(8.15, 2);
   });
 
   it('média nula vira travessão', () => {

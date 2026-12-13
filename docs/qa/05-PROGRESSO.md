@@ -99,7 +99,7 @@ Exemplo:
 - [ ] 070 — Fazer premiação respeitar a exclusão lógica — onda 3 — Alta · **APROV**
 - [A] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV** — PR #1205 (renumerada nesta consolidação): `private.check_is_first_activation` ganha `AND deleted_at IS NULL`; verificado em Postgres 16 local descartável (cenário com venda excluída: antes `f`, depois `t`; regressão com venda viva ainda bloqueia, `f`) — migration na main (consolidação #1232), aguardando aplicação em produção.
 - [~] 072 — Revogar as funções de gamificação que o vendedor pode chamar sobre si — onda 3 — Alta · **APROV** — divergente: `increment_goal_progress` ganhou chamador legítimo no front depois da auditoria (`src/hooks/gamification/useIncrementGoalProgress.ts:33`, usado por `src/components/competitive/RegistrarAvancoMetaDialog.tsx` via `src/components/competitive/ProgressiveGoals.tsx`, com o client do usuário `authenticated`). Revogar `EXECUTE` de `authenticated` como a etapa pede quebraria essa tela. A premissa "nenhuma tela as chama" não vale mais para essa função — ver detalhe em "Achados novos" abaixo.
-- [ ] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
+- [A] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
 - [ ] 074 — Separar valor e percentual no total de premiações — onda 3 — Média · **APROV**
 - [x] 075 — Excluir comissões canceladas do total do vendedor — onda 3 — Baixa - PR #652 - total de comissoes nao inclui canceladas
 - [x] 076 — Tirar os números inventados do simulador de ganhos — onda 3 — Média - PR #652 - dados inventados removidos do painel de comissoes

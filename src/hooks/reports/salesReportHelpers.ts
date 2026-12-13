@@ -7,6 +7,7 @@ import {
   isWithinInterval,
 } from 'date-fns';
 import { isWonSaleStatus } from '@/constants';
+import { aggregateMarkupPct } from '@/lib/markupHelpers';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL as __formatBRL } from '@/lib/money';
@@ -21,6 +22,8 @@ export interface SaleRow {
   product_name: string | null;
   salesperson_id: string | null;
   markup_pct?: number | null;
+  /** Custo total da venda; mascarado (null) para vendedor. Base do markup ponderado. */
+  total_cost?: number | null;
 }
 
 export interface SalespersonRow {
@@ -127,15 +130,16 @@ export function buildKpis(sales: SaleRow[]): ReportKpis {
   const avgTicket = salesCount > 0 ? revenue / salesCount : 0;
   const conversionRate = sales.length > 0 ? (salesCount / sales.length) * 100 : 0;
 
-  // Markup médio considera apenas vendas ganhas com custo conhecido (markup_pct != null).
-  const withMarkup = completed
-    .map(s =>
-      s.markup_pct === null || s.markup_pct === undefined ? null : Number(s.markup_pct)
-    )
-    .filter((v): v is number => v !== null && Number.isFinite(v));
+  // Markup do período = margem total sobre custo total (A-138/etapa 073).
+  // Considera apenas vendas ganhas com custo conhecido (markup_pct != null).
+  const withMarkup = completed.filter(
+    s =>
+      s.markup_pct !== null &&
+      s.markup_pct !== undefined &&
+      Number.isFinite(Number(s.markup_pct))
+  );
   const markupSample = withMarkup.length;
-  const avgMarkup =
-    markupSample > 0 ? withMarkup.reduce((a, b) => a + b, 0) / markupSample : 0;
+  const avgMarkup = aggregateMarkupPct(withMarkup) ?? 0;
 
   return { revenue, salesCount, avgTicket, conversionRate, avgMarkup, markupSample };
 }
@@ -240,7 +244,7 @@ export function buildMarkupRanking(
   salespeople: SalespersonRow[],
   topN = 10
 ): MarkupRankingRow[] {
-  const map = new Map<string, { sum: number; sample: number; revenue: number }>();
+  const map = new Map<string, { rows: SaleRow[]; revenue: number }>();
 
   sales
     .filter(
@@ -253,9 +257,8 @@ export function buildMarkupRanking(
     )
     .forEach(s => {
       const id = s.salesperson_id as string;
-      const acc = map.get(id) ?? { sum: 0, sample: 0, revenue: 0 };
-      acc.sum += Number(s.markup_pct);
-      acc.sample += 1;
+      const acc = map.get(id) ?? { rows: [] as SaleRow[], revenue: 0 };
+      acc.rows.push(s);
       acc.revenue += Number(s.amount ?? 0);
       map.set(id, acc);
     });
@@ -264,8 +267,8 @@ export function buildMarkupRanking(
     .map(([id, acc]) => ({
       salespersonId: id,
       name: salespeople.find(p => p.id === id)?.name ?? 'Desconhecido',
-      avgMarkup: acc.sum / acc.sample,
-      sample: acc.sample,
+      avgMarkup: aggregateMarkupPct(acc.rows) ?? 0,
+      sample: acc.rows.length,
       revenue: acc.revenue,
     }))
     .sort((a, b) => b.avgMarkup - a.avgMarkup)
@@ -317,8 +320,7 @@ export function buildMarkupSeries(
 
   const avg = (rows: SaleRow[]): { value: number | null; sample: number } => {
     if (rows.length === 0) return { value: null, sample: 0 };
-    const sum = rows.reduce((acc, s) => acc + Number(s.markup_pct), 0);
-    return { value: Math.round((sum / rows.length) * 100) / 100, sample: rows.length };
+    return { value: aggregateMarkupPct(rows), sample: rows.length };
   };
 
   if (period === 'weekly') {

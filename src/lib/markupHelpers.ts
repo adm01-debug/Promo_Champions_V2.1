@@ -114,6 +114,12 @@ export const MARKUP_TIER_LABELS: Record<MarkupTier, string> = {
 export interface MarkupSummary {
   /** Média aritmética dos markups conhecidos (null se nenhum). */
   average: number | null;
+  /**
+   * Markup agregado: margem total sobre custo total (etapa 073 / A-138).
+   * `null` quando o custo não está visível ou não há venda com custo.
+   * É este número que representa "o markup do período" — `average` é média por venda.
+   */
+  weightedAverage: number | null;
   /** Mediana dos markups conhecidos (null se nenhum). */
   median: number | null;
   /** Quantidade de itens por faixa. */
@@ -163,9 +169,51 @@ export function summarizeMarkup(
 
   return {
     average,
+    weightedAverage: null,
     median,
     counts,
     total: values.length,
     withCost: known.length,
   };
+}
+
+/** Linha mínima para ponderar markup: o percentual e o custo que o gerou. */
+export interface MarkupWeightRow {
+  markup_pct?: number | null;
+  total_cost?: number | null;
+}
+
+/**
+ * Markup agregado de um conjunto de vendas: margem total sobre custo total.
+ *
+ * A média aritmética de percentuais pesa igual uma venda de R$ 200 a 300% e uma
+ * de R$ 200.000 a 8% — o indicador do período tem de vir dos totais (A-138).
+ * Sem custo visível (papel de vendedor), cai para a média simples dos percentuais,
+ * que é a única informação disponível nesse caso.
+ */
+export function aggregateMarkupPct(rows: ReadonlyArray<MarkupWeightRow>): number | null {
+  const pcts: number[] = [];
+  let cost = 0;
+  let margin = 0;
+  let weightedRows = 0;
+
+  for (const row of rows) {
+    const pct = row.markup_pct;
+    if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) continue;
+    const numeric = Number(pct);
+    pcts.push(numeric);
+
+    const rowCost = Number(row.total_cost ?? 0);
+    if (Number.isFinite(rowCost) && rowCost > 0) {
+      cost += rowCost;
+      margin += (numeric / 100) * rowCost;
+      weightedRows += 1;
+    }
+  }
+
+  if (weightedRows > 0 && cost > 0) {
+    return Math.round((margin / cost) * 100 * 100) / 100;
+  }
+  if (pcts.length === 0) return null;
+  return Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 100) / 100;
 }
