@@ -11,11 +11,12 @@
 --       cliente; o vocabulario de condicao e fechado; o premio sai com valor e
 --       tipo da REGRA; a idempotencia e por (bonus_id, salesperson_id,
 --       period_month); so authenticated executa.
---   (2) comportamento -- com um vendedor e quatro regras sinteticas dentro de
+--   (2) comportamento -- com um vendedor e cinco regras sinteticas dentro de
 --       BEGIN/ROLLBACK: condicao atendida concede uma vez so (segunda chamada
 --       devolve o mesmo id), valor e tipo vem da regra e nao do parametro,
 --       condicao desconhecida recusa, bonus de outro vendedor recusa, bonus
---       inativo recusa, chamada sem JWT levanta 'not authenticated'.
+--       inativo recusa, bonus PERCENTUAL grava dinheiro e nao o percentual
+--       (etapa 074), chamada sem JWT levanta 'not authenticated'.
 --
 -- Nada e gravado: tudo roda dentro de transacao com ROLLBACK.
 --
@@ -124,11 +125,14 @@ DECLARE
   v_desc   uuid := 'c0000000-0000-4000-8000-00000000014a';
   v_alheio uuid := 'c0000000-0000-4000-8000-00000000014b';
   v_inativo uuid := 'c0000000-0000-4000-8000-00000000014c';
+  v_pct    uuid := 'c0000000-0000-4000-8000-00000000014d';
   v_id1 uuid;
   v_id2 uuid;
   v_linhas int;
   v_valor numeric;
   v_tipo text;
+  v_base numeric;
+  v_pct_col numeric;
   v_erro text;
   v_levantou boolean;
   v_casos int := 0;
@@ -152,6 +156,10 @@ BEGIN
   -- (c) bonus individual de OUTRO vendedor
   INSERT INTO public.commission_bonuses (id, name, bonus_type, trigger_condition, bonus_amount, bonus_kind, salesperson_id)
   VALUES (v_alheio, 'probe 147 alheio', 'streak', '{"streak_days": 0}'::jsonb, 70.00, 'fixed', v_sp2);
+
+  -- (e) bonus PERCENTUAL: bonus_amount guarda o percentual, nao o valor.
+  INSERT INTO public.commission_bonuses (id, name, bonus_type, trigger_condition, bonus_amount, bonus_kind)
+  VALUES (v_pct, 'probe 147 percentual', 'streak', '{"streak_days": 0}'::jsonb, 5.00, 'percentage');
 
   -- (d) bonus desativado
   INSERT INTO public.commission_bonuses (id, name, bonus_type, trigger_condition, bonus_amount, bonus_kind, is_active)
@@ -211,6 +219,31 @@ BEGIN
   END IF;
   v_casos := v_casos + 1;
 
+  -- (2.7) Bonus percentual: grava o valor em reais, nunca o percentual.
+  INSERT INTO public.sales (client_name, product_name, amount, salesperson_id)
+  VALUES ('probe 147 cliente', 'probe 147 produto', 2000.00, v_sp);
+
+  SELECT public.award_bonus_if_eligible(v_pct, 0.00, 'fixed') INTO v_id1;
+  IF v_id1 IS NULL THEN
+    RAISE EXCEPTION 'FAIL(147.15): regra percentual nao concedeu o premio';
+  END IF;
+  PERFORM pg_temp.voltar();
+  SELECT computed_amount, base_amount, bonus_percentage
+    INTO v_valor, v_base, v_pct_col
+  FROM public.commission_bonus_awards WHERE id = v_id1;
+  PERFORM pg_temp.assumir(v_user);
+  IF v_valor <> 100.00 THEN
+    RAISE EXCEPTION 'FAIL(147.15): premio percentual gravou % -- esperado 100,00 (5%% de 2000,00)', v_valor
+      USING HINT = 'Etapa 074: percentual nao e valor. Se gravou 5, voltou a somar R$ no lugar de %.';
+  END IF;
+  IF v_base IS NULL OR v_base <= 0 THEN
+    RAISE EXCEPTION 'FAIL(147.15): base_amount nao gravado -- o valor em reais nao tem origem auditavel';
+  END IF;
+  IF v_pct_col IS DISTINCT FROM 5 THEN
+    RAISE EXCEPTION 'FAIL(147.15): bonus_percentage % -- esperado 5', v_pct_col;
+  END IF;
+  v_casos := v_casos + 1;
+
   -- (2.6) Sem JWT a funcao nao executa.
   PERFORM pg_temp.voltar();
   PERFORM set_config('role', 'authenticated', true);
@@ -230,7 +263,7 @@ BEGIN
   PERFORM pg_temp.voltar();
   v_casos := v_casos + 1;
 
-  RAISE NOTICE 'ok(147.8-147.14): % casos comportamentais conferem', v_casos;
+  RAISE NOTICE 'ok(147.8-147.15): % casos comportamentais conferem', v_casos;
 END
 $t$;
 

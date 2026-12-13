@@ -57,6 +57,7 @@ DECLARE
   _eligible boolean := false;
   _base_amount numeric;
   _pct numeric;
+  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -136,30 +137,30 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
-  -- Percentual NÃO é valor: `commission_bonuses.bonus_amount` guarda 5 para
+  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
+  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
   -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
   -- pagar. A linha guarda o valor em reais e preserva percentual + base como
   -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
   -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
-  IF _bonus_kind = 'percentage' THEN
+  IF _bonus.bonus_kind = 'percentage' THEN
     SELECT COALESCE(SUM(amount), 0) INTO _base_amount
     FROM public.sales
     WHERE salesperson_id = _sp_id AND created_at >= _period_start
       AND deleted_at IS NULL;
     _pct := COALESCE(_bonus.bonus_amount, 0);
-    _computed_amount := round(_base_amount * _pct / 100.0, 2);
+    _valor := round(_base_amount * _pct / 100.0, 2);
   ELSE
     _pct := NULL;
     _base_amount := NULL;
-    _computed_amount := COALESCE(_bonus.bonus_amount, 0);
+    _valor := COALESCE(_bonus.bonus_amount, 0);
   END IF;
 
   INSERT INTO public.commission_bonus_awards (
     bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
     bonus_percentage, base_amount
   ) VALUES (
-    _bonus_id, _sp_id, _period, _computed_amount, _bonus_kind, 'pending',
+    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
     _pct, _base_amount
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
