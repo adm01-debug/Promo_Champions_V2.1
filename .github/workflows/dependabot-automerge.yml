@@ -6,6 +6,13 @@ name: Dependabot Auto-merge
 #   - Job diário varre PRs antigas do Dependabot, habilita auto-merge nas que
 #     ainda não têm e pede `@dependabot rebase` nas conflitantes.
 #
+# Etapa 224: dependencia atualizada e o unico caso em que a auditoria de
+# vulnerabilidade tem que bloquear sozinha. `security-audit` segue informativo
+# no CI Gate (decisao do dono: advisory novo nao trava merge de PR humana),
+# entao o portao dela aqui e explicito: sem `Security Audit` verde/skipped no
+# commit da PR, o auto-merge NAO e habilitado. PR cuja auditoria ainda esta
+# rodando fica para a varredura diaria, que reavalia.
+#
 # Requer "Allow auto-merge" habilitado em Settings → General → Pull Requests.
 
 on:
@@ -30,7 +37,27 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PR_URL: ${{ github.event.pull_request.html_url }}
     steps:
+      - name: Conferir a auditoria de seguranca (etapa 224)
+        id: audit
+        run: |
+          set -uo pipefail
+          STATE=$(gh pr checks "$PR_URL" --json name,state \
+            | jq -r '[.[] | select(.name | test("Security Audit"; "i")) | .state] | first // "AUSENTE"')
+          echo "Security Audit: $STATE"
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+          case "$STATE" in
+            SUCCESS|SKIPPED) exit 0 ;;
+            AUSENTE)
+              echo "::warning::Security Audit ainda nao apareceu neste commit - auto-merge adiado para a varredura diaria"
+              ;;
+            *)
+              echo "::error::Security Audit=$STATE - atualizacao de dependencia nao entra sem auditoria verde"
+              ;;
+          esac
+          exit 0
+
       - name: Habilitar auto-merge (squash)
+        if: steps.audit.outputs.state == 'SUCCESS' || steps.audit.outputs.state == 'SKIPPED'
         run: gh pr merge --auto --squash "$PR_URL"
 
   reconcile:
@@ -63,9 +90,16 @@ jobs:
             echo "PR #$NUMBER: mergeState=$MERGE_STATE autoMerge=$HAS_AUTOMERGE"
 
             if [ "$HAS_AUTOMERGE" != "true" ]; then
-              gh pr merge --auto --squash "$URL" \
-                && echo "  auto-merge habilitado" \
-                || echo "  ::warning::falha ao habilitar auto-merge (checks vermelhos ou repo sem auto-merge)"
+              # Etapa 224: mesma exigencia de auditoria da PR nova.
+              AUDIT=$(gh pr checks "$URL" --json name,state \
+                | jq -r '[.[] | select(.name | test("Security Audit"; "i")) | .state] | first // "AUSENTE"')
+              if [ "$AUDIT" = "SUCCESS" ] || [ "$AUDIT" = "SKIPPED" ]; then
+                gh pr merge --auto --squash "$URL" \
+                  && echo "  auto-merge habilitado (Security Audit=$AUDIT)" \
+                  || echo "  ::warning::falha ao habilitar auto-merge (checks vermelhos ou repo sem auto-merge)"
+              else
+                echo "  ::warning::Security Audit=$AUDIT - auto-merge NAO habilitado (etapa 224)"
+              fi
             fi
 
             if [ "$MERGE_STATE" = "DIRTY" ] || [ "$MERGE_STATE" = "BEHIND" ]; then
