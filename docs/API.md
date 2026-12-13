@@ -576,21 +576,21 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `auto_set_forecast_category` | 20260416231940_a82b593c-b778-454c-b3ac-97ab40286cfd.sql | — | — |
 | `auto_victory_post` | 20260814190000_fix_broken_sales_triggers.sql | — | — |
 | `award_achievement_if_not_exists` | 20260513192607_6ac577a4-6ab2-4c3e-b5c7-656f81de14b1.sql | — | — |
-| `award_bonus_if_eligible` | 20261219610000_premiacao_percentual_valor_calculado_no_servidor.sql | authenticated | 1 arquivo(s) |
+| `award_bonus_if_eligible` | 20261220002300_premiacao_percentual_valor_calculado_no_servidor.sql | authenticated | 1 arquivo(s) |
 | `award_sale_xp` | 20261202004500_award_sale_xp_mantem_total_e_backfill.sql | authenticated, service_role | 1 arquivo(s) |
 | `award_salesperson_xp` | 20261019153000_lgpd_gamificacao_r2.sql | service_role | — |
 | `award_xp_on_quote_approved_via_cadence` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
 | `award_xp_on_quote_cadence_task_complete` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
 | `backfill_orders_conversion_seq` | 20260708134149_43dd5c32-2363-4663-8718-3469140ad8fd.sql | service_role | — |
-| `bi_atividades_por_dia` | 20261219440000_bi_atividades_agregadas_no_banco.sql | authenticated | 1 arquivo(s) |
-| `bi_atividades_por_vendedor` | 20261219440000_bi_atividades_agregadas_no_banco.sql | authenticated | 1 arquivo(s) |
-| `bi_benchmark_do_ramo` | 20261219430000_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
-| `bi_compras_por_fornecedor` | 20261219420000_bi_topo_clientes_e_compras_no_banco.sql | authenticated | 1 arquivo(s) |
-| `bi_empresas_do_ramo` | 20261219430000_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
-| `bi_sazonalidade_do_ramo` | 20261219430000_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
-| `bi_top_clientes_do_periodo` | 20261219420000_bi_topo_clientes_e_compras_no_banco.sql | authenticated | 1 arquivo(s) |
-| `bi_top_produtos_do_ramo` | 20261219430000_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
-| `bi_vendas_por_periodo` | 20261219410000_bi_vendas_por_periodo.sql | authenticated | 1 arquivo(s) |
+| `bi_atividades_por_dia` | 20261220000600_bi_atividades_agregadas_no_banco.sql | authenticated | 1 arquivo(s) |
+| `bi_atividades_por_vendedor` | 20261220000600_bi_atividades_agregadas_no_banco.sql | authenticated | 1 arquivo(s) |
+| `bi_benchmark_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
+| `bi_compras_por_fornecedor` | 20261220000400_bi_topo_clientes_e_compras_no_banco.sql | authenticated | 1 arquivo(s) |
+| `bi_empresas_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
+| `bi_sazonalidade_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
+| `bi_top_clientes_do_periodo` | 20261220000400_bi_topo_clientes_e_compras_no_banco.sql | authenticated | 1 arquivo(s) |
+| `bi_top_produtos_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
+| `bi_vendas_por_periodo` | 20261220000300_bi_vendas_por_periodo.sql | authenticated | 1 arquivo(s) |
 | `broadcast_sale_completed` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
 | `bulk_approve_assignments` | 20260418151200_f3721bce-9ab4-4188-aacd-524d2fbc3ffe.sql | — | 1 arquivo(s) |
 | `bulk_recompute_engagement` | 20260417105640_f90fe72d-ce4d-4999-9ab0-239b02795e32.sql | — | — |
@@ -610,7 +610,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `calculate_team_performance` | 20260104181001_stored_procedures_additional.sql | — | — |
 | `canonical_phone_key` | 20261019153000_lgpd_gamificacao_r2.sql | authenticated, service_role | — |
 | `capture_salesperson_telemetry` | 20261216100000_produtores_telemetria_e_stats_de_cadencia.sql | authenticated, service_role | — |
-| `channel_credentials_limpa_segredos` | 20261219590000_channel_credentials_segredo_fora_do_navegador.sql | — | — |
+| `channel_credentials_limpa_segredos` | 20261220002100_channel_credentials_segredo_fora_do_navegador.sql | — | — |
 | `check_2fa_failed_attempts` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
 | `check_battle_achievements` | 20260619145322_df537bec-72b5-4e50-8778-17637a1e009d.sql | — | — |
 | `check_failed_attempts` | 20260104183000_security_enhancements.sql | — | 1 arquivo(s) |
@@ -652,7 +652,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `count_reset_requests_24h` | 20251231131342_a0f87441-d86b-49d8-a197-f97973da46fc.sql | — | 1 arquivo(s) |
 | `create_activities_from_action_items` | 20261202180000_action_items_viram_tarefas.sql | authenticated | 1 arquivo(s) |
 | `create_agent_run` | 20261027131000_agent_runs_r3_rls_lockdown.sql | — | — |
-| `create_channel_credential` | 20261219590000_channel_credentials_segredo_fora_do_navegador.sql | authenticated | — |
+| `create_channel_credential` | 20261220002100_channel_credentials_segredo_fora_do_navegador.sql | authenticated | — |
 | `create_version` | 20250102000003_versioning.sql | — | — |
 | `create_winloss_webhook_subscription` | 20261219360000_gera_segredo_webhook_winloss_no_servidor.sql | authenticated | 1 arquivo(s) |
 | `data_subject_requests_guard_payload` | 20261027140000_lgpd_gamificacao_r3.sql | authenticated, service_role | — |
@@ -685,12 +685,12 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_admin_conversion_trail` | 20260711151406_fd14194a-1b24-422f-bd8a-c274b1fe60e6.sql | authenticated, service_role | — |
 | `fn_admin_cron_alert_breakdown` | 20261005150000_fix_fn_admin_cron_alert_breakdown.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_cron_alert_metrics` | 20260712231310_b4d39c3c-b39d-45f4-a1f5-ae4cb06587aa.sql | authenticated, service_role | 1 arquivo(s) |
-| `fn_admin_csp_violations` | 20261219560000_relatorios_de_csp.sql | authenticated, service_role | — |
-| `fn_admin_get_new_cron_failures` | 20261219460000_alerter_de_error_logs.sql | service_role | — |
-| `fn_admin_get_new_error_logs` | 20261219460000_alerter_de_error_logs.sql | service_role | — |
+| `fn_admin_csp_violations` | 20261220001800_relatorios_de_csp.sql | authenticated, service_role | — |
+| `fn_admin_get_new_cron_failures` | 20261220000800_alerter_de_error_logs.sql | service_role | — |
+| `fn_admin_get_new_error_logs` | 20261220000800_alerter_de_error_logs.sql | service_role | — |
 | `fn_admin_list_dead_letter_ingest_jobs` | 20260712231649_1cc215fd-80c1-4e9e-badb-b88ef75c6317.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_mark_cron_failure_alerted` | 20260712214818_6474e22f-a332-4b40-928d-0e4b1c15ea6d.sql | service_role | — |
-| `fn_admin_mark_error_logs_alerted` | 20261219460000_alerter_de_error_logs.sql | service_role | — |
+| `fn_admin_mark_error_logs_alerted` | 20261220000800_alerter_de_error_logs.sql | service_role | — |
 | `fn_admin_platform_slo` | 20260711145130_b2c8eda9-8da9-46fe-aefe-3b950fa412d1.sql | authenticated | 1 arquivo(s) |
 | `fn_admin_replay_dead_letter_ingest_job` | 20260712232718_6cfc1884-5c14-4d44-b3b3-ba91edde064a.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_reset_circuit` | 20260711153757_a957a586-25a5-45a6-8ace-6f4e9f859d0f.sql | authenticated | 1 arquivo(s) |
@@ -709,8 +709,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_convert_quote_to_sale` | 20261214100000_venda_de_orcamento_nasce_com_territorio.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_cron_expected_interval` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_cron_stalled_threshold` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
-| `fn_csp_report_ingest` | 20261219560000_relatorios_de_csp.sql | service_role | — |
-| `fn_csp_reports_purge` | 20261219560000_relatorios_de_csp.sql | service_role | — |
+| `fn_csp_report_ingest` | 20261220001800_relatorios_de_csp.sql | service_role | — |
+| `fn_csp_reports_purge` | 20261220001800_relatorios_de_csp.sql | service_role | — |
 | `fn_gc_call_recording_ingest_jobs` | 20260712232346_aec818ed-0486-4b47-8528-f607bf2d2811.sql | service_role | — |
 | `fn_get_orders_conversion_seq_last` | 20260708134842_fd3e5f78-b315-4078-8bb1-315778671975.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_list_cron_jobs` | 20260707114840_4586855c-9d65-4288-9eee-e06b1b311446.sql | authenticated, service_role | 2 arquivo(s) |
@@ -914,7 +914,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `sync_performance_bets` | 20261112140200_activities_soft_delete_apostas_placar.sql | — | — |
 | `sync_product_stock_from_log` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | — | — |
 | `sync_quote_from_webhook` | 20261219200000_consolida_rebaixamento_cotacao_expirada.sql | service_role | — |
-| `sync_quote_to_sale_status` | 20261219580000_quote_sync_usa_maquina_de_estados.sql | — | — |
+| `sync_quote_to_sale_status` | 20261220002000_quote_sync_usa_maquina_de_estados.sql | — | — |
 | `sync_sales_statuses` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `sync_territory_ownership` | 20261208541000_territorio_fonte_unica.sql | — | — |
 | `sync_total_xp` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |

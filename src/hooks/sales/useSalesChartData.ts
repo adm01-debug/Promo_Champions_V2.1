@@ -10,7 +10,7 @@ interface ChartPoint {
   value: number;
 }
 
-/** Linha de public.bi_vendas_por_periodo (ver 20261219410000_bi_vendas_por_periodo.sql). */
+/** Linha de public.bi_vendas_por_periodo (ver 20261220000300_bi_vendas_por_periodo.sql). */
 interface VendaAgrupada {
   dia: string;
   semana: string;

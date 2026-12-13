@@ -2,7 +2,7 @@
 -- Aquele slot ja estava ocupado por 20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql
 -- (PR #1287), e duas migrations com a mesma versao colidem no Apply Migration.
 -- 20261219380000 e usado pela PR #1283; 20261219390000 esta ocupado pela PR #1304
--- (20261219390000_bi_abc_agrega_no_banco.sql), que e a dona da faixa 2026121939-2026121961.
+-- (20261220000100_bi_abc_agrega_no_banco.sql), que e a dona da faixa 2026121939-2026121961.
 -- Renumerada de 20261219390000 para 20261219660000 em 13/12/2026: 2026121962 a 2026121965
 -- estao ocupados pelas PRs #1311, #1315 e #1318.
 -- [Etapa 100 - 04-PLANO.md] Comissao sem regra deixa de ser paga em silencio.

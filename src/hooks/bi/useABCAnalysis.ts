@@ -48,14 +48,14 @@ export const CONCENTRATION_WARNING_THRESHOLD_PCT = 50;
  */
 export const ABC_WINDOW_DAYS = 365;
 
-/** Linha de public.bi_abc_vendas (ver 20261219390000_bi_abc_agrega_no_banco.sql). */
+/** Linha de public.bi_abc_vendas (ver 20261220000100_bi_abc_agrega_no_banco.sql). */
 interface ABCAgregado {
   eixo: 'produto' | 'cliente';
   rotulo: string;
   receita: number | null;
 }
 
-/** Linha de public.bi_abc_janelas (ver 20261219400000_bi_abc_janelas_por_periodo.sql). */
+/** Linha de public.bi_abc_janelas (ver 20261220000200_bi_abc_janelas_por_periodo.sql). */
 interface ABCJanela {
   janela: 'recente' | 'anterior';
   rotulo: string;
