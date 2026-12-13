@@ -55,54 +55,56 @@ export const useDashboardKPIs = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    // Optimized realtime invalidation: only invalidates if relevant tables change
+    // Etapa 170: um lote de gravações (importação, webhook, fechamento em série) emite vários
+    // eventos em segundos e cada um refazia a consulta inteira. Atualização pontual por
+    // setQueriesData fica fora de propósito: em UPDATE/DELETE o payload.old traz só a chave,
+    // então não dá para desfazer a contribuição da linha nos agregados. Invalidar continua
+    // certo, só não a cada evento.
+    let pendingInvalidation: ReturnType<typeof setTimeout> | null = null;
+    const invalidateKPIs = () => {
+      if (pendingInvalidation !== null) return;
+      pendingInvalidation = setTimeout(() => {
+        pendingInvalidation = null;
+        queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+      }, 750);
+    };
+
     const channel = supabase
       .channel(uniqueChannelTopic('dashboard-kpis-realtime'))
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'sales' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        invalidateKPIs
       )
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'sales' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        invalidateKPIs
       )
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'daily_metrics' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        invalidateKPIs
       )
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'daily_metrics' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        invalidateKPIs
       )
       .on(
         'postgres_changes',
         { event: 'DELETE', schema: 'public', table: 'sales' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        invalidateKPIs
       )
       .on(
         'postgres_changes',
         { event: 'DELETE', schema: 'public', table: 'daily_metrics' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-        }
+        invalidateKPIs
       )
       .subscribe();
 
     return () => {
+      if (pendingInvalidation !== null) clearTimeout(pendingInvalidation);
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
