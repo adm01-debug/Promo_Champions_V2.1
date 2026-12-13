@@ -1,7 +1,7 @@
 // Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findDestructiveWithoutScope } from './check-migrations.mjs';
+import { findDestructiveWithoutScope, hasUtf8Bom } from './check-migrations.mjs';
 
 test('não acusa DELETE FROM com WHERE', () => {
   assert.deepEqual(findDestructiveWithoutScope('DELETE FROM public.sales WHERE id = 1;'), []);
@@ -48,4 +48,17 @@ test('não acusa DELETE dentro de bloco DO $$ ... $$ com WHERE', () => {
 test('acusa DELETE sem WHERE dentro de bloco DO $$ ... $$', () => {
   const sql = 'DO $$ BEGIN DELETE FROM public.sales; END $$;';
   assert.deepEqual(findDestructiveWithoutScope(sql), ['DELETE FROM sem WHERE']);
+});
+
+test('hasUtf8Bom acusa BOM UTF-8 na frente do arquivo', () => {
+  assert.equal(hasUtf8Bom(Buffer.from([0xef, 0xbb, 0xbf, 0x2d, 0x2d, 0x20])), true);
+});
+
+test('hasUtf8Bom aceita SQL sem BOM', () => {
+  assert.equal(hasUtf8Bom(Buffer.from('-- migration\nCREATE TABLE x ();', 'utf8')), false);
+});
+
+test('hasUtf8Bom não confunde arquivo vazio nem curto', () => {
+  assert.equal(hasUtf8Bom(Buffer.from([])), false);
+  assert.equal(hasUtf8Bom(Buffer.from([0xef, 0xbb])), false);
 });
