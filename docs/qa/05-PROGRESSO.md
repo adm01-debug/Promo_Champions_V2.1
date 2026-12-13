@@ -180,7 +180,7 @@ Exemplo:
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
 - [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
 - [ ] 147 — Criar o teste de concessão de premiação — onda 5 — Alta
-- [ ] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média
+- [x] 148 — Criar o teste do caminho de importação de clientes — onda 5 — Média — `src/lib/csvImportParser.test.ts` (etapa 129, PR #1284) já cobria campo entre aspas com vírgula, detecção de `;`, BOM/linhas vazias, arquivo só com cabeçalho e contato inválido. Nesta rodada (`claude/fix-importacao-triagem-motivo-261213-1110`) entraram os dois casos de borda que faltavam: linha com menos colunas que o cabeçalho (coluna ausente vira vazio, não desloca) e linha só com separadores (ignorada, não inventa registro). `npx vitest run src/lib/csvImportParser.test.ts` → 10/10. No mesmo commit, a triagem da tela passou a mostrar o motivo do descarte (sem nome × contato inválido) e a confirmação deixou de chamar todos os descartados de «sem nome» — recuperado da branch da #1293, que duplicava o parser em vez de usar o `papaparse` da main e por isso foi fechada.
 - [x] 149 — Fazer a guarda de console realmente reprovar o teste — onda 5 — Média · 12/12 · `enforceConsoleGuard()` no `afterEach` do `setup.ts`; prova: spec que emite `console.error` sem declarar reprova, com declaração passa (#1292)
 - [ ] 150 — Remover a duplicação de execução dos testes de interface — onda 5 — Baixa
 - [ ] 151 — Ligar o destino do registro de erro do front — onda 5 — Alta · **APROV**

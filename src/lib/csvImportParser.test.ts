@@ -52,6 +52,25 @@ describe('parseImportCsv (etapa 129 / A-129)', () => {
     expect(headers).toEqual(['nome', 'email']);
     expect(rows).toEqual([]);
   });
+
+  // Etapa 148: os dois casos de borda que faltavam no teste do caminho de importacao.
+  it('preenche com vazio a coluna que a linha nao trouxe', () => {
+    const csv = 'nome,email,telefone\nAcme,contato@acme.com';
+
+    const { rows } = parseImportCsv(csv);
+
+    expect(rows).toEqual([
+      { nome: 'Acme', email: 'contato@acme.com', telefone: '' },
+    ]);
+  });
+
+  it('ignora linha so com separadores', () => {
+    const csv = 'nome,email\n,\nAcme,contato@acme.com';
+
+    const { rows } = parseImportCsv(csv);
+
+    expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com' }]);
+  });
 });
 
 describe('validateImportRecord (etapa 129 / A-129)', () => {
