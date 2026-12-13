@@ -208,6 +208,19 @@ jobs:
             node scripts/check-migrations.mjs
           fi
 
+      # Etapa 037 (achado A-46): supabase/schema.sql e a UNICA forma de
+      # reconstruir o banco (as migrations nao replayam e nao ha PITR). Sem esta
+      # guarda, o arquivo envelhece em silencio — foi assim que ele ficou 19
+      # migrations atras. Regra: PR que mexe em migration tem que regenerar o
+      # schema.sql na mesma PR (`SUPABASE_ACCESS_TOKEN=... npm run schema:regen`).
+      - name: Schema.sql acompanha as migrations
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/db/check-schema-sql-fresh.mjs --base "origin/${{ github.base_ref }}"
+          else
+            echo "::notice::fora de PR nao ha base de diff — guarda do schema.sql so roda em PR"
+          fi
+
   # Job próprio, FORA dos required checks do ruleset: npm audit consulta o
   # advisory DB em tempo de execução — um advisory novo ficaria vermelho e,
   # como required, bloquearia todo merge (inclusive a PR do próprio fix).
