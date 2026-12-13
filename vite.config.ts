@@ -1,4 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+
+// Versao do app injetada no build (etapa 158/A-15): sem isso, diante de um
+// problema em producao ninguem sabe qual codigo esta rodando. Vem do
+// package.json, que e o que o release bumpa. Lido por fs (e nao por import)
+// para nao depender de resolveJsonModule nem de import attributes.
+const APP_VERSION: string = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+).version;
 import react from '@vitejs/plugin-react-swc';
 import { resolve } from 'path';
 import { readdirSync, rmSync } from 'node:fs';
@@ -14,9 +23,19 @@ export default defineConfig({
   // produção.
   define: {
     __DEPLOY_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? ''),
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
   },
   plugins: [
     react(),
+    {
+      name: 'app-version-meta',
+      transformIndexHtml(html: string) {
+        return html.replace(
+          '</head>',
+          `  <meta name="app-version" content="${APP_VERSION}" />\n  </head>`,
+        );
+      },
+    },
     VitePWA({
       injectRegister: false,
       filename: 'pwa-sw.js',

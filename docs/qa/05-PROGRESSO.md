@@ -190,7 +190,13 @@ Exemplo:
 - [ ] 155 — Validar valor de venda no servidor, não só no navegador — onda 5 — Baixa · **APROV**
 - [ ] 156 — Remover a marca de ordem de bytes das duas migrations — onda 5 — Baixa · **APROV**
 - [ ] 157 — Substituir a lista de nomes proibidos de `portfolio_settings` — onda 5 — Baixa · **APROV**
-- [ ] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
+- [A] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
+      O `health` já lia `APP_VERSION` (`supabase/functions/health/index.ts:9`), mas ninguém nunca definia a variável —
+      por isso respondia `"version":"dev"`. Agora `deploy.yml` publica `APP_VERSION` nos secrets das edge functions
+      a partir do `package.json` no mesmo passo do deploy (CLI 3.1.0, `supabase secrets set`). No front, `vite.config.ts`
+      injeta `<meta name="app-version">` no `index.html` via `transformIndexHtml` e `define: __APP_VERSION__`.
+      Verificado com o transform real do Vite: a meta sai com `content="1.14.1"`. `vite build` completo não roda nesta
+      máquina (store `.deno` sem `zustand/esm/vanilla.mjs`, falha herdada do ambiente, não do diff).
 - [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
 - [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV** — parcial: a medição de 07/12 (7 abertas, 21 fechadas de 28) está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`; o `config.toml` segue sem alinhar (decisão do dono) e `receive-catalog-sync` (#1161) não foi medida
 - [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**

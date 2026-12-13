@@ -140,6 +140,12 @@ jobs:
             echo "  supabase functions deploy --project-ref usyxfpqlsspldubptrdl"
             exit 0
           fi
+          # Etapa 158: a versao que o `health` devolve vem de APP_VERSION. Sem
+          # isto o endpoint responde "dev" em producao e nao ha como saber qual
+          # codigo esta no ar. Vem do package.json, que o release bumpa.
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          echo "APP_VERSION=$APP_VERSION"
+          supabase secrets set APP_VERSION="$APP_VERSION" --project-ref usyxfpqlsspldubptrdl
           # Plano pago (teto acima de 171): deploya TODAS as edge functions do repo.
           # Descobre as functions dinamicamente (qualquer diretório com index.ts),
           # sem allowlist estática para manter — nova function sobe no próximo deploy.
