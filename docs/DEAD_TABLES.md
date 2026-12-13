@@ -50,30 +50,6 @@ Nenhuma function/trigger/cron definida nas migrations alimenta estas tabelas:
 | `webauthn_credentials`       | passkeys                   | **VIVA — remover da lista de candidatas** (2026-10-18): a edge `webauthn` está ativa e `PasskeySettings.tsx`/`useWebAuthn.ts` gerenciam credenciais |
 | `webauthn_challenges`        | passkeys                   | idem — **VIVA** (desafios transitórios do fluxo de passkeys)                                                                                        |
 
-## A.1. Divergencia de ledger: tabela declarada que nunca existiu
-
-`call_tracking` e o unico caso conhecido de tabela **declarada no repositorio e ausente em producao**.
-
-| Fato                                  | Evidencia                                                                                                                                                  |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Criada por migration versionada       | `supabase/migrations/20260104182000_additional_tables.sql:4` — `CREATE TABLE IF NOT EXISTS call_tracking (...)`                                            |
-| Nenhum `DROP TABLE` no repositorio    | `grep -rn "DROP TABLE.*call_tracking" supabase/migrations/` -> 0 resultados                                                                                |
-| Ausente do banco real                 | `GET /rest/v1/call_tracking` -> HTTP 404 `PGRST205` (medido em 2026-11; revalidar quando houver credencial)                                                |
-| Ausente de `supabase/schema.sql`      | `grep -c call_tracking supabase/schema.sql` -> 0                                                                                                           |
-| Versao marcada como aplicada em bloco | `supabase/migrations/20261117090000_marca_594_migrations_como_aplicadas.sql:16-19` — o bloco de verificacao dessa migration registra o caso explicitamente |
-| Sem consumidor                        | nenhuma referencia em `src/`, `supabase/functions/`, `tests/`; o Twilio usa `twilio_call_sessions`                                                         |
-
-**O que isto significa para quem monta um ambiente novo:** aplicar o ledger do zero **vai criar
-`call_tracking`**, e a tabela passara a existir num ambiente novo sem existir em producao. Nao e
-necessario corrigir: a tabela e inofensiva (sem consumidor, sem dado), e criar objeto morto nao e
-pior que a divergencia ja registrada. O registro existe para que a diferenca entre ambientes seja
-**conhecida**, nao descoberta depois.
-
-**Decisao tomada (etapa 159):** manter a migration como esta e registrar. A alternativa — uma
-migration `DROP TABLE IF EXISTS call_tracking` — alinharia repositorio e realidade, mas nao ha ganho
-pratico e ela entraria na fila de DDL pendente de aprovacao. Se um dia a tabela for criada em
-producao por outro caminho, este registro e o ponto de partida da investigacao.
-
 ## B. Sem leitor no app, mas escritas por SQL interno do banco
 
 Não são "mortas" no Postgres — functions/triggers/crons definidos nas
@@ -215,3 +191,20 @@ testes), e as do lote `20261215143417` (preco, estoque, experimentos, `ab_tests`
 ganharam caminho de escrita sob RLS. Por isso a migration foi reescrita como **no-op desarmado**: a secao D fica
 como historico, nao como fila de execucao. Remocao real de tabela morta volta a exigir o rito da secao C
 (30 dias de observacao + medicao nova) e nasce como migration propria, curta.
+
+### Divergencia do ledger: `call_tracking` (etapa 159)
+
+`supabase/migrations/20260104182000_additional_tables.sql` cria `public.call_tracking` e **nenhum arquivo do
+repositorio** tem `DROP TABLE ... call_tracking`. A tabela nao existe em producao (`GET /rest/v1/call_tracking`
+devolve 404 `PGRST205`), nao esta em `supabase/schema.sql` nem em `banco.json`, e nada no codigo a consome: o
+Twilio grava em `twilio_call_sessions`.
+
+Mesmo assim a versao consta no ledger de migrations, porque
+`20261117090000_marca_594_migrations_como_aplicadas.sql:20-22` marcou **594 migrations em bloco** — inclusive as
+que nunca rodaram. Consequencia pratica: um ambiente novo montado a partir do ledger (`supabase db push`) recria
+`call_tracking`, enquanto producao nao a tem. A divergencia fica registrada aqui para que essa diferenca nao
+surpreenda na proxima montagem.
+
+Nao crie a tabela "para alinhar": objeto morto e pior que divergencia documentada. Se a decisao for limpar, o
+caminho e migration propria com `DROP TABLE IF EXISTS public.call_tracking;` — sem efeito em producao, apenas
+alinhando o que o ledger reconstroi.

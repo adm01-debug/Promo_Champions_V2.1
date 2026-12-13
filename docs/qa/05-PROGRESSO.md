@@ -398,3 +398,4 @@ essa ação, a falha passa a valer.
 - [ ] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 8 — Média
 - [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
 - [ ] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV**
+- [x] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa · feito na documentacao: secao "Divergencia do ledger: `call_tracking`" em `docs/DEAD_TABLES.md` (a migration `20260104182000` cria a tabela, nenhum arquivo tem `DROP`, a tabela nao existe em producao e o ledger a reconstroi)
