@@ -78,6 +78,30 @@ describe('parseImportCsv (etapa 129 / A-129)', () => {
 
     expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com' }]);
   });
+
+  // Etapa 148: arquivo de outra origem traz outros nomes de coluna. O parser
+  // tem de entregar exatamente o cabecalho do arquivo, sem traduzir nem
+  // deslocar -- quem mapeia para o cadastro e a tela de importacao.
+  it('mantem o cabecalho do arquivo quando ele vem com outros nomes', () => {
+    const csv = 'nome_completo;telefone\nAcme;11987654321';
+
+    const { headers, rows } = parseImportCsv(csv);
+
+    expect(headers).toEqual(['nome_completo', 'telefone']);
+    expect(rows).toEqual([{ nome_completo: 'Acme', telefone: '11987654321' }]);
+  });
+
+  // Etapa 148: linha com colunas a menos nao pode deslocar nem inventar valor
+  // nas colunas que faltaram -- telefone ausente vira vazio, nunca vira e-mail.
+  it('preenche com vazio as colunas que a linha nao trouxe em registros seguintes', () => {
+    const csv = 'nome,email,telefone\nAcme,contato@acme.com,11987654321\nBeta,';
+
+    const { headers, rows } = parseImportCsv(csv);
+
+    expect(headers).toEqual(['nome', 'email', 'telefone']);
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toEqual({ nome: 'Beta', email: '', telefone: '' });
+  });
 });
 
 describe('validateImportRecord (etapa 129 / A-129)', () => {
