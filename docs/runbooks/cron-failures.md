@@ -5,6 +5,9 @@ admins sobre jobs que falharam (dedupe por jobid+start_time).
 
 ## Diagnóstico
 
+0. Primeiro comando — separa "falhou" de "não existe mais":
+   `SELECT j.jobname, j.schedule, j.active, MAX(d.start_time) AS ultimo, MAX(d.start_time) FILTER (WHERE d.status = 'failed') AS ultima_falha FROM cron.job j LEFT JOIN cron.job_run_details d USING (jobid) GROUP BY 1,2,3 ORDER BY 4 NULLS FIRST;`
+
 1. `SELECT jobid, jobname, status, return_message, start_time FROM cron.job_run_details ORDER BY start_time DESC LIMIT 50;`
 2. Casos comuns:
    - `could not establish connection` → edge function fora do ar ou URL errada (`_internal_secrets.functions_base_url`/URL do projeto).
