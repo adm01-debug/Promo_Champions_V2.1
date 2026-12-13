@@ -11,6 +11,7 @@ import {
   Lock,
   Fingerprint,
 } from 'lucide-react';
+import { APP_VERSION } from '@/lib/appVersion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -376,7 +377,7 @@ export const AuthFormCard = React.memo(function AuthFormCard(props: AuthFormCard
       </div>
 
       <p className="mt-6 text-center text-[10px] text-white/20 font-bold uppercase tracking-[0.3em]">
-        © 2026 PROMO CHAMPIONS · ALL SYSTEMS NOMINAL
+        © 2026 PROMO CHAMPIONS · v{APP_VERSION} · ALL SYSTEMS NOMINAL
       </p>
     </motion.div>
   );
