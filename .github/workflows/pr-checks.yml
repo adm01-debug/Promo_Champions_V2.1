@@ -174,7 +174,7 @@ jobs:
       # O gerador decide quais objetos a sonda de migration verifica em produção —
       # regressão silenciosa nele faz a sonda mentir sobre o que foi aplicado.
       - name: Testes dos guards de pin, de execução de processo e do gerador de probes
-        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs
+        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs
 
   # Gate de higiene de migrations (pacote auditoria DB/integridade):
   # nomenclatura ^\d{8,14}_.*\.sql$, versões únicas, sem arquivo vazio; em PR,
@@ -343,6 +343,21 @@ jobs:
       # total acima da baseline reprova a PR, e a baseline só desce.
       - name: Deno type-check (supabase/functions, ratchet)
         run: node scripts/check-deno-types.mjs
+
+      # Etapa 161 (A-114): `supabase/config.toml` declara `verify_jwt` por funcao,
+      # mas quem decide no gateway e o estado publicado. Uma funcao com
+      # `verify_jwt = false` publicada como `true` (ou o contrario) nao aparecia em
+      # nenhum gate — foi assim que a divergencia da etapa 160 aconteceu.
+      # AVISO de proposito nesta primeira semana (a etapa pede "comece como aviso,
+      # promova a bloqueio"): `continue-on-error` + exit 0 por padrao. Para bloquear,
+      # troque a linha por `node scripts/check-public-surface.mjs --strict` e remova
+      # o `continue-on-error`. Sem `SUPABASE_ACCESS_TOKEN` o script sai 0 com aviso.
+      # A-58: o segredo fica no step, nunca no `env:` do job.
+      - name: Superficie publica x config.toml (etapa 161, aviso)
+        continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/check-public-surface.mjs
 
   # Suíte Deno completa das edge functions. Antes só cron-failure-alerter
   # rodava (cron-monitoring.yml); os outros ~80 arquivos *_test.ts/*.test.ts

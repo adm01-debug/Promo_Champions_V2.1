@@ -193,7 +193,7 @@ Exemplo:
 - [ ] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
 - [A] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa [registrada em `docs/DEAD_TABLES.md` A.1: migration `20260104182000:4`, zero `DROP`, ausente de `schema.sql` e sem consumidor; decisão: manter a migration, sem DDL nova]
 - [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV** — parcial: a medição de 07/12 (7 abertas, 21 fechadas de 28) está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`; o `config.toml` segue sem alinhar (decisão do dono) e `receive-catalog-sync` (#1161) não foi medida
-- [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
+- [A] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV** — `scripts/check-public-surface.mjs` compara `verify_jwt` de `supabase/config.toml` (32 funções declaradas, ausência = `true`) com o estado publicado na Management API e classifica em divergente / não-declarada / não-publicada; `scripts/check-public-surface.test.mjs` (7 casos, `node --test`) prova os três veredictos; **aviso** no `pr-checks.yml` (`continue-on-error`, segredo no step — A-58), promove a bloqueio com `--strict`. Provado por fixture: coerente → exit 0, `log-web-vitals` publicado como `true` → acusa e `--strict` → exit 1. NÃO VERIFICADO contra a Management API real (o `SUPABASE_ACCESS_TOKEN` do arquivo de credenciais não responde). Regra 8 (workflow de CI) — PR aberta para o dono.
 
 ## Onda 6 — Performance e escala
 
