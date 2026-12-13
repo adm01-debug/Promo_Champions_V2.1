@@ -26,7 +26,7 @@ interface WallOfFameProps {
 }
 
 const WallOfFameComponent: FC<WallOfFameProps> = ({ salespersonId }) => {
-  const { kudos, isLoading, sendKudos, KUDOS_TYPES } = useKudos();
+  const { kudos, isLoading, isError, sendKudos, KUDOS_TYPES } = useKudos();
   const [toId, setToId] = useState('');
   const [message, setMessage] = useState('');
   const [kudosType, setKudosType] = useState('recognition');
@@ -153,7 +153,19 @@ const WallOfFameComponent: FC<WallOfFameProps> = ({ salespersonId }) => {
       </AnimatePresence>
 
       {/* Kudos Feed */}
-      {kudos.length === 0 ? (
+      {isError ? (
+        <Card className="border-dashed">
+          <CardContent className="p-8 text-center">
+            <Star className="h-10 w-10 mx-auto text-destructive/30 mb-3" />
+            <p className="text-sm font-medium">
+              Não foi possível carregar o Wall of Fame
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Tente novamente em instantes.
+            </p>
+          </CardContent>
+        </Card>
+      ) : kudos.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="p-8 text-center">
             <Star className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
