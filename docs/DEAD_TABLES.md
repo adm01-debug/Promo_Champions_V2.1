@@ -191,3 +191,20 @@ testes), e as do lote `20261215143417` (preco, estoque, experimentos, `ab_tests`
 ganharam caminho de escrita sob RLS. Por isso a migration foi reescrita como **no-op desarmado**: a secao D fica
 como historico, nao como fila de execucao. Remocao real de tabela morta volta a exigir o rito da secao C
 (30 dias de observacao + medicao nova) e nasce como migration propria, curta.
+
+### Divergencia do ledger: `call_tracking` (etapa 159)
+
+`supabase/migrations/20260104182000_additional_tables.sql` cria `public.call_tracking` e **nenhum arquivo do
+repositorio** tem `DROP TABLE ... call_tracking`. A tabela nao existe em producao (`GET /rest/v1/call_tracking`
+devolve 404 `PGRST205`), nao esta em `supabase/schema.sql` nem em `banco.json`, e nada no codigo a consome: o
+Twilio grava em `twilio_call_sessions`.
+
+Mesmo assim a versao consta no ledger de migrations, porque
+`20261117090000_marca_594_migrations_como_aplicadas.sql:20-22` marcou **594 migrations em bloco** — inclusive as
+que nunca rodaram. Consequencia pratica: um ambiente novo montado a partir do ledger (`supabase db push`) recria
+`call_tracking`, enquanto producao nao a tem. A divergencia fica registrada aqui para que essa diferenca nao
+surpreenda na proxima montagem.
+
+Nao crie a tabela "para alinhar": objeto morto e pior que divergencia documentada. Se a decisao for limpar, o
+caminho e migration propria com `DROP TABLE IF EXISTS public.call_tracking;` — sem efeito em producao, apenas
+alinhando o que o ledger reconstroi.
