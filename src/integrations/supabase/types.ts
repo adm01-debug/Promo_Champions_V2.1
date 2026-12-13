@@ -25463,6 +25463,18 @@ export type Database = {
           oldest_kept: string
         }[]
       }
+      fn_commission_rate_for: {
+        Args: { p_salesperson_id: string; p_category?: string; p_amount?: number }
+        Returns: number | null
+      }
+      fn_commission_rates_for_salespeople: {
+        Args: { p_ids: string[] }
+        Returns: {
+          salesperson_id: string
+          rule_id: string
+          percentage: number
+        }[]
+      }
       fn_convert_quote_to_sale: { Args: { _quote_id: string }; Returns: Json }
       fn_cron_expected_interval: {
         Args: { _schedule: string }
