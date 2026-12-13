@@ -1761,6 +1761,23 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts (schema:regen). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "check-public-surface",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-public-surface.mjs",
+        "scripts/check-public-surface.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-public-surface.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Confere a superficie publica das edge functions contra o verify_jwt de supabase/config.toml. Executado direto por pr-checks.yml (job de superficie) e pela suite em node --test; registrado aqui apenas para o doctor enxergar a proveniencia do script, criado na etapa 161 sem registro."
     }
   ],
   "ci": [
