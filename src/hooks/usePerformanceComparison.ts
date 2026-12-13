@@ -37,36 +37,52 @@ export const usePerformanceComparison = (timeframe: number = 30) => {
       startDate.setDate(startDate.getDate() - timeframe);
 
       // Get active salespeople
-      const { data: salespeople } = await supabase
+      const { data: salespeople, error: salespeopleError } = await supabase
         .from('salespeople')
         .select('id, name, role, avatar_url')
         .eq('is_active', true);
 
+      // error descartado aqui fazia o comparativo de performance sair vazio
+      // ("Nenhum dado disponível") em qualquer falha de leitura, igual a uma
+      // equipe sem vendedor ativo.
+      if (salespeopleError) throw salespeopleError;
+
       if (!salespeople || salespeople.length === 0) return [];
 
       // Get sales in timeframe
-      const { data: sales } = await supabase
+      const { data: sales, error: salesError } = await supabase
         .from('sales')
         .select('id, amount, status, salesperson_id, created_at')
+        // Venda apagada (soft delete) nao pode contar na receita/rank do
+        // vendedor, mesmo padrao ja aplicado em activities abaixo.
+        .is('deleted_at', null)
         .gte('created_at', startDate.toISOString());
 
+      if (salesError) throw salesError;
+
       // Get activities
-      const { data: activities } = await supabase
+      const { data: activities, error: activitiesError } = await supabase
         .from('activities')
         .select('id, salesperson_id')
         .is('deleted_at', null)
         .gte('created_at', startDate.toISOString());
 
+      if (activitiesError) throw activitiesError;
+
       // Get deal outcomes
-      const { data: outcomes } = await supabase
+      const { data: outcomes, error: outcomesError } = await supabase
         .from('deal_outcomes')
         .select('salesperson_id, outcome')
         .gte('created_at', startDate.toISOString());
 
+      if (outcomesError) throw outcomesError;
+
       // Get goals for progress
-      const { data: goals } = await supabase
+      const { data: goals, error: goalsError } = await supabase
         .from('sales_goals')
         .select('salesperson_id, goal_amount');
+
+      if (goalsError) throw goalsError;
 
       const metrics: SalespersonPerformance[] = salespeople
         .map(sp => {
