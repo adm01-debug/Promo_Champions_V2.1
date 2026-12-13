@@ -2,11 +2,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
 import { isWonSaleStatus } from '@/constants';
-import {
-  CHAVES_PREMISSAS_ROI,
-  lerPremissasROI,
-  type PremissasROILidas,
-} from '@/lib/roiPremissas';
+import { CHAVES_PREMISSAS_ROI, lerPremissasROI } from '@/lib/roiPremissas';
 
 interface SalespersonROI {
   id: string;
