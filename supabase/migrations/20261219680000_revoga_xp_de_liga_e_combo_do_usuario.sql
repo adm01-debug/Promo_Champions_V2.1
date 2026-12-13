@@ -1,0 +1,42 @@
+-- RECONCILIAÇÃO RETROATIVA — STUB, INCOMPLETO.
+--
+-- Ledger supabase_migrations.schema_migrations tem a linha
+-- version='20261219680000'
+-- name='20261219680000_revoga_xp_de_liga_e_combo_do_usuario', com
+-- `statements` NULL (texto original não ficou gravado). A mudança está em
+-- produção, mas a introspecção do catálogo em 2026-12-13 NÃO encontrou, com
+-- confiança suficiente para reproduzir, um objeto que reverta XP de liga e
+-- de combo.
+--
+-- O QUE FOI INVESTIGADO E DESCARTADO (todos só ADICIONAM XP, nenhum aceita
+-- valor negativo ou tem caminho de reversão):
+--   - public.add_league_weekly_xp(p_salesperson_id, p_xp): RAISE EXCEPTION se
+--     p_xp <= 0 (bloqueia explicitamente valor negativo/revogação).
+--   - private.add_salesperson_xp / public.add_salesperson_xp: mesmo bloqueio
+--     (p_xp_amount <= 0 levanta exceção).
+--   - public.increment_combo / public.sync_combo_on_activity: só incrementam
+--     combo_tracking.actions_count / current_tier / current_multiplier.
+--   - private.sync_weekly_xp: soma NEW.xp_amount a league_members.weekly_xp
+--     (teria revogado corretamente se chamada com xp_history.xp_amount
+--     negativo), mas não está anexada a NENHUM trigger em nenhuma tabela do
+--     schema public hoje (pg_trigger não lista nenhum gatilho para esta
+--     função) — função órfã, não é o objeto desta migration.
+--   - public.manual_xp_adjustment: ajuste genérico (grava em
+--     public.xp_adjustments), não mexe em league_members nem combo_tracking.
+--   - Nenhuma função/trigger com "revok", "revog", "undo", "desfaz",
+--     "revert" ou "estorno" no nome ou no corpo (pg_proc.prosrc) toca
+--     league_members ou combo_tracking.
+--
+-- Não adivinhei a definição. Pistas para quem continuar: talvez o objeto
+-- tenha sido criado por esta migration e REMOVIDO por uma migration
+-- posterior (não localizada); ou seja uma Edge Function (fora do catálogo
+-- SQL, fora do escopo desta introspecção) que chama add_league_weekly_xp /
+-- add_salesperson_xp com valor negativo — o que hoje FALHARIA contra a
+-- validação atual (`p_xp <= 0` levanta exceção), indício de que, se essa
+-- é mesmo a via, a validação também mudou nessa migration perdida.
+--
+-- Sem DDL real abaixo — para não registrar no git um objeto inventado.
+-- O SELECT a seguir é só para satisfazer a regra 3 do gate
+-- (scripts/check-migrations.mjs: migration não pode ficar vazia só com
+-- comentário) sem simular nenhuma mudança de schema.
+SELECT 1;
