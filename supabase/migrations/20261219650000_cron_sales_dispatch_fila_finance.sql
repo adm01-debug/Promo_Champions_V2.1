@@ -1,4 +1,14 @@
 -- ============================================================================
+-- VERSAO TROCADA EM 13/12/2026: 20261214130000 -> 20261219650000.
+--   Este arquivo nunca rodou em producao. A versao 20261214130000 ja estava no
+--   ledger como a migration da roleta (apply de 08/12/2026, run 48186204280:
+--   "MIGRATION_FILE: 20261214130000_premios_da_roleta_configuraveis.sql"); a
+--   roleta foi renomeada depois para 20261215000100, mas o apply oficial pula
+--   versao ja registrada, entao o cron de vendas ficou sem aplicar e a fila
+--   sales_outbox sem quem a drene. Conteudo abaixo inalterado. A lista de
+--   timeouts e a mesma da ultima definicao (20261208530000) mais sales-dispatch.
+-- ============================================================================
+-- ============================================================================
 -- Fecha o trabalho parcial da fila de vendas Champions -> Promo Finance.
 --
 -- CAUSA: regressao por reescrita de migration (perda de trabalho de agente).
