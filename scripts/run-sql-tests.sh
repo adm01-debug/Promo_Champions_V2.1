@@ -157,6 +157,14 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/db01_default_acl_assertions.sql || rc=1
 
+  # Etapa 029: nenhuma das tabelas ja fechadas pode voltar a aceitar `anon`.
+  # O teste existe desde a etapa 025 mas nunca rodava em lugar nenhum -- era a
+  # guarda que faltava para as etapas 025/026/027 nao se desfazerem sozinhas com
+  # o default ACL do Supabase. Respeita `-- pre-migration:` (report_embed_tokens)
+  # e so vale depois que as revogacoes correspondentes estiverem em producao.
+  echo "[sql-tests] remote — grant_anon_nucleo_de_negocio_assertions.sql (grant anonimo nao volta nas tabelas fechadas)"
+  remote_suite_psql grant_anon_nucleo_de_negocio_assertions.sql --single-transaction || rc=1
+
   # Transacional (BEGIN/ROLLBACK proprio), por isso sem --single-transaction.
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
   remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
