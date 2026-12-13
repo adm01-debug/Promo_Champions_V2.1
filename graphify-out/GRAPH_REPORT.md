@@ -1,4 +1,4 @@
-# Graph Report - deplock  (2026-12-12)
+# Graph Report - guardconsole  (2026-12-12)
 
 ## Corpus Check
 - 4428 files · ~3,407,375 words
@@ -6,7 +6,7 @@
 - Unclassified: 31 file(s) not represented in the graph (top: (none) 10, .csv 8, .toml 6)
 
 ## Summary
-- 31513 nodes · 90747 edges · 1467 communities (1038 shown, 429 thin omitted)
+- 31514 nodes · 90747 edges · 1468 communities (1038 shown, 430 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1106 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
@@ -1128,6 +1128,7 @@
 - 20261214090000_limpa_territorios_de_residuo_de_teste.sql
 - revoga_anon_em_ddl_assertions.sql
 - promo-champions-graphify-tools
+- enforceConsoleGuard
 
 ## God Nodes (most connected - your core abstractions)
 1. `Card` - 1656 edges
@@ -1156,7 +1157,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1467 total, 429 thin omitted)
+## Communities (1468 total, 430 thin omitted)
 
 ### Community 0 - "schema.sql"
 Cohesion: 0.01
@@ -5311,9 +5312,9 @@ Cohesion: 0.67
 Nodes (3): 2.1 Sessão 1 (baseline original — SHA `56cf2306`), 2.2 Sessão 3 — Baseline fresco após fix do package-lock.json (2026-10-22), 2. Baseline — Antes das correções (ambiente local, 2026-10-22)
 
 ## Knowledge Gaps
-- **9 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 13257 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **429 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+5 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 13258 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **430 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -5321,7 +5322,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `react` connect `react` to `Badge`, `CardContent`, `lucide-react`, `Button`, `useReducedMotion`, `Label`, `Input`, `@tanstack/react-query`, `QuotaRiskTable.tsx`, `chart.tsx`, `WebhookSubscriptionsPanel.tsx`, `formatBRL`, `card.tsx`, `AlertDialogAction`, `vitest`, `constants/index.ts`, `RecordingSummaryDrawer.tsx`, `lazyPages.ts`, `Card`, `Switch`, `PageTransition`, `useAuth`, `RiskCompareModal.tsx`, `RaceTransitionWrapper.tsx`, `global.d.ts`, `AccountBasedSelling.tsx`, `useAccounts.test.tsx`, `useWinLossViewPrefs.ts`, `package.json`, `TableRow`, `@testing-library/dom`, `PipelineBoard.tsx`, `react-router-dom`, `sonner`, `saudeOperacional.ts`, `getLocalISODate`, `ArenaCompetitiva.tsx`, `RaceArena.tsx`, `AutoRouteDialog.tsx`, `CredentialsSourceFilterContext.tsx`, `@testing-library/user-event`, `AppSidebar.tsx`, `CarCustomizer.tsx`, `WebhookAttemptSliceDrawer.tsx`, `useWinLossSalespersonScore.ts`, `useAutomationWorkflows.test.tsx`, `useSalesEnablement.test.tsx`, `ref_node_url`, `chunkedIn.ts`, `AIEmailComposerDialog.tsx`, `RevenueIntelligenceHub.tsx`, `App.tsx`, `useRevenueIntelligenceHub.ts`, `FalhasDeLoginPanel.tsx`, `fetchAllRows`, `useSalesEnablement.ts`, `Client360View.tsx`, `SequencesPage.tsx`, `TodaysCadenceTasks.tsx`, `consoleGuard.ts`, `race/index.ts`, `TriggersPanel.tsx`, `ScoreContributionBar.tsx`, `ReplayStatusByIdPanel.tsx`, `WinLossIntelligence.tsx`, `useProductUsage.ts`, `AdminComissoes.tsx`, `CustomerSuccess360Hub.tsx`, `AdminRegrasDePrecoPage.tsx`, `RaceArenaHub.tsx`, `RaceLeaderboardEntry`, `PersonalAssistantSummaryCard.tsx`, `bi-helpers.ts`, `ReportSchedulesPanel.tsx`, `MainLayout.tsx`, `deal-intelligence/BuyingCommitteeCard.tsx`, `CommandPalette.tsx`, `BriefingHub.tsx`, `navigationGuard.ts`, `CohortAnalysesPanel.tsx`, `useWeeklyChallenges.ts`, `ProtectedRoute`, `Clientes.tsx`, `PlatformDiagnosticsPanel.test.tsx`, `ScenarioForecastChart.tsx`, `useSalespersonXP.ts`, `gamified-toast.tsx`, `usePowerDialer.test.tsx`, `webVitals.ts`, `WebhookHealthPanel.tsx`, `racePreferences.ts`, `PageLoadingSkeleton.tsx`, `usePrizeWheel.ts`, `useSalesAssistant.test.tsx`, `useScrollRestoration.ts`, `useSLATracking.test.ts`, `AdminAuditoriaPremiacoes.tsx`, `EmbeddedReportByTokenPage.tsx`, `TaskCatalogManager.tsx`, `GerenciarPremios.tsx`, `ObjectionHandlingCard.tsx`, `RevenueForecastHub.tsx`, `WorkflowsPage.tsx`, `useDashboardKPIsPeriod.ts`, `DealHealthCard.tsx`, `EscuderiasAdmin.tsx`, `WebhooksPage.tsx`, `CoachingScorecardCard.tsx`, `DashboardLayoutEditor.tsx`, `useApprovalWorkflows.test.tsx`, `AccountDetail.tsx`, `useAssetsEfficiency.ts`, `TaskQueue.tsx`, `QuestionQualityCard.tsx`, `useSalesBattles.test.tsx`, `useUpdateOwnSale.ts`, `useSupplierMutations.test.tsx`, `useQueryPerformance.ts`, `FunnelReportView.tsx`, `WebhookDeliveriesDrawer.tsx`, `useRetryMutation.ts`, `AIAgents.tsx`, `CoachingGapByRepTable.tsx`, `GerenciarLigas.tsx`, `ExpansionPlaybooksPanel.tsx`, `AdminPremiacoes.tsx`, `AdminRankingApiPlaygroundPage.tsx`, `ForecastDealsTable.tsx`, `WebhookDeadLetterPanel.tsx`, `ComiteDeCompraCard.tsx`, `LeadRoutingPage.tsx`, `DealTimeline.tsx`, `MomentosCriticos.tsx`, `EligibleBonusesCard.tsx`, `QualificacaoMqlCard.tsx`, `AdminExperimentosPage.tsx`, `ActivityItemRow.test.tsx`, `EdgeRetryTimeSeriesChart.tsx`, `JsonbPiiScanPanel.test.tsx`, `CoachingActionsList.tsx`, `PlaybookFormDialog.test.tsx`, `RecoveryRateCard.tsx`, `Fireworks.tsx`, `RaceCar.tsx`, `useCompetitorMarketIntel.test.tsx`, `useWeeklyChallenges.test.tsx`, `useLegacy2FA.test.tsx`, `useIdleTimeout.ts`, `AtRiskDealsFromPatterns.tsx`, `customer-success/CustomerSuccessHub.tsx`, `WinLossDealsDrawer.tsx`, `useExperiments.ts`, `useUserRoles.test.ts`, `useAsyncReplayQueue.ts`, `CadenceReportPanel.tsx`, `useElevenLabsVoice.ts`, `MinhaAtividadeSeguranca.tsx`, `WinLossFilterState`, `useSyncedSetting.ts`, `CampaignDeliveryLatencyCard.tsx`, `AdminCreditAnalysisPage.tsx`, `useAuthForm.ts`, `useAtRiskSettings.ts`, `useTerritories.ts`, `RaceControlPanel.tsx`, `formatBRL`, `nlqHelpers.ts`, `useHistoricalBenchmark.test.tsx`, `useMarkupMinSamplePreference.ts`, `useInactiveDeals.test.tsx`, `EngagementScoreTrendCard.tsx`, `ThemeCustomizer.tsx`, `WinLossAnalysisPage.tsx`, `useOnboardingJourneys.ts`, `useUsageAnalytics.ts`, `ProspectCadenceControls.tsx`, `SkillMaturityMatrix.tsx`, `useLeagues.ts`, `useActivities.test.tsx`, `useVoiceConsent.test.tsx`, `useFailedDrafts.test.tsx`, `useContactFrequencyRules.test.tsx`, `SellerMapPanel.tsx`, `ProviderConnectionDialog.tsx`, `useDealVelocity.ts`, `ClickToCallButton.tsx`, `useEmailEngagementScore.ts`, `PreloadLink.tsx`, `ProductStockHistoryDialog.tsx`, `useWebAuthn.ts`, `DeletedRecordsPanel.tsx`, `RegistrarAvancoMetaDialog.tsx`, `DevKpiDebugPanel.tsx`, `useFormDraft.test.tsx`, `RaceArenaHeader.tsx`, `RaceCarsLayer.tsx`, `CalibrationVarianceTable.tsx`, `FollowUpInteligente.tsx`, `CommissionRules.tsx`, `useSDRPerformanceSettings.ts`, `InsightExplainPopover.tsx`, `Index.test.tsx`?**
   _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **What connects `PATH`, `@/views/Home.vue`, `RFC-4180` to the rest of the system?**
-  _9 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `schema.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.0051118273556350294 - nodes in this community are weakly interconnected._
 - **Why does `now()` connect `now` to `.collect`, `Índice`, `As 3 telas que a reescrita de `main` descartou — 17/11/2026`?**
