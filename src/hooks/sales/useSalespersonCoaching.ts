@@ -37,25 +37,30 @@ export const useSalespersonCoaching = (salespersonId: string | null) => {
       if (!salespersonId) return null;
 
       // Get salesperson info
-      const { data: sp } = await supabase
+      const { data: sp, error: spError } = await supabase
         .from('salespeople')
         .select('id, name, avatar_url')
         .eq('id', salespersonId)
         .single();
 
+      if (spError) throw spError;
       if (!sp) return null;
 
       // Get their sales
-      const { data: sales } = await supabase
+      const { data: sales, error: salesError } = await supabase
         .from('sales')
         .select('id, amount, status, created_at')
         .eq('salesperson_id', salespersonId);
 
+      if (salesError) throw salesError;
+
       // Get deal outcomes
-      const { data: outcomes } = await supabase
+      const { data: outcomes, error: outcomesError } = await supabase
         .from('deal_outcomes')
         .select('outcome, reason')
         .eq('salesperson_id', salespersonId);
+
+      if (outcomesError) throw outcomesError;
 
       // Get activities.
       // Filtrar por vendedor NAO resolve: um unico vendedor concentra 2.000
@@ -71,9 +76,11 @@ export const useSalespersonCoaching = (salespersonId: string | null) => {
         { label: 'useSalespersonCoaching:activities' }
       );
 
-      const { data: allTeamOutcomes } = await supabase
+      const { data: allTeamOutcomes, error: teamOutcomesError } = await supabase
         .from('deal_outcomes')
         .select('outcome, salesperson_id');
+
+      if (teamOutcomesError) throw teamOutcomesError;
 
       const allSales = sales || [];
       const allOutcomes = outcomes || [];
