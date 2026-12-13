@@ -51,7 +51,7 @@ const DealPreviewCardInner = function DealPreviewCard({
 }: DealPreviewCardProps) {
   const [showHistory, setShowHistory] = useState(false);
 
-  const { data: dealDetails } = useQuery({
+  const { data: dealDetails, isError: historyUnavailable } = useQuery({
     queryKey: ['deal-preview-details', dealId],
     queryFn: async () => {
       const [saleRes, activityRes, stageRes] = await Promise.all([
@@ -110,33 +110,39 @@ const DealPreviewCardInner = function DealPreviewCard({
             : 'border-primary/20 bg-primary/5'
       )}
     >
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div
-              className={cn(
-                'inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-medium mb-2 cursor-help',
-                riskLevel.bgColor,
-                riskLevel.color
-              )}
-            >
-              {riskLevel.icon}
-              {riskLevel.label}
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-[200px]">
-            <p className="font-medium mb-1 text-xs">Análise de Risco</p>
-            <ul className="text-[10px] space-y-0.5">
-              {riskLevel.reasons.map((reason, i) => (
-                <li key={i} className="flex items-start gap-1">
-                  <span className="text-muted-foreground">•</span>
-                  {reason}
-                </li>
-              ))}
-            </ul>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      {historyUnavailable ? (
+        <p className="text-[10px] text-muted-foreground mb-2">
+          Não foi possível ler o histórico deste negócio — análise de risco indisponível.
+        </p>
+      ) : (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-medium mb-2 cursor-help',
+                  riskLevel.bgColor,
+                  riskLevel.color
+                )}
+              >
+                {riskLevel.icon}
+                {riskLevel.label}
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-[200px]">
+              <p className="font-medium mb-1 text-xs">Análise de Risco</p>
+              <ul className="text-[10px] space-y-0.5">
+                {riskLevel.reasons.map((reason, i) => (
+                  <li key={i} className="flex items-start gap-1">
+                    <span className="text-muted-foreground">•</span>
+                    {reason}
+                  </li>
+                ))}
+              </ul>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
 
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex-1 min-w-0">
@@ -185,7 +191,9 @@ const DealPreviewCardInner = function DealPreviewCard({
                   addSuffix: false,
                   locale: ptBR,
                 })
-              : 'Sem atividade',
+              : historyUnavailable
+                ? '-'
+                : 'Sem atividade',
             color: 'amber-500',
             title: dealDetails?.lastActivity
               ? ACTIVITY_TYPE_LABELS[dealDetails.lastActivity.activity_type]
@@ -206,7 +214,7 @@ const DealPreviewCardInner = function DealPreviewCard({
         ))}
       </div>
 
-      {status !== 'closed_won' && status !== 'closed_lost' && (
+      {status !== 'closed_won' && status !== 'closed_lost' && !historyUnavailable && (
         <div
           className={cn(
             'mt-3 p-2 rounded-md border text-xs',
