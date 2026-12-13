@@ -322,3 +322,8 @@ export function useHourlySuccessProbability() {
     staleTime: 30 * 60 * 1000,
   });
 }
+
+// Etapa 134 (A-98): o funil de prospeccao tem uma unica implementacao, em
+// hooks/sdr/useProspectingFunnel. Reexportado aqui para preservar os
+// consumidores que ainda importam deste modulo.
+export { PROSPECTING_FUNNEL_WINDOW_DAYS, useProspectingFunnel } from '@/hooks/sdr/useProspectingFunnel';

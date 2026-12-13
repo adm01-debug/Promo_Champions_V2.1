@@ -291,6 +291,24 @@ const VendedorDashboard = () => {
       ? Math.max(0, (goal - totalRevenue) / daysRemaining)
       : 0;
 
+  // Etapa 1295: o id da URL precisa ser UUID antes de virar filtro de API.
+  if (!aguardandoPapel && acesso === 'id-invalido') {
+    return (
+      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-section-title mb-2">Identificador de vendedor inválido</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            O link usado n?o cont?m um identificador v?lido. Volte para a lista de vendedores.
+          </p>
+          <Link to="/vendedores">
+            <Button variant="outline">Voltar para Vendedores</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!aguardandoPapel && acesso === 'sem-acesso') {
     return (
       <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
