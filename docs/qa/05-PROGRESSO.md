@@ -241,7 +241,7 @@ Exemplo:
 - [A] 196 — Revogar o grant anônimo — lote de administração e configuração — onda 8 — Média · **APROV** — PR #1304, migration 20261219520000: 5 tabelas; idem (app_settings nao existe em producao, ficou fora); PR #1304
 - [A] 197 — Revogar o grant anônimo — lote de atividades, agenda e notificações — onda 8 — Média · **APROV** — PR #1304, migration 20261219530000: 5 tabelas; idem; PR #1304
 - [A] 198 — Revogar o grant anônimo — lote de as tabelas restantes — onda 8 — Média · **APROV** — PR #1304, migration 20261219540000: 297 tabelas restantes; idem; PR #1304
-- [A] 199 — Remover gatilhos duplicados de `updated_at` — as 25 tabelas de maior volume de escrita — onda 8 — Média · **APROV** — migration `20261219570000_dedup_triggers_updated_at_e_indices.sql` remove 46 gatilhos de `updated_at` excedentes e 27 indices duplicados; medido no catalogo real, nao na spec: 219 tabelas tinham gatilho de `updated_at` em 265 gatilhos, 44 tabelas com repeticao (32 pares da mesma funcao + 12 pares com funcoes equivalentes) e 27 grupos de indice com `indexdef` identico — a spec falava em 111 tabelas e 14 grupos. Depois da migration: 219 gatilhos para 219 tabelas (1 por tabela) e 1753 indices, nenhum par remanescente; `updated_at` provado ainda atualizando em `companies` e `workspace_accounts` (UPDATE dentro de transacao, ROLLBACK); `supabase/tests/dedup_updated_at_e_indices_assertions.sql` fixa o resultado e reprova quando um par volta (DDL: aguardando aplicacao em producao)
+- [A] 199 — Remover gatilhos duplicados de `updated_at` — as 25 tabelas de maior volume de escrita — onda 8 — Média · **APROV** — migration `20261219570000_dedup_triggers_updated_at_e_indices.sql` remove 46 gatilhos de `updated_at` excedentes e 27 indices duplicados; medido por replay das migrations num banco local (`_tmp/copilot/sb`, nao em producao — producao nao tem SQL alcancavel nesta sessao), e nao na spec: 219 tabelas tinham gatilho de `updated_at` em 265 gatilhos, 44 tabelas com repeticao (32 pares da mesma funcao + 12 pares com funcoes equivalentes) e 27 grupos de indice com `indexdef` identico — a spec falava em 111 tabelas e 14 grupos. Depois da migration: 219 gatilhos para 219 tabelas (1 por tabela) e 1753 indices, nenhum par remanescente; `updated_at` provado ainda atualizando em `companies` e `workspace_accounts` (UPDATE dentro de transacao, ROLLBACK); `supabase/tests/dedup_updated_at_e_indices_assertions.sql` fixa o resultado e reprova quando um par volta (DDL: aguardando aplicacao em producao; os nomes vem do replay das migrations, entao `IF EXISTS` cobre o caso de o catalogo de producao divergir — aplicar e conferir a contagem)
 - [A] 200 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV** — fechada pela mesma migration da 199 (nenhuma tabela ficou com dois gatilhos)
 - [A] 201 — Remover gatilhos duplicados de `updated_at` — as 30 seguintes — onda 8 — Média · **APROV** — fechada pela mesma migration da 199
 - [A] 202 — Remover gatilhos duplicados de `updated_at` — as restantes — onda 8 — Média · **APROV** — fechada pela mesma migration da 199
@@ -353,6 +353,7 @@ Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída
 | Etapa | O que medir                                                                      | Resultado | Data |
 | ----- | -------------------------------------------------------------------------------- | --------- | ---- |
 | 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
+| 037   | quantos objetos de produção faltam em `supabase/schema.sql`                     | 48 de 456 (todos com origem em migration do repo; 0 objetos do arquivo ausentes de produção) | 12/12 |
 | 087   | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe)       |           |      |
 | 153   | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150)                |           |      |
 | 163   | classificação das 101 consultas sem limite                                       |           |      |
@@ -436,3 +437,49 @@ conectável e sem Management API.
 Destravar exige uma das duas coisas, ambas fora do código: **resetar a senha do banco** no
 painel do Supabase e atualizar o secret `SUPABASE_DB_PASSWORD`, ou **usar um token de acesso
 pessoal com privilégio de organização** para a Management API.
+
+## Nota de medição — etapa 037 (`schema.sql` × produção)
+
+**Executado em 12/12/2026** contra a produção pelo único caminho que responde
+nesta sessão: o OpenAPI do PostgREST (`/rest/v1/` com
+`Accept: application/openapi+json` e a `secret key`), que lista toda tabela,
+view e função exposta do schema `public`.
+
+**Resultado: 456 objetos em produção × 408 no `supabase/schema.sql`.**
+
+- Objetos de produção ausentes no arquivo: **48** — `activities_active`,
+  `call_sentiment_summary`, `client_purchase_seasonality`, `clients_active`,
+  `coaching_impact_metrics`, `competitive_ranking`, `contact_best_send_window`,
+  `conversation_insights_summary`, `credit_outbox`, `cron_job_last_run`,
+  `cron_job_last_run_cursor`, `designs_inbound`, `engagement_score_leaderboard`,
+  `follow_up_audit_view`, `internal_edge_job_allowlist`, `latest_briefing_view`,
+  `mv_competitive_ranking`, `prize_wheel_prizes`, `race_leaderboard_view`,
+  `race_rivalries_view`, `race_spectator_view`, `report_embed_rate`,
+  `revenue_forecast_view`, `sales_outbox`, `sales_with_markup`,
+  `salespeople_public`, `sequence_variant_performance`, `supply_outbox`,
+  `tasks_active`, `v_active_activities`, `v_active_clients`,
+  `v_active_products`, `v_active_suppliers`, `v_active_teams`,
+  `v_deleted_clients`, `v_pipeline_coverage_summary`, `v_platform_slo`,
+  `v_platform_wal_health`, `v_quote_conversion_history`,
+  `v_quote_conversion_metrics_daily`, `v_quote_to_sale_invariants`,
+  `v_rate_limit_blocked_sellers`, `v_security_definer_exposure`,
+  `v_web_vitals_p75`, `web_vitals_p75_last7d`, `webhook_outbox`,
+  `winloss_webhook_outbox`.
+- Objetos do arquivo que não existem em produção: **0** — o arquivo é fiel,
+  está atrasado, não errado.
+- Todos os 48 têm `create table`/`create view` em migration do repo
+  (`20251228000001_add_soft_delete.sql`, `20260831130000_*`, os lotes de
+  outbox, as views de telemetria etc.), então o atraso é do arquivo, não da
+  produção.
+
+**Bloqueio para regenerar:** o gerador oficial
+(`scripts/db/generate-schema-sql.py`) usa a Management API
+(`api.supabase.com/v1/projects/.../database/query`), que devolve **403 —
+"Your account does not have the necessary privileges to access this endpoint"**
+com o token `sbp_` do arquivo de credenciais. Alternativas testadas e
+recusadas: conexão direta em `db.usyxfpqlsspldubptrdl.supabase.co:5432` resolve
+só IPv6 e a rede não tem rota; o pooler da região
+(`aws-0-us-east-2.pooler.supabase.com`, o único que reconhece o tenant) recusa
+a senha do arquivo. Regenerar à mão é proibido pela própria etapa. A guarda
+`npm run schema:fresh` já existe (`scripts/db/check-schema-sql-fresh.mjs`) e
+reprova a PR que abre migration sem tocar o arquivo.
