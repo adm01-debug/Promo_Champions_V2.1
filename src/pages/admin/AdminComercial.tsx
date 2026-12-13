@@ -234,80 +234,17 @@ export default function AdminComercial() {
       status: 'approved' | 'rejected';
       justification?: string;
     }) => {
-      const { data: request, error: fetchError } = await supabase
-        .from('commercial_approval_requests')
-        .select('*')
-        .eq('id', requestId)
-        .single();
-      if (fetchError) throw fetchError;
-
-      if (status === 'approved') {
-        const entityId = request.entity_id as string;
-
-        if (request.type === 'goal') {
-          const values = request.new_values as { amount: number };
-          await supabase.from('sales_goals').upsert(
-            [
-              {
-                salesperson_id: entityId,
-                month: request.competence_month,
-                goal_amount: values.amount,
-              },
-            ],
-            { onConflict: 'salesperson_id,month' }
-          );
-        } else if (request.type === 'scoring_rule') {
-          const values = request.new_values as {
-            weight: number;
-            points_per_unit: number;
-            label: string;
-          };
-          await supabase
-            .from('race_scoring_rules')
-            .update({
-              weight: values.weight,
-              points_per_unit: values.points_per_unit,
-              label: values.label,
-            })
-            .eq('id', entityId);
-        } else if (request.type === 'commission') {
-          const values = request.new_values as { rate: number };
-          await supabase.from('salesperson_commission_configs').upsert(
-            [
-              {
-                salesperson_id: entityId,
-                month: request.competence_month,
-                rate: values.rate,
-              },
-            ],
-            { onConflict: 'salesperson_id,month' }
-          );
-        }
-
-        await supabase.from('audit_logs').insert([
-          {
-            actor_id: user?.id,
-            action: `approved_${request.type}`,
-            entity_type: request.type,
-            entity_id: request.entity_id,
-            changes: {
-              from: request.old_values as Record<string, Json>,
-              to: request.new_values as Record<string, Json>,
-            },
-            metadata: toJson({
-              approval_request_id: requestId,
-              justification,
-            }),
-          },
-        ]);
-      }
-
-      const { error } = await supabase
-        .from('commercial_approval_requests')
-        .update({ status, approver_id: user?.id })
-        .eq('id', requestId);
-      if (error) throw error;
-    },
+      // Etapa 047: uma unica RPC transacional aplica a mudanca E marca a decisao.
+      // Se a aplicacao falhar (RLS, constraint, rede), nada e marcado e o erro sobe.
+      const { error } = await supabase.rpc(
+        'decide_commercial_approval' as never,
+        {
+          p_request_id: requestId,
+          p_status: status,
+          p_justification: justification ?? null,
+        } as never
+      );
+      if (error) throw error;    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-approvals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-goals'] });
