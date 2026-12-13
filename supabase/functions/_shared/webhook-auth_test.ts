@@ -16,6 +16,8 @@ import {
   verifySendGridSignature,
   verifyZapiToken,
   ZAPI_TOKEN_PARAM,
+  signWebhookPayload,
+  verifyHmacSha256Signature,
 } from "./webhook-auth.ts";
 
 const encoder = new TextEncoder();
@@ -377,4 +379,25 @@ Deno.test("sem token e sem assinatura continua signature_missing", async () => {
   );
   assertEquals(resultado.ok, false);
   if (!resultado.ok) assertEquals(resultado.code, "signature_missing");
+});
+
+Deno.test("assinatura de saida leva timestamp e muda quando so o carimbo muda", async () => {
+  const secret = "segredo-de-saida";
+  const body = '{"event":"quote.approved"}';
+  const first = await signWebhookPayload(secret, body, 1_700_000_000);
+  const second = await signWebhookPayload(secret, body, 1_700_000_060);
+
+  if (first.timestamp !== "1700000000") throw new Error("timestamp errado");
+  if (!/^t=1700000000,v1=[a-f0-9]{64}$/.test(first.signature)) {
+    throw new Error(`formato inesperado: ${first.signature}`);
+  }
+  if (first.signature === second.signature) {
+    throw new Error("assinatura nao muda quando so o timestamp muda");
+  }
+
+  const digest = first.signature.split("v1=")[1];
+  const ok = await verifyHmacSha256Signature(secret, `${first.timestamp}.${body}`, digest);
+  if (!ok) throw new Error("receptor nao valida a formula documentada");
+  const tampered = await verifyHmacSha256Signature(secret, `${first.timestamp}.${body} `, digest);
+  if (tampered) throw new Error("corpo adulterado passou");
 });
