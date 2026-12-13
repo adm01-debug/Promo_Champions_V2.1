@@ -19,13 +19,14 @@ const TERRITORY_COLORS = [
 ];
 
 function TerritoryWarsComponent() {
-  const { data: salesData = [] } = useQuery({
+  const { data: salesData = [], isError: isSalesDataError } = useQuery({
     queryKey: ['territory-wars-sales'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('sales')
         .select('id, client_name, product_name, amount, status, salesperson_id, category')
         .eq('status', 'won');
+      if (error) throw error;
       return data || [];
     },
   });
@@ -254,17 +255,29 @@ function TerritoryWarsComponent() {
         ))}
       </div>
 
-      {territories.length === 0 && (
+      {isSalesDataError ? (
         <Card>
           <CardContent className="p-12 text-center">
-            <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-            <h3 className="text-section-title">Nenhum território ainda</h3>
-            <p className="text-sm text-muted-foreground">
-              Territórios são gerados automaticamente baseados nas vendas por
-              produto/segmento.
-            </p>
+            <MapPin className="h-12 w-12 mx-auto mb-4 text-destructive/50" />
+            <h3 className="text-section-title">
+              Não foi possível carregar os territórios
+            </h3>
+            <p className="text-sm text-muted-foreground">Tente novamente em instantes.</p>
           </CardContent>
         </Card>
+      ) : (
+        territories.length === 0 && (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+              <h3 className="text-section-title">Nenhum território ainda</h3>
+              <p className="text-sm text-muted-foreground">
+                Territórios são gerados automaticamente baseados nas vendas por
+                produto/segmento.
+              </p>
+            </CardContent>
+          </Card>
+        )
       )}
     </div>
   );
