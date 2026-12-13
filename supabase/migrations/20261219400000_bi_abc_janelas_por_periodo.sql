@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Etapa 164 (A-24), segunda parte: as duas janelas comparadas da curva ABC
 -- (recente x anterior, ver ABC_WINDOW_DAYS em useABCAnalysis.ts:50) tambem
 -- saiam de `sales` inteira no navegador.
