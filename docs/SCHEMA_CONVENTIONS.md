@@ -30,6 +30,46 @@ Referenciada pelo CLAUDE.md §1 (regras de migration).
   - `REVOKE ALL ... FROM PUBLIC, anon` + `GRANT` mínimo + checagem de role
     no corpo. Preferir `SECURITY INVOKER` quando possível.
 
+### Tabela de uso exclusivo do serviço: negar por grant **e** por policy
+
+Tabela que só `service_role` lê ou escreve (segredos, caches internos, contadores de cron) recebe **as duas
+camadas**. Grant sozinho cai quando alguém recria o privilégio padrão do `public`; policy sozinha deixa a
+tabela respondendo `200 []` para o papel anônimo e transforma vazamento em "parece vazio".
+
+```sql
+-- 1) grant: nenhum papel de usuário toca a tabela
+REVOKE ALL ON TABLE public.<tabela> FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.<tabela> TO service_role;
+
+-- 2) policy: mesmo que o grant volte, a RLS barra
+ALTER TABLE public.<tabela> ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Deny all access to <tabela>" ON public.<tabela>;
+CREATE POLICY "Deny all access to <tabela>" ON public.<tabela>
+  AS PERMISSIVE FOR ALL TO anon, authenticated
+  USING (false) WITH CHECK (false);
+```
+
+`service_role` bypassa RLS, então o `GRANT` acima é o que mantém a função privilegiada funcionando — e o
+revoke de `PUBLIC` já cobre `anon`/`authenticated`; o segundo nome é redundância explícita, de propósito.
+
+**Nunca remova a policy `USING (false)` ao acrescentar o revoke** — são camadas independentes, e o objetivo é
+justamente as duas. A policy também documenta a intenção para quem abrir a tabela depois.
+
+**Prova de que está certo:** o papel anônimo recebe **401/42501** (`permission denied`), não `200 []`.
+`200 []` significa que a policy barrou mas o grant ficou — a tabela segue na superfície da API.
+
+Estado em 13/12/2026, conferido no repositório:
+
+| Tabela | Grant | Policy | Situação |
+| --- | --- | --- | --- |
+| `geocode_cache` | revogado em `20261001210000_geocode_cache.sql:22` | — | fora da superfície da API (401/42501) |
+| `_internal_secrets` | revogado em `20261219180000_revoga_dml_anonimo_segredos_e_configuracao.sql:36` | `USING (false)` (`supabase/schema.sql:26202-26204`) | as duas camadas — padrão correto |
+| `daily_challenge_rotations` | revogado na mesma migration (`:38`) | `USING (false)` (`supabase/schema.sql:27619-27621`) | as duas camadas — padrão correto |
+
+Falta só o grant do `geocode_cache` e o revoke das outras duas chegarem em produção: a migration
+`20261219180000` está no repositório e entra pelo apply-migration. Depois disso a etapa 182 do plano de QA
+fecha com a verificação `SELECT` de `anon` devolvendo 42501 nas três.
+
 ## updated_at obrigatório
 
 Toda tabela mutável tem trigger:
