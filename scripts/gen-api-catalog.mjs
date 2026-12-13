@@ -20,22 +20,6 @@ const ROUTES_FILE = join(ROOT, 'src', 'routes', 'AppRoutes.tsx');
 const CONFIG = join(ROOT, 'supabase', 'config.toml');
 const OUT = join(ROOT, 'docs', 'API.md');
 
-// Estado verificado ao vivo, não dedutível do código. Atualizar junto com a
-// data da medição — é o que evita alguém integrar contra um endpoint que
-// responde 500 por falta de segredo (etapa QA-233).
-const ESTADO_CONHECIDO = [
-  {
-    nome: 'receive-quote-webhook',
-    estado: 'POST devolve 500 {"error":"Server misconfigured: missing QUOTE_SYNC_API_KEY"} — fail-closed, nenhum evento entra por aqui',
-    acao: 'caminho ativo é `receive-quote-sync` (HMAC, responde 401 missing_signature). Antes de configurar a chave, decidir com o dono qual dos dois o parceiro usa (etapa 048)',
-  },
-  {
-    nome: 'receive-quote-sync',
-    estado: 'POST sem assinatura devolve 401 {"error":"missing_signature"} — ativo e fail-closed',
-    acao: 'é o endpoint de entrada de cotação do parceiro a manter documentado',
-  },
-];
-
 const FIELD_BLOCKLIST = new Set([
   'const', 'let', 'var', 'return', 'await', 'new', 'throw', 'if', 'else',
   'import', 'export', 'function', 'supabase', 'supabaseUrl', 'supabaseKey',
@@ -251,13 +235,6 @@ for (const [dom, list] of [...byDomain.entries()].sort()) {
   }
   lines.push('');
 }
-
-lines.push('## Estado operacional conhecido', '');
-lines.push('Medido ao vivo em 13/12/2026 (etapa QA-233). Auth "detectada" na tabela', 'acima vem do código: um endpoint aqui pode estar desligado por falta de', 'segredo em produção, o que a leitura estática não mostra.', '');
-lines.push('| Endpoint | Estado real medido | O que fazer |');
-lines.push('|----------|--------------------|-------------|');
-for (const e of ESTADO_CONHECIDO) lines.push(`| \`${e.nome}\` | ${esc(e.estado)} | ${esc(e.acao)} |`);
-lines.push('');
 
 lines.push('## Rotas do frontend', '');
 lines.push('Rotas declaradas em `src/routes/AppRoutes.tsx`. `autenticado` = dentro de', '`<ProtectedRoute>`; `admin`/`admin ou gestor` = guarda de papel adicional.', '');
