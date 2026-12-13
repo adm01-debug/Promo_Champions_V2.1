@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44",
+  "sha": "cec7616f9e060ed5eb3cccb514db16d387e30049",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-13 03:57 UTC",
-  "files_total": 4491,
+  "generated_at": "2026-12-13 07:00 UTC",
+  "files_total": 4492,
   "code_files": 4098,
   "code_lines": 580402
  },
@@ -338617,10 +338617,21 @@
   }
  },
  "git": {
-  "sha": "ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44",
+  "sha": "cec7616f9e060ed5eb3cccb514db16d387e30049",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "cec7616",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)",
+    "files": [
+     ".github/workflows/apply-migration.yml",
+     ".github/workflows/deploy.yml",
+     "scripts/db-audit/migrations-bloqueadas.txt"
+    ]
+   },
    {
     "sha": "ee9cf92",
     "date": "2026-12-12",
@@ -338969,15 +338980,6 @@
      "supabase/migrations/20261218150000_sync_quote_rejection_grava_loss_reason.sql",
      "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql"
     ]
-   },
-   {
-    "sha": "2524363",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore: ignora .claude/worktrees/ (infra local do harness, nunca conteúdo de PR) (#1193)",
-    "files": [
-     ".gitignore"
-    ]
    }
   ],
   "hot_files": [
@@ -339034,6 +339036,18 @@
     2
    ],
    [
+    ".github/workflows/apply-migration.yml",
+    1
+   ],
+   [
+    ".github/workflows/deploy.yml",
+    1
+   ],
+   [
+    "scripts/db-audit/migrations-bloqueadas.txt",
+    1
+   ],
+   [
     "tests/e2e/dashboard-navigation.spec.ts",
     1
    ],
@@ -339047,18 +339061,6 @@
    ],
    [
     "src/pages/ImportExport.test.tsx",
-    1
-   ],
-   [
-    "src/pages/ImportExport.tsx",
-    1
-   ],
-   [
-    ".impeccable/hook.cache.json",
-    1
-   ],
-   [
-    "src/test/consoleGuard.test.ts",
     1
    ]
   ]

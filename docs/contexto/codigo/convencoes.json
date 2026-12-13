@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)",
    "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)",
    "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)",
    "System.Collections.Hashtable[1284]",
-   "System.Collections.Hashtable[1292]",
-   "System.Collections.Hashtable[1303]"
+   "System.Collections.Hashtable[1292]"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

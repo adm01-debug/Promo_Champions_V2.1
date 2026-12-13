@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44",
+  "commit": "cec7616f9e060ed5eb3cccb514db16d387e30049",
   "branch": "main",
-  "data_commit": "2026-12-12T23:35:41-03:00",
+  "data_commit": "2026-12-12T23:52:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "cec7616",
+    "data": "2026-12-12",
+    "assunto": "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)"
+   },
    {
     "sha": "ee9cf92",
     "data": "2026-12-12",
@@ -126,11 +131,6 @@
     "sha": "7c6ae9a",
     "data": "2026-12-10",
     "assunto": "docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)"
-   },
-   {
-    "sha": "aa3f3cb",
-    "data": "2026-12-10",
-    "assunto": "fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)"
    }
   ],
   "arquivos_mudados_7d": 832,
@@ -202,16 +202,16 @@
     "mudancas": 30
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 23
-   },
-   {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 23
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 22
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -220,10 +220,6 @@
    {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 9
-   },
-   {
-    "arquivo": "deno.lock",
-    "mudancas": 7
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -238,12 +234,20 @@
     "mudancas": 6
    },
    {
+    "arquivo": "deno.lock",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 5
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -278,11 +282,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/db-backup.yml",
+    "arquivo": ".github/workflows/apply-migration.yml",
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": ".github/workflows/db-backup.yml",
     "mudancas": 4
    },
    {
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
     "mudancas": 4
    }
   ],
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4486,
+  "arquivos_total": 4487,
   "arquivos_codigo": 3238,
   "linhas_codigo": 530105,
   "rotas": 183,
