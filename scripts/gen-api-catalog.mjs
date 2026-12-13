@@ -52,8 +52,10 @@ function domainOf(name) {
 // ---------- verify_jwt no config.toml ----------
 const configTxt = readFileSync(CONFIG, 'utf-8');
 const jwtOff = new Set();
-for (const m of configTxt.matchAll(/\[functions\.([^\]]+)\]\s*\nverify_jwt\s*=\s*false/g)) {
-  jwtOff.add(m[1]);
+// O bloco pode ter comentario entre o cabecalho e a chave, entao a leitura vai
+// ate o proximo cabecalho em vez de exigir verify_jwt na linha seguinte.
+for (const m of configTxt.matchAll(/\[functions\.([^\]]+)\]([\s\S]*?)(?=\n\[|$)/g)) {
+  if (/^\s*verify_jwt\s*=\s*false/m.test(m[2])) jwtOff.add(m[1]);
 }
 
 // ---------- coleta por function ----------
@@ -217,6 +219,27 @@ lines.push('- `JWT do usuário (RLS)` — `getUserClient(req)` valida o token e 
 lines.push('- `segredo interno` — `isAuthorizedCronRequest`/`isInternalServiceRequest`:', '  Authorization service_role ou header `X-Cron-Secret` (jobs pg_cron).');
 lines.push('- `assinatura do provedor` — verificação criptográfica no handler (Twilio,', '  Meta/Evolution, Resend/Svix, SendGrid).');
 lines.push('- `nenhuma detectada no handler` — nenhum padrão conhecido encontrado;', '  confira a function antes de expor/chamar.');
+lines.push('');
+// Secao revisada a mao: o gerador derruba o que nao sabe produzir, e a
+// decisao de "integre com X, nao com Y" nao se tira do codigo-fonte.
+lines.push('## Estado dos endpoints — o que integra e o que não', '');
+lines.push('O catálogo abaixo é **gerado do código-fonte**, então ele lista o que existe no repositório — não o que');
+lines.push('deve ser usado por quem integra. Esta seção é a parte revisada à mão e vale mais que a linha da tabela.', '');
+lines.push('| Situação | Endpoint | O que fazer se você chegou aqui para integrar |');
+lines.push('| --- | --- | --- |');
+lines.push('| **Descontinuado** | `receive-quote-webhook` | **Não integre.** Sem `QUOTE_SYNC_API_KEY` em produção ele responde **500** `{"error":"Server misconfigured: missing QUOTE_SYNC_API_KEY"}` (fail-closed, `supabase/functions/receive-quote-webhook/index.ts:76-78`). O caminho suportado para entrada de cotação é `receive-quote-sync`. A função continua no repositório porque é quem exercita a RPC atômica `sync_quote_from_webhook` (coberta por `tests/migrations/canonical_hardening_contract_test.ts:387-400`); se ela voltar a ser o caminho do parceiro, falta configurar o segredo **e** acrescentar rate limit (etapa 048 do plano de QA). |');
+lines.push('| Ativo | `receive-quote-sync` | `verify_jwt = false` (`supabase/config.toml:65-66`), autenticado por assinatura HMAC do provedor. É o endpoint documentado nas integrações de cotação. |');
+lines.push('');
+lines.push('### Superf\u00edcie sem JWT', '');
+lines.push(`\`supabase/config.toml\` declara **${jwtOff.size}** fun\u00e7\u00f5es com \`verify_jwt = false\` para **${fns.length}** fun\u00e7\u00f5es no reposit\u00f3rio.`);
+lines.push('"Sem JWT no gateway" n\u00e3o significa "aberta": cada uma precisa de outro mecanismo no handler (segredo');
+lines.push('compartilhado, assinatura do provedor, service_role).');
+lines.push('');
+lines.push('Medi\u00e7\u00e3o ao vivo em 13/12/2026 (etapa 160), por \`GET\` sem header \u2014 \`OPTIONS\` n\u00e3o serve, porque o');
+lines.push('gateway responde o preflight **200 mesmo em fun\u00e7\u00e3o fechada**: **80** fun\u00e7\u00f5es exigem JWT e **102** executam o');
+lines.push('handler sem credencial de usu\u00e1rio. Dessas 102, **101** conferem uma credencial pr\u00f3pria (\`X-Cron-Secret\`, HMAC,');
+lines.push('\`Twilio-Signature\`, api-key ou Bearer pr\u00f3prio) e s\u00f3 \`health\` \u00e9 p\u00fablica por desenho. A lista completa, com a');
+lines.push('classifica\u00e7\u00e3o de cada uma, est\u00e1 em \`docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md\`.');
 lines.push('');
 lines.push('## Edge functions', '');
 lines.push(`Total: ${rows.length} functions.`, '');
