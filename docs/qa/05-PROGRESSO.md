@@ -198,7 +198,7 @@ Exemplo:
 ## Onda 6 — Performance e escala
 
 - [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
-- [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
+- [A] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média — PR #PRNUM - a varredura real deu **546** consultas sem limite em 397 arquivos, não 101 (o número do plano contava inserts/updates como leitura): **65 exigem correção** em 45 arquivos e 9 tabelas, sendo **21 que truncam hoje** (`activities` 2.229, `deal_stage_history`/`deal_stage_transitions` 1.429, `tasks` 1.592, `lead_score_history` 2.181) e **44 que truncam em semanas** (`sales`, `sales_with_markup`, `lead_scores` 957; `commissions` 944; `deal_health_scores` 900); 278 filtram por chave e 203 ficam em backlog. Volumes remedidos em produção pelo PostgREST em 2026-12-20 (286 tabelas) — o snapshot do plano era de 2026-11-12 e já estava defasado (`notifications` 5.641 → **20.036**, `audit_logs` 93.322). Scanner reproduzível em `scripts/qa/consultas-sem-limite.mjs` + volumes em `scripts/qa/volumes-tabelas.json`; classificação completa em `docs/qa/CONSULTAS-SEM-LIMITE.md`
 - [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
 - [ ] 165 — Agregar no banco as métricas de closer e de vendedor — onda 6 — Média · **APROV**
 - [ ] 166 — Agregar no banco as análises de cliente — onda 6 — Média
@@ -375,7 +375,7 @@ Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída
 | 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
 | 087   | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe)       |           |      |
 | 153   | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150)                |           |      |
-| 163   | classificação das 101 consultas sem limite                                       |           |      |
+| 163   | classificação das 101 consultas sem limite                                       | 546 sem limite / **65 a corrigir** (21 truncam hoje, 44 em semanas) / 278 por chave / 203 backlog; 9 tabelas; volumes remedidos (286) | 2026-12-20 |
 | 168   | 30 consultas mais custosas (`pg_stat_statements`)                                |           |      |
 | 188   | `cron.job` × os 12 jobs da migration da máquina de vendas                        |           |      |
 | 206   | classificação das 31 tabelas órfãs                                               |           |      |
