@@ -5,6 +5,7 @@ import { CACHE_TIMES } from '@/constants';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
+import { Button } from '@/components/ui/button';
 import {
   Heart,
   TrendingUp,
@@ -12,6 +13,7 @@ import {
   Minus,
   Activity,
   ShieldAlert,
+  AlertTriangle,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -83,16 +85,23 @@ const useClientHealthScores = () => {
   return useQuery<ClientHealth[]>({
     queryKey: ['client-health-scores'],
     queryFn: async () => {
-      const { data: portfolios } = await supabase
+      const { data: portfolios, error: portfoliosError } = await supabase
         .from('client_portfolio')
         .select('client_id, last_purchase_date')
         .eq('status', 'active');
 
-      const { data: clients } = await supabase
+      // Erro descartado aqui fazia a lista de clientes em risco sair vazia
+      // (ou com score errado) sem avisar que a leitura falhou — este painel
+      // alimenta a lista de prioridade de anomalia que o dono usa para agir.
+      if (portfoliosError) throw portfoliosError;
+
+      const { data: clients, error: clientsError } = await supabase
         .from('clients')
         .select('id, name, total_value')
         .order('total_value', { ascending: false })
         .limit(50);
+
+      if (clientsError) throw clientsError;
 
       // Tabela inteira: 2.229 linhas vivas em producao contra o teto de 1000
       // do PostgREST — sem paginar, a contagem por cliente saia 55% menor.
@@ -160,7 +169,7 @@ const CATEGORY_CONFIG = {
 };
 
 export const ClientHealthPanel = React.memo(() => {
-  const { data: healthScores, isLoading } = useClientHealthScores();
+  const { data: healthScores, isLoading, isError, refetch } = useClientHealthScores();
 
   const summary = useMemo(() => {
     if (!healthScores) return { healthy: 0, at_risk: 0, critical: 0 };
@@ -193,28 +202,32 @@ export const ClientHealthPanel = React.memo(() => {
       </div>
 
       {/* Summary grid */}
-      <div className="grid grid-cols-3 gap-3 relative z-10">
-        {(['healthy', 'at_risk', 'critical'] as const).map(cat => {
-          const config = CATEGORY_CONFIG[cat];
-          const Icon = config.icon;
-          return (
-            <div
-              key={cat}
-              className={cn(
-                'relative rounded-xl p-3 border text-center group/item transition-all hover:bg-white/5',
-                config.color
-              )}
-            >
-              <Icon className="h-3.5 w-3.5 mx-auto mb-1.5" />
-              <p className="text-2xl font-mono font-black tabular-nums">{summary[cat]}</p>
-              <p className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-60">
-                {config.label}
-              </p>
-              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-px bg-current opacity-20" />
-            </div>
-          );
-        })}
-      </div>
+      {!isError && (
+        <div className="grid grid-cols-3 gap-3 relative z-10">
+          {(['healthy', 'at_risk', 'critical'] as const).map(cat => {
+            const config = CATEGORY_CONFIG[cat];
+            const Icon = config.icon;
+            return (
+              <div
+                key={cat}
+                className={cn(
+                  'relative rounded-xl p-3 border text-center group/item transition-all hover:bg-white/5',
+                  config.color
+                )}
+              >
+                <Icon className="h-3.5 w-3.5 mx-auto mb-1.5" />
+                <p className="text-2xl font-mono font-black tabular-nums">
+                  {summary[cat]}
+                </p>
+                <p className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-60">
+                  {config.label}
+                </p>
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-px bg-current opacity-20" />
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Detail list */}
       <div className="relative z-10 space-y-2">
@@ -230,6 +243,20 @@ export const ClientHealthPanel = React.memo(() => {
             {[1, 2, 3].map(i => (
               <div key={i} className="h-10 rounded-lg bg-white/5 animate-pulse" />
             ))}
+          </div>
+        ) : isError ? (
+          <div className="text-center py-6 space-y-2">
+            <AlertTriangle className="h-6 w-6 mx-auto text-destructive/50" />
+            <p className="text-[10px] font-mono font-bold uppercase text-destructive">
+              Falha ao carregar a saúde dos clientes
+            </p>
+            <p className="text-[9px] font-mono text-muted-foreground/60">
+              A leitura falhou agora. Não é que ninguém esteja em risco — os dados não
+              foram lidos.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
           </div>
         ) : (
           <div className="space-y-1.5 max-h-56 overflow-y-auto scrollbar-none hover:scrollbar-thin pr-1">
