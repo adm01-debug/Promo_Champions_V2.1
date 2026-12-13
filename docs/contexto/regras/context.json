@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "96bf1ebbbcf729769e9c18faf7442d474e4b8319",
+  "sha": "ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-12 22:31 UTC",
+  "generated_at": "2026-12-13 03:57 UTC",
   "files_total": 4491,
   "code_files": 4098,
   "code_lines": 580402
  },
  "version": "1.3.2",
- "facts_hash": "af8e2aeb3f2feaf9",
+ "facts_hash": "5b3f80b1bc770632",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -11614,20 +11614,6 @@
      {
       "name": "needs_review",
       "type": "boolean not null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "needs_review",
-      "type": "boolean not null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "review_reason",
-      "type": "string | null",
       "fk": "",
       "generated": "",
       "src": "src/integrations/supabase/types.ts"
@@ -139460,11 +139446,6 @@
     "table": "commissions",
     "column": "is_first_sale",
     "rule": "default false"
-   },
-   {
-    "table": "commissions",
-    "column": "needs_review",
-    "rule": "obrigatório"
    },
    {
     "table": "commissions",
@@ -338636,10 +338617,19 @@
   }
  },
  "git": {
-  "sha": "96bf1ebbbcf729769e9c18faf7442d474e4b8319",
+  "sha": "ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ee9cf92",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "96bf1eb",
     "date": "2026-12-12",
@@ -338988,15 +338978,6 @@
     "files": [
      ".gitignore"
     ]
-   },
-   {
-    "sha": "b0940d9",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore: sincroniza deno.lock com os bumps de axe-core, lint-staged e react-resizable-panels (#1196)",
-    "files": [
-     "deno.lock"
-    ]
    }
   ],
   "hot_files": [
@@ -339006,7 +338987,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    3
+    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",

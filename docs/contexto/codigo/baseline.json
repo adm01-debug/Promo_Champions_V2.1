@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "96bf1ebbbcf729769e9c18faf7442d474e4b8319",
+  "commit": "ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44",
   "branch": "main",
-  "data_commit": "2026-12-12T17:14:58-03:00",
+  "data_commit": "2026-12-12T23:35:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ee9cf92",
+    "data": "2026-12-12",
+    "assunto": "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)"
+   },
    {
     "sha": "96bf1eb",
     "data": "2026-12-12",
@@ -126,14 +131,9 @@
     "sha": "aa3f3cb",
     "data": "2026-12-10",
     "assunto": "fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)"
-   },
-   {
-    "sha": "f9f24f3",
-    "data": "2026-12-10",
-    "assunto": "docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)"
    }
   ],
-  "arquivos_mudados_7d": 836,
+  "arquivos_mudados_7d": 832,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 58
+    "mudancas": 57
    },
    {
     "pasta": "src/components/pipeline",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package-lock.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4486,
   "arquivos_codigo": 3238,
-  "linhas_codigo": 530111,
+  "linhas_codigo": 530105,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -640,7 +640,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27319
+   "linhas": 27313
   },
   "src/lib": {
    "arquivos": 129,
@@ -706,7 +706,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26913
+   "linhas": 26907
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

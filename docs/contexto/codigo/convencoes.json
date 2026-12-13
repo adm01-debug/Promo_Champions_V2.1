@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)",
    "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)",
    "System.Collections.Hashtable[1284]",
    "System.Collections.Hashtable[1292]",
-   "System.Collections.Hashtable[1303]",
-   "fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)"
+   "System.Collections.Hashtable[1303]"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
