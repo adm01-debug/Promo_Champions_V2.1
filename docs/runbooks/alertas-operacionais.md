@@ -46,6 +46,8 @@ carregam `traceparent` derivado do `X-Request-Id` do request original e logam
 | Webhooks Win/Loss (`winloss-webhook-health-monitor`)     | [winloss-webhooks.md](winloss-webhooks.md) |
 | Falhas de pg_cron (`cron-failure-alerter`)               | [cron-failures.md](cron-failures.md)       |
 | Retries de edge exauridos (`edge-retry-threshold-alert`) | [edge-retry.md](edge-retry.md)             |
+| Automação que não roda (sem alerta — A-111)              | [cron-parado.md](cron-parado.md)           |
+| Erro no front (`error_logs`, sem alerta — A-149)         | [erro-no-front.md](erro-no-front.md)       |
 
 ## SLO burn-rate
 
