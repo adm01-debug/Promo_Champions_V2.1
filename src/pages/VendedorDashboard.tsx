@@ -31,6 +31,7 @@ import { VendedorBottomRow } from '@/components/vendedor/VendedorBottomRow';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { useCountUp } from '@/hooks/useCountUp';
+import { useCommissionRate } from '@/hooks/sales/useCommissionRate';
 import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCard';
 import { EligibleBonusesCard } from '@/components/vendedor/EligibleBonusesCard';
 import { CoachingProgressCard } from '@/components/conversational/CoachingProgressCard';
@@ -237,6 +238,10 @@ const VendedorDashboard = () => {
 
   const { data, isLoading, error } = useVendedorData(id || '', podeCarregar);
 
+  // Etapa 042 (A-122): a taxa que a tela estima tem de ser a mesma que o banco
+  // paga. `commission_rate` digitado a mao podia ser o dobro da regra vigente.
+  const { data: bankCommissionRate } = useCommissionRate(podeCarregar ? id : null);
+
   const { salesperson, goal, currentSales, previousSales, allSales } = data || {
     salesperson: null as never,
     goal: 0,
@@ -253,7 +258,9 @@ const VendedorDashboard = () => {
   const revenueChange =
     previousRevenue > 0 ? ((totalRevenue - previousRevenue) / previousRevenue) * 100 : 0;
   const goalProgress = goal > 0 ? (totalRevenue / goal) * 100 : 0;
-  const commission = (totalRevenue * (salesperson?.commission_rate || 0)) / 100;
+  const effectiveCommissionRate =
+    bankCommissionRate ?? salesperson?.commission_rate ?? 0;
+  const commission = (totalRevenue * effectiveCommissionRate) / 100;
   const pendingSales = currentSales.filter(
     s => s.status === 'pending' || s.status === 'negotiation'
   );
@@ -371,7 +378,7 @@ const VendedorDashboard = () => {
 
             <RunRateProjectionCard
               salespersonId={id}
-              commissionRate={salesperson?.commission_rate}
+              commissionRate={effectiveCommissionRate}
             />
 
             <EligibleBonusesCard salespersonId={id} />

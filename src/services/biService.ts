@@ -313,6 +313,16 @@ export const biService = {
     const convAnalyses = (convRes.data || []) as unknown as ConversationAnalysis[];
     /* eslint-enable no-restricted-syntax */
 
+    // Etapa 042 (A-122): a comissao do painel do vendedor passa a usar a taxa
+    // que o banco aplica de fato (`fn_commission_rate_for`), nao o valor
+    // digitado em `salespeople.commission_rate`. Sem regra ativa a RPC devolve
+    // null e caimos na taxa cadastrada, para nao zerar um numero ja exibido.
+    const { data: bankRate } = await supabase.rpc('fn_commission_rate_for', {
+      p_salesperson_id: salesperson.id,
+    });
+    const effectiveCommissionRate =
+      bankRate == null ? salesperson.commission_rate : Number(bankRate);
+
     const totalRevenue = currentSales.reduce((sum, s) => sum + Number(s.amount), 0);
     const previousRevenue = previousSales.reduce((sum, s) => sum + Number(s.amount), 0);
     const completedDeals = currentSales.length;
@@ -363,8 +373,8 @@ export const biService = {
         goal > 0 && daysRemaining > 0
           ? Math.max(0, (goal - totalRevenue) / daysRemaining)
           : 0,
-      commission: totalRevenue * (salesperson.commission_rate / 100),
-      commissionRate: salesperson.commission_rate,
+      commission: totalRevenue * (effectiveCommissionRate / 100),
+      commissionRate: effectiveCommissionRate,
       pipelineValue,
       pipelineDeals: pipelineDeals.length,
       dealsByStage,
