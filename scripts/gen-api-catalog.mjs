@@ -218,6 +218,24 @@ lines.push('- `segredo interno` — `isAuthorizedCronRequest`/`isInternalService
 lines.push('- `assinatura do provedor` — verificação criptográfica no handler (Twilio,', '  Meta/Evolution, Resend/Svix, SendGrid).');
 lines.push('- `nenhuma detectada no handler` — nenhum padrão conhecido encontrado;', '  confira a function antes de expor/chamar.');
 lines.push('');
+// Secao revisada a mao: o gerador derruba o que nao sabe produzir, e a
+// decisao de "integre com X, nao com Y" nao se tira do codigo-fonte.
+lines.push('## Estado dos endpoints — o que integra e o que não', '');
+lines.push('O catálogo abaixo é **gerado do código-fonte**, então ele lista o que existe no repositório — não o que');
+lines.push('deve ser usado por quem integra. Esta seção é a parte revisada à mão e vale mais que a linha da tabela.', '');
+lines.push('| Situação | Endpoint | O que fazer se você chegou aqui para integrar |');
+lines.push('| --- | --- | --- |');
+lines.push('| **Descontinuado** | `receive-quote-webhook` | **Não integre.** Sem `QUOTE_SYNC_API_KEY` em produção ele responde **500** `{"error":"Server misconfigured: missing QUOTE_SYNC_API_KEY"}` (fail-closed, `supabase/functions/receive-quote-webhook/index.ts:76-78`). O caminho suportado para entrada de cotação é `receive-quote-sync`. A função continua no repositório porque é quem exercita a RPC atômica `sync_quote_from_webhook` (coberta por `tests/migrations/canonical_hardening_contract_test.ts:387-400`); se ela voltar a ser o caminho do parceiro, falta configurar o segredo **e** acrescentar rate limit (etapa 048 do plano de QA). |');
+lines.push('| Ativo | `receive-quote-sync` | `verify_jwt = false` (`supabase/config.toml:65-66`), autenticado por assinatura HMAC do provedor. É o endpoint documentado nas integrações de cotação. |');
+lines.push('');
+lines.push('### Superfície sem JWT', '');
+lines.push(`\`supabase/config.toml\` declara **${jwtOff.size}** funções com \`verify_jwt = false\` para **${fns.length}** funções no repositório.`);
+lines.push('"Sem JWT no gateway" não significa "aberta": cada uma precisa de outro mecanismo no handler (segredo');
+lines.push('compartilhado, assinatura do provedor, service_role). As que dependem só de URL não adivinhável estão');
+lines.push('listadas em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md` com a medição de 07/12 — trate aquela medição, e não');
+lines.push('esta tabela, como a fonte para decidir se um endpoint é público. A etapa 160 do plano de QA é quem alinha os');
+lines.push('dois.');
+lines.push('');
 lines.push('## Edge functions', '');
 lines.push(`Total: ${rows.length} functions.`, '');
 
