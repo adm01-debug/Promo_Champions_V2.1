@@ -32,6 +32,19 @@ interface SalesInsightsData {
   totalRepurchaseClients: number;
 }
 
+interface GanhasPorCliente {
+  cliente: string;
+  vendedor_id: string | null;
+  compras: number;
+  valor: number;
+}
+
+interface AgregadoCliente {
+  cliente: string;
+  compras: number;
+  valor: number;
+}
+
 export function useSalesInsights() {
   return useQuery({
     queryKey: ['sales-insights'],
@@ -42,114 +55,100 @@ export function useSalesInsights() {
       const prevMonthStart = startOfMonth(subMonths(now, 1));
       const prevMonthEnd = endOfMonth(subMonths(now, 1));
 
-      const [currentSalesRes, prevSalesRes, allSalesRes, clientsRes] = await Promise.all([
-        supabase
-          .from('sales')
-          .select('client_name, amount')
-          .in('status', [...WON_SALE_STATUSES])
-          // Etapa 063: ticket medio e comparativo do mes seguem o fechamento.
-          .gte('closed_at', monthStart.toISOString())
-          .lte('closed_at', monthEnd.toISOString()),
-        supabase
-          .from('sales')
-          .select('client_name, amount')
-          .in('status', [...WON_SALE_STATUSES])
-          .gte('closed_at', prevMonthStart.toISOString())
-          .lte('closed_at', prevMonthEnd.toISOString()),
-        supabase
-          .from('sales')
-          .select('client_name, amount, closed_at')
-          .in('status', [...WON_SALE_STATUSES])
-          .order('closed_at', { ascending: false }),
+      // Etapa 165 (A-24): o banco devolve uma linha por (cliente, vendedor) ganho.
+      // Antes descia a venda linha a linha — e o historico inteiro sem filtro.
+      const [currentRes, prevRes, allRes, clientsRes] = await Promise.all([
+        supabase.rpc('bi_vendas_ganhas_por_cliente' as never, {
+          p_desde: monthStart.toISOString(),
+          p_ate: monthEnd.toISOString(),
+          p_statuses: [...WON_SALE_STATUSES],
+        } as never),
+        supabase.rpc('bi_vendas_ganhas_por_cliente' as never, {
+          p_desde: prevMonthStart.toISOString(),
+          p_ate: prevMonthEnd.toISOString(),
+          p_statuses: [...WON_SALE_STATUSES],
+        } as never),
+        supabase.rpc('bi_vendas_ganhas_por_cliente' as never, {
+          p_statuses: [...WON_SALE_STATUSES],
+        } as never),
         supabase.from('clients').select('name, company'),
       ]);
 
-      const currentSales = currentSalesRes.data || [];
-      const prevSales = prevSalesRes.data || [];
-      const allSales = allSalesRes.data || [];
+      if (currentRes.error) throw currentRes.error;
+      if (prevRes.error) throw prevRes.error;
+      if (allRes.error) throw allRes.error;
+
       const clients = clientsRes.data || [];
 
       const clientCompanyMap = new Map<string, string | null>();
       clients.forEach(c => clientCompanyMap.set(c.name.toLowerCase(), c.company));
 
-      // --- Ticket Médio ---
-      const calcAvgTicket = (sales: typeof currentSales) => {
-        if (sales.length === 0) return 0;
-        return sales.reduce((sum, s) => sum + Number(s.amount), 0) / sales.length;
+      const somarPorCliente = (rows: GanhasPorCliente[]): AgregadoCliente[] => {
+        const mapa = new Map<string, AgregadoCliente>();
+        rows.forEach(r => {
+          const atual = mapa.get(r.cliente) ?? { cliente: r.cliente, compras: 0, valor: 0 };
+          atual.compras += Number(r.compras);
+          atual.valor += Number(r.valor);
+          mapa.set(r.cliente, atual);
+        });
+        return Array.from(mapa.values());
       };
 
-      const avgTicketGlobal = calcAvgTicket(currentSales);
-      const avgTicketPrevMonth = calcAvgTicket(prevSales);
+      const current = somarPorCliente((currentRes.data ?? []) as GanhasPorCliente[]);
+      const previous = somarPorCliente((prevRes.data ?? []) as GanhasPorCliente[]);
+      const allTime = somarPorCliente((allRes.data ?? []) as GanhasPorCliente[]);
+
+      // --- Ticket Medio ---
+      const calcAvgTicket = (rows: AgregadoCliente[]) => {
+        const compras = rows.reduce((acc, r) => acc + r.compras, 0);
+        const total = rows.reduce((acc, r) => acc + r.valor, 0);
+        return compras > 0 ? total / compras : 0;
+      };
+
+      const avgTicketGlobal = calcAvgTicket(current);
+      const avgTicketPrevMonth = calcAvgTicket(previous);
       const avgTicketChange =
         avgTicketPrevMonth > 0
           ? ((avgTicketGlobal - avgTicketPrevMonth) / avgTicketPrevMonth) * 100
           : 0;
 
       // Top clients by avg ticket (current month)
-      const clientTicketMap = new Map<string, { total: number; count: number }>();
-      currentSales.forEach(s => {
-        const existing = clientTicketMap.get(s.client_name) || { total: 0, count: 0 };
-        existing.total += Number(s.amount);
-        existing.count += 1;
-        clientTicketMap.set(s.client_name, existing);
-      });
-
-      const topByAvgTicket: ClientInsight[] = Array.from(clientTicketMap.entries())
-        .map(([name, data]) => ({
-          name,
-          company: clientCompanyMap.get(name.toLowerCase()) || null,
-          avgTicket: data.total / data.count,
-          totalOrders: data.count,
-          totalValue: data.total,
+      const topByAvgTicket: ClientInsight[] = current
+        .map(r => ({
+          name: r.cliente,
+          company: clientCompanyMap.get(r.cliente.toLowerCase()) || null,
+          avgTicket: r.valor / r.compras,
+          totalOrders: r.compras,
+          totalValue: r.valor,
         }))
         .sort((a, b) => b.avgTicket - a.avgTicket)
         .slice(0, 8);
 
       // --- Taxa de Recompra ---
-      // All-time: clients with 2+ purchases
-      const allClientMap = new Map<string, number>();
-      allSales.forEach(s => {
-        allClientMap.set(s.client_name, (allClientMap.get(s.client_name) || 0) + 1);
-      });
-
-      const totalUniqueClients = allClientMap.size;
-      const totalRepurchaseClients = Array.from(allClientMap.values()).filter(
-        c => c >= 2
-      ).length;
+      const totalUniqueClients = allTime.length;
+      const totalRepurchaseClients = allTime.filter(r => r.compras >= 2).length;
       const repurchaseRateGlobal =
         totalUniqueClients > 0 ? (totalRepurchaseClients / totalUniqueClients) * 100 : 0;
 
-      // Previous month repurchase
-      const prevClientMap = new Map<string, number>();
-      prevSales.forEach(s => {
-        prevClientMap.set(s.client_name, (prevClientMap.get(s.client_name) || 0) + 1);
-      });
-      const prevUnique = prevClientMap.size;
-      const prevRepurchase = Array.from(prevClientMap.values()).filter(
-        c => c >= 2
-      ).length;
+      const prevTotalUnique = previous.length;
+      const prevRepurchase = previous.filter(r => r.compras >= 2).length;
       const repurchaseRatePrevMonth =
-        prevUnique > 0 ? (prevRepurchase / prevUnique) * 100 : 0;
+        prevTotalUnique > 0 ? (prevRepurchase / prevTotalUnique) * 100 : 0;
       const repurchaseRateChange =
         repurchaseRatePrevMonth > 0
-          ? ((repurchaseRateGlobal - repurchaseRatePrevMonth) / repurchaseRatePrevMonth) *
-            100
+          ? ((repurchaseRateGlobal - repurchaseRatePrevMonth) / repurchaseRatePrevMonth) * 100
           : 0;
 
       // Top repurchase clients
-      const topByRepurchase: RepurchaseInsight[] = Array.from(allClientMap.entries())
-        .filter(([, count]) => count >= 2)
-        .map(([name, count]) => {
-          const clientSales = allSales.filter(s => s.client_name === name);
-          const totalValue = clientSales.reduce((sum, s) => sum + Number(s.amount), 0);
-          return {
-            name,
-            company: clientCompanyMap.get(name.toLowerCase()) || null,
-            purchaseCount: count,
-            totalValue,
-            repurchaseRate: 100, // they are repeat buyers
-          };
-        })
+      const topByRepurchase: RepurchaseInsight[] = allTime
+        .filter(r => r.compras >= 2)
+        .map(r => ({
+          name: r.cliente,
+          company: clientCompanyMap.get(r.cliente.toLowerCase()) || null,
+          purchaseCount: r.compras,
+          totalValue: r.valor,
+          repurchaseRate: 100,
+        }))
         .sort((a, b) => b.purchaseCount - a.purchaseCount)
         .slice(0, 8);
 
