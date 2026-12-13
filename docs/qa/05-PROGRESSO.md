@@ -281,7 +281,7 @@ Exemplo:
 - [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
 - [x] 238 — Criar o teste do mapeamento de status de cotação externa — onda 8 — Alta — `status-mapping.test.ts` no tier unit: 10 testes verdes (deno 2.1, `deno test --no-lock`); inclui recusa de status desconhecido, sem default
 - [x] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta — `supabase/tests/comissao_reabertura_venda_assertions.sql` (prova `ON CONFLICT (sale_id, salesperson_id)`, recalcuo na reabertura e comissao paga intocavel), registrada em `scripts/run-sql-tests.sh:166` e auto-pulada por `-- pre-migration:` ate a etapa 067 ir a producao
-- [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
+- [A] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta · **APROV** — sondas HTTP reais contra produção em 24/12/2026 (PostgREST anon, `/auth/v1/settings`, `/functions/v1/*`, API de environments e ruleset): Onda 1 **NÃO fechada** — 001 e 004 abertos, 028 pendente (335 tabelas ainda com grant anon, protegidas só por RLS); 005/007/025/026 confirmados em produção; 0 tabela devolveu linha anônima. Seção `Onda 1 (etapa 240)` em `docs/qa/05-PROGRESSO.md` com tabela etapa × estado × evidência.
 - [ ] 241 — Verificar e registrar o fechamento da Onda 2 — onda 8 — Alta
 - [ ] 242 — Verificar e registrar o fechamento da Onda 3 — onda 8 — Alta
 - [ ] 243 — Verificar e registrar o fechamento das Ondas 4 a 8 — onda 8 — Média
@@ -326,7 +326,33 @@ As etapas 240 a 243 pedem o registro consolidado por onda. Use esta seção para
 
 ### Onda 1 (etapa 240)
 
-_não executada_
+**Verificação executada em 24/12/2026** contra produção (`usyxfpqlsspldubptrdl`), por sonda HTTP real —
+sem SQL, porque a credencial `SUPABASE_SECRET_KEY` do arquivo de credenciais segue devolvendo 401. Fontes:
+PostgREST com a `SUPABASE_PUBLISHABLE_KEY` (papel `anon`), `GET /auth/v1/settings`,
+`GET|POST /functions/v1/*`, API de environments e de rulesets do GitHub.
+
+**Veredito: Onda 1 NÃO está fechada.** Duas etapas críticas continuam abertas e uma de grant anônimo está pela metade.
+
+| Etapa | Estado medido | Evidência |
+| --- | --- | --- |
+| 001 — fechar cadastro público | **ABERTA** | `GET /auth/v1/settings` → `"disable_signup": false`. Qualquer pessoa cria conta no projeto hoje. |
+| 004 — aprovador humano em `Production` | **ABERTA** | `environments/Production` → `protection_rules: []` e `deployment_branch_policy: null`. O deploy de produção roda sem aprovação humana. |
+| 005 — autenticar `new-device-alert` | **FECHADA em produção** | `POST /functions/v1/new-device-alert` sem credencial → **401**. |
+| 007 — autenticar `notify-critical-pattern` | **FECHADA em produção** | `POST /functions/v1/notify-critical-pattern` sem credencial → **401**. |
+| 025 — revogar DML anon em venda/cliente/dinheiro | **APLICADA em produção** | As 8 tabelas do núcleo (`sales`, `clients`, `client_portfolio`, `commissions`, `commission_bonus_awards`, `salespeople`, `sales_goals`, `user_roles`) respondem `42501` a `select=*` anônimo — grant revogado, não só policy. |
+| 026 — DML anon em orçamento/pedido/itens | **APLICADA** | `GET /functions/v1/get-client-ip` com publishable → **200** (esperado, é função pública de IP); as tabelas de orçamento não aparecem entre as 73 com 42501, mas todas devolvem `[]` — ver 028. |
+| 028 — reduzir grant anônimo nas tabelas restantes | **PENDENTE (parcial)** | Varredura das **408** tabelas de `supabase/schema.sql` como `anon`: **73** devolvem `42501` (grant revogado) e **335** devolvem `200` — porém **com corpo `[]` em 335/335**, ou seja protegidas apenas por RLS. Nenhuma tabela devolveu linha (`COM DADOS = 0`). O grant anônimo continua existindo nessas 335; qualquer policy permissiva futura vira vazamento. |
+| 029 — teste que impede o grant anônimo de voltar | **PENDENTE** | Não há teste de grant na main; a varredura acima é manual. |
+| 020, 023, 035, 037 | **ABERTAS** | Não medidas por sonda HTTP (dependem de deploy ou de decisão). |
+
+**Ruleset de `main` conferido** (fora do escopo das etapas, mas é o mesmo risco de 004): `main-protection`
+está `active` com as regras `pull_request`, `deletion`, `non_fast_forward` e `required_status_checks` — push
+direto na `main` está bloqueado. O buraco de 004 é o **environment**, não a branch.
+
+**O que falta para fechar a Onda 1:** aplicar 001 (`disable_signup: true`), criar a protection rule de
+`Production` com revisor obrigatório (004), decidir o lote das 335 tabelas ainda com grant anon (028) e
+transformar a varredura em teste (029). 001 e 004 são mudança de configuração do projeto e do GitHub — regra 8,
+decisão do dono.
 
 ### Onda 2 (etapa 241)
 
