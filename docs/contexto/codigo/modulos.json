@@ -14287,7 +14287,7 @@
    "modulo": "hooks/dashboard",
    "arquivos": 11,
    "testes": 2,
-   "linhas": 1964,
+   "linhas": 1966,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -18043,7 +18043,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26937,
+   "linhas": 26949,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -18630,7 +18630,8 @@
    },
    "importado_por_outros_modulos": [
     "components/admin",
-    "hooks/admin"
+    "hooks/admin",
+    "pages"
    ],
    "depende_de_modulos": [],
    "pacotes_externos": []
@@ -19096,8 +19097,8 @@
   {
    "modulo": "pages",
    "arquivos": 169,
-   "testes": 35,
-   "linhas": 42314,
+   "testes": 36,
+   "linhas": 42322,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -21200,6 +21201,7 @@
     "lib",
     "lib/a11y",
     "lib/auth",
+    "lib/ops",
     "lib/pricing",
     "lib/reports",
     "lib/revenueForecast",

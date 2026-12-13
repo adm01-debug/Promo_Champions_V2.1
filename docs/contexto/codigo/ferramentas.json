@@ -3,10 +3,10 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3148)",
-   "SQL (860)",
+   "TypeScript (3149)",
+   "SQL (864)",
    "Markdown (265)",
-   "JavaScript (86)",
+   "JavaScript (88)",
    "JSON (36)",
    "YAML (32)",
    "Shell (7)",
@@ -546,10 +546,12 @@
    "arquivo": ".github/workflows/dependabot-fix-lockfile.yml",
    "nome": "Dependabot – Fix deno.lock",
    "gatilhos": [
-    "pull_request_target",
+    "schedule",
     "workflow_dispatch"
    ],
-   "crons": [],
+   "crons": [
+    "23 */2 * * *"
+   ],
    "branches": [],
    "jobs": [
     "fix-lockfile"
@@ -821,6 +823,7 @@
     "scripts/check-bundle-budget.mjs",
     "scripts/check-deno-types.mjs",
     "scripts/check-migrations.mjs",
+    "scripts/check-public-surface.mjs",
     "scripts/ci/check-claude-md-integrity.mjs",
     "scripts/ci/check-workflow-pins-resolvem.mjs",
     "scripts/deno-test-suite.mjs",
@@ -1261,7 +1264,7 @@
   {
    "arquivo": "docs/DEAD_TABLES.md",
    "titulo": "DEAD TABLES — Tabelas sem referência no código",
-   "linhas": 193
+   "linhas": 218
   },
   {
    "arquivo": "docs/DEAL_RISK_CRITERIA.md",
@@ -1792,6 +1795,10 @@
     "arquivos": 3
    },
    {
+    "host": "api.supabase.com",
+    "arquivos": 2
+   },
+   {
     "host": "api.twilio.com",
     "arquivos": 2
    },
@@ -1845,10 +1852,6 @@
    },
    {
     "host": "api.intercom.io",
-    "arquivos": 1
-   },
-   {
-    "host": "api.supabase.com",
     "arquivos": 1
    },
    {

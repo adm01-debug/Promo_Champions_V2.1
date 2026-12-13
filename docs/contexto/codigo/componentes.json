@@ -22511,7 +22511,7 @@
     "VendedorDashboard"
    ],
    "export_default": "VendedorDashboard",
-   "linhas": 433,
+   "linhas": 441,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp"

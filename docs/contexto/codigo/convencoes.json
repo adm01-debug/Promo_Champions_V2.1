@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (459)",
+   "co-localizado (*.test) (461)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)",
-   "docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)",
-   "chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)",
-   "docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)",
-   "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)"
+   "fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)",
+   "fix(dispatcher): devolve o timeout por funcao ao post_internal_edge_job (#1287)",
+   "fix(vendedor): recusa id que nao e UUID antes de montar o filtro (#1295)",
+   "feat(comissao): fonte unica para a taxa que a tela estima e o banco paga (etapa 042) (#1311)",
+   "fix(quotes): aceita status converted no quotes_status_check (#1312)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

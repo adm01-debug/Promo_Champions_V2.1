@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `44c2243fdd` · branch `main` · 2026-12-13 10:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `04f23bbed5` · branch `main` · 2026-12-13 13:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -951,11 +951,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decide_approval_request` | request_not_pending: % | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
 | `decide_approval_request` | workflow_not_found | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
 | `decide_approval_request` | already_decided | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql` |
-| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql` |
 | `create_winloss_webhook_subscription` | Not authenticated | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 | `create_winloss_webhook_subscription` | Apenas administradores podem criar webhooks. | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 | `create_winloss_webhook_subscription` | URL inválida. | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
+| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql` |
+| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql` |
 | `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -2604,6 +2604,10 @@ _nenhum item encontrado_
 - **calculateChange(current: number, previous: number)** — `src/hooks/dashboard/useDashboardKPIs.ts`
   ```
   if (previous === 0) return current > 0 ? 100 : 0; return Number((((current - previous) / previous) * 100).toFixed(1));
+  ```
+- **invalidateKPIs()** — `src/hooks/dashboard/useDashboardKPIs.ts`
+  ```
+  if (pendingInvalidation !== null) return; pendingInvalidation = setTimeout(() => { pendingInvalidation = null; queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] }); }, 750);
   ```
 - **computeSalespersonVelocity(sales: VelocitySaleRow[])** — `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts`
   ```
@@ -4314,6 +4318,8 @@ _nenhum item encontrado_
 |---|---|
 | Esta reprodução exige o runtime real Graphify 0.9.48 instalado na raiz informada. | `docs/graphify/revisao-20260911/reproduzir.mjs` |
 | falha fixture | `scripts/automation.unit.mjs` |
+| Management API devolveu corpo inesperado (nao e lista) | `scripts/check-public-surface.mjs` |
+| Management API respondeu ${res.status} ${res.statusText} | `scripts/check-public-surface.mjs` |
 | protocolo inválido: ${parsedUrl.protocol} | `scripts/e2e-precheck.mjs` |
 | no sales | `scripts/seed-fake-data.ts` |
 | Nenhum vendedor real encontrado. Rode seed-real-people.ts primeiro. | `scripts/seed-race-cars.ts` |
@@ -4610,9 +4616,7 @@ _nenhum item encontrado_
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
 | Erro ao remover dispositivo | `src/components/security/KnownDevices.tsx` |
 |  className= | `src/components/security/Legacy2FACard.tsx` |
-| ; import { Skeleton } from  | `src/components/security/MFASetup.tsx` |
-| Código deve ter 6 dígitos | `src/components/security/MFASetup.tsx` |
-| … +873 linhas — lista completa em `context.json` | |
+| … +876 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4727,7 +4731,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (3809 testes em 509 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3820 testes em 511 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4900,6 +4904,7 @@ _nenhum item encontrado_
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
 | `src/pages/admin/AdminRegrasDePrecoPage.test.tsx` | 8 | AdminRegrasDePrecoPage · lista as regras de escalonamento vindas do banco · mostra estado vazio quando não há regras · mostra erro com nova tentativa quando a leitura falha … |
+| `scripts/check-public-surface.test.mjs` | 7 | parseConfigToml le verify_jwt e assume true quando o bloco nao declara · parseConfigToml ignora chaves fora de um bloco [functions.*] · toDeployedMap usa slug e trata verify_jwt ausente como true · compareSurface nao acusa nada quando config e projeto concordam … |
 | `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
 | `src/components/conversational/resumoSentimento.test.ts` | 7 | tomDoScore · classifica pelos limiares · sem valor é sem_dados · formatarScore … |
@@ -5030,8 +5035,7 @@ _nenhum item encontrado_
 | `src/hooks/race/racePreferences.test.ts` | 5 | racePreferences · modo de visão inválido cai no padrão focus · lê o cache local com os mesmos defaults dos hooks · aplica o banco no cache e devolve só o que mudou … |
 | `src/hooks/race/snapshotHelpers.test.ts` | 5 | evolucaoDePosicao · filtra o vendedor, ordena por data e calcula ganho de posições · sem dados devolve vazio, e com um dia só não há variação · linhasDoSnapshot … |
 | `src/hooks/race/useRacePreferencesSync.test.tsx` | 5 | useRacePreferencesSync · aplica a linha do banco no cache local · sem linha no banco não escreve nada até o usuário mudar algo · grava no banco quando a arena emite uma mudança … |
-| `src/hooks/reporting/useEmbeddedReportPreview.test.tsx` | 5 | useEmbeddedReportPreview — erros da edge report-embed-public · mostra a mensagem do envelope quando a origem não é autorizada (403) · mostra a mensagem do envelope quando o limite é excedido (429) · continua aceitando erro em texto (formato antigo) … |
-| … +209 linhas — lista completa em `context.json` | | |
+| … +211 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5619,4 +5623,4 @@ _nenhum item encontrado_
 | * Inclusive lower bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * Inclusive upper bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * `breakdown.matched_pattern_type` must equal one of these. */ | `src/lib/winloss/atRiskFixtures.ts` |
-| … +434 linhas — lista completa em `context.json` | |
+| … +436 linhas — lista completa em `context.json` | |

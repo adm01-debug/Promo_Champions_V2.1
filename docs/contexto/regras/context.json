@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "44c2243fdd2d93771fe91207dab8ea1de6f39ddd",
+  "sha": "04f23bbed5367de87abda1b5d2dcbcf0c92092ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-13 10:34 UTC",
-  "files_total": 4494,
-  "code_files": 4098,
-  "code_lines": 580402
+  "generated_at": "2026-12-13 13:48 UTC",
+  "files_total": 4501,
+  "code_files": 4105,
+  "code_lines": 581195
  },
  "version": "1.3.2",
- "facts_hash": "5b3f80b1bc770632",
+ "facts_hash": "acf51dde52f87d3a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -283,6 +283,7 @@
     "file": ".github/workflows/dependabot-fix-lockfile.yml",
     "name": "Dependabot – Fix deno.lock",
     "triggers": [
+     "schedule",
      "workflow_dispatch"
     ]
    },
@@ -424,10 +425,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1675,
+   ".tsx": 1676,
    ".ts": 1472,
-   ".sql": 860,
-   ".mjs": 80,
+   ".sql": 864,
+   ".mjs": 82,
    ".js": 6,
    ".py": 6,
    ".cjs": 1
@@ -52971,7 +52972,7 @@
     "args": "p_function_name text, p_attempt integer, p_max_attempts integer",
     "returns": "bigint",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_base_url text; v_anon_key text; v_cron_secret text; v_request_id bigint; BEGIN SELECT max(s.value) FILTER (WHERE s.key = 'functions_base_url'), max(s.value) FILTER (WHERE s.key = 'anon_key'), max(s.value) FILTER (WHERE s.key = 'coaching_cron_secret') INTO v_base_url, v_anon_key, v_cron_secret FROM public._internal_secrets AS s; IF v_base_url IS NULL OR v_anon_key IS NULL OR v_cron_secret IS NULL THEN RAISE EXCEPTION 'internal_edge_job_secrets_missing'; END IF; IF v_base_url !~ '^https://[^[:space:]]+$' THEN RAISE EXCEPTION 'internal_edge_job_base_url_must_be_https'; END IF; SELECT net.http_post( url := rtrim(v_base_url, '/') || '/' || p_function_name, headers := jsonb_build_object( …",
@@ -53890,6 +53891,46 @@
     "tables": [
      "v_id",
      "winloss_webhook_subscriptions"
+    ]
+   },
+   "fn_commission_rule_for": {
+    "args": "p_salesperson_id uuid, p_category text DEFAULT NULL, p_amount numeric DEFAULT 0",
+    "returns": "TABLE(rule_id uuid, percentage numeric)",
+    "lang": "sql",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT c.id, c.percentage FROM public.commission_rules c WHERE c.is_active = true AND (c.salesperson_id = p_salesperson_id OR c.salesperson_id IS NULL) AND (c.category IS NULL OR c.category = p_category) AND p_amount >= COALESCE(c.min_amount, 0) AND (c.max_amount IS NULL OR p_amount <= c.max_amount) ORDER BY (c.salesperson_id = p_salesperson_id) DESC NULLS LAST, (c.category IS NOT NULL) DESC, c.priority DESC LIMIT 1;",
+    "raises": [],
+    "tables": [
+     "commission_rules"
+    ]
+   },
+   "fn_commission_rate_for": {
+    "args": "p_salesperson_id uuid, p_category text DEFAULT NULL, p_amount numeric DEFAULT 0",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT r.percentage FROM private.fn_commission_rule_for(p_salesperson_id, p_category, p_amount) AS r;",
+    "raises": [],
+    "tables": [
+     "private"
+    ]
+   },
+   "fn_commission_rates_for_salespeople": {
+    "args": "p_ids uuid[]",
+    "returns": "TABLE(salesperson_id uuid, rule_id uuid, percentage numeric)",
+    "lang": "sql",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT i.id, r.rule_id, r.percentage FROM unnest(COALESCE(p_ids, ARRAY[]::uuid[])) AS i(id) LEFT JOIN LATERAL private.fn_commission_rule_for(i.id, NULL, 0) AS r ON true;",
+    "raises": [],
+    "tables": [
+     "LATERAL",
+     "unnest"
     ]
    },
    "aggregate_sales_stats": {
@@ -69723,6 +69764,10 @@
    "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql",
    "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
    "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
+   "supabase/migrations/20261219365000_quotes_status_aceita_converted.sql",
+   "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
+   "supabase/migrations/20261219380000_checks_de_valor_em_comissoes_e_itens.sql",
+   "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -76853,6 +76898,78 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_commission_rule_for",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_commission_rate_for",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_commission_rate_for",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_commission_rates_for_salespeople",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_commission_rates_for_salespeople",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
    },
    {
     "kind": "grant",
@@ -95999,16 +96116,6 @@
     "src": "supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql"
    },
    {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_secrets_missing",
-    "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
-   },
-   {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_base_url_must_be_https",
-    "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
-   },
-   {
     "function": "create_winloss_webhook_subscription",
     "msg": "Not authenticated",
     "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
@@ -96022,6 +96129,16 @@
     "function": "create_winloss_webhook_subscription",
     "msg": "URL inválida.",
     "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_secrets_missing",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_base_url_must_be_https",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
    },
    {
     "function": "compute_cohort_retention",
@@ -98776,6 +98893,37 @@
    },
    {
     "path": "",
+    "file": "src/pages/VendedorDashboard.test.tsx",
+    "component": "VendedorDashboard.test",
+    "tables_transitive": [
+     "activities",
+     "clients",
+     "commission_bonuses",
+     "personal_assistant_nudges",
+     "sales",
+     "sales_goals",
+     "sales_streaks",
+     "salespeople",
+     "salesperson_custom_field_values",
+     "salesperson_performance_telemetry",
+     "task_assignments",
+     "tasks",
+     "team_custom_fields",
+     "teams",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "next-best-action"
+    ],
+    "rpc_transitive": [
+     "award_bonus_if_eligible",
+     "coaching_progress_by_salesperson",
+     "get_current_salesperson_id"
+    ],
+    "deps_count": 69
+   },
+   {
+    "path": "",
     "file": "src/pages/Vendedores.tsx",
     "component": "Vendedores",
     "tables_transitive": [
@@ -100593,7 +100741,7 @@
      "coaching_progress_by_salesperson",
      "get_current_salesperson_id"
     ],
-    "deps_count": 69
+    "deps_count": 70
    },
    {
     "path": "/victory-feed",
@@ -107099,6 +107247,13 @@
     "component": "VendedorDashboard",
     "guard": "",
     "roles": [],
+    "file": "src/pages/VendedorDashboard.test.tsx"
+   },
+   {
+    "path": "/vendedor/:id",
+    "component": "VendedorDashboard",
+    "guard": "",
+    "roles": [],
     "file": "src/routes/AppRoutes.tsx"
    },
    {
@@ -107247,6 +107402,11 @@
     "kind": "GitHub Actions cron",
     "detail": "30 11 * * *",
     "file": ".github/workflows/dependabot-automerge.yml"
+   },
+   {
+    "kind": "GitHub Actions cron",
+    "detail": "23 */2 * * *",
+    "file": ".github/workflows/dependabot-fix-lockfile.yml"
    },
    {
     "kind": "GitHub Actions cron",
@@ -111849,8 +112009,8 @@
   },
   {
    "module": "scripts",
-   "files": 106,
-   "lines": 25560,
+   "files": 108,
+   "lines": 25815,
    "tables": [
     "a",
     "achievements",
@@ -111899,6 +112059,7 @@
    "exports": [
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "check-migrations.mjs: findDestructiveWithoutScope",
+    "check-public-surface.mjs: parseConfigToml, toDeployedMap, compareSurface",
     "check-rls-policies-diff.mjs: chavePolicy, diffPolicies",
     "generate-role-permissions-seed.mjs: SQL_HEADER, generateSql",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
@@ -111990,6 +112151,8 @@
     "scripts/check-domain-boundaries.mjs",
     "scripts/check-migrations.mjs",
     "scripts/check-migrations.test.mjs",
+    "scripts/check-public-surface.mjs",
+    "scripts/check-public-surface.test.mjs",
     "scripts/check-rls-policies-diff.mjs",
     "scripts/check-rls-policies-diff.test.mjs",
     "scripts/check-service-role-usage.mjs",
@@ -112055,9 +112218,7 @@
     "scripts/graphify/docs-index.test.mjs",
     "scripts/graphify/extract-code-only.mjs",
     "scripts/graphify/extract-code-only.test.mjs",
-    "scripts/graphify/graphify-utils.mjs",
-    "scripts/graphify/graphify-utils.test.mjs",
-    "scripts/graphify/impact-report.mjs"
+    "scripts/graphify/graphify-utils.mjs"
    ]
   },
   {
@@ -112438,7 +112599,7 @@
   {
    "module": "src/hooks",
    "files": 724,
-   "lines": 85376,
+   "lines": 85378,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -113157,8 +113318,8 @@
   },
   {
    "module": "src/pages",
-   "files": 234,
-   "lines": 53902,
+   "files": 235,
+   "lines": 53962,
    "tables": [
     "achievements",
     "activities",
@@ -113269,6 +113430,7 @@
     "src/integrations",
     "src/lib",
     "src/services",
+    "src/test",
     "src/types",
     "src/utils"
    ],
@@ -113950,8 +114112,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 830,
-   "lines": 73791,
+   "files": 834,
+   "lines": 74257,
    "tables": [
     "user_permissions_cache"
    ],
@@ -114051,7 +114213,7 @@
   {
    "module": "supabase/tests",
    "files": 27,
-   "lines": 2947,
+   "lines": 2957,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -122258,6 +122420,7 @@
     "scripts/ai-context/cenarios.mjs"
    ],
    "SUPABASE_ACCESS_TOKEN": [
+    "scripts/check-public-surface.mjs",
     "scripts/db/generate-schema-sql.py",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/supabase_snapshot/snapshot.py"
@@ -122308,6 +122471,7 @@
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_PROJECT_REF": [
+    "scripts/check-public-surface.mjs",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/supabase_snapshot/snapshot.py"
    ],
@@ -126330,6 +126494,14 @@
     "msg": "falha fixture"
    },
    {
+    "file": "scripts/check-public-surface.mjs",
+    "msg": "Management API devolveu corpo inesperado (nao e lista)"
+   },
+   {
+    "file": "scripts/check-public-surface.mjs",
+    "msg": "Management API respondeu ${res.status} ${res.statusText}"
+   },
+   {
     "file": "scripts/e2e-precheck.mjs",
     "msg": "protocolo inválido: ${parsedUrl.protocol}"
    },
@@ -129632,6 +129804,10 @@
    {
     "file": "src/pages/SDRDashboard.tsx",
     "msg": "Sem dados para exportar"
+   },
+   {
+    "file": "src/pages/VendedorDashboard.tsx",
+    "msg": "Identificador de vendedor inválido"
    },
    {
     "file": "src/pages/VendedorDashboard.tsx",
@@ -134376,6 +134552,14 @@
    {
     "file": "supabase/migrations/20261219100000_sales_outbox_payload_contrato_finance.sql",
     "text": "`vencimento` fica FORA do payload: o receptor aplica hoje+30"
+   },
+   {
+    "file": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "text": "1282: comissao sem regra nasce sinalizada,"
+   },
+   {
+    "file": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "text": "1282: os dois SELECT de resolucao de regra saem"
    },
    {
     "file": "tests/migrations/authz_hardening_contract_test.ts",
@@ -165821,6 +166005,12 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "field": "deal_status",
+    "value": "completed",
+    "kind": "compara"
+   },
+   {
     "file": "tests/a11y/routes.ts",
     "field": "lovable_browser_auth_status",
     "value": "injected",
@@ -166427,6 +166617,12 @@
     "name": "calculateChange",
     "params": "current: number, previous: number",
     "body": "if (previous === 0) return current > 0 ? 100 : 0; return Number((((current - previous) / previous) * 100).toFixed(1));"
+   },
+   {
+    "file": "src/hooks/dashboard/useDashboardKPIs.ts",
+    "name": "invalidateKPIs",
+    "params": "",
+    "body": "if (pendingInvalidation !== null) return; pendingInvalidation = setTimeout(() => { pendingInvalidation = null; queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] }); }, 750);"
    },
    {
     "file": "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts",
@@ -170735,6 +170931,34 @@
    {
     "file": "scripts/check-migrations.test.mjs",
     "name": "acusa DELETE sem WHERE dentro de bloco DO $$ ... $$"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "parseConfigToml le verify_jwt e assume true quando o bloco nao declara"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "parseConfigToml ignora chaves fora de um bloco [functions.*]"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "toDeployedMap usa slug e trata verify_jwt ausente como true"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "compareSurface nao acusa nada quando config e projeto concordam"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "compareSurface acusa verify_jwt divergente — o caso que a etapa existe para pegar"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "compareSurface acusa funcao publicada sem bloco no config.toml"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "funcao declarada e nao publicada e aviso, nao divergencia"
    },
    {
     "file": "scripts/check-rls-policies-diff.test.mjs",
@@ -182539,6 +182763,22 @@
    {
     "file": "src/pages/RelatoriosExecutivos.test.tsx",
     "name": "nao conta venda excluida: a consulta de sales filtra deleted_at"
+   },
+   {
+    "file": "src/pages/VendedorDashboard.test.tsx",
+    "name": "Painel do vendedor — identificador da URL"
+   },
+   {
+    "file": "src/pages/VendedorDashboard.test.tsx",
+    "name": "recusa id que não é UUID antes de consultar o banco"
+   },
+   {
+    "file": "src/pages/VendedorDashboard.test.tsx",
+    "name": "recusa filtro injetado no id antes de consultar o banco"
+   },
+   {
+    "file": "src/pages/VendedorDashboard.test.tsx",
+    "name": "com UUID válido consulta o vendedor e mostra "
    },
    {
     "file": "src/pages/WinLossAnalysisPage.test.tsx",
@@ -206880,7 +207120,7 @@
     "args": "p_function_name text, p_attempt integer, p_max_attempts integer",
     "returns": "bigint",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_base_url text; v_anon_key text; v_cron_secret text; v_request_id bigint; BEGIN SELECT max(s.value) FILTER (WHERE s.key = 'functions_base_url'), max(s.value) FILTER (WHERE s.key = 'anon_key'), max(s.value) FILTER (WHERE s.key = 'coaching_cron_secret') INTO v_base_url, v_anon_key, v_cron_secret FROM public._internal_secrets AS s; IF v_base_url IS NULL OR v_anon_key IS NULL OR v_cron_secret IS NULL THEN RAISE EXCEPTION 'internal_edge_job_secrets_missing'; END IF; IF v_base_url !~ '^https://[^[:space:]]+$' THEN RAISE EXCEPTION 'internal_edge_job_base_url_must_be_https'; END IF; SELECT net.http_post( url := rtrim(v_base_url, '/') || '/' || p_function_name, headers := jsonb_build_object( …",
@@ -207801,6 +208041,46 @@
      "winloss_webhook_subscriptions"
     ]
    },
+   "fn_commission_rule_for": {
+    "args": "p_salesperson_id uuid, p_category text DEFAULT NULL, p_amount numeric DEFAULT 0",
+    "returns": "TABLE(rule_id uuid, percentage numeric)",
+    "lang": "sql",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT c.id, c.percentage FROM public.commission_rules c WHERE c.is_active = true AND (c.salesperson_id = p_salesperson_id OR c.salesperson_id IS NULL) AND (c.category IS NULL OR c.category = p_category) AND p_amount >= COALESCE(c.min_amount, 0) AND (c.max_amount IS NULL OR p_amount <= c.max_amount) ORDER BY (c.salesperson_id = p_salesperson_id) DESC NULLS LAST, (c.category IS NOT NULL) DESC, c.priority DESC LIMIT 1;",
+    "raises": [],
+    "tables": [
+     "commission_rules"
+    ]
+   },
+   "fn_commission_rate_for": {
+    "args": "p_salesperson_id uuid, p_category text DEFAULT NULL, p_amount numeric DEFAULT 0",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT r.percentage FROM private.fn_commission_rule_for(p_salesperson_id, p_category, p_amount) AS r;",
+    "raises": [],
+    "tables": [
+     "private"
+    ]
+   },
+   "fn_commission_rates_for_salespeople": {
+    "args": "p_ids uuid[]",
+    "returns": "TABLE(salesperson_id uuid, rule_id uuid, percentage numeric)",
+    "lang": "sql",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT i.id, r.rule_id, r.percentage FROM unnest(COALESCE(p_ids, ARRAY[]::uuid[])) AS i(id) LEFT JOIN LATERAL private.fn_commission_rule_for(i.id, NULL, 0) AS r ON true;",
+    "raises": [],
+    "tables": [
+     "LATERAL",
+     "unnest"
+    ]
+   },
    "aggregate_sales_stats": {
     "args": "user_id uuid, start_date date, end_date date",
     "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
@@ -208225,16 +208505,6 @@
     "src": "supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql"
    },
    {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_secrets_missing",
-    "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
-   },
-   {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_base_url_must_be_https",
-    "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
-   },
-   {
     "function": "create_winloss_webhook_subscription",
     "msg": "Not authenticated",
     "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
@@ -208248,6 +208518,16 @@
     "function": "create_winloss_webhook_subscription",
     "msg": "URL inválida.",
     "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_secrets_missing",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_base_url_must_be_https",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
    },
    {
     "function": "compute_cohort_retention",
@@ -214717,7 +214997,8 @@
       "compara:supabase/migrations/20261027120000_sales_status_canonizacao_rpcs.sql",
       "compara:supabase/migrations/20261112190000_feed_batalha_post_unico.sql",
       "compara:supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
-      "compara:supabase/migrations/20261219220000_sinaliza_comissao_para_revisao.sql"
+      "compara:supabase/migrations/20261219220000_sinaliza_comissao_para_revisao.sql",
+      "compara:supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
      ],
      "won": [
       "escreve:supabase/migrations/20260814190000_fix_broken_sales_triggers.sql",
@@ -221087,6 +221368,7 @@
    "supabase/migrations/20261219160000_amarra_intent_audit_logs_ao_autor.sql",
    "supabase/migrations/20261219170000_revoke_anon_vendas_clientes_dinheiro.sql",
    "supabase/migrations/20261219180000_revoga_dml_anonimo_segredos_e_configuracao.sql",
+   "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -221221,6 +221503,8 @@
    "fn_check_slo_burn_rate",
    "fn_cleanup_stale_logs",
    "fn_cleanup_webhook_dedupe",
+   "fn_commission_rate_for",
+   "fn_commission_rates_for_salespeople",
    "fn_convert_quote_to_sale",
    "fn_gc_call_recording_ingest_jobs",
    "fn_get_orders_conversion_seq_last",
@@ -228141,6 +228425,78 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "post_internal_edge_job",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_commission_rule_for",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_commission_rate_for",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_commission_rate_for",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_commission_rates_for_salespeople",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_commission_rates_for_salespeople",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
    },
    {
     "kind": "grant",
@@ -251393,7 +251749,7 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 283,
+   "lines": 291,
    "exports": [
     "function findDestructiveWithoutScope"
    ],
@@ -251426,6 +251782,44 @@
     "acusa cada statement destrutivo separadamente no mesmo arquivo",
     "não acusa DELETE dentro de bloco DO $$ ... $$ com WHERE",
     "acusa DELETE sem WHERE dentro de bloco DO $$ ... $$"
+   ]
+  },
+  "scripts/check-public-surface.mjs": {
+   "path": "scripts/check-public-surface.mjs",
+   "lines": 171,
+   "exports": [
+    "function parseConfigToml",
+    "function toDeployedMap",
+    "function compareSurface"
+   ],
+   "env": [
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_PROJECT_REF"
+   ],
+   "errors": [
+    "Management API devolveu corpo inesperado (nao e lista)",
+    "Management API respondeu ${res.status} ${res.statusText}"
+   ],
+   "params": [
+    {
+     "name": "API",
+     "value": "'https://api.supabase.com/v1/projects'"
+    }
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-public-surface.test.mjs": {
+   "path": "scripts/check-public-surface.test.mjs",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "parseConfigToml le verify_jwt e assume true quando o bloco nao declara",
+    "parseConfigToml ignora chaves fora de um bloco [functions.*]",
+    "toDeployedMap usa slug e trata verify_jwt ausente como true",
+    "compareSurface nao acusa nada quando config e projeto concordam",
+    "compareSurface acusa verify_jwt divergente — o caso que a etapa existe para pegar",
+    "compareSurface acusa funcao publicada sem bloco no config.toml",
+    "funcao declarada e nao publicada e aviso, nao divergencia"
    ]
   },
   "scripts/check-rls-policies-diff.mjs": {
@@ -290667,7 +291061,7 @@
   },
   "src/hooks/dashboard/useDashboardKPIs.ts": {
    "path": "src/hooks/dashboard/useDashboardKPIs.ts",
-   "lines": 146,
+   "lines": 148,
    "exports": [
     "const useDashboardKPIs"
    ],
@@ -290682,6 +291076,11 @@
      "name": "calculateChange",
      "params": "current: number, previous: number",
      "body": "if (previous === 0) return current > 0 ? 100 : 0; return Number((((current - previous) / previous) * 100).toFixed(1));"
+    },
+    {
+     "name": "invalidateKPIs",
+     "params": "",
+     "body": "if (pendingInvalidation !== null) return; pendingInvalidation = setTimeout(() => { pendingInvalidation = null; queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] }); }, 750);"
     }
    ],
    "temporal": [
@@ -309213,9 +309612,37 @@
     "default Vendas"
    ]
   },
+  "src/pages/VendedorDashboard.test.tsx": {
+   "path": "src/pages/VendedorDashboard.test.tsx",
+   "lines": 52,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/vendedor/:id",
+     "component": "VendedorDashboard",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "errors": [
+    "consulta inesperada em ${tabela}"
+   ],
+   "params": [
+    {
+     "name": "ID_VALIDO",
+     "value": "'3f2a6c1e-9b4d-4a77-8c22-1d5e0f9b7a31'"
+    }
+   ],
+   "tests": [
+    "Painel do vendedor — identificador da URL",
+    "recusa id que não é UUID antes de consultar o banco",
+    "recusa filtro injetado no id antes de consultar o banco",
+    "com UUID válido consulta o vendedor e mostra "
+   ]
+  },
   "src/pages/VendedorDashboard.tsx": {
    "path": "src/pages/VendedorDashboard.tsx",
-   "lines": 433,
+   "lines": 441,
    "exports": [
     "default VendedorDashboard"
    ],
@@ -309257,6 +309684,7 @@
     "/meu-assistente"
    ],
    "errors": [
+    "Identificador de vendedor inválido",
     "Vendedor não encontrado"
    ],
    "status_values": [
@@ -336358,6 +336786,34 @@
     "admin"
    ]
   },
+  "supabase/migrations/20261219365000_quotes_status_aceita_converted.sql": {
+   "path": "supabase/migrations/20261219365000_quotes_status_aceita_converted.sql",
+   "lines": 51
+  },
+  "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql": {
+   "path": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
+   "lines": 84,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261219380000_checks_de_valor_em_comissoes_e_itens.sql": {
+   "path": "supabase/migrations/20261219380000_checks_de_valor_em_comissoes_e_itens.sql",
+   "lines": 68
+  },
+  "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql": {
+   "path": "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+   "lines": 263,
+   "status_values": [
+    {
+     "field": "deal_status",
+     "value": "completed",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "1282: comissao sem regra nasce sinalizada,",
+    "1282: os dois SELECT de resolucao de regra saem"
+   ]
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -336440,7 +336896,7 @@
   },
   "supabase/tests/internal_edge_job_allowlist_assertions.sql": {
    "path": "supabase/tests/internal_edge_job_allowlist_assertions.sql",
-   "lines": 47,
+   "lines": 57,
    "is_test": true
   },
   "supabase/tests/jsonb_pii_varredura_assertions.sql": {
@@ -338617,10 +339073,141 @@
   }
  },
  "git": {
-  "sha": "44c2243fdd2d93771fe91207dab8ea1de6f39ddd",
+  "sha": "04f23bbed5367de87abda1b5d2dcbcf0c92092ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "04f23bb",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261219380000_checks_de_valor_em_comissoes_e_itens.sql"
+    ]
+   },
+   {
+    "sha": "a0fce19",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(dispatcher): devolve o timeout por funcao ao post_internal_edge_job (#1287)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
+     "supabase/tests/internal_edge_job_allowlist_assertions.sql"
+    ]
+   },
+   {
+    "sha": "2b7d17b",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(vendedor): recusa id que nao e UUID antes de montar o filtro (#1295)",
+    "files": [
+     "src/pages/VendedorDashboard.test.tsx",
+     "src/pages/VendedorDashboard.tsx"
+    ]
+   },
+   {
+    "sha": "adad0e1",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "feat(comissao): fonte unica para a taxa que a tela estima e o banco paga (etapa 042) (#1311)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql"
+    ]
+   },
+   {
+    "sha": "56bb01a",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): aceita status converted no quotes_status_check (#1312)",
+    "files": [
+     ".github/workflows/deploy.yml",
+     "supabase/migrations/20261219365000_quotes_status_aceita_converted.sql"
+    ]
+   },
+   {
+    "sha": "1ac0a65",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "feat(qa): verifica a superficie publica contra o config.toml (etapa 161) (#1326)",
+    "files": [
+     ".github/workflows/pr-checks.yml",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/check-public-surface.mjs",
+     "scripts/check-public-surface.test.mjs"
+    ]
+   },
+   {
+    "sha": "69d8dc0",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): gate reprova migration com BOM UTF-8 (etapa 156) (#1328)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/check-migrations.mjs"
+    ]
+   },
+   {
+    "sha": "362acab",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(ci): deno.lock do Dependabot volta a ser regenerado (etapa 254) (#1333)",
+    "files": [
+     ".github/workflows/dependabot-fix-lockfile.yml",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "d6c20dd",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "perf(painel): coalescer as invalidações em tempo real do KPI (etapa 170) (#1334)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/dashboard/useDashboardKPIs.ts"
+    ]
+   },
+   {
+    "sha": "890c16d",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(qa): registra etapas 035, 066 e 067 verificadas (e 045 em PR propria) (#1339)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "e8b988d",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(qa): registra etapa 056 cumprida — status de orcamento ja e transacional na main (#1342)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "1b31d19",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "docs(banco): registra a divergencia de call_tracking entre repo e producao (etapa 159) (#1355)",
+    "files": [
+     "docs/DEAD_TABLES.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "c9416e4",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(qa): registra etapas 150, 185, 223 e 246 ja atendidas na main (#1330)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "44c2243",
     "date": "2026-12-13",
@@ -338799,270 +339386,87 @@
      "docs/RUNBOOK.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "f6f859c",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix: desarma o DROP das tabelas orfas classificadas (#1278)",
-    "files": [
-     "docs/DEAD_TABLES.md",
-     "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql"
-    ]
-   },
-   {
-    "sha": "f1515fb",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)",
-    "files": [
-     "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql"
-    ]
-   },
-   {
-    "sha": "99e4647",
-    "date": "2026-12-11",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.14.0 (#1077)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "47fd568",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/check-migrations.mjs",
-     "src/hooks/useEligibleBonuses.ts",
-     "supabase/functions/_shared/resend-unavailable-alert.ts",
-     "supabase/functions/access-denied-alerts/index.ts",
-     "supabase/functions/activity-goal-alerts/index.ts",
-     "supabase/functions/broadcast-sale-notification/index.ts",
-     "supabase/functions/check-lead-sla/index.ts",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/notify-critical-pattern/index.ts",
-     "supabase/functions/sdr-consecutive-alerts/index.ts",
-     "supabase/functions/send-alert-notifications/index.ts",
-     "supabase/functions/send-password-reset/index.ts",
-     "supabase/functions/send-transactional-email/index.ts",
-     "supabase/functions/winloss-webhook-health-monitor/index.ts"
-    ]
-   },
-   {
-    "sha": "b4187d0",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "src/hooks/win-loss/useWebhookSubscriptions.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
-     "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
-    ]
-   },
-   {
-    "sha": "ad16d64",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)",
-    "files": [
-     "docs/RLS_MATRIX.md",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/service-role-baseline.json",
-     "src/components/pipeline/PipelineBoard.test.tsx",
-     "src/constants/index.ts",
-     "src/hooks/admin/useApprovalWorkflows.test.tsx",
-     "src/hooks/admin/useApprovalWorkflows.ts",
-     "src/hooks/useCommissions.ts",
-     "src/hooks/usePipeline.test.tsx",
-     "src/hooks/usePipeline.ts",
-     "src/integrations/supabase/contracts.test.ts",
-     "src/pages/AdminComissoes.tsx",
-     "supabase/functions/cron-failure-alerter/index.test.ts",
-     "supabase/functions/sales-dispatch/index.ts",
-     "supabase/migrations/20261219100000_sales_outbox_payload_contrato_finance.sql",
-     "supabase/migrations/20261219110000_award_bonus_valida_trigger_condition_no_servidor.sql",
-     "supabase/migrations/20261219120000_restringe_leitura_entity_versions.sql",
-     "supabase/migrations/20261219130000_remove_policy_permissiva_nps_surveys_commercial_approval.sql",
-     "supabase/migrations/20261219140000_fecha_leitura_atingimento_de_meta.sql",
-     "supabase/migrations/20261219150000_fecha_leitura_avaliacao_individual_coaching.sql",
-     "supabase/migrations/20261219160000_amarra_intent_audit_logs_ao_autor.sql",
-     "supabase/migrations/20261219170000_revoke_anon_vendas_clientes_dinheiro.sql",
-     "supabase/migrations/20261219180000_revoga_dml_anonimo_segredos_e_configuracao.sql",
-     "supabase/migrations/20261219190000_separa_arquivado_de_ganho.sql",
-     "supabase/migrations/20261219200000_consolida_rebaixamento_cotacao_expirada.sql",
-     "supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql",
-     "supabase/migrations/20261219220000_sinaliza_comissao_para_revisao.sql",
-     "supabase/migrations/20261219230000_check_is_first_activation_ignora_venda_excluida.sql",
-     "supabase/migrations/20261219240000_valida_constraints_integridade_negocio.sql",
-     "supabase/migrations/20261219250000_check_status_quotes.sql",
-     "supabase/migrations/20261219260000_threshold_alert_sdr_para_numeric.sql",
-     "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql",
-     "supabase/migrations/20261219280000_remove_indices_exatamente_duplicados.sql",
-     "supabase/migrations/20261219290000_remove_gatilhos_duplicados_updated_at.sql",
-     "supabase/migrations/20261219300000_remove_refresh_reindex_v1_quebradas.sql",
-     "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql",
-     "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
-     "supabase/migrations/20261219330000_maintenance_log_grava_falha.sql",
-     "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "4d0ff21",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)",
-    "files": [
-     ".github/workflows/pr-checks.yml",
-     "scripts/automation.config.json",
-     "scripts/check-migrations.mjs",
-     "scripts/check-migrations.test.mjs"
-    ]
-   },
-   {
-    "sha": "6927d0f",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)",
-    "files": [
-     ".github/workflows/qa-exhaustive.yml"
-    ]
-   },
-   {
-    "sha": "547ce14",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)",
-    "files": [
-     "docs/decisions/ADR-013-sales-client-id-on-delete-set-null.md"
-    ]
-   },
-   {
-    "sha": "73b5b35",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)",
-    "files": [
-     "docs/decisions/ADR-014-validation-rules-e-custom-objects-adiados.md"
-    ]
-   },
-   {
-    "sha": "d2ce92c",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)",
-    "files": [
-     "docs/decisions/ADR-012-reconciliacao-origem-obsoleta.md"
-    ]
-   },
-   {
-    "sha": "7c6ae9a",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "aa3f3cb",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)",
-    "files": [
-     "supabase/migrations/20261218170000_remove_policies_permissivas_nps_commercial.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    13
+    20
    ],
    [
     "src/integrations/supabase/types.ts",
     4
    ],
    [
+    ".github/workflows/deploy.yml",
+    2
+   ],
+   [
     "package-lock.json",
-    3
+    2
    ],
    [
     "package.json",
-    3
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
     2
    ],
    [
-    "graphify-out/manifest.json",
-    2
+    "supabase/migrations/20261219380000_checks_de_valor_em_comissoes_e_itens.sql",
+    1
    ],
    [
-    "src/integrations/supabase/contracts.test.ts",
-    2
+    "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
+    1
    ],
    [
-    ".release-please-manifest.json",
-    2
+    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
+    1
    ],
    [
-    "CHANGELOG.md",
-    2
+    "src/pages/VendedorDashboard.test.tsx",
+    1
    ],
    [
-    "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
-    2
+    "src/pages/VendedorDashboard.tsx",
+    1
    ],
    [
-    "supabase/migrations/20261219270000_fk_quote_conversion_audit.sql",
-    2
+    "supabase/migrations/20261219620000_comissao_taxa_unica_por_venda.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261219365000_quotes_status_aceita_converted.sql",
+    1
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    1
+   ],
+   [
+    "scripts/check-public-surface.mjs",
+    1
+   ],
+   [
+    "scripts/check-public-surface.test.mjs",
+    1
    ],
    [
     "scripts/check-migrations.mjs",
-    2
+    1
+   ],
+   [
+    ".github/workflows/dependabot-fix-lockfile.yml",
+    1
+   ],
+   [
+    "src/hooks/dashboard/useDashboardKPIs.ts",
+    1
+   ],
+   [
+    "docs/DEAD_TABLES.md",
+    1
    ],
    [
     "deno.lock",
-    1
-   ],
-   [
-    "docs/runbooks/alertas-operacionais.md",
-    1
-   ],
-   [
-    "docs/runbooks/cron-parado.md",
-    1
-   ],
-   [
-    "docs/runbooks/erro-no-front.md",
-    1
-   ],
-   [
-    "docs/SCHEMA_CONVENTIONS.md",
-    1
-   ],
-   [
-    ".github/workflows/apply-migration.yml",
-    1
-   ],
-   [
-    ".github/workflows/deploy.yml",
-    1
-   ],
-   [
-    "scripts/db-audit/migrations-bloqueadas.txt",
     1
    ]
   ]

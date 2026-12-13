@@ -3850,7 +3850,7 @@
    "hooks_exportados": [
     "useDashboardKPIs"
    ],
-   "linhas": 146,
+   "linhas": 148,
    "dominio": "hooks/dashboard",
    "tabelas": [],
    "rpcs": [

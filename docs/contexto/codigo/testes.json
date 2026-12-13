@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 568,
+ "total": 570,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 476
+  "unit": 478
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 459
+   "arquivos": 461
   },
   {
    "padrao": "tests/",
@@ -58,6 +58,15 @@
     "scripts/check-migrations.mjs"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "scripts/check-public-surface.test.mjs",
+   "tipo": "unit",
+   "linhas": 76,
+   "testa": [
+    "scripts/check-public-surface.mjs"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "scripts/check-rls-policies-diff.test.mjs",
@@ -3983,6 +3992,15 @@
    "casos": 6
   },
   {
+   "arquivo": "src/pages/VendedorDashboard.test.tsx",
+   "tipo": "unit",
+   "linhas": 52,
+   "testa": [
+    "src/pages/VendedorDashboard.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/pages/WinLossAnalysisPage.test.tsx",
    "tipo": "unit",
    "linhas": 140,
@@ -4843,6 +4861,7 @@
  "cobertura_por_arquivo": {
   "scripts/automation.mjs": 1,
   "scripts/check-migrations.mjs": 1,
+  "scripts/check-public-surface.mjs": 1,
   "scripts/check-rls-policies-diff.mjs": 1,
   "scripts/ci/check-workflow-pins-resolvem.mjs": 1,
   "scripts/db-audit/gen-migration-probes.mjs": 1,
@@ -5286,6 +5305,7 @@
   "src/pages/ROIDashboard.tsx": 1,
   "src/pages/RaceSpectator.tsx": 1,
   "src/pages/RelatoriosExecutivos.tsx": 1,
+  "src/pages/VendedorDashboard.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
   "src/pages/admin/AdminApostasPage.tsx": 1,
   "src/pages/admin/AdminCoachingConfigPage.tsx": 1,

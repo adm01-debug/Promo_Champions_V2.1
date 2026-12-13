@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 85,
+ "total": 86,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -160,13 +160,27 @@
   {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
-   "linhas": 283,
+   "linhas": 291,
    "env": [],
    "npm_scripts": [
     "check:migrations"
    ],
    "workflows": [
     "deploy.yml",
+    "pr-checks.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-public-surface.mjs",
+   "descricao": "* Etapa 161 do plano de QA (docs/qa/04-PLANO.md): impede que a superficie",
+   "linhas": 171,
+   "env": [
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_PROJECT_REF"
+   ],
+   "npm_scripts": [],
+   "workflows": [
     "pr-checks.yml"
    ],
    "orfao": false

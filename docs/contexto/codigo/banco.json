@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 830,
+ "migrations": 834,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -373,6 +373,8 @@
   "fn_check_slo_burn_rate",
   "fn_cleanup_stale_logs",
   "fn_cleanup_webhook_dedupe",
+  "fn_commission_rate_for",
+  "fn_commission_rates_for_salespeople",
   "fn_convert_quote_to_sale",
   "fn_cron_expected_interval",
   "fn_cron_stalled_threshold",

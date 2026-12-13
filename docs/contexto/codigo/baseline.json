@@ -2,11 +2,76 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "44c2243fdd2d93771fe91207dab8ea1de6f39ddd",
+  "commit": "04f23bbed5367de87abda1b5d2dcbcf0c92092ec",
   "branch": "main",
-  "data_commit": "2026-12-13T03:14:41-03:00",
+  "data_commit": "2026-12-13T07:34:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "04f23bb",
+    "data": "2026-12-13",
+    "assunto": "fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)"
+   },
+   {
+    "sha": "a0fce19",
+    "data": "2026-12-13",
+    "assunto": "fix(dispatcher): devolve o timeout por funcao ao post_internal_edge_job (#1287)"
+   },
+   {
+    "sha": "2b7d17b",
+    "data": "2026-12-13",
+    "assunto": "fix(vendedor): recusa id que nao e UUID antes de montar o filtro (#1295)"
+   },
+   {
+    "sha": "adad0e1",
+    "data": "2026-12-13",
+    "assunto": "feat(comissao): fonte unica para a taxa que a tela estima e o banco paga (etapa 042) (#1311)"
+   },
+   {
+    "sha": "56bb01a",
+    "data": "2026-12-13",
+    "assunto": "fix(quotes): aceita status converted no quotes_status_check (#1312)"
+   },
+   {
+    "sha": "1ac0a65",
+    "data": "2026-12-13",
+    "assunto": "feat(qa): verifica a superficie publica contra o config.toml (etapa 161) (#1326)"
+   },
+   {
+    "sha": "69d8dc0",
+    "data": "2026-12-13",
+    "assunto": "chore(migrations): gate reprova migration com BOM UTF-8 (etapa 156) (#1328)"
+   },
+   {
+    "sha": "362acab",
+    "data": "2026-12-13",
+    "assunto": "fix(ci): deno.lock do Dependabot volta a ser regenerado (etapa 254) (#1333)"
+   },
+   {
+    "sha": "d6c20dd",
+    "data": "2026-12-13",
+    "assunto": "perf(painel): coalescer as invalidações em tempo real do KPI (etapa 170) (#1334)"
+   },
+   {
+    "sha": "890c16d",
+    "data": "2026-12-13",
+    "assunto": "chore(qa): registra etapas 035, 066 e 067 verificadas (e 045 em PR propria) (#1339)"
+   },
+   {
+    "sha": "e8b988d",
+    "data": "2026-12-13",
+    "assunto": "chore(qa): registra etapa 056 cumprida — status de orcamento ja e transacional na main (#1342)"
+   },
+   {
+    "sha": "1b31d19",
+    "data": "2026-12-13",
+    "assunto": "docs(banco): registra a divergencia de call_tracking entre repo e producao (etapa 159) (#1355)"
+   },
+   {
+    "sha": "c9416e4",
+    "data": "2026-12-13",
+    "assunto": "chore(qa): registra etapas 150, 185, 223 e 246 ja atendidas na main (#1330)"
+   },
    {
     "sha": "44c2243",
     "data": "2026-12-13",
@@ -66,74 +131,9 @@
     "sha": "7f11570",
     "data": "2026-12-12",
     "assunto": "fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)"
-   },
-   {
-    "sha": "dbf688c",
-    "data": "2026-12-12",
-    "assunto": "chore(main): release 1.14.1 (#1305)"
-   },
-   {
-    "sha": "77c0dc1",
-    "data": "2026-12-12",
-    "assunto": "chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)"
-   },
-   {
-    "sha": "d8d94a8",
-    "data": "2026-12-12",
-    "assunto": "fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)"
-   },
-   {
-    "sha": "2a6277e",
-    "data": "2026-12-12",
-    "assunto": "chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)"
-   },
-   {
-    "sha": "e8a0011",
-    "data": "2026-12-12",
-    "assunto": "docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)"
-   },
-   {
-    "sha": "f6f859c",
-    "data": "2026-12-11",
-    "assunto": "fix: desarma o DROP das tabelas orfas classificadas (#1278)"
-   },
-   {
-    "sha": "f1515fb",
-    "data": "2026-12-11",
-    "assunto": "fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)"
-   },
-   {
-    "sha": "99e4647",
-    "data": "2026-12-11",
-    "assunto": "chore(main): release 1.14.0 (#1077)"
-   },
-   {
-    "sha": "47fd568",
-    "data": "2026-12-11",
-    "assunto": "fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)"
-   },
-   {
-    "sha": "b4187d0",
-    "data": "2026-12-11",
-    "assunto": "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)"
-   },
-   {
-    "sha": "ad16d64",
-    "data": "2026-12-11",
-    "assunto": "fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)"
-   },
-   {
-    "sha": "4d0ff21",
-    "data": "2026-12-11",
-    "assunto": "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)"
-   },
-   {
-    "sha": "6927d0f",
-    "data": "2026-12-11",
-    "assunto": "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)"
    }
   ],
-  "arquivos_mudados_7d": 772,
+  "arquivos_mudados_7d": 751,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 98
+    "mudancas": 91
    },
    {
     "pasta": "src/components/analytics",
@@ -188,46 +188,46 @@
     "mudancas": 46
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 38
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 44
    },
    {
-    "pasta": "src/components/activities",
-    "mudancas": 37
+    "pasta": "src/pages/admin",
+    "mudancas": 38
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 33
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 23
+    "mudancas": 44
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 23
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 22
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "deno.lock",
-    "mudancas": 7
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
@@ -235,6 +235,10 @@
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "deno.lock",
     "mudancas": 6
    },
    {
@@ -246,11 +250,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 5
    },
    {
-    "arquivo": "docs/estado/policies-snapshot.json",
+    "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 5
    },
    {
@@ -290,18 +294,14 @@
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/graphify.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "arquivo": ".github/workflows/dependabot-fix-lockfile.yml",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 10
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4489,
-  "arquivos_codigo": 3238,
-  "linhas_codigo": 530105,
+  "arquivos_total": 4496,
+  "arquivos_codigo": 3241,
+  "linhas_codigo": 530434,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,11 +326,11 @@
   "hooks": 572,
   "edge_functions": 182,
   "tabelas": 428,
-  "migrations": 830,
+  "migrations": 834,
   "cron_jobs": 67,
-  "testes": 568,
+  "testes": 570,
   "workflows": 30,
-  "scripts": 85,
+  "scripts": 86,
   "docs_md": 265
  },
  "por_pasta": {
@@ -412,11 +412,19 @@
   },
   "scripts/check-migrations.mjs": {
    "arquivos": 1,
-   "linhas": 283
+   "linhas": 291
   },
   "scripts/check-migrations.test.mjs": {
    "arquivos": 1,
    "linhas": 52
+  },
+  "scripts/check-public-surface.mjs": {
+   "arquivos": 1,
+   "linhas": 171
+  },
+  "scripts/check-public-surface.test.mjs": {
+   "arquivos": 1,
+   "linhas": 76
   },
   "scripts/check-rls-policies-diff.mjs": {
    "arquivos": 1,
@@ -636,11 +644,11 @@
   },
   "src/hooks": {
    "arquivos": 724,
-   "linhas": 85376
+   "linhas": 85378
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27313
+   "linhas": 27325
   },
   "src/lib": {
    "arquivos": 129,
@@ -651,8 +659,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 234,
-   "linhas": 53902
+   "arquivos": 235,
+   "linhas": 53962
   },
   "src/routes": {
    "arquivos": 5,
@@ -706,7 +714,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26907
+   "linhas": 26919
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -807,7 +815,7 @@
  ],
  "qualidade": {
   "any": 7,
-  "console_log": 187,
+  "console_log": 195,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,

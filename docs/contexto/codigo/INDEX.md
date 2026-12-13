@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `44c2243fdd2d93771fe91207dab8ea1de6f39ddd` (2026-12-13T03:14:41-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `04f23bbed5367de87abda1b5d2dcbcf0c92092ec` (2026-12-13T07:34:18-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3148), SQL (860), Markdown (265), JavaScript (86), JSON (36), YAML (32), Shell (7), Python (6)
+- linguagens: TypeScript (3149), SQL (864), Markdown (265), JavaScript (88), JSON (36), YAML (32), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4489 |
-| arquivos_codigo | 3238 |
-| linhas_codigo | 530105 |
+| arquivos_total | 4496 |
+| arquivos_codigo | 3241 |
+| linhas_codigo | 530434 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,11 +46,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 572 |
 | edge_functions | 182 |
 | tabelas | 428 |
-| migrations | 830 |
+| migrations | 834 |
 | cron_jobs | 67 |
-| testes | 568 |
+| testes | 570 |
 | workflows | 30 |
-| scripts | 85 |
+| scripts | 86 |
 | docs_md | 265 |
 
 ## Onde ficam as coisas
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1213), src/pages (187), src/contexts (5)
 - hooks: src/hooks (552), src/components (12), src/contexts (6)
 - servicos_logica: src/lib (77), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (459), tests/ (59), outro (22)
+- testes: co-localizado (*.test) (461), tests/ (59), outro (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -621,7 +621,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: x.test, openrouter.ai, api.resend.com, usyxfpqlsspldubptrdl.supabase.co, example.test, promo-champions-v2-1.vercel.app, a.test, api.elevenlabs.io, exemplo.test, promochampions.com.br, x.supabase.co, api.twilio.com, b.test, c.test, evil.example
+- hosts mais citados: x.test, openrouter.ai, api.resend.com, usyxfpqlsspldubptrdl.supabase.co, example.test, promo-champions-v2-1.vercel.app, a.test, api.elevenlabs.io, exemplo.test, promochampions.com.br, x.supabase.co, api.supabase.com, api.twilio.com, b.test, c.test
 - webhooks recebidos: bitrix24-oauth, campaign-health-alert, check-v4-callback-alerts, credit-dispatch, cron-failure-alerter, deal-risk-digest, detect-client-churn-alerts, edge-retry-threshold-alert, email-bulk-retry, email-unsubscribe, generate-urgent-client-tasks, health, inbound-email-webhook, log-web-vitals, multichannel-status-webhook, notify-v4-quote-status, process-call-recording-ingest, ranking-api, receive-catalog-sync, receive-credit-decision, receive-design-sync, receive-quote-sync, receive-quote-webhook, report-embed-public, supply-dispatch, twilio-call-status, twilio-call-twiml, webhook-outbox-drain, whatsapp-inbound-webhook
 - env de integração (só nomes): BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, CATALOG_SYNC_WEBHOOK_SECRET, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_FINANCE_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SINGU_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZENDESK_API_TOKEN
 
@@ -650,27 +650,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31556 nós · 90836 arestas · 1495 comunidades · grafo do commit `44c2243f`
-- comunidades maiores: schema.sql (638), Parcial (501) (495), Badge (419), CardHeader (394), Button (369), Card (339), Parcial (325) (323), public (314), Input (296), lucide-react (296), @tanstack/react-query (277), ui/skeleton.tsx (247)
+- 31590 nós · 90904 arestas · 1503 comunidades · grafo do commit `04f23bbe`
+- comunidades maiores: Button (677), schema.sql (673), CardContent (664), Parcial (501) (495), badge.tsx (495), lucide-react (468), Índice (395), @tanstack/react-query (380), cn (354), Parcial (325) (323), public (316), getCorsHeaders (313)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (33)
-- package.json (23)
+- docs/qa/05-PROGRESSO.md (44)
 - src/integrations/supabase/types.ts (23)
-- package-lock.json (18)
-- scripts/run-sql-tests.sh (12)
-- .github/workflows/pr-checks.yml (9)
-- deno.lock (7)
+- package.json (22)
+- package-lock.json (17)
+- scripts/run-sql-tests.sh (11)
+- .github/workflows/pr-checks.yml (10)
 - scripts/automation.config.json (7)
+- .github/workflows/deploy.yml (6)
 - .github/workflows/qa-exhaustive.yml (6)
 - CHANGELOG.md (6)
+- deno.lock (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
-- .github/workflows/deploy.yml (5)
 - docs/estado/policies-snapshot.json (5)
-- src/components/layout/sidebar/sidebarMenuData.ts (5)
+- scripts/check-migrations.mjs (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -685,7 +685,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `db-backup.yml` — DB Backup (off-site) (schedule, workflow_dispatch; cron 0 3 * * *)
 - `db-probe.yml` — DB Probe (read-only) (workflow_dispatch)
 - `dependabot-automerge.yml` — Dependabot Auto-merge (pull_request, schedule, workflow_dispatch; cron 30 11 * * *)
-- `dependabot-fix-lockfile.yml` — Dependabot – Fix deno.lock (pull_request_target, workflow_dispatch)
+- `dependabot-fix-lockfile.yml` — Dependabot – Fix deno.lock (schedule, workflow_dispatch; cron 23 */2 * * *)
 - `dependency-review.yml` — Dependency Review (pull_request)
 - `deploy.yml` — Deploy Pipeline (push, workflow_dispatch)
 - `edge-functions-guards.yml` — Edge Functions Guards (pull_request, push)
@@ -796,7 +796,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Promo_Champions_V2.1 (176 linhas)
 - `docs/DATA_DICTIONARY.md` — Dicionário de Dados — Promo Champions V2.1 (7105 linhas)
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (90 linhas)
-- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (193 linhas)
+- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (218 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
 - `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (415 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
@@ -845,21 +845,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 ## Últimos commits
+- 2026-12-13 `04f23bb` fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)
+- 2026-12-13 `a0fce19` fix(dispatcher): devolve o timeout por funcao ao post_internal_edge_job (#1287)
+- 2026-12-13 `2b7d17b` fix(vendedor): recusa id que nao e UUID antes de montar o filtro (#1295)
+- 2026-12-13 `adad0e1` feat(comissao): fonte unica para a taxa que a tela estima e o banco paga (etapa 042) (#1311)
+- 2026-12-13 `56bb01a` fix(quotes): aceita status converted no quotes_status_check (#1312)
+- 2026-12-13 `1ac0a65` feat(qa): verifica a superficie publica contra o config.toml (etapa 161) (#1326)
+- 2026-12-13 `69d8dc0` chore(migrations): gate reprova migration com BOM UTF-8 (etapa 156) (#1328)
+- 2026-12-13 `362acab` fix(ci): deno.lock do Dependabot volta a ser regenerado (etapa 254) (#1333)
+- 2026-12-13 `d6c20dd` perf(painel): coalescer as invalidações em tempo real do KPI (etapa 170) (#1334)
+- 2026-12-13 `890c16d` chore(qa): registra etapas 035, 066 e 067 verificadas (e 045 em PR propria) (#1339)
+- 2026-12-13 `e8b988d` chore(qa): registra etapa 056 cumprida — status de orcamento ja e transacional na main (#1342)
+- 2026-12-13 `1b31d19` docs(banco): registra a divergencia de call_tracking entre repo e producao (etapa 159) (#1355)
+- 2026-12-13 `c9416e4` chore(qa): registra etapas 150, 185, 223 e 246 ja atendidas na main (#1330)
 - 2026-12-13 `44c2243` chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)
 - 2026-12-13 `1dcc22b` docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)
-- 2026-12-13 `d9b3dda` chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)
-- 2026-12-13 `8fe7cba` docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)
-- 2026-12-12 `cec7616` infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)
-- 2026-12-12 `ee9cf92` fix(types): remove colunas duplicadas de commissions no types.ts (#1308)
-- 2026-12-12 `96bf1eb` test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)
-- 2026-12-12 `8528d88` System.Collections.Hashtable[1284]
-- 2026-12-12 `9f925a0` System.Collections.Hashtable[1292]
-- 2026-12-12 `6b2063e` System.Collections.Hashtable[1303]
-- 2026-12-12 `7fc8013` fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)
-- 2026-12-12 `7f11570` fix(e2e): guard de rota com sessão real e types.ts sincronizado com o banco (#1289)
-- 2026-12-12 `dbf688c` chore(main): release 1.14.1 (#1305)
-- 2026-12-12 `77c0dc1` chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)
-- 2026-12-12 `d8d94a8` fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
