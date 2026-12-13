@@ -1,4 +1,5 @@
 -- SKU do Promo Gifts no item do orcamento, no item do pedido e no supply_outbox.
+-- types-drift: pre-migration (types.ts ja traz quote_items.sku e order_items.sku)
 --
 -- Causa (corrente pedido -> compra -> lote previsto no Estoki):
 --   * O Gifts manda o SKU de cada item do orcamento (`product_sku`,
