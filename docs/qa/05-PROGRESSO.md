@@ -198,7 +198,7 @@ Exemplo:
 ## Onda 6 — Performance e escala
 
 - [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
-- [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
+- [A] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média · **ENTREGUE** — `docs/PERFORMANCE_CONSULTAS_SEM_LIMITE.md`. Varredura reproduzida contra `cec7616f9`: **619 leituras** sem `.limit/.range/.single/.maybeSingle` em **322 arquivos** (os 101 do plano vinham de `scratchpad/qa/sem-paginacao.txt`, que não existe no repo — recorte menor). Classificação em 7 classes: **R1 9** (tabela ≥900 linhas sem filtro), R2 41, R3 96, R4 26, R5 397 (216 tabelas sem volume conhecido), R6 19 já com guarda declarada, R7 31 já agregando no banco por `head:true`+`count` — soma 619. **Exigem correção 12**: as 9 de R1 (7 agregam → RPC; `useReportData.ts:47` e `useCommissions.ts:71` listam → `fetchAllRows`) mais 3 filtros que não cortam linha (`usePipeline.ts:118`, `useMultiplePipelines.ts:94`, `VendedorDashboard.tsx:93`). **Backlog 557** (nada corrigido em massa — churn). `audit_logs` (30.840 linhas) tem **zero** leituras sem paginação: está protegida. Volumes são do SNAPSHOT 2026-11-12, **não remedidos** — sem acesso SQL a produção nesta sessão.
 - [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
 - [ ] 165 — Agregar no banco as métricas de closer e de vendedor — onda 6 — Média · **APROV**
 - [ ] 166 — Agregar no banco as análises de cliente — onda 6 — Média
