@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (3148)",
    "SQL (860)",
-   "Markdown (263)",
+   "Markdown (265)",
    "JavaScript (86)",
    "JSON (36)",
    "YAML (32)",
@@ -1376,7 +1376,7 @@
   {
    "arquivo": "docs/SCHEMA_CONVENTIONS.md",
    "titulo": "SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1)",
-   "linhas": 82
+   "linhas": 122
   },
   {
    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
@@ -1490,12 +1490,12 @@
    "arquivos_md": 50
   },
   {
-   "pasta": "docs/estado",
-   "arquivos_md": 19
+   "pasta": "docs/runbooks",
+   "arquivos_md": 20
   },
   {
-   "pasta": "docs/runbooks",
-   "arquivos_md": 18
+   "pasta": "docs/estado",
+   "arquivos_md": 19
   },
   {
    "pasta": "docs/decisions",

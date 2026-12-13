@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)",
-   "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)",
-   "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)",
-   "System.Collections.Hashtable[1284]",
-   "System.Collections.Hashtable[1292]"
+   "chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)",
+   "docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)",
+   "chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)",
+   "docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)",
+   "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

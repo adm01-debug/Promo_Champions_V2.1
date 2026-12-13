@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cec7616f9e060ed5eb3cccb514db16d387e30049` (2026-12-12T23:52:43-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `44c2243fdd2d93771fe91207dab8ea1de6f39ddd` (2026-12-13T03:14:41-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3148), SQL (860), Markdown (263), JavaScript (86), JSON (36), YAML (32), Shell (7), Python (6)
+- linguagens: TypeScript (3148), SQL (860), Markdown (265), JavaScript (86), JSON (36), YAML (32), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4487 |
+| arquivos_total | 4489 |
 | arquivos_codigo | 3238 |
 | linhas_codigo | 530105 |
 | rotas | 183 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 568 |
 | workflows | 30 |
 | scripts | 85 |
-| docs_md | 263 |
+| docs_md | 265 |
 
 ## Onde ficam as coisas
 - telas: src/pages (177)
@@ -650,22 +650,22 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31545 nós · 90824 arestas · 1473 comunidades · grafo do commit `cec7616f`
-- comunidades maiores: schema.sql (1166), Card (1141), Button (823), Parcial (501) (495), public (475), @tanstack/react-query (384), Badge (365), public.sales (350), public.register_race_daily_checkin (324), Parcial (325) (323), ScrollArea (320), race/index.ts (261)
+- 31556 nós · 90836 arestas · 1495 comunidades · grafo do commit `44c2243f`
+- comunidades maiores: schema.sql (638), Parcial (501) (495), Badge (419), CardHeader (394), Button (369), Card (339), Parcial (325) (323), public (314), Input (296), lucide-react (296), @tanstack/react-query (277), ui/skeleton.tsx (247)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (30)
+- docs/qa/05-PROGRESSO.md (33)
+- package.json (23)
 - src/integrations/supabase/types.ts (23)
-- package.json (22)
-- package-lock.json (17)
-- scripts/run-sql-tests.sh (13)
+- package-lock.json (18)
+- scripts/run-sql-tests.sh (12)
 - .github/workflows/pr-checks.yml (9)
+- deno.lock (7)
 - scripts/automation.config.json (7)
 - .github/workflows/qa-exhaustive.yml (6)
 - CHANGELOG.md (6)
-- deno.lock (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
 - .github/workflows/deploy.yml (5)
@@ -819,7 +819,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/RLS_MATRIX.md` — Matriz RLS — tabela × papel (588 linhas)
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
 - `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (388 linhas)
-- `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (82 linhas)
+- `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (122 linhas)
 - `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
 - `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (137 linhas)
 - `docs/SECURITY.md` — Security Guidelines (154 linhas)
@@ -841,10 +841,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (467 linhas)
-- subpastas de docs/: docs/auditoria (50), docs/estado (19), docs/runbooks (18), docs/decisions (14), docs/agentes (12), docs/qa (11), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (50), docs/runbooks (20), docs/estado (19), docs/decisions (14), docs/agentes (12), docs/qa (11), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 ## Últimos commits
+- 2026-12-13 `44c2243` chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)
+- 2026-12-13 `1dcc22b` docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)
+- 2026-12-13 `d9b3dda` chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)
+- 2026-12-13 `8fe7cba` docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)
 - 2026-12-12 `cec7616` infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)
 - 2026-12-12 `ee9cf92` fix(types): remove colunas duplicadas de commissions no types.ts (#1308)
 - 2026-12-12 `96bf1eb` test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)
@@ -856,10 +860,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `dbf688c` chore(main): release 1.14.1 (#1305)
 - 2026-12-12 `77c0dc1` chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)
 - 2026-12-12 `d8d94a8` fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)
-- 2026-12-12 `2a6277e` chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)
-- 2026-12-12 `e8a0011` docs(runbook): entrada de alerta aponta para o procedimento (etapa 234) (#1298)
-- 2026-12-11 `f6f859c` fix: desarma o DROP das tabelas orfas classificadas (#1278)
-- 2026-12-11 `f1515fb` fix: torna aplicavel a FK da trilha de conversao de orcamento (#1275)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

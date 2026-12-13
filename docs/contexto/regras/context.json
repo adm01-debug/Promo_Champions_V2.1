@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "cec7616f9e060ed5eb3cccb514db16d387e30049",
+  "sha": "44c2243fdd2d93771fe91207dab8ea1de6f39ddd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-13 07:00 UTC",
-  "files_total": 4492,
+  "generated_at": "2026-12-13 10:34 UTC",
+  "files_total": 4494,
   "code_files": 4098,
   "code_lines": 580402
  },
@@ -338617,10 +338617,52 @@
   }
  },
  "git": {
-  "sha": "cec7616f9e060ed5eb3cccb514db16d387e30049",
+  "sha": "44c2243fdd2d93771fe91207dab8ea1de6f39ddd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "44c2243",
+    "date": "2026-12-13",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "1dcc22b",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "docs/runbooks/alertas-operacionais.md",
+     "docs/runbooks/cron-parado.md",
+     "docs/runbooks/erro-no-front.md"
+    ]
+   },
+   {
+    "sha": "d9b3dda",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "8fe7cba",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)",
+    "files": [
+     "docs/SCHEMA_CONVENTIONS.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "cec7616",
     "date": "2026-12-12",
@@ -338940,56 +338982,24 @@
     "files": [
      "supabase/migrations/20261218170000_remove_policies_permissivas_nps_commercial.sql"
     ]
-   },
-   {
-    "sha": "f9f24f3",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "918b622",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "ec8b895",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql",
-     "supabase/tests/cadence_tasks_status_check_assertions.sql"
-    ]
-   },
-   {
-    "sha": "b13b32e",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(db): rejeição de orçamento grava motivo em sales.loss_reason (EX-07) (#1225)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20261218150000_sync_quote_rejection_grava_loss_reason.sql",
-     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    12
+    13
    ],
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "package-lock.json",
+    3
+   ],
+   [
+    "package.json",
+    3
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -339012,14 +339022,6 @@
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
     "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
     2
    ],
@@ -339032,8 +339034,24 @@
     2
    ],
    [
-    "scripts/run-sql-tests.sh",
-    2
+    "deno.lock",
+    1
+   ],
+   [
+    "docs/runbooks/alertas-operacionais.md",
+    1
+   ],
+   [
+    "docs/runbooks/cron-parado.md",
+    1
+   ],
+   [
+    "docs/runbooks/erro-no-front.md",
+    1
+   ],
+   [
+    "docs/SCHEMA_CONVENTIONS.md",
+    1
    ],
    [
     ".github/workflows/apply-migration.yml",
@@ -339045,22 +339063,6 @@
    ],
    [
     "scripts/db-audit/migrations-bloqueadas.txt",
-    1
-   ],
-   [
-    "tests/e2e/dashboard-navigation.spec.ts",
-    1
-   ],
-   [
-    "src/lib/csvImportParser.test.ts",
-    1
-   ],
-   [
-    "src/lib/csvImportParser.ts",
-    1
-   ],
-   [
-    "src/pages/ImportExport.test.tsx",
     1
    ]
   ]

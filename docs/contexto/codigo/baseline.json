@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cec7616f9e060ed5eb3cccb514db16d387e30049",
+  "commit": "44c2243fdd2d93771fe91207dab8ea1de6f39ddd",
   "branch": "main",
-  "data_commit": "2026-12-12T23:52:43-03:00",
+  "data_commit": "2026-12-13T03:14:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "44c2243",
+    "data": "2026-12-13",
+    "assunto": "chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)"
+   },
+   {
+    "sha": "1dcc22b",
+    "data": "2026-12-13",
+    "assunto": "docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)"
+   },
+   {
+    "sha": "d9b3dda",
+    "data": "2026-12-13",
+    "assunto": "chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)"
+   },
+   {
+    "sha": "8fe7cba",
+    "data": "2026-12-13",
+    "assunto": "docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)"
+   },
    {
     "sha": "cec7616",
     "data": "2026-12-12",
@@ -111,29 +131,9 @@
     "sha": "6927d0f",
     "data": "2026-12-11",
     "assunto": "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)"
-   },
-   {
-    "sha": "547ce14",
-    "data": "2026-12-10",
-    "assunto": "docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)"
-   },
-   {
-    "sha": "73b5b35",
-    "data": "2026-12-10",
-    "assunto": "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)"
-   },
-   {
-    "sha": "d2ce92c",
-    "data": "2026-12-10",
-    "assunto": "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)"
-   },
-   {
-    "sha": "7c6ae9a",
-    "data": "2026-12-10",
-    "assunto": "docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)"
    }
   ],
-  "arquivos_mudados_7d": 832,
+  "arquivos_mudados_7d": 772,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 104
+    "mudancas": 103
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 99
+    "mudancas": 98
    },
    {
     "pasta": "src/components/analytics",
@@ -199,27 +199,31 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
+    "mudancas": 33
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 23
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 23
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 22
-   },
-   {
     "arquivo": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 9
+   },
+   {
+    "arquivo": "deno.lock",
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -231,10 +235,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 6
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 277
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 11
+    "commits": 12
    },
    {
     "autor": "github-actions[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4487,
+  "arquivos_total": 4489,
   "arquivos_codigo": 3238,
   "linhas_codigo": 530105,
   "rotas": 183,
@@ -331,7 +331,7 @@
   "testes": 568,
   "workflows": 30,
   "scripts": 85,
-  "docs_md": 263
+  "docs_md": 265
  },
  "por_pasta": {
   "commitlint.config.js": {
