@@ -177,6 +177,22 @@ Uso deliberadamente parcial (não é falha de entrega; precisa de decisão):
   `capture_salesperson_telemetry()`, cron diário + botão para gestor; migration `20261216100000`).
 - `password_history`: a regra "não reutilizar senha" depende de decisão (`docs/SENHA_HISTORICO_DECISAO.md`).
 
+### Consequência para as etapas 207 e 208 do plano (fechadas como obsoletas em 13/12/2026)
+
+A decisão do topo desta seção (`nada é descartado, tudo ganha uso`) invalida as duas etapas do plano que previam
+limpeza das órfãs:
+
+- **207 (remover policies e gatilhos)** pedia preparar as tabelas para o drop. Sem drop, remover a policy de uma
+  tabela que passou a ser lida a deixaria insegura — o oposto do que a adoção entregou. Não foi executada.
+- **208 (remover tabelas)** exigia lote de tabelas aprovadas nominalmente pelo dono para remoção. Não existe
+  tabela nessa condição: as órfãs foram adotadas por painel e cada uma tem leitor.
+
+Prova de que a adoção aconteceu no código (e não só no documento): `AdminSaudeOperacionalPage.tsx`,
+`AdminSegurancaPage.tsx`, `AdminRegrasDePrecoPage.tsx`, `AdminExperimentosPage.tsx`, `AdminCoachingConfigPage.tsx`,
+`AdminApostasPage.tsx` e `AdminQuoteConversionsPage.tsx` existem em `src/pages/admin/`, cada um com teste ao lado,
+e as tabelas antes sem referência aparecem em `src/`, `supabase/functions/` ou `tests/`. Reabrir 207/208 só com uma
+nova decisão do dono autorizando o descarte; nesse dia, refazer a contagem de linhas antes de dropar.
+
 Migrations desta entrega aguardam aprovação do dono (DDL em produção): `20261215143417`, `20261216030000`,
 `20261216051501..04`, `20261216093817`, `20261216100000`, `20261216110000`, `20261216120000`.
 
