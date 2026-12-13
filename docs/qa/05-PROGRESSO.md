@@ -411,3 +411,4 @@ essa ação, a falha passa a valer.
 - [ ] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 8 — Média
 - [ ] 240 — Verificar e registrar o fechamento da Onda 1 — onda 8 — Alta
 - [ ] 246 — Corrigir o filtro de status do LTV por segmento — onda 8 — Média · **APROV**
+- [ ] 146 — Criar os testes que faltam para comissão — onda 5 — Alta
