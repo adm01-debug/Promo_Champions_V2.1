@@ -166,6 +166,12 @@ remote_checks() {
   echo "[sql-tests] remote — comissao_reabertura_venda_assertions.sql (refechamento nao trava a venda)"
   remote_suite_psql comissao_reabertura_venda_assertions.sql || rc=1
 
+  # Etapa 237: quorum de aprovacao, decisao repetida do mesmo aprovador, prazo
+  # vencido e rejeicao. Respeita `-- pre-migration:` (a funcao
+  # decide_approval_request chega ao banco pelo canal de DDL do dono).
+  echo "[sql-tests] remote — quorum_aprovacao_assertions.sql (quorum, decisao repetida e prazo)"
+  remote_suite_psql quorum_aprovacao_assertions.sql || rc=1
+
   # EX-05: cadence_tasks_status_check tinha que aceitar 'processing'/'failed'
   # (gravados por claim_pending_cadence_tasks e pela edge process-cadence-tasks)
   # mas nunca foi ampliada. Respeita `-- pre-migration:` e pula com aviso ate a
