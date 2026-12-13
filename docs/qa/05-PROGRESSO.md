@@ -220,7 +220,7 @@ Exemplo:
 - [x] 179 — Unificar as duas listas de pré-carregamento de rota — onda 7 — Baixa — PR #678 - NavLink consome routePrefetchMap; lista interna removida e as 12 rotas exclusivas do NavLink levadas para o mapa
 - [x] 180 — Remover o componente órfão e o módulo usado só por teste — onda 7 — Baixa — PR #678 - level-up-celebration.tsx removido; orderTracking/stages.ts mantido (decisão do dono pendente)
 - [ ] 181 — Fechar o grant de `anon` nas views de telemetria — onda 7 — Média · **APROV**
-- [ ] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa
+- [A] 182 — Igualar a defesa das tabelas de negação explícita — onda 7 — Baixa — convencao escrita em `docs/SCHEMA_CONVENTIONS.md` ("negar por grant **e** por policy"): o SQL de referencia com as duas camadas, a prova de que esta certo (401/42501 e nao `200 []`) e o aviso de nao remover a policy `USING (false)` ao revogar o grant. Conferido no repo: `geocode_cache` so tem grant revogado (`20261001210000_geocode_cache.sql:22`); `_internal_secrets` e `daily_challenge_rotations` tem as duas camadas a partir de `20261219180000_revoga_dml_anonimo_segredos_e_configuracao.sql:36,38` + policies em `supabase/schema.sql:26202-26204` e `:27619-27621`. Falta a migration chegar em producao — a verificacao de 42501 nas tres e o fecho
 - [ ] 183 — Corrigir o remetente da escalação de alerta — onda 7 — Média · **APROV**
 - [ ] 184 — Dar reenvio ao webhook genérico de saída — onda 7 — Média · **APROV**
 - [ ] 185 — Incluir timestamp na assinatura dos webhooks de saída — onda 7 — Média
