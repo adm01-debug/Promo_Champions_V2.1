@@ -29,9 +29,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: migrations-drift-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # `version: latest` é referência mutável: o dist-tag do npm move sozinho (hoje
 # `latest=3.0.0`) e uma release do Supabase muda o CLI sem nenhum commit neste repo.
