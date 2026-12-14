@@ -29,10 +29,44 @@ WHERE NOT EXISTS (
   SELECT 1 FROM public.internal_edge_job_allowlist WHERE function_name = 'sales-dispatch'
 );
 
--- 2. Agenda o dreno a cada 5 minutos (idempotente: nao duplica job existente).
+-- 2. Timeout do dispatcher para 60 s. O fallback e 5000 ms, curto para um lote
+--    de 25 entregas com HMAC e fetch (trabalho da 20261214130000, recuperado).
+CREATE OR REPLACE FUNCTION public.internal_edge_job_timeout_ms(p_function_name text)
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+SET search_path TO 'public'
+AS $function$
+  SELECT CASE p_function_name
+    WHEN 'semantic-reindex-batch' THEN 120000
+    WHEN 'process-call-recording-ingest' THEN 60000
+    WHEN 'cron-failure-alerter' THEN 60000
+    WHEN 'wal-health-alert' THEN 60000
+    WHEN 'send-alert-notifications' THEN 60000
+    WHEN 'access-denied-alerts' THEN 60000
+    WHEN 'supply-dispatch' THEN 60000
+    WHEN 'credit-dispatch' THEN 60000
+    WHEN 'sales-dispatch' THEN 60000
+    WHEN 'winloss-webhook-drain' THEN 60000
+    WHEN 'webhook-outbox-drain' THEN 60000
+    ELSE 5000
+  END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.internal_edge_job_timeout_ms(text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.internal_edge_job_timeout_ms(text)
+  TO service_role;
+
+-- 3. Agenda o dreno a cada 5 minutos, com um unico job.
+--    A 20261214130000 (orfa, nunca aplicada) previa 'sales-dispatch-1min'; se
+--    ela rodar antes desta, o job de 1 minuto e removido aqui para nao drenar
+--    a mesma fila duas vezes.
 DO $cron$
 BEGIN
-  -- cron.schedule com o mesmo jobname ja substitui o agendamento existente.
+  PERFORM cron.unschedule('sales-dispatch-1min')
+  WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'sales-dispatch-1min');
+
   PERFORM cron.schedule(
     'sales-dispatch-outbox-5min',
     '4-59/5 * * * *',
