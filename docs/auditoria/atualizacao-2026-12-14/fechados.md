@@ -1,0 +1,842 @@
+# Itens fechados entre 05/12 e 14/12 — 193
+
+Cada fechamento foi proposto por um agente que leu o PR e confirmado por um segundo agente que tentou refutá-lo contra o código e o snapshot do banco de 12/12 22:30 UTC.
+
+| Módulo                               | Fechados |
+| ------------------------------------ | -------: |
+| Clientes, contas e agenda            |        8 |
+| Customer Success                     |        9 |
+| Dados e banco                        |       40 |
+| Forecast, BI e relatórios            |       26 |
+| Gamificação e Arena                  |       16 |
+| IA e coaching                        |        5 |
+| Infra, CI, testes e deploy           |       16 |
+| Integrações e webhooks               |        9 |
+| Outros                               |        1 |
+| Pipeline e leads                     |        8 |
+| SDR, cadências e e-mail              |       12 |
+| Segurança, LGPD e acesso             |       24 |
+| Telas e UX (transversal)             |        1 |
+| Vendas, cotações, pedidos e comissão |       12 |
+| WhatsApp, multicanal e voz           |        1 |
+| Win-Loss e competitivo               |        5 |
+
+## Clientes, contas e agenda
+
+- **F0032** Página admin de lixeira usando get_deleted_records/restore_deleted_record, rota em AppRoutes.tsx e entrada no menu.
+  - PR: 240137c (#1078)
+  - Evidência: DeletedRecordsPanel em src/pages/AuditLogsPage.tsx:27,298 (rota /audit-logs com <Admin> em AppRoutes:548-554, menu em sidebarMenuData.ts:430) chama get_deleted_records e restore_deleted_record; as duas RPCs estão no snapshot com guarda admin/manager
+  - Verificação: confirmado pelo cético: Confirmado. DeletedRecordsPanel está em AuditLogsPage.tsx:27,298, na rota /audit-logs com <Admin> (AppRoutes:548-554) e no menu (sidebarMenuData.ts:430). useDeletedRecords.ts:53,151 chama as duas RPCs. No snapshot elas existem com guarda is_admin_or_manager e as 5 tabelas têm deleted_at, deleted_by e delete_reason.
+- **F0068** Ligar /onboarding-tracking a onboarding_journeys/onboarding_steps, remover dados fictícios e tratar loading/erro/vazio; ou tirar a tela do menu.
+  - PR: 240137c (#1078)
+  - Evidência: OnboardingTracking.tsx agora usa useOnboardingJourneys com estados de carregando/erro/vazio; o mock 'Empresa Alpha' saiu
+  - Verificação: confirmado pelo cético: Confirmado. OnboardingTracking.tsx:47 usa useOnboardingJourneys e trata carregando, erro e vazio (161-179). Não há mais Empresa Alpha. O hook lê e grava em onboarding_journeys e onboarding_steps.
+- **F3203** Entrada de menu para /territorios (ou remoção) e unificar territories com sales_territories.
+  - PR: 248429a (#1082) + 2489ed4 (#1085)
+  - Evidência: As duas telas leem a tabela canônica: useTerritories.ts:60 e territory-optimization/index.ts:129 usam from('territories'). grep sales_territories em src e supabase/functions (sem contar types.ts) só acha um comentário. O menu já existia por outro PR (#1059): sidebarMenuData.ts:397. Edge deployada em 12/12 (gh run 48974850006, SHA e8a0011, 'Deployed Functions: territory-optimization'). Sobra public.sales_territories, órfã com 8 linhas e sem leitor (stats.md:195).
+  - Verificação: confirmado pelo cético: Menu: sidebarMenuData.ts:397 aponta para /territorios. As duas leituras usam a tabela canônica: useTerritories.ts:60 e territory-optimization/index.ts:129 com from('territories'). O grep por sales_territories em src e supabase/functions (sem types.ts) só acha o comentário em useTerritories.ts:51. Deploy confirmado: o run 48974850006 (Deploy Pipeline, success, 12/12) rodou no SHA e8a0011, e 2489ed4 (#1085) é ancestral dele. A tabela órfã sales_territories (stats.md:195, 8 linhas) é o objeto do F3211 e não impede a unificação no nível da aplicação.
+- **F4022** Trocar Math.random() por contagem real de reações, ou rotular como demonstrativo.
+  - PR: bcf68a0 (#1045)
+  - Evidência: EnhancedActivityCard.tsx: o useState(Math.floor(Math.random()*12)), o selo de reações e os botões de reação sem persistência foram removidos. grep 'Math.random|reactions' no arquivo dá 0. O item aceitava a remoção do número falso.
+  - Verificação: confirmado pelo cético: Confirmado. O grep de Math.random/reaction no EnhancedActivityCard.tsx atual dá 0, e o selo de reações não aparece mais no JSX (linhas 1-140 relidas). O componente segue montado em MetasAtividades.tsx:582. O item pedia trocar o número por contagem real ou rotular como demonstrativo. A remoção do número falso elimina a informação falsa, o que é mais rígido que rotular, e por isso conta como fechado.
+- **L2469** merge_clients quebra: UPDATE em public.lead_scenarios e public.notes, tabelas inexistentes
+  - PR: 1f90a7a
+  - Evidência: Triggers de estoque passam a usar won/closed + stock_reduced (migration 20261209020000; snapshot triggers tr_manage_stock BEFORE INS/UPD, tr_handle_stock_on_sale AFTER UPD; tr_update_product_stock virou no-op).
+  - Verificação: confirmado pelo cético: O status está certo, mas a evidência do agente (estoque) é de outro item. L2469 é merge_clients. No snapshot, merge_clients não referencia mais notes nem lead_scenarios. As tabelas ausentes (cadence_enrollments, view client_purchase_seasonality) ficam num bloco EXCEPTION protegido (linhas 40-45). O chamador está em src/services/clientService.ts:193.
+- **N010** Histórico de compras do cliente mostra 'Impacto no LTV +12.4% no ticket médio' e 'Fechamento em 4 dias (Fast-track)' fixos para qualquer cliente/pedido.
+  - PR: c454313 (#1044)
+  - Evidência: Saíram os literais '+12.4% no ticket médio' e 'Fechamento em 4 dias (Fast-track)'. ClientPurchaseHistory.tsx:478-483 calcula variacaoContraMediaDosOutros(selectedOrder, orders) e diasAteDecisaoDeCredito(selectedOrder), com as contas em desempenhoDoPedido.ts. Quando falta dado, o bloco some. Os dados vêm de usePurchaseHistory.ts:32-42 (select * de orders). O snapshot confirma orders.total (orders.md:28) e orders.credit_decided_at (orders.md:41), gravado por aplicar_decisao_credito (functions/public/aplicar_decisao_credito__*.sql).
+  - Verificação: confirmado pelo cético: Confirmado. Nenhum '12.4' nem 'Fast-track' sobra no componente; aparecem só nos testes e no comentário de desempenhoDoPedido.ts. ClientPurchaseHistory.tsx:474-481 calcula variacaoContraMediaDosOutros(selectedOrder, orders) e diasAteDecisaoDeCredito, e retorna null quando faltam os dois dados. Os dados vêm de usePurchaseHistory.ts (select * de orders, filtrado por client_id). As colunas total (orders.md:28) e credit_decided_at (orders.md:41) existem. credit_decided_at é gravado por aplicar_decisao_credito (:30 'credit_decided_at = now()'), que a edge receive-credit-decision/index.ts:124 chama, então o caminho de escrita existe. Ressalva fora do escopo: o hook ainda devolve [] quando dá erro.
+- **N026** Lista de clientes não trata erro de consulta: em falha mostra 'Nenhum cliente'. Incluir isError + retry.
+  - PR: ade68c2 (#1038)
+  - Evidência: src/pages/Clientes.tsx:79-84 desestrutura isError/refetch de useClientsPage, e :401 mostra 'Não foi possível carregar os clientes' com 'Tentar novamente' antes do ramo 'Nenhum cliente' (:418). clientService.getClientsPage lança o erro (if (error) throw error, clientService.ts:80). Detalhe menor: useClients.ts:28 tem placeholderData: prev => prev. Se uma nova busca falhar, a lista anterior continua na tela sem aviso de erro.
+  - Verificação: confirmado pelo cético: Clientes.tsx:79-89 desestrutura isError/refetch de useClientsPage. Em :401-415 mostra 'Não foi possível carregar os clientes' com 'Tentar novamente', antes do ramo 'Nenhum cliente' (:416-423). clientService.getClientsPage lança o erro (clientService.ts:80, if (error) throw error). O hook fica em src/hooks/crm/useClients.ts:22-29, não em hooks/useClients.ts. Ressalva: o placeholderData: prev => prev de :28 e o ramo clients.length>0 avaliado primeiro (:196) fazem uma falha de refetch manter a lista antiga sem aviso. Isso é aceitável: a lista não fica vazia de forma falsa.
+- **N038** Grafo de comitê (Deal Intelligence) diz 'Nenhuma interação direta via email nos últimos 12 dias' para qualquer stakeholder selecionado; texto fixo.
+  - PR: 6235c05 (#1047)
+  - Evidência: Saiu o texto fixo 'Nenhuma interação direta via email nos últimos 12 dias'. RelationshipHealthGraph.tsx:304 usa textoDaUltimaInteracao(selectedStakeholder), que lê last_interaction_at: a coluna existe no snapshot (deal_stakeholders.md:35) e, quando é nula, a tela diz 'Nenhuma interação registrada'. O rodapé conta champions e detratores reais (:348, :361) via resumoDoComite, com valores de dmu_role e sentiment que batem com os CHECKs do snapshot (deal_stakeholders.md:47,52).
+  - Verificação: confirmado pelo cético: Confirmado. O texto fixo dos 12 dias sumiu. RelationshipHealthGraph.tsx:304 usa textoDaUltimaInteracao (saudeDoRelacionamento.ts:34-51), que lê last_interaction_at, e quando o campo é nulo a tela diz 'Nenhuma interação registrada'. useDealStakeholders faz select('*') de deal_stakeholders. A coluna existe (deal_stakeholders.md:35) e é gravada por extract-deal-stakeholders/index.ts:227. O rodapé usa resumoDoComite com dmu_role 'champion'/'blocker' e sentiment 'negative', valores que existem nos CHECKs. O componente continua montado em DealIntelligence.
+
+## Customer Success
+
+- **F0083** Matriz conta × produto/categoria com lacunas, hook e aba no CustomerSuccess360Hub.
+  - PR: a98317b (#1020)
+  - Evidência: aba Whitespace ligada em src/components/cs360/CS360Tabs.tsx:10 (CS360Whitespace)
+  - Verificação: confirmado pelo cético: Confirmado, mas o caminho está errado: é src/components/customer-success/CS360Tabs.tsx:10,426. A análise vem de buildWhitespaceAnalysis em useFilteredCS360Data.ts:184 e é passada por CustomerSuccess360Hub.tsx:167.
+- **F3230** Chamador real (cron/edge/RPC) ou drop como código morto.
+  - PR: abc98dc (#1165)
+  - Evidência: Wrapper public.compute_customer_health_v2 no snapshot; chamado por CustomerHealthV2Panel em CS360Tabs
+  - Verificação: confirmado pelo cético: O wrapper public.compute_customer_health_v2 existe. useCustomerHealthV2 → CustomerHealthV2Panel → CS360Tabs → CustomerSuccess360Hub → CustomerSuccess360Page (AppRoutes:806).
+- **F3231** Dropar ou reescrever sobre sales/accounts; hoje quebraria em runtime.
+  - PR: b696624
+  - Evidência: DROP update_client_score (migration 20261214120000:39, aplicada); ausente de snapshot functions/public e de types.ts.
+  - Verificação: confirmado pelo cético: update_client_score não aparece em functions/public, em types.ts nem em src ou supabase/functions.
+- **F3235** Tela ou seed para criar expansion_playbooks (upsell/cross_sell).
+  - PR: 240137c (#1078)
+  - Evidência: ExpansionPlaybooksPanel em src/components/cs360/CS360Tabs.tsx:9,437 com CRUD em useExpansionPlaybooks.ts:132-178; a RLS cs_ep_modify do snapshot é admin/manager; os trigger_type (tier, health_score, usage_threshold) batem com expansion-detector
+  - Verificação: confirmado pelo cético: Confirmado, mas o caminho está errado: é src/components/customer-success/CS360Tabs.tsx:9,437. O CRUD está em useExpansionPlaybooks.ts. A RLS cs_ep_modify é is_admin_or_manager, o enum expansion_type (upsell, cross_sell, expansion) bate com a UI e os trigger_type batem com o switch do expansion-detector. Dá para disparar o detector à mão em HelpdeskConnectorPanel.tsx:150.
+- **F4175** Ligar a página às tabelas onboarding_journeys/onboarding_steps (existem, RLS on) via hook, remover 'Empresa Alpha'/'Corp Beta' e persistir marcos.
+  - PR: 240137c (#1078)
+  - Evidência: a criação de jornada grava a jornada com status in_progress e as etapas; as RLS cs_oj/cs_os do snapshot permitem
+  - Verificação: confirmado pelo cético: Confirmado. useOnboardingJourneys.ts:133-160 insere a jornada com status in_progress (valor que existe no enum onboarding_status) e as etapas. :189-215 persiste os marcos e o status. As RLS cs_oj_modify e cs_os_modify permitem admin/manager e o dono.
+- **F4200** Persistir tracks em onboarding_journeys/steps e remover dados fictícios.
+  - PR: 240137c (#1078)
+  - Evidência: a tela de onboarding lê e grava dados reais pelo hook useOnboardingJourneys, sem dado inventado
+  - Verificação: confirmado pelo cético: Confirmado. A tela lê e grava dados reais pelo hook e não tem mais estado local fictício.
+- **F4240** Produtor/leitor real ou migration de remoção formal da tabela.
+  - PR: abc98dc (#1165)
+  - Evidência: product_usage_events tem produtor e leitor reais (ProductUsageEventsPanel montado em CS360Tabs)
+  - Verificação: confirmado pelo cético: useProductUsage e ProductUsageEventsPanel gravam e leem product_usage_events, montados em CS360Tabs e AccountDetail. O pedido era só produtor e leitor.
+- **N056** Agendado duas vezes (diário e semanal); manter um
+  - PR: 1f90a7a
+  - Evidência: merge_clients no snapshot não referencia mais notes/lead_scenarios inexistentes; chamador src/services/clientService.ts:193.
+  - Verificação: confirmado pelo cético: O status está certo, mas a evidência do agente (merge_clients) é de outro item. N056 é o qbr-scheduler agendado 2x. cron.md tem só o job 253 qbr-scheduler-daily; o 274 semanal saiu.
+- **N080** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: 29da585
+  - Evidência: O job 254 qbr-generator-daily tem succeeded em 2026-12-12 06:30 (cron-runs.md).
+  - Verificação: confirmado pelo cético: O job 254 deu succeeded até 12/12. qbr-generator/index.ts:20-33 agora só chama getUserClient quando a chamada não vem do cron, então o 401 antigo foi corrigido.
+
+## Dados e banco
+
+- **E022** Três CHECK seguem NOT VALID: quotes_total_value_non_negative, orders_total_non_negative, lead_scores_score_range [depende do dono]
+  - PR: ad16d64 (#1232, mig 20261219240000)
+  - Evidência: No snapshot, quotes.md:79, orders.md:55 e lead_scores.md:37 mostram os 3 CHECK com validada = sim.
+  - Verificação: confirmado pelo cético: No snapshot, quotes.md:79, orders.md:55 e lead_scores.md:37 têm validada = sim.
+- **E045** As duas migrations com BOM UTF-8 continuam com BOM [depende do dono]
+  - PR: b7d0d38
+  - Evidência: Nenhuma migration com BOM no repo (checagem de bytes EF BB BF = 0).
+  - Verificação: confirmado pelo cético: Confirmado. Nenhum arquivo em supabase/migrations começa com EF BB BF, e 20261120000000 começa com 2d 2d 20.
+- **F0177** Listar e decidir as 31 relações exclusivas da origem, ou declarar o item obsoleto porque a origem foi rebaixada.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão, sem implementação: docs/decisions/ADR-012-reconciliacao-origem-obsoleta.md:23 declara obsoleta a reconciliação origem×destino, e o item aceitava esse desfecho ('ou declarar o item obsoleto').
+  - Verificação: confirmado pelo cético: O item aceitava 'declarar obsoleto'. ADR-012:15-23 declara obsoleta a reconciliação origem×destino e lista o F0177. Fecha só por decisão; não há implementação.
+- **F0191** Matriz de relações origem×destino ou declarar a etapa 21 obsoleta no STATUS:149.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 (tabela :22-43) declara a etapa 21 obsoleta. O STATUS:149 não foi editado, mas o ADR é o registro.
+  - Verificação: confirmado pelo cético: ADR-012:17 e :24 declaram obsoleta a matriz de relações. O STATUS:149 não foi editado, mas o item aceitava a declaração e o ADR é o registro dela.
+- **F0192** Diff de colunas origem×destino ou declaração de obsoleto no STATUS:150.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 :22-43 declara obsoleto o diff de colunas origem×destino.
+  - Verificação: confirmado pelo cético: ADR-012:25 cobre o diff de colunas. O item aceitava a declaração de obsoleto.
+- **F0193** Diff de constraints ou declaração de obsoleto no STATUS:151.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 :22-43 declara obsoleto o diff de constraints.
+  - Verificação: confirmado pelo cético: ADR-012:26 cobre o diff de constraints. O item aceitava a declaração.
+- **F0194** Matriz de índices origem×destino ou declaração de obsoleto no STATUS:152.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 :22-43 declara obsoleta a matriz de índices.
+  - Verificação: confirmado pelo cético: ADR-012:27 cobre a matriz de índices. O item aceitava a declaração.
+- **F0195** Diff de enums/extensões/publicações ou declaração de obsoleto no STATUS:157.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 :22-43 declara obsoleto o diff de enums, extensões e publicações.
+  - Verificação: confirmado pelo cético: ADR-012:28 cobre o diff de enums, extensões e publicações. O item aceitava a declaração.
+- **F0197** Reconciliação ACL/cron/Vault/ledger com a origem ou declaração de obsoleto no STATUS:158.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 :22-43 declara obsoleta a reconciliação de ACL, cron, Vault e ledger com a origem.
+  - Verificação: confirmado pelo cético: ADR-012:29 cobre a reconciliação de ACL, cron, Vault e ledger com a origem. O item aceitava a declaração.
+- **F0230** Doc declarando etapas 21-30 obsoletas ou a matriz.
+  - PR: d2ce92c (#1201)
+  - Evidência: O doc pedido agora existe: docs/decisions/ADR-012-reconciliacao-origem-obsoleta.md declara obsoletas as etapas 21-30.
+  - Verificação: confirmado pelo cético: O doc pedido existe: ADR-012:17 e :30. Ressalva: o texto fala em 'etapas de reconciliação origem×destino' e não numera 21-30 no corpo da decisão; só a tabela o faz.
+- **F0231** Declarar gate 5 obsoleto ou gerar matriz origem×destino×repo.
+  - PR: d2ce92c (#1201)
+  - Evidência: Fechado por decisão: ADR-012 :22-43 declara o gate 5 (matriz origem×destino×repo) obsoleto.
+  - Verificação: confirmado pelo cético: ADR-012:31 declara o gate 5 obsoleto. O item aceitava a declaração.
+- **F0318** Migration DROP FUNCTION das 8 funções (DDL; PR fica aberta para o dono) e regenerar types.ts.
+  - PR: b696624
+  - Evidência: Migration 20261214120000 aplicada (migrations.md:792). No snapshot functions/public não existe nenhuma das 7 funções (aggregate_sales_stats, calculate_deal_health_score, calculate_deal_probability, calculate_team_performance, cleanup_deleted_records, generate_sales_forecast, update_client_score), e types.ts não cita nenhuma delas. update_lead_score foi reescrita sobre sales/activities. A mesma limpeza também veio na #1074 (20261211100000), de forma redundante.
+  - Verificação: confirmado pelo cético: As 7 funções não estão em snapshot functions/public nem em types.ts, e o grep em src, supabase/functions e scripts dá 0. update_lead_score foi reescrita (snapshot) sobre colunas que existem (clients.user_id/lead_score, sales/activities.deleted_at/client_id) e tem chamador. A correção que funciona veio da 20261216030000, não deste PR.
+- **F0319** Gerar o diff de rotinas origem×destino, ou ADR declarando a etapa obsoleta (AGENTS.md §7: um banco só).
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência pedido pelo item existe: ADR-012 :22-43, que cita AGENTS.md §7.
+  - Verificação: confirmado pelo cético: O ADR pedido existe (ADR-012:32) e cita AGENTS.md §7 (:11, :64).
+- **F0342** Matriz origem×destino classificada, ou ADR declarando as etapas 21-30 obsoletas (AGENTS.md §7).
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR que declara as etapas 21-30 obsoletas existe (ADR-012).
+  - Verificação: confirmado pelo cético: ADR-012:33 existe e declara as etapas obsoletas.
+- **F0343** Diff de colunas origem x destino ou ADR que declare a etapa obsoleta. O conector RO (etapa 11) já existe, então o bloqueio antigo caiu.
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:34 é o ADR de obsolescência que o item aceitava.
+- **F0344** Diff de constraints origem x destino com severidade, ou ADR de obsolescência.
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência existe (ADR-012). Os 3 CHECK NOT VALID citados na evidência também foram validados depois (ver E022).
+  - Verificação: confirmado pelo cético: ADR-012:35. Além disso, os 3 CHECK estão validados no snapshot: quotes.md:79, orders.md:55 e lead_scores.md:37 têm 'sim'.
+- **F0345** Matriz de equivalência de índices origem x destino, ou ADR de obsolescência.
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:36 é o ADR de obsolescência que o item aceitava.
+- **F0346** Diff de rotinas origem x destino (965/199), ou ADR de obsolescência.
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:37 é o ADR de obsolescência que o item aceitava.
+- **F0347** Comparar triggers, views e MVs entre origem e destino, com grafo de impacto, ou ADR de obsolescência.
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:38 é o ADR de obsolescência que o item aceitava.
+- **F0348** Diff de enums, extensões e publicações entre origem e destino, ou ADR de obsolescência.
+  - PR: d2ce92c (#1201)
+  - Evidência: O ADR de obsolescência existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:39 é o ADR de obsolescência que o item aceitava.
+- **F0354** Script que compare as tabelas comuns por PK, contagem e hash, ou ADR de encerramento da etapa.
+  - PR: d2ce92c (#1201)
+  - Evidência: O 'ADR de encerramento da etapa' pedido existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:40 é o ADR de encerramento que o item aceitava.
+- **F0359** Remover ou neutralizar o 'supabase db push --linked' de deploy.yml:156-161. O doc já foi corrigido e o caminho canônico agora é auto-apply-migrations.yml.
+  - PR: cec7616
+  - Evidência: .github/workflows/deploy.yml:151-175: o step virou 'Conferir migrations pendentes no ledger' (psql read-only em SUPABASE_DB_URL); 'supabase link' e 'supabase db push --linked' não existem mais como comando (só citados em comentário, :22 e :156). O DDL segue por auto-apply-migrations.yml:86 -> apply-migration.yml.
+  - Verificação: confirmado pelo cético: Confirmado no HEAD 8895bfac4, que contém e0555f4 e cec7616. Em .github/workflows/deploy.yml:151-175 o step agora só lê o ledger via psql e emite ::warning::. Nenhum workflow executa 'db push'. As únicas ocorrências estão em comentários (deploy.yml:22,52,156; apply-migration.yml:6; auto-apply-migrations.yml:9). Aparece 'supabase link' em migrations-drift.yml:68, mas é outro workflow e não aplica DDL. O DDL segue por auto-apply -> apply-migration.
+- **F0363** Script que compare PK, contagem e hash por lote entre origem e destino, ou registro de que a etapa está obsoleta.
+  - PR: d2ce92c (#1201)
+  - Evidência: O registro de obsolescência pedido existe (ADR-012 :22-43).
+  - Verificação: confirmado pelo cético: ADR-012:41 é o registro de obsolescência que o item aceitava.
+- **F0364** VALIDATE CONSTRAINT nos 3 CHECK. Zero violações hoje.
+  - PR: ad16d64 (#1232)
+  - Evidência: Os 3 CHECK estão validados no snapshot de 12/12 (quotes_total_value_non_negative, orders_total_non_negative e lead_scores_score_range = sim).
+  - Verificação: confirmado pelo cético: Os 3 CHECK estão validados no snapshot.
+- **F0407** Exportar pg_policies da origem e gerar diff normalizado, ou marcar a etapa como descartada. A dependência da etapa 11 (conector RO) já está resolvida.
+  - PR: 4ab5bbd
+  - Evidência: O diff normalizado existe: scripts/check-rls-policies-diff.mjs compara com docs/estado/policies-snapshot.json, criado pela #965, mergeada depois da base, e roda em run-sql-tests.sh:125-126. O 4ab5bbd acrescentou as 3 policies de leagues, que batem com o snapshot 12/12 (policies.md:485-487). No log do run 49130047242 (13/12), leagues já não diverge. O diff continua acusando 8 policies NOVAS de outras migrations (call_coaching_scorecards, quota_attainment_* etc.).
+  - Verificação: confirmado pelo cético: Mantido. scripts/check-rls-policies-diff.mjs e docs/estado/policies-snapshot.json existem (entraram com a #965, b7d0d3819, que não está na base 8996590) e rodam em run-sql-tests.sh:124-126, dentro do job sql-tests. As policies de leagues estão no snapshot JSON (:4794+). Atende a alternativa do o_que_falta (diff normalizado contra snapshot versionado), que a própria observação do CSV aceita. Na run de main 49176806308 (13/12) o SQL Suites deu success. Ressalva: o job não bloqueia o merge (fora do ci-gate).
+- **F3243** Agendar refresh-views/reindex com alvos válidos ou dropar as funções v1 quebradas.
+  - PR: ad16d64 (#1232, mig 20261219300000)
+  - Evidência: DROP FUNCTION de refresh_materialized_views() e reindex_tables(): as duas já não aparecem em functions/public no snapshot.
+  - Verificação: confirmado pelo cético: O item aceitava o DROP. refresh_materialized_views e reindex_tables não aparecem em functions/public, e a migration tem guarda que falha se sobrarem.
+- **F3258** Dropar as funções do modelo deals ou dar a elas um chamador.
+  - PR: b696624
+  - Evidência: DROP calculate_deal_probability (20261214120000:35); ausente do snapshot functions/public; grep em src/functions = 0.
+  - Verificação: confirmado pelo cético: calculate_deal_probability não está no snapshot nem no código.
+- **F3282** Migration trocando parâmetros de calculate_team_performance para timestamptz.
+  - PR: b696624
+  - Evidência: calculate_team_performance foi removida (20261214120000:36), em vez de migrada para timestamptz. Não aparece no snapshot e não tem chamador.
+  - Verificação: confirmado pelo cético: Remover a função resolve o item: ela não tinha chamador, e não há referência a calculate_team_performance no snapshot nem no código.
+- **F3285** Migration de DROP das candidatas 'Apagar' após janela de 30 dias e aval.
+  - PR: abc98dc (#1165)
+  - Evidência: Drop cancelado por decisão registrada no DEAD_TABLES; as candidatas 'Apagar' ganharam uso
+  - Verificação: confirmado pelo cético: O drop foi cancelado pela decisão registrada (seção E) e a migration de drop está desarmada. Ressalva: o comentário dela diz que todas as 22 ganharam uso, o que não vale para tabelas como webhook_events, sem leitor.
+- **F4293** Decidir RESTRICT vs SET NULL em sales.client_id→clients e aplicar via migration ou registrar a decisão em ADR.
+  - PR: 547ce14 (#1219)
+  - Evidência: ADR-013:21 registra a decisão de manter ON DELETE SET NULL. O snapshot de 12/12 confirma: tables/public/sales.md:80 sales_client_id_fkey ... ON DELETE SET NULL.
+  - Verificação: confirmado pelo cético: ADR-013:21 registra a decisão de manter SET NULL. No snapshot, tables/public/sales.md:80 tem sales_client_id_fkey ON DELETE SET NULL, validada. O item aceitava registrar em ADR.
+- **F4300** Gravar error_message nos jobs de manutenção que falham ou deprecar a coluna.
+  - PR: ad16d64 (#1232, mig 20261219330000)
+  - Evidência: No snapshot, fn_cleanup_webhook_dedupe, detect_slow_queries, purge_old_telemetry e admin_reset_query_stats têm EXCEPTION WHEN OTHERS que grava status 'failed' com error_message = SQLERRM. Mas a falha deixou de subir ao chamador (ver regressões).
+  - Verificação: confirmado pelo cético: As 4 funções gravam status 'failed' com error_message = SQLERRM. As guardas de entrada ficam fora do bloco EXCEPTION. Ressalva de regressão: o cron e o chamador passam a ver sucesso numa falha real.
+- **F4306** Migration de DROP da tabela legada ab_tests ou decisão formal de manter.
+  - PR: abc98dc (#1165)
+  - Evidência: Decisão formal de manter ab_tests e dar uso (DEAD_TABLES: 'nada é descartado'); consumidor em /admin/experimentos
+  - Verificação: confirmado pelo cético: A decisão de manter está registrada (DEAD_TABLES.md:176, seção E, decisão do dono em 09/12). ab_tests ganhou uso real em useRegistroDeDecisoes e RegistroDeDecisoesCard, na página /admin/experimentos.
+- **F4310** Leitor/escritor real ou DROP/decisão formal (app usa buying_committee_members).
+  - PR: abc98dc (#1165)
+  - Evidência: buying_committee ganhou CRUD (ComiteDeCompraCard). Fica a duplicação com buying_committee_members: ComiteDeCompraCard.tsx:244-247 admite que o cálculo de risco lê a outra tabela
+  - Verificação: confirmado pelo cético: useBuyingCommittee/ComiteDeCompraCard leem e gravam buying_committee no DealWorkspacePanel, o que atende o pedido de leitor e escritor real. A duplicação com buying_committee_members (ComiteDeCompraCard.tsx:244-247) fica em F0167.
+- **F4325** Leitor/escritor real ou DROP/decisão formal.
+  - PR: abc98dc (#1165)
+  - Evidência: Tabelas experiments* com hooks de leitura/escrita na página /admin/experimentos
+  - Verificação: confirmado pelo cético: experiment_assignments tem escritor (lib/experiments/atribuicao.ts) e leitor (useExperiments/AdminExperimentosPage).
+- **F4326** Leitor/escritor real ou DROP/decisão formal.
+  - PR: abc98dc (#1165)
+  - Evidência: Tabelas experiments* com hooks de leitura/escrita na página /admin/experimentos
+  - Verificação: confirmado pelo cético: useExperiments e AdminExperimentosPage leem e gravam experiment_variants.
+- **F4327** Leitor/escritor real ou DROP/decisão formal (app usa cadence_ab_tests).
+  - PR: abc98dc (#1165)
+  - Evidência: ab_tests tem leitor/escritor em /admin/experimentos; snapshot mostra updated_at + trigger. 0 linhas
+  - Verificação: confirmado pelo cético: O status vale, mas a evidência está errada: F4327 é sobre experiments, não ab_tests, e experiments não tem updated_at nem trigger (tables/experiments.md: Triggers _nenhum_). O pedido era só leitor e escritor, e useExperiments lê e grava experiments em /admin/experimentos.
+- **F4335** Função já está deployada, mas nada a dispara: criar cron ou chamada na UI de analyze-pipeline-coverage.
+  - PR: 240137c (#1078)
+  - Evidência: PipelineCoveragePanel em src/pages/RevOpsHub.tsx:33,175,258 (rota em AppRoutes:740); usePipelineCoverage.ts:186 chama analyze-pipeline-coverage pelo botão; a edge aceita cron ou usuário (analyze-pipeline-coverage/index.ts:33-60)
+  - Verificação: confirmado pelo cético: Confirmado, mas o caminho está errado: o painel está em src/components/revops/RevOpsHub.tsx:33,258. src/pages/RevOpsHub.tsx só embrulha o componente. A rota /revops fica sob <Manager> (AppRoutes:737-742). usePipelineCoverage.ts:186 chama a edge, que aceita cron ou admin/manager (index.ts:33-75) e não muda desde #965, então o que está deployado já aceita usuário.
+- **F4336** Hook/serviço que grave/leia pipeline_inspections; UI segue com cálculo client-side.
+  - PR: abc98dc (#1165)
+  - Evidência: pipeline_inspections recebe insert pelo hook do DealWorkspacePanel e é lida ali
+  - Verificação: confirmado pelo cético: usePipelineInspections.ts:23 lê e :68-69 insere em pipeline_inspections, por InspecoesDePipelineCard no DealWorkspacePanel.
+- **F4359** Histórico consulta territory_history com sales_territories.id, mas a FK aponta para territories; histórico nunca bate. Corrigir o id ou a origem.
+  - PR: 248429a (#1082)
+  - Evidência: src/hooks/useTerritories.ts:60 lê from('territories') e :80 filtra territory_history por esse id. Snapshot 12/12: territory_history_territory_id_fkey REFERENCES territories(id) (tables/public/territory_history.md), ~20 linhas (stats.md:108), policy SELECT USING true para authenticated. TerritoriesBoard.tsx também ganhou os estados de erro e de vazio do histórico.
+  - Verificação: confirmado pelo cético: Confirmado em e0555f4. useTerritories.ts:58-62 lê from('territories') com join salespeople!territories_current_owner_id_fkey, e :77-80 filtra territory_history.territory_id pelo mesmo id. No snapshot, tables/public/territory_history.md tem territory_history_territory_id_fkey REFERENCES territories(id), e authenticated tem SELECT nas duas tabelas (grants), com policy SELECT USING true. Existe escritor (private.handle_territory_conquest via trigger tr_territory_conquest em sales) e stats.md:108 mostra ~20 linhas. TerritoriesBoard.tsx trata carregando, erro e vazio do histórico. A tela é alcançável por /territorios (AppRoutes.tsx:930, sidebarMenuData.ts:397).
+- **N043** log_soft_delete insere colunas inexistentes (changes, reason) e action SOFT_DELETE fora de audit_log_action_check; soft-delete de produto/fornecedor/time sempre falha
+  - PR: 3b75ac2 (#1076)
+  - Evidência: a migration (renomeada para 20261211160000 por d78877e/#1145) está no ledger; triggers.md:170,275,284 mostram audit_business_changes → audit_log_row_change em products, suppliers e teams; a função log_soft_delete não existe mais no snapshot
+  - Verificação: confirmado pelo cético: Confirmado. triggers.md mostra audit_business_changes → audit_log_row_change em products, suppliers e teams. A função é SECURITY DEFINER e insere em audit_logs com colunas válidas. log_soft_delete sumiu de functions/public e a migration 20261211160000 está no ledger (migrations.md:782).
+
+## Forecast, BI e relatórios
+
+- **E035** view_count do relatório público é lido-somado-gravado (não atômico) [depende do dono]
+  - PR: #1136 (e0c8ac9)
+  - Evidência: supabase/functions/report-embed-public/index.ts:321 chama .rpc('increment_embed_view'). Snapshot 12/12 functions/public/increment_embed_view__9a83beeeb84d919f.sql faz UPDATE view_count = coalesce(view_count,0)+1; functions.md:280 mostra EXECUTE só para service_role; migrations.md:784 registra 20261212110000. NÃO VERIFICADO: o deploy da edge (edge-functions.md sem Management API), e report_embed_tokens tem 0 linhas (stats.md:119), então o caminho nunca rodou em produção.
+  - Verificação: confirmado pelo cético: Confirmado e com o deploy agora VERIFICADO. report-embed-public/index.ts:320-324 (e0555f4) chama admin.rpc('increment_embed_view'), e admin é o client service role (index.ts:183-185). Snapshot: increment_embed_view faz UPDATE view_count = coalesce(view_count,0)+1; EXECUTE só para service_role (functions.md:280); migrations.md:784 registra 20261212110000. Deploy: o run 48974850006 do Deploy Pipeline (12/12, sha e8a0011, que contém e0c8ac9, sem diff da function até e0555f4) registra 'Deploying: report-embed-public' / 'No change found' / 'Deployed Functions ... report-embed-public'. 'No change found' quer dizer que o bundle em produção já era o corrigido. Ressalva: report_embed_tokens tem 0 linhas (stats.md:119), então o caminho nunca rodou de verdade.
+- **F0543** O cron mensal criado vai responder 401. Falta aceitar a chamada do cron (isAuthorizedCronRequest + X-Cron-Secret) em supabase/functions/snapshot-forecast/index.ts:12-26 e fazer deploy. O botão manual funciona.
+  - PR: 1e3cee4
+  - Evidência: O snapshot-forecast passou a aceitar o X-Cron-Secret (supabase/functions/snapshot-forecast/index.ts:7,22-29); o post_internal_edge_job envia esse header (functions/public/post_internal_edge_job:33). No banco, o job 288 snapshot-forecast-hourly roda com succeeded (cron-runs.md) e forecast_snapshots subiu de 6 para ~260 linhas (stats.md:75), o que mostra a function deployada e gravando. Ressalva: a regressão de cron duplicado está registrada à parte.
+  - Verificação: confirmado pelo cético: Confere. snapshot-forecast/index.ts:7,22-29 aceita o cron lendo coaching_cron_secret, o mesmo segredo que post_internal_edge_job manda no X-Cron-Secret (functions/public/post_internal_edge_job:17,33). edge-functions.md está vazio (Management API desabilitada), então o deploy não tem prova direta. A prova é indireta: o job 288 roda de hora em hora e forecast_snapshots passou de 6 para est_rows=258 (stats.json, autoanalyze 12/12 17:15). O outro gravador, o insert manual do RevenueForecastHub.tsx:164, não explica esse volume. Ressalva: os jobs 257 (mensal) e 288 (horário) chamam a mesma function.
+- **F0548** Criar formulário de projeção manual em DemandForecastDashboard.tsx com insert em demand_forecasts (coluna de origem 'manual').
+  - PR: a98317b (#1020)
+  - Evidência: ManualForecastDialog + useDemandForecast.ts:262-270 inserem em demand_forecasts com model_version='manual' e factors.origem; RLS de insert admin/manager no snapshot
+  - Verificação: confirmado pelo cético: Confirmado. ManualForecastDialog está em DemandForecastDashboard.tsx:88, e useDemandForecast.ts insere em demand_forecasts com model_version 'manual' e factors.origem. As colunas existem e a policy de INSERT é is_admin_or_manager. A página PrevisaoDemanda usa o dashboard.
+- **F0573** O deploy em produção não inclui a correção que aceita o cron. Falta redeployar calibrate-win-probability a partir da main (commit d9557dba7). Sem isso, o cron semanal leva 401 e a tabela continua vazia.
+  - PR: b7d0d38
+  - Evidência: deal_probability_scores ~130 linhas; cron 258 succeeded.
+  - Verificação: confirmado pelo cético: Confirmado. Os dados gravados após o cron implicam que a versão deployada aceita cron, e deal_probability_scores ~130.
+- **F3335** Fazer deploy da versão atual de calibrate-win-probability. A versão em produção ainda exige JWT de usuário, então o cron 258 vai levar 401. Depois, confirmar que deal_probability_scores recebe linhas.
+  - PR: b7d0d38
+  - Evidência: Cron de calibração executando (258 succeeded 07/12) com dados gravados.
+  - Verificação: confirmado pelo cético: Confirmado. O cron 258 succeeded e deal_probability_scores recebeu linhas.
+- **F3358** Ligar a RPC a algum chamador ou removê-la.
+  - PR: abc98dc (#1165)
+  - Evidência: useStageProbabilityRpc chama get_stage_probability; usado em BulkSelectionControls
+  - Verificação: confirmado pelo cético: useStageProbabilityRpc chama get_stage_probability e é usado em BulkSelectionControls.tsx:41 → PipelineBoard → Pipeline.
+- **F3359** Ligar a algum chamador ou remover.
+  - PR: b696624
+  - Evidência: DROP aggregate_sales_stats (20261214120000:32); ausente do snapshot functions/public; 0 chamadores.
+  - Verificação: confirmado pelo cético: O item aceitava remover. aggregate_sales_stats não aparece no snapshot nem no código.
+- **F3360** A RPC está no schema private, que não é exposto, e não tem chamador; o cohort continua calculado no cliente. Expor e ligar, ou remover.
+  - PR: abc98dc (#1165)
+  - Evidência: Wrapper public.compute_cohort_retention no snapshot; chamado por CohortAnalysesPanel em CohortReportPage
+  - Verificação: confirmado pelo cético: O wrapper public.compute_cohort_retention existe (authenticated). useCohortAnalyses → CohortAnalysesPanel → CohortReportPage, rota /relatorios/cohort (AppRoutes:829) e entrada no menu.
+- **F3361** A RPC da v1 está morta (o embed usa report-embed-public). Remover ou religar.
+  - PR: abc98dc (#1165)
+  - Evidência: get_embedded_report_by_token religada pela página /relatorios-custom/link/:token
+  - Verificação: confirmado pelo cético: get_embedded_report_by_token (EXEC authenticated) é chamada por EmbeddedReportByTokenPage, que tem rota.
+- **F3362** Ligar a um hook/UI ou remover. A função foi corrigida no banco em 01/12, mas segue sem chamador.
+  - PR: 6a38e46
+  - Evidência: Chamador criado: src/hooks/analytics/useHistoricalBenchmark.ts:66 rpc('get_historical_benchmark'), exibido no ComparativoPeriodoCard, que está montado em src/pages/Relatorios.tsx:254. A função existe no snapshot 12/12 (functions.md:252, SECURITY INVOKER, filtra deal_status='completed'). Há defeitos novos no card: ver regressões (+100% quando o período anterior está zerado; último dia fora do intervalo).
+  - Verificação: confirmado pelo cético: O item pedia só 'ligar a um hook/UI ou remover', e isso foi feito. useHistoricalBenchmark.ts:66 chama rpc('get_historical_benchmark'), interpretarComparativo lê current/previous/growth do jsonb devolvido pela função do snapshot (get_historical_benchmark__f13722b609fda419.sql), e ComparativoPeriodoCard está montado em Relatorios.tsx:254 com o dateRange da página. functions.md:252 mostra a função SECURITY INVOKER com EXECUTE para authenticated. Os defeitos devem seguir como regressões. (a) Com período anterior zerado, a função devolve 100, e com os dois períodos zerados o card mostra '+100%' em verde. (b) O estado vazio 'Nenhum negócio fechado' nunca aparece, porque data nunca é null. (c) O 'to' do Calendar é meia-noite, então o último dia do intervalo personalizado fica de fora (BETWEEN p_start AND p_end).
+- **F3366** Ligar a algum chamador ou remover.
+  - PR: b696624
+  - Evidência: DROP calculate_team_performance (20261214120000:36); ausente do snapshot.
+  - Verificação: confirmado pelo cético: Removida: ausente do snapshot e do código.
+- **F3367** Ligar a algum chamador ou remover.
+  - PR: b696624
+  - Evidência: DROP generate_sales_forecast (20261214120000:38); ausente do snapshot.
+  - Verificação: confirmado pelo cético: Removida: ausente do snapshot e do código.
+- **F3390** Entrada no menu e estado de erro em RelatoriosExecutivos.tsx.
+  - PR: 545c732
+  - Evidência: Item de menu em sidebarMenuData.ts:334 (/relatorios-executivos). O estado de erro já está na main: RelatoriosExecutivos.tsx:83 isError e :319 ramo isError.
+  - Verificação: confirmado pelo cético: O menu tem 'Relatórios Executivos' em sidebarMenuData.ts:334, e a rota em AppRoutes.tsx:675 tem <Manager>. A query principal de sales (RelatoriosExecutivos.tsx:80-101) expõe isError e refetch, e :319-336 mostra o erro em vez de um relatório zerado. Isso cumpre o que o item citava (o useQuery de :78). Resta uma brecha menor que não refuta o item: as queries de salespeople (:103) e activities (:113) não leem isError. Se falharem, topSellers, insights e o gráfico de atividades ficam vazios sem aviso.
+- **F3393** Link/menu para /relatorios/vendas.
+  - PR: 545c732
+  - Evidência: sidebarMenuData.ts:335 { title: 'Relatório de Vendas', url: '/relatorios/vendas' }; rota AppRoutes.tsx:755.
+  - Verificação: confirmado pelo cético: sidebarMenuData.ts:335 'Relatório de Vendas' -> /relatorios/vendas, no grupo Análises da Gestão. A rota em AppRoutes.tsx:755 usa ProtectedRoute. Em routeAccess.ts:80, /relatorios cobre /relatorios/vendas como manager, então o item aparece só para gestor, que consegue abrir a página.
+- **F4484** A calibração já está publicada e agendada. Falta a primeira execução: o job semanal roda na segunda, 07/12, e até lá as tabelas que o painel lê seguem vazias.
+  - PR: b7d0d38
+  - Evidência: calibrate-win-probability rodando: cron 258 succeeded 07/12; win_probability_calibrations ~80 linhas, deal_probability_scores ~130.
+  - Verificação: confirmado pelo cético: Confirmado. O cron 258 rodou em 07/12, win_probability_calibrations ~80 e deal_probability_scores ~130 (stats.md:93,82).
+- **F4654** Consumidor real ou drop documentado de cohort_analyses.
+  - PR: abc98dc (#1165)
+  - Evidência: cohort_analyses lida e gravada por CohortAnalysesPanel em CohortReportPage
+  - Verificação: confirmado pelo cético: useCohortAnalyses e CohortAnalysesPanel leem e gravam cohort_analyses em CohortReportPage (/relatorios/cohort).
+- **F4657** Dropar/migrar embedded_report_tokens (embed real usa report_embed_tokens).
+  - PR: abc98dc (#1165)
+  - Evidência: embedded_report_tokens ganhou uso: ReportLinksPanel + rota /relatorios-custom/link/:token
+  - Verificação: confirmado pelo cético: ReportLinksPanel (CustomReports) cria tokens em embedded_report_tokens, e a rota /relatorios-custom/link/:token (AppRoutes:692) os consome.
+- **F4685** Drop ou escritor real para salesperson_performance_telemetry.
+  - PR: abc98dc (#1165)
+  - Evidência: cron.md job 283 capture-salesperson-telemetry-daily com sucesso em 10-12/12 (cron-runs.md); stats.md mostra ~250 linhas; leitor TelemetriaDoVendedorCard em VendedorDashboard
+  - Verificação: confirmado pelo cético: capture_salesperson_telemetry faz INSERT em salesperson_performance_telemetry (função :47). O cron 283 rodou com sucesso em 10-12/12 e stats.md:126 mostra ~250 linhas. TelemetriaDoVendedorCard está montado em VendedorDashboard.
+- **N001** Card 'Comparação Semanal' (/analytics aba Semanal) mostra R$ 45.000, 12 vendas, 32% conversão etc. inventados enquanto carrega, quando a consulta falha ou devolve vazio. Trocar o fallback literal por estados loading/erro/vazio.
+  - PR: 89251fd (#1030)
+  - Evidência: WeeklyPerformanceComparison.tsx: DEFAULT_CURRENT/DEFAULT_PREVIOUS removidos. :215-217 usa prop ?? liveData; :221-243 mostra skeleton enquanto carrega e mensagemDeErro(error) em falha (:35-41). Vazio = zeros medidos, porque o hook agora lança o erro. Segue montado em Analytics.tsx:16,112.
+  - Verificação: confirmado pelo cético: Confirmado. Nenhuma ocorrência de DEFAULT_CURRENT/DEFAULT_PREVIOUS fora do comentário em :219. WeeklyPerformanceComparison.tsx:215-217 usa prop ?? liveData. Em :221-243, sem dado, mostra skeleton durante o carregamento ou mensagemDeErro(error) (:35-41) se a consulta falhou. Como o hook agora lança o erro, resultado vazio vira zeros medidos, não falha mascarada. Montado em Analytics.tsx:16,112, e há teste do componente (WeeklyPerformanceComparison.test.tsx).
+- **N002** useWeeklyComparison ignora o .error das 6 consultas do Promise.all e devolve zeros como se fossem medidos; receita usa created_at da venda (não data de fechamento) e select sem paginação.
+  - PR: 89251fd (#1030) + b4fe49b (#1035)
+  - Evidência: useWeeklyComparison.ts:22-24 primeiroErroDeConsulta e :147-155 'if (erro) throw erro' (antes o .error era ignorado). :35-62 posiciona a venda por closed_at ?? created_at (vendasNaJanela). As consultas de sales em :107-120 filtram .is('deleted_at', null) e trazem closed_at. Snapshot: sales.closed_at (coluna 44) e trigger trg_sales_stamp_closed_at existem (triggers.md:233). Paginação não pesa (sales ~960 linhas). Resíduo fora do escopo do item: as consultas de clients (:131-139) não filtram deleted_at.
+  - Verificação: confirmado pelo cético: Confirmado. useWeeklyComparison.ts:147-155 junta as 6 respostas em primeiroErroDeConsulta e lança o erro ('if (erro) throw erro'). As consultas de sales (:110-124) trazem closed_at, filtram deleted_at null e usam um OR de closed_at/created_at como superconjunto. vendasNaJanela (:52-61) posiciona cada venda por closed_at ?? created_at. Conferi a lógica da semana anterior: o .lte('created_at', fim) não perde venda fechada na janela, porque closed_at >= created_at. Snapshot: sales.closed_at é a coluna 44 e o trigger trg_sales_stamp_closed_at existe (triggers.md:233), com corpo que carimba closed_at nos status ganhos. Paginação não pesa (sales ~960 linhas, stats.md:22). Resíduo: a contagem de clients (:136-144) não filtra deleted_at, e a coluna existe (clients.md:30).
+- **N008** Heatmap de sazonalidade afirma que células quentes têm propensão de fechamento '3.4x maior' que a média: número literal, não calculado da matriz.
+  - PR: 65559be (#1029)
+  - Evidência: SeasonalityHeatmap.tsx:37-54 multiplicadorDoPico (pico / média das células com receita, null se <2 células); :88 useMemo; :253-264 mostra o multiplicador calculado ou a frase de dado insuficiente. O literal '3.4x' saiu. Também saiu o 'Horário Recomendado 10:30h — 11:45h / IA Estima', que era fixo em toda célula.
+  - Verificação: confirmado pelo cético: Confirmado. O literal '3.4x' não existe mais em SeasonalityHeatmap.tsx. multiplicadorDoPico (:37-54) calcula pico ÷ média das células com receita e devolve null com menos de 2 células. O valor passa por useMemo em :88 e aparece em :252-264; sem células suficientes, a tela mostra a frase de dado insuficiente. O 'Horário Recomendado/IA Estima' não está mais no arquivo. Componente montado em PurchaseIntelligenceHub.tsx:231. Resíduos fora do escopo do item: o rodapé (:270-282) ainda diz 'Sazonalidade Predita para Próximos 90 Dias' e tem a legenda 'Projeção IA', mas nenhuma projeção é calculada; e o hook não trata erro (uma falha aparece como 'dado insuficiente').
+- **N020** Widget 'Previsão de vendas' do dashboard: pipeline aberto = status NOT IN (completed,lost) inclui won/closed/cancelled; previsão = ponderado + 15% de TODA a receita ganha histórica; confiança = 40 + 0,5 x nº de deals. Usar OPEN_SALE_STATUSES, janela de período e confiança medida (ou forecast-snapshot).
+  - PR: 641f132 (#1033)
+  - Evidência: SalesForecast.tsx:57-60 usa .in('status', OPEN_SALE_STATUSES), não mais not in (completed,lost). Os 15% da receita histórica saíram (:74 forecast = projecaoPonderada). A confiança vem de forecast_accuracy.mape (:62-67, salesForecast.ts:32-39) e mostra null/'SEM HISTÓRICO' quando não há apuração; há estado de erro em :95-115. Snapshot 12/12: forecast_accuracy tem 0 linhas (stats.md:302), então hoje aparece 'SEM HISTÓRICO', o que é honesto e depende de F4449. Resíduo antigo: a consulta de sales não filtra deleted_at.
+  - Verificação: confirmado pelo cético: Confirmado nos três pedidos do item. Filtro: SalesForecast.tsx:56-59 usa .in('status', OPEN_SALE_STATUSES), e salesForecast.ts:15-18 refiltra por OPEN_SALE_STATUSES. Fórmula: :72 é só projecaoPonderada, sem os 15% da receita histórica, o que também tira o problema de 'sem janela'. Confiança: vem de forecast_accuracy.mape (:62-67, salesForecast.ts:32-39), com null/'SEM HISTÓRICO'; há estado de erro em :97-115. No snapshot, forecast_accuracy tem a coluna mape numeric e 0 linhas (stats.md:302), e as policies fa_read_auth/'Allow read' dão SELECT a authenticated (policies.md:408-409), então a consulta nova não quebra o card. Resíduos: a consulta de sales não filtra deleted_at, e o texto de carregamento 'Running Neural Forecast' (:90) é rótulo inflado, no estilo do N039.
+- **N028** BI Gestor e BI Vendedor não tratam erro: em falha exibem R$ 0 e 0% como se fosse medido.
+  - PR: 96bd6a8 (#1049)
+  - Evidência: biService.ts:83-92 (gestor, 7 consultas) e :284-298 (vendedor, 12 consultas) usam helpers.primeiroErroDeConsulta (bi-helpers.ts) e lançam o erro, então o useQuery fica com isError. BIGestor.tsx:63,69 e BIVendedor.tsx:40,45 mostram bloco de falha com refetch em vez de R$ 0 e 0%. As colunas usadas existem no snapshot. Os .maybeSingle() de sales_goals e activity_goals têm UNIQUE (sales_goals.md:35, activity_goals.md:38), então não geram erro novo por várias linhas. Os testes não rodaram nesta sessão (sem node_modules).
+  - Verificação: confirmado pelo cético: Confirmado. biService.ts:83-92 (gestor, 7 resultados) e :284-298 (vendedor, 12 resultados) passam por primeiroErroDeConsulta (bi-helpers.ts:45-47) e lançam o erro antes de cair em 'data || []'. useBIGestor e useBIVendedor repassam o erro ao useQuery. BIGestor.tsx:63/69 e BIVendedor.tsx:40/45 mostram um bloco de falha com refetch. As tabelas e colunas consultadas (achievements, conversation_analyses.analyzed_by, sales_goals.month, activity_goals, activities.deleted_at) existem no snapshot, então o throw novo não deixa a tela permanentemente quebrada. Os dois maybeSingle têm UNIQUE: activity_goals_salesperson_id_key e sales_goals_salesperson_id_month_key. Ressalva: fetchStageProbabilities fica fora da checagem, e os testes não foram rodados.
+- **N068** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: generate-executive-briefing na allowlist (015000); jobs succeeded em cron-runs.md.
+  - Verificação: confirmado pelo cético: O status está certo com o mapeamento correto: N068 é o cron 258 calibrate-win-probability, não executive briefing. Rodou com sucesso em 07/12 e gravou win_probability_calibrations ~80 e deal_probability_scores ~130 (stats.md:93,82).
+- **N081** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: create-stagnant-tasks na allowlist (015000); cron-runs.md succeeded.
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 259 recompute-stage-baselines. A allowlist passa (run succeeded em 07/12), a edge aceita cron (index.ts:49) e o mesmo commit d9557dba7 do calibrate, que comprovadamente roda, foi o que incluiu o gate.
+- **N083** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: 29da585
+  - Evidência: 'snapshot-forecast' está em v_novos da 20261209014000, que foi aplicada (migrations.md:767). O job 257 é mensal ('0 3 1 * *', cron.md:58) e não tem execução nos últimos 7 dias (cron-runs.md:457-459 '_nenhum_'). Que a chamada passa pela allowlist só se comprova na execução de 01/01.
+  - Verificação: cético corrigiu parcial→fechado: Não é preciso esperar 01/01 para comprovar. O job 288 'snapshot-forecast-hourly' (cron.md:80) chama trigger_internal_edge_job('snapshot-forecast') e aparece succeeded em 12/12 21:15 e 22:15 (cron-runs.md). Isso prova que o nome passa na allowlist. A edge também aceita cron (snapshot-forecast/index.ts:22 isAuthorizedCronRequest). O job 257 usa o mesmo caminho.
+
+## Gamificação e Arena
+
+- **F0978** Ligar useRaceViewMode/useCalmMode/useRaceSounds/RaceOnboardingChecklist a race_user_preferences.
+  - PR: abc98dc (#1165)
+  - Evidência: useRacePreferencesSync (RaceArena) e useRaceSounds ligados a race_user_preferences; RaceOnboardingChecklist segue só em localStorage (linhas 30-42)
+  - Verificação: cético corrigiu parcial→fechado: A premissa do agente está errada. RaceOnboardingChecklist.tsx:53-57 emite emitirPreferenciaDaArena({tour_completed:true}) e escuta o storage vindo do banco (:45-50); a chave race_onboarding_dismissed é mapeada para tour_completed em racePreferences.ts:31. useCalmMode, useRaceViewMode e useRaceSounds também emitem. O sync fica montado em RaceArena:99 e RaceArenaView:105. Só o estado de recolher o painel (COLLAPSE_KEY) é local, e é estado efêmero de UI.
+- **F0985** Formulário admin que grave race_teams/race_team_members.
+  - PR: 7f385d5
+  - Evidência: O formulário de admin grava as duas tabelas. EscuderiasAdmin.tsx está na aba Escuderias de /admin/race-arena (RaceArenaAdmin.tsx:64,79), com rota protegida por requiredRole admin (AppRoutes.tsx:209-210,881-884). useManageRaceTeams.ts:79-80 faz insert em race_teams e :134-135 em race_team_members. As policies 'Admins manage teams/team members' existem em produção (race_teams.md, race_team_members.md).
+  - Verificação: confirmado pelo cético: Confirmado. EscuderiasAdmin está na aba 'teams' de RaceArenaAdmin.tsx:64,78-79, na rota /admin/race-arena com o guard Admin (ProtectedRoute requiredRole='admin', AppRoutes.tsx:209-211,880-886). useManageRaceTeams.ts:78-80 faz insert em race_teams com season_id escolhido de race_seasons (há 3 temporadas) e :133-135 insert em race_team_members com carros de race_cars (há 8). As colunas batem com o snapshot. As policies 'Admins manage teams/team members' (ALL, has_role admin) existem (policies.md:710,712), o que é coerente com o guard admin.
+- **F0993** Tabela de prêmios configuráveis + CRUD admin; hoje PRIZE_SLICES fixo no front e no SQL.
+  - PR: 00c7840
+  - Evidência: A tabela public.prize_wheel_prizes existe em produção, com CHECKs e RLS (lê authenticated, escreve só admin) (tables/public/prize_wheel_prizes.md). A migration está no ledger (migrations.md:793/796). spin_prize_wheel faz o sorteio ponderado pelos prêmios ativos da tabela (functions/public/spin_prize_wheel__*.sql:102-128). O front lê a tabela (usePrizeWheel.ts:33) e o CRUD de admin GerenciarPremios aparece só para admin (PrizeWheel.tsx:140). PRIZE_SLICES não existe mais em src.
+  - Verificação: confirmado pelo cético: Confirmado de ponta a ponta. tables/public/prize_wheel_prizes.md: tabela com CHECKs, trigger updated_at e RLS (SELECT authenticated; ALL só has_role admin). A migration 20261215000100 está no ledger (migrations.md:796) e semeia os 7 prêmios (migration :80-92, WHERE NOT EXISTS); o heap de 8 KB é compatível com o seed. spin_prize_wheel (functions/public/spin_prize_wheel__*.sql:102-128) sorteia pelo peso dos prêmios ativos da tabela. O front lê a tabela (usePrizeWheel.ts:33-38) e GerenciarPremios aparece só com isAdmin (PrizeWheel.tsx:140), que é role==='admin' (useUserRoles.ts:161), igual à policy. Insert/update/delete ficam em useManagePrizeWheel.ts:56-97 (update e delete conferem as linhas devolvidas). PRIZE_SLICES não existe mais em src. Ressalva: stats.md mostra 0 linhas, mas esse número é reltuples sem ANALYZE (snapshot.py:860), não uma contagem; não consegui confirmar a contagem real (o MCP e a Management API deram 401).
+- **F3532** Remover increment_combo (código morto duplicado do trigger) ou corrigir a guarda NULL.
+  - PR: b696624
+  - Evidência: Guarda NULL corrigida: snapshot functions/public/increment_combo__cbdbf60f98c9440c.sql:12 '(v_caller_sp_id IS NULL OR v_caller_sp_id <> p_salesperson_id)' → RAISE 'Not authorized'.
+  - Verificação: confirmado pelo cético: O item pedia remover ou corrigir a guarda. A guarda está corrigida no snapshot (increment_combo:11-14). A função continua sem chamador, o que o item aceitava.
+- **F4845** Tela admin de prêmios/probabilidades; hoje hardcoded.
+  - PR: 00c7840
+  - Evidência: A tela de admin que configura prêmios e probabilidades existe: GerenciarPremios.tsx, ligada em PrizeWheel.tsx:140 com isAdmin. Ela grava em prize_wheel_prizes (useManagePrizeWheel.ts). Essa tabela já está em produção e é a que spin_prize_wheel usa para sortear (snapshot spin_prize_wheel:102-128; private.indice_do_premio_da_roleta).
+  - Verificação: confirmado pelo cético: Confirmado. A tela de prêmios e probabilidades (GerenciarPremios) aparece para admin em PrizeWheel.tsx:140. A PrizeWheel é montada em ArenaCompetitiva.tsx:342 e em CompetitionModule.tsx:22. Ela grava em prize_wheel_prizes (useManagePrizeWheel.ts), a tabela que spin_prize_wheel usa para sortear (snapshot :102-128).
+- **F4859** Ler/gravar preferências em race_user_preferences.
+  - PR: abc98dc (#1165)
+  - Evidência: Preferências da corrida lidas e gravadas em race_user_preferences via useRacePreferencesSync/racePreferences.ts
+  - Verificação: confirmado pelo cético: useRacePreferencesSync lê e faz upsert em race_user_preferences, e os hooks emitem a mudança. O localStorage ficou só como cache.
+- **F4871** Tela/fluxo de admin para criar time e adicionar membros (o RLS de admin já existe).
+  - PR: 7f385d5
+  - Evidência: A tela de admin cria, edita e apaga escuderias e adiciona e remove carros (useManageRaceTeams.ts:79-155, que confere as linhas devolvidas). Está ligada em RaceArenaAdmin.tsx:79. Em produção o RLS de admin é ALL nas duas tabelas.
+  - Verificação: confirmado pelo cético: Confirmado. A tela cria, edita e apaga escuderias e adiciona e remove carros (useManageRaceTeams.ts:68-161). Update e delete conferem as linhas devolvidas; os inserts dão erro sob RLS. Está ligada em RaceArenaAdmin.tsx:79, e em produção o RLS de admin é ALL nas duas tabelas.
+- **F4946** Semear as ligas ou criar um admin de ligas. Sem isso ninguém entra e o reset semanal não tem quem mover.
+  - PR: 521fa0b
+  - Evidência: O item pedia 'Semear as ligas ou criar um admin de ligas', e o admin foi criado. GerenciarLigas.tsx aparece para admin/gestor (LeagueSystem.tsx:241), com create, update e delete em useManageLeagues.ts, que conferem as linhas devolvidas. Em produção as policies de INSERT/UPDATE/DELETE para is_admin_or_manager existem, e também UNIQUE(tier) e CHECK 1..5 (tables/public/leagues.md). Ressalva: em 12/12 leagues tinha 0 linhas vivas (stats.md:237), então ninguém entra até o admin cadastrar.
+  - Verificação: confirmado pelo cético: Mantido. O item pede explicitamente 'Semear as ligas OU criar um admin de ligas', e o admin existe e está ligado: LeagueSystem.tsx:241 mostra GerenciarLigas para isAdminOrManager (ArenaCompetitiva.tsx:313). Em produção há policies de INSERT/UPDATE/DELETE para is_admin_or_manager, além de UNIQUE(tier) e CHECK 1..5 (leagues.md); a migration 20261215000000 está no ledger. Duas correções na evidência: (1) o insert em useManageLeagues.ts:22-24 não confere linhas (não precisa, porque RLS em INSERT dá erro); (2) 'leagues 0 linhas vivas' (stats.md:237) é reltuples sem ANALYZE, não contagem. Os 5 dead tuples e a auditoria de 05/12 (leagues=0) indicam que segue vazia, mas isso não foi provado em 12/12.
+- **F4965** Link, botão ou menu que leve a /race-arena/tv.
+  - PR: 545c732
+  - Evidência: sidebarMenuData.ts:373 { title: 'Race TV', url: '/race-arena/tv' }; rota AppRoutes.tsx:238.
+  - Verificação: confirmado pelo cético: sidebarMenuData.ts:373 'Race TV' -> /race-arena/tv, no grupo Social & Gamificação da Gestão. A rota em AppRoutes.tsx:238 é ProtectedRoute, em tela cheia fora do MainLayout, e routeAccess não restringe /race-arena/tv. O item pedia só um link, botão ou menu, e isso está ligado.
+- **F5064** Falta a UI ou o fluxo que grave em race_team_members.
+  - PR: 7f385d5
+  - Evidência: O fluxo que grava em race_team_members existe: useManageRaceTeams.ts:134-135 (insert) e :147-151 (delete com .select). A UI é o diálogo de carros em EscuderiasAdmin.tsx.
+  - Verificação: confirmado pelo cético: Confirmado. Há escritor em race_team_members: useManageRaceTeams.ts:133-135 (insert) e :146-151 (delete com .select). A UI é o diálogo de carros de EscuderiasAdmin.tsx (adicionar.mutate :387, remover.mutate :404). Restrições em produção: UNIQUE(team_id,car_id) e FKs.
+- **F5065** Falta a UI ou o fluxo que crie equipes em race_teams.
+  - PR: 7f385d5
+  - Evidência: A UI cria equipes em race_teams: useManageRaceTeams.ts:79-80 (insert com season_id), chamado pelo formulário de EscuderiasAdmin.tsx na aba de /admin/race-arena.
+  - Verificação: confirmado pelo cético: Confirmado. useManageRaceTeams.ts:78-80 faz o insert em race_teams com season_id, chamado por criar.mutate (EscuderiasAdmin.tsx:370), com a temporada escolhida no Select (:425). As colunas name, color_primary, color_secondary e emoji existem em race_teams.md, com UNIQUE(season_id,name).
+- **F5088** Falta decidir entre ligar o código à tabela (no lugar do localStorage) ou removê-la por migration.
+  - PR: abc98dc (#1165)
+  - Evidência: Decisão aplicada: código ligado à tabela (useRacePreferencesSync em RaceArena) no lugar do localStorage
+  - Verificação: confirmado pelo cético: O código foi ligado à tabela (useRacePreferencesSync em RaceArena e RaceArenaView).
+- **F5092** Falta um consumidor para race_rivalries_view ou a remoção dela. O rival usa race_rivalries_persistent.
+  - PR: e0ce927 (#1073)
+  - Evidência: src/hooks/race/useRaceRivalries.ts lê race_rivalries_view; RivalryBadge montado em src/components/race/RaceLeaderboardSidebar.tsx:10,14,54,123; migration 20261210110000 está no ledger e o snapshot views.md:541-571 mostra a view com COALESCE(overtaken_id, metadata.overtaken) e security_invoker; process-race-event/index.ts:272 grava { overtaken: otherId }
+  - Verificação: confirmado pelo cético: Confirmado. useRaceRivalries.ts:23 lê race_rivalries_view. RivalryBadge está montado em RaceLeaderboardSidebar.tsx:54,123, que RaceArenaView.tsx:317 renderiza com seasonId. No snapshot (views.md) a view tem COALESCE(overtaken_id, overtaken) e security_invoker, a policy view_race_events dá SELECT a authenticated e a migration 20261210110000 está no ledger. O gerador existe: useSalesData.ts:64 → triggerRaceEvent → process-race-event:272. A ressalva é que race_events=0, então o badge ainda não apareceu para ninguém.
+- **N014** Feed 'Arena Pulse' simula eventos: horários fixos ('LIVE','5m','10m','20m','2m'), evento social 'Recebeu reações da equipe' gerado por index%3 ('social interaction event simulation') e selo '+500 XP Gained' em toda vitória.
+  - PR: 6fa0cba
+  - Evidência: src/components/activities/ArenaPulseFeed.tsx atual: não há mais horários 'LIVE'/'5m'/'10m'/'20m'/'2m', nem o evento social por index%3, nem o selo '+500 XP Gained'. derivarEventosDoPulso (:30-95) gera eventos só a partir de progress.overall e current.calls de ActivityGoalProgress. O estado vazio diz 'Nenhum destaque hoje' (:204). O teste ArenaPulseFeed.test.ts foi adicionado.
+  - Verificação: confirmado pelo cético: Confirmado no arquivo atual. ArenaPulseFeed.tsx não tem mais 'LIVE', '5m', '10m', '20m' ou '2m', nem index%3 ou '+500 XP Gained': o grep só encontra essas strings no comentário das linhas 26-27. derivarEventosDoPulso (:30-95) usa só progress.overall, current.calls e hasGoals de ActivityGoalProgress. O estado vazio 'Nenhum destaque hoje' está em :204. O componente segue montado em MetasAtividades.tsx:506 com progressData real. Sobram só rótulos fixos de estilo, sem dado inventado: o selo 'MVP STATUS' e a sugestão fixa do evento stealth.
+- **N017** Barra de progresso da temporada ativa fica sempre em 65%; calcular (agora - starts_at)/(ends_at - starts_at).
+  - PR: b630f37 (#1027)
+  - Evidência: SeasonAndPowerUps.tsx:39-41 calcula decorrido = progressoDaTemporada(starts_at, ends_at) e :114 anima width `${decorrido}%` (o '65%' fixo saiu). temporada.ts:8-22 faz (agora-inicio)/(fim-inicio) com clamp 0-100. Snapshot 12/12: competitive_seasons.starts_at/ends_at são NOT NULL (tables/public/competitive_seasons.md, colunas 4 e 5). Componente segue montado em ArenaCompetitiva.tsx:232. Observação: a temporada Q3 2026 continua 'active' (F4870), então a barra marca 100%, o que é o valor real.
+  - Verificação: confirmado pelo cético: Confirmado no código atual (HEAD 8895bfac4). SeasonAndPowerUps.tsx:39-41 calcula decorrido = progressoDaTemporada(starts_at, ends_at), :108 mostra o número e :114 anima width `${decorrido}%`. Não sobrou nenhum literal 65%. temporada.ts:8-22 faz (agora-inicio)/(fim-inicio) com clamp 0-100 e devolve 0 se as datas forem inválidas. No snapshot (tables/public/competitive_seasons.md, colunas 4 e 5) starts_at e ends_at são NOT NULL. O hook useCompetitiveSeasons.ts:10-12 lê competitive_seasons com status='active', e o componente segue montado em ArenaCompetitiva.tsx:232. Resíduo fora do item: com a temporada já vencida e ainda 'active', o 'Time Remaining' (:92, formatDistanceToNow sem sufixo) mostra a distância como se fosse tempo restante.
+- **N051** INSERT em public.xp_transactions, tabela inexistente; agendar (F3519/F3540) sem corrigir vai falhar
+  - PR: abc98dc (#1165)
+  - Evidência: Snapshot: private.settle_performance_bets agora faz INSERT em xp_history, que existe, e não mais em xp_transactions; wrapper admin_settle_performance_bets exposto
+  - Verificação: confirmado pelo cético: private.settle_performance_bets (snapshot :20 e :33) faz INSERT em xp_history com colunas que existem na tabela (salesperson_id, xp_amount, source_type, source_id, description). Não há mais xp_transactions.
+
+## IA e coaching
+
+- **F5214** Coluna updated_at + trigger; policy de escrita admin se a UI editar.
+  - PR: abc98dc (#1165)
+  - Evidência: Snapshot: coaching_scorecard_config com updated_at + trigger; escrita admin via AdminCoachingConfigPage
+  - Verificação: confirmado pelo cético: coaching_scorecard_config tem updated_at NOT NULL com trigger update_coaching_scorecard_config_updated_at e a policy de escrita admin coaching_scorecard_config_admin_write (policies.md:206).
+- **F5245** Consumidor real ou migration de DROP (DEAD_TABLES.md:119: substituída por twilio_call_sessions, 'Apagar').
+  - PR: abc98dc (#1165)
+  - Evidência: call_intelligence_triggers lida por CallTriggerSuggestions em RecordingSummaryDrawer e configurada em AdminCoachingConfigPage
+  - Verificação: confirmado pelo cético: CallTriggerSuggestions (useCallTriggerSuggestions) está montado em RecordingSummaryDrawer.tsx:111 → ConversationalIntelligenceHub. A configuração é feita por TriggersPanel/useCoachingConfig em AdminCoachingConfigPage.
+- **F5280** Consumidor da view call_sentiment_summary na UI ou removê-la.
+  - PR: c5a7964 (#1102)
+  - Evidência: Consumidor ligado: useSentimentTimeline.ts:49-55 useCallSentimentSummary from('call_sentiment_summary'), ResumoSentimentoLigacao.tsx e SentimentTimelineChart.tsx:222. O gráfico é renderizado em RecordingSummaryDrawer.tsx:104 e NeuralSentimentTimeline.tsx:87. A view existe no snapshot (views.md:37-58, security_invoker, colunas batem) e authenticated tem SELECT (grants.md:187). Hoje call_sentiment_timeline tem 0 linhas (stats.md:369), então o card ainda não aparece.
+  - Verificação: confirmado pelo cético: Consumidor ligado de ponta a ponta. A cadeia: useSentimentTimeline.ts:49-60 from('call_sentiment_summary'), depois ResumoSentimentoLigacao.tsx (com estados de carregando, erro e vazio), renderizado em SentimentTimelineChart.tsx:222, que é usado por RecordingSummaryDrawer.tsx:104 e NeuralSentimentTimeline.tsx:87, ambos montados em ConversationalIntelligenceHub.tsx:418/544. No snapshot, views.md:37-58 tem a view com security_invoker e as colunas batem com o select. grants.md:187 dá SELECT a authenticated, e call_sentiment_timeline tem policy SELECT para gravações próprias ou geridas. O escritor analyze-sentiment-timeline é chamado por useTranscribeRecording.ts:53. Ficar sem dados (0 linhas, stats.md:369) é questão de dado, não de falta de ligação.
+- **F5282** Ligar a view conversation_insights_summary à UI ou removê-la.
+  - PR: 240137c (#1078)
+  - Evidência: ConversationScoreboardPanel em ConversationalIntelligenceHub.tsx:41,427 lê conversation_insights_summary (src/hooks/conversation-intelligence/useConversationScoreboard.ts)
+  - Verificação: confirmado pelo cético: Confirmado, mas o caminho está errado: é src/components/conversational/ConversationalIntelligenceHub.tsx:41,427. useConversationScoreboard.ts:39 lê conversation_insights_summary, que no snapshot existe com security_invoker. A rota está em AppRoutes:370.
+- **L2442** PR #965 aberta: pilha de 11 PRs (MFA SMS real, callAi retry/circuit, secrets-health, Bitrix fora do cron, auto-enroll log, etapa 26, gate service_role, loop do CI alert)
+  - PR: b7d0d38
+  - Evidência: Alerta de CI com concurrency ajustado no workflow (mergeado em b7d0d38); sem execução falha associada no snapshot.
+  - Verificação: confirmado pelo cético: O status está certo, mas o motivo do agente (alerta de CI) não é a evidência do item. L2442 acompanhava a PR #965 aberta. b7d0d3819 é o merge da #965. Os sinais citados no item foram resolvidos: mfa-sms-code e secrets-health existem na main, o cron bitrix saiu e a allowlist não aceita bitrix24-sync. Os subitens funcionais da pilha (MFA SMS, IA) seguem parciais nos próprios IDs.
+
+## Infra, CI, testes e deploy
+
+- **CI-16** CI Gate aprova job cancelado/timeout (só conta 'failure')
+  - PR: 1be4492
+  - Evidência: O ci-gate agora aprova só success e skipped. cancelled e 'sem-resultado' reprovam (.github/workflows/pr-checks.yml:822).
+  - Verificação: confirmado pelo cético: Mantido. pr-checks.yml:819-830: só success e skipped aprovam, e qualquer outro resultado (cancelled, failure, 'sem-resultado') sai com exit 1. detect-changes está no needs (:801), então se ele falhar o skip em cascata não aprova o gate. O ruleset da main exige 'CI Gate' (gh api rules/branches/main).
+- **CI-46** Gate de timestamp de migration crescente/único
+  - PR: 1be4492
+  - Evidência: O gate de versão crescente e única (scripts/check-migrations.mjs:13-14, :134) roda no job migrations-gate, agora no needs do ci-gate (pr-checks.yml:806).
+  - Verificação: confirmado pelo cético: Mantido. check-migrations.mjs:122-137 barra versão duplicada e a regra 4 exige versão nova maior que a base. O job roda em PR e em push:main e está no needs do ci-gate (pr-checks.yml:806), que é o required check. Ressalva: com strict=false no ruleset, uma colisão entre duas PRs só aparece no push:main.
+- **CI-71** deploy.yml ainda contém 'supabase db push --linked' (proibido pelo AGENTS §7)
+  - PR: cec7616
+  - Evidência: deploy.yml não executa mais 'supabase db push --linked' (diff cec7616 remove :160-161 antigos); o step novo em deploy.yml:151-175 só lê supabase_migrations.schema_migrations e emite ::warning:: com a lista pendente.
+  - Verificação: confirmado pelo cético: O comando 'supabase db push --linked' não existe mais em deploy.yml. O step 'Conferir migrations pendentes no ledger' (:151-175) faz só um SELECT em supabase_migrations.schema_migrations e avisa o que está pendente. O pedido do item era só isso.
+- **E001** A migration de crons de customer success (#973) recriou trigger_internal_edge_job com net.http_post direto e allowlist menor, aplicada depois da #967 (post_internal_edge_job com retry): 17 crons falham com internal_edge_job_not_allowed (supply/credit dispatch, webhook-outbox-drain, winloss dispatcher/drain, detect-stuck-deals, executive briefing, forecast snapshot/accuracy, calibrate-win-probability, qbr-generator, send-time-optimizer, engagement scorers, stage baselines, committee coverage) e o retry/registro de falha também se perdeu
+  - PR: b7d0d38 (+c312091)
+  - Evidência: Allowlist virou tabela public.internal_edge_job_allowlist (015000, REVOKE ALL de anon/authenticated :32) com os 17 jobs semeados; c312091 trocou o CREATE OR REPLACE literal da 013000 por DELETE na tabela. Snapshot trigger_internal_edge_job lê a tabela; cron-runs.md: 0 ocorrências de internal_edge_job_not_allowed.
+  - Verificação: confirmado pelo cético: A regressão da allowlist foi corrigida. trigger_internal_edge_job (snapshot) lê public.internal_edge_job_allowlist (~50 linhas), cron-runs.md tem 0 ocorrências de internal_edge_job_not_allowed e 0 runs failed. Duas ressalvas. Primeira: o snapshot mostra grants de DELETE/INSERT/SELECT/UPDATE para authenticated, re-concedidos por 20261216093817:59, com RLS admin/manager, então o 'REVOKE ALL :32' não é o estado final. Segunda: 5 dos 17 jobs passam da allowlist mas levam 401 na edge (ver N066, N069, N070, N073, N076).
+- **E026** Despachante de cron voltou a ser fire-and-forget: a versão viva de trigger_internal_edge_job faz net.http_post direto e não registra em edge_retry_events, então retry_pending_internal_edge_jobs não vê nada e o job sai 'succeeded' com qualquer resposta HTTP [depende do dono]
+  - PR: ad16d64 (#1232, mig 20261219310000)
+  - Evidência: No snapshot, trigger_internal_edge_job faz RETURN public.post_internal_edge_job(p_function_name,1,3). O cron 291 retry-pending-internal-edge-jobs-2min está ativo (cron.md:83), e edge_retry_events tem ~8k linhas (stats.md:21).
+  - Verificação: confirmado pelo cético: No snapshot, trigger_internal_edge_job confere a allowlist e faz RETURN post_internal_edge_job(p,1,3), que grava em edge_retry_events. retry_pending_internal_edge_jobs lê net._http_response (status_code, 4xx/5xx, exhausted). O cron 291 está ativo (cron.md:83).
+- **E042** ImportExport.test.tsx só testa exportação e o accept do seletor; o parser de importação CSV não tem teste
+  - PR: 8528d88
+  - Evidência: src/lib/csvImportParser.test.ts:9-89: casos de aspas com delimitador, ';', BOM e só cabeçalho, mais validação de e-mail e telefone. src/pages/ImportExport.test.tsx:89 tem o describe 'leitura do CSV (etapa 129 / A-129)', com upload real de CSV com vírgula entre aspas.
+  - Verificação: confirmado pelo cético: Confirmado. csvImportParser.test.ts cobre: aspas com vírgula, ';', BOM com linhas vazias, arquivo só com cabeçalho, validateImportRecord e os validadores de e-mail e telefone. ImportExport.test.tsx tem o describe 'ImportExport - leitura do CSV (etapa 129 / A-129)', que faz userEvent.upload de um CSV com '"Acme, Ltda"', passa pelo preview e confere que o botão 'Importar 1 registros' está habilitado. Rodei `npx vitest run` nos dois arquivos: 2 arquivos e 13 testes passaram.
+- **E043** Projeto chromium-desktop do Playwright só ignora quote-to-sale: pages-*.spec e mobile-auth-smoke rodam de novo dentro dele
+  - PR: 05eb3cb
+  - Evidência: playwright.config.ts:65-71: o projeto chromium-desktop agora ignora quote-to-sale, pages-* e mobile-auth-smoke. Os projetos page-smoke e mobile-* continuam donos desses specs. Os runs de CI pr-checks.yml:599 e qa-exhaustive.yml:252 passam --project dos quatro projetos juntos, então nada perdeu cobertura.
+  - Verificação: confirmado pelo cético: Confirmado em e0555f4 (os arquivos citados não mudam até o HEAD local). playwright.config.ts:65-71: chromium-desktop agora tem testIgnore para quote-to-sale, pages-* e mobile-auth-smoke. page-smoke (:73-77) e mobile-ios-safari/mobile-android-chrome (:79-87) continuam donos desses specs. pr-checks.yml:599 e qa-exhaustive.yml:252 rodam --project dos quatro juntos, e nenhum workflow chama só chromium-desktop (os outros são quote-to-sale e a11y, com config própria). A duplicação acabou e nenhum spec perdeu cobertura.
+- **F1626** Reduzir os warnings e baixar o teto. Ele voltou a subir (131 -> 132) contra a regra 'o teto só desce', e o docs/TECH_DEBT.md:10,22 ainda diz 131.
+  - PR: b2c0bf8
+  - Evidência: package.json:30 lint:complexity --max-warnings 131, contra 132/133 antes. docs/TECH_DEBT.md:10,22,51 diz 131, então código e doc batem. Rodei a medição na main atual (eslint com as mesmas regras): 131 warnings, 0 erros.
+  - Verificação: confirmado pelo cético: Confirmado. package.json:30 tem --max-warnings 131, vindo de b2c0bf8 (#1094: 133 -> 131), que está na main. Medi com eslint e as mesmas regras na árvore local: 131 warnings e 0 erros. Os 4 arquivos que diferem de e0555f4 não mudam a contagem: a versão de e0555f4 de CelebrationOverlayProvider.tsx já tinha o mesmo warning, XPToast não tem nenhum e decidirCelebracao.ts é novo e sai limpo. docs/TECH_DEBT.md:10,22,51,55 dizem 131. O guard contra subir o teto é escopo do F2170. Há um comentário velho que diz 126 em pr-checks.yml:125, mas ele é do F2013.
+- **F1688** Dar ao token do conector MCP Vercel acesso ao projeto promo-champions-v2-1 no team juca1.
+  - PR: 66b1c5c
+  - Evidência: Em 14/12, mcp__Vercel__get_project('promo-champions-v2-1', teamId team_MhzzrRgj5WOTw9VgJ1lmV9HD) devolveu o projeto prj_xopO26Psrg7C2VEWk92g152doerE com os domínios de produção. O MCP Vercel já lê o projeto no team promo-brindes-2027, o que torna obsoleto o pedido de dar acesso no team juca1.
+  - Verificação: confirmado pelo cético: Reconferido nesta sessão: mcp__Vercel__get_project('promo-champions-v2-1', teamId team_MhzzrRgj5WOTw9VgJ1lmV9HD) devolveu prj_xopO26Psrg7C2VEWk92g152doerE com os domínios. docs/agentes/vercel-deploy.md:8 registra o projeto no team promo-brindes-2027. O MCP já lê o projeto, então o pedido de acesso no juca1 ficou obsoleto. Fora do escopo: o latestDeployment está readyState BLOCKED.
+- **F1807** Aprovação nominal do dono para o lote de remoção (etapa 207) e drop.
+  - PR: abc98dc (#1165)
+  - Evidência: A decisão do dono contra a remoção foi registrada em docs/DEAD_TABLES.md ('nada é descartado'); o lote de drop ficou obsoleto
+  - Verificação: confirmado pelo cético: DEAD_TABLES.md:176-178 registra a decisão do dono de 2026-12-09 contra a remoção. A migration 20261219320000 foi desarmada (só RAISE NOTICE). A pendência de aval está resolvida.
+- **F1845** Expor os security_events 'slo_burn_rate' critical no admin ou em alerta externo.
+  - PR: 240137c (#1078)
+  - Evidência: SecurityEventsPanel em src/pages/SecurityDashboard.tsx:32,280,292 (rota Admin) lê security_events; a policy SELECT do snapshot é admin/manager
+  - Verificação: confirmado pelo cético: Confirmado. SecurityEventsPanel está em SecurityDashboard.tsx:32,292, na rota /seguranca com <Admin> (AppRoutes:1157-1160), e também em EventoSegurancaPanel. useSecurityEvents lê colunas que existem na tabela e filtra por severity e tipo. A policy do snapshot é is_admin_or_manager. O gerador é o cron 268 slo-burn-rate-check-15min, que está ativo.
+- **F3638** Criar uma tela admin consumindo fn_list_cron_jobs, ou remover a função.
+  - PR: 240137c (#1078)
+  - Evidência: PlatformDiagnosticsPanel em src/pages/AdminPlatformSLOPage.tsx:24,275 (Admin) chama admin_top_queries, fn_admin_security_definer_exposure, fn_admin_wal_health e fn_list_cron_jobs; as quatro existem no snapshot com guarda de admin
+  - Verificação: confirmado pelo cético: Confirmado. PlatformDiagnosticsPanel está em AdminPlatformSLOPage.tsx:24,275, na rota /admin/platform-slo com <Admin>. usePlatformDiagnostics.ts:79-127 chama as 4 RPCs. No snapshot as quatro existem com guarda has_role admin e os tipos do hook casam com as colunas das views.
+- **F3641** Agendar archive_old_data ou dar um chamador a ela, ou remover; revisar o grant a authenticated.
+  - PR: b696624
+  - Evidência: DROP archive_old_data (20261214120000:33); ausente do snapshot functions/public (só existe archive_old_activities, functions.md:90).
+  - Verificação: confirmado pelo cético: archive_old_data foi removida, o que torna sem objeto a revisão do grant pedida no item. Não está no snapshot, não está em cron.md e não tem chamador.
+- **F5336** Criar o cron.schedule('reindex-tables') ou outro chamador real, ou remover a função.
+  - PR: ad16d64 (#1232)
+  - Evidência: O item aceitava remover a função, e ela foi removida: reindex_tables não aparece em functions/public do snapshot.
+  - Verificação: confirmado pelo cético: O item aceitava remover a função, e reindex_tables não existe no snapshot.
+- **F6362** Tornar 'Migrations Gate' required na proteção da main, ou documentar que é informativo.
+  - PR: 1be4492
+  - Evidência: migrations-gate entrou no needs do ci-gate (pr-checks.yml:806), que é o único required check do ruleset. Na prática passou a bloquear o merge.
+  - Verificação: confirmado pelo cético: Mantido. migrations-gate está no needs do ci-gate (pr-checks.yml:806). A API do ruleset confirma que o único required check é 'CI Gate'. Migrations .sql contam como código para o detect-changes (o filtro só exclui docs/ e .md), então o job não é pulado em PR de migration.
+- **N040** Recompor a allowlist com a união de 20261208300000 + 20261208530000 + 20261208460000; 17 jobs levantam internal_edge_job_not_allowed
+  - PR: b7d0d38
+  - Evidência: Job agora na allowlist em tabela; cron-runs.md mostra execuções succeeded 07/12-12/12 sem internal_edge_job_not_allowed.
+  - Verificação: confirmado pelo cético: Confirmado. A allowlist foi recomposta em tabela, com a união semeada por 20261209014000 e 015000, e cron-runs.md não tem mais internal_edge_job_not_allowed.
+
+## Integrações e webhooks
+
+- **E028** Assinaturas de webhook Win/Loss: listagem faz select('*') (segredo vai para o navegador) e a criação pela tela não grava secret → entregas sem assinatura [depende do dono]
+  - PR: b4187d0 (#1231, mig 20261219360000)
+  - Evidência: A listagem em useWebhookSubscriptions.ts:26 passou a ter select explícito, sem secret. A criação usa a RPC create_winloss_webhook_subscription (no snapshot), que gera um secret CSPRNG de 32 bytes e o devolve uma única vez.
+  - Verificação: confirmado pelo cético: useWebhookSubscriptions.ts:26 faz select explícito sem secret, e a criação passa pela RPC create_winloss_webhook_subscription (admin-only, gen_random_bytes(32)), que devolve o segredo uma vez. A RLS da tabela é só de admin. A assinatura antiga (1 linha em stats.md:129) pode estar sem secret: NÃO VERIFICADO.
+- **E029** webhook_allowed_domains (allowlist fail-closed das entregas de webhook) continua vazia e sem tela: entrega de webhook a domínio de cliente só liga por SQL manual [depende do dono]
+  - PR: 77c0dc1
+  - Evidência: src/pages/WebhooksPage.tsx:20/:468 monta DominiosLiberadosPanel; src/hooks/webhooks/useWebhookAllowedDomains.ts:56/:75 lê e grava webhook_allowed_domains; policy admin ALL (policies.md:981). Tabela ainda com 0 linhas (stats.md:352) — preenchimento é operação do dono, não falta de tela.
+  - Verificação: confirmado pelo cético: WebhooksPage.tsx:20/:468 monta DominiosLiberadosPanel, na rota /webhooks (AppRoutes.tsx:535). useWebhookAllowedDomains.ts lê em :56 e grava em :75. O formato validado (host exato ou _.dominio) bate com o match de is_webhook_host_allowed no snapshot (pattern = host, ou LIKE '_.%' com sufixo). Policy de admin ALL (policies.md:981). As 0 linhas (stats.md:352) dependem de operação do dono.
+- **E030** Dois crons de retenção da deduplicação de webhook com janelas diferentes (30 dias e função de 90) [depende do dono]
+  - PR: b4187d0 (#1231, mig 20261219350000)
+  - Evidência: No snapshot, cron.md só tem o job 6 cleanup-webhook-dedupe (90 dias). O purge-webhook-inbound-dedupe-30d sumiu.
+  - Verificação: confirmado pelo cético: cron.md só tem o job 6 cleanup-webhook-dedupe (90 dias). purge_old_telemetry(90) também apaga webhook_inbound_dedupe, mas com a mesma janela de 90 dias, então não há mais conflito.
+- **E054** Reenvio do webhook genérico foi entregue por fora (#967: outbox com backoff e dead após 5 tentativas), mas o cron webhook-outbox-drain-5min falha desde 05/12 com internal_edge_job_not_allowed — nada é drenado
+  - PR: b7d0d38 (+c312091)
+  - Evidência: Jobs barrados pela allowlist agora passam: cron-runs.md 0 internal_edge_job_not_allowed, sem runs failed.
+  - Verificação: confirmado pelo cético: Confirmado. O cron 270 webhook-outbox-drain-5min passa da allowlist e tem succeeded até 12/12 22:27, sem internal_edge_job_not_allowed.
+- **F2199** O dono precisa cadastrar os secrets BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET (credencial do Bitrix24) ou desligar o cron bitrix24-sync-hourly.
+  - PR: b7d0d38
+  - Evidência: docs/SECURITY.md:51-72 corrigido sobre CSRF (descreve o modelo real com JWT em header).
+  - Verificação: confirmado pelo cético: O status está certo, mas a evidência do agente é de outro item. F2199 é 'cadastrar secrets do Bitrix24 OU desligar o cron bitrix24-sync-hourly', não CSRF. Prova correta: cron.md do snapshot tem 0 ocorrências de bitrix, cron-runs.md tem 0 de bitrix24-sync, e 20261209015000:55 exclui bitrix24-sync da allowlist.
+- **F5467** Leitor da trilha (lista no DeadLetterIngestPanel) ou doc declarando tabela só de auditoria.
+  - PR: abc98dc (#1165)
+  - Evidência: dead_letter_replay_audit agora tem leitor na aba de saúde operacional (useSaudeOperacional.ts). Tabela com 0 linhas
+  - Verificação: confirmado pelo cético: useSaudeOperacional.ts:187 lê dead_letter_replay_audit. O dado aparece em ReplayTab, na página AdminSaudeOperacionalPage, que tem rota. A policy de admin é policies.md:290.
+- **L2467** bitrix24-sync falha 100% por secret BITRIX24_DOMAIN ausente
+  - PR: b7d0d38
+  - Evidência: Bitrix fora do cron: cron.md do snapshot sem job bitrix; 015000 não semeia bitrix24-sync na allowlist (só citado em comentário :55).
+  - Verificação: confirmado pelo cético: Confirmado. Sem cron bitrix (cron.md: 0 ocorrências) e sem bitrix24-sync na allowlist em tabela (20261209015000:55), a falha 503 recorrente deixa de ocorrer. Bitrix24 está saindo do ecossistema por decisão do dono.
+- **N041** Popular webhook_allowed_domains (ou UI de cadastro); hoje bloqueia todo host
+  - PR: 50b6aae
+  - Evidência: O item pedia 'Popular webhook_allowed_domains (ou UI de cadastro)', e a UI de cadastro agora existe: aba 'Domínios Liberados' em src/pages/WebhooksPage.tsx, com DominiosLiberadosPanel.tsx e hooks em src/hooks/webhooks/useWebhookAllowedDomains.ts (select/insert/delete). A validação espelha o CHECK webhook_allowed_domains_pattern_formato. Snapshot 12/12: a tabela tem RLS 'Admins manage' e grant para authenticated, mas ainda está com 0 linhas (stats.md:352). As entregas win-loss continuam bloqueadas até um admin cadastrar um domínio.
+  - Verificação: confirmado pelo cético: O o_que_falta aceita explicitamente a alternativa 'ou UI de cadastro', e ela está ligada de ponta a ponta. pages/WebhooksPage.tsx:282/468 tem a aba 'Domínios Liberados', e a página é roteada em /webhooks (lazyPages.ts:148, AppRoutes.tsx:535). DominiosLiberadosPanel restringe a edição a usePermissions().isAdmin (:71/109). useWebhookAllowedDomains.ts faz select, insert e delete reais, e a validação espelha o CHECK webhook_allowed_domains_pattern_formato do snapshot. No snapshot, a policy 'Admins manage' (ALL, has_role admin) e o grant de authenticated existem. is_webhook_host_allowed casa host exato e '*.dominio', no mesmo formato que a UI grava, e o winloss-webhook-dispatcher/index.ts:332-345 consulta essa RPC. O sintoma de negócio continua: stats.md:352 mostra 0 linhas, então hoje toda entrega win-loss ainda é bloqueada até um admin cadastrar um domínio. Essa parte é dado do dono e está coberta pelo E029.
+- **N087** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: winloss-webhook-drain na allowlist (015000); cron-runs.md succeeded.
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 270 webhook-outbox-drain. Está na allowlist, aceita cron (index.ts:107) e mostra succeeded a cada 5 min até 12/12.
+
+## Outros
+
+- **E036** Importação de CSV ainda faz split(delimiter) ingênuo: campo entre aspas com vírgula desloca as colunas seguintes e grava dado errado no cliente [depende do dono]
+  - PR: 8528d88
+  - Evidência: src/pages/ImportExport.tsx:84-96 parseCsv chama parseImportCsv (src/lib/csvImportParser.ts:34-56, Papa.parse com header:true e detecção automática de delimitador); não há mais lines[0].split(delimiter). Antes de gravar, ImportExport.tsx:172 e :189 descartam o registro com e-mail ou telefone inválido (validateImportRecord, csvImportParser.ts:63-72). Caminho do upload: handleFile :140-141 -> parseCsv.
+  - Verificação: confirmado pelo cético: Confirmado na main e0555f4. A rota /importar-exportar (AppRoutes.tsx:949-952) leva a handleFile, que chama parseCsv, que chama parseImportCsv. parseImportCsv (csvImportParser.ts:34-56) usa Papa.parse com header:true e delimiter '' (detecção automática). Não sobrou nenhum split(delimiter). O preview, a contagem e o importMutation filtram com validateImportRecord antes de clientService.importClients, que chama a edge publish-client-to-singu (clientService.ts:145-173). papaparse já era dependência (package.json:138). A linha 'depende do dono' não tem bloqueio real: não entrou dependência nova. Os testes dos dois arquivos rodaram e passaram (13/13).
+
+## Pipeline e leads
+
+- **F3753** private.calculate_deal_risk_score segue sem chamador; ligar ou dropar.
+  - PR: abc98dc (#1165)
+  - Evidência: Wrapper public.calculate_deal_risk_score no snapshot functions/; chamado pelo hook de deal_risk_signals no DealWorkspacePanel (DealIntelligence)
+  - Verificação: confirmado pelo cético: O wrapper public.calculate_deal_risk_score existe (authenticated). useDealRiskSignals.ts:45 chama a RPC e o hook é usado por SinaisDeRiscoCard → DealWorkspacePanel → DealWorkspaceSelector → DealIntelligence (/deal-intelligence).
+- **F3755** Dar um chamador real a calculate_deal_health_score ou dropá-la (duplica calculate_deal_health e a edge calculate-deal-health).
+  - PR: b696624
+  - Evidência: DROP calculate_deal_health_score (20261214120000:34); ausente do snapshot functions/public.
+  - Verificação: confirmado pelo cético: calculate_deal_health_score não está no snapshot nem no código.
+- **F3756** Dar um chamador real a update_lead_score ou dropá-la.
+  - PR: b696624
+  - Evidência: Hoje update_lead_score funciona e tem chamador: useRecalculateLeadScore.ts:37, montado em ClientLeadScoreCard.tsx; o snapshot functions/public/update_lead_score__ea901c15aa2995f9.sql usa sales/activities. Atenção: a versão deste PR (20261214120000:45-82) ainda estava quebrada (clients.owner_id/created_by inexistentes e client_id ambíguo). Quem consertou foi a 20261216030000 (#1165, cabeçalho :15-20).
+  - Verificação: confirmado pelo cético: update_lead_score do snapshot usa colunas que existem. O chamador é real: useRecalculateLeadScore.ts:37 → ClientLeadScoreCard → Client360View:71 → pages/Clientes.tsx:467. A correção efetiva veio da 20261216030000.
+- **F5509** deal_probability_scores segue 0; produtor é calibrate-win-probability (cron semanal ainda sem execução); deal-probability em si não persiste.
+  - PR: b7d0d38
+  - Evidência: win_probability_calibrations ~80 e deal_probability_scores ~130 no snapshot; cron 258 succeeded.
+  - Verificação: confirmado pelo cético: Confirmado. deal_probability_scores saiu de 0 para ~130, produzido pelo calibrate-win-probability.
+- **F5558** Escritor e leitor de deal_risk_signals, ou remover a tabela.
+  - PR: abc98dc (#1165)
+  - Evidência: Hook de deal: produtor = RPC calculate_deal_risk_score + insert; leitor e resolve com update; painel montado via DealWorkspaceSelector. Tabela ainda com 0 linhas (stats.md)
+  - Verificação: confirmado pelo cético: useDealRiskSignals.ts faz leitura (:21), insert (:59) e update/resolve (:83) de deal_risk_signals, montado no workspace do deal. O pedido era escritor e leitor; não há produtor automático, o que fica registrado em F0562/F0564.
+- **F5577** Gatilho (cron/botão) para analyze-pipeline-coverage e tela que leia as recomendações.
+  - PR: 240137c (#1078)
+  - Evidência: a tela de cobertura agora lê pipeline_coverage_snapshots e recommendations (RevOpsHub.tsx:258) com RLS de insert/update para admin/manager; no snapshot as duas tabelas ainda têm 0 linhas (nunca disparada)
+  - Verificação: confirmado pelo cético: Confirmado. O botão dispara a edge, que grava snapshots e recomendações (index.ts:184-210). usePipelineCoverage.ts:62-130 lê pipeline_coverage_snapshots e recommendations e marca acted_on. As policies do snapshot dão SELECT a authenticated e UPDATE a admin/manager. As tabelas continuam com 0 linhas porque ninguém disparou.
+- **N021** Widget 'Funil de Pipeline' do dashboard conta won/closed/cancelled como etapas do pipeline aberto (filtro NOT IN (completed,lost)), ordena por quantidade e, sem isError, mostra 'Pipeline limpo' em falha.
+  - PR: b14e26c (#1036)
+  - Evidência: src/components/dashboard/widgets/PipelineFunnelWidget.tsx (main): a consulta agora usa .is('deleted_at', null).in('status', [...OPEN_SALE_STATUSES]) (constants/index.ts:74-81, que bate com o sales_status_check do snapshot 12/12, tables/public/sales.md:89); won/completed/lost saíram do STAGE_CONFIG; a ordem vem de etapasDoFunil/ORDEM_DO_FUNIL (pipelineFunnel.ts:12-19,43-60) e não mais da contagem; com error a tela mostra mensagemDeErro e não 'Pipeline limpo'. O widget continua montado em CustomizableDashboard.tsx:43 (rota /dashboard-custom, AppRoutes.tsx:270). Nenhum commit posterior mexeu nesses arquivos. Testes NÃO EXECUTADOS: não há node_modules no checkout.
+  - Verificação: confirmado pelo cético: Confirmei no código atual (HEAD 8895bfac4; nenhum desses arquivos mudou entre e0555f4 e HEAD). PipelineFunnelWidget.tsx:46-51 consulta .is('deleted_at', null).in('status',[...OPEN_SALE_STATUSES]). A lista em constants/index.ts:74-81 (lead/prospecting/qualified/proposal/negotiation/pending) é o sales_status_check do snapshot (tables/public/sales.md:89) menos won/completed/closed/lost/cancelled/archived. O STAGE_CONFIG (:13-40) só tem etapas abertas. A ordem vem de ORDEM_DO_FUNIL/posicaoNoFunil (pipelineFunnel.ts:12-19,55-59), não da contagem. Com error, :73-80 mostra mensagemDeErro, e 'Pipeline limpo' (:81) só aparece quando !error. A ligação está completa: CustomizableDashboard.tsx:43 registra pipeline_funnel, que está no layout padrão (useDashboardLayout.ts:35,167), e DashboardCustom fica na rota /dashboard-custom (AppRoutes.tsx:270). O último commit nesses arquivos é b14e26c. Testes NÃO EXECUTADOS.
+- **N022** SLA de deals usa tabela fixa no front que inclui 'won' (168h) e 'lost' (240h): negócio ganho/perdido vira 'SLA estourado' após 7/10 dias; filtro só exclui 'closed'. Também ignora sla_policies (usada por /sla-tracking). Ler sla_policies e excluir status finais.
+  - PR: 018af19 (#1042) + a5e62e0 (#1046, fora do lote)
+  - Evidência: 018af19 tirou won/lost de DEFAULT_SLA_CONFIGS (useDealSLAs.ts:24-29) e trocou a consulta para .in('status', [...OPEN_SALE_STATUSES]) (:176-179). A outra metade do item ('ler sla_policies') veio em a5e62e0: configsDeSla (:61-75) e a query de sla_policies (:140-151), com fallback para os padrões. No snapshot 12/12 sla_policies tem 0 linhas (stats.md:202), então hoje valem os padrões. Restos menores: a consulta de sales não filtra deleted_at (:176-179), e o hook não devolve isError (:200).
+  - Verificação: confirmado pelo cético: As duas metades do pedido estão no código atual. A primeira, excluir status finais: DEFAULT_SLA_CONFIGS (useDealSLAs.ts:24-29) só tem lead/qualified/proposal/negotiation, e a consulta de sales usa .in('status',[...OPEN_SALE_STATUSES]) (:176-179). A segunda, ler sla_policies: a query está em :140-151 e configsDeSla em :61-75, com fallback aos padrões. As colunas stage/max_hours/warning_hours/is_active/description existem no snapshot (tables/public/sla_policies.md:22-26), e a RLS de SELECT é USING true. SLATrackingPage.tsx:53-61 só oferece etapas abertas, e mesmo uma política 'won' não pegaria nenhuma venda, porque a consulta só traz status abertos. O consumidor continua montado (SLADashboard.tsx:21, Pipeline.tsx:117,147). O último commit é a5e62e0 (#1046). Restos fora do escopo do item: a consulta de sales não filtra deleted_at (:176-179, o mesmo de antes) e o hook não devolve isError (:201). sla_policies tem 0 linhas, então hoje valem os padrões.
+
+## SDR, cadências e e-mail
+
+- **F2434** UI que grave sdr_performance_settings e function de alerta que leia os limites.
+  - PR: abc98dc (#1165)
+  - Evidência: useSDRPerformanceSettings grava e lê; o alerta em SDRDashboard usa deveAlertarRejeicao com rejectionThreshold vindo do banco (o localStorage saiu); SDRAlertHistory também usa
+  - Verificação: confirmado pelo cético: SDRAlertHistory grava os limites via useSDRPerformanceSettings, e SDRDashboard.tsx:179-190 dispara o alerta com deveAlertarRejeicao usando rejectionThreshold vindo do banco. O alerta de rejeição é do lado do cliente; sdr-consecutive-alerts trata outra regra.
+- **F3797** private.assign_cadence_variant continua sem nenhum chamador. Falta ligá-la à matrícula com A/B ou removê-la.
+  - PR: abc98dc (#1165)
+  - Evidência: assign_cadence_variant chamada na matrícula (useProspectCadenceMutations)
+  - Verificação: confirmado pelo cético: assign_cadence_variant é chamada na matrícula (useProspectCadenceMutations via abVariante.ts).
+- **F3799** bulk_update_deal_stages continua sem chamador. Falta ligá-la à ação em massa do pipeline ou removê-la.
+  - PR: abc98dc (#1165)
+  - Evidência: bulk_update_deal_stages chamada por useBulkTransitionSales (ação em massa do pipeline)
+  - Verificação: confirmado pelo cético: moverEmMassaComContingencia.ts:29/60 chama a RPC bulk_update_deal_stages. Ela é usada por useBulkTransitionSales, presente em PipelineBoard e BulkSelectionControls.
+- **F3800** get_bulk_job_summary continua sem chamador no BulkComposer ou em useBulkComposer.
+  - PR: ce6969e
+  - Evidência: Chamador criado: src/hooks/engagement/useBulkJobSummary.ts:30 rpc('get_bulk_job_summary'), renderizado por components/engagement/BulkComposer/ResumoDoLote.tsx e montado em src/pages/BulkComposer.tsx (botão Resumo por lote, rota em AppRoutes.tsx:337). Snapshot 12/12: a função existe, devolve TABLE(total, approved, sent, errored, pending), que bate com o mapeamento do hook, e tem EXECUTE para authenticated (functions.md:236). Ressalva antiga: a RPC é SECURITY DEFINER e não confere o dono do job, então qualquer usuário autenticado lê as contagens de qualquer lote.
+  - Verificação: confirmado pelo cético: Ligação de ponta a ponta confirmada. useBulkJobSummary.ts:30 chama rpc('get_bulk_job_summary', {_job_id}). O mapeamento total/approved/sent/errored/pending bate com o RETURNS TABLE do snapshot (functions/public/get_bulk_job_summary__7f84cf1add02f920.sql). ResumoDoLote.tsx trata loading, erro e vazio e é montado em pages/BulkComposer.tsx:111-126 (botão 'Resumo' por lote). A rota está em AppRoutes.tsx:337. functions.md:236 mostra EXECUTE para authenticated e já lista o hook como chamador. Ressalva fora do escopo do item: a função é SECURITY DEFINER e filtra só por job_id, então qualquer autenticado lê as contagens de qualquer lote. Isso merece item próprio de segurança.
+- **F3817** Falta entrada de /follow-up no menu principal. O acesso é só pela busca semântica ou digitando a URL.
+  - PR: 545c732
+  - Evidência: sidebarMenuData.ts:145,242,359 { title: 'Follow-up Inteligente', url: '/follow-up' } (SDR, Closer e Gestão); rota AppRoutes.tsx:325 <Route path="/follow-up">.
+  - Verificação: confirmado pelo cético: Conferido em e0555f4. O item está em sidebarMenuData.ts:145 (SDR, grupo CRM), :242 (Closer, CRM) e :359 (Gestão, CRM): 'Follow-up Inteligente' -> /follow-up. A rota existe em AppRoutes.tsx:325 sem guarda de papel, e routeAccess.ts não restringe /follow-up (só /follow-up/audit, na linha 47). Por isso filterGroupsByAccess (AppSidebar.tsx:143, MobileDrawer.tsx:98) mostra o item para qualquer autenticado. O ícone CalendarCheck já é importado. O que faltava (entrada no menu principal) está ligado.
+- **F5584** Ligar inscrição em cadência a private.assign_cadence_variant gravando cadence_ab_assignments.
+  - PR: abc98dc (#1165)
+  - Evidência: Wrapper public.assign_cadence_variant no snapshot; useProspectCadenceMutations chama na inscrição e grava cadence_ab_assignments; leitor CadenceAbAssignmentsPanel em CadenceMetricsPanel
+  - Verificação: confirmado pelo cético: useProspectCadenceMutations.ts:18-36 resolve a variante com assign_cadence_variant (abVariante.ts) na inscrição e grava cadence_ab_assignments. O leitor é CadenceAbAssignmentsPanel em CadenceMetricsPanel → Cadencias.
+- **F5765** Executar o drop planejado em DEAD_TABLES.md:118, ou criar produtor e leitor.
+  - PR: abc98dc (#1165)
+  - Evidência: Mesmo produtor e leitor de F4685 (cron 283 + TelemetriaDoVendedorCard) para salesperson_performance_telemetry
+  - Verificação: confirmado pelo cético: A evidência do agente fala da tabela errada: F5765 é sobre cadence_advanced_stats, não salesperson_performance_telemetry. O status se confirma pelos fatos certos: cron 284 refresh_cadence_advanced_stats roda com sucesso (cron-runs.md) e grava a tabela; o leitor é useCadenceAbAssignments.ts:71, usado em CadenceMetricsPanel → Cadencias. As 0 linhas se explicam por cadences = 0 em stats.md:171.
+- **F5794** Migration de drop (planejada em DEAD_TABLES.md:135), ou uma tela/hook que use a tabela.
+  - PR: abc98dc (#1165)
+  - Evidência: sdr_performance_settings usada por useSDRPerformanceSettings em SDRDashboard e SDRAlertHistory
+  - Verificação: confirmado pelo cético: sdr_performance_settings é usada por useSDRPerformanceSettings em SDRDashboard e SDRAlertHistory, e a policy ALL do dono está em policies.md:816.
+- **N004** Página Email Intelligence exibe funil fixo (Entregues 100%, Abertos 24.5%, Clicados 3.2% com barra de 13.1%) e insight fixo 'assuntos com pergunta abrem 40% mais'. Calcular de email_logs/eventos de tracking ou remover os dois cards.
+  - PR: d458729 (#1037)
+  - Evidência: src/pages/EmailAnalyticsPage.tsx (main): o funil lê useEmailMetrics() e passa por etapasDeEngajamento (emailEngagementFunnel.ts:30-37), sem nenhum 100%/24.5%/3.2%/13.1% literal; o card de insight '40% maiores' foi removido. Isso atende o pedido do item ('calcular de email_logs/tracking ou remover'). Ressalvas: (1) 'Entregues' é successRate = enviados/total de email_logs, ou seja sucesso de envio, não entrega; (2) no snapshot 12/12 email_tracking_events tem 0 linhas (stats.md:135), então Abertos e Clicados mostram 0%; (3) o ramo de erro nunca é alcançado (ver regressões).
+  - Verificação: confirmado pelo cético: EmailAnalyticsPage.tsx:21-22 lê useEmailMetrics() e etapasDeEngajamento (emailEngagementFunnel.ts:29-37). Não sobra nenhum literal 100/24.5/3.2/13.1 nem o card de '40%'. Isso cumpre o pedido do item ('calcular de email_logs/tracking ou remover'). As colunas consultadas existem no snapshot: email_tracking_events.created_at/tracked_at/event_type e email_logs.status/created_at. Há escritor real de opened/clicked (inbound-email-webhook/index.ts:36,169). A rota é /analytics/emails com o guard Manager (AppRoutes.tsx:666-671), igual à RLS de email_logs (is_admin_or_manager). Ressalvas, que não reabrem o item: (1) useEmailMetrics.ts:73-83 ignora o error das duas consultas, então o ramo de erro (:76) nunca roda; numa falha o card diz 'Nenhum e-mail enviado nos últimos 30 dias' (:79-82), um vazio falso que este PR criou. (2) 'Entregues' é sucesso de envio (sent/total de email_logs, useEmailMetrics.ts:94-95), não entrega. (3) email_tracking_events tem 0 linhas (stats.md:135), então Abertos e Clicados mostram 0%.
+- **N074** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: send-time-optimizer na allowlist (015000); cron-runs.md succeeded.
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 262 email-engagement-scorer. A allowlist passa, a edge aceita X-Cron-Secret (index.ts:33) e o job roda diariamente. Ressalva: email_engagement_scores=0 e o deploy não é verificável.
+- **N075** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: qbr-generator/qbr-scheduler na allowlist; cron 254 e 253 rodam sem internal_edge_job_not_allowed.
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 261 engagement-score-recompute, não qbr. A allowlist passa, a edge aceita cron (index.ts:23) e o job roda diariamente. Ressalva: contact_engagement_score=0.
+- **N082** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: supply-dispatch na allowlist (015000); cron-runs.md succeeded.
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 263 send-time-optimizer. A allowlist passa, a edge aceita cron (index.ts:57) e o job roda diariamente. Ressalva: contact_send_time_profile=0.
+
+## Segurança, LGPD e acesso
+
+- **E006** entity_versions segue com SELECT USING(true) para autenticado: snapshot inteiro de registros versionados legível por qualquer vendedor [depende do dono]
+  - PR: ad16d64 (#1232, mig 20261219120000)
+  - Evidência: No snapshot, tables/public/entity_versions.md tem a policy SELECT USING is_admin_or_manager(auth.uid()). A USING(true) sumiu.
+  - Verificação: confirmado pelo cético: No snapshot, entity_versions.md tem só um SELECT, 'Admin ou gestor...' USING is_admin_or_manager(auth.uid()). O USING(true) sumiu.
+- **E008** quota_attainment_forecasts/predictions/alerts/actions continuam legíveis por qualquer autenticado (atingimento de meta de cada colega) [depende do dono]
+  - PR: ad16d64 (#1232, mig 20261219140000)
+  - Evidência: No snapshot, quota_attainment_forecasts, alerts, predictions e actions só têm SELECT dono-ou-gestor (actions via forecast), sem policy true.
+  - Verificação: confirmado pelo cético: No snapshot, as 4 tabelas quota_attainment_* têm SELECT dono-ou-gestor (actions via forecast) e ALL admin/manager. Não sobra policy true.
+- **E009** Avaliação individual (call_coaching_scorecards, coaching_opportunities, call_conversation_metrics, skill_assessments, salesperson_coaching_aggregates) legível por qualquer autenticado [depende do dono]
+  - PR: ad16d64 (#1232, mig 20261219150000)
+  - Evidência: No snapshot, as 5 tabelas de coaching têm SELECT (salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager; call_conversation_metrics filtra via call_recordings. Não há USING true.
+  - Verificação: confirmado pelo cético: No snapshot, as 5 tabelas têm SELECT (salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager, e call_conversation_metrics filtra via call_recordings. Não há USING true.
+- **E012** SUPABASE_SERVICE_ROLE_KEY segue no env do job deno-tests inteiro, exposta aos steps que rodam código da PR (deno install e suítes unit) [depende do dono]
+  - PR: f12c6c5 (#1166)
+  - Evidência: .github/workflows/pr-checks.yml:369-382: env do job deno-tests sem SUPABASE_SERVICE_ROLE_KEY; a chave ficou só no step 'Deno live suite' (:407-410), com guarda de fork
+  - Verificação: confirmado pelo cético: pr-checks.yml:369-382: env do job deno-tests só tem HUSKY e VITE_*; SUPABASE_SERVICE_ROLE_KEY aparece só no step live (:407-410), com guarda head.repo.full_name. deno install e a suíte unit não recebem mais a chave.
+- **F2555** Documentar ALLOWED_ORIGINS em docs/SECRETS_ROTATION.md e em .env.example.
+  - PR: a98317b (#1020)
+  - Evidência: ALLOWED_ORIGINS documentado em .env.example e em SECRETS_ROTATION.md
+  - Verificação: confirmado pelo cético: Confirmado. .env.example:70 e docs/SECRETS_ROTATION.md:43 documentam ALLOWED_ORIGINS.
+- **F2575** Adicionar o header Content-Security-Policy-Report-Only em vercel.json.
+  - PR: cd7fe65 (#1124)
+  - Evidência: vercel.json:22-23 e :67-68 têm o header Content-Security-Policy-Report-Only. O deploy da Vercel é automático no merge, mas não verifiquei o header no ar: o proxy bloqueou o host.
+  - Verificação: confirmado pelo cético: vercel.json:21-24 e :66-69 têm Content-Security-Policy-Report-Only. Correção da evidência: o deploy do próprio cd7fe65 FALHOU na Vercel (status 'Deployment rate limited', 09/12). Já o deploy de e0555f4, que contém o mesmo vercel.json, está com status Vercel 'success' (13/12). Não consegui ler o header no ar porque o proxy bloqueia o host. Observação: não há report-uri/report-to, então as violações só aparecem no console do navegador. O item pedia só o header.
+- **F2597** Adicionar cooldown: { default-days: 3-7 } em cada entrada updates.
+  - PR: a98317b (#1020)
+  - Evidência: .github/dependabot.yml ganhou cooldown default-days: 5 para npm e github-actions
+  - Verificação: confirmado pelo cético: Confirmado. .github/dependabot.yml:8-9 e :51-52 têm cooldown default-days: 5 para npm e github-actions.
+- **F2720** Ligar anonymize_jsonb_pii ao anonymize_data_subject ou ao fluxo de /admin/solicitacoes-titular. Hoje a varredura existe sem chamador.
+  - PR: 240137c (#1078)
+  - Evidência: JsonbPiiScanPanel em src/pages/AdminSolicitacoesTitular.tsx:55,468 chama anonymize_jsonb_pii com p_dry_run; a função existe no snapshot com guarda admin/manager
+  - Verificação: confirmado pelo cético: Confirmado. JsonbPiiScanPanel está em AdminSolicitacoesTitular.tsx:55,468, na rota /admin/solicitacoes-titular com <Manager>. useJsonbPiiScan.ts:121 chama anonymize_jsonb_pii com p_dry_run vindo do input. No snapshot a função tem guarda admin/manager ou service_role.
+- **F2766** Migration com REVOKE ALL ON public._internal_secrets FROM anon, authenticated.
+  - PR: 13da272
+  - Evidência: Migration 20261212140000 aplicada (snapshot migrations.md:787). snapshot grants.md:10: o único grant em public._internal_secrets é de service_role, sem anon nem authenticated. policies.md:8: a policy 'Deny all' (USING false) continua.
+  - Verificação: confirmado pelo cético: Confirmado. Snapshot grants.md:10: public._internal_secrets só tem grant para service_role. policies.md:8: a policy 'Deny all' USING false continua. Migration 20261212140000 está no ledger (migrations.md:787) e faz REVOKE ALL de anon e de authenticated (arquivo :10-11).
+- **F2800** Policy explícita (ou deny-all documentado) em webhook_dispatch_rate.
+  - PR: abc98dc (#1165)
+  - Evidência: Snapshot policies.md: webhook_dispatch_rate tem a policy webhook_dispatch_rate_admin_select (migration aplicada, ledger migrations.md:797-806)
+  - Verificação: confirmado pelo cético: A policy webhook_dispatch_rate_admin_select (SELECT, has_role admin) está em policies.md:983; a migration consta no ledger.
+- **F2846** Policy deny-all explícita ou exceção documentada em public.webhook_dispatch_rate.
+  - PR: abc98dc (#1165)
+  - Evidência: Snapshot policies.md: policy explícita webhook_dispatch_rate_admin_select
+  - Verificação: confirmado pelo cético: Há policy explícita em policies.md:983. A tabela deixa de ter RLS com zero policies.
+- **F2865** Corrigir docs/SECURITY.md (SPA+Bearer dispensa CSRF) ou implementar; doc continua afirmando CSRF por token.
+  - PR: b7d0d38
+  - Evidência: BOM removido: 20261120000000 e 20261121000000 começam com bytes 2d 2d 20; 0 migrations com BOM.
+  - Verificação: confirmado pelo cético: O status está certo, mas a evidência é de outro item. F2865 é o docs/SECURITY.md sobre CSRF, não BOM. docs/SECURITY.md:51-75 agora descreve o modelo real (JWT em header, sem token CSRF, webhooks com HMAC).
+- **F2909** Policy deny-all explícita/documentada em webhook_dispatch_rate.
+  - PR: abc98dc (#1165)
+  - Evidência: Snapshot policies.md: policy explícita webhook_dispatch_rate_admin_select
+  - Verificação: confirmado pelo cético: Mesma evidência: policies.md:983.
+- **F2911** Chamar private.assign_cadence_variant/gravar cadence_ab_assignments na inscrição; ligar ab_tests/experiment_variants a um hook ou dropá-las.
+  - PR: abc98dc (#1165)
+  - Evidência: assign_cadence_variant e cadence_ab_assignments ligados à inscrição; ab_tests e experiment_variants ligados à tela /admin/experimentos (rota Manager)
+  - Verificação: confirmado pelo cético: A inscrição grava cadence_ab_assignments. ab_tests (useRegistroDeDecisoes/RegistroDeDecisoesCard) e experiment_variants (useExperiments) estão em AdminExperimentosPage, que tem rota (AppRoutes:1064).
+- **F3858** Consumidor: painel admin (/seguranca) ou job de CI.
+  - PR: 240137c (#1078)
+  - Evidência: o diagnóstico de exposição de SECURITY DEFINER ficou visível na UI (AdminPlatformSLOPage.tsx:275 → fn_admin_security_definer_exposure)
+  - Verificação: confirmado pelo cético: Confirmado. usePlatformDiagnostics.ts:104 chama fn_admin_security_definer_exposure e as colunas da interface batem com v_security_definer_exposure no views.md.
+- **F3865** UI/hook de restauração da lixeira que chame a RPC.
+  - PR: abc98dc (#1165)
+  - Evidência: restore_record chamada pela UI ManutencaoTab (/admin/saude-operacional), que confere a situação do registro antes
+  - Verificação: confirmado pelo cético: useSaudeOperacional.ts:361 chama restore_record depois de conferir deleted_at (:336). A UI fica em VersoesTab (não em ManutencaoTab), dentro de /admin/saude-operacional.
+- **F3866** .rpc('update_own_sale') no front ou DROP.
+  - PR: ef5a51e
+  - Evidência: Chamador criado: src/hooks/sales/useUpdateOwnSale.ts:39 rpc('update_own_sale'), aberto pelo botão Corrigir em CorrigirNegocioDialog.tsx dentro do SaleHUDCard.tsx:181-185 (tela Vendas.tsx). Snapshot 12/12: update_own_sale existe com p_client_name/p_product_name e filtra salesperson_id = get_current_salesperson_id(). Tem EXECUTE para authenticated (functions.md:430). Após salvar, o hook invalida a queryKey 'sales-list', que é a mesma de useSalesData.ts:20.
+  - Verificação: confirmado pelo cético: Confirmado. useUpdateOwnSale.ts:39 chama rpc('update_own_sale') com p_sale_id/p_client_name/p_product_name, compatível com a assinatura do snapshot (update_own_sale__e1c135111c3137b1.sql). A função filtra salesperson_id = get_current_salesperson_id() e dá RAISE se a linha não for do vendedor, e o hook traduz essas mensagens. CorrigirNegocioDialog usa o mutate (:37/:45). O dialog é montado em SaleHUDCard.tsx:181-185 com saleId = sale.fullId, que salesService.ts:139 preenche com o uuid real. SaleHUDCard é renderizado em Vendas.tsx:228. A invalidação de 'sales-list' casa com useSalesData.ts:20/30/41. Há EXECUTE para authenticated (functions.md:430). Observação lateral: sales tem cerca de 18 triggers de UPDATE (triggers.md:202-221), e um deles, handle_stock_management, decrementa estoque em qualquer UPDATE de venda won/closed com stock_reduced=false. Com isso, corrigir o nome pode ter efeito colateral, mas o risco é anterior e não invalida o fechamento do item.
+- **F3872** Agendar a purga em pg_cron, ou apagar a função. search_path e o REVOKE de anon já foram resolvidos.
+  - PR: b696624
+  - Evidência: O item aceitava 'ou apagar a função': cleanup_deleted_records foi removida (20261214120000:37). Ela abortava no DELETE FROM deals e não aparece no snapshot functions/public.
+  - Verificação: confirmado pelo cético: O item aceitava apagar a função. cleanup_deleted_records não está no snapshot, em cron.md nem no código.
+- **F3877** Chamar .rpc('update_own_profile') no front ou fazer DROP.
+  - PR: 240137c (#1078)
+  - Evidência: EditarMeuPerfilDialog em GamifiedProfilePage.tsx:189 chama update_own_profile
+  - Verificação: confirmado pelo cético: Confirmado. useUpdateOwnProfile.ts:46 chama update_own_profile e EditarMeuPerfilDialog está montado em GamifiedProfilePage.tsx:189 (rota /perfil-gamer). No snapshot a RPC atualiza salespeople onde auth_user_id = auth.uid().
+- **F5842** Criar o hook e a tela de lixeira que chamem get_deleted_records.
+  - PR: 240137c (#1078)
+  - Evidência: restore_deleted_record agora tem chamador na lixeira (hook do DeletedRecordsPanel, p_user_id = auth uid); no snapshot a RPC só aceita clients, activities, products, suppliers e teams
+  - Verificação: confirmado pelo cético: Confirmado. O hook useDeletedRecords.ts:53 chama get_deleted_records e a tela da lixeira (DeletedRecordsPanel) está montada na rota de admin. A RPC do snapshot casa com as colunas das 5 tabelas.
+- **F5851** Criar a tela de lixeira com restore_deleted_record e agendar cleanup_deleted_records. O EXEC de anon já foi revogado.
+  - PR: 7eba520
+  - Evidência: O agendamento de cleanup_deleted_records deixou de se aplicar, porque a função foi removida (20261211100000:65, aplicada). A tela de lixeira existe: DeletedRecordsPanel montado em src/pages/AuditLogsPage.tsx:298, com restore_deleted_record em src/hooks/admin/useDeletedRecords.ts:151.
+  - Verificação: confirmado pelo cético: A tela existe e está ligada. DeletedRecordsPanel está montado em AuditLogsPage.tsx:298, página com rota /audit-logs em AppRoutes.tsx:549. useDeletedRecords.ts:53 chama get_deleted_records(p_table_name,p_limit) e :151 chama restore_deleted_record(p_table_name,p_record_id,p_user_id). As assinaturas batem com o snapshot (functions.md:247 e :358). O agendamento deixou de se aplicar porque cleanup_deleted_records foi removida.
+- **F5927** Trigger BEFORE UPDATE update_updated_at_column.
+  - PR: ad16d64 (#1232)
+  - Evidência: data_retention_policies tem trigger BEFORE UPDATE update_updated_at_column (triggers.md:97).
+  - Verificação: confirmado pelo cético: data_retention_policies tem trg_data_retention_policies_updated_at BEFORE UPDATE (triggers.md:97).
+- **F5978** Lockout por tentativas ou UI de auditoria, ou drop junto com MFA custom.
+  - PR: abc98dc (#1165)
+  - Evidência: mfa_verification_attempts tem UI de auditoria em useMinhaAtividadeSeguranca (Configuracoes > MinhaAtividadeSeguranca)
+  - Verificação: confirmado pelo cético: useMinhaAtividadeSeguranca lê mfa_verification_attempts e é montado em MinhaAtividadeSeguranca → Configuracoes. A policy 'Users can view own MFA attempts' (policies.md:497) permite a leitura.
+- **F5986** Entrada de menu para /follow-up em sidebarMenuData.ts.
+  - PR: 545c732
+  - Evidência: O item só pedia a entrada de menu para /follow-up: sidebarMenuData.ts:145,242,359; rota AppRoutes.tsx:325. Continua true que follow_up_audit_logs tem 0 linhas, mas isso não fazia parte do que faltava.
+  - Verificação: confirmado pelo cético: O o_que_falta pede só 'Entrada de menu para /follow-up em sidebarMenuData.ts', e ela existe em sidebarMenuData.ts:145, :242 e :359, com a rota em AppRoutes.tsx:325 aberta a qualquer autenticado. Que follow_up_audit_logs tenha 0 linhas está só na evidência, não no que falta.
+
+## Telas e UX (transversal)
+
+- **F0897** Ligar OnboardingTracking.tsx a onboarding_journeys/onboarding_steps com useQuery e useMutation. Hoje o estado se perde ao recarregar.
+  - PR: 240137c (#1078)
+  - Evidência: o mock de onboarding foi removido de OnboardingTracking.tsx e trocado pelo hook real
+  - Verificação: confirmado pelo cético: Confirmado. O mock saiu, e o hook usa useQuery e useMutation sobre onboarding_journeys e onboarding_steps, com persistência.
+
+## Vendas, cotações, pedidos e comissão
+
+- **E016** Trigger de comissão faz INSERT sem ON CONFLICT com UNIQUE (sale_id, salesperson_id): refechar venda (ganho→reaberto→ganho) quebra o UPDATE da venda [depende do dono]
+  - PR: #1084 (753a1d3)
+  - Evidência: Snapshot 12/12 functions/private/handle_sale_commissions__12ae32cb1ec02d01.sql:62 e :103 'ON CONFLICT (sale_id, salesperson_id) DO NOTHING' + :65/:105 UPDATE que recalcula só pending/approved; migrations.md:783 registra 20261212040000_comissao_idempotente_na_reabertura (aplicada). A UNIQUE segue em tables/public/commissions.md:49. Refechar a venda não aborta mais o UPDATE de sales. Ressalva: a regra 'approved também é recalculada' foi decidida no PR, e o item estava marcado [depende do dono].
+  - Verificação: confirmado pelo cético: Confirmado no snapshot 12/12. functions/private/handle_sale_commissions__12ae32cb1ec02d01.sql:57-62 e :98-103 têm o INSERT com 'ON CONFLICT (sale_id, salesperson_id) DO NOTHING'. Os UPDATEs em :65-77 e :105-115 recalculam só pending/approved. A UNIQUE segue em commissions.md (commissions_sale_salesperson_key). migrations.md:783 registra 20261212040000. O trigger tr_handle_sale_commissions está ativo (triggers.md:206). O antigo trg_auto_create_commission, que fazia INSERT sem ON CONFLICT (auto_create_commission:52-56), está desabilitado (triggers.md:221), e o trg_enforce_status_transition só dispara em UPDATE OF status, que o recálculo não toca. O defeito (unique_violation abortando o UPDATE de sales) está fechado em produção. Ressalvas que não reabrem o item: (1) a regra de negócio de recalcular comissão já 'approved' foi decidida no PR (cabeçalho da migration, linhas 19-24), mas o item era [depende do dono], então convém o dono ratificar; (2) o needs_review=true marcado na reabertura por flag_commission_for_review:38-42 não é limpo no refechamento; (3) nenhum teste exercita o ciclo com dados.
+- **F2986** Motor de regras de preço aplicado ao orçamento.
+  - PR: abc98dc (#1165)
+  - Evidência: Cadastro em /admin/regras-de-preco; useRegrasDoOrcamento aplica as regras em Orcamentos. pricing_rules com 0 linhas
+  - Verificação: confirmado pelo cético: Orcamentos.tsx:112-127 aplica as regras com avaliarDescontoDoOrcamento, e o resultado entra no total e no desconto salvos (:233, :241). O cadastro fica em /admin/regras-de-preco.
+- **F3065** Rodar e versionar o EXPLAIN ANALYZE do UPDATE de sales (custo por trigger e RLS) e decidir quais triggers consolidar.
+  - PR: b7d0d38
+  - Evidência: docs/execucao/PROFILING_SALES_2026-12-06.md com EXPLAIN/custo por trigger; migration 20261209011000 aplicada (migrations.md) e snapshot triggers.md:215,232 mostra triggers consolidados.
+  - Verificação: confirmado pelo cético: Confirmado. docs/execucao/PROFILING_SALES_2026-12-06.md existe e a migration 20261209011000 consta em migrations.md:764. triggers.md mostra tr_sync_client_total_value como trigger único de total_value. O item pedia o profiling versionado mais a decisão de consolidação, e ambos foram entregues.
+- **F3922** Tela de cadastro de regras e aplicação automática no orçamento. A tabela existe vazia e sem nenhum uso.
+  - PR: abc98dc (#1165)
+  - Evidência: Tela /admin/regras-de-preco + aplicação automática no orçamento via useRegrasDoOrcamento
+  - Verificação: confirmado pelo cético: A tela de cadastro tem rota (AppRoutes:1056) e a regra é aplicada automaticamente ao total do orçamento (Orcamentos.tsx:114-244).
+- **F3939** Item de menu ou link para /fornecedores.
+  - PR: 545c732
+  - Evidência: sidebarMenuData.ts:357 { title: 'Fornecedores', url: '/fornecedores' }; rota AppRoutes.tsx:434.
+  - Verificação: confirmado pelo cético: sidebarMenuData.ts:357 'Fornecedores' -> /fornecedores, no grupo CRM da Gestão. A rota em AppRoutes.tsx:434 é guardada por <Manager>, e routeAccess.ts:55 marca /fornecedores como manager. O menu de Gestão filtra por papel, então o link só aparece para quem consegue abrir a página. Não sobra link morto.
+- **F3940** Item na sidebar e estado de erro em Produtos.tsx.
+  - PR: 884bf5c (#1051)
+  - Evidência: Estado de erro: src/pages/Produtos.tsx:64 agora lê {isLoading,isError,refetch} de useProducts (que lança em erro, src/hooks/useProducts.ts:37), e :211 tem um bloco de erro próprio com 'Tentar novamente' antes do estado vazio. Item na sidebar: src/components/layout/sidebar/sidebarMenuData.ts:144/241/356 tem { title:'Produtos', url:'/produtos' }. Essa entrada veio de outro PR (545c732, #1059), mas com os dois PRs as duas metades do item estão resolvidas na main atual.
+  - Verificação: confirmado pelo cético: Confirmado na main atual (8895bfac4, que descende de e0555f4). Estado de erro: src/pages/Produtos.tsx:64 lê {isLoading,isError,refetch} de useProducts. Esse hook lança o erro em src/hooks/useProducts.ts:37 ('if (error) throw error'), então isError liga de verdade. O bloco de erro em Produtos.tsx:211-224 vem antes do ramo de lista e de vazio e tem um botão 'Tentar novamente' que chama refetch(). Item na sidebar: sidebarMenuData.ts:144, :241 e :356 têm { title:'Produtos', url:'/produtos' } dentro de sdrGroupedItems, closerGroupedItems e gestaoGroupedItems. As três listas são servidas por getGroupedItems (:501), que AppSidebar e MobileDrawer consomem. A rota existe em AppRoutes.tsx:278. As duas metades do item estão ligadas de ponta a ponta, sem mock nem TODO.
+- **F6127** CHECK em quotes.status. O banco aceita valores fora da máquina de estados ('converted', 'won').
+  - PR: 56bb01a
+  - Evidência: supabase/migrations/20261219365000_quotes_status_aceita_converted.sql recria quotes_status_check com draft, sent, approved, rejected, expired, accepted, won e converted, ainda NOT VALID. O snapshot 12/12 é anterior e mostra o CHECK sem 'converted' (tables/public/quotes.md:77), com ledger até 20261219360000. A aplicação está provada pela run 49106104962 do apply-migration (2026-12-13T12:47Z, MIGRATION_FILE=20261219365000: 'ALTER TABLE' x2 + 'INSERT 0 1' no ledger). Resta só a nuance: o CHECK segue NOT VALID, ou seja, as linhas antigas não foram validadas.
+  - Verificação: confirmado pelo cético: Confirmado. A migration 20261219365000 recria quotes_status_check com os 8 valores, incluindo 'converted', que o código grava (src/hooks/useQuotes.ts:427). Na run 49106104962 (Apply Migration, success) o job das 12:47Z traz MIGRATION_FILE=20261219365000, 'ALTER TABLE' duas vezes e 'INSERT 0 1'. A run foi criada às 11:51Z, divergência irrelevante. Todos os valores medidos (approved, expired, converted, draft, rejected, won) cabem no CHECK, então o NOT VALID é só uma nuance: um VALIDATE passaria.
+- **F6141** Aplicar a migration de drop com _tomb_, que depende de aval do dono, e corrigir o dicionário.
+  - PR: f6f859c
+  - Evidência: Drop desarmado; pricing_rules com CRUD em src/hooks/pricing/useRegrasDePreco.ts:92/:152-153/:170 (AdminRegrasDePrecoPage) e aplicada no orçamento via src/hooks/pricing/useRegrasDoOrcamento.ts:24 (src/pages/Orcamentos.tsx).
+  - Verificação: confirmado pelo cético: O CRUD admin passa por useRegrasDePreco e AdminRegrasDePrecoPage (rota em AppRoutes.tsx:1056). O orçamento aplica as regras: useRegrasDoOrcamento.ts:24 lê pricing_rules ativas, e Orcamentos.tsx:112/:123 passa regrasEscalonamento para avaliarDescontoDoOrcamento. Policies de insert/update/delete para admin ou gestor (policies.md:619-622). updated_at existe e tem trigger.
+- **F6142** Migration de drop com _tomb_, pendente de aval do dono.
+  - PR: abc98dc (#1165)
+  - Evidência: Em vez do drop, product_stock_log passou a ser usado (ProductStockHistoryDialog em Produtos.tsx + trigger sync_product_stock_from_log). Tabela com 0 linhas
+  - Verificação: cético corrigiu parcial→fechado: O item pedia só o drop, pendente de aval. O aval foi negado: DEAD_TABLES.md:176-189, seção E, registra a decisão do dono de manter e usar, e a migration 20261219320000 foi desarmada. A tabela ganhou escritor (useProductStockLog.ts:110, insert) e leitor (ProductStockHistoryDialog em Produtos.tsx), mais o trigger trg_product_stock_log_sync_stock. O conflito de fontes de estoque é assunto de F6072.
+- **N071** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: recompute-stage-baselines na allowlist (015000); cron-runs.md succeeded.
+  - Verificação: confirmado pelo cético: O status está certo com o mapeamento correto: N071 é o cron 126 credit-dispatch. Ele aceita cron via isAuthorizedCronRequest (desde 26/11), cron-runs.md mostra 126 succeeded a cada minuto até 12/12 e credit_outbox caiu para 8 linhas, sendo drenado.
+- **N072** Análise de crédito da 1ª venda não chega ao Promo Finance (credit_outbox acumula) enquanto o cron 126 estiver bloqueado
+  - PR: b7d0d38
+  - Evidência: email-engagement-scorer na allowlist (015000); cron-runs.md succeeded.
+  - Verificação: confirmado pelo cético: Também se refere a credit-dispatch (cron 126), e não ao email-engagement-scorer. O job roda (succeeded por minuto), a edge aceita cron e credit_outbox não acumula (8 linhas, ~130k deletes em stats.md:56).
+- **N084** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: webhook-outbox-drain na allowlist; cron 270 succeeded.
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 125 supply-dispatch, não webhook-outbox-drain. Aceita cron desde 24/11 e roda a cada minuto, com succeeded até 12/12 22:30.
+
+## WhatsApp, multicanal e voz
+
+- **F6207** Ninguém escreve nem lê call_metric_benchmarks. Criar quem escreve e quem lê, ou decidir o drop.
+  - PR: abc98dc (#1165)
+  - Evidência: call_metric_benchmarks: escritor no painel de AdminCoachingConfigPage, leitor no CallBenchmarksCard do RecordingSummaryDrawer
+  - Verificação: confirmado pelo cético: O escritor é BenchmarksPanel (useSalvarBenchmark) em AdminCoachingConfigPage. O leitor é CallBenchmarksCard em RecordingSummaryDrawer.tsx:110. As policies estão em policies.md:134-135.
+
+## Win-Loss e competitivo
+
+- **F6288** Criar um produtor para win_calibration_buckets ou remover a tabela, que está órfã.
+  - PR: abc98dc (#1165)
+  - Evidência: Produtor src/hooks/revenue/useCalibracaoPorEtapa.ts:124 (upsert em win_calibration_buckets, recálculo manual) + leitor CalibracaoPorEtapaPanel em WinLossAnalysisPage. 0 linhas no snapshot
+  - Verificação: confirmado pelo cético: useCalibracaoPorEtapa.ts:124 faz upsert e :38 lê win_calibration_buckets; CalibracaoPorEtapaPanel está em WinLossAnalysisPage. O recálculo é manual.
+- **F6291** A function está deployada e com cron semanal (job 258, segunda 04:00), mas ainda não houve nenhuma execução com sucesso: a tabela segue com 0. Conferir depois da primeira execução, em 07/12.
+  - PR: b7d0d38
+  - Evidência: Calibração populada (win_probability_calibrations ~80) via job liberado na allowlist.
+  - Verificação: confirmado pelo cético: Confirmado. A primeira execução de 07/12 gravou win_probability_calibrations ~80.
+- **F6292** Criar um produtor para win_probability_deal_calibrations ou remover a tabela, que está órfã.
+  - PR: abc98dc (#1165)
+  - Evidência: useCalibracaoPorEtapa.ts:131 faz upsert em win_probability_deal_calibrations e :54 lê
+  - Verificação: confirmado pelo cético: useCalibracaoPorEtapa.ts:131 faz upsert e :54 lê win_probability_deal_calibrations.
+- **N023** 'Próximo melhor deal' do Win-Loss exclui só won/lost; vendas completed/closed (ganhas) e cancelled podem ser sugeridas como deal aberto a trabalhar.
+  - PR: ffb12d1 (#1043)
+  - Evidência: src/hooks/win-loss/useNextBestWinLossDeal.ts:73 agora .in('status',[...STATUS_ELEGIVEIS_PARA_PROXIMO_MELHOR]) = OPEN_SALE_STATUSES (src/constants/index.ts:78-85: lead, prospecting, qualified, proposal, negotiation, pending). Ficam fora completed, won, closed, lost, cancelled e archived, o que bate com o CHECK do snapshot (tables/public/sales.md:89). O consumidor NextBestWinLossCard.tsx:10 não mudou. Ressalva fora do escopo do item: a consulta segue sem filtro deleted_at, e isso já existia antes.
+  - Verificação: confirmado pelo cético: Confirmado no código atual. useNextBestWinLossDeal.ts:73 usa .in('status',[...STATUS_ELEGIVEIS_PARA_PROXIMO_MELHOR]), e esse valor (:32) é OPEN_SALE_STATUSES (src/constants/index.ts:78-85: lead, prospecting, qualified, proposal, negotiation, pending). completed, won, closed, lost, cancelled e archived ficam de fora, o que bate com o CHECK sales_status_check (sales.md:89). Ligação de ponta a ponta: NextBestWinLossCard.tsx:10 consome o hook e WinLossIntelligence.tsx:267 monta o card. A falta do filtro deleted_at já existia e não faz parte do item.
+- **N089** Cron nunca chega à edge: trigger_internal_edge_job rejeita o nome (allowlist sobrescrita pela última migration aplicada); fila/rotina parada desde ~07:00 de 05/12
+  - PR: b7d0d38
+  - Evidência: Allowlist em tabela evita divergência literal x jobs; jobs 125,126,127,254-263,265,266,270 succeeded 07-12/12 (cron-runs.md).
+  - Verificação: confirmado pelo cético: O mapeamento correto é cron 127 winloss-webhook-drain. Está na allowlist, aceita cron (index.ts:82) e mostra succeeded a cada 5 min até 12/12.

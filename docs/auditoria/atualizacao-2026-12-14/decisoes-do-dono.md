@@ -1,0 +1,1200 @@
+# Itens que dependem do dono — 349
+
+Decisão de negócio, credencial de terceiro, custo ou aprovação exigida pela regra 8 do AGENTS.md (migration em produção, segredo, infra, deleção de dado, arquitetura). Agrupados por módulo, do mais grave ao menos grave.
+
+## Clientes, contas e agenda (9)
+
+- **R123** [alta] [dono] (Edge function) Regra: Health score (saúde) do cliente ou da conta.. Problema: Há seis fórmulas e cortes diferentes. (1) Banco private.compute_customer_health_v2: tickets 20%, NPS 20%, CSAT 15%, uso 25%, renovação 20%; abaixo de 30 = reunião urgente, abaixo de 50 = retenção. (2) Edge customer-success-360 'health_v2': tickets 25%, uso 35%, renovação 40%, sem NPS e CSAT, e sem a penalidade por ticket urgente. (3) Edge customer-success-hub: health_score = accounts.account_score, que é o score de engajamento ABM gravado por account-engagement-aggregator; risco crítico abaixo de 30 ou acima de 90 dias, alto abaixo de 50 ou acima de 60 dias. (4) Página /health-score: receita, recência, frequência e win rate; saudável a partir de 60, em risco a partir de 30. (5) ClientHealthPanel: base 50 com ajustes; saudável a partir de 70, em risco a partir de 40. (6) Nenhum score é persistido.. Efeito: O mesmo cliente aparece saudável numa tela e crítico em outra; o gestor não tem um número oficial para agir em retenção.
+  - Evidência: banco: snapshot functions/private/compute_customer_health_v2.sql:26-66; edge: supabase/functions/customer-success-360/index.ts:167-184; supabase/functions/customer-success-hub/index.ts:111-120 e account-engagement-aggregator/index.ts:108; front: src/pages/ClientHealthScore.tsx:93-121; src/components/analytics/ClientHealthPanel.tsx:32-77 (montado em AnalyticsModule.tsx)
+  - Fonte: regras-de-negocio:clientes_contas · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: F3230 (compute_customer_health_v2 sem chamador) e F3232 (página não persiste), parcial; a divergência entre as seis fórmulas é nova; CONFIRMA: Confirmado, com as linhas deslocadas. compute_customer_health_v2__*.sql:55 pesa 0.2/0.2/0.15/0.25/0.2, com cortes <30 e <50 em :58-59. customer-success-360/index.ts:231-232 calcula 0.25 ticket + 0.35 uso + 0.4 renovação, sem NPS, sem CSAT e sem penalidade por urgente. customer-success-hub/index.ts:130-134 usa account_score (vindo de account-engagement-aggregator/index.ts:108) com 90/60/30 dias e 30/50/70 de score. ClientHealthScore.tsx:116-117 tem cortes 60/30. ClientHealthPanel usa base 50 e cortes 70/40 (:33,77). Nenhuma tabela de health de cliente no snapshot. || CONFIRMA: Confirmado, e todas as fórmulas são alcançáveis. compute_customer_health_v2.sql:55 usa pesos 0.2/0.2/0.15/0
+- **R124** [alta] [dono] (Edge function) Regra: Quando um cliente está em risco de churn (dias sem comprar e níveis).. Problema: Há seis regras de churn. (1) Edge detect-client-churn-alerts (cron de hora em hora): 30/60/120 dias absolutos ou intervalo médio × 1,3/2/3. (2) useClientsNeedingContact: 21/45/90 dias ou intervalo médio × 1,2. (3) useClient360: intervalo médio × 1,5. (4) useChurnPrediction: acima de 30 dias = médio, acima de 90 = alto. (5) customer-success-hub: 30/60/90 dias sem ATIVIDADE (não compra). (6) compute_customer_health_v2: score abaixo de 30 ou de 50. As preferências churnSensitivity em IntelligenceSettings não são lidas por nenhuma delas. Nenhum documento define a régua oficial.. Efeito: O vendedor recebe alerta de churn por e-mail ou tarefa com uma régua e vê outra no painel; os números de clientes em risco nunca batem.
+  - Evidência: edge: supabase/functions/detect-client-churn-alerts/index.ts:15-24,72-84; supabase/functions/customer-success-hub/index.ts:117-120; front: src/hooks/useClientsNeedingContact.ts:29-34,134-148; src/hooks/crm/useClient360.ts:135; src/components/analytics/useChurnPrediction.ts:52-62; banco: compute_customer_health_v2.sql:58-59; snapshot cron.md:23 (detect-client-churn-alerts-hourly)
+  - Fonte: regras-de-negocio:clientes_contas · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: F1082/F6033 (limiares salvos e não lidos), parcial; a divergência entre as réguas é nova; CONFIRMA: Confirmado. detect-client-churn-alerts/index.ts:14-23 tem 30/60/120 e 1,3/2/3. useClientsNeedingContact.ts:29-33 usa 21/45/90 e :134 usa ×1,2. useClient360.ts:132 usa ×1,5. useChurnPrediction.ts:56-62 usa 30/90 dias de ATIVIDADE. customer-success-hub:132-134 usa 30/60/90. Fora de IntelligenceSettings.tsx (e do seu teste), nada lê churnSensitivity. || CONFIRMA: Confirmado. detect-client-churn-alerts/index.ts:14-23 usa razões de 1,3/2/3 e limites absolutos de 30/60/120 dias (cron de hora em hora, cron.md:22). useClientsNeedingContact.ts:29-34 usa 21/45/90. useClient360.ts:135 usa intervalo médio ×1,5. useChurnPrediction.ts:57-64 usa 30/90 dias. compute_customer_health_v2.sql:58-59 co
+- **R132** [alta] [dono] (Edge function) Regra: CNPJ do cliente: captura, validação e unicidade (necessário à análise de crédito da 1ª venda).. Problema: clients.cnpj foi criada para a análise de crédito, e tg_credit_enqueue_from_order envia esse CNPJ ao Finance. Porém nenhum formulário de cliente (Create e EditClientDialog), nenhuma edge e nem upsert_client_from_quote gravam CNPJ. O validador brDocuments existe e só é usado em fornecedor. O índice idx_clients_cnpj não é único, e a deduplicação ignora CNPJ. Não há fonte que defina se o CNPJ deve ser único por cliente (filiais, contatos da mesma empresa).. Efeito: A análise de crédito da primeira venda vai ao Financeiro sem CNPJ, e nada impede dois cadastros para a mesma empresa.
+  - Evidência: banco: supabase/migrations/20261128130000_analise_credito_primeira_venda.sql:15-21; snapshot functions/public/tg_credit_enqueue_from_order.sql:34; snapshot tables/public/clients.md (idx_clients_cnpj não único); front: src/components/clients/CreateClientDialog.tsx:26-48 e EditClientDialog.tsx:19-40 (sem cnpj); src/pages/admin/AdminCreditAnalysisPage.tsx:242,285 exibe '—'; grep cnpj em supabase/functions → só geocode-proxy e _shared/pii
+  - Fonte: regras-de-negocio:clientes_contas · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. clients.md:44 tem a coluna cnpj e :86 o idx_clients_cnpj, que não é único. tg_credit_enqueue_from_order__*.sql:34 envia v_client.cnpj. grep cnpj em src/components/clients, clientService e supabase/functions → nada. Os validadores ficam em src/lib/validators e só Fornecedores.tsx os usa. upsert_client_from_quote:28 não insere cnpj. A deduplicação compara só e-mail e telefone. || CONFIRMA: Confirmado. clients.cnpj foi criada em 20261128130000:15-21 e idx_clients_cnpj não é único (clients.md:86). Os commits posteriores ao HEAD que citam cnpj (91f45d4, ad16d64) só LEEM c.cnpj para o Finance. CreateClientDialog e EditClientDialog não têm cnpj, e nas edges cnpj aparece só em
+- **R122** [media] [dono] (Banco) Regra: Definição de território e de conquista (o que é território, qual período conta, desempate).. Problema: Há duas definições no banco. Uma, órfã: território = nome do produto ou categoria (update_territory_conquests e trigger_update_territories, sem trigger nem cron). Outra, ativa: território = sales.territory_id. Existem ainda duas tabelas (territories e sales_territories, a segunda com territory_type segment/region/product/niche). A regra ativa usa receita acumulada de toda a história, sem período e sem desempate (ORDER BY revenue DESC LIMIT 1). Nenhum documento define a regra de conquista.. Efeito: Ninguém consegue dizer ao time como se conquista ou se perde um território; quem liderou há anos fica dono para sempre.
+  - Evidência: banco: snapshot functions/private/update_territory_conquests.sql:16-24; sincronizar_territorio.sql:17-28; snapshot tables/public/sales_territories.md:23,39; docs: grep 'conquist' em docs (fora de auditoria) → só conquistas de gamificação, nada sobre território
+  - Fonte: regras-de-negocio:clientes_contas · Verificação: contestado (2 céticos)
+  - Observação: relacionado: F3203/F3211 (duas tabelas), parcial; a regra de conquista sem dono é nova; CONFIRMA: Confirmado. update_territory_conquests___.sql:16-24 define território por COALESCE(product_name, category), sem trigger nem cron. sincronizar_territorio___.sql:17-30 usa territory_id, soma toda a história sem período e ordena por ORDER BY revenue DESC LIMIT 1, sem desempate. sales_territories.md:23,39 tem territory_type segment/region/product/niche. Fora de auditoria, docs/ só cita essas funções em API.md:643,744,781, sem definir regra. || REFUTA: A 'definição órfã' é código morto: update_territory_conquests não tem trigger (triggers.md:216-217 chamam só sync_territory_ownership e handle_territory_conquest, que delegam a sincronizar_territorio). A migration 20261208541000_territori
+- **R134** [media] [dono] (Banco) Regra: Quem é o dono de um cliente (carteira do CRM × conta do Customer Success).. Problema: Existem duas entidades de cliente sem vínculo entre si: clients (101 linhas), com dono em client_portfolio.salesperson_id, e accounts (124 linhas), criada automaticamente a partir de sales.client_name por auto_link_sale_to_account, com owner_id igual ao vendedor da primeira venda. O CSAT/CES e a saúde do Customer Success seguem accounts.owner_id; a carteira, a reatribuição e a deduplicação seguem clients. merge_clients não mescla accounts, e a unicidade é diferente nas duas (accounts por lower(name); clients por e-mail e telefone).. Efeito: Um cliente pode ter um 'dono' na carteira e outro no Customer Success; reatribuir a carteira não muda quem cuida da pesquisa de satisfação e da renovação.
+  - Evidência: banco: snapshot functions/private/auto_link_sale_to_account.sql:16-30; snapshot tables/public/accounts.md (owner_id; accounts_name_lower_uniq); snapshot tables/public/csat_ces_surveys.md, policy cs_sv_select por accounts.owner_id; client_portfolio.md; stats.json est_rows clients=101, accounts=124
+  - Fonte: regras-de-negocio:clientes_contas · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. private/auto_link_sale_to_account__*.sql:17-26 cria a account a partir de lower(sales.client_name) com owner_id = NEW.salesperson_id. accounts.md não tem client_id; a unicidade é accounts_name_lower_uniq (:81). A policy cs_sv_select de csat_ces_surveys segue accounts.owner_id. merge_clients não toca em accounts. customer-success-360/index.ts:171-176 casa cliente com conta só por nome. || CONFIRMA: Confirmado. private/auto_link_sale_to_account.sql:17-35 cria accounts por lower(client_name), com owner_id = NEW.salesperson_id (vendedor da primeira venda), sem vínculo com clients. accounts.md:81 define accounts_name_lower_uniq. merge_clients.sql não mescla accounts. Contage
+- **F0051** [dono] (Banco) Edge de sync com OAuth Google/Microsoft/iCloud, tabela de tokens/mapeamento com RLS, cron e UI de conexão.
+  - Evidência: grep -rliE 'calendar[-_ ]?sync|googleapis.com/calendar|graph.microsoft|caldav' src supabase → 0; nenhuma tabela public ~ 'calendar|external_event'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0052** [dono] (Processo/docs) Embed de Google Docs/Office, vínculo documento↔registro com RLS e auth no provedor.
+  - Evidência: grep -rliE 'docs\.google|officeapps|onedrive' src supabase → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0058** [dono] (Banco) Cadastrar destinatário em notification_preferences e confirmar RESEND_API_KEY; depois validar uma linha em email_logs. Não há notificação in-app.
+  - Evidência: Cron activity-goal-alerts-daily: 15 runs succeeded de 20/11 a 04/12, mas notification_preferences = 0 linhas e email_logs com function_name='activity-goal-alerts' = 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F4160** [dono] (Banco) Manter um só trigger de total_value em sales e recalcular clients.total_value já gravado (corrige dado em produção).
+  - Evidência: DB: 3 triggers em sales ativos (tr_update_client_ltv, tr_update_client_total_value, tr_update_client_value), cada um faz total_value = total_value + NEW.amount ao virar 'completed' → venda contada 3x.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: 3 triggers de total_value removidos e substituído por tr_sync_client_total_value + UPDATE de recálculo (20261209011000 ~140-154; triggers.md:232), mas a função nova (snapshot functions/private/sync_client_total_value) só subtrai o valor antigo quando muda client_id ou DELETE (v_fechada_antes), então qualquer UPDATE de venda fechada soma de novo e cancelamento não estorna — o dado volta a divergir.] a PR #965 (aberta) fecha: Hoje 3 triggers de total_value (triggers.md:280-282). #965 dropa os 3 e cria tr_sync_client_total_value; recálculo do valor já gravado NÃO verificado no diff.
+
+## Customer Success (6)
+
+- **P052** [media] [dono] (Processo/docs) Views v_* seguem com DML para anon.
+  - Evidência: snapshot grants.md: v_pipeline_coverage_summary e v_rate_limit_blocked_sellers com anon DELETE/INSERT/SELECT/UPDATE
+  - Fonte: docs-novos-desde-05-12:docs/qa/05-PROGRESSO.md · Verificação: confirmado (cético)
+  - Observação: plano: Etapa 181: fechar o grant de anon nas views de telemetria; cético: Confirmado. grants.md: v_pipeline_coverage_summary e v_rate_limit_blocked_sellers têm anon DELETE/INSERT/SELECT/UPDATE.
+- **P056** [baixa] [dono] (Banco) O DROP foi desarmado (#1278); aguarda aprovação do dono tabela a tabela.
+  - Evidência: commit f6f859c 'desarma o DROP das tabelas orfas classificadas (#1278)'; 05-PROGRESSO.md:251-252 [ ]
+  - Fonte: docs-novos-desde-05-12:docs/qa/05-PROGRESSO.md · Verificação: confirmado (cético)
+  - Observação: plano: Etapas 207/208: remover policies, gatilhos e tabelas órfãs aprovadas; cético: Confirmado. f6f859c desarma o DROP (#1278), e as etapas 207 e 208 seguem [ ] aguardando o dono.
+- **F0085** [dono] (Processo/docs) Confirmar no painel de secrets se ZENDESK__/FRESHDESK__/INTERCOM_ACCESS_TOKEN existem; indício forte de que não: nenhum ticket externo sincronizado.
+  - Evidência: Sem MCP de leitura de secrets; vault.secrets sem zendesk/freshdesk/intercom; support_tickets com source zendesk/intercom/freshdesk = 0 (de 146).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0091** [dono] (Banco) Credenciais por tenant (tabela/Vault com RLS) e cron chamando helpdesk-sync; credenciais de terceiros pelo dono.
+  - Evidência: helpdesk-sync lê credenciais só de Deno.env; vault.secrets sem helpdesk; cron.job '%helpdesk%' → 0; upsert já corrigido (índice único não parcial).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: avançou hoje (#973 / #976): Cron criado; credenciais por tenant continuam ausentes.
+- **F0092** [dono] (Banco) Configurar FRESHDESK_DOMAIN/FRESHDESK_API_KEY (credencial do dono) e agendar sync. Código (vínculo, paginação, upsert) já corrigido.
+  - Evidência: helpdesk-sync/index.ts:96 paginação Freshdesk; vínculo por e-mail :207-239; support_tickets source='freshdesk' = 0; sem cron helpdesk.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2446** [dono] (Banco) PR #973 aberta: crons de Customer Success (renewal-automation, helpdesk-sync) e cron aceito nas expansões
+  - Evidência: cron.job já tem expansion-detector e qbr-scheduler (via #968), mas nenhum renewal-automation nem helpdesk-sync. Parte da #973 ficou redundante: as funções da main já aceitam X-Cron-Secret.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+  - Observação: avançou hoje (#973 0f9639f): Crons 271-274 criados (cron.md). MAS a migration 20261208460000 reescreveu trigger_internal_edge_job com lista menor (aplicada 06:58:21Z) → 17 crons bloqueados; qbr-scheduler ficou agendado 2x (253 daily + 274 weekly); expansion-detector/index.ts:97 ainda faz caller!.client sem guarda (F3219).
+
+## Dados e banco (25)
+
+- **E004** [media] [dono] (Banco) Versões de migration continuam datadas no futuro (até 20261209000000, e 20261208460000/…530000 com hora 46/53 inválida); o gate exige versão estritamente maior, então quem usar o timestamp de hoje é recusado [depende do dono]
+  - Evidência: ls supabase/migrations | tail → 20261208460000_crons_customer_success.sql, 20261208530000_webhook_outbox_generico.sql, 20261209000000_agenda_crons_perdidos_das_branches.sql (hoje = 2026-12-05)
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#010 (A-16) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 PIOROU em 56bb01a: O PR soma mais uma versão de migration datada no futuro e com hora inválida: 20261219365000 (19/12/2026, hora 36, quando hoje é 14/12). ls supabase/migrations mostra 26 versões com hora > 23 (ex.: 20261219360000, 20261219365000, 20261219620000).] CONFIRMA: Confirmado. scripts/check-migrations.mjs:139-174 exige versão estritamente maior que a maior da base, e o repo tem 20261208460000, 20261208530000 (horas 46 e 53, inválidas) e 20261209000000, com hoje = 05/12. Uma migration com o timestamp de hoje é recusada, e quem contorna usa datas futuras arbitrárias. Esse descompasso entre a ordem de merge e a ordem de versão contribuiu para a regressão do E001. Não há duplicata em itens.csv. Mantida média. || CONFIRMA: Confirmado. ls supabase/migrations termina em 20261208460000, 20261208530000 e 20261209000000 (hoje é 05/12), e a hora 46/53 é i
+- **E023** [baixa] [dono] (Banco) commissions sem CHECK de valor (aceita negativo) e quote_items sem CHECK de quantidade/preço [depende do dono]
+  - Evidência: snapshot tables/public/commissions.md: único CHECK = commissions_status_check; quote_items.md sem CHECK
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#079 (A-50) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 avançou em #1283 (04f23bb): A migration supabase/migrations/20261219380000_checks_de_valor_em_comissoes_e_itens.sql cria e valida 6 CHECKs: em commissions, base_amount>=0, commission_amount>=0 e percentage 0-100; em quote_items, unit_price>=0, total_price>=0 e quantity>0. Não estava aplicada em 12/12: o snapshot tables/public/commissions.md:51 tem como único CHECK o commissions_status_check, quote_items.md não tem CHECK de valor e migrations.md não lista a 20261219380000. Falta confirmar a aplicação em produção.] CONFIRMA: Confirmado no snapshot: commissions.md:49 tem como único CHECK o commissions_status_check, e quote_items.md não tem nenhum CHECK em quantity integer ou unit_price numeric(15,2). Nenhum item do catálogo trata disso. O impacto é pequeno: as comissões nascem do trigger a partir de sales.amount, que tem CHECK amount >= 0 (sales.md:78). Um valor negativo exigiria regra com percentual negativo ou escrita direta por admin, e não há evidência de linha inválida. É endurecimento, por isso baixa. || CONFIRMA: Fato confirmado no snapshot. commissions.md tem como única CHECK commissions_status_ch
+- **F0155** [dono] (Banco) Retenção de objetos de storage (função + cron sobre storage.objects) e a decisão sobre antivírus, que traz custo ou serviço externo.
+  - Evidência: storage.buckets: call-recordings 100MB/12 MIME, quote-pdfs 20MB/1, report-snapshots 20MB/2. Nenhuma função public/private faz delete em storage.objects. Nenhum dos 67 jobs mexe em storage.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0176** [dono] (Processo/docs) Aval do dono para apagar as 22 candidatas (etapa 207). Também falta decisão para as demais tabelas vazias e views fora das 31 órfãs.
+  - Evidência: DEAD_TABLES.md seção D (+59 linhas, #700) classifica as 31 órfãs: 2 saem da lista, 4 ficam, 3 a investigar, 22 a apagar. Diz que 'Nada foi apagado' e que a remoção depende do aval do dono.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em f6f859c: Aval sobre as 22 candidatas resolvido como 'não apagar' (DEAD_TABLES.md seção E + registro de 12/12; migration 20261219320000 no-op aplicada). Falta a parte de views/tabelas vazias fora das órfãs: seção E fala de 51 tabelas e 29 funções, nenhuma view.]
+- **F0244** [dono] (CI/deploy) Contratar/ativar PITR (add-on pago; decisão de custo). Backup off-site já funciona.
+  - Evidência: DR_PLAN.md:8-17: backup db-backup.yml operante (verif. 02/12) + drill (417ef691c); PITR 'não contratado/evidenciado'. Status PITR não verificável por SQL.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0283** [dono] (Processo/docs) Confirmar tier e PITR (add-on pago) e registrar em DR_PLAN. O backup off-site já opera.
+  - Evidência: docs/DR_PLAN.md:8-19: off-site OPERANTE (verificado em 02/12), PITR 'não contratado/evidenciado'; DECISOES_PENDENTES_DO_DONO.md:73-80 aguarda o dono sobre o PITR pago
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0285** [dono] (Processo/docs) Nomear a região secundária. Uma réplica real tem custo.
+  - Evidência: docs/DR_PLAN.md:119 agora define RPO de pior caso = 24h, com backup off-site operante (:8). Mas :39 mantém 'região secundária (se configurado)' sem nomear região.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0340** [dono] (Banco) Staging (custo) e ciclo REVOKE→telemetria→janela→DROP para as views e índices duplicados.
+  - Evidência: Banco: as views duplicadas activities_active, v_active_activities, clients_active e v_active_clients continuam existindo; STAGING.md:3 diz que só há um projeto Supabase
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0369** [dono] (Processo/docs) O dono decidir entre manter, marcar por flag ou purgar a massa de teste; depois executar a purga ou a flag e excluir esses registros de BI, ranking e metas.
+  - Evidência: DECISOES_PENDENTES_DO_DONO.md §2 e §14 (02/12): 'todas as 464 são dado de teste', recomendação de manter até a estreia. sales e clients sem coluna de flag de teste. Query aproximada: 954 vendas de clientes Demo/E2E.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0380** [dono] (Banco) Autorizar e executar o DELETE do registro de sonda e proteger scripts/seed-probe.ts, que ainda grava notes '**probe**'.
+  - Evidência: Banco real: SELECT count(*) FROM activities WHERE notes='**probe**' retorna 1, então o registro continua lá. scripts/seed-probe.ts:31 ainda grava '**probe**'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0444** [dono] (Banco) Migration de DROP das 5 fn_test_* e das tabelas marcadas 'Apagar' (ab_tests, experiments*) após aval do dono.
+  - Evidência: DEAD_TABLES.md revisão 24/11 (QA-206) classifica ab_tests/experiments 'Apagar' e user_mfa_settings em uso; banco ainda tem 5 fn_test_* e ab_tests, nenhum DROP em migration.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0448** [dono] (Banco) Parecer por índice e migration DROP INDEX aprovada pelo dono.
+  - Evidência: Banco: 726 índices não-únicos com idx_scan=0 em public; grep 'parecer por índice' fora de planos → 0; nenhuma migration de limpeza após 19/11.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0451** [dono] (Banco) Decidir ON DELETE nas 7 FKs → auth.users ou registrar aceite.
+  - Evidência: Banco: 7 FKs confdeltype='a': activities/clients/products/suppliers/teams.deleted_by, approval_requests.requester_id, geo_blocked_regions.blocked_by.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0452** [dono] (Banco) Reescrever policies com (select auth.uid()), consolidar permissivas múltiplas, relatório de índices.
+  - Evidência: Banco: 810 policies chamam auth.uid() sem (select ...); 726 índices idx_scan=0; nenhuma migration de reescrita em massa.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 PIOROU em #1079 (91f45d4): Nova policy com auth.uid() sem (select ...): 20261211120000_sales_outbox_para_finance.sql:49-51 USING (public.is_admin_or_manager(auth.uid())); snapshot lints.md:643 'policy_auth_fn_not_wrapped:public.sales_outbox.sales_outbox_admin_read'. +1 policy no passivo de 810.]
+- **F0459** [dono] (Banco) Parecer nominal e migration DROP INDEX dos duplicados.
+  - Evidência: Banco: 44 grupos de índices com mesma tabela/colunas/predicado; ainda pares salespeople_auth_user_id_key+idx_salespeople_auth_user_id, daily_metrics_date_key+idx_daily_metrics_date.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0463** [dono] (Banco) Parecer por índice sem scan e migrations DROP INDEX autorizadas.
+  - Evidência: Banco: 726 índices idx_scan=0; nenhum doc de parecer; nenhuma migration DROP INDEX por workload após 19/11.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0466** [dono] (Banco) Proposta formal por par e DROP INDEX dos duplicados restantes após aval.
+  - Evidência: Banco: idx_audit_created/idx_audit_user/idx_clients_created_at já não existem, mas restam 44 grupos duplicados; nenhuma proposta formal em docs.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0475** [dono] (Banco) Revogar TRUNCATE do default ACL de supabase_admin (exige supabase_admin/suporte Supabase); hoje só mitigado.
+  - Evidência: Banco: pg_default_acl supabase_admin em public/graphql = anon=arwdDxtm (D=TRUNCATE). Mitigação: event trigger revoga_anon_em_ddl_public ativo (20261208451000).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0500** [dono] (Banco) Parecer por índice (idx_scan, tamanho, EXPLAIN) e DROP INDEX aprovado.
+  - Evidência: Nenhum doc de parecer; migrations pós-19/11 com DROP INDEX só 20261120000000 e 20261208160000 (pontuais); banco 726 idx_scan=0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0501** [dono] (Banco) Medição por grupo e migration DROP INDEX após aprovação.
+  - Evidência: Banco: 44 grupos duplicados (ex.: daily_metrics_date_key + idx_daily_metrics_date); nenhuma migration de remoção.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F0505** [dono] (Banco) Lista nominal validada + DROP INDEX aprovado, ou decisão de manter.
+  - Evidência: Banco: 44 grupos de índices duplicados em public; nenhuma migration/decisão nova.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em ad16d64 (#1232, mig 20261219280000): 12 índices exatamente duplicados foram removidos (por exemplo, idx_activities_deleted e idx_teams_deleted já não aparecem em indexes.md). O item falava em 44 grupos duplicados; os outros não foram tratados nem receberam decisão de manter.]
+- **F0507** [dono] (Banco) Revisão nominal de pg_stat_user_indexes e DROP INDEX aprovado.
+  - Evidência: Banco: 726 índices não-únicos com idx_scan=0; nenhuma revisão em docs.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F4334** [dono] (Tela/front) Provedor real de enriquecimento de pessoa (credencial/contrato) gravando em person_intelligence.
+  - Evidência: Prod person_intelligence 0 linhas; só citada em enrich-lead/contract_test.ts (proíbe escrita simulada).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2376** [dono] (Processo/docs) Limpeza resíduo E2E (24 contas)
+  - Evidência: Prod: 24 accounts E2E%, última de 2026-10-13.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2457** [dono] (Banco) Repo não reconstrói o banco do zero (_internal_secrets usada em julho e criada só em novembro; tabela deals fantasma)
+  - Evidência: O doc registra 7 arquivos que referenciam public.deals sem que nenhuma migration a crie, e a decisão sobre BUG_0002 é do dono. Sem mudança na main: grep de INSERT/CREATE _internal_secrets segue só na reconciliação de novembro.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+
+## Forecast, BI e relatórios (11)
+
+- **R059** [alta] [dono] (Edge function) Regra: O pipeline ponderado e o 'commit' têm uma única definição, citada no código como [FORECAST-SSOT]: peso = stage_probabilities por status e commit = forecast_category.. Problema: Há pelo menos três fórmulas em produção. (1) A view revenue_forecast_view e generate-revenue-forecast usam peso por status (0,50 proposta / 0,75 negociação). (2) compute_forecast_rollup, usada pela edge revenue-intelligence (Revenue Intelligence Hub), aplica peso fixo por categoria (commit 0,90 / best_case 0,60 / pipeline 0,25) e só considera vendas criadas nos últimos N dias. (3) snapshot-forecast define commit como peso ≥0,6 e best_case como ≥0,4, sem olhar forecast_category. Os cenários também divergem: a view calcula realista = commit + 0,5×best e otimista = commit + best + 0,3×pipeline; useWeightedForecast calcula melhor caso = prob×1,3 e pior = prob×0,6. O comentário 'não existe segunda conta' é falso. Nenhum doc diz qual peso o negócio aceita.. Efeito: O Hub de Revenue Intelligence, o forecast persistido e os snapshots de acurácia mostram valores diferentes para 'commit' e 'ponderado' no mesmo momento, e o gestor não sabe qual número levar à diretoria.
+  - Evidência: Banco: snapshot functions/public/compute_forecast_rollup (VALUES commit 0.90, best_case 0.60, pipeline 0.25, closed 1.0; WHERE s.created_at >= now() - horizon); views.md revenue_forecast_view (weighted_forecast = amount*stage_probability; realistic_30d/optimistic_30d). Edge: supabase/functions/revenue-intelligence/index.ts:36,63-66; supabase/functions/generate-revenue-forecast/index.ts:11-19 (comentário FORECAST-SSOT), :151-158; supabase/functions/snapshot-forecast/index.ts:75-76. Front: src/hooks/useWeightedForecast.ts bestCase/worstCase (prob*1.3 / prob*0.6). Docs: docs/pendencias/backlog-verificado.md:32.
+  - Fonte: regras-de-negocio:metas_forecast · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. O snapshot de compute_forecast_rollup usa pesos fixos (commit 0.90, best_case 0.60, pipeline 0.25, closed 1.0) e filtra WHERE created_at >= now()-horizon; é chamado por revenue-intelligence/index.ts:35. snapshot-forecast/index.ts:96-97 calcula commit com w>=0.6 e best com w>=0.4, sem olhar forecast_category. Em views.md, revenue_forecast_view tem realistic = commit + 0.5×best e optimistic = commit + best + 0.3×pipeline. useWeightedForecast.ts:155-159 usa prob×1.3 e prob×0.6. Em generate-revenue-forecast/index.ts:11-19, o comentário diz 'não existe segunda conta', o que é falso. || CONFIRMA: Confirmado. compute_forecast_rollup (snapshot) usa pesos fixos commit 0.90 / bes
+- **R062** [alta] [dono] (Edge function) Regra: Uma venda conta para a meta, o ranking e o forecast do mês em que foi ganha.. Problema: Metade do sistema usa a data de criação e a outra metade, a de fechamento. Usam created_at (mês em que o negócio foi criado): Metas, previsão de quota, alertas, run-rate, VendedorDashboard, assistente e race_leaderboard_view. Usam closed_at, carimbado pelo trigger trg_sales_stamp_closed_at: o ranking (mv_competitive_ranking), revenue_forecast_view e useWeeklyWonDeals. Os fusos também diferem: o banco usa America/Sao_Paulo e o front, startOfMonth do navegador. Nenhum doc do repo define a regra. O mesmo problema está em docs/qa/03-ACHADOS.md A-131, que não consta da base.. Efeito: Negócio criado em outubro e ganho em novembro conta para a meta de outubro e para o ranking de novembro. O mesmo vendedor bate a meta numa tela e não na outra, e a premiação ou comissão pode sair com base no número errado.
+  - Evidência: Front: src/hooks/dashboard/useGoalsDashboard.ts:74-76 (created_at); src/hooks/useRunRateProjection.ts:135-137; src/hooks/useMicroGoals.ts:36-38; src/hooks/notifications/useAlerts.ts:127-128; src/pages/VendedorDashboard.tsx:79-80; src/hooks/pipeline/useWeeklyWonDeals.ts:25 (closed_at). Edge: supabase/functions/predict-quota-attainment/index.ts:190-192; supabase/functions/send-alert-notifications/index.ts:183-184; supabase/functions/sales-assistant-chat/index.ts:127. Banco: views.md mv_competitive_ranking (COALESCE(closed_at,updated_at) no mês de São Paulo); revenue_forecast_view closed_recent (closed_at); race_leaderboard_view (s.created_at entre start_date e end_date); functions/public/trg_sales_stamp_closed_at. Docs: docs/qa/03-ACHADOS.md:2304-2316 (A-131).
+  - Fonte: regras-de-negocio:metas_forecast · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. Usam created_at: useGoalsDashboard.ts:74-76, VendedorDashboard.tsx:85-86 e predict-quota-attainment/index.ts:190-191; race_leaderboard_view (views.md) filtra s.created_at::date entre start_date e end_date. Usam closed_at: useWeeklyWonDeals.ts:25 (.gte('closed_at')), mv_competitive_ranking (COALESCE(closed_at, updated_at) no mês de America/Sao_Paulo) e revenue_forecast_view.closed_recent. Os fusos também diferem: no banco, Sao_Paulo; no front, startOfMonth do navegador. || CONFIRMA: Confirmado. Usam created_at para o mês: useGoalsDashboard.ts:75-76, useRunRateProjection.ts:136-137, useMicroGoals.ts:37-38 e VendedorDashboard.tsx:85-86. Usa closed_at: useWeeklyWonDeals.ts:
+- **E048** [media] [dono] (Tela/front) Relatório de atividades da equipe ainda lê activities do período inteiro sem paginação (trunca em 1000 linhas); #803 paginou outros hooks, não este [depende do dono]
+  - Evidência: src/hooks/sales/useSalespersonActivityReport.ts:69-74 .from('activities').select('*')… sem range/fetchAll; PR #803 não lista o arquivo
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#162 (A-24) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Código confirmado. useSalespersonActivityReport.ts:69-74 faz .from('activities').select('*') no período, sem range nem paginação, e o resultado é truncado pelo limite de linhas do PostgREST (1000 por padrão). A página RelatorioAtividades.tsx:52 usa months=1. O efeito, porém, é latente: stats.md registra ~2.2k linhas no total de activities, e não há evidência de que um único mês passe de 1000. O PR #803 não está no histórico local, então essa parte não foi verificada. Baixei de alta para media: quando o volume passar do limite, o relatório entrega contagens erradas sem avisar, mas hoj
+- **R068** [media] [dono] (Edge function) Regra: Cada lente de risco é rotulada e documentada com seu critério (docs/DEAL_RISK_CRITERIA.md).. Problema: A doc lista 4 lentes, mas o código tem pelo menos mais três, com critérios e constantes próprios. (1) private.calculate_deal_risk_score: comitê ≤1 +30, sem decisor +25, sem update há >10 dias +20, valor >50.000 +15; usa updated_at em vez de atividade. (2) compute_pipeline_inspection: estágio parado >14 dias, sem atividade >7 dias, sem decisor/champion, single-threaded. (3) dealRiskCalculator do assistente: limites por estágio 7/10/14/21 dias. Além disso, 'deal de alto valor' é >5.000 em useAtRiskDeals e >50.000 na função SQL e em deal-probability-calc.. Efeito: O mesmo deal recebe vereditos de risco diferentes conforme a tela, e o limite de 'deal grande' varia dez vezes entre elas.
+  - Evidência: Banco: snapshot functions/private/calculate_deal_risk_score (30/25/20/15, amount > 50000, updated_at > 10 dias); functions/public/compute_pipeline_inspection (_days_stage > 14, _days_act > 7). Front: src/hooks/deal-intelligence/useAtRiskDeals.ts:92-128 (48h, amount > 5000 e >72h); src/components/assistant/dealRiskCalculator.ts:89-96 (lead 7, qualified 10, proposal 14, negotiation 21). Edge: supabase/functions/_shared/deal-probability-calc.ts:67 (amount > 50000). Docs: docs/DEAL_RISK_CRITERIA.md (tabela de lentes sem essas três).
+  - Fonte: regras-de-negocio:metas_forecast · Verificação: contestado (2 céticos)
+  - Observação: relacionado: F0066; CONFIRMA: Confirmado. O snapshot private.calculate_deal_risk_score soma +30 (comitê <=1), +25 (sem decisor), +20 (updated_at há mais de 10 dias) e +15 (amount > 50000). compute_pipeline_inspection marca _days_stage > 14 e _days_act > 7. dealRiskCalculator.ts:89-94 usa os limites 7/10/14/21. useAtRiskDeals.ts:125 usa amount > 5000. deal-probability-calc.ts:67 usa amount > 50000. A tabela de lentes em docs/DEAL_RISK_CRITERIA.md tem só 4 linhas, sem essas três. || REFUTA: Lacuna de documentação, sem efeito de dado. O próprio docs/DEAL_RISK_CRITERIA.md:4-5,14,23 diz que cada superfície tem sua lente e que a unificação é uma decisão de produto pendente. As lentes que faltam na tabela não mudam ne
+- **R069** [media] [dono] (Edge function) Regra: Cobertura de pipeline = pipeline (bruto ou ponderado) ÷ meta, com faixa de saúde única.. Problema: Há quatro fórmulas e quatro conjuntos de faixas. PipelineHealthScore (Pipeline) usa pipeline bruto ÷ soma das metas da view, com Excellent ≥3 e Healthy ≥2, e ainda exibe 'Commit' = 40% e 'Upside' = 70% do pipeline bruto, valores inventados, embora a view tenha commit_amount real. revops-hub usa bruto ÷ meta×horizonte, com 3/2/1. analyze-pipeline-coverage usa ponderado ÷ meta, com faixas 1,5/2,5/4. revenue-intelligence usa ponderado do rollup ÷ meta×horizonte. Nenhuma fonte define a fórmula do negócio.. Efeito: O pipeline pode aparecer 'Excelente' numa tela e 'Crítico' em outra no mesmo dia. Os valores de Commit/Upside no board não correspondem a nenhum cálculo real.
+  - Evidência: Front: src/hooks/pipeline/usePipelineHealthScore.ts:22-33 (coverage bruto, >=3/>=2, commit *0.4, upside *0.7), exibido em src/components/pipeline/PipelineHealthScore.tsx:90-102. Edge: supabase/functions/revops-hub/index.ts:157-162; supabase/functions/analyze-pipeline-coverage/index.ts:12-16,164; supabase/functions/revenue-intelligence/index.ts:63-77. Banco: views.md revenue_forecast_view (commit_amount disponível).
+  - Fonte: regras-de-negocio:metas_forecast · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. usePipelineHealthScore.ts:23 calcula coverage sobre o pipeline bruto, :31 usa as faixas >=3/>=2, e :32-33 define commit = total*0.4 e upside = total*0.7, exibidos em PipelineHealthScore.tsx:95-102, embora a view tenha commit_amount. revops-hub:157-162 usa bruto ÷ meta×horizonte com faixas 3/2/1. analyze-pipeline-coverage:11-16 usa faixas 1.5/2.5/4 sobre o ponderado. revenue-intelligence:61-76 divide o ponderado do rollup por meta×horizonte. || CONFIRMA: Confirmado. usePipelineHealthScore.ts:23 calcula a cobertura com pipeline bruto, e as linhas 32-33 fazem commit = total_pipeline*0.4 e upside = total_pipeline*0.7, com comentário 'Simplified logic'. PipelineHealthScore.t
+- **R072** [media] [dono] (Edge function) Regra: Gap para a meta = meta − (já realizado no período + forecast).. Problema: O forecast persistido calcula gap_to_goal = meta − commit e ignora a receita já ganha no período. O painel /analytics calcula meta − (0,6×projeção linear + 0,4×(receita atual + ponderado)). O confidence_score também usa 'commit ≥ meta'. Nenhuma fonte define o gap correto.. Efeito: No meio do mês, o forecast da IA mostra um gap maior do que o real, porque não desconta o que já foi vendido, e diverge do painel de Analytics.
+  - Evidência: Edge: supabase/functions/generate-revenue-forecast/index.ts:168 gap_to_goal = goal_amount - commit, :169-176 confidence. Front: src/components/analytics/RevenueForecast.tsx:134-136 combinedForecast e :207 gapToGoal = totalGoal - combinedForecast. Banco: tables/public/revenue_forecasts.md (coluna gap_to_goal).
+  - Fonte: regras-de-negocio:metas_forecast · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. generate-revenue-forecast/index.ts:168 calcula gap_to_goal = goal_amount - commit, sem a receita já ganha, e :169-176 dá +20 de confiança quando commit >= goal. RevenueForecast.tsx:134-136 calcula combinedForecast = 0.6×linear + 0.4×(receita atual + ponderado), e gapToGoal = totalGoal - combinedForecast. || CONFIRMA: Confirmado. generate-revenue-forecast/index.ts:167 faz gap_to_goal = goal_amount - commit e não considera a receita já ganha; a linha 173 dá confiança por 'commit >= goal_amount'. RevenueForecast.tsx (em /analytics, Analytics.tsx:6) usa combinedForecast na linha 136. revenue_forecasts tem 3 linhas (stats.md:120).
+- **E011** [baixa] [dono] (Tela/front) Token do relatório público ainda vai na URL (?token=) além do header; a função ainda aceita token por query [depende do dono]
+  - Evidência: src/hooks/reporting/useEmbeddedReportPreview.ts:17 fetch(`${FN_URL}?token=…`); report-embed-public/index.ts:136 searchParams.get("token")
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#032 (A-12) · Verificação: contestado (2 céticos)
+  - Observação: [14/12 avançou em 1572dae (#1133): O cliente parou de mandar ?token=: useEmbeddedReportPreview.ts:16 usa fetch(FN_URL) só com X-Embed-Token. O servidor ainda aceita query: report-embed-public/index.ts:154 e :177 (?? url.searchParams.get("token")). Essa parte 2 está pendente. O token continua no path /embed/report/:token (AppRoutes.tsx:234). 05-PROGRESSO.md:55 marca [x] mesmo com a parte 2 aberta.] CONFIRMA: Confirmado: useEmbeddedReportPreview.ts:17 manda ?token= além do X-Embed-Token, e report-embed-public/index.ts:136 ainda lê searchParams.get('token'). A compatibilidade está documentada como transitória. O impacto é pequeno: a própria página pública já leva o token no caminho (/embed/report/:token, AppRoutes.tsx:225), então tirar a query não tira o token da URL nem do Referer; ganha-se só nos logs da edge. report_embed_tokens tem 0 linhas. || REFUTA: O ?token= na fetch existe (useEmbeddedReportPreview.ts:17, report-embed-public:136). Mas por desenho o token já está no caminho da próp
+- **F0602** [dono] (Banco) Falta comprovar uma execução real, como o próprio item exige: linha em scheduled_report_runs e objeto no bucket report-snapshots. Hoje não há nenhum relatório agendado para gerar uma.
+  - Evidência: Runner deployado e cron 88 respondendo ok, mas scheduled_reports=0 e scheduled_report_runs=0 (consulta de 05/12): snapshot nunca gerado em produção
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2444** [dono] (Banco) PR #960 aberta: forecast deixa de zerar o score (total_score→score), retenção de cron_failure_alerts e gate de tabela inexistente
+  - Evidência: predictive-intelligence/index.ts:130 ainda faz select('sale_id, total_score') em lead_scores. Banco: data_retention_policies sem linha para cron_failure_alerts (0).
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+  - Observação: avançou hoje (#960 d748c39): PR mergeada; código e migration ok; deploy de predictive-intelligence NÃO VERIFICADO.
+- **L2452** [dono] (Banco) Receita ganha 100% composta de dado de teste (excluir por flag ou purgar)
+  - Evidência: Banco: top3 por client_name = Cliente Demo 10 71,3%, **aug2026** 28,6%, E2E Backfill 0%. As 550 vendas ganhas casam com o filtro demo/E2E/__. Há 23 territórios de teste (E2E/probe).
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+- **L2470** [dono] (Processo/docs) Dados semeados em produção (**aug2026**, Cliente Demo, E2E) continuam presentes
+  - Evidência: sales ativos: **aug2026** 54 / R$1.213.150; Cliente Demo 900 / R$4.793.044; E2E 3 / R$924; activities max=2026-08-15
+  - Fonte: extra-banco_vivo · Verificação: reverificado 05/12 (agente cético)
+
+## Gamificação e Arena (10)
+
+- **E003** [media] [dono] (Banco) award_bonus_if_eligible (SECURITY DEFINER) não confere trigger_condition: qualquer vendedor chama a RPC direto e recebe qualquer prêmio ativo global (status pending, entra na fila de pagamento). O 009 só corrigiu o fallback do navegador [depende do dono]
+  - Evidência: snapshot functions/public/award_bonus_if_eligible__90e80e2a.sql: valida auth, salesperson, is_active, alvo individual e idempotência; nenhuma leitura de trigger_condition antes do INSERT em commission_bonus_awards
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#008 (A-07) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 avançou em 2a6277e: Snapshot functions/public/award_bonus_if_eligible: lê trigger_condition e recusa condição vazia/desconhecida, valor vem do banco. Falta: elegibilidade conta qualquer venda criada no mês (sem status de ganho nem deleted_at) para milestone_amount e rank_top — vendedor que cria venda pendente/excluída ainda atinge o prêmio.] CONFIRMA: O defeito existe: award_bonus_if_eligible__90e80e2aee927f1c.sql valida auth, salesperson, is_active, alvo individual e idempotência, mas não lê trigger_condition antes do INSERT em commission_bonus_awards. A severidade estava exagerada. Pelo stats.md, commission_bonuses = 0 linhas e commission_bonus_awards = 0: hoje não há prêmio ativo a reivindicar. Além disso, o award entra como 'pending', não como pagamento. O risco é latente: vira real assim que o admin cadastrar um prêmio global em AdminPremiacoes. Não há duplicata em itens.csv (busca por award_bonus/trigger_condition = 0). || C
+- **E005** [media] [dono] (Tela/front) Ranking mensal não chega à avaliação de premiação: monthlyRank segue null fixo, toda premiação por rank_top nunca é atingida [depende do dono]
+  - Evidência: src/hooks/useEligibleBonuses.ts:169 monthlyRank: null; :68 const rank = ctx.monthlyRank
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#011 (A-08) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 avançou em 47fd568: src/hooks/useEligibleBonuses.ts:153-158 lê competitive_ranking.rank e :173/:180 injeta monthlyRank (antes null fixo); view existe no snapshot (views.md:206, security_invoker sobre mv_competitive_ranking, GRANT SELECT authenticated em 20261201103000). Falta: o servidor (snapshot functions/public/award_bonus_if_eligible: ramo rank_top) recalcula o rank com outra regra (todas as vendas criadas no mês, sem filtro de status/deleted_at), enquanto a tela usa a MV (won/completed/closed por closed_at) — tela pode mostrar 'conquistado' e a RPC recusar, ou o inverso. commission_bonuses = 0 linhas (stats.md:134), impacto latente.] CONFIRMA: O defeito existe: src/hooks/useEligibleBonuses.ts:169 fixa monthlyRank: null e :66-69 faz achieved = rank !== null && …, então rank_top nunca é atingido. A tela AdminPremiacoes.tsx:451 oferece {"rank_top": 3} como opção. A severidade baixa porque commission_bonuses = 0 linhas (stats.md): hoje nenhum prêmio é afetado. O efeito é latente, mas o caminho está vivo, porque o admin tem UI para cadastrar. Não há duplicata em itens.csv (monthlyRank/rank_top = 0). || CONFIRMA: Confirmado. useEligibleBonuses.ts:169 tem 'monthlyRank: null' fixo e, em :67-69, achieved = rank !== null && rank <=
+- **E018** [media] [dono] (Tela/front) Premiação conta venda excluída e venda de qualquer status: consulta de sales do mês sem deleted_at e sem filtro de ganho [depende do dono]
+  - Evidência: src/hooks/useEligibleBonuses.ts:146-149 .from('sales').select('amount').eq('salesperson_id').gte('created_at') — sem .is('deleted_at',null) nem status
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#070 (A-130) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: O código confirma. src/hooks/useEligibleBonuses.ts:135-139 (a consulta do mês; a citação 146-149 é a de contagem total, que tem o mesmo defeito) não filtra deleted_at nem status. award_bonus_if_eligible (snapshot functions/public) não confere a elegibilidade no servidor: aceita o bônus que o cliente diz ter conquistado. Rebaixo porque é latente: stats.md:275/208 mostra commission_bonuses = 0 e commission_bonus_awards = 0 em produção. A premiação não está configurada, então hoje não há prêmio errado. || CONFIRMA: Parte do achado se confirma. Em useEligibleBonuses.ts:134-138 o MTD soma
+- **E058** [media] [dono] (Tela/front) Duas tabelas de nível do vendedor continuam coexistindo (useSalespersonXP vs lib/gamification) [depende do dono]
+  - Evidência: src/hooks/gamification/useSalespersonXP.ts:15 LEVEL_THRESHOLDS; src/lib/gamification.ts:12 LEVELS
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#228 (A-133) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado: src/hooks/gamification/useSalespersonXP.ts:15 LEVEL_THRESHOLDS (0,100,250,500,850...) e src/lib/gamification.ts:12 LEVELS (0,100,300,600,1000...). As duas estão em uso. A de lib/gamification alimenta LevelBadge, usado em src/pages/RankingCompetitivo.tsx:317. A do hook alimenta SalespersonLevelBadge, XPProgressBar e os rankings. Exemplo: com 260 XP o vendedor aparece nível 3 numa tela e nível 2 na outra. Isso é entrega errada parcial, então fica media. Sem item equivalente em itens.csv. || CONFIRMA: Confirmado e alcançável: as duas tabelas de nível dão números diferentes.
+- **R050** [media] [dono] (Banco) Regra: Apostas de performance: uma única regra de liquidação (prêmio, perda e status de venda válidos).. Problema: Há 4 implementações divergentes. handle_performance_update e update_performance_bet_progress pagam xp_wagered×multiplier, embora a aposta nunca tenha debitado o valor ao ser feita. settle_performance_bets paga xp_wagered×(multiplier−1) e grava em xp_transactions, tabela que não existe. Na perda, update_performance_bet_progress desconta direto de salesperson_xp, sem xp_history, e handle_performance_update não trata perda. Todas contam venda só com status 'won' ou 'completed', deixando de fora 'closed', que é status ganho canônico.. Efeito: Não há regra clara de quanto se ganha ou perde numa aposta, e vendas fechadas como 'closed' não contam.
+  - Evidência: Banco: functions/private/handle_performance_update.sql:18-32,62-75; update_performance_bet_progress.sql:19-33,69-89; settle_performance_bets.sql:15-37 (xp_transactions ausente em tables.md); triggers.md:16,21,274,300. Constante: src/constants/index.ts:69 WON_SALE_STATUSES = completed/won/closed.
+  - Fonte: regras-de-negocio:gamificacao · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (F3519/F3540 cobrem só o agendamento de settle); CONFIRMA: O essencial se confirma, mas há um detalhe errado. handle_performance_update.sql:62-75 e update_performance_bet_progress.sql:69-78 pagam xp_wagered*multiplier; update_performance_bet_progress.sql:81-89 desconta da salesperson_xp na perda, sem xp_history; handle_performance_update.sql:76-81 não trata perda. As duas contam só status 'won'/'completed' (handle:24,32; update:25,33), deixando 'closed' de fora. Correção: no snapshot atual, settle_performance_bets.sql:20-40 paga ROUND(xp_wagered*xp_multiplier) em xp_history e lança -xp_wagered na perda, sem xp_transactions e sem (multiplier−1); isso foi corrigido pela migration 20261216051502. sync_performance_bets.sql:18-22 usa deal_statu
+- **R052** [media] [dono] (Banco) Regra: Premiação por sequência (streak_days): definir o que conta como sequência.. Problema: O bônus lê sales_streaks.current_streak. Apesar do nome e da coluna last_sale_date, essa tabela é alimentada por qualquer atividade (trigger em activities), conta dias corridos (fim de semana sem atividade zera a sequência) e usa CURRENT_DATE. Existe uma segunda sequência, a de desafios diários (calculate_daily_challenge_streak), usada nas conquistas de streak. Nenhum documento diz qual vale para a premiação.. Efeito: O bônus 'sequência de N dias' pode pagar por dias com uma atividade qualquer e punir quem não trabalha no fim de semana. Falta o dono decidir o critério.
+  - Evidência: Banco: functions/public/maintain_sales_streaks.sql:11-36 + triggers.md:15 (activities); claim_streak_achievements.sql:25 (outra sequência). Front: src/hooks/useEligibleBonuses.ts:82-93 ('Sequência de N dias'); src/pages/AdminPremiacoes.tsx:451.
+  - Fonte: regras-de-negocio:gamificacao · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. maintain_sales_streaks.sql:11-36 é disparado por triggers.md:14 (AFTER INSERT em activities), conta qualquer atividade, usa CURRENT_DATE e zera a sequência se last_sale_date não for ontem (dias corridos). claim_streak_achievements.sql:25 usa outra sequência (calculate_daily_challenge_streak). O bônus lê sales_streaks.current_streak no front (useEligibleBonuses.ts:91-94) e no servidor (award_bonus_if_eligible.sql:69-73). || CONFIRMA: Confirmado. maintain_sales_streaks.sql:11-36 conta dias corridos com CURRENT_DATE e é disparada por INSERT em activities (triggers.md:14), não por venda. award_bonus_if_eligible.sql:69-73 usa essa tabela para streak_days. Não há regra defini
+- **R053** [media] [dono] (Banco) Regra: Bônus percentual (bonus_kind='percentage'): definir sobre qual base o percentual incide.. Problema: award_bonus_if_eligible grava computed_amount = bonus_amount também para bônus percentual, então 5% vira 5,00. Nenhuma camada aplica o percentual a uma base (receita do mês, comissão etc.), e a tela de auditoria soma tudo como dinheiro.. Efeito: O total de premiações a pagar mistura reais com percentuais, e um bônus de 5% aparece como R$ 5.
+  - Evidência: Banco: award_bonus_if_eligible.sql:48-52; commission_bonuses_bonus_kind_check (fixed|percentage). Front: src/hooks/useAutoAwardBonuses.ts:46-50. Docs: docs/qa/03-ACHADOS.md A-139 (AdminAuditoriaPremiacoes.tsx:538-540).
+  - Fonte: regras-de-negocio:gamificacao · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (docs/qa/03-ACHADOS.md A-139; sem F-id); CONFIRMA: Confirmado. award_bonus_if_eligible.sql:101-105 grava computed_amount = _bonus.bonus_amount para qualquer bonus_kind; o CHECK commission_bonuses_bonus_kind_check aceita fixed e percentage. Nenhuma outra função grava commission_bonus_awards (grep functions = só award_bonus_if_eligible). AdminAuditoriaPremiacoes.tsx:172-180 soma computed_amount de todos os awards como dinheiro; só a exibição por linha (546-548) mostra '%'. || CONFIRMA: Confirmado na versão atual. award_bonus_if_eligible.sql:102-108 grava computed_amount = _bonus.bonus_amount também quando bonus_kind = 'percentage'. AdminPremiacoes.tsx:400 oferece 'Percentual (%)'. Nenhuma camada aplica o percentual a uma base. É late
+- **E021** [baixa] [dono] (Tela/front) Total de premiações soma computed_amount de bônus fixos (R$) e percentuais na mesma conta [depende do dono]
+  - Evidência: src/pages/AdminAuditoriaPremiacoes.tsx:172 awards.reduce(acc + Number(a.computed_amount)) sem separar bonus_kind; :546 só a exibição distingue 'fixed'
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#074 (A-139) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: O código confirma: AdminAuditoriaPremiacoes.tsx:172-180 soma computed_amount em total, pendingSum e paidSum sem separar bonus_kind, e o CHECK de commission_bonus_awards aceita 'fixed' e 'percentage'. Mas commission_bonus_awards e commission_bonuses têm 0 linhas em produção (stats.md:208/275). O total errado não aparece hoje: é latente e afeta só o KPI exibido. Rebaixo para baixa. || CONFIRMA: Confirmado em AdminAuditoriaPremiacoes.tsx:172. O total soma computed_amount sem separar bonus_kind, e também inclui awards cancelados. Só a célula da linha (:546) distingue 'fixed' de '%'. O ef
+- **P011** [baixa] [dono] (Tela/front) O card lê uma tabela que ninguém grava, então todo usuário vê sempre 'Nenhuma troca de senha registrada', mesmo depois de trocar a senha. É informação falsa ao usuário. Falta esconder ou remover o card até a decisão A/B, ou ligar a gravação (opção A).
+  - Evidência: src/components/security/MinhaAtividadeSeguranca.tsx:127-150 (CartaoSenha); src/hooks/security/useMinhaAtividadeSeguranca.ts:105-118; snapshot stats.md:400 (0 linhas)
+  - Fonte: docs-novos-desde-05-12:docs/SENHA_HISTORICO_DECISAO.md · Verificação: confirmado (cético)
+  - Observação: plano: A UI 'Minha atividade de segurança' mostra a contagem e a data da última troca de senha a partir de password_history (linhas 53-54).; cético: Confirmado. CartaoSenha (MinhaAtividadeSeguranca.tsx:127-150) é renderizado em Configuracoes.tsx:332 e lê password_history via useMeuHistoricoDeSenha (hook:105-118). Como a tabela tem 0 linhas e nenhum escritor, o card mostra sempre 'Nenhuma troca de senha registrada'.
+- **R054** [baixa] [dono] (Banco) Regra: XP de venda: definir se é estornado quando a venda ganha é cancelada, perdida ou excluída.. Problema: award_sale_xp credita uma única vez por venda quando o status vira ganho e não confere deleted_at. Nenhuma função remove ou compensa o XP quando a venda sai do status ganho ou é excluída logicamente. Nenhum documento define a regra.. Efeito: Venda desfeita continua dando XP e posição no ranking de XP.
+  - Evidência: Banco: functions/public/award_sale_xp.sql:36-39 e :57-62 (sem deleted_at, sem reversão); trg_award_sale_xp.sql:8-10; nenhuma outra função grava xp_history com source_type 'sale'. Docs: docs/qa/03-ACHADOS.md A-124 (Arquivado tratado como ganho gera XP).
+  - Fonte: regras-de-negocio:gamificacao · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. award_sale_xp.sql:36-39 confere só o status ganho, e grep 'deleted' no arquivo dá 0. As linhas 57-62 dão idempotência por venda, sem reversão. trg_award_sale_xp.sql:8-10 dispara só ao entrar em status ganho. Nenhuma outra função grava xp_history com source_type 'sale' (auto_victory_post grava 'sale' em victory_feed e 'battle' em xp_history). || CONFIRMA: Confirmado. award_sale_xp.sql:36-39 e :57-62 credita uma única vez, sem olhar deleted_at. trg_award_sale_xp só age quando a venda entra em status ganho, e nada estorna XP quando ela sai desse status. Venda ganha pode ser rebaixada ou reaberta: A-125 em docs/qa/03-ACHADOS.md e o fluxo de reabrir venda do #1084. Nenhum do
+
+## IA e coaching (5)
+
+- **F1122** [dono] (Edge function) Integração OAuth e webhook de gravação com Zoom/Meet/Teams. Exige conta e credenciais desses provedores.
+  - Evidência: grep zoom.us|api.zoom|graph.microsoft em src e supabase → 0. ls supabase/functions | grep zoom|meet|teams → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1126** [dono] (Edge function) A integração não existe. Exige credenciais de terceiros.
+  - Evidência: Nenhuma function zoom/meet/teams em supabase/functions (178 dirs); grep em src e supabase → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5281** [dono] (Tela/front) O deploy foi resolvido, mas a view continua vazia: coaching_sessions tem 0 linhas, nenhuma concluída. O KPI de ROI usa uma constante fixa (10 negócios) em vez de dado real, em coaching-impact-summary/index.ts. As sessões precisam ser registradas e concluídas no uso real.
+  - Evidência: Função ACTIVE v22, chamada por useCoachingImpact em /coaching-inteligente (AppRoutes:405). DB: coaching_impact_metrics=0, coaching_sessions=0. index.ts: roi += ticketGain*convUplift*10 (constante '10 deals proxy').
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6320** [dono] (Edge function) Confirmar ELEVENLABS_API_KEY no painel de secrets e fazer uma chamada real de voz.
+  - Evidência: elevenlabs-voice e elevenlabs-tts estão ACTIVE. Não há como ler os secrets das edge functions por SQL nem pela lista de functions. Runbook: docs/runbooks/elevenlabs.md:20.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2379** [dono] (Banco) Secrets helpdesk + OPENROUTER (helpdesk-sync, executive-briefing)
+  - Evidência: executive_briefings=0 linhas apesar do cron generate-executive-briefing-daily ativo; helpdesk-sync não tem cron.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+
+## Infra, CI, testes e deploy (86)
+
+- **E047** [baixa] [dono] (Edge function) health responde version 'dev' porque nenhum workflow define APP_VERSION; o front não expõe versão [depende do dono]
+  - Evidência: supabase/functions/health/index.ts:8 Deno.env.get('APP_VERSION') ?? 'dev'; grep APP_VERSION .github/workflows → 0; vite.config.ts define só **DEPLOY_ENV**
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#158 (A-15) · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Parcialmente confirmado. health/index.ts:8 usa Deno.env.get('APP_VERSION') ?? 'dev'. grep APP_VERSION em .github, src e vite.config.ts dá 0, e não há 'secrets set' nos workflows. vite.config.ts:15-17 define só **DEPLOY_ENV**, e o front não tem release/versão exposta. NÃO VERIFICADO: se existe um secret APP_VERSION cadastrado à mão no Supabase. A lista de secrets não está no snapshot e a API está bloqueada (401), então a resposta 'dev' em produção não foi observada. A parte do front está provada. Baixa mantida. || REFUTA: Procede que supabase/functions/health/index.ts:8 cai em 'dev' e
+- **E064** [baixa] [dono] (CI/deploy) Deploy Pipeline segue tratando health check != 200 como ::warning:: e terminando verde [depende do dono]
+  - Evidência: .github/workflows/deploy.yml:176 curl … || true; :181 echo "::warning::Health check retornou HTTP $CODE"
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#249 (A-60) · Verificação: confirmado (2 céticos)
+  - Observação: possível duplicata: CONFIRMA: Confirmado: .github/workflows/deploy.yml:176 usa curl ... || true e :181 emite só ::warning:: quando o código HTTP é diferente de 200, sem exit 1. O próprio deploy das functions (:147) não tem tolerância e falha de verdade se o deploy quebrar. Só o health check pós-deploy da function 'health' fica sem alarme. Lacuna de observabilidade de CI, não função de negócio: baixa. || CONFIRMA: Confirmado em .github/workflows/deploy.yml:176-182: o curl termina com `|| true` e HTTP≠200 só gera ::warning::, sem exit 1. É o mesmo problema já catalogado em F1962 (health check com HTTP≠200 reprovand
+- **CI-06** [dono] (CI/deploy) Deploy automático disparado por tag do release-please (PAT)
+  - Evidência: deploy.yml runs: 26 total, as 5 últimas são workflow_dispatch (01-04/12); nenhum run por tag visto; não existe secret RELEASE_PLEASE_TOKEN/PAT na lista de 12 secrets
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-12** [dono] (CI/deploy) PAT para o laço Dependabot (push do deno.lock não dispara CI Gate)
+  - Evidência: dependabot-fix-lockfile.yml:30 token: secrets.GITHUB_TOKEN; lista de secrets sem PAT
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-14** [dono] (Banco) Ruleset strict_required_status_checks_policy=true / merge queue
+  - Evidência: ruleset 22148182: strict_required_status_checks_policy=false; nenhum gatilho merge_group nos workflows
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-17** [dono] (Banco) Edge Lint, Bundle, Request-Id, Migrations Gate e Security Audit dentro do gate obrigatório
+  - Evidência: pr-checks.yml:732 needs: [lint-and-typecheck, test, build, instrucoes-agentes]; migrations-gate, edge-functions-lint, deno-tests e security-audit fora; bundle/request-id seguem workflows separados
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 1be4492: migrations-gate e deno-tests entraram no ci-gate (pr-checks.yml:806-807). Ficaram de fora edge-functions-lint e security-audit, informativos por decisão (comentário em pr-checks.yml:799-800), e bundle e request-id, que estão em edge-functions-guards.yml, fora do gate.]
+- **CI-18** [dono] (Processo/docs) Exigir aprovação / dismiss_stale / linear history / só squash
+  - Evidência: ruleset: required_approving_review_count=0, allowed_merge_methods=[squash, merge], sem required_linear_history; repo allow_merge_commit=true, allow_rebase_merge=true
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-19** [dono] (CI/deploy) CODEOWNERS inválido (@promo-ops inexistente)
+  - Evidência: API codeowners/errors: 'Unknown owner on line 8: @promo-ops'; .github/CODEOWNERS:8,16-18,20-21 ainda o citam
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-20** [dono] (Processo/docs) require_code_owner_review para workflows/ e migrations/ + ruleset extra para .github/workflows
+  - Evidência: ruleset: require_code_owner_review=false; só existe o ruleset main-protection
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-35** [dono] (CI/deploy) Pinar @lhci/cli (QA semanal instala global 0.14.x sem lock)
+  - Evidência: qa-exhaustive.yml:109 'npm install -g @lhci/cli@0.14.x'; package.json sem @lhci/cli
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-38** [dono] (Processo/docs) Environment ci-integration com secrets sensíveis restritos por branch
+  - Evidência: environments: copilot, pr-preview, Preview, Production; SUPABASE_SERVICE_ROLE_KEY/ACCESS_TOKEN/DB_URL seguem como secrets de repo
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-39** [dono] (Banco) Remover secret SUPABASE_DB_URL
+  - Evidência: Plano previa remoção; hoje o secret é usado (db-backup, sql-tests pr-checks.yml:385, apply-migration), então a etapa ficou obsoleta, mas ele continua secret de repo legível por qualquer branch
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-40** [dono] (Processo/docs) SUPABASE_ACCESS_TOKEN dedicado de escopo mínimo
+  - Evidência: secret atualizado em 03/12 ('renova token'); escopo do token não é observável por API
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-43** [dono] (CI/deploy) Rotação trimestral de secrets com lembrete agendado
+  - Evidência: nenhum workflow/lembrete de rotação em .github/workflows; E2E_TEST_PASSWORD atualizado pela última vez em 11/10
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-44** [dono] (CI/deploy) Parar de testar contra produção: banco efêmero (supabase start/db reset) ou staging
+  - Evidência: grep 'supabase start|db reset' em workflows = 0; quote-to-sale invariants e E2E usam secrets VITE_SUPABASE_URL de produção (quote-to-sale-e2e.yml:80-97)
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-45** [dono] (Banco) Job 'Migrations apply cleanly' (db reset em PR de migration)
+  - Evidência: nenhum job aplica migrations em Postgres efêmero; migrations-gate só roda scripts/check-migrations.mjs (pr-checks.yml:186-191)
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-54** [dono] (CI/deploy) Canal de alerta de falha de CI (N8N/Slack) configurado
+  - Evidência: ci-failure-alert.yml:83-85 sai 'N8N_ALERT_WEBHOOK_URL não configurado'; lista de 12 secrets sem N8N_ALERT_WEBHOOK_URL nem SLACK_CI_WEBHOOK_URL, então o alerta é no-op
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-70** [dono] (CI/deploy) Deploy de edge functions com aprovação no environment Production
+  - Evidência: deploy.yml:120 environment: production, comentário :3 'com approval'; environment Production tem protection_rules=[], então o deploy roda sem aprovação (runs dispatch 01-04/12 success)
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **F1169** [dono] (Processo/docs) Acesso aos painéis n8n/Zapier do dono para confirmar ausência de agendador externo.
+  - Evidência: Lado GitHub sem mudança relevante; painéis externos inacessíveis nesta sessão.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1176** [dono] (CI/deploy) Provisionar conta/segundo admin @promo-ops ou removê-la; refletir em DR_PLAN.md.
+  - Evidência: .github/CODEOWNERS:5,8,16 seguem com @promo-ops (arquivo inalterado); grep promo-ops docs/DR_PLAN.md → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1177** [dono] (Processo/docs) Segundo owner real (bus factor 1).
+  - Evidência: CODEOWNERS inalterado; único owner real @adm01-debug; ruleset require_code_owner_review=false.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1184** [dono] (CI/deploy) Ligar promochampions.com.br à Vercel ou setar VITE_CANONICAL_URL no domínio real.
+  - Evidência: src/config/external.ts inalterado (fallback promochampions.com.br); docs/agentes/vercel-deploy.md:9 produção = promo-champions-v2-1.vercel.app.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1203** [dono] (Banco) Required reviewers no environment Production (exige segundo revisor) e conta @promo-ops.
+  - Evidência: API list_environments: copilot, pr-preview, Preview, Production todos protection_rules: [] e deployment_branch_policy null.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1206** [dono] (Processo/docs) Listar nomes de secrets do projeto (Management API) para confirmar ALERT_FROM_EMAIL.
+  - Evidência: GET api.supabase.com/v1/projects/usyxf.../secrets → 'No access token provided'; MCP SQL não lê secrets de edge.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1207** [dono] (Processo/docs) Decisão de custo: projeto Supabase de staging + secrets.
+  - Evidência: docs/STAGING.md inalterado (:3 único projeto de produção; §7 futuro).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1209** [dono] (CI/deploy) Dono confirmar no painel Lovable a desativação do app legado.
+  - Evidência: docs/agentes/vercel-deploy.md:10 'championgifts.lovable.app ainda responde um bundle antigo'; host bloqueado pelo proxy da sessão.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1221** [dono] (Processo/docs) Ata formal go/no-go assinada pelo dono referenciando prod-readiness e backlog B1-B18.
+  - Evidência: grep -ri 'go/no-go|ata_go' docs → só auditorias/planos antigos; nenhuma docs/execucao/ATA_GO_NO_GO_*.md.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1224** [dono] (Processo/docs) Confirmar o PITR e os backups pela API. Ligar o PITR é um add-on pago e depende do dono.
+  - Evidência: GET .../database/backups sem token → 'No access token provided'; último registro docs/agentes/replay-do-repo-261117.md:142 pitr_enabled:false; docs/DR_PLAN.md:15 PITR não contratado
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1262** [dono] (CI/deploy) Criar um projeto Supabase de staging (custo) e referenciá-lo, ou remover o arquivo.
+  - Evidência: supabase/config.staging.toml só tem portas locais; grep config.staging em .github/package.json/scripts → 0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1338** [dono] (CI/deploy) Acesso ao painel Lovable para desligar ou redirecionar championgifts.lovable.app.
+  - Evidência: Domínio de terceiro sem artefato no repo; docs/agentes/vercel-deploy.md:10 diz que ainda responde bundle antigo; sem acesso ao host nesta sessão
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1395** [dono] (Processo/docs) Corrigir CODEOWNERS (owner @promo-ops inválido) e ativar require_code_owner_review por path (.github/workflows/**, supabase/migrations/**) com 1 aprovação; exige 2º revisor humano.
+  - Evidência: GET rulesets/22148182 (upd 2026-11-21): require_code_owner_review=false, required_approving_review_count=0; só 1 ruleset. codeowners/errors: 'Unknown owner @promo-ops' linhas 8,16,17,18,21,22.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1462** [dono] (CI/deploy) Provisionar a conta @promo-ops ou removê-la do CODEOWNERS, e criar catálogo de owner e criticidade por ativo em mapa-do-sistema.md.
+  - Evidência: .github/CODEOWNERS:5 ainda diz '@promo-ops = conta... a provisionar' e :8,16 a usam. mapa-do-sistema.md não mudou desde 19/11, sem owner nem criticidade.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1496** [dono] (CI/deploy) Provisionar um projeto Supabase de staging (custo), preencher o ref em docs/STAGING.md e criar o deploy de staging no CI.
+  - Evidência: docs/STAGING.md não mudou desde 19/11 (placeholder <STAGING_PROJECT_REF>). grep -il staging .github/workflows → só db-backup.yml, sem deploy de staging.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1500** [dono] (Banco) Dono confirmar no painel (Edge Functions → Secrets) se METRICS_INGEST_URL existe.
+  - Evidência: O secret não é legível por SQL nem pelo repo. _shared/metrics-exporter.ts:32 é no-op sem a env; chamado em cron-failure-alerter/index.ts:201.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1502** [dono] (Processo/docs) Cadastrar o monitor de uptime num provedor externo e registrar o link no RUNBOOK.
+  - Evidência: docs/RUNBOOK.md não mudou desde 19/11: :105 'Monitores a cadastrar' e :119 status page '_pendente_'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1512** [dono] (Processo/docs) Dono informar os nomes e canais reais da escala de contatos.
+  - Evidência: docs/runbooks/on-call.md:19-22 continua com placeholders {{ NOME_PLANTAO_PRIMARIO }}, {{ NOME_BACKUP }} e {{ CANAL/TELEFONE }}.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1519** [dono] (Processo/docs) Dono confirmar no painel do Supabase se o PITR está ativo; é add-on pago.
+  - Evidência: docs/DR_PLAN.md:15-16 'PITR não contratado/evidenciado (2026-10-18)' e :32 'PITR não está disponível'. Não há como consultar por SQL.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1524** [dono] (CI/deploy) Provisionar @promo-ops e criar catálogo de owner, criticidade e SLA para tabelas, jobs, buckets e integrações.
+  - Evidência: .github/CODEOWNERS:5-8 '@promo-ops a provisionar'. mapa-do-sistema.md não mudou desde 19/11, sem catálogo de criticidade.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1543** [dono] (CI/deploy) Projeto Supabase de staging (custo) + env de Preview na Vercel apontando para ele.
+  - Evidência: docs/STAGING.md:3 'Hoje existe um único projeto Supabase de produção (usyxfpqlsspldubptrdl)'; nenhum workflow cita staging exceto db-backup.yml; env.ts default = produção.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1546** [dono] (Processo/docs) Provisionar projeto promo-champions-staging (custo/decisão) e referenciá-lo em config.staging.toml/STAGING.md/workflows.
+  - Evidência: docs/STAGING.md:3-11 só guia de criação; grep 'project_id|ref' supabase/config.staging.toml → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1566** [dono] (Tela/front) Apagar scripts/seed-probe.ts e entradas em automation.config.json:714/AUTOMACAO_LOCAL.md:122; remover a linha **probe** de activities em produção (deleção de dado).
+  - Evidência: scripts/seed-probe.ts presente; automation.config.json:714; AUTOMACAO_LOCAL.md:122; SQL: select count(*) from activities where notes='**probe**' → 1.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1575** [dono] (Banco) Dono decidir/aplicar strict=true, >=1 aprovação e code owners no ruleset 22148182 (exige 2º revisor, ver F1603).
+  - Evidência: github_get_ruleset 22148182 (05/12): required_approving_review_count=0, require_code_owner_review=false, strict_required_status_checks_policy=false.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1585** [dono] (CI/deploy) Decisão de custo: Supabase Branching ou projeto staging; apontar e2e para ele.
+  - Evidência: pr-checks.yml:470-473 job e2e só em workflow_dispatch com environment pr-preview contra produção; nenhum staging/branch.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1598** [dono] (Banco) Criar secrets opcionais SLACK_CI_WEBHOOK_URL, N8N_ALERT__, AWS_BACKUP__ (credenciais de terceiros) para alertas/backup S3; SUPABASE_DB_PASSWORD ausente mas o passo faz skip.
+  - Evidência: Actions secrets (12): sem SLACK/N8N/AWS/DB_PASSWORD; deploy.yml:155-158 sai 0 se DB_PASSWORD vazio; auto-apply-migrations.yml cobre migrations.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1603** [dono] (CI/deploy) Criar segunda conta admin (GitHub e Supabase), convidar e ajustar CODEOWNERS/DR_PLAN.
+  - Evidência: github_list_collaborators → só adm01-debug; .github/CODEOWNERS:5-8 '@promo-ops ... a provisionar'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1604** [dono] (CI/deploy) Confirmar VITE_SENTRY_DSN em Production na Vercel e chegada de eventos (conta Sentry).
+  - Evidência: Nenhum workflow/vercel.json define VITE_SENTRY_DSN; .env.example:36 comentado; painel Vercel/Sentry não consultado.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1608** [dono] (Banco) Configurar VITE_SENTRY_DSN na Vercel e cadastrar monitor externo (conta de terceiro), registrando link em RUNBOOK.md:118. Cron e health já resolvidos.
+  - Evidência: cron.job 268 slo-burn-rate-check-15min */15 → fn_check_slo_burn_rate, último run succeeded 05/12 02:30; health deployada; RUNBOOK.md:118 link '_pendente_'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1609** [dono] (CI/deploy) Criar status page no provedor de uptime (conta externa) e registrar link no RUNBOOK; function health já deployada.
+  - Evidência: docs/RUNBOOK.md:118 'link a registrar aqui quando criado: _pendente_'; grep statuspage/uptimerobot em src/.github/vercel.json → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1617** [dono] (CI/deploy) Ativar sha_pinning_required=true (config de CI, regra 5.8: dono).
+  - Evidência: github_get_actions_permissions (05/12): allowed_actions='selected' (antes 'all'), sha_pinning_required=false.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1686** [dono] (Processo/docs) Configurar VITE_SENTRY_DSN na Vercel (conta Sentry) e um monitor de uptime externo. O 'health' já está publicado.
+  - Evidência: Bundle de prod errorTracking-BywzVnre.js: initSentry compilado como 'async function f(){d||(d=!0)}' (DSN ausente no build); /admin/platform-slo segue in-app; health 200
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1691** [dono] (CI/deploy) Criar o secret SLACK_CI_WEBHOOK_URL ou N8N_ALERT_WEBHOOK_URL no repo (precisa de webhook Slack/N8N do dono). O código já está pronto.
+  - Evidência: pr-checks.yml:756-773 e ci-failure-alert.yml:54,83-84 continuam sem efeito quando o secret falta. github_list_actions_secrets (05/12) mostra 12 secrets e nenhum dos dois.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1694** [dono] (CI/deploy) Igual ao F1691: cadastrar SLACK_CI_WEBHOOK_URL ou N8N_ALERT_WEBHOOK_URL.
+  - Evidência: Nenhum dos dois secrets está na lista do repo (12 secrets, 05/12). Os jobs notify-failure (pr-checks.yml:767) e ci-failure-alert.yml:83 só registram 'não configurado' no log.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1696** [dono] (Banco) Testar db_query pelo gateway com token válido e confirmar que o token colado no chat em 13/11 foi revogado. As duas coisas exigem o token ou o painel do Worker.
+  - Evidência: prod-readiness.md:1023 (B8): o token do Worker ainda consta como inválido e nada no repo registra a renovação. O /health responde, mas não prova a autenticação das tools. Hoje o contorno é o canal Management API (banco-e-mcp.md).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1697** [dono] (CI/deploy) Criar a conta no provedor de uptime e cadastrar os 3 monitores. O pré-requisito da function health já está pronto.
+  - Evidência: RUNBOOK.md:105 ainda diz 'Monitores a cadastrar' e não há config de provedor no repo. health/functions/v1 respondeu 200 em 05/12; deploy.yml:171-177 já faz o check da health.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1699** [dono] (CI/deploy) O dono criar a conta/DSN do Sentry e definir VITE_SENTRY_DSN no projeto Vercel de produção.
+  - Evidência: errorTracking.ts:42-43 sai sem fazer nada quando o DSN falta. O bundle de produção (index-8dlg90xo.js, 05/12) não tem a string 'sentry'. prod-readiness.md:1027 B12 segue aberto. O MCP Vercel não lê o projeto.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1700** [dono] (Tela/front) Criar o monitor externo (F1697) e registrar o link da status page em RUNBOOK.md.
+  - Evidência: RUNBOOK.md:118-119 ainda diz 'link a registrar aqui quando criado: _pendente_'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1702** [dono] (CI/deploy) Conta no provedor de uptime e cadastro dos monitores. A health já está publicada e responde 200.
+  - Evidência: RUNBOOK.md:98-125 sem mudança ('a cadastrar', '_pendente_'). grep de uptimerobot/betterstack/checkly em .github e scripts deu 0. functions/v1/health retornou 200 (05/12).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1757** [dono] (Edge function) Heartbeat externo, ambiente staging e registro do teste de alerta ≤15 min.
+  - Evidência: grep staging em workflows só db-backup.yml:169 (comentário); grep uptimerobot/betterstack só comentário em supabase/functions/health/index.ts:6; postmortem :90-91 sem registro.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1758** [dono] (Banco) Projeto Supabase de staging e aplicação prévia nele. Hoje migrations vão direto ao canônico via auto-apply-migrations.yml.
+  - Evidência: Sem staging em .github/workflows/ENVIRONMENTS/config.toml; auto-apply-migrations.yml:17-20 aplica em produção no push da main.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1800** [dono] (CI/deploy) Drill de restore diário foi codado (04/12) mas ainda não rodou; PITR não contratado.
+  - Evidência: db-backup.yml:163-235 restaura em pgvector descartável e mede RTO (417ef691c, 04/12 20:13); último run #64 (04/12 13:44, 3f6da4d3) não inclui o drill; DR_PLAN.md:15 PITR não contratado.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1801** [dono] (CI/deploy) Staging/canário com rollback automático.
+  - Evidência: grep canary/canário em .github vercel.json docs/agentes → 0; sem staging.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1802** [dono] (Processo/docs) Ata go/no-go após drill e canário.
+  - Evidência: ls docs/execucao sem go-no-go; go/no-go só em STATUS_100_ETAPAS e HANDOFF (planos).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1806** [dono] (Banco) Primeiro run verde do drill com RTO publicado; PITR, Storage e secrets fora do drill.
+  - Evidência: db-backup.yml:204-221 mede RTO e conta tabelas/policies; incluído em 04/12 20:13, sem run posterior; DR_PLAN.md:15 PITR não contratado.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1808** [dono] (CI/deploy) Igual F1801: canário com rollback automático.
+  - Evidência: grep canary → 0; deploy.yml só health check sem rollback (:175-184).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1816** [dono] (CI/deploy) Projeto/branch Supabase de staging real e workflow de dry-run de migrations/deploy.
+  - Evidência: docs/STAGING.md:3 'Hoje existe um único projeto Supabase de produção'; nenhum workflow de dry-run (staging só citado em comentário db-backup.yml:169); DECISOES_PENDENTES_DO_DONO.md §5 (custo).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1836** [dono] (Processo/docs) Provisionar staging e workflow de dry-run.
+  - Evidência: docs/STAGING.md:3 só produção; DECISOES_PENDENTES_DO_DONO.md §5 opções (a)/(b) aguardando dono.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1852** [dono] (Banco) Login supervisionado via recovery code e registro em docs/postmortems/.
+  - Evidência: DR_PLAN.md:71-73 'primeira execução pendente de agendamento'; docs/postmortems só 2026-08-30_cron_outage.md.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1853** [dono] (Processo/docs) Decisão de contratar add-on PITR ou formalizar substituição pelo drill do dump.
+  - Evidência: DR_PLAN.md:15-19 PITR 'não contratado'; DECISOES_PENDENTES_DO_DONO.md §4 (add-on pago, aguarda dono).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1854** [dono] (Processo/docs) Restore em projeto Supabase de staging real (custo); substituto em container ainda sem execução.
+  - Evidência: DR_PLAN.md:123-126 restore em projeto real 'depende de ambiente com custo'; STAGING.md:3 sem staging; drill em container mergeado 04/12.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1938** [dono] (CI/deploy) Ambiente isolado (staging/branch Supabase ou supabase start no runner) para o E2E; hoje roda contra produção.
+  - Evidência: grep staging|supabase start em workflows/playwright.config → só db-backup.yml; pr-checks.yml:549-559 usa secrets.VITE_SUPABASE_URL de prod; quote-to-sale-e2e.yml:29-30 'MESMA base de produção'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F1943** [dono] (Banco) Banco staging/efêmero e troca de URL/secrets nos jobs e2e e quote-to-sale.
+  - Evidência: pr-checks.yml:552 fallback 'usyxfpqlsspldubptrdl', :555-558 'grava vendas reais no banco compartilhado'; quote-to-sale-e2e.yml:29-30,60 'o check bate em produção'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2097** [dono] (CI/deploy) Criar secrets N8N_ALERT_WEBHOOK_URL e/ou SLACK_CI_WEBHOOK_URL (webhook externo).
+  - Evidência: GitHub API list secrets: 12 secrets, nenhum N8N_ALERT_WEBHOOK_URL/SLACK_CI_WEBHOOK_URL; ci-failure-alert.yml e notify-failure pulam sem eles.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2113** [dono] (Banco) Criar _notify.yml (workflow_call) e o secret de webhook.
+  - Evidência: ls .github/workflows/_* → inexistente; grep workflow_call → 0; notify inline em pr-checks.yml:752, codeql, cron-monitoring, qa-exhaustive; secret ausente.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2146** [dono] (CI/deploy) Configurar SLACK_CI_WEBHOOK_URL (webhook externo); jobs já existem.
+  - Evidência: pr-checks.yml:752 notify-failure; secrets do repo (API, 12) sem SLACK_CI_WEBHOOK_URL/N8N_ALERT_WEBHOOK_URL.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2147** [dono] (CI/deploy) Configurar o secret de webhook para o step if: failure() notificar.
+  - Evidência: Lista real de Actions secrets (12) não tem SLACK_CI_WEBHOOK_URL/SLACK_WEBHOOK_URL/N8N_ALERT_WEBHOOK_URL.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2165** [dono] (Banco) Criar o secret SLACK_CI_WEBHOOK_URL. Sem ele, os jobs notify-failure só registram no log e não enviam nada.
+  - Evidência: Lista de secrets do repo (API, 12 nomes) não tem SLACK_CI_WEBHOOK_URL; pr-checks.yml:767-768 'não configurado — pulando'; cron-monitoring.yml:109
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3622** [dono] (Processo/docs) Acesso à máquina local do dono para checar repo-maintenance.timer.
+  - Evidência: Unit e central.mjs continuam fora do repo (docs/AUTOMACAO_LOCAL.md:29); sessão de nuvem não acessa a máquina.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3627** [dono] (CI/deploy) A function foi publicada e responde 200. Falta configurar o monitor de uptime externo (conta UptimeRobot/BetterStack).
+  - Evidência: curl .../functions/v1/health -> 200 {status:ok,version:dev}; list_edge_functions: health ACTIVE verify_jwt=false; grep uptime/betterstack em .github -> 0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5348** [dono] (Tela/front) Projeto Supabase de staging ou banco efêmero, com VITE_SUPABASE_* de não-produção no Preview e nos E2E. Depende de custo e decisão do dono.
+  - Evidência: docs/STAGING.md:3 diz 'Hoje existe um único projeto Supabase de produção'. env.ts teve só uma limpeza de 1 linha (#791).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5387** [dono] (CI/deploy) Criar os secrets AWS_BACKUP_* e as vars de bucket (custo e credencial AWS). Até lá o backup fica só como artifact de 7 dias.
+  - Evidência: Lista de secrets (API) sem AWS_BACKUP_*; db-backup.yml:126,134 condicionados; :117 retention-days 7; run 47346667177 success 2026-12-04
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6346** [dono] (CI/deploy) Colocar crédito no Vercel Agent ou desligar o app. Não bloqueia merge.
+  - Evidência: As PRs #971-#975 continuam com 'Vercel Agent Review' NEUTRAL (graphql 05/12). Os required checks de main são 4 e o Vercel não está entre eles (get_branch_protection).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2365** [dono] (CI/deploy) Laço do Dependabot sem CI Gate (PAT)
+  - Evidência: .github/workflows/dependabot-fix-lockfile.yml:30 ainda usa secrets.GITHUB_TOKEN.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2373** [dono] (Tela/front) Alerta Slack + cobertura de testes
+  - Evidência: coverage-baseline.json lines 4.64%; SLACK_WEBHOOK_URL é secret do dono (não legível).
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2381** [dono] (Tela/front) E2E_TEST_EMAIL/PASSWORD
+  - Evidência: Há pedidos criados por E2E em prod nos últimos 7 dias (7), o que sugere login E2E funcionando; SECRETS_ROTATION.md:61 ainda diz 'Pendente'.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2382** [dono] (Processo/docs) Copilot Code Review App
+  - Evidência: É configuração de GitHub App na org; não há arquivo no repo.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2445** [dono] (Banco) PR #969 aberta: alerta de WAL que nunca dispara (pg_ls_waldir sem permissão + pg_size_pretty→NaN), resgate da #919
+  - Evidência: Banco: fn_wal_health_interno=0. wal-health-alert/index.ts:161 ainda lê v_platform_wal_health. net._http_response: 216x 500 '{"error":"[object Object]"}' em 6h, o sintoma descrito na #969.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+  - Observação: avançou hoje (#969 d2303d2): fn_wal_health_interno existe (snapshot 2026-12-05T11:45Z functions/public/fn_wal_health_interno__*.sql); wal-health-alert/index.ts:187 usa .rpc. Deploy da edge e status HTTP real NÃO VERIFICADOS (cron 41 'succeeded' só prova enfileiramento). Obs.: functions.md mostra EXECUTE também para authenticated, apesar do REVOKE FROM PUBLIC.
+
+## Integrações e webhooks (33)
+
+- **N086** [baixa] [dono] (Edge function) Ramo de teste do Bitrix24 chama bitrix24-oauth com anon key — sai junto com o Bitrix [secrets: EXTERNAL_SUPABASE_ANON_KEY]
+  - Evidência: test-integration-connection/index.ts:101-103; envelope=nao_conforme
+  - Fonte: auditoria-consolidada-05-12:edge · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado: test-integration-connection/index.ts:99-108 (probeBitrix) chama /functions/v1/bitrix24-oauth com o Bearer SUPABASE_ANON_KEY, acionado em :178. A anotação de segredo está errada: EXTERNAL_SUPABASE_ANON_KEY é usado na linha 39, na sonda de banco externo, não no ramo Bitrix. Descomissionar faz sentido com a saída do Bitrix24 do ecossistema (essa informação vem da memória do usuário, nota de 28/11). Na base só há itens de secrets e OAuth do Bitrix, nenhum de descomissionar este ramo. É limpeza, baixa. || REFUTA: Não tem efeito real. probeBitrix (test-integration-connection/in
+- **CI-23** [dono] (CI/deploy) sha_pinning_required=true no repositório
+  - Evidência: github_get_actions_permissions: sha_pinning_required=false
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-25** [dono] (CI/deploy) actionlint + zizmor em PR/pre-commit
+  - Evidência: grep actionlint|zizmor em workflows/package.json: só comentários '# zizmor: ignore' (contexto.yml:310, types-sync.yml:143); nenhum job os executa
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-26** [dono] (Banco) persist-credentials: false em todos os checkouts
+  - Evidência: 26 de 33 workflows sem 'persist-credentials: false' (pr-checks, main, deploy, codeql, cron-monitoring...)
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-27** [dono] (Banco) Remover actions: write desnecessário e permissions mínimas por job
+  - Evidência: actions: write no topo de pr-checks.yml:16, cron-monitoring.yml:25, edge-functions-bundle.yml:25, quote-to-sale-e2e.yml:27; sem bloco permissions no topo: ci-failure-alert(no job ok), contexto, deploy, provisionar-secret-finance-credito
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 1be4492: Saiu `actions: write` de um dos 4 citados, o edge-functions-bundle, agora edge-functions-guards.yml com `contents: read`. Continua no topo de pr-checks.yml, cron-monitoring.yml e quote-to-sale-e2e.yml.]
+- **CI-29** [dono] (CI/deploy) CodeQL analisando a linguagem 'actions' (os próprios workflows)
+  - Evidência: codeql.yml:41 languages: javascript-typescript apenas
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-30** [dono] (CI/deploy) CodeQL separar security-extended (bloqueante) de quality + regra code_scanning no ruleset
+  - Evidência: codeql.yml:43 queries: security-extended,security-and-quality juntos; ruleset sem regra code_scanning
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **CI-33** [dono] (Processo/docs) Secret scanning non-provider patterns + validity checks
+  - Evidência: github_get_repo: secret_scanning_non_provider_patterns=disabled, secret_scanning_validity_checks=disabled
+  - Fonte: extra-ci · Verificação: reverificado 05/12 (agente cético)
+- **F2208** [dono] (Processo/docs) Cadastrar o secret BITRIX24_CLIENT_ID (credencial do app Bitrix24 do dono).
+  - Evidência: bitrix24_sync_logs: 836 erros 'Bitrix24 credentials not configured'. portfolio_settings=0 linhas (nenhum token OAuth). Os leitores são bitrix24-oauth e bitrix24-sync, ambos ACTIVE.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2209** [dono] (Processo/docs) Cadastrar o secret BITRIX24_CLIENT_SECRET.
+  - Evidência: bitrix24_sync_logs: 836 linhas 'error: Bitrix24 credentials not configured' (última 23/11). net._http_response: 503 com uma dica pedindo os secrets BITRIX24_DOMAIN/CLIENT_ID/...
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2210** [dono] (Banco) Cadastrar o secret BITRIX24_DOMAIN.
+  - Evidência: net._http_response nas últimas 24h: 503 {'error':'BITRIX24_DOMAIN not configured'}, que vem de bitrix24-sync/index.ts:950. O cron bitrix24-sync-hourly continua ativo.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2214** [dono] (Processo/docs) Cadastrar BITRIX24_CLIENT_ID/SECRET/DOMAIN. Os dois leitores não rodam sem eles.
+  - Evidência: bitrix24-oauth e bitrix24-sync estão ACTIVE. bitrix24_sync_logs: 836 erros 'credentials not configured'. Em net._http_response: 503 BITRIX24_DOMAIN not configured.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2216** [dono] (Processo/docs) Fluxo real não funciona: todo POST em receive-quote-sync volta 401 e nenhum sync foi gravado. Conferir/alinhar QUOTE_SYNC_WEBHOOK_SECRET/PROMOGIFTS_WEBHOOK_SECRET com o emissor; listagem de secrets não verificável nesta sessão.
+  - Evidência: function_edge_logs 24h: receive-quote-sync POST 468x401, GET 117x405. quote_sync_inbound_log: 1451 linhas, TODAS status method_not_allowed/405 (GET); nenhuma linha de sucesso. Verificador leu volume como sucesso.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2218** [dono] (Tela/front) Cadastrar V4_CALLBACK_URL e V4_CALLBACK_API_KEY (credencial do parceiro V4).
+  - Evidência: net._http_response das últimas 24h: 72x {'note':'callback disabled (missing config)'}, vindo de notify-v4-quote-status/index.ts:106. Os secrets não estão configurados.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2227** [dono] (Tela/front) Só o OAuth Bitrix24: cadastrar os secrets BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET e autorizar o app para gravar tokens. whatsapp-inbound-webhook e send-push-notification já estão deployadas.
+  - Evidência: list_edge_functions: whatsapp-inbound-webhook e send-push-notification ACTIVE. net._http_response 05/12 02:17: bitrix24-sync 503 'BITRIX24_DOMAIN not configured'. portfolio_settings tem 0 linhas.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2228** [dono] (Banco) Faltam os secrets BITRIX24_* e a autorização OAuth (tokens em portfolio_settings); também falta algum log com status success.
+  - Evidência: O cron 48 bitrix24-sync-hourly está ativo, mas a resposta de 05/12 é 503 'BITRIX24_DOMAIN not configured'. bitrix24_sync_logs: 836 linhas, todas 'error' (a última de 23/11). portfolio_settings tem 0 linhas.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2232** [dono] (Processo/docs) Credenciais Bitrix24 em produção para a sync preencher bitrix_id.
+  - Evidência: Query: icp_data com bitrix_id não nulo = 0. bitrix24-sync responde 503 'BITRIX24_DOMAIN not configured' (net._http_response 05/12).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2234** [dono] (Tela/front) Conferir no painel se EVOLUTION__, N8N_API_KEY e VAPID__ estão cadastrados. As functions de push já estão deployadas.
+  - Evidência: send-push-notification e push-subscribe estão ACTIVE. push_subscriptions tem 0 linhas. Daqui não dá para ler os secrets.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2237** [dono] (Processo/docs) Secrets BITRIX24_* e um token persistido e renovado.
+  - Evidência: bitrix24-oauth está ACTIVE. portfolio_settings tem 0 linhas. bitrix24-sync dá 503 'BITRIX24_DOMAIN not configured' em 05/12.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2246** [dono] (Tela/front) Twilio e elevenlabs-stt já estão deployadas. Falta cadastrar credenciais Twilio (channel_credentials está vazio) e decidir o provedor de assinatura digital, que segue desabilitada.
+  - Evidência: twilio-* e elevenlabs-stt estão ACTIVE. channel_credentials tem 0 linhas. useDigitalSignatures.ts:125 lança DIGITAL_SIGNATURE_INTEGRATION_MESSAGE.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2247** [dono] (Banco) Credenciais Bitrix24 em produção e uma sync bem-sucedida.
+  - Evidência: Cron 48 roda de hora em hora e recebe 503 'BITRIX24_DOMAIN not configured' (net._http_response 05/12). bitrix24_sync_logs: 836 linhas, todas 'error'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2249** [dono] (Tela/front) Credenciais Bitrix24 para o OAuth fechar; opcionalmente uma entrada no menu lateral.
+  - Evidência: As rotas /bitrix24 existem (AppRoutes.tsx:955,959). grep bitrix em sidebarMenuData.ts dá 0. bitrix24-sync responde 503 por falta de secret.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2250** [dono] (Processo/docs) Secrets BITRIX24_* e logs com status de sucesso.
+  - Evidência: bitrix24_sync_logs: status 'error' 836x, a última em 23/11 'Bitrix24 credentials not configured'. Depois do #619 a função passou a devolver 503 sem gravar log.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2251** [dono] (Processo/docs) Secret configurado e uma chamada real bem-sucedida ao Bitrix24.
+  - Evidência: net._http_response 05/12 00:17, 01:17 e 02:17: todas 503 'BITRIX24_DOMAIN not configured'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F2253** [dono] (Processo/docs) test-integration-connection já está deployada. Falta cadastrar uma conexão com um Supabase externo real (credenciais) e registrar uma chamada bem-sucedida.
+  - Evidência: test-integration-connection e external-db-bridge estão ACTIVE. integration_connections = 0 e integration_health_checks = 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2258** [dono] (Edge function) Tudo: conector ERP, credenciais, mapeamento, cron e UI.
+  - Evidência: grep -rliE 'totvs|zapier|...' em src e supabase/functions dá 0. ls supabase/functions | grep -i erp dá 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2264** [dono] (Tela/front) Marcar P080 no checklist. Faltam credenciais Twilio e a decisão sobre o provedor de assinatura digital. Twilio e elevenlabs-stt já estão deployadas.
+  - Evidência: HANDOFF_..._2026-08-30.md:391 continua '- [ ] P080'. twilio-* e elevenlabs-stt estão ACTIVE. channel_credentials = 0. useDigitalSignatures.ts:125 segue com a mensagem de indisponível.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2265** [dono] (Tela/front) As duas funções estão deployadas, mas a sincronização de cotações nunca deu certo. receive-quote-sync recusa todo POST (401 HMAC ou 405) e receive-quote-webhook não recebe nenhum POST. Falta alinhar QUOTE_SYNC_WEBHOOK_SECRET/API_KEY e o método/URL com o sistema que envia (Promo V4).
+  - Evidência: Todas as 1451 linhas de quote_sync_inbound_log são method_not_allowed/405. function_edge_logs em 24h: receive-quote-sync 472x401, 118x405 e os únicos 200 são OPTIONS. receive-quote-webhook teve só 1 OPTIONS e nenhum POST.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5481** [dono] (Banco) Executar drop com snapshot _tomb_ (aval do dono, irreversível) ou registrar decisão de manter.
+  - Evidência: Sem escritor/leitor em src/functions (só migrations); prod 0 linhas; pg_tables ilike '%tomb%' → null; DEAD_TABLES.md:47 lista, remoção depende do dono (l.100-101).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6321** [dono] (Banco) Cadastrar os secrets BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET. Confirmado que continuam ausentes.
+  - Evidência: net._http_response 05/12 02:17: bitrix24-sync 503 {'error':'BITRIX24_DOMAIN not configured'}, se repetindo a cada hora pelo cron 48.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **F6322** [dono] (Tela/front) Confirmar SLACK_ALERT_WEBHOOK_URL e SLACK_WEBHOOK_URL e uma notificação real.
+  - Evidência: _shared/alert-escalation.ts:185 lê SLACK_ALERT_WEBHOOK_URL. net._http_response não tem nenhuma resposta citando slack. Daqui não dá para ler os secrets.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2377** [dono] (Processo/docs) Secrets BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET
+  - Evidência: bitrix24_sync_logs: 836 com status error, último 2026-11-23, e nada depois; nenhum token gravado. Os secrets em si não são legíveis.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+  - Observação: era paralisado_bloqueado; dono decidiu tirar o Bitrix24 (28/11)
+- **L2440** [dono] (Edge function) PR #967 aberta: webhooks de saída com produtor real (fila webhook_outbox), resgate da #884
+  - Evidência: mergeable=blocked, 12 commits, último 05/12 03:28. Banco: pg_tables webhook_outbox=0; supabase/functions/webhook-outbox-drain não existe na main. Hoje só test.ping é entregue.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: webhook-outbox-drain usa getServiceClient e cron 270 succeeded, mas webhook_outbox=0 e webhook_deliveries=0 (nada entregue ainda); deploy NÃO VERIFICÁVEL.] avançou hoje (#967 d5e21f8): webhook_outbox (tables/public/webhook_outbox.md), 4 triggers produtores (triggers.md:31,86,298,366), claim/finish existem. Mas o cron 270 webhook-outbox-drain falha 'internal_edge_job_not_allowed' (cron-runs.md:560-566): nada é entregue. Deploy de webhook-outbox-drain/dispatch-webhook NÃO VERIFICADO.
+
+## Outros (10)
+
+- **E014** [media] [dono] (Tela/front) Aprovação comercial marca 'approved' mesmo se a escrita da mudança (sales_goals/race_scoring_rules/salesperson_commission_configs) falhar: os três awaits não checam error [depende do dono]
+  - Evidência: src/pages/admin/AdminComercial.tsx:248-283 await supabase.from(...).upsert/update sem ler error; :305-309 atualiza a solicitação depois
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#047 (A-136) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado: AdminComercial.tsx:248-285. Os três upserts/updates (sales_goals, race_scoring_rules, salesperson_commission_configs) e o insert em audit_logs não leem error; o update da solicitação para 'approved' (:305-309) roda mesmo assim. Os onConflict batem com as constraints, então a falha só acontece em caminho de erro (RLS, rede). commercial_approval_requests tem 0 linhas (stats.md:274), o fluxo nunca foi usado. Entrega errado só parcialmente, por isso media. || CONFIRMA: Confirmado: AdminComercial.tsx:248-283 faz upsert/update em sales_goals, race_scoring_rules e salesperson_co
+- **E020** [baixa] [dono] (Tela/front) Markup médio ainda é média aritmética de percentuais, não ponderada pela receita: venda de R$200 com 300% pesa igual a uma de R$20 mil com 10% [depende do dono]
+  - Evidência: src/lib/bi/markupOverviewHelpers.ts:61-63 list.reduce(a+b)/list.length; src/lib/markupHelpers.ts:151-153 sum/known.length
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#073 (A-138) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. src/lib/bi/markupOverviewHelpers.ts:61-64 faz list.reduce(a+b)/list.length e src/lib/markupHelpers.ts:151-153 faz sum/known.length: média simples, sem peso pela receita. grep de 'ponderad|weighted' em src/lib/bi e markupHelpers não achou nada. O agregado de rentabilidade sai distorcido, mas o alerta por venda continua certo. Média está adequada. || CONFIRMA: Código confirmado: markupOverviewHelpers.ts:61-63 e markupHelpers.ts:151-153 fazem média simples de percentuais. Nenhum commit recente nesses arquivos e nada equivalente no itens.csv. Porém é uma escolha de definição
+- **E033** [baixa] [dono] (Tela/front) /vendedor/:id continua só autenticado (sem papel) e o id da URL vai cru para filtros .or() do PostgREST; o painel financeiro de qualquer vendedor depende só da RLS [depende do dono]
+  - Evidência: src/routes/AppRoutes.tsx:262 <Route path="/vendedor/:id"> sem Manager; src/pages/VendedorDashboard.tsx:78,87,94 .or(`salesperson_id.eq.${id},…`)
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#115 (A-82) · Verificação: contestado (2 céticos)
+  - Observação: [14/12 avançou em #1295 (2b7d17b): O id cru no .or() foi resolvido: src/pages/VendedorDashboard.tsx:61 barra com ehUuid antes de consultar (UUID_RE ancorado em src/lib/ops/saudeOperacional.ts:542), e :227/:289-291 mostram 'Identificador de vendedor inválido'. Segue aberto o controle por papel, que depende do dono: src/routes/AppRoutes.tsx:271 monta <Route path="/vendedor/:id"> sem guarda de papel.] CONFIRMA: Confirmado no código: AppRoutes.tsx:262 monta /vendedor/:id sem <Manager>, e VendedorDashboard.tsx:78,87,94 interpola o id cru no .or(). Mas o vazamento não acontece. No snapshot, a RLS de sales (policies.md:727-736) só deixa o vendedor ver as próprias vendas (salesperson/sdr/closer = ele) e admin/manager ver tudo. sales_goals (policies.md:745) segue a mesma regra. Um vendedor que abre o painel de outro recebe vazio, e um id adulterado no .or() não passa da RLS. Sobra defesa em profundidade, sem prejuízo ao negócio: baixa. || REFUTA: Não há efeito real. A rota /vendedor/:id existe se
+- **E049** [baixa] [dono] (Banco) Hooks de BI, closer/vendedor e cliente seguem trazendo sales inteira para agregar no navegador, sem RPC de agregação [depende do dono]
+  - Evidência: src/hooks/bi/useBICloser.ts:273, useBISDR.ts:147 .from('sales') sem agregação no banco
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#164-166 (A-24) · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado no código: useBICloser.ts:272-289 e useBISDR.ts:146-161 buscam linhas de sales e somam no navegador, sem RPC. O mesmo vale para useABCAnalysis.ts:126 e useBITopClients.ts:48. Mas 'sales inteira' é exagero: as consultas filtram pelo período e por vendedor. Também não vale para 'cliente': useClientBI e useIndustryTrends já usam RPC (get_client_top_products, get_client_seasonality). O impacto real é pequeno: stats.md mostra public.sales com cerca de 960 linhas no total, então não há truncamento em 1000 nem custo relevante. Por isso a severidade cai de media para baixa. Não há
+- **E057** [baixa] [dono] (CI/deploy) continue-on-error saiu do job mas continua no step do release-please: falha da automação de release segue sem alarme [depende do dono]
+  - Evidência: .github/workflows/release-please.yml:37 continue-on-error: true (step release)
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#223 (A-66) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado em .github/workflows/release-please.yml:34-37: o step 'release' (googleapis/release-please-action) mantém continue-on-error: true. O comentário diz que isso é intencional e que só o disparo do deploy ficou intolerante. Se o release-please falhar, o workflow termina verde e sem alarme. Nada parecido em itens.csv (CI-06 trata outra coisa). Severidade baixa mantida: afeta só o alarme de automação. || CONFIRMA: Confirmado: .github/workflows/release-please.yml:37 mantém continue-on-error: true no step do release-please (o comentário em :35-36 diz que é intencional). Se a action
+- **E063** [baixa] [dono] (Banco) enforce_status_transition continua liberando escrita de service_role/cron sem validar transição (escritas de sistema fora da máquina de estados) [depende do dono]
+  - Evidência: snapshot functions/public/enforce_status_transition.sql:7-15 RETURN NEW antecipado para service_role
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#247 (A-20) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado no snapshot functions/public/enforce_status_transition__12ae32cb1ec02d01.sql:10-12: o IF current_user NOT IN ('authenticated','anon') THEN RETURN NEW libera service_role, postgres e também RPCs SECURITY DEFINER sem validar a transição. Triggers ativos em sales e commissions (triggers.md:104,293). O comentário mostra que o desvio é proposital. Não há evidência de transição inválida feita por escritor de sistema. É risco de projeto que depende do dono, não defeito observado: baixa. || CONFIRMA: Confirmado no snapshot functions/public/enforce_status_transition__12ae32cb1ec02d
+- **E065** [baixa] [dono] (Processo/docs) Bucket avatars continua público; decisão do dono pendente [depende do dono]
+  - Evidência: contexto storage.md: avatars público = sim
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#252 (A-23) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. No snapshot, storage.md:7 mostra que o bucket avatars está público ('sim', 5 MB, só imagem). A etapa 252 continua aberta em docs/qa/05-PROGRESSO.md:296 ('[ ] 252 ... APROV'). docs/qa/04-PLANO.md (etapa 252, achado A-23) diz que a visibilidade é decisão do dono: manter público é aceitável, e fechar exige trocar a exibição por URL assinada. Em itens.csv o bucket só aparece em listagens (F1155, F2989), sem item sobre ele ser público. Baixa está correto: é foto de perfil, dado pessoal de pouco risco. || CONFIRMA: Confirmado. O snapshot storage.md:7 mostra o bucket avatars com
+- **F2330** [dono] (Processo/docs) Montar o lote de remoção (evidência, impacto, rollback, backup por item) e registrar aprovação/rejeição nominal do dono.
+  - Evidência: STATUS_100_ETAPAS_2026-08-30.md:262 '🔶 Aguarda lote' (inalterado); find docs -iname '*lote*remo*' → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2450** [dono] (Processo/docs) PR #784 (Dependabot leaflet.markercluster 2.0.0) parada há 4 dias com check bloqueado
+  - Evidência: mergeable=blocked; último commit 30/11 06:08 (atualização do deno.lock). É bump major, então a regra 4 exige avaliação.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+- **L2451** [dono] (Processo/docs) PR #793 release-please 1.12.0 aberta desde 01/12
+  - Evidência: mergeable=blocked, regenerada pelo bot em 05/12 01:09. Branch de bot: somente leitura para agente (§5.2).
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+
+## Pipeline e leads (14)
+
+- **R076** [alta] [dono] (Edge function) Regra: SLA de primeiro contato do lead: em quantas horas o lead novo tem de receber o primeiro contato, contado a partir de quando e para quais status. Problema: Há quatro definições diferentes e nenhuma fonte diz qual vale. (1) Edge check-lead-sla, rodada pelo cron a cada 15 min: 8h (app_config 'sla.lead_critical_hours') contadas desde a ÚLTIMA atividade (ou created_at), para todo status aberto (pending, lead, prospecting, qualified, proposal, negotiation). Mede 'sem contato recente', não primeiro contato. Só avisa um notifyEmail, que o cron não envia; a UI promete 'notifica os responsáveis' e o e-mail do vendedor é lido mas não é usado. (2) LeadSLAMonitor, na tela SDR: 24h ('sla.lead_response_hours') até a PRIMEIRA atividade, só para status='pending' e só os últimos 100. 'lead' e 'prospecting' ficam de fora. (3) sla_policies (seed 20261202190000): stage 'lead' com 72h e aviso em 48h, 'Lead novo deve ser contatado em até 3 dias', contadas desde a entrada no estágio. (4) useDealSLAs no front: 'lead' com 24h e escalonamento em 12h (ver achado próprio).. Efeito: O mesmo lead aparece em dia numa tela, atrasado em outra e crítico no alerta. O gestor não tem um número oficial de 'tempo de resposta ao lead' para cobrar do time, e ninguém recebe o alerta de 8h.
+  - Evidência: supabase/functions/check-lead-sla/index.ts:85-93 (8h app_config), :103 (status abertos), :138-139 (última atividade), :162 (só notifyEmail); src/components/admin/BackendAutomationMonitor.tsx:41-42 ('notifica os responsáveis'); src/components/analytics/LeadSLAMonitor.tsx:22-27 (status='pending', limit 100), :39-49 (24h), :50-55 (primeira atividade); supabase/migrations/20261001214000_app_config_sla_xp.sql:51-52 (8 e 24); supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql:32 ('lead',72,48); src/hooks/useDealSLAs.ts:16 ('lead',24h); snapshot cron.md:42 (check-lead-sla-15min, sem body)
+  - Fonte: regras-de-negocio:leads · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (relacionado a F2390 e F5549, que tratam só do e-mail que não sai e do cron da RPC); CONFIRMA: Três das quatro definições se confirmam. (1) check-lead-sla/index.ts:87-93 usa 'sla.lead_critical_hours' com fallback 8; :104 filtra status abertos; :139-140 conta desde a última atividade ou created_at. O e-mail só sai com notifyEmail (bloco 'if (violations.length > 0 && resendApiKey && notifyEmail)'), e o cron (cron.md:81, trigger_internal_edge_job sem body) não manda nenhum. salesperson_email é lido mas não é usado. BackendAutomationMonitor.tsx:41-42 promete 'notifica os responsáveis'. (2) LeadSLAMonitor.tsx:22-27 usa .eq('status','pending') com .limit(100) e 24h vindas de 'sla.lead_response_hours', contadas até a primeira atividade. (3) A migration 20261202190000:32 grava 'lead
+- **R080** [media] [dono] (Tela/front) Regra: Faixa de temperatura do lead (Quente/Morno/Frio) por score. Problema: O limite de 'quente' muda conforme a tela. LeadScoringDashboard, PipelineBoard e FollowUpLeadCard usam Hot com 80 ou mais. O painel SDR (useSDRMetrics), o filtro avançado ('Quente (Score > 75)') e LeadScoreBreakdown usam 75 ou mais. O SDR ainda tem uma 4ª faixa 'frozen' abaixo de 25, que o resto não tem. Nenhum doc define o corte.. Efeito: A contagem de leads quentes no painel do SDR não bate com a da tela de Lead Scoring. Lead com score entre 75 e 79 é quente para o SDR e morno para o gestor.
+  - Evidência: src/hooks/useLeadScoring.ts:195-200 e :235-240 (80/50); src/components/lead-scoring/LeadScoringDashboard.tsx:86,129 ('81-100 (Hot)'); src/hooks/useSDRMetrics.ts:161-162 e :301-304 (75/50/25); src/components/sdr/SDRAdvancedFilters.tsx:152; src/components/sdr/LeadScoreBreakdown.tsx:120
+  - Fonte: regras-de-negocio:leads · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. useLeadScoring.ts:195-200 e :235-240 usam 80/50. LeadScoringDashboard.tsx:129 mostra '81-100 (Hot)'. FollowUpLeadCard.tsx:109 usa >= 80. useSDRMetrics.ts:160 usa >= 75, e :301-304 usa 75/50/25 mais 'frozen'. SDRAdvancedFilters.tsx:152 diz 'Quente (Score > 75)'. LeadScoreBreakdown.tsx:120 usa >= 75. NÃO VERIFICADO: que nenhum doc defina o corte. || CONFIRMA: Confirmado e alcançável. Usam 80 ou mais: useLeadScoring.ts:195-200 e :235-240, e LeadScoringDashboard.tsx:129 ('81-100 (Hot)'). Usam 75 ou mais: useSDRMetrics.ts:161 e :301-304 (este com a faixa 'frozen' abaixo de 25), SDRAdvancedFilters.tsx:152 ('Score > 75') e LeadScoreBreakdown.tsx:120. Esses componentes são impo
+- **R094** [media] [dono] (Banco) Regra: Deduplicação de cliente e lead: quando dois cadastros são a mesma pessoa ou empresa (telefone, e-mail, CNPJ). Problema: Há três regras de 'mesmo telefone' que não batem. (1) No banco, o índice único ux_clients_phone compara o texto cru, então '(11) 99999-0000' e '11999990000' convivem. (2) A tela de deduplicação (useDeduplicationScan) agrupa pelos últimos 8 dígitos, o que junta números de DDD diferentes. (3) O opt-out usa canonical_phone_key (11 dígitos, sem DDI 55). O CNPJ, chave natural em B2B de brindes, não tem unicidade e não é usado no scan. O scan também não filtra deleted_at.. Efeito: O mesmo cliente pode ser cadastrado duas vezes com o telefone em formatos diferentes, ou com o mesmo CNPJ. Já a tela de duplicados pode sugerir mesclar empresas diferentes que só coincidem nos 8 últimos dígitos.
+  - Evidência: snapshot tables/public/clients.md:99 (ux_clients_email lower(email)), :100 (ux_clients_phone sobre phone cru), :85 (idx_clients_cnpj não único); src/hooks/crm/useDeduplicationScan.ts:50-55 (sem filtro deleted_at), :72-77 (slice(-8)); snapshot functions/public/canonical_phone_key*.sql (right(...,11))
+  - Fonte: regras-de-negocio:leads · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (F4000, F5985 e o item sem F-id de merge_clients tratam de outros pontos); CONFIRMA: Confirmado. clients.md:99 tem ux_clients_phone sobre phone cru, e não há trigger de normalização em clients (triggers.md:67-71). clients.md:86 mostra idx_clients_cnpj não único. useDeduplicationScan.ts:51-55 não filtra deleted_at, e as policies de SELECT de clients (policies.md:195,197) também não filtram. :73-77 usa normalized.slice(-8). canonical_phone_key usa right(...,11) sem o DDI 55. O scan não usa CNPJ. || CONFIRMA: Confirmado. Em clients.md, ux_clients_phone é btree (phone) sobre o texto cru (:99) e ux_clients_email usa lower(email) (:98). idx_clients_cnpj não é único (:86). useDeduplicationScan.ts:52-55 não filtra deleted_at e não usa cnpj; :74-77 agrupa por normalized.sli
+- **F2375** [dono] (Edge function) Contratar/integrar fornecedor de base de empresas/LinkedIn.
+  - Evidência: grep -i 'api.linkedin|proxycurl|apollo.io|lusha|sales.?navigator' src supabase/functions → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2376** [dono] (Banco) Fonte externa de intent/news + edge com cron gravando em buying_signals + UI por conta.
+  - Evidência: Banco: public.buying_signals 0 linhas. grep "'buying_signals'" em src/functions → só chave JSON em analyze-conversation:81 e contract_test; nenhum from('buying_signals').
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2377** [dono] (Edge function) Edge de verificação de e-mail com provedor externo e status no contato.
+  - Evidência: grep -i 'hunter.io|zerobounce|neverbounce' src supabase/functions → 0; nenhuma function verify-email.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2379** [dono] (Edge function) Contratar fornecedor (com base legal LGPD), trocar o 503 pela chamada real e gravar em enriched_company_intelligence.
+  - Evidência: supabase/functions/enrich-lead/index.ts (inalterado) responde 503 'enrichment_provider_not_configured' (linhas ~42-46).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2380** [dono] (Edge function) Integração oficial LinkedIn Sales Navigator (contrato).
+  - Evidência: grep -i 'sales.?navigator|api.linkedin' src supabase/functions → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2381** [dono] (Edge function) Fornecedor de people intelligence, tabela de mudança de cargo e alertas.
+  - Evidência: grep -i 'job.?change' src supabase/functions → 0; nenhuma tabela de mudança de cargo.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2382** [dono] (Edge function) Edge com Twilio Lookup (custo por consulta) chamada ao salvar contato.
+  - Evidência: grep -i 'lookups.twilio|twilio.*lookup' src supabase/functions → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2397** [dono] (Edge function) Coletor + provedor de reverse-IP para resolver empresa e popular website_visitor_logs.
+  - Evidência: Tabela website_visitor_logs 0 linhas; grep 'website_visitor|deanonym' src supabase/functions → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3766** [dono] (Edge function) Base pesquisável de empresas/contatos (tabela RLS, hook, tela) — exige fonte de dados externa paga.
+  - Evidência: grep company_database src supabase/functions → 0; enriched_company_intelligence = 0 linhas no banco 05/12, sem escritor.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5546** [dono] (Banco) O código está ligado (CRUD na UI e trigger ativo), mas falta cadastrar regras reais. Com 0 regras, nenhum lead é atribuído: lead_assignments continua com 0 linhas.
+  - Evidência: LeadRoutingPage.tsx:27,268 RoutingRuleDialog; useLeadRoutingEngine.ts:104-150 insert/update/delete; trigger trg_auto_assign_lead_on_sale ativo (O). Banco: lead_routing_rules=0, lead_assignments=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2368** [dono] (Processo/docs) UF do cliente para roteamento
+  - Evidência: information_schema: clients/accounts sem coluna state/uf/estado.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+
+## SDR, cadências e e-mail (11)
+
+- **E037** [baixa] [dono] (Tela/front) Duas versões do funil de prospecção continuam coexistindo com recortes diferentes [depende do dono]
+  - Evidência: src/hooks/sdr/useProspectingFunnel.ts e src/hooks/useSDRMetrics.ts existem; consumidor src/components/sdr/ProspectingFunnel.tsx:16
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#134 (A-98) · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado: existem src/hooks/sdr/useProspectingFunnel.ts, com todas as vendas, e useProspectingFunnel em src/hooks/useSDRMetrics.ts:214, com recorte de 90 dias. O único consumidor, ProspectingFunnel.tsx:1, importa a versão de hooks/sdr; a de useSDRMetrics não tem consumidor. Na tela não há divergência: é código morto duplicado, limpeza. || REFUTA: É código morto. A cópia de useProspectingFunnel em useSDRMetrics.ts:214 não tem nenhum import (os imports de useSDRMetrics usam useSDRMetrics, PeriodFilter, useLeadTemperatureDistribution e useHourlySuccessProbability). Só a versão de src/
+- **F2453** [dono] (Tela/front) Secret configurado, mas falta confirmar a entrega real. O SDK resend@2 devolve {data,error} sem lançar exceção, e o código ignora o retorno e grava 'sent' sempre. Conferir no painel do Resend ou checar o error.
+  - Evidência: sdr-consecutive-alerts/index.ts:301-313 e :474-487 fazem 'await resend.emails.send(...)' sem ler .error e gravam status 'sent'. Domínio não verificado ou chave inválida também ficaria 'sent'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2466** [dono] (Edge function) Tudo: OAuth Google/Microsoft, functions de sync e armazenamento de tokens.
+  - Evidência: ls supabase/functions | grep -iE 'gmail|outlook' → 0 (176 functions deployadas, nenhuma de sync de e-mail).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2469** [dono] (Tela/front) Ligar no painel do Resend o tracking de abertura e clique e a assinatura do webhook. O código já trata os eventos.
+  - Evidência: inbound-email-webhook ACTIVE; email_tracking_events = 0 linhas em 05/12.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2470** [dono] (Processo/docs) Mesmo de F2469: o webhook do provedor nunca entregou evento.
+  - Evidência: email_tracking_events=0. email_logs=120, mas todas são de function_name 'sdr-consecutive-alerts', nenhum evento de ingestão.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2475** [dono] (Tela/front) Falta prova de envio real. O código grava status 'sent' sem conferir o retorno {data,error} do resend@2, que não lança exceção em erro de API. Não há id do provedor salvo. É preciso checar o retorno ou o painel do Resend.
+  - Evidência: sdr-consecutive-alerts/index.ts:2 npm:resend@2; :474-489 await resend.emails.send(...) e insere status 'sent' sem checar error; email_logs: só essa function, metadata sem id do provedor.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3793** [dono] (Edge function) Continua sem redirecionador próprio e sem reescrita de links. O clique depende do click tracking do Resend, que tem de ser ligado no painel. email_tracking_events segue com 0 linhas.
+  - Evidência: ls supabase/functions | grep redirect|click → só twilio-click-to-call; _shared sem wrapLinks/redirect; select count(*) from email_tracking_events = 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2367** [dono] (Banco) Cadências: zero cadência/regra (conteúdo dos toques)
+  - Evidência: Prod: cadences=0, cadence_enrollment_rules=0, prospect_cadences=0. auto-enroll-cadence não tem job em cron.job.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 321cb70: 20261213090000 está aplicada (migrations.md:788) e semeia a cadência 'Follow-up de Orçamento — 4/24/48 h úteis' com 5 passos (colunas offset_hours/prioridades/encerra_cadencia em tables/public/cadence_steps.md:33-35). A contagem de linhas não dá para conferir: stats.json est_rows=0 sem analyze. cadence_enrollment_rules continua sem regra, e o agendamento em horas e o encerramento no 7º dia dependem do deploy da edge process-cadence-tasks (deploy.yml só roda por dispatch ou tag; edge-functions.md do snapshot vazio, deploy NÃO VERIFICADO).]
+- **L2371** [dono] (Banco) Mapeamento lead→sales no sequence-runner
+  - Evidência: sequence-runner/index.ts:364,438 lê leads de sales; cron sequence-runner-5min ativo. Falta o dono decidir o comportamento.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2378** [dono] (Processo/docs) BULK_EMAIL_FROM / ALERT_FROM_EMAIL
+  - Evidência: email_logs: 120 'sent', 10-20 por dia até 2026-12-04, o que sugere remetente ativo; os secrets não são legíveis por SQL.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2456** [dono] (Tela/front) Rastreio de clique/abertura da Resend não ligado no painel
+  - Evidência: O doc diz que falta ligar o rastreio de clique do domínio e os eventos email.clicked/opened no painel da Resend, que não tem API nem MCP. Não dá para medir daqui.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+
+## Segurança, LGPD e acesso (83)
+
+- **R135** [critica] [dono] (Banco) Regra: Só entra no CRM quem a empresa convida. A ADR-001 diz que todo usuário novo vira vendedor (salesperson) automaticamente.. Problema: O cadastro público continua aberto: o QA mediu disable_signup=false e a etapa 001 está ABERTA. Ninguém controla quem é aprovado: o trigger dá o papel salesperson a qualquer conta nova e não existe restrição de domínio de e-mail. As policies de criador permitem que essa conta crie clientes e pedidos próprios. O item F2532 do catálogo parte de uma premissa falsa ('Ninguém se cadastra sozinho (decisão de produto)'). Na prática, a decisão de fechar o cadastro e ter convite pendente com o dono.. Efeito: Qualquer pessoa da internet que crie uma conta e confirme o e-mail entra como vendedor. Ela vê as telas internas e consegue criar clientes e pedidos. Ao mesmo tempo, a base de auditoria registra que isso não acontece.
+  - Evidência: Banco: snapshot functions/private handle_new_user_role → INSERT user_roles (NEW.id,'salesperson'); repo supabase/migrations/20251214103344_*.sql:86-103. policies.md:194 clients 'Users can insert own clients' (auth.uid()=user_id) e :541 orders 'Users insert own orders' (auth.uid()=user_id). Docs: docs/qa/03-ACHADOS.md:380-406 (A-01, GET /auth/v1/settings → disable_signup:false); docs/qa/04-PLANO.md:130-170 (Etapa 001); docs/qa/05-PROGRESSO.md ~340 ('001 — fechar cadastro público | ABERTA'); docs/decisions/ADR-001-rbac-three-roles.md:13-18. Catálogo: itens.csv:1795 (F2532) afirma o contrário. NÃO VERIFICADO ao vivo nesta sessão (API Supabase proibida).
+  - Fonte: regras-de-negocio:acesso · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (contradiz F2532); CONFIRMA: Confirmado no snapshot: functions/private/handle_new_user_role__12ae32cb1ec02d01.sql faz INSERT user_roles (NEW.id,'salesperson') sem condição; triggers.md:5 on_auth_user_created_role AFTER INSERT ON auth.users. policies.md:194 clients INSERT (auth.uid()=user_id) e :541 orders INSERT (auth.uid()=user_id). docs/qa/03-ACHADOS.md:384-386 registra GET /auth/v1/settings → disable_signup:false; docs/qa/05-PROGRESSO.md:340 '001 — fechar cadastro público | ABERTA'. itens.csv:1795 (F2532) afirma 'Ninguém se cadastra sozinho (decisão de produto)', o que contradiz a configuração medida. Ressalva: o snapshot auth.md diz 'Configuração indisponível', então disable_signup=false vem só do QA, sem
+- **R155** [alta] [dono] (Tela/front) Regra: Destinatário e limites de alerta (notification_preferences) são configuração do gestor.. Problema: Cada edge lê a tabela de um jeito. activity-goal-alerts pega a 1ª linha ativa sem ordem (limit 1), e um destinatário arbitrário recebe tudo. sdr-consecutive-alerts usa o MENOR consecutive_days_threshold de todas as linhas, então a linha de qualquer usuário muda a regra para todos. create-stagnant-tasks pega a 1ª linha sem filtro de is_active (comentário diz 'o que o gestor configurou'). access-denied-alerts manda alerta de segurança a TODOS os e-mails da tabela. No front, SDRAlertHistory faz 'update all rows', mas a RLS limita à linha do próprio usuário: a tela diz 'Threshold atualizado' e a regra efetiva não muda.. Efeito: Não fica claro quem recebe cada alerta nem qual limite vale. Qualquer vendedor que salvar preferências passa a receber alertas de segurança e pode mudar o gatilho de alerta de SDR da equipe toda.
+  - Evidência: Edge: activity-goal-alerts/index.ts:200-205 (limit 1, sem order); sdr-consecutive-alerts/index.ts:409-415 (order asc, limit 1 = mínimo global); create-stagnant-tasks/index.ts:52-56,67 (sem is_active, limit 1); access-denied-alerts/index.ts:326-336 (todos os e-mails ativos somados aos admins). Front: src/components/sdr/SDRAlertHistory.tsx:56-62 (lê limit 1), :69-75 (update .neq id zero, 'Update all rows'). Banco: notification_preferences.md policies só user_id = auth.uid() e sem índice único por usuário.
+  - Fonte: regras-de-negocio:comunicacao_lgpd · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. activity-goal-alerts/index.ts:199-205: is_active, limit 1, sem order. sdr-consecutive-alerts/index.ts:409-415: order asc, limit 1, ou seja o mínimo global. create-stagnant-tasks/index.ts:52-56: limit 1 sem is_active, e o comentário em :67 fala no 'que o gestor configurou'. access-denied-alerts/index.ts:326-336 soma todos os e-mails ativos aos dos admins. SDRAlertHistory.tsx:56-62 lê com limit 1, e :69-75 faz update .neq(id zero) com o comentário 'Update all rows'. As policies UPDATE/ALL da tabela usam só user_id = auth.uid(), então o update atinge só a linha do próprio usuário. Mesma ressalva: a tabela está com 0 linhas hoje. || CONFIRMA: Há efeito alcançável hoje. SDRA
+- **E007** [media] [dono] (Banco) deal_health_history já está escopada; faltam deal_probability_scores, deal_stage_transitions, forecast_snapshots e forecast_accuracy (SELECT USING true para todo autenticado) [depende do dono]
+  - Evidência: snapshot policies.md: deal_health_history SELECT owner/admin/manager; as outras 4 têm 1 policy `true` cada
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#020 (A-43) · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: As policies conferem: deal_probability_scores:302, deal_stage_transitions:310, forecast_snapshots:410-411 e forecast_accuracy:402-403 são SELECT `true`/authenticated. As duas de forecast têm 2 policies, não 1, ao contrário do que o achado diz. Mas o efeito real é pequeno ou já catalogado. deal_stage_transitions (~1,4k linhas) já é F4591. deal_probability_scores = 0 e forecast_accuracy = 0 linhas (os produtores falham por cron, F3335/F4459). forecast_snapshots tem só 6 linhas com owner_id. Sobra o vazamento de 6 snapshots por dono, mais risco latente nas outras duas. Não é duplicata t
+- **R140** [media] [dono] (Banco) Regra: Quem pode excluir ou restaurar registros (clientes, negócios, atividades, orçamentos), e o autor da exclusão é registrado pelo servidor.. Problema: Quatro camadas respondem de forma diferente. No front, canDeleteData=isAdmin, só que nenhum componente usa esse valor. O role-permissions.json dá ao gestor deals:delete e clients:delete, mas não activities:delete. A RLS deixa o gestor apagar sales, clients, activities e quotes (is_admin_or_manager). A exclusão lógica é feita por UPDATE direto do cliente com deleted_by: user?.id vindo do navegador. Só activities tem o trigger guard_activity_soft_delete, que força o autor e restringe a restauração. Em clientes, orçamentos, fornecedores e carteira, o dono do registro pode 'restaurar' ou falsificar deleted_by sem guarda.. Efeito: Não está definido quem pode apagar o quê. O gestor apaga tudo, embora a matriz diga que não pode apagar atividades. O registro de quem apagou um cliente ou orçamento pode ser forjado e a lixeira não tem controle, o que fragiliza a auditoria.
+  - Evidência: Front: src/hooks/useUserRoles.ts:169-173 (canDeleteData=isAdmin, sem consumidor); src/config/role-permissions.json (manager deals:delete, clients:delete, sem activities:delete); src/services/clientService.ts:126-134; src/hooks/crm/useClientPortfolio.ts:93; src/hooks/useQuotes.ts:293; src/hooks/activities/useActivities.ts:508; src/hooks/suppliers/useSupplierMutations.ts:68. Banco: policies.md:38 activities admin_delete is_admin_or_manager; :198 clients admin_delete; :762 sales admin_delete; quotes admin_delete_quotes; trigger private.guard_activity_soft_delete só em activities (triggers.md). Teste: src/hooks/rolePermissions.test.ts verifica só promessa→policy.
+  - Fonte: regras-de-negocio:acesso · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: useUserRoles.ts:173 define canDeleteData=isAdmin, e o único outro uso no src é o retorno em :192. role-permissions.json dá ao manager deals:delete e clients:delete, sem activities:delete. policies.md:38, :198, :685 e :762 liberam DELETE com is_admin_or_manager. A exclusão lógica é um UPDATE do navegador com deleted_by: user?.id em clientService.ts:126-134, useClientPortfolio.ts:93, useQuotes.ts:293 e useSupplierMutations.ts:68. Em triggers.md, o único guard de soft delete é guard_activity_soft_delete (:13, só activities); nada parecido existe em clients, quotes, suppliers ou client_portfolio. || REFUTA: Sem efeito real relevante. canDeleteData (useUserRoles.ts:173) não tem consumid
+- **R141** [media] [dono] (Tela/front) Regra: O vendedor vê os clientes da própria carteira. Ao reatribuir um cliente, o antigo responsável perde o acesso.. Problema: Duas regras de visibilidade convivem em clients. A de criador (auth.uid()=user_id) permite ver e editar, e a de carteira (client_portfolio) permite ler. Quando um cliente é reatribuído, o criador original continua vendo e editando, porque user_id não muda. O createClient deixa o front escolher user_id (input.user_id || user.id), e a RLS de insert exige auth.uid()=user_id. O RLS_MATRIX chama isso de 'policies legadas' sem definir qual regra vale.. Efeito: Um vendedor que cadastrou um cliente continua vendo e alterando esse cliente depois que ele foi passado a outro colega. A divisão de carteira não protege o cliente.
+  - Evidência: Banco: policies.md:194 'Users can insert own clients', :195 'Users can read assigned clients' (client_portfolio OR is_admin_or_manager), :196 'Users can update own clients' (auth.uid()=user_id), :197 'Users can view own clients' (auth.uid()=user_id), :193 'Admins and managers can update clients'. Front: src/services/clientService.ts:98-111 (user_id: input.user_id || user?.id). Docs: docs/RLS_MATRIX.md:43 ('carteira própria + policies legadas').
+  - Fonte: regras-de-negocio:acesso · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: policies.md:196 (UPDATE) e :197 (SELECT) usam auth.uid()=user_id, e :195 lê pela carteira (client_portfolio via get_current_salesperson_id). Nenhum trigger em client_portfolio ou clients atualiza clients.user_id na reatribuição (triggers.md:64-71). Assim o criador original mantém a leitura e a edição. clientService.ts:98-111 monta user_id: input.user_id || user?.id. RLS_MATRIX.md:43 diz 'carteira própria + policies legadas' sem fixar a regra. || CONFIRMA: Confirmado. Em policies.md, :196 e :197 dão UPDATE e SELECT por auth.uid()=user_id, e :195 dá leitura pela carteira (client_portfolio), lado a lado. A reatribuição acontece em client_portfolio (AssignClientDialog/usePortfolioSetti
+- **R142** [media] [dono] (Processo/docs) Regra: Margem e custo do pedido ficam ocultos para o vendedor, se o dono assim decidir (DECISOES §11).. Problema: A view sales_with_markup esconde unit_cost, total_cost e margin_amount de quem não é admin ou gestor, mas mostra markup_pct e amount, e com esses dois o custo se calcula. A tabela base sales também pode ser lida, e markup_pct é uma coluna gerada nela. A regra de quem vê margem continua sem decisão do dono.. Efeito: O vendedor consegue calcular o custo e a margem de cada venda, mesmo com a tela aparentemente escondendo esses campos.
+  - Evidência: Banco: views.md sales_with_markup (security_invoker; mascara custo e margem, expõe markup_pct e amount); sales.markup_pct é coluna gerada (tables/sales). Docs: docs/DECISOES_PENDENTES_DO_DONO.md §11. Catálogo: itens.csv:2028 (F2820).
+  - Fonte: regras-de-negocio:acesso · Verificação: contestado (2 céticos)
+  - Observação: relacionado: F2820; CONFIRMA: Em views.md:679+, sales_with_markup mascara unit_cost, total_cost e margin_amount, mas expõe amount e markup_pct, e com os dois o custo se calcula (markup_pct é gerado como (amount-total_cost)/total_cost*100, tables/public/sales.md:58). A situação é mais grave que a descrita: na tabela base sales, grants.md:914 dá SELECT a authenticated sem grant parcial de coluna, e as policies :758/:761 deixam o vendedor ler as próprias vendas com unit_cost e total_cost em claro. A decisão continua pendente em DECISOES_PENDENTES_DO_DONO.md §11 ('Decidir quem pode ver margem'). || REFUTA: A regra ainda não existe: docs/DECISOES_PENDENTES_DO_DONO.md §11, na linha 'Margem e custo na tela do pedido',
+- **R158** [media] [dono] (Edge function) Regra: Supressão por bounce: hard bounce bloqueia o e-mail (problema de entrega). Opt-out (descadastro) bloqueia todos os canais.. Problema: inbound-email-webhook grava hard bounce e reclamação na mesma tabela de opt-out (email_opt_outs). is_recipient_opted_out (usada por send-multichannel-message para WhatsApp/SMS) consulta is_email_opted_out sem olhar o motivo. Resultado: um e-mail digitado errado que dá bounce bloqueia o WhatsApp do cliente pelo telefone. Não há fonte que defina se bounce deve bloquear outros canais.. Efeito: Cliente com e-mail errado no cadastro deixa de receber WhatsApp e SMS sem que o vendedor saiba por quê (o envio responde 'recipient_opted_out').
+  - Evidência: Edge: supabase/functions/_shared/unsubscribe.ts:149-176 (classifySuppression → hard_bounce); inbound-email-webhook/index.ts:344-352 (record_email_opt_out com reason=hard_bounce); send-multichannel-message/index.ts:288-305 (bloqueia o envio se is_recipient_opted_out). Banco: functions/public/is_recipient_opted_out__3250813184c64a68.sql (sem filtro de reason/source); is_email_opted_out__38c8c1c19f94b1a8.sql. Doc: docs/LGPD.md:41-43 fala só de 'lista de supressão'.
+  - Fonte: regras-de-negocio:comunicacao_lgpd · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. inbound-email-webhook/index.ts:344-352 chama record_email_opt_out com _reason = classifySuppression (hard_bounce/complaint/unsubscribe, _shared/unsubscribe.ts:149-176). is_recipient_opted_out → is_email_opted_out olha só email_opt_outs.email, sem filtrar reason ou source. send-multichannel-message/index.ts:288-305 bloqueia o envio (409) quando isso dá true. Um bounce de e-mail bloqueia o WhatsApp e o SMS ao telefone do mesmo cliente. || REFUTA: Sem efeito real: email_opt_outs tem 0 linhas (stats.md:180) e o webhook de e-mail nunca entregou evento (email_tracking_events 0, itens.csv F2470), então nenhum hard bounce foi gravado. outbound_messages 0 (:186) e whatsapp_conve
+- **E046** [baixa] [dono] (Banco) portfolio_settings ainda protege segredo por lista de nomes proibidos (NOT ILIKE '%token%'…); chave nova com outro nome vaza para qualquer autenticado [depende do dono]
+  - Evidência: snapshot policies.md portfolio_settings 'Authenticated users can read non-sensitive portfolio settings' com setting_key !~~* '%token%'…
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#157 (A-117) · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. policies.md:594 tem a policy 'Authenticated users can read non-sensitive portfolio settings', que libera SELECT por lista de nomes proibidos (token, secret, webhook, api_key, password, credential, private). Uma chave sensível com outro nome (ex.: 'bitrix_refresh', 'oauth_code') fica legível por qualquer autenticado. F5437 cita o mesmo filtro, mas o pedido dele é cifrar os tokens; a fragilidade da lista negra é outro ponto, então não é duplicado. Hoje o risco é latente: stats.md indica 0 linhas na tabela, e a memória do usuário registra que o Bitrix24, principal dono de cr
+- **R164** [baixa] [dono] (Banco) Regra: Tratamento da lista de supressão (email_opt_outs) quando o titular pede eliminação.. Problema: docs/LGPD.md diz que, na eliminação, o e-mail em email_opt_outs é trocado pelo tombstone e deixa de suprimir envios. O banco faz o contrário: a função só conta as linhas (email_opt_outs_preserved) e mantém o e-mail real, para que o titular não volte a ser contatado. Doc e banco contradizem um ao outro sobre uma decisão jurídica.. Efeito: O jurídico lê no documento que o e-mail some, mas ele fica guardado. É preciso o dono confirmar qual das duas é a regra e alinhar o texto.
+  - Evidência: Banco: functions/public/anonymize_data_subject__27b00b89e193986b.sql:408-418 (não anonimiza, só conta). Repo: supabase/migrations/20261027140000_lgpd_gamificacao_r3.sql:447. Doc: docs/LGPD.md:76 (lista email_opt_outs como anonimizada), :94-96 (e-mail substituído pelo tombstone).
+  - Fonte: regras-de-negocio:comunicacao_lgpd · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. anonymize_data_subject :408-418 (e a migration r3:447) só conta as linhas (email_opt_outs_preserved) e diz que NÃO anonimiza. docs/LGPD.md lista email_opt_outs como coberta em 'opt-out/preferência' e diz, nas limitações, que o e-mail é trocado pelo tombstone e deixa de suprimir. Doc e banco se contradizem. || REFUTA: É só desatualização de documentação, sem efeito em dado. O banco decide de forma explícita e comentada manter o e-mail (anonymize_data_subject:408-418; migration 20261027140000_lgpd_gamificacao_r3.sql:447), que é o comportamento conservador. email_opt_outs tem 0 linhas (stats.md:180). O texto de docs/LGPD.md:94-96 está obsoleto, mas não muda o que acontece
+- **F2548** [dono] (Processo/docs) Reescrever o histórico (filter-repo/BFG, com force-push na main) ou registrar que as chaves expostas foram rotacionadas. As duas coisas são decisão do dono.
+  - Evidência: git log --all --oneline -- .env → ainda 3 commits (3b8fbe9ae, d0a4a2983, 13c31aa8e); .env não é rastreado hoje.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2551** [dono] (Tela/front) Conferir jwt_exp no painel Auth. A Management API /config/auth não respondeu desta sessão.
+  - Evidência: curl api.supabase.com/v1/projects/usyxf.../config/auth → 'No access token provided'; client.ts mantém autoRefreshToken: true.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2556** [dono] (Tela/front) Ler o valor real do secret ALLOWED_ORIGINS no painel (a API de secrets não respondeu). Se não estiver definido, o fallback do código já cobre o domínio Vercel.
+  - Evidência: GET /v1/projects/.../secrets → 'No access token provided'; cors.ts:24 DEFAULT_ALLOWED_ORIGINS e :62 fallback quando não há configuração.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2563** [dono] (Edge function) Widget hCaptcha ou Turnstile mais options.captchaToken no signIn, e provider ativado no painel GoTrue (exige chave de terceiro).
+  - Evidência: grep -rliE 'captcha|turnstile' em src, supabase/functions, .env.example e config.toml → 0 resultados.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2564** [dono] (Processo/docs) Registrar com data os valores conferidos no painel Auth. O Security Advisor mostra HIBP desligado, contrariando o checklist.
+  - Evidência: grep evidência/data em docs/AUTH_CONFIG.md → 0; get_advisors(security) em 05/12: auth_leaked_password_protection 'Leaked password protection is currently disabled'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2567** [dono] (Processo/docs) Ligar a proteção contra senha vazada no painel Auth (plano pro). A política de senha e a config de MFA seguem sem verificação.
+  - Evidência: Security Advisor (05/12/2026): WARN auth_leaked_password_protection — 'Leaked password protection is currently disabled'; /config/auth inacessível (sem token).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2578** [dono] (CI/deploy) Criar o Environment ci-integration com política de branch e mover para ele SUPABASE_SERVICE_ROLE_KEY, SUPABASE_DB_URL e SUPABASE_ACCESS_TOKEN (é preciso digitar os valores de novo; §5.8).
+  - Evidência: github_list_actions_secrets: os 3 continuam no nível do repo; github_list_environments: copilot, pr-preview, Preview e Production, sem ci-integration.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2592** [dono] (Tela/front) Gerar token Supabase de escopo mínimo no painel do dono e documentar escopo em SECRETS_ROTATION.md.
+  - Evidência: SUPABASE_ACCESS_TOKEN atualizado 2026-12-03 (secrets ao vivo), mas docs/SECRETS_ROTATION.md:17,63 ainda descreve token genérico 'Types drift', escopo não registrado.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2594** [dono] (Processo/docs) Runbook e janela de expurgo do histórico; execução exige autorização do dono (reescreve histórico de repo público).
+  - Evidência: grep -rliE 'filter-repo|bfg' docs (fora auditoria) só acha STATUS_100_ETAPAS_2026-08-30.md; nenhum runbook em docs/runbooks/.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2608** [dono] (Processo/docs) Ligar 'Prevent use of leaked passwords' no Auth (painel ou Management API; GET config/auth deu 401 nesta sessão).
+  - Evidência: get_advisors(security) usyxfpqlsspldubptrdl 05/12: lint auth_leaked_password_protection WARN 'Enable this feature' => HIBP desligado em produção.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2613** [dono] (Tela/front) Registrar as rotações na tabela §4 (data, motivo, downtime); executar rotação real dos secrets de CI.
+  - Evidência: SECRETS_ROTATION.md §4 ainda só 'Nenhuma rotação registrada (2026-10-01)', embora SUPABASE_ACCESS_TOKEN tenha updated_at 2026-12-03 no GitHub — rotação não registrada.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2615** [dono] (Processo/docs) Ler jwt_exp no painel Auth/Management API.
+  - Evidência: GET api.supabase.com/v1/projects/usyxfpqlsspldubptrdl/config/auth → 401 'No access token provided'; config.toml sem jwt_expiry; advisor não cobre.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2624** [dono] (Processo/docs) Ativar HIBP (leaked password protection) no Auth.
+  - Evidência: get_advisors(security) 05/12: auth_leaked_password_protection WARN → desligado. Agora verificável.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2625** [dono] (Processo/docs) Relatório de pen test versionado ou registro formal de risco aceito pelo dono.
+  - Evidência: Procedimento de incidente existe (RUNBOOK.md:87, SECURITY.md); grep pentest/pen test em docs fora de auditoria sem relatório.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2632** [dono] (Processo/docs) Ativar proteção contra senha vazada no Auth.
+  - Evidência: get_advisors(security) 05/12: auth_leaked_password_protection WARN (HIBP off).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2633** [dono] (Processo/docs) Ativar no Auth e corrigir RELEASE_NOTES.md:11 que afirma ativado.
+  - Evidência: get_advisors(security) 05/12 confirma desabilitada (auth_leaked_password_protection WARN); doc diz ativado.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2636** [dono] (Processo/docs) Ler rate limits de Auth no painel/Management API.
+  - Evidência: GET .../config/auth → 401 nesta sessão; config.toml sem [auth] rate_limit.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2637** [dono] (Tela/front) Ler refresh_token_rotation e reuse_interval no painel.
+  - Evidência: config/auth → 401. Indício: auth.refresh_tokens 30d: 480 total, 13 com parent e revoked (rotação parece ocorrer); reuse interval desconhecido.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2641** [dono] (Processo/docs) Decisão do dono sobre visibilidade; corrigir CHANGELOG.md:306 que afirma repo privado.
+  - Evidência: github_get_repo ao vivo: private=false, visibility=public. CHANGELOG.md:306 'Repositório tornado privado'; AGENTS.md declara repo público.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2656** [dono] (Processo/docs) Confirmar no painel (Edge Functions > Secrets) que ELEVENLABS_API_KEY está cadastrado.
+  - Evidência: GET api.supabase.com/v1/projects/usyxfpqlsspldubptrdl/secrets -> 'No access token provided'. net._http_response (desde 04/12 21:14) não tem erro citando ELEVENLABS (0).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2657** [dono] (Banco) Confirmar no painel que LOVABLE_API_KEY está cadastrado (ou invocar função de IA).
+  - Evidência: API de secrets sem token nesta sessão. net._http_response: 0 respostas citando LOVABLE_API_KEY nas últimas ~6h (só prova ausência de erro em chamadas banco->edge).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2662** [dono] (Processo/docs) Confirmar no painel que ADMIN_NOTIFICATION_EMAIL está cadastrado.
+  - Evidência: API de secrets sem token nesta sessão ('No access token provided'); net._http_response sem erro citando ADMIN_NOTIFICATION_EMAIL (0).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2665** [dono] (Processo/docs) Checar Authentication > Providers > Email (min length/complexidade) no painel.
+  - Evidência: GET /v1/projects/usyxfpqlsspldubptrdl/config/auth -> 'No access token provided'; supabase/config.toml segue sem minimum_password_length.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2670** [dono] (Banco) Reconciliar ADR-007 com enforce_telemetry_retention (apaga audit_logs 90d e activity_audit_logs 30d) e definir política para sale_notifications_audit/quote_conversion_audit.
+  - Evidência: ADR-007:17 exclui audit_logs/activity_audit_logs; banco: enforce_telemetry_retention v_ttl_30 inclui activity_audit_logs, v_ttl_90 inclui audit_logs; cron enforce-telemetry-retention-daily ativo 30 3 * * *.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2672** [dono] (Banco) Renovar token do Worker do gateway MCP e revogar o token colado em 13/11 (painel Supabase Access Tokens/Cloudflare).
+  - Evidência: docs/prod-readiness.md:1023 (B8) segue com a pendência; revogação de token não é observável pelo banco nem pelo repo.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2675** [dono] (Processo/docs) Limpeza/registro de PII no histórico do repo público (decisão do dono; reescrever histórico é destrutivo).
+  - Evidência: AGENTS.md:32,66 mantém repo público por decisão; nenhum doc de limpeza de PII do histórico encontrado (grep PII+repo/limpeza em docs/*.md -> 0).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2692** [dono] (Banco) Provedor de SMS (Twilio etc., custo/credencial) ou retirar a opção SMS da UI.
+  - Evidência: Banco: setup_sms_mfa ainda contém o comentário 'Twilio' e não usa gen_random_bytes; UI oferece SMS (src/components/security/MFASetup.tsx:42-52 setupSMS/handleSetupSMS).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Mesma cadeia de F5818: entrega via mfa-sms-code ligada no código, mas bloqueada por setup_sms_mfa + janela de 60s (20261209010000:111-113) e sem canal SMS configurado (channel_credentials=0).]
+- **F2714** [dono] (Processo/docs) Criar uma edge function de envio de SMS de MFA (Twilio, custo por SMS) e chamá-la após setup_sms_mfa.
+  - Evidência: Nenhuma edge de SMS entre as 176 deployadas. O corpo de setup_sms_mfa ainda tem o comentário 'In production: send SMS'. sms_verification_codes tem 0 linhas.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Envio real implementado em supabase/functions/mfa-sms-code/index.ts, mas não verificado ponta a ponta: sms_verification_codes=0 e channel_credentials=0 no snapshot; deploy da function NÃO VERIFICÁVEL (edge-functions.md: Management API desabilitada).]
+- **F2715** [dono] (Tela/front) Trocar por supabase.auth.signInWithOAuth e habilitar o provider Google (client_id/secret do Google), ou remover o botão.
+  - Evidência: useAuthForm.ts:183 ainda chama lovable.auth.signInWithOAuth('google'). auth.identities só tem provider email (7).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2718** [dono] (CI/deploy) Migrar para supabase.auth.signInWithOAuth com o Google habilitado e validar uma identity google.
+  - Evidência: useAuthForm.ts:180-190 usa o wrapper Lovable, que não serve na Vercel. auth.identities: email=7, google=0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2719** [dono] (Banco) Substituir src/integrations/lovable/index.ts por supabase.auth.signInWithOAuth, habilitar o Google e confirmar um login real.
+  - Evidência: lovable/index.ts sem mudança (createLovableAuth). Nenhuma identity google no banco.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2734** [dono] (Processo/docs) Registrar a autorização nominal (gate AUTH-DATA/LGPD) antes de qualquer export de auth.users da origem. É decisão do dono.
+  - Evidência: O grep 'AUTH-DATA' em docs/ só encontra STATUS_100_ETAPAS_2026-08-30.md e as auditorias. Não há registro de autorização.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2741** [dono] (Tela/front) Rotacionar as chaves nos painéis Stripe, Resend, MailerSend e OpenRouter e registrar na §4.
+  - Evidência: docs/SECRETS_ROTATION.md §4 ainda tem só a linha 'Nenhuma rotação registrada até ... (2026-10-01)'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2743** [dono] (Processo/docs) Contratar um pen test externo e versionar o relatório. Tem custo e depende de fornecedor.
+  - Evidência: docs/security/ não existe. O grep 'pentest|pen test' em docs só acha auditorias que citam a pendência.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2756** [dono] (Tela/front) Rotacionar a chave fixa que a migrate-helper usava e registrar na §4.
+  - Evidência: SECRETS_ROTATION.md §4 sem nenhuma rotação. A função não existe mais no repo nem em deploy.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2757** [dono] (Tela/front) Rotacionar a credencial que ficou no histórico Git e documentar.
+  - Evidência: SECRETS_ROTATION.md §4 com 'Nenhuma rotação registrada'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2758** [dono] (Tela/front) Rotacionar ou desabilitar a service_role legada de usyxfpqlsspldubptrdl, atualizar os secrets, rodar smoke e registrar.
+  - Evidência: SECRETS_ROTATION.md §4 sem registro. A rotação exige o dashboard Supabase; a nota do próprio doc diz 'fora do alcance deste PR'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2761** [dono] (Tela/front) Rotacionar a service_role e as chaves antigas e preencher a §4.
+  - Evidência: SECRETS_ROTATION.md §4 segue com uma única linha: 'Nenhuma rotação registrada'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2762** [dono] (Tela/front) Revogar os segredos expostos no histórico Git e registrar com data.
+  - Evidência: SECRETS_ROTATION.md §4 sem registro. Nenhum runbook de expurgo.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2784** [dono] (Banco) Confirmar rotação/invalidação das anon keys dos projetos legados (painel externo); allowlist de scanner documentada.
+  - Evidência: 5 migrations ainda com eyJ (20260418124334, 20260512213243, 20260512214007, 20260726202421, 20260726202545). Prod: 0 cron.job e 0 funções public com literal 'Bearer eyJ'.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 72c88b9: A allowlist do scanner agora está documentada: check-no-committed-service-role.ts:76-80 libera JWT anon em supabase/migrations com motivo escrito. A rotação ou invalidação das anon keys legadas segue pendente com o dono, e os 5 arquivos de migration continuam com o literal eyJ.]
+- **F2797** [dono] (Banco) Confirmar rotação dos anon JWTs legados (painel externo); segredos seguem em _internal_secrets, Vault vazio.
+  - Evidência: grep eyJ em supabase/migrations: 5 arquivos. Prod: vault.secrets = 0 linhas; funções/cron sem literal.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2809** [dono] (Edge function) Prova de rejeição da ACCESS_KEY antiga no projeto de origem.
+  - Evidência: Function removida (14b2750a4, ce2bac704); ausente de supabase/functions; chave segue no histórico git público. Rotação exige painel do projeto de origem.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2811** [dono] (Processo/docs) Confirmar no painel que a service_role antiga foi revogada.
+  - Evidência: Código sem service_role hardcoded (requireSupabaseAdminEnv). Revogação de chave só visível no painel de API keys.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2815** [dono] (Processo/docs) Inventário de consumidores e prova de rejeição da chave antiga.
+  - Evidência: Mesma etapa de F2809: function apagada do repo; chave no histórico; sem acesso ao projeto de origem.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2816** [dono] (Tela/front) Evidência de rotação da service_role no painel.
+  - Evidência: Idêntico a F2811; scripts usam requireSupabaseAdminEnv; rotação só no painel.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2824** [dono] (Banco) Rotação no projeto legado saejqkojleeaxzrslzfg; allowlist de scanner.
+  - Evidência: supabase/migrations/20260418124334_*.sql ainda contém eyJ; sem .gitleaks.toml.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 72c88b9: A allowlist do scanner existe (check-no-committed-service-role.ts:76-80, migrations e role anon, com motivo). A rotação no projeto legado saejqkojleeaxzrslzfg não foi feita, e 20260418124334 segue com o literal.]
+- **F2825** [dono] (Banco) Rotação do token legado; allowlist de scanner.
+  - Evidência: supabase/migrations/20260512213243_*.sql ainda contém eyJ; sem .gitleaks.toml.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 72c88b9: A allowlist do scanner está documentada (check-no-committed-service-role.ts:76-80). A rotação do token legado de 20260512213243 segue pendente.]
+- **F2826** [dono] (Banco) Rotação no projeto origem rapjswienfhkobhlamxb; allowlist.
+  - Evidência: supabase/migrations/20260512214007_*.sql ainda contém eyJ; sem .gitleaks.toml.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 72c88b9: A allowlist está documentada (check-no-committed-service-role.ts:76-80). A rotação no projeto rapjswienfhkobhlamxb segue pendente, e 20260512214007 segue com o literal.]
+- **F2827** [dono] (Banco) Mesma pendência de F2826.
+  - Evidência: supabase/migrations/20260726202421_*.sql ainda contém eyJ.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 72c88b9: Mesmo caso do F2826: a allowlist de migrations está em check-no-committed-service-role.ts:76-80; falta a rotação, e 20260726202421 segue com o literal.]
+- **F2828** [dono] (Banco) Mesma pendência de F2826.
+  - Evidência: supabase/migrations/20260726202545_*.sql ainda contém eyJ.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em 72c88b9: Mesmo caso do F2826: allowlist documentada (:76-80); falta a rotação, e 20260726202545 segue com o literal.]
+- **F2833** [dono] (CI/deploy) Evidência de invalidação da ACCESS_KEY no provedor.
+  - Evidência: migrate-helper ausente do repo e de deploy.yml (grep vazio); chave só no histórico; invalidação exige painel.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2839** [dono] (Banco) Registro da rotação nos projetos legados.
+  - Evidência: Prod: trigger_campaign_health_alert sem 'eyJ'; 0 funções e 0 cron.job com literal. Literais seguem nas 5 migrations históricas.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2840** [dono] (Banco) Rotação dos tokens legados; opcional mover anon_key para Vault.
+  - Evidência: 5 migrations com eyJ; prod vault.secrets = 0 (segue _internal_secrets); função de produção já limpa.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2844** [dono] (Banco) REVOKE TRUNCATE do default ACL de supabase_admin não aplicado (exige suporte Supabase); ledger registra versão sem efeito.
+  - Evidência: SQL pg_default_acl public/r supabase_admin: anon=arwdDxtm, authenticated=arwdDxtm (D=TRUNCATE ainda presente).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2851** [dono] (Tela/front) Reescrever histórico git (filter-repo) do repo público para remover nomes/e-mails reais dos commits antigos.
+  - Evidência: HEAD anonimizado (grep promobrindes em scripts/*.ts → 0; seed-august-sales/seed-race-cars não alterados desde 19/11); histórico b722848dd/648dcc9d4 continua ancestral.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2852** [dono] (Tela/front) Confirmar no painel a revogação da chave do migrate-helper e registrar em SECRETS_ROTATION.md §4.
+  - Evidência: docs/SECRETS_ROTATION.md:128 ainda 'Nenhuma rotação registrada'; função removida do repo.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2895** [dono] (Tela/front) Rotacionar service_role/desativar JWT legado, registrar em SECRETS_ROTATION.md §4, decidir expurgo do histórico.
+  - Evidência: docs/SECRETS_ROTATION.md:128 ainda 'Nenhuma rotação registrada'; HEAD limpo.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2896** [dono] (Tela/front) Rotacionar service_role e registrar; expurgar histórico.
+  - Evidência: docs/SECRETS_ROTATION.md:128 sem rotação; JWT no histórico b722848dd.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2897** [dono] (Tela/front) Rotacionar service_role e registrar; expurgar histórico.
+  - Evidência: docs/SECRETS_ROTATION.md:128 sem rotação; JWT no histórico b722848dd.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2898** [dono] (Tela/front) Rotacionar service_role e registrar; expurgar histórico.
+  - Evidência: docs/SECRETS_ROTATION.md:128 sem rotação; JWT no histórico b722848dd.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2899** [dono] (Tela/front) Rotacionar service_role e registrar; expurgar histórico.
+  - Evidência: docs/SECRETS_ROTATION.md:128 sem rotação; JWT no histórico b722848dd.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3853** [dono] (Banco) Provedor real de SMS e código com gen_random_bytes, ou desativar SMS na UI.
+  - Evidência: setup_sms_mfa sem gen_random_bytes e com comentário Twilio (pg_proc); src/components/security/MFASetup.tsx:42-52 expõe setup/verify SMS.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Código ainda gerado com random() (20261209010000:119), sem gen_random_bytes/CSPRNG; envio real continua inoperante (ver F5818).]
+- **F5810** [dono] (Edge function) Widget de captcha (hCaptcha ou Turnstile) no login e provider ativado no painel Auth. Depende de chave de terceiro e do painel.
+  - Evidência: grep -ril 'captcha|turnstile' em src, supabase/functions, .env.example e config.toml → 0 resultados.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5815** [dono] (Banco) O mapa falso saiu, mas o painel novo tem o sentido invertido. O GeoBlockingManager trata as linhas ativas de geo_blocked_regions como países permitidos (modo whitelist), e o BlockedRegionsPanel mostra essas mesmas linhas como 'regiões bloqueadas'. Além disso, o bloqueio não é aplicado em nenhum lugar: is_country_blocked não é chamada e geo_access_logs nunca é gravada.
+  - Evidência: BlockedRegionsPanel.tsx:36-40 lê is_active=true como bloqueado; GeoBlockingManager.tsx:102,214,245-288 trata como 'Whitelist'; grep is_country_blocked em src e functions = 0; banco: geo_access_logs=0, geo_blocked_regions=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F5852** [dono] (Banco) Criar uma edge function que envie o SMS por um provedor (custo por SMS), ou tirar a opção SMS da UI.
+  - Evidência: Banco: o corpo de setup_sms_mfa ainda tem '-- In production: send SMS via Twilio/etc'. Nenhuma edge com 'sms' entre as 176 deployadas. sms_verification_codes tem 0 linhas. useMFA.ts:245 chama a RPC.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Function mfa-sms-code criada e chamada em useMFA.ts:257, porém o fluxo não entrega SMS (setup_sms_mfa grava código antes; channel_credentials=0).]
+- **F5868** [dono] (Processo/docs) Enviar o SMS de verdade (edge com provedor). Sem isso, verify_and_enable_sms nunca recebe código.
+  - Evidência: setup_sms_mfa só grava o código, sem envio. Nenhuma edge de SMS deployada. sms_verification_codes tem 0 linhas.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Idem F5818: caminho de envio existe mas sempre cai em 'aguarde' no setup; sem provedor configurado em produção.]
+- **F5876** [dono] (Banco) Provedor de SMS real (custo) e verificação TOTP pelo MFA nativo no login.
+  - Evidência: useMFA.ts sem mudança: o enroll é nativo (:170), mas verifyMFA chama verify_mfa_code (:327), que usa o segredo legado. setup_sms_mfa não envia SMS (banco).
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Fluxo de SMS do MFA ligado no código, mas inoperante em produção (setup_sms_mfa stub + regra de 60s; channel_credentials=0).]
+- **F5959** [dono] (Banco) Migration que dropa totp_secret, backup_codes, backup_codes_generated_at e regenera types.ts (drop de dado em produção).
+  - Evidência: Banco: user_mfa_settings ainda tem backup_codes_generated_at,totp_secret,backup_codes; grep DROP COLUMN.*totp_secret em supabase/migrations → 0.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6006** [dono] (CI/deploy) Criar usuário E2E salesperson e os secrets correspondentes, para os cenários FORBIDDEN rodarem.
+  - Evidência: grep 'SALESPERSON_EMAIL|E2E_SALES|E2E_SELLER' em .github e tests dá 0 resultados; o spec continua se pulando quando há bypass.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6307** [dono] (Edge function) A gestão completa fica em /configuracoes, mas é só tela. Nenhuma edge function ou login consulta geo_blocked_regions nem is_country_blocked, então bloquear um país não tem efeito. O switch de whitelist é estado local (useState) e não fica salvo. A lista COUNTRIES é fixa, não aceita qualquer country_code, e a tabela tem o sentido trocado entre bloqueio e whitelist.
+  - Evidência: GeoBlockingManager.tsx:41 lista fixa; :116 useState(true) do modo whitelist; grep geo_blocked_regions em supabase/functions = 0; pg_proc: só is_country_blocked usa a tabela, e não tem chamador
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6323** [dono] (Tela/front) Confirmar no dashboard do Supabase Auth que a senha da conta admin exposta foi trocada.
+  - Evidência: Troca de senha não deixa rastro consultável em leitura via SQL. Nenhum registro em SECRETS_ROTATION.md §4.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2374** [dono] (Banco) Default ACL do supabase_admin dá tudo a anon (PR #570 fechada)
+  - Evidência: pg_default_acl: supabase_admin anon=arwdDxtm/supabase_admin continua em prod.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2380** [dono] (Tela/front) Rotação da senha do admin exposta
+  - Evidência: Não há registro de rotação; a senha não é auditável por SQL.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+- **L2449** [dono] (Processo/docs) PR #570 bloqueada: revogar o TRUNCATE padrão de supabase_admin exige superusuário
+  - Evidência: Corpo da PR: ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin dá 42501, porque postgres não é membro de supabase_admin. Precisa de suporte do Supabase.
+  - Fonte: extra-github · Verificação: reverificado 05/12 (agente cético)
+
+## Telas e UX (transversal) (2)
+
+- **F0883** [dono] (Processo/docs) Projeto nativo (Capacitor ou React Native) e publicação nas lojas. Exige conta de desenvolvedor paga, por isso depende do dono.
+  - Evidência: rg -i 'capacitor|react-native|expo' package.json → 0. O app continua só como PWA.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2384** [dono] (Processo/docs) Hooks citados que nunca existiram (useAICopilot, usePWA etc.)
+  - Evidência: O doc diz que seria construção nova, não recuperação; não há plano nem decisão de fazer.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+
+## Vendas, cotações, pedidos e comissão (29)
+
+- **E017** [alta] [dono] (Banco) Nenhum gatilho revisa commissions quando a venda muda de valor, é cancelada ou recebe exclusão lógica; comissão pending de venda cancelada segue na fila [depende do dono]
+  - Evidência: snapshot triggers.md: em commissions só audit/updated_at/enforce_status_transition; em sales só tr_handle_sale_commissions (dispara só na entrada em ganho)
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#068 (A-129) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 avançou em d8d94a8: types.ts passa a descrever commissions.needs_review/review_reason (diff d8d94a8); banco: trigger trg_flag_commission_for_review em sales AFTER UPDATE OF amount,status,deleted_at (snapshot triggers.md:229) marca needs_review em comissões pending/approved; tela src/pages/AdminComissoes.tsx:79/:413/:458 mostra o aviso. Falta: é só sinalização — comissão pending de venda cancelada continua na fila e o valor não é recalculado (functions/private/flag_commission_for_review: 'nunca altera status ou valor').] CONFIRMA: Confirmado. Snapshot triggers.md:102-105: em commissions só existem audit/updated_at/enforce_status_transition. Em sales, tr_handle_sale_commissions chama private.handle_sale_commissions, que só age quando a venda entra em completed/won (UPDATE com OLD fora de ganho, ou INSERT). Não há ramo para cancelamento, mudança de amount ou deleted_at. trg_auto_create_commission está disabled. Nenhum outro caminho revisa: cron.md não cita commission; src/hooks/useCommissions.ts só lê e chama transition_commission_status, que é manual e feito por admin; a edge revops-hub só lê. A comissão pendin
+- **E031** [alta] [dono] (Banco) Venda sem regra de comissão continua gerando comissão de 5% com rule_id NULL, sem aviso nem log (closer e SDR) [depende do dono]
+  - Evidência: snapshot functions/private/handle_sale_commissions.sql:53 e :78 IF v_rule_percentage IS NULL THEN … := 5.0
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#100 (A-03) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 avançou em #1311 (adad0e1, absorveu #1282): Na main, a venda sem regra continua pagando 5% (20261219620000:143 e :190, decisão do dono), mas a linha nasce com needs_review=true e review_reason (:146-149 e :160), e há backfill dos pending/approved com rule_id NULL (:233-243). A tela já mostra o sinal: src/pages/AdminComissoes.tsx:79, :413 e :458. Não estava aplicado em 12/12: o snapshot handle_sale_commissions__12ae32cb1ec02d01.sql:53 e :94 ainda faz := 5.0 sem needs_review, e a migration 20261219620000 não aparece em migrations.md. Falta confirmar a aplicação em produção.] CONFIRMA: Confirmado e com impacto real. functions/private/handle_sale_commissions.sql:53 e :78 aplicam 5.0 quando não há regra, gravam rule_id NULL e não registram log nem aviso. stats.md mostra commission_rules com 0 linhas e commissions com cerca de 940: na prática toda comissão gerada (closer e SDR) usou o fallback de 5%. F6132 e F3067 tratam de outros pontos da mesma função e F4016 trata do simulador, não do fallback. Severidade mantida em alta (valor possivelmente errado, depende do dono confirmar se 5% é a taxa real). || CONFIRMA: Confirmado, e pior do que o achado descreve. private.han
+- **R002** [alta] [dono] (Banco) Regra: Quando nenhuma regra de comissão casa com a venda, o sistema deveria seguir um comportamento definido pelo dono.. Problema: O trigger grava em silêncio 5% com rule_id NULL, para o closer e para o SDR. Com 0 regras em produção, 100% das comissões usam esse fallback. Nenhuma fonte define a taxa oficial: um doc fala em 'Comissões variáveis (9.5-12%)', o banco usa 5%, as telas usam 10%. O plano de QA (etapa 100) exige perguntar ao dono e segue aberto.. Efeito: Hoje a empresa paga 5% em toda venda sem ninguém ter decidido isso. Desativar uma regra ou errar a categoria também cai em 5% sem aviso.
+  - Evidência: Banco: functions/private/handle_sale_commissions__12ae32cb1ec02d01.sql:53 e :78 (IF ... IS NULL THEN := 5.0); stats.md:209 commission_rules 0 linhas. Docs: docs/FUNCIONALIDADES_SISTEMA.md:245 'Comissões variáveis (9.5-12%)'; docs/qa/03-ACHADOS.md:71-90 (A-03); docs/qa/04-PLANO.md:2872-2880 (etapa 100); docs/qa/05-PROGRESSO.md:129 '[ ] 100'.
+  - Fonte: regras-de-negocio:comissao · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado no snapshot (gerado em 2026-12-12). handle_sale_commissions:53 e :94 usam `IF ... IS NULL THEN := 5.0`, com rule_id NULL e sem nenhuma sinalização. stats.md:222 dá commission_rules = 0. docs/FUNCIONALIDADES_SISTEMA.md:245 diz 'Comissões variáveis (9.5-12%)'. 05-PROGRESSO.md:129 marca a etapa 100 como [A], absorvida pela PR #1311, ainda não aplicada, e essa PR mantém o fallback de 5%. A linha :78 citada é na verdade :94. || CONFIRMA: Corrigido só em parte. A migration 20261219620000 (etapa 100 absorvida) passa a marcar needs_review/review_reason, então o 5% deixa de ser gravado 'em silêncio'. O próprio commit diz que mantém 'IF v_rule_percentage IS NULL THEN v_rule_percen
+- **R026** [alta] [dono] (Banco) Regra: Cancelamento de pedido e bloqueio por crédito devem propagar para venda, estoque e Supply. Problema: Os triggers de orders cuidam só de log, crédito e primeira venda. Não existe evento 'pedido.cancelado' (o outbox só emite 'pedido.criado') e nenhuma tela ou edge altera orders.status. Aprovar a cotação já envia os itens ao Supply antes de existir venda, e a única trava é 'aguardando_credito'. A RPC confirma o pedido sem checar credit_status 'reprovado'. O doc analise-prs/regras-de-negocio.md descreve um trigger de downgrade e estados (draft → pending → confirmed → fulfilled) que não existem: o CHECK de orders aceita pending, confirmed, preparing, shipped, delivered e cancelled.. Efeito: Um pedido cancelado ou com crédito reprovado pode seguir para produção no Supply, e a venda e a comissão continuam de pé. Não há regra escrita sobre o que acontece num cancelamento.
+  - Evidência: supabase/migrations/20261126090000_champions_supply_outbox.sql:11 e :69 (só 'pedido.criado'). Snapshot: tg_supply_enqueue_from_order_item:17 e orders.md (triggers). src/hooks/useOrderTracking (só leitura). docs/analise-prs/regras-de-negocio.md:14-17 (afirmação falsa). supabase/migrations/20260718000001 trata de sales, não de orders.
+  - Fonte: regras-de-negocio:ciclo_venda · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: parcial F6115 (produtor de cancellation_reason); demais pontos novos; CONFIRMA: Confirmado. Os triggers de orders (tables/public/orders.md:131-137) cuidam de log, crédito, primeira venda e sales_outbox, sem propagar cancelamento para venda ou Supply. O outbox só emite 'pedido.criado' (20261126090000:11,69; tg_supply_enqueue_from_order_item:31), e a única trava é aguardando_credito (:17). fn_convert_quote_to_sale:105-106 põe o pedido em 'confirmed' sem checar credit_status 'reprovado'. O doc (analise-prs/regras-de-negocio.md:14-17, sem o prefixo docs/) descreve draft→pending→confirmed→fulfilled, que não bate com orders_status_check (orders.md:54). || CONFIRMA: Cancelamento de pedido é hoje caminho inalcançável: nenhuma tela ou edge altera orders.status, o que e
+- **R028** [alta] [dono] (Tela/front) Regra: 'Primeira venda' do cliente deve ter uma definição única, usada na comissão de ativação e no crédito. Problema: Há três definições. (1) Checkbox manual no CreateSaleDialog. (2) sales.is_first_sale tem default false, então handle_sale_commissions:28 nunca chama check_is_first_activation para vendas vindas de cotação ou webhook; além disso, check_is_first_activation:13 não exclui vendas apagadas. (3) tg_order_marca_primeira_venda usa o histórico de pedidos não cancelados com crédito aprovado ou não aplicável. A função private.check_is_first_sale está órfã.. Efeito: O SDR não recebe comissão de ativação em vendas que vêm de orçamento. Crédito e comissão podem discordar sobre se o cliente é novo.
+  - Evidência: Snapshot: handle_sale_commissions:28, check_is_first_activation:13 e tg_order_marca_primeira_venda:24-25. src/components/sales/CreateSaleDialog.tsx (checkbox). F4897 (private.check_is_first_sale órfã).
+  - Fonte: regras-de-negocio:ciclo_venda · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (relacionado a F4897); CONFIRMA: Confirmado no essencial. sales.is_first_sale tem default false (tables/public/sales.md:52), então handle_sale_commissions:28-32 nunca chama check_is_first_activation. tg_order_marca_primeira_venda:21-25 usa outro critério (histórico de pedidos), e private.check_is_first_sale não é chamada por nenhuma função, trigger ou código. Já corrigido: check_is_first_activation:15 agora filtra deleted_at IS NULL (migration 20261219230000). || CONFIRMA: Confirmado, com uma correção: check_is_first_activation:15 já filtra deleted_at IS NULL (migration 20261219230000). O resto segue. sales.is_first_sale tem default false (sales.md:52), então handle_sale_commissions:28-29 nunca chama check_is_firs
+- **E013** [media] [dono] (Edge function) receive-quote-webhook ainda mapeia cotação 'expired' para venda 'closed' (= ganho, gera comissão). O caminho da tela foi corrigido (#892: trigger leva expired→cancelled), o do parceiro não [depende do dono]
+  - Evidência: supabase/functions/receive-quote-webhook/index.ts:67 expired: "closed"
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#044 (A-125) · Verificação: confirmado (2 céticos)
+  - Observação: [14/12 avançou em 2a6277e: Venda existente: sync_quote_to_sale_status mapeia expired->cancelled (snapshot functions/public/sync_quote_to_sale_status:34). Venda NOVA criada pelo webhook com cotação já expirada continua 'closed' (ganho): supabase/functions/receive-quote-webhook/status-mapping.ts:37 expired: "closed" -> sync_quote_from_webhook INSERT com p_pipeline_status (snapshot sync_quote_from_webhook:160-166).] CONFIRMA: Confirmado de ponta a ponta. receive-quote-webhook/index.ts:67 mapeia expired->'closed'. sync_quote_from_webhook grava sales.status=p_pipeline_status. Em sales.md:70, a coluna gerada deal_status mapeia 'closed' para 'completed'. handle_sale_commissions.sql:18-20 dispara com deal_status='completed', então gera comissão. Fica alta, não critica, porque é latente: o webhook não tem chamador (F3709, F5461: quotes.external_reference=0 de 578; quote_sync_logs=0). Hoje nenhum dinheiro sai por esse caminho. || CONFIRMA: Confirmado no código: receive-quote-webhook/index.ts:67 mapeia expired pa
+- **R010** [media] [dono] (Banco) Regra: Percentual e base da comissão do SDR na ativação.. Problema: O SDR recebe o percentual da regra dele (fallback 5%) sobre o valor cheio da venda, além da comissão do closer. Uma venda de ativação paga então 2× a taxa. A coluna sdr_commission_amount está abandonada. Não há doc que defina quanto o SDR recebe nem se é dividido com o closer.. Efeito: Toda venda de ativação com SDR custa o dobro em comissão (10% em vez de 5%) sem decisão registrada.
+  - Evidência: Banco: handle_sale_commissions:64-86; commissions.sdr_commission_amount sem uso. Front: CreateSaleDialog.tsx:366-368 (texto 'ambos recebem'). Docs: supabase/migrations/20261013130000_comissao_regras_e_split_sdr.sql:1-8 (só fala da unique e da ordem das regras); docs/pendencias/backlog-verificado.md:41 ('split SDR' sem percentual).
+  - Fonte: regras-de-negocio:comissao · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (F6132/F3030 tratam só de sdr_commission_amount); CONFIRMA: Confirmado. Em handle_sale_commissions:80-103, o SDR na ativação resolve a própria regra (fallback 5.0 em :94) sobre o NEW.amount cheio, numa linha separada da do closer, então a venda paga 2× a taxa. commissions.sdr_commission_amount (commissions.md:36, default 0) não é escrita por nenhuma função do snapshot nem pelo front. Ela só aparece em src/test/factories.ts e em types.ts. Nenhum doc define o percentual do SDR. || CONFIRMA: Confirmado. O trigger (20261219620000) dá ao SDR a regra dele (fallback 5%) sobre o NEW.amount cheio, além da comissão do closer. sdr_commission_amount só aparece em src/test/factories.ts:206. O cabeçalho de 20261013130000:1-8 não define percentual nem div
+- **R011** [media] [dono] (Banco) Regra: Quem pode aprovar e pagar comissão e premiação (só admin ou também gestor).. Problema: O doc diz que aprovação e pagamento são do admin. A RPC, a RLS de commissions e as rotas /admin/comissoes e /admin/regras-comissao aceitam admin ou gestor. Em premiações, gestor pode marcar como pago (UPDATE), mas só admin pode excluir. O plano de QA manda perguntar ao dono (etapa 173). Auto-aprovação e p_actor vindo do cliente estão em F3928.. Efeito: Não está definido quem libera dinheiro. Hoje um gestor aprova e paga comissão, inclusive a própria (F3928).
+  - Evidência: Docs: docs/FUNCIONALIDADES_COMPLETAS.md:459-462 'Aprovação e pagamento (admin)'; docs/qa/04-PLANO.md:4282-4292. Banco: transition_commission_status:22 (is_admin_or_manager); commissions policy ALL is_admin_or_manager; commission_bonus_awards policies (DELETE só admin, UPDATE admin/manager). Front: src/routes/AppRoutes.tsx:205-206 (Manager) e :442-470.
+  - Fonte: regras-de-negocio:comissao · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (F3928 cobre só auto-aprovação/p_actor); CONFIRMA: Confirmado. docs/FUNCIONALIDADES_COMPLETAS.md:459-461 diz 'Aprovação e pagamento (admin)'. Do lado do código: transition_commission_status:22 usa is_admin_or_manager, e commissions.md:70-77 tem policy ALL is_admin_or_manager. AppRoutes.tsx:451-474 envolve /admin/comissoes, /admin/regras-comissao e /admin/premiacoes em <Manager>. Em commission_bonus_awards.md, DELETE é só has_role admin, enquanto UPDATE e INSERT aceitam admin ou manager. Linhas de AppRoutes deslocadas. || CONFIRMA: Confirmado. FUNCIONALIDADES_COMPLETAS.md:460 diz 'Aprovação e pagamento (admin)', mas transition_commission_status:22 aceita is_admin_or_manager. docs/qa/04-PLANO.md:4282-4292 (etapa 173) manda 'pergunte
+- **R016** [media] [dono] (Tela/front) Regra: Premiação do tipo percentual deve virar um valor em R$ sobre uma base definida.. Problema: A RPC grava em computed_amount o próprio percentual (ex.: 10) e não define sobre o que ele incide. Minhas Premiações mostra esse número como R$, e os totais do vendedor e da auditoria somam percentuais com valores em R$. Não há fonte que defina a base (faturamento do mês? comissão?).. Efeito: Prêmio de '10%' aparece como R$ 10,00 para o vendedor, e os totais a pagar das premiações ficam errados.
+  - Evidência: Banco: award_bonus_if_eligible:51 (computed_amount = _bonus.bonus_amount). Front: src/pages/MinhasPremiacoes.tsx:92-93 e :349 (brl(computed_amount)); src/pages/AdminAuditoriaPremiacoes.tsx:172-180 (soma sem olhar bonus_kind); src/components/admin/AwardActions.tsx:20-22 (aqui mostra %); src/pages/AdminPremiacoes.tsx:381,388 (opção 'Percentual (%)').
+  - Fonte: regras-de-negocio:comissao · Verificação: confirmado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. award_bonus_if_eligible:104 grava computed_amount = _bonus.bonus_amount, sem base de cálculo para o tipo percentual. MinhasPremiacoes.tsx:92-93 soma computed_amount sem olhar bonus_kind, e :349 formata como brl(). AdminAuditoriaPremiacoes.tsx:172-180 soma sem distinguir o tipo, embora :546-548 e AwardActions.tsx:20-22 exibam '%'. Nenhuma fonte define a base. || CONFIRMA: Confirmado. Na RPC de produção, computed_amount recebe _bonus.bonus_amount sem converter o percentual. MinhasPremiacoes.tsx:92-93 e :349 mostram o valor como brl(computed_amount), e AdminAuditoriaPremiacoes.tsx:172-180 soma sem olhar bonus_kind. Não há fonte que defina a base do percentual. O efeito é l
+- **R033** [media] [dono] (Edge function) Regra: Validade da cotação: prazo padrão, expiração e bloqueio de aprovação depois de vencida. Problema: Não há prazo padrão: valid_until é opcional na tela. check-quote-expiration só expira cotações 'sent'. O front rotula também os rascunhos como 'Expirado', mas continua mostrando 'Aprovar' em cotação 'sent' já vencida. Nem o banco nem a RPC checam valid_until. private.check_quote_expirations está órfã.. Efeito: Dá para aprovar e converter orçamento vencido com preço defasado, e o contador de expirados não bate com o banco.
+  - Evidência: src/pages/Orcamentos.tsx:199. supabase/functions/check-quote-expiration/index.ts:49-55 e :99-104. src/hooks/useQuotes.ts:132. src/components/quotes/QuoteCard.tsx:39-42 e :178-196. Snapshot: fn_convert_quote_to_sale (sem checagem de valid_until). F4904.
+  - Fonte: regras-de-negocio:ciclo_venda · Verificação: confirmado (2 céticos)
+  - Observação: relacionado: novo (relacionado a F4904); CONFIRMA: Confirmado. valid_until é opcional (Orcamentos.tsx:235). check-quote-expiration/index.ts:53,102-103 expira só 'sent'. QuoteCard.tsx:45-47 rotula também rascunhos como 'Expirado', e o botão 'Aprovar' (:184-203) aparece para 'sent' sem checar validade. fn_convert_quote_to_sale não checa valid_until, e private.check_quote_expirations não tem chamador no snapshot. || CONFIRMA: Confirmado. supabase/functions/check-quote-expiration/index.ts:99-104 expira só cotações 'sent'. QuoteCard.tsx:184-196 mostra 'Aprovar' em qualquer 'sent', sem olhar valid_until. A RPC fn_convert_quote_to_sale (snapshot) não checa valid_until. Orcamentos.tsx envia valid_until como opcional (form.valid_until || un
+- **R106** [media] [dono] (Banco) Regra: Frete e impostos compõem o preço final da cotação, do pedido e da venda.. Problema: Nenhuma camada define a regra. orders.shipping existe, mas toda rota grava 0 e nenhum formulário ou edge o preenche. Não há coluna nem cálculo de imposto em quotes, orders ou sales: o próprio código registra que removeu as linhas 'IVA' e 'Desconto de Campanha' por falta de dado. Os docs não dizem se frete e imposto são cobrados à parte, embutidos ou ignorados.. Efeito: O valor de venda e o markup podem estar comparando preço com frete e imposto contra custo sem eles, ou o contrário. Sem a regra do dono, a margem medida não é confiável.
+  - Evidência: Banco: snapshot tables/public/orders.md col. 6 shipping default 0; convert_quote_to_order__12ae32cb1ec02d01.sql:70 e fn_convert_quote_to_sale__7014f3da0d296da6.sql:109 (0 fixo). Front: src/components/clients/OrderDetailsDialog.tsx:298-302 (comentário: não existe coluna de desconto nem de imposto). Docs: docs/contexto/regras/manual/TEMPLATE-regras-de-negocio.md:19 (seção de impostos vazia).
+  - Fonte: regras-de-negocio:preco_desconto · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. orders.md col. 6 tem shipping default 0. convert_quote_to_order:70 e fn_convert_quote_to_sale gravam 0 fixo. Nenhum insert ou update de shipping existe em src/ ou supabase/functions/; o grep só achou tipos. OrderDetailsDialog.tsx:298-302 registra que não existe coluna de desconto nem de imposto. A seção 5 do TEMPLATE-regras-de-negocio.md está vazia. || REFUTA: Não é divergência entre camadas, é ausência de regra: nenhum doc do dono define frete ou imposto, e o achado admite isso. O código é coerente com essa ausência: orders.shipping tem default 0, as duas rotas gravam 0, e OrderDetailsDialog.tsx:298-302 diz explicitamente que tirou IVA e desconto de campanha por falta
+- **E025** [baixa] [dono] (Banco) quote_conversion_audit sem FK em quote_id/sale_id/order_id [depende do dono]
+  - Evidência: snapshot tables/public/quote_conversion_audit.md: nenhum relacionamento FK listado; reverificação só cobre updated_at (F6078)
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#084 (A-51) · Verificação: contestado (2 céticos)
+  - Observação: [14/12 avançou em 7f11570 (só espelha no types.ts; a mudança veio de f1515fb/#1275, migration 20261219270000): Snapshot 12/12 tables/public/quote_conversion_audit.md: FK quote_conversion_audit_sale_id_fkey -> sales(id) e quote_conversion_audit_order_id_fkey -> orders(id), ambas ON DELETE SET NULL; migrations.md:828 registra 20261219270000. quote_id segue sem FK, por decisão escrita em supabase/migrations/20261219270000_fk_quote_conversion_audit.sql:7-18: há órfãos de tentativas que falharam.] CONFIRMA: Confirmado. No snapshot, tables/public/quote_conversion_audit.md tem uma única constraint, quote_conversion_audit_pkey, e nenhuma FK em quote_id, sale_id ou order_id. Os índices existem. Não duplica F6078 (updated_at) nem F2670 (retenção). Em tabela de auditoria a falta de FK pode ser intencional, para o registro sobreviver à exclusão da venda. Por isso fica como limpeza ou decisão do dono, severidade baixa. || REFUTA: O fato está certo: o snapshot tables/public/quote_conversion_audit.md só tem a quote_conversion_audit_pkey, e quote_id e sale_id têm índice mas não FK. Só que não há e
+- **E044** [baixa] [dono] (Banco) Banco aceita venda de valor 0 (CHECK amount >= 0); só o navegador exige > 0 [depende do dono]
+  - Evidência: snapshot tables/public/sales.md sales_amount_positive CHECK (amount >= 0)
+  - Fonte: auditoria-consolidada-05-12:planos:docs/qa/05-PROGRESSO.md#155 (A-79) · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado. O snapshot tables/public/sales.md:78 tem sales_amount_positive CHECK (amount >= 0). Nenhum trigger BEFORE de sales (triggers.md:264-283, que são tr_manage_stock, tr_set_sdr_id, bump_version e set_updated_at) recusa valor 0. Só o front recusa: CreateSaleDialog.tsx:49-52 com refine num > 0. Venda de valor 0 pode ser legítima (bonificação) e a decisão é do dono: baixa mantida. || REFUTA: O CHECK existe: sales_amount_positive CHECK (amount >= 0) no snapshot tables/public/sales.md:78, criado na migration 20260514211202. Mas não há evidência de efeito real: nada no snapshot mos
+- **R110** [baixa] [dono] (Banco) Regra: O estoque mínimo do produto dispara o alerta de reposição, e o estoque de um pedido aprovado fica reservado.. Problema: Há dois valores mínimos diferentes: products.min_stock_level tem default 5 e não é lido por nenhuma camada; inventory_levels.min_stock_level tem default 10 e o front usa 10/20/100 como fallback. A baixa de estoque das vendas acontece em products.stock_quantity, e o alerta lê inventory_levels (F6072). Os triggers de baixa usam GREATEST(0, estoque-1), então vender sem saldo é aceito em silêncio. Nenhuma camada reserva estoque no orçamento ou no pedido, e os docs não definem a regra de reserva.. Efeito: O alerta de 'estoque baixo' não reflete as vendas e usa um mínimo diferente do cadastro, e pode-se vender o que não há em estoque. O dono precisa dizer se reserva estoque e qual mínimo vale.
+  - Evidência: Banco: snapshot tables/public/products.md col. 12 (default 5); tables/public/inventory_levels.md col. 4 (default 10); functions/public/manage_stock_on_sale__12ae32cb1ec02d01.sql:9-10 (GREATEST(0,...)); nenhuma função lê min_stock_level. Front: src/hooks/useDemandForecast.ts:139-141; src/pages/Estoque.tsx:93-96.
+  - Fonte: regras-de-negocio:preco_desconto · Verificação: contestado (2 céticos)
+  - Observação: CONFIRMA: Confirmado no essencial. products.md:33 tem min_stock_level default 5 e inventory_levels.md:24 tem default 10. useDemandForecast.ts:139-141 usa 10/100/20 como fallback. Estoque.tsx:140-143 lê inventory_levels. manage_stock_on_sale:8-12 baixa products.stock_quantity com GREATEST(0, …-1). Não há função de reserva. Ressalva: Estoque.tsx:93-96 citado não é o trecho certo, e products.min_stock_level aparece numa view (views.md:902) e na allowlist do external-db-bridge:122, mas nenhuma regra o usa. || REFUTA: Nenhum doc do dono define reserva de estoque, e o achado admite isso. products.min_stock_level não é lido por ninguém: é coluna morta, sem efeito. A divergência entre products.stock
+- **F2993** [dono] (Tela/front) Integrar um provedor real de assinatura (exige contrato e credencial). O envio e o status continuam lançando erro de propósito.
+  - Evidência: useDigitalSignatures.ts:125,138: throw new Error(DIGITAL_SIGNATURE_INTEGRATION_MESSAGE). Arquivo sem mudança desde 19/11
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2997** [dono] (Banco) Integrar um provedor real de assinatura (contrato e credencial do provedor).
+  - Evidência: useDigitalSignatures.ts:125,138 só lança DIGITAL_SIGNATURE_INTEGRATION_MESSAGE; nenhuma edge de provedor; digital_signatures=0 linhas no banco (04/12)
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F2998** [dono] (Edge function) Integração de faturamento inteira (precisa de decisão do provedor, conta e credencial).
+  - Evidência: grep -rli 'stripe\b|recurly' src supabase/functions (fora de race/striped) → 0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3002** [dono] (Edge function) Integrar um provedor com callback assinado.
+  - Evidência: useDigitalSignatures.ts:125,138 lança erro fixo; nenhuma function sign*/clicksign/zapsign em supabase/functions
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3003** [dono] (Banco) Provedor real com envio por e-mail e callback assinado.
+  - Evidência: Banco 04/12: digital_signatures=0, document_signers=0; useDigitalSignatures.ts:290 signatureIntegrationConfigured:false
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3006** [dono] (Tela/front) Integrar o provedor de assinatura com callback.
+  - Evidência: useDigitalSignatures.ts:125,138 envio/confirmação bloqueados (arquivo sem mudança desde 19/11)
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3016** [dono] (Tela/front) Upload do arquivo para um bucket (file_url), envio aos signatários por provedor e registro de signed_at.
+  - Evidência: useDigitalSignatures.ts:125,138 bloqueados; AssinaturaDigital.tsx sem mudança desde 19/11 (só exibe file_url, sem upload)
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3945** [dono] (CI/deploy) Rodar invariantes em CI com secrets fora do environment pr-preview (ex.: job em main/schedule com environment próprio) — decisão do dono sobre secrets/CI.
+  - Evidência: .github/workflows/quote-to-sale-e2e.yml:66 environment: pr-preview; :91 'Invariantes SKIPPED' sem secrets; :97 npx tsx scripts/verify-quote-to-sale-invariants.ts. AGENTS.md §8: pr-preview nunca recebe secrets.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6055** [dono] (Edge function) Contratar e integrar um provedor de assinatura (edge function, segredo e callback assinado), ligar sendForSignature/updateSignerStatus e calcular signatureIntegrationConfigured a partir da configuração real.
+  - Evidência: useDigitalSignatures.ts (sem mudança desde 19/11):125,138 throw DIGITAL_SIGNATURE_INTEGRATION_MESSAGE; :290 signatureIntegrationConfigured:false. ls supabase/functions|grep sign → só auto-reassign-inactive
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6070** [dono] (Banco) Provedor de assinatura (edge, segredo e webhook), ligação de envio/assinatura/status e ciclo de vida de contratos.
+  - Evidência: useDigitalSignatures.ts:125,138,290 inalterado; nenhuma edge de provedor; digital_signatures=0 no banco
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6134** [dono] (Tela/front) Contratar e integrar um provedor de assinatura que atualize document_signers.status e signed_at.
+  - Evidência: src/hooks/useDigitalSignatures.ts:138 updateSignerStatus continua só com throw DIGITAL_SIGNATURE_INTEGRATION_MESSAGE (:36). digital_signatures tem 0 linhas.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6136** [dono] (Banco) Bucket dedicado, upload com gravação de file_url e envio real a um provedor de assinatura externo.
+  - Evidência: useDigitalSignatures.ts:125 sendForSignature ainda é throw fixo; file_url só aparece no tipo (:21). digital_signatures tem 0 linhas no banco.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6137** [dono] (Tela/front) Ação real de assinar que respeite sign_order e atualize status/signed_at; updated_at com trigger.
+  - Evidência: useDigitalSignatures.ts:138 updateSignerStatus segue como stub (throw). Depende da mesma integração externa de assinatura.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6303** [dono] (Edge function) Emissão e consulta de NF-e de ponta a ponta: tabela/coluna de NF, edge function, provedor fiscal (contrato e credencial), UI e uso do estágio nf_emitida.
+  - Evidência: O botão 'Ver Nota Fiscal' foi removido (66ebe3f60). stages.ts:33,127 'nf_emitida' só existe ali. Nenhuma edge function sobre NF-e em supabase/functions
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2369** [dono] (Tela/front) Quem vê margem/custo
+  - Evidência: SaleHUDCard.tsx:289-302 mostra custo/margem a qualquer usuário de /vendas, sem filtro por papel; o doc diz que nenhuma tela mostra, o que é falso.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+
+## WhatsApp, multicanal e voz (14)
+
+- **F3089** [dono] (Banco) Functions já deployadas. Falta credencial Twilio real em channel_credentials e uma ligação real registrada.
+  - Evidência: twilio-* deployadas (list_edge_functions); banco: channel_credentials=0, twilio_call_sessions=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3100** [dono] (Edge function) Integração OAuth Zoom/Meet/Teams e gravação automática: nada existe.
+  - Evidência: ls supabase/functions | grep -iE zoom|meet|teams → 0; nenhuma function deployada desse tipo
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3113** [dono] (Processo/docs) Deploy resolvido. Falta credencial Twilio e uma ligação real.
+  - Evidência: twilio-call-status, twilio-call-twiml e twilio-click-to-call deployadas; channel_credentials=0; twilio_call_sessions=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3119** [dono] (Banco) Cadastrar credencial real de provedor e fazer um envio real. Os crons de multicanal existem.
+  - Evidência: banco: channel_credentials=0, outbound_messages=0; cron.job: process-scheduled-sends-15min e sequence-runner-5min ativos
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3120** [dono] (Processo/docs) Integração Zoom inteira: OAuth, importação de gravações e UI.
+  - Evidência: Nenhuma function zoom no repo nem deployada (176 slugs); transcribe-call-recording deployada, mas sem Zoom
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3124** [dono] (Tela/front) whatsapp-inbound-webhook já deployado. Falta confirmar o secret WHATSAPP_INBOUND_WEBHOOK_SECRET e cadastrar uma credencial real (0 hoje).
+  - Evidência: list_edge_functions inclui whatsapp-inbound-webhook e send-multichannel-message; channel_credentials=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3126** [dono] (Banco) Item 1 resolvido (inbound deployado). Faltam o item 2 (credencial cadastrada) e o item 3 (envio real em outbound_messages).
+  - Evidência: whatsapp-inbound-webhook deployado; banco: channel_credentials=0, outbound_messages=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3127** [dono] (Processo/docs) Tudo: OAuth Zoom/Google/Microsoft, functions de reunião, tabela e UI.
+  - Evidência: Nenhuma function zoom/meet/teams no repo nem entre as 176 deployadas
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F3959** [dono] (Edge function) Edge twilio-inbound-call com TwiML, número Twilio apontado para ela e UI de atendimento.
+  - Evidência: ls supabase/functions | grep inbound-call → 0; nenhuma function deployada com esse nome
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6184** [dono] (Banco) Bloqueio de deploy resolvido. Falta cadastrar a credencial Twilio real e ver uma ligação gravada em twilio_call_sessions/call_logs.
+  - Evidência: list_edge_functions: twilio-click-to-call, twilio-call-status e twilio-call-twiml deployadas (176 no total); banco: channel_credentials=0, twilio_call_sessions=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6213** [dono] (Banco) O SMS nunca é enviado, mas o toast diz que foi; o código usa random(). Precisa de provedor SMS (custo).
+  - Evidência: pg_proc setup_sms_mfa ainda contém 'In production' e random(); useMFA.ts:251 toast 'Código enviado'
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+  - Observação: [14/12 avançou em b7d0d38: Toast não afirma mais envio sem canal (useMFA.ts:257-275 trata erro), mas random() permanece (20261209010000:119) e o envio não ocorre no setup.]
+- **F6214** [dono] (Banco) Functions deployadas. Falta credencial Twilio: nenhuma sessão registrada.
+  - Evidência: list_edge_functions inclui as 3 twilio-*; banco: twilio_call_sessions=0, channel_credentials=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **F6319** [dono] (Processo/docs) Confirmar secrets TWILIO_* e fazer um teste real. As functions agora estão deployadas.
+  - Evidência: twilio-* deployadas; secrets e conta Twilio não acessíveis; twilio_call_sessions=0
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)
+- **L2366** [dono] (Banco) Webhook Z-API: apontar URL com token no console
+  - Evidência: A configuração fica no console externo da Z-API; não há tabela de inbound Z-API para medir.
+  - Fonte: extra-docs_novos · Verificação: reverificado 05/12 (agente cético)
+
+## Win-Loss e competitivo (1)
+
+- **F3158** [dono] (Banco) Remover o cron 264 (winloss-webhook-dispatcher-5min), criado em 20261208300000_agenda_crons_orfaos.sql:80-82, que chama o dispatcher sem evento. Cadastrar uma assinatura ativa para winloss.deal.won/lost e provar uma entrega real.
+  - Evidência: O cron 264 bate no dispatcher sem evento e recebe 400 'event required' a cada 5 min. Banco: outbox com 0 linhas, assinaturas ativas=0 (a única tem events=['test.persist']), última entrega em 18/10.
+  - Fonte: auditoria-29-11 · Verificação: reverificado 05/12 (agente cético)

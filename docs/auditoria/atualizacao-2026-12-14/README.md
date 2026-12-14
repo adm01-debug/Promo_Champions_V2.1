@@ -67,6 +67,13 @@ projeto. Nada mergeado depois de 13/12 23:37 está no ar até alguém liberar o 
 | `regras-de-negocio.csv`      | As 164 regras conferidas, com o veredito (confirmado, contestado ou refutado) e a evidência.                            |
 | `refutados.csv`              | Achados descartados por verificação, com o motivo.                                                                      |
 | `codigo-sem-uso.md` / `.csv` | Código construído e nunca ligado: 9 arquivos e 37 exports, classificados, com o destino de cada funcionalidade perdida. |
+| `relatorio-da-sessao.md`     | Registro completo da sessão: método, achados, PRs, cada evento do GitHub e o que foi feito com ele.                     |
+| `por-modulo.md`              | Os 2.668 itens abertos por módulo e categoria, com texto inteiro, evidência e fonte.                                    |
+| `regressoes.md`              | As 97 regressões, por módulo.                                                                                           |
+| `regras-de-negocio.md`       | As 164 regras, uma seção por regra: o que diz, o que o sistema faz, efeito e veredito.                                  |
+| `decisoes-do-dono.md`        | Os 349 itens que dependem do dono.                                                                                      |
+| `fechados.md`                | Os 193 itens fechados, com o PR e a evidência.                                                                          |
+| `refutados.md`               | Os 61 achados derrubados, com o motivo.                                                                                 |
 
 Prefixos dos ids: `F`, `L`, `N`, `E`, `CI-` vêm de 05/12; `D` = regressão nova; `R` = regra de negócio;
 `P` = plano novo. A coluna `verificacao` diz se o cético confirmou, corrigiu ou não chegou a ver o item.
