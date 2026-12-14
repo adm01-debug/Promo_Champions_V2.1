@@ -1,29 +1,34 @@
--- Reconciliacao retroativa (ledger sem SQL) — lote de telemetria de revoke anon
+-- Etapa 181 (A-05): fecha o grant anonimo nas views de telemetria e de ranking.
 --
--- supabase_migrations.schema_migrations registra a versao 20261220001700
--- ("20261220001700_revoke_anon_views_telemetria") como aplicada em producao,
--- com a coluna 'statements' NULL — o SQL original nao existe mais e nao pode
--- ser recuperado. Mesmo pano de fundo dos lotes 191-198 (ver cabecalho de
--- 20261220000900_revoke_anon_lote_191.sql): correcao de F3911 (default ACL de
--- supabase_admin dando CRUD a anon em objetos preexistentes de public).
+-- Medido em producao com a chave publicavel (2026-12-12), antes deste arquivo:
+--   views que respondem 200 ao papel anonimo:
+--     call_sentiment_summary, client_purchase_seasonality,
+--     contact_best_send_window, latest_briefing_view,
+--     v_pipeline_coverage_summary, v_rate_limit_blocked_sellers,
+--     v_platform_slo, web_vitals_p75_last7d
+--   as outras 12 views do schema public ja respondem 401 (fechadas antes).
 --
--- Apesar do nome do ledger dizer "views", a introspeccao em 2026-12-13
--- (information_schema.tables, filtro table_name ILIKE '%telemetr%') mostra
--- que os tres objetos de telemetria em public sao BASE TABLE, nao VIEW:
---   - public.query_telemetry
---   - public.race_overlay_telemetry
---   - public.salesperson_performance_telemetry
--- Registramos a discrepancia aqui em vez de forcar o nome do ledger sobre o
--- catalogo real (AGENTS.md: evidencia de catalogo vence nome herdado).
+-- Todas as 8 sao security_invoker, entao hoje so vaza a estrutura do painel:
+-- a RLS das tabelas-base devolve 0 linhas (content-range */0 para anon). O
+-- revoke e a segunda tranca -- o dia em que uma policy abrir, a view deixa de
+-- ser caminho de leitura anonima.
 --
--- Diferente dos lotes 191-198, aqui information_schema.role_table_grants ja
--- NAO lista nenhum privilegio de anon nas tres tabelas hoje — ou seja, este
--- REVOKE e um no-op real e verificado agora, nao apenas "idempotente em
--- teoria". Mantido mesmo assim para que o estado fique explicito e reaplicavel
--- numa base nova/local, onde o default ACL de public ainda concederia CRUD a
--- anon nessas tabelas internas de telemetria (nao sao dados nem features
--- publicas — nao ha motivo para anon ter qualquer privilegio aqui).
+-- Nao entram aqui race_leaderboard_view e race_spectator_view: alimentam a rota
+-- /race-arena/spectator, e salespeople_public tambem fica fora (ja em 401).
+-- Nenhuma outra rota sem sessao le estas views -- os consumidores em src/ sao
+-- hooks de tela logada (authenticated).
+--
+-- authenticated e service_role seguem com SELECT: sem eles as telas de SLO,
+-- send-time, pipeline coverage e inteligencia de conversa passariam a receber
+-- 42501.
+--
+-- Reverter: GRANT SELECT ON public.<view> TO anon;
 
-REVOKE ALL PRIVILEGES ON TABLE public.query_telemetry FROM anon;
-REVOKE ALL PRIVILEGES ON TABLE public.race_overlay_telemetry FROM anon;
-REVOKE ALL PRIVILEGES ON TABLE public.salesperson_performance_telemetry FROM anon;
+REVOKE ALL ON public.v_platform_slo FROM anon;
+REVOKE ALL ON public.v_rate_limit_blocked_sellers FROM anon;
+REVOKE ALL ON public.v_pipeline_coverage_summary FROM anon;
+REVOKE ALL ON public.web_vitals_p75_last7d FROM anon;
+REVOKE ALL ON public.latest_briefing_view FROM anon;
+REVOKE ALL ON public.contact_best_send_window FROM anon;
+REVOKE ALL ON public.call_sentiment_summary FROM anon;
+REVOKE ALL ON public.client_purchase_seasonality FROM anon;
