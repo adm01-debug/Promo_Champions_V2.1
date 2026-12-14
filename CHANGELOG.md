@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.15.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.1...promo-champions-v2-v1.15.0) (2026-12-14)
+
+
+### Funcionalidades
+
+* **comissao:** fonte unica para a taxa que a tela estima e o banco paga (etapa 042) ([#1311](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1311)) ([adad0e1](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/adad0e169be38e577360598143ba6ccbf3079338))
+* **gamification:** aviso +XP na tela quando o vendedor ganha XP ([#1427](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1427)) ([4964789](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/496478988a1a3bd57ed06c0d08d278b629132502))
+* **hooks:** card Performance Queries do /admin passa a medir as consultas reais ([#1429](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1429)) ([ba5bf01](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ba5bf01ccff8ddbe843949c109f9f555d51837b2))
+* mostra a condicao da pista em toda tela que monta a Arena ([#1380](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1380)) ([bd61168](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bd6116882f34111c5a6481a669c03a06fbfa5a27))
+* **qa:** verifica a superficie publica contra o config.toml (etapa 161) ([#1326](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1326)) ([1ac0a65](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1ac0a659f849b4519a707ece5aaffc91fed78524))
+* **ui:** tela para inscrever contatos em sequências ([#1428](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1428)) ([b5821bd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b5821bd50c50bc454fbcde092a73d6946938ab11))
+
+
+### Correções
+
+* **banco:** restricoes de valor em commissions e quote_items (etapa 079) ([#1283](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1283)) ([04f23bb](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/04f23bbed5367de87abda1b5d2dcbcf0c92092ec))
+* **ci:** deno.lock do Dependabot volta a ser regenerado (etapa 254) ([#1333](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1333)) ([362acab](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/362acab72b61f2b055e53b8ddb73a587414b5519))
+* **ci:** webauthn importa a versao do lockfile e registra check-public-surface ([#1398](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1398)) ([39b1ea7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/39b1ea741addce434e04f42ec8a434dbce4abae1))
+* **dispatcher:** devolve o timeout por funcao ao post_internal_edge_job ([#1287](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1287)) ([a0fce19](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a0fce1957c289920702084efc2e228173720bff4))
+* **e2e:** guard de rota com sessão real e types.ts sincronizado com o banco ([#1289](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1289)) ([7f11570](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7f1157007e9e0748392bebd50e5ace753a1bba06))
+* **edge:** alinha a versao do simplewebauthn na funcao webauthn com o package.json ([#1404](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1404)) ([e0555f4](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e0555f4adb6cafc859cdb3b2587ec77e17841d7a))
+* **quotes:** aceita status converted no quotes_status_check ([#1312](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1312)) ([56bb01a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/56bb01a8a7b7ee34306e94686100109621596cdc))
+* restaura verificacao real nos fluxos centrais (etapa 143 / A-142) ([#1423](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1423)) ([88e21c0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a))
+* **types:** remove colunas duplicadas de commissions no types.ts ([#1308](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1308)) ([ee9cf92](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ee9cf92b1e6b44e4634f6b5e259ca37f7a43fc44))
+* **types:** remove needs_review/review_reason duplicados no types.ts ([#1288](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1288)) ([7fc8013](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7fc8013077fa94f6bebbb5ea99dc10b689b1384b))
+* **vendedor:** recusa id que nao e UUID antes de montar o filtro ([#1295](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1295)) ([2b7d17b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2b7d17b928008e713c2b61bfddc71af4780a921e))
+
+
+### Performance
+
+* **painel:** coalescer as invalidações em tempo real do KPI (etapa 170) ([#1334](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1334)) ([d6c20dd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d6c20dd2cb2cd74e1ad25d5eeb34db2f479cce1e))
+
 ## [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 
