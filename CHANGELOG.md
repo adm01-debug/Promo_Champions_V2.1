@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
+
+
+### Funcionalidades
+
+* onda G consolidada sobre a main (212 arquivos, fontes unicas) ([#1495](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1495)) ([cc67390](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cc673907e0be0a698ae6133498560b89b5ef782b))
+
+
+### Correções
+
+* **ci:** ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina ([#1487](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1487)) ([8dd6552](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8dd6552f79cdbdced047080fc0dd89c376b852ee))
+* **deps:** volta typescript para 6.x (o 7 removeu a API JS usada por codemod e eslint) ([#1493](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1493)) ([5ec0279](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5ec027982e86b5a8c123dc99ae9a94c607af14d7))
+* **vendedor:** vinculo do vendedor do Gifts pela chave que o CRM usa ([#1491](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1491)) ([9e99579](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9e99579633936bf1b9c29c5cbe943d2e0e093e09))
+
 ## [1.15.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.1...promo-champions-v2-v1.15.0) (2026-12-14)
 
 
