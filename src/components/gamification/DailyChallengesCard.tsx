@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { triggerHaptic } from '@/lib/haptics';
+import { useGamificationSafe } from '@/contexts/GamificationContext';
 import {
   useDailyChallengesWithProgress,
   useClaimDailyChallengeReward,
@@ -30,6 +31,7 @@ export function DailyChallengesCard({
   const { data: rawChallenges, isLoading } =
     useDailyChallengesWithProgress(salespersonId);
   const claimReward = useClaimDailyChallengeReward();
+  const gamification = useGamificationSafe();
   const queryClient = useQueryClient();
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -49,7 +51,13 @@ export function DailyChallengesCard({
   const handleClaimReward = (challengeId: string, xpReward: number) => {
     if (!salespersonId) return;
     triggerHaptic('success');
-    claimReward.mutate({ challengeId, salespersonId, xpReward });
+    claimReward.mutate(
+      { challengeId, salespersonId, xpReward },
+      {
+        onSuccess: resultado =>
+          gamification?.rewardXP(resultado.xpReward, 'Desafio diario resgatado'),
+      }
+    );
   };
 
   const handleGenerateDailyChallenges = async () => {

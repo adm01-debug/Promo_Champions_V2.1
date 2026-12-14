@@ -5,6 +5,10 @@ import {
   type GamifiedProfile,
   useGamifiedProfile,
 } from '@/hooks/gamification/useGamifiedProfile';
+import {
+  calculateLevelFromXP,
+  useSalespersonXP,
+} from '@/hooks/gamification/useSalespersonXP';
 import { BadgesGallery } from '@/components/competitive/BadgesGallery';
 import { LeagueHistoryCard } from '@/components/gamification/LeagueHistoryCard';
 import { EditarMeuPerfilDialog } from '@/components/profile/EditarMeuPerfilDialog';
@@ -35,7 +39,7 @@ export default function GamifiedProfilePage() {
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
           {/* Hero Header */}
-          <ProfileHero profile={profile} />
+          <ProfileHero profile={profile} salespersonId={user?.id} />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Stats Sidebar */}
@@ -156,8 +160,17 @@ function Plus({ className }: { className?: string }) {
     </svg>
   );
 }
-function ProfileHero({ profile }: { profile: GamifiedProfile | null | undefined }) {
-  const xp = profile?.totalXp || 0;
+function ProfileHero({
+  profile,
+  salespersonId,
+}: {
+  profile: GamifiedProfile | null | undefined;
+  salespersonId?: string;
+}) {
+  const { data: registroXP } = useSalespersonXP(salespersonId);
+  const totalXP = registroXP?.total_xp ?? profile?.totalXp ?? 0;
+  const faixa = calculateLevelFromXP(totalXP);
+  const nivel = registroXP?.current_level ?? faixa.level;
   return (
     <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary/20 via-accent/10 to-primary/5 border border-primary/20 p-8 shadow-2xl">
       <div className="absolute top-0 right-0 p-8 opacity-10">
@@ -184,7 +197,7 @@ function ProfileHero({ profile }: { profile: GamifiedProfile | null | undefined 
               variant="outline"
               className="bg-primary/20 text-primary border-primary/30 font-bold uppercase tracking-widest px-3"
             >
-              LVL {Math.floor(xp / 1000) + 1}
+              LVL {nivel}
             </Badge>
             <EditarMeuPerfilDialog
               nomeAtual={profile?.name ?? ''}
@@ -199,7 +212,7 @@ function ProfileHero({ profile }: { profile: GamifiedProfile | null | undefined 
             <div className="flex items-center gap-2">
               <Star className="h-5 w-5 text-accent animate-pulse" />
               <span className="text-xl font-bold font-display">
-                {profile?.totalXp} XP
+                {totalXP} XP
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -221,9 +234,9 @@ function ProfileHero({ profile }: { profile: GamifiedProfile | null | undefined 
       <div className="mt-8 relative z-10 max-w-2xl">
         <div className="flex justify-between text-sm mb-2">
           <span className="text-muted-foreground font-semibold">Próximo Nível</span>
-          <span className="text-primary font-bold">{xp % 1000} / 1000 XP</span>
+          <span className="text-primary font-bold">{faixa.xpInLevel} / {faixa.xpToNext} XP</span>
         </div>
-        <Progress value={xp % 100} className="h-3 bg-primary/10" />
+        <Progress value={faixa.progress} className="h-3 bg-primary/10" />
       </div>
     </div>
   );
