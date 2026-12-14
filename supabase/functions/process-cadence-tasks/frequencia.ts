@@ -128,6 +128,42 @@ export function motivoParaNaoEnviar(ctx: ContextoDeEnvio): MotivoDeBloqueio | nu
   return null;
 }
 
+/**
+ * Minutos de espera antes de tentar de novo, quando o bloqueio e temporal
+ * (janela silenciosa, teto do dia, intervalo minimo).
+ *
+ * D059: o motor marcava a tarefa como `skipped` e o claim seguinte nunca mais
+ * a via — a mensagem do contato se perdia para sempre. Quem volta do bloqueio
+ * e reagendada para o primeiro instante permitido.
+ */
+export function minutosParaProximaTentativa(
+  motivo: MotivoDeBloqueio,
+  ctx: {
+    regras: RegrasDeContato;
+    horaLocal: string;
+    minutosDesdeUltimoEnvio: number | null;
+  },
+): number {
+  const agora = minutosDoDia(ctx.horaLocal);
+  switch (motivo) {
+    case "quiet_hours": {
+      const fim = minutosDoDia(ctx.regras.quiet_hours_end);
+      if (fim === null || agora === null) return 15;
+      const espera = (fim - agora + 1440) % 1440;
+      return Math.max(1, espera + 1);
+    }
+    case "limite_do_dia": {
+      if (agora === null) return 60;
+      // O teto recomeca na virada local do dia (UTC-3).
+      return Math.max(1, 1440 - agora + 5);
+    }
+    case "intervalo_minimo": {
+      const falta = ctx.regras.min_interval_minutes - (ctx.minutosDesdeUltimoEnvio ?? 0);
+      return Math.max(1, falta);
+    }
+  }
+}
+
 /** Texto para a nota da tarefa, legível para quem abrir a cadência depois. */
 export function explicarBloqueio(motivo: MotivoDeBloqueio, regras: RegrasDeContato): string {
   switch (motivo) {
