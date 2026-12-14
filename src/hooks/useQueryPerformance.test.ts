@@ -25,8 +25,8 @@ describe('monitorQueryCache', () => {
 
     const m = getQueryMetrics();
     expect(m.totalQueries - antes).toBe(2);
-    expect(m.byQueryKey['["ok"]'].count).toBe(1);
-    expect(m.byQueryKey['["falha"]'].errors).toBe(1);
+    expect(m.byQueryKey['["ok"]']?.count).toBe(1);
+    expect(m.byQueryKey['["falha"]']?.errors).toBe(1);
     expect(m.byQueryKey['["manual"]']).toBeUndefined();
 
     parar();
