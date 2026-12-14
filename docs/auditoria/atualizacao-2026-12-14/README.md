@@ -28,6 +28,15 @@ Das 164 regras conferidas, 106 foram confirmadas como problema e 36 contestadas 
 a contestação anotada). 22 foram refutadas e vão para `refutados.csv`. Dos 144 achados em planos
 novos, 39 foram refutados, 85 já estavam catalogados e 24 entraram como novos.
 
+## Quebrado agora: deploy de produção travado
+
+Desde **14/12 às 00:05 UTC** (último `updatedAt` do projeto `promo-champions-v2-1` na Vercel), todo deploy de
+produção sai `BLOCKED`, seja de quem for: `88e21c0` (#1423), `4964789` (#1427) e `cba2ac4` (#1430). O último deploy
+`READY` é `e0555f4` (#1404, 13/12 23:37 UTC).
+
+A causa não é o autor do commit: `e0555f4` tem o mesmo autor e coautor e subiu. O que mudou foi a configuração do
+projeto. Nada mergeado depois de 13/12 23:37 está no ar até alguém liberar o deploy no painel da Vercel.
+
 ## O mais grave que os PRs trouxeram
 
 | Item | Efeito no negócio                                                                                                                                                                                              |
@@ -51,12 +60,13 @@ novos, 39 foram refutados, 85 já estavam catalogados e 24 entraram como novos.
 
 ## Arquivos
 
-| Arquivo                    | Conteúdo                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| `itens.csv`                | Lista completa do que está aberto hoje (2.668 linhas), no mesmo formato da de 05/12.         |
-| `fechados-desde-05-12.csv` | Os 193 itens fechados, com o PR e a evidência de fechamento.                                 |
-| `regras-de-negocio.csv`    | As 164 regras conferidas, com o veredito (confirmado, contestado ou refutado) e a evidência. |
-| `refutados.csv`            | Achados descartados por verificação, com o motivo.                                           |
+| Arquivo                      | Conteúdo                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `itens.csv`                  | Lista completa do que está aberto hoje (2.668 linhas), no mesmo formato da de 05/12.                                    |
+| `fechados-desde-05-12.csv`   | Os 193 itens fechados, com o PR e a evidência de fechamento.                                                            |
+| `regras-de-negocio.csv`      | As 164 regras conferidas, com o veredito (confirmado, contestado ou refutado) e a evidência.                            |
+| `refutados.csv`              | Achados descartados por verificação, com o motivo.                                                                      |
+| `codigo-sem-uso.md` / `.csv` | Código construído e nunca ligado: 9 arquivos e 37 exports, classificados, com o destino de cada funcionalidade perdida. |
 
 Prefixos dos ids: `F`, `L`, `N`, `E`, `CI-` vêm de 05/12; `D` = regressão nova; `R` = regra de negócio;
 `P` = plano novo. A coluna `verificacao` diz se o cético confirmou, corrigiu ou não chegou a ver o item.
