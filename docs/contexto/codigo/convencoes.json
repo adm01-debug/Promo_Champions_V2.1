@@ -6,12 +6,12 @@
    "src/pages (177)"
   ],
   "componentes": [
-   "src/components (1213)",
+   "src/components (1214)",
    "src/pages (187)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (552)",
+   "src/hooks (553)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (461)",
+   "co-localizado (*.test) (462)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1407)"
+  ".tsx (1408)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(ui): tela para inscrever contatos em sequências (#1428)",
+   "docs: atualização da auditoria em 14/12 (PRs desde 05/12, regras de negócio e planos novos) (#1430)",
    "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)",
    "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)",
-   "fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)",
-   "fix(ci): webauthn importa a versao do lockfile e registra check-public-surface (#1398)",
-   "feat: mostra a condicao da pista em toda tela que monta a Arena (#1380)"
+   "fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

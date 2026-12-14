@@ -7743,6 +7743,18 @@
    "src/components/engagement/EngagementScoreBadge.tsx",
    "src/hooks/engagement/useEngagementScore.ts"
   ],
+  "src/components/sequences/EnrollContactsDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/sequences/useEnrollContacts.ts",
+   "src/hooks/sequences/useEnrollableContacts.ts",
+   "src/hooks/useDebouncedValue.ts"
+  ],
   "src/components/sequences/ResumeEnrollmentButton.tsx": [
    "src/components/ui/button.tsx",
    "src/hooks/sequences/useAutoPause.ts"
@@ -10383,6 +10395,9 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sequences/useEnrollContacts.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/sequences/useEnrollableContacts.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sequences/usePromoteWinners.ts": [
@@ -13089,6 +13104,7 @@
   ],
   "src/pages/SequencesPage.tsx": [
    "src/components/sequences/ABTestPanel.tsx",
+   "src/components/sequences/EnrollContactsDialog.tsx",
    "src/components/sequences/SequenceBuilder.tsx",
    "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
    "src/components/ui/badge.tsx",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 573,
+ "total": 574,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -9324,6 +9324,29 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/sequences/useEnrollableContacts.ts",
+   "hooks_exportados": [
+    "useEnrollableContacts"
+   ],
+   "linhas": 79,
+   "dominio": "hooks/sequences",
+   "tabelas": [
+    "clients",
+    "sales"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/sequences/EnrollContactsDialog.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/sequences/useEnrollContacts.ts",
    "hooks_exportados": [
     "useEnrollContacts",
@@ -9342,8 +9365,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/sequences/EnrollContactsDialog.tsx",
     "src/pages/SequencesPage.tsx"
    ],
    "coberto_por_testes": 0
@@ -10579,9 +10603,10 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/bi/ClientSelector.tsx",
+    "src/components/sequences/EnrollContactsDialog.tsx",
     "src/components/win-loss/ScenarioForecastChart.tsx",
     "src/hooks/conversational/useCallLibrarySearch.ts",
     "src/pages/Clientes.tsx",

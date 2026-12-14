@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1407,
+ "total": 1408,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -16227,6 +16227,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/sequences/EnrollContactsDialog.tsx",
+   "exports": [
+    "EnrollContactsDialog"
+   ],
+   "export_default": null,
+   "linhas": 166,
+   "dominio": "components/sequences",
+   "hooks_locais": [
+    "useDebouncedValue",
+    "useEnrollContacts",
+    "useEnrollableContacts"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/sequences/ResumeEnrollmentButton.tsx",
    "exports": [
     "ResumeEnrollmentButton"
@@ -17429,7 +17447,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 626,
+   "usado_por": 627,
    "orfao": false
   },
   {
@@ -17491,7 +17509,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 27,
+   "usado_por": 28,
    "orfao": false
   },
   {
@@ -17532,7 +17550,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 141,
+   "usado_por": 142,
    "orfao": false
   },
   {
@@ -17603,7 +17621,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 230,
+   "usado_por": 231,
    "orfao": false
   },
   {
@@ -17725,7 +17743,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 105,
+   "usado_por": 106,
    "orfao": false
   },
   {
@@ -17848,7 +17866,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 371,
+   "usado_por": 372,
    "orfao": false
   },
   {
@@ -17912,7 +17930,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 92,
+   "usado_por": 93,
    "orfao": false
   },
   {
@@ -22330,7 +22348,7 @@
     "SequencesPage"
    ],
    "export_default": "SequencesPage",
-   "linhas": 274,
+   "linhas": 286,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateSequence",

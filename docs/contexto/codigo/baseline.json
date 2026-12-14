@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "496478988a1a3bd57ed06c0d08d278b629132502",
+  "commit": "b5821bd50c50bc454fbcde092a73d6946938ab11",
   "branch": "main",
-  "data_commit": "2026-12-14T02:29:57Z",
+  "data_commit": "2026-12-14T03:18:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b5821bd",
+    "data": "2026-12-14",
+    "assunto": "feat(ui): tela para inscrever contatos em sequências (#1428)"
+   },
+   {
+    "sha": "cba2ac4",
+    "data": "2026-12-14",
+    "assunto": "docs: atualização da auditoria em 14/12 (PRs desde 05/12, regras de negócio e planos novos) (#1430)"
+   },
    {
     "sha": "4964789",
     "data": "2026-12-14",
@@ -121,19 +131,9 @@
     "sha": "cec7616",
     "data": "2026-12-12",
     "assunto": "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)"
-   },
-   {
-    "sha": "ee9cf92",
-    "data": "2026-12-12",
-    "assunto": "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)"
-   },
-   {
-    "sha": "96bf1eb",
-    "data": "2026-12-12",
-    "assunto": "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)"
    }
   ],
-  "arquivos_mudados_7d": 630,
+  "arquivos_mudados_7d": 581,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -274,10 +274,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "supabase/functions/customer-success-hub/index.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": ".github/workflows/a11y-sweep.yml",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": ".github/workflows/graphify.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/DEAD_TABLES.md",
     "mudancas": 4
    }
   ],
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4496,
-  "arquivos_codigo": 3241,
-  "linhas_codigo": 530565,
+  "arquivos_total": 4505,
+  "arquivos_codigo": 3244,
+  "linhas_codigo": 530897,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 178,
   "modulos": 201,
-  "componentes": 1407,
-  "hooks": 573,
+  "componentes": 1408,
+  "hooks": 574,
   "edge_functions": 182,
   "tabelas": 428,
   "migrations": 834,
   "cron_jobs": 67,
-  "testes": 570,
+  "testes": 571,
   "workflows": 30,
   "scripts": 86,
-  "docs_md": 265
+  "docs_md": 266
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -627,8 +627,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1497,
-   "linhas": 228274
+   "arquivos": 1499,
+   "linhas": 228515
   },
   "src/config": {
    "arquivos": 7,
@@ -643,8 +643,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 724,
-   "linhas": 85378
+   "arquivos": 725,
+   "linhas": 85457
   },
   "src/integrations": {
    "arquivos": 5,
@@ -660,7 +660,7 @@
   },
   "src/pages": {
    "arquivos": 235,
-   "linhas": 53962
+   "linhas": 53974
   },
   "src/routes": {
    "arquivos": 5,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `496478988a` · branch `main` · 2026-12-14 03:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5821bd50c` · branch `main` · 2026-12-14 03:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1335,7 +1335,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `chat` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts` |
 | `type` | `checkpoint` | compara, escreve | `src/hooks/race/useRaceSounds.ts`<br>`supabase/functions/process-race-event/index.ts` |
 | `type` | `churn_alert` | escreve, filtra | `src/components/admin/churn/ChurnHistoryChart.tsx`<br>`src/pages/AdminHistoricoAlertasChurn.tsx`<br>`supabase/functions/detect-client-churn-alerts/index.ts` |
-| `type` | `client` | compara, escreve | `src/components/molecules/GlobalSearch.tsx`<br>`supabase/functions/_shared/semantic-content.ts` |
+| `type` | `client` | compara, escreve | `src/components/molecules/GlobalSearch.tsx`<br>`src/components/sequences/EnrollContactsDialog.tsx`<br>`src/hooks/sequences/useEnrollableContacts.ts`<br>`supabase/functions/_shared/semantic-content.ts` |
 | `type` | `clients` | compara | `src/components/dashboard/DashboardEmptyState.tsx` |
 | `type` | `closing` | escreve | `src/components/assistant/constants.ts` |
 | `type` | `combo_tier` | compara | `src/hooks/race/useRaceSounds.ts` |
@@ -1387,7 +1387,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `input_audio` | escreve | `supabase/functions/transcribe-call-recording/index.ts` |
 | `type` | `integer` | escreve | `supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/detect-critical-moments/index.ts`<br>`supabase/functions/predict-deal-velocity/index.ts`<br>`supabase/functions/predict-quota-attainment/index.ts` |
 | `type` | `json_object` | escreve | `supabase/functions/behavioral-analysis/index.ts`<br>`supabase/functions/detect-coaching-opportunities/index.ts`<br>`supabase/functions/generate-coaching-actions/index.ts`<br>`supabase/functions/generate-loss-coaching/index.ts`<br>`supabase/functions/qbr-generator/index.ts` |
-| `type` | `lead` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `lead` | compara, escreve | `src/hooks/sequences/useEnrollableContacts.ts`<br>`supabase/functions/_shared/semantic-content.ts` |
 | `type` | `lead_handoff` | escreve | `src/components/sdr/MQLQualificationForm.tsx` |
 | `type` | `leader` | compara, escreve | `src/components/race/raceTrackHelpers.ts`<br>`src/hooks/race/useRaceDetection.ts` |
 | `type` | `leader_takeover` | compara | `src/hooks/race/useRaceSounds.ts` |
@@ -1822,6 +1822,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ResponseMode | text \| audio \| both | `src/hooks/sales/useSalespersonPreferences.ts` |
 | SEVERITIES | 'critical', 'high', 'medium', 'low' | `src/hooks/security/useSecurityEvents.ts` |
 | EntidadeIndexavel | client \| lead \| deal \| activity \| call_recording | `src/hooks/semantic/useMarkEntityForReindex.ts` |
+| EnrollableContactType | client \| lead | `src/hooks/sequences/useEnrollableContacts.ts` |
 | TaskPriority | low \| medium \| high \| urgent | `src/hooks/tasks/types.ts` |
 | TaskType | call \| email \| meeting \| follow_up \| other \| proposal \| discount \| linkedin \| whatsapp | `src/hooks/tasks/types.ts` |
 | TaskStatus | pending \| in_progress \| completed \| cancelled | `src/hooks/tasks/types.ts` |
@@ -3545,6 +3546,7 @@ _nenhum item encontrado_
 | `LIMITE_VISITANTES` | `100` | `src/hooks/security/useAdminSeguranca.ts` |
 | `IP_NAO_INFORMADO` | `'sem-ip-informado'` | `src/hooks/security/useAdminSeguranca.ts` |
 | `LIMITE_ATIVIDADE` | `20` | `src/hooks/security/useMinhaAtividadeSeguranca.ts` |
+| `LIMIT` | `30` | `src/hooks/sequences/useEnrollableContacts.ts` |
 | `ASYNC_REPLAY_CHUNK_SIZE` | `25` | `src/hooks/win-loss/useAsyncReplayQueue.ts` |
 | `SCHEMA_VERSION` | `4` | `src/hooks/win-loss/useAtRiskSettings.ts` |
 | `TABLE` | `'win_loss_insight_comments'` | `src/hooks/win-loss/useInsightComments.ts` |
@@ -3697,8 +3699,7 @@ _nenhum item encontrado_
 | `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/security_test.ts` |
 | `MAX_PDF_BYTES` | `10` | `supabase/functions/receive-quote-webhook/index.ts` |
 | `MS_POR_DIA` | `86` | `supabase/functions/recompute-stage-baselines/janela.ts` |
-| `MAX_ATTEMPTS` | `3` | `supabase/functions/run-retry-tests/retry.ts` |
-| … +58 linhas — lista completa em `context.json` | | |
+| … +59 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4731,7 +4732,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (3826 testes em 511 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3831 testes em 512 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5019,6 +5020,7 @@ _nenhum item encontrado_
 | `src/components/security/BlockedRegionsPanel.test.tsx` | 5 | BlockedRegionsPanel · sem pais bloqueado, diz que o acesso e liberado · lista os paises bloqueados de verdade, com codigo e motivo · erro de leitura aparece sem derrubar o painel … |
 | `src/components/security/KnownDevices.test.tsx` | 5 | KnownDevices · sai do estado de loading quando não há usuário autenticado · lista dispositivos quando o usuário está autenticado · não atualiza estado quando o componente desmonta durante o fetch … |
 | `src/components/semantic/ReindexEntityButton.test.tsx` | 5 | ReindexEntityButton · marca a entidade e reindexa só ela · avisa (sem falhar) quando a indexação imediata não responde · traduz o forbidden do banco … |
+| `src/components/sequences/EnrollContactsDialog.test.tsx` | 5 | sanitizeSearch · tira os caracteres que quebram o filtro .or() do PostgREST · EnrollContactsDialog · envia os contatos marcados para a função sequence-enroll … |
 | `src/components/tasks/CreateTaskDialog.test.tsx` | 5 | CreateTaskDialog — opções de responsável · vendedor só pode escolher a si mesmo (a policy recusa outro responsável) · admin/gestor continua vendo todos os vendedores · pré-preenche título e descrição quando vem de um próximo passo da reunião … |
 | `src/components/vendedor/TelemetriaDoVendedorCard.test.tsx` | 5 | TelemetriaDoVendedorCard · gestor captura a telemetria na hora; vendedor não vê o botão · vazio · mostra último valor e variação da métrica … |
 | `src/config/dominio-publico.test.ts` | 5 | domínio público do app · %s não referencia domínio legado da Lovable · APP_URL padrão é o domínio de produção · canonical, og:url, twitter:url e imagens do index.html usam o domínio de produção … |
@@ -5034,8 +5036,7 @@ _nenhum item encontrado_
 | `src/hooks/forecast/useScenarioBaseline.test.tsx` | 5 | computeScenarioBaseline · soma só vendas ganhas na janela e calcula win-rate e receita por vendedor · sem vendas fechadas devolve base zerada e métricas nulas (sem número inventado) · useScenarioBaseline … |
 | `src/hooks/race/racePreferences.test.ts` | 5 | racePreferences · modo de visão inválido cai no padrão focus · lê o cache local com os mesmos defaults dos hooks · aplica o banco no cache e devolve só o que mudou … |
 | `src/hooks/race/snapshotHelpers.test.ts` | 5 | evolucaoDePosicao · filtra o vendedor, ordena por data e calcula ganho de posições · sem dados devolve vazio, e com um dia só não há variação · linhasDoSnapshot … |
-| `src/hooks/race/useRacePreferencesSync.test.tsx` | 5 | useRacePreferencesSync · aplica a linha do banco no cache local · sem linha no banco não escreve nada até o usuário mudar algo · grava no banco quando a arena emite uma mudança … |
-| … +211 linhas — lista completa em `context.json` | | |
+| … +212 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
