@@ -1,0 +1,54 @@
+{
+  "base": 2598,
+  "fechados": 193,
+  "parciais": 263,
+  "pioraram": 12,
+  "desconhecidos": [],
+  "regressoes": 97,
+  "regressoes_refutadas": 0,
+  "regras": 164,
+  "regras_status": {
+    "confirmado": 106,
+    "contestado": 36,
+    "refutado": 22
+  },
+  "regras_entraram": 142,
+  "total": 2668,
+  "dono": 349,
+  "categoria": {
+    "Pela metade (existe, falta ligar)": 1025,
+    "Planejado e não iniciado": 502,
+    "Iniciado e abandonado": 253,
+    "Implementado com falha": 449,
+    "Parado ou bloqueado": 209,
+    "Não verificável": 70,
+    "Descomissionar (Bitrix24 sai)": 29,
+    "Regressão (voltou a quebrar)": 97,
+    "Regra indefinida (decisão do dono)": 34
+  },
+  "camada": {
+    "Banco": 1058,
+    "Tela/front": 606,
+    "Edge function": 240,
+    "CI/deploy": 314,
+    "Processo/docs": 450
+  },
+  "modulo": {
+    "Clientes, contas e agenda": 99,
+    "Customer Success": 59,
+    "Dados e banco": 217,
+    "Forecast, BI e relatórios": 121,
+    "Telas e UX (transversal)": 165,
+    "Gamificação e Arena": 199,
+    "IA e coaching": 121,
+    "Infra, CI, testes e deploy": 664,
+    "Integrações e webhooks": 117,
+    "Outros": 35,
+    "Pipeline e leads": 112,
+    "SDR, cadências e e-mail": 91,
+    "Segurança, LGPD e acesso": 399,
+    "Vendas, cotações, pedidos e comissão": 186,
+    "WhatsApp, multicanal e voz": 43,
+    "Win-Loss e competitivo": 40
+  }
+}

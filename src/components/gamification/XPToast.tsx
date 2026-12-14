@@ -1,6 +1,13 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, TrendingUp, Zap } from 'lucide-react';
-import { useState, createContext, useCallback, useMemo, ReactNode } from 'react';
+import {
+  useState,
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  ReactNode,
+} from 'react';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 
 interface XPNotification {
@@ -40,6 +47,14 @@ export function XPToastProvider({ children }: { children: ReactNode }) {
       <XPToastContainer notifications={notifications} />
     </XPToastContext.Provider>
   );
+}
+
+/**
+ * Aciona o aviso "+N XP" do `XPToastProvider` montado em App.tsx.
+ * Devolve `null` fora do provedor, para o chamador decidir não avisar.
+ */
+export function useXPToast() {
+  return useContext(XPToastContext);
 }
 
 function XPToastContainer({ notifications }: { notifications: XPNotification[] }) {

@@ -8,7 +8,12 @@ import {
 } from '@/hooks/gamification/useSalespersonXP';
 import { useLevelUpCelebration } from '@/hooks/gamification/useLevelUpCelebration';
 import { LevelUpOverlay, StreakMilestoneOverlay } from './LevelUpOverlay';
-import { decidirLevelUp, decidirMarcoDeStreak } from './decidirCelebracao';
+import {
+  decidirGanhoDeXP,
+  decidirLevelUp,
+  decidirMarcoDeStreak,
+} from './decidirCelebracao';
+import { useXPToast } from './XPToast';
 import { VictoryOverlay } from './VictoryOverlay';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -46,6 +51,7 @@ interface VictoryData {
 export function CelebrationOverlayProvider() {
   const { salesperson } = useAuth();
   const { triggerLevelUp, triggerStreakMilestone } = useLevelUpCelebration();
+  const xpToast = useXPToast();
   const salespersonNamesRef = useRef<Map<string, string>>(new Map());
 
   // Overlay state
@@ -183,6 +189,11 @@ export function CelebrationOverlayProvider() {
             filter: `salesperson_id=eq.${salesperson.id}`,
           },
           payload => {
+            const ganho = decidirGanhoDeXP(
+              payload.old as { total_xp?: number; salesperson_id?: string } | null,
+              payload.new as { total_xp?: number; salesperson_id?: string } | null
+            );
+            if (ganho) xpToast?.showXP(ganho.xp, 'XP creditado');
             const subida = decidirLevelUp(
               payload.old as { total_xp?: number; salesperson_id?: string } | null,
               payload.new as { total_xp?: number; salesperson_id?: string } | null,
@@ -251,7 +262,7 @@ export function CelebrationOverlayProvider() {
       if (xpChannel) supabase.removeChannel(xpChannel);
       if (streakChannel) supabase.removeChannel(streakChannel);
     };
-  }, [salesperson?.id, salesperson?.name, processQueue]);
+  }, [salesperson?.id, salesperson?.name, processQueue, xpToast]);
 
   return (
     <>
