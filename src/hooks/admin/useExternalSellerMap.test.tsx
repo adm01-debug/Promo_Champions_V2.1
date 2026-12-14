@@ -29,6 +29,21 @@ const INBOUND = [
   { seller_email: 'carla@externo.com', source: 'promogifts' },
 ];
 
+/** Mutáveis: cada teste troca o que o banco falso devolve. */
+type MapaFalso = {
+  id: string;
+  external_id: string;
+  external_source: string;
+  external_email: string | null;
+  external_name: string | null;
+  salesperson_id: string;
+  updated_at: string;
+};
+type InboundFalso = { seller_email: string; source: string; raw_payload?: unknown };
+
+let MAPPED_ATUAL: MapaFalso[] = MAPPED;
+let INBOUND_ATUAL: InboundFalso[] = INBOUND;
+
 type Call = { table: string; op: string; payload?: unknown; opts?: unknown };
 const calls: Call[] = [];
 
@@ -59,10 +74,10 @@ vi.mock('@/integrations/supabase/client', () => {
           return Promise.resolve({ data: null, error: null }).then(resolve);
         }
         if (table === 'external_seller_map') {
-          return Promise.resolve({ data: MAPPED, error: null }).then(resolve);
+          return Promise.resolve({ data: MAPPED_ATUAL, error: null }).then(resolve);
         }
         if (table === 'quotes_inbound') {
-          return Promise.resolve({ data: INBOUND, error: null }).then(resolve);
+          return Promise.resolve({ data: INBOUND_ATUAL, error: null }).then(resolve);
         }
         if (table === 'salespeople_public') {
           return Promise.resolve({
@@ -87,6 +102,8 @@ const wrapper = ({ children }: { children: ReactNode }) =>
 
 beforeEach(() => {
   calls.length = 0;
+  MAPPED_ATUAL = MAPPED;
+  INBOUND_ATUAL = INBOUND;
 });
 
 describe('useExternalSellerMap', () => {
@@ -117,6 +134,59 @@ describe('useUnmappedInboundSellers', () => {
   });
 });
 
+describe('useUnmappedInboundSellers com id do vendedor no raw_payload', () => {
+  it('usa o id do sistema externo como chave do v?nculo', async () => {
+    INBOUND_ATUAL = [
+      {
+        seller_email: 'sirlei@externo.com',
+        source: 'gift_store',
+        raw_payload: { seller_id: 'uuid-sirlei' },
+      },
+      {
+        seller_email: 'sirlei@externo.com',
+        source: 'gift_store',
+        raw_payload: { seller_id: 'uuid-sirlei' },
+      },
+    ];
+
+    const { result } = renderHook(() => useUnmappedInboundSellers(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const rows = result.current.data ?? [];
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.external_id).toBe('uuid-sirlei');
+    expect(rows[0]?.external_email).toBe('sirlei@externo.com');
+    expect(rows[0]?.quotes).toBe(2);
+  });
+
+  it('considera vinculado quando o id do sistema externo j? tem de-para', async () => {
+    MAPPED_ATUAL = [
+      ...MAPPED,
+      {
+        id: 'm2',
+        external_id: 'uuid-sirlei',
+        external_source: 'gift_store',
+        external_email: null,
+        external_name: null,
+        salesperson_id: 'v2',
+        updated_at: '2026-12-02T00:00:00.000Z',
+      },
+    ];
+    INBOUND_ATUAL = [
+      {
+        seller_email: 'sirlei@externo.com',
+        source: 'gift_store',
+        raw_payload: { seller_id: 'uuid-sirlei' },
+      },
+    ];
+
+    const { result } = renderHook(() => useUnmappedInboundSellers(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data ?? []).toHaveLength(0);
+  });
+});
+
 describe('useLinkExternalSeller', () => {
   it('faz upsert na chave única com o e-mail em minúsculas', async () => {
     const { result } = renderHook(() => useLinkExternalSeller(), { wrapper });
@@ -134,5 +204,23 @@ describe('useLinkExternalSeller', () => {
       salesperson_id: 'v2',
     });
     expect(upsert?.opts).toEqual({ onConflict: 'external_source,external_id' });
+  });
+
+  it('grava a chave do CRM (id do sistema externo) quando ela existe', async () => {
+    const { result } = renderHook(() => useLinkExternalSeller(), { wrapper });
+    await result.current.mutateAsync({
+      externalEmail: 'Sirlei@Externo.com',
+      externalSource: 'gift_store',
+      salespersonId: 'v2',
+      externalId: 'UUID-Sirlei',
+    });
+
+    const upsert = calls.find(c => c.op === 'upsert');
+    expect(upsert?.payload).toEqual({
+      external_id: 'uuid-sirlei',
+      external_source: 'gift_store',
+      external_email: 'sirlei@externo.com',
+      salesperson_id: 'v2',
+    });
   });
 });
