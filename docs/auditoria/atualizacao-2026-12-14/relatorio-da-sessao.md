@@ -13,7 +13,7 @@ nos outros arquivos desta pasta; aqui fica o fio da história.
 | [decisoes-do-dono.md](decisoes-do-dono.md)                                                              | Os 349 itens que dependem de decisão, credencial, custo ou aprovação do dono |
 | [fechados.md](fechados.md)                                                                              | Os 193 itens fechados desde 05/12, com o PR e a evidência                    |
 | [refutados.md](refutados.md)                                                                            | Os 61 achados derrubados na verificação                                      |
-| [codigo-sem-uso.md](codigo-sem-uso.md)                                                                  | Código construído e nunca ligado: 9 arquivos e 37 exports                    |
+| [codigo-sem-uso.md](codigo-sem-uso.md)                                                                  | Código construído e nunca ligado: 9 arquivos e 38 exports                    |
 | `itens.csv`, `regras-de-negocio.csv`, `fechados-desde-05-12.csv`, `refutados.csv`, `codigo-sem-uso.csv` | Os mesmos dados em planilha                                                  |
 
 ## 1. O que falta no sistema (14/12)
@@ -75,7 +75,7 @@ nos outros arquivos desta pasta; aqui fica o fio da história.
      baixado, sem olhar o status anterior.
    - **Orçamento → venda (R022):** orçamento criado na tela grava os itens só em `quotes.items` (jsonb), e a
      conversão procura em `quote_items`. A conversão falha com `[EMPTY_ITEMS]`.
-3. **Integração com Finance e Supply pela metade (D033, D034):** a fila `sales_outbox` foi criada com gatilho e
+3. **Integração com o Finance pela metade (D033, D034):** a fila `sales_outbox` foi criada com gatilho e
    backfill, mas nada autoriza nem agenda o `sales-dispatch`. Quando o consumidor for ligado, o backfill manda
    cerca de 240 vendas antigas ao Finance, que abriria contas a receber de vendas já liquidadas.
 4. **Segurança:**
@@ -112,8 +112,8 @@ crédito no Finance: a lista de funções liberadas para cron virou a tabela `in
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------: | --------------------------------------------------------------------------------- |
 | Delta dos PRs mergeados          | 189 PRs em 27 lotes de 7. Um agente cruza cada PR com os itens abertos; um segundo tenta refutar cada fechamento. |      53 | 193 fechados, 263 parciais, 12 pioraram, 97 regressões novas, 0 erros de execução |
 | Regras de negócio                | Cada regra documentada comparada com código e banco; dois céticos por achado                                      |      27 | 164 regras: 106 confirmadas, 36 contestadas, 22 refutadas                         |
-| Planos novos desde 05/12         | Documentos de plano criados depois de 05/12, promessa por promessa                                                |       — | 144 achados: 39 refutados, 85 já catalogados, 24 novos (`P###`)                   |
-| Código construído e nunca ligado | Grafo de imports a partir de `src/main.tsx` e `knip --production`, cada achado confirmado com `grep`              |       — | 9 arquivos e 37 exports; 6 funcionalidades perdidas                               |
+| Planos novos desde 05/12         | Documentos de plano criados depois de 05/12, promessa por promessa                                                |       — | 144 achados: 39 refutados, 81 já catalogados, 24 novos (`P###`)                   |
+| Código construído e nunca ligado | Grafo de imports a partir de `src/main.tsx` e `knip --production`, cada achado confirmado com `grep`              |       — | 9 arquivos e 38 exports; 6 funcionalidades perdidas                               |
 
 A frente de regras de negócio parou uma vez no limite semanal de uso (16 agentes falharam). Foi retomada do
 ponto em que parou depois de atualizar o snapshot do banco e terminou com 27 agentes e 0 erros.
@@ -185,8 +185,9 @@ Gate).
 
 **O que foi feito:** as branches de #1427, #1428 e #1429 foram aplicadas juntas, só localmente, sem push, e o
 `knip` rodou de novo. Os 7 símbolos ligados (`useEnrollContacts`, `useEnrollableContacts`, `EnrollContactsDialog`,
-`monitorQueryCache`, `useXPToast`, `XPToastProvider`, `decidirGanhoDeXP`) deixaram de aparecer como sem uso. O único
-arquivo órfão restante é `src/test/g3Render.tsx`, um utilitário de teste.
+`monitorQueryCache`, `useXPToast`, `XPToastProvider`, `decidirGanhoDeXP`) deixaram de aparecer como sem uso. Os 9 arquivos órfãos do grafo de imports continuam
+os mesmos, porque nenhuma das três PRs os toca. O knip, que conta re-export em barrel e import só de tipo como uso,
+aponta apenas `src/test/g3Render.tsx`, um utilitário de teste.
 
 O re-scan também mostrou que o #1428 tinha criado um export desnecessário, `OPEN_SALE_STATUSES`. O export foi
 tirado no commit `0caa0776c` (11 testes passando).

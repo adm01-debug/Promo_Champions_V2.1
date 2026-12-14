@@ -26,7 +26,7 @@ Atualiza a [auditoria consolidada de 05/12](../auditoria-consolidada-2026-12-05/
 
 Das 164 regras conferidas, 106 foram confirmadas como problema e 36 contestadas (ficam na lista com
 a contestação anotada). 22 foram refutadas e vão para `refutados.csv`. Dos 144 achados em planos
-novos, 39 foram refutados, 85 já estavam catalogados e 24 entraram como novos.
+novos, 39 foram refutados, 81 já estavam catalogados e 24 entraram como novos.
 
 ## Quebrado agora: deploy de produção travado
 
@@ -44,7 +44,7 @@ projeto. Nada mergeado depois de 13/12 23:37 está no ar até alguém liberar o 
 | D078 | Converter orçamento em pedido falhou: o CHECK novo de `quotes.status` não aceitava `converted`. Já corrigido na main pela #1312 (migration `20261219365000`), depois do snapshot; falta confirmar em produção. |
 | D003 | O total de compras do cliente conta venda fechada em dobro a cada edição e não estorna cancelamento.                                                                                                           |
 | D004 | O estoque baixa de novo ao editar venda ganha que ainda não tinha baixado, sem olhar o status anterior.                                                                                                        |
-| D033 | A fila de vendas para o Finance/Supply não tem consumidor: nada autoriza nem agenda o `sales-dispatch`.                                                                                                        |
+| D033 | A fila de vendas para o Finance não tem consumidor: nada autoriza nem agenda o `sales-dispatch`.                                                                                                               |
 | D034 | Quando o consumidor for ligado, o backfill manda ~240 vendas antigas ao Finance, que abriria contas a receber de vendas já liquidadas.                                                                         |
 | D042 | Duas migrations usaram a mesma versão (`20261214130000`). Uma delas pode nunca ter sido aplicada.                                                                                                              |
 | D001 | O SMS do MFA nunca sai: o setup grava um código e a função de envio recusa por "aguarde 60 s".                                                                                                                 |
@@ -66,7 +66,7 @@ projeto. Nada mergeado depois de 13/12 23:37 está no ar até alguém liberar o 
 | `fechados-desde-05-12.csv`   | Os 193 itens fechados, com o PR e a evidência de fechamento.                                                            |
 | `regras-de-negocio.csv`      | As 164 regras conferidas, com o veredito (confirmado, contestado ou refutado) e a evidência.                            |
 | `refutados.csv`              | Achados descartados por verificação, com o motivo.                                                                      |
-| `codigo-sem-uso.md` / `.csv` | Código construído e nunca ligado: 9 arquivos e 37 exports, classificados, com o destino de cada funcionalidade perdida. |
+| `codigo-sem-uso.md` / `.csv` | Código construído e nunca ligado: 9 arquivos e 38 exports, classificados, com o destino de cada funcionalidade perdida. |
 | `relatorio-da-sessao.md`     | Registro completo da sessão: método, achados, PRs, cada evento do GitHub e o que foi feito com ele.                     |
 | `por-modulo.md`              | Os 2.668 itens abertos por módulo e categoria, com texto inteiro, evidência e fonte.                                    |
 | `regressoes.md`              | As 97 regressões, por módulo.                                                                                           |

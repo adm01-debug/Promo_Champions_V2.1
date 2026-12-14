@@ -21,7 +21,7 @@ rota ou hook o consome. A tabela completa, item a item, está em [codigo-sem-uso
 | Arquivos de produção            |      2.218 |
 | Alcançáveis a partir da entrada |      2.209 |
 | **Arquivos órfãos**             |      **9** |
-| **Exports sem uso analisados**  |     **37** |
+| **Exports sem uso analisados**  |     **38** |
 
 Categorias: **A** = funcionalidade perdida (feita para uso, nunca ligada); **B** = substituída por uma
 versão viva; **C** = morta; **D** = intencional (tipos, barrel, utilitário de teste).
@@ -29,7 +29,7 @@ versão viva; **C** = morta; **D** = intencional (tipos, barrel, utilitário de 
 |          |   A |   B |   C |   D |
 | -------- | --: | --: | --: | --: |
 | Arquivos |   1 |   1 |   1 |   6 |
-| Exports  |   5 |   9 |   6 |  17 |
+| Exports  |   6 |   9 |   6 |  17 |
 
 B, C e D ficam só no relatório: nada foi apagado, renomeado ou refatorado.
 
@@ -46,8 +46,9 @@ B, C e D ficam só no relatório: nada foi apagado, renomeado ou refatorado.
 
 Re-scan com as PRs #1427, #1428 e #1429 aplicadas: os símbolos ligados (`useEnrollContacts`,
 `useEnrollableContacts`, `EnrollContactsDialog`, `monitorQueryCache`, `useXPToast`, `XPToastProvider`,
-`decidirGanhoDeXP`) deixaram de aparecer como sem uso. Único arquivo órfão restante: `src/test/g3Render.tsx`, que é
-um utilitário de teste (D).
+`decidirGanhoDeXP`) deixaram de aparecer como sem uso. Os 9 arquivos órfãos do grafo de imports continuam os mesmos,
+porque nenhuma das três PRs os toca. O knip, que conta re-export em barrel e import só de tipo como uso, aponta
+apenas `src/test/g3Render.tsx`, um utilitário de teste (D).
 
 ## Rotas sem caminho na interface
 
