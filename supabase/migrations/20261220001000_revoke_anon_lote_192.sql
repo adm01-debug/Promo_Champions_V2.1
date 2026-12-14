@@ -1,32 +1,47 @@
--- Reconciliacao retroativa (ledger sem SQL) — lote 192 de revoke anon
+-- Revoga o grant anonimo das tabelas do lote 192 — cadencias e sequencias.
 --
--- Mesmo contexto do lote 191 (ver cabecalho de
--- 20261220000900_revoke_anon_lote_191.sql): versao registrada no ledger com
--- 'statements' NULL, SQL original irrecuperavel, agrupamento tabela-a-lote
--- inventado por esta reconciliacao (seguro por GRANT/REVOKE serem
--- idempotentes). Correcao de fundo: F3911 — default ACL de supabase_admin
--- dava CRUD a anon em objetos preexistentes de public.
+-- As 17 tabelas nasceram com o grant default do Supabase para anon
+-- (SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN). Conferido em
+-- producao com a chave publicavel antes deste arquivo: respondem 200 em
+-- /rest/v1/<tabela> para anon, ou seja, hoje o unico filtro e a RLS.
 --
--- Objetos deste lote — confirmados em 2026-12-13 via introspeccao ao vivo:
+-- Defesa em profundidade, como em 20261117060000_revoke_grants_tabelas_webhook:
+-- papel que nao precisa de nada nao deve ter nada. Nenhuma rota sem sessao usa
+-- anon para ler dados: /auth e /reset-password falam so com o GoTrue;
+-- /embed/report/:token exige login (o EXECUTE de get_embedded_report_by_token e
+-- so de authenticated/service_role) e /race-arena/spectator exige sessao --
+-- src/pages/RaceSpectator.tsx:64 poe a tela em 'no-access' sem sessao. As views
+-- race_spectator_view e race_leaderboard_view sao security_invoker, logo tambem
+-- rodam como authenticated.
 --
---   - public.designs_inbound (BASE TABLE, RLS habilitada). pg_policies so
---     tem "Admins e managers podem ler designs_inbound" (SELECT, role
---     authenticated); NAO ha nenhuma policy para anon. Com RLS ligada e sem
---     policy para anon, qualquer grant de anon neste objeto e inerte — anon
---     nunca enxerga nem altera uma linha. Revogamos TODOS os privilegios de
---     anon aqui (inclusive SELECT), diferente dos demais lotes.
+-- authenticated e service_role NAO sao tocados: sem o grant de authenticated as
+-- policies de usuario logado deixam de ser exercidas.
 --
---   - public.error_logs (BASE TABLE, RLS habilitada). pg_policies mostra
---     policy "anon can insert error logs" (INSERT, role anon) — uso real
---     (telemetria de erro do client sem sessao). Mantemos esse INSERT.
---     As demais (SELECT, UPDATE, DELETE, TRIGGER, REFERENCES) nao tem policy
---     de anon correspondente — SELECT de anon so existe por causa do default
---     ACL (F3911) e nunca retorna linha (RLS bloqueia); revogamos essas.
+-- error_logs fica de fora de proposito: tem INSERT anonimo escopado
+-- (policy "anon can insert error logs").
+--
+-- Reverter (por tabela): GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.<t> TO anon;
+--
+REVOKE ALL ON TABLE public.cadence_ab_assignments FROM anon;
+REVOKE ALL ON TABLE public.cadence_ab_tests FROM anon;
+REVOKE ALL ON TABLE public.cadence_advanced_stats FROM anon;
+REVOKE ALL ON TABLE public.cadence_alert_templates FROM anon;
+REVOKE ALL ON TABLE public.cadence_enrollment_rules FROM anon;
+REVOKE ALL ON TABLE public.cadence_funnel_rules FROM anon;
+REVOKE ALL ON TABLE public.cadence_outcome_rules FROM anon;
+REVOKE ALL ON TABLE public.cadence_steps FROM anon;
+REVOKE ALL ON TABLE public.cadence_tasks FROM anon;
+REVOKE ALL ON TABLE public.cadences FROM anon;
+REVOKE ALL ON TABLE public.scheduled_sends FROM anon;
+REVOKE ALL ON TABLE public.sequence_enrollments FROM anon;
+REVOKE ALL ON TABLE public.sequence_step_assignments FROM anon;
+REVOKE ALL ON TABLE public.sequence_step_executions FROM anon;
+REVOKE ALL ON TABLE public.sequence_step_variants FROM anon;
+REVOKE ALL ON TABLE public.sequence_steps FROM anon;
+REVOKE ALL ON TABLE public.sequences FROM anon;
 
-REVOKE SELECT, INSERT, UPDATE, DELETE, TRIGGER, REFERENCES
-  ON TABLE public.designs_inbound
-  FROM anon;
-
-REVOKE SELECT, UPDATE, DELETE, TRIGGER, REFERENCES
-  ON TABLE public.error_logs
-  FROM anon;
+-- Prova de que nao sobrou nada (0 linhas = todas revogadas):
+-- SELECT tablename FROM pg_tables t WHERE schemaname='public'
+--   AND EXISTS (SELECT 1 FROM information_schema.role_table_grants g
+--               WHERE g.table_schema='public' AND g.table_name=t.tablename
+--                 AND g.grantee='anon');
