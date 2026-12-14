@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5b1e7a4e042cecd78da075ced7a240f12999721b` (2026-12-14T03:48:38Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `979d5e318c18f9e06dfb6f7bde1cd56ac19e378a` (2026-12-14T07:21:09Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -650,7 +650,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 32013 nós · 91432 arestas · 1517 comunidades · grafo do commit `5b1e7a4e`
+- 32013 nós · 91432 arestas · 1517 comunidades · grafo do commit `979d5e31`
 - comunidades maiores: schema.sql (683), CardContent (514), Parcial (501) (497), react (477), Índice (395), Button (354), public.sales (336), Parcial (325) (323), getCorsHeaders (309), @tanstack/react-query (297), public (297), SelectContent (272)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -663,14 +663,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/run-sql-tests.sh (11)
 - .github/workflows/pr-checks.yml (10)
 - scripts/automation.config.json (8)
+- .github/workflows/qa-exhaustive.yml (7)
 - .github/workflows/deploy.yml (6)
-- .github/workflows/qa-exhaustive.yml (6)
 - CHANGELOG.md (6)
 - deno.lock (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
+- .github/workflows/graphify.yml (5)
 - docs/estado/policies-snapshot.json (5)
-- scripts/check-migrations.mjs (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -845,6 +845,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 ## Últimos commits
+- 2026-12-14 `979d5e3` chore(deps): bump astral-sh/setup-uv (#1433)
+- 2026-12-14 `3c24159` chore(deps): bump actions/setup-node (#1432)
+- 2026-12-14 `7d307a4` chore(deps): bump googleapis/release-please-action from 5.0.0 to 5.0.1 (#1434)
 - 2026-12-14 `5b1e7a4` docs: auditoria 14/12 — inventário de código sem uso e deploy travado na Vercel (#1431)
 - 2026-12-14 `ba5bf01` feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)
 - 2026-12-14 `b5821bd` feat(ui): tela para inscrever contatos em sequências (#1428)
@@ -857,9 +860,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `04f23bb` fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)
 - 2026-12-13 `a0fce19` fix(dispatcher): devolve o timeout por funcao ao post_internal_edge_job (#1287)
 - 2026-12-13 `2b7d17b` fix(vendedor): recusa id que nao e UUID antes de montar o filtro (#1295)
-- 2026-12-13 `adad0e1` feat(comissao): fonte unica para a taxa que a tela estima e o banco paga (etapa 042) (#1311)
-- 2026-12-13 `56bb01a` fix(quotes): aceita status converted no quotes_status_check (#1312)
-- 2026-12-13 `1ac0a65` feat(qa): verifica a superficie publica contra o config.toml (etapa 161) (#1326)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

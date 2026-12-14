@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5b1e7a4e042cecd78da075ced7a240f12999721b",
+  "sha": "979d5e318c18f9e06dfb6f7bde1cd56ac19e378a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-14 04:26 UTC",
+  "generated_at": "2026-12-14 07:42 UTC",
   "files_total": 4520,
   "code_files": 4109,
   "code_lines": 581732
@@ -339387,10 +339387,38 @@
   }
  },
  "git": {
-  "sha": "5b1e7a4e042cecd78da075ced7a240f12999721b",
+  "sha": "979d5e318c18f9e06dfb6f7bde1cd56ac19e378a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "979d5e3",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump astral-sh/setup-uv (#1433)",
+    "files": [
+     ".github/workflows/contexto.yml",
+     ".github/workflows/graphify.yml"
+    ]
+   },
+   {
+    "sha": "3c24159",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump actions/setup-node (#1432)",
+    "files": [
+     ".github/workflows/qa-exhaustive.yml"
+    ]
+   },
+   {
+    "sha": "7d307a4",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump googleapis/release-please-action from 5.0.0 to 5.0.1 (#1434)",
+    "files": [
+     ".github/workflows/release-please.yml"
+    ]
+   },
    {
     "sha": "5b1e7a4",
     "date": "2026-12-14",
@@ -339676,55 +339704,36 @@
      ".github/workflows/deploy.yml",
      "scripts/db-audit/migrations-bloqueadas.txt"
     ]
-   },
-   {
-    "sha": "ee9cf92",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(types): remove colunas duplicadas de commissions no types.ts (#1308)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
-   },
-   {
-    "sha": "96bf1eb",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)",
-    "files": [
-     "tests/e2e/dashboard-navigation.spec.ts"
-    ]
-   },
-   {
-    "sha": "8528d88",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "System.Collections.Hashtable[1284]",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/lib/csvImportParser.test.ts",
-     "src/lib/csvImportParser.ts",
-     "src/pages/ImportExport.test.tsx",
-     "src/pages/ImportExport.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    15
+    14
    ],
    [
     "docs/auditoria/atualizacao-2026-12-14/README.md",
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
+    ".github/workflows/deploy.yml",
     2
    ],
    [
-    ".github/workflows/deploy.yml",
-    2
+    ".github/workflows/contexto.yml",
+    1
+   ],
+   [
+    ".github/workflows/graphify.yml",
+    1
+   ],
+   [
+    ".github/workflows/qa-exhaustive.yml",
+    1
+   ],
+   [
+    ".github/workflows/release-please.yml",
+    1
    ],
    [
     "docs/auditoria/atualizacao-2026-12-14/codigo-sem-uso.csv",
@@ -339776,18 +339785,6 @@
    ],
    [
     "src/components/sequences/EnrollContactsDialog.test.tsx",
-    1
-   ],
-   [
-    "src/components/sequences/EnrollContactsDialog.tsx",
-    1
-   ],
-   [
-    "src/hooks/sequences/useEnrollableContacts.ts",
-    1
-   ],
-   [
-    "src/pages/SequencesPage.tsx",
     1
    ]
   ]

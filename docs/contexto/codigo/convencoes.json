@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): bump astral-sh/setup-uv (#1433)",
+   "chore(deps): bump actions/setup-node (#1432)",
+   "chore(deps): bump googleapis/release-please-action from 5.0.0 to 5.0.1 (#1434)",
    "docs: auditoria 14/12 — inventário de código sem uso e deploy travado na Vercel (#1431)",
-   "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)",
-   "feat(ui): tela para inscrever contatos em sequências (#1428)",
-   "docs: atualização da auditoria em 14/12 (PRs desde 05/12, regras de negócio e planos novos) (#1430)",
-   "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)"
+   "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

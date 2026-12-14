@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5b1e7a4e042cecd78da075ced7a240f12999721b",
+  "commit": "979d5e318c18f9e06dfb6f7bde1cd56ac19e378a",
   "branch": "main",
-  "data_commit": "2026-12-14T03:48:38Z",
+  "data_commit": "2026-12-14T07:21:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "979d5e3",
+    "data": "2026-12-14",
+    "assunto": "chore(deps): bump astral-sh/setup-uv (#1433)"
+   },
+   {
+    "sha": "3c24159",
+    "data": "2026-12-14",
+    "assunto": "chore(deps): bump actions/setup-node (#1432)"
+   },
+   {
+    "sha": "7d307a4",
+    "data": "2026-12-14",
+    "assunto": "chore(deps): bump googleapis/release-please-action from 5.0.0 to 5.0.1 (#1434)"
+   },
    {
     "sha": "5b1e7a4",
     "data": "2026-12-14",
@@ -116,24 +131,9 @@
     "sha": "c9416e4",
     "data": "2026-12-13",
     "assunto": "chore(qa): registra etapas 150, 185, 223 e 246 ja atendidas na main (#1330)"
-   },
-   {
-    "sha": "44c2243",
-    "data": "2026-12-13",
-    "assunto": "chore(deps): bump @simplewebauthn/server from 14.0.3 to 14.1.0 (#1113)"
-   },
-   {
-    "sha": "1dcc22b",
-    "data": "2026-12-13",
-    "assunto": "docs(runbook): procedimento para cron que nao roda e para erro no front (etapa 234) (#1329)"
-   },
-   {
-    "sha": "d9b3dda",
-    "data": "2026-12-13",
-    "assunto": "chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)"
    }
   ],
-  "arquivos_mudados_7d": 593,
+  "arquivos_mudados_7d": 594,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 91
+    "mudancas": 87
    },
    {
     "pasta": "src/components/analytics",
@@ -226,11 +226,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 6
    },
    {
@@ -248,6 +248,10 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/graphify.yml",
+    "mudancas": 5
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -282,30 +286,26 @@
     "mudancas": 4
    },
    {
+    "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": ".github/workflows/db-backup.yml",
     "mudancas": 4
    },
    {
     "arquivo": ".github/workflows/dependabot-fix-lockfile.yml",
     "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/graphify.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 275
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 12
+    "commits": 15
    },
    {
     "autor": "github-actions[bot]",
