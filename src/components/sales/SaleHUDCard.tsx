@@ -25,6 +25,7 @@ import { AIEmailDialog } from '@/components/sales/AIEmailDialog';
 import { WhatsAppDialog } from '@/components/sales/WhatsAppDialog';
 import { EnrollCadenceDialog } from '@/components/cadences/EnrollCadenceDialog';
 import { CorrigirNegocioDialog } from '@/components/sales/CorrigirNegocioDialog';
+import { DeleteSaleDialog } from '@/components/sales/DeleteSaleDialog';
 import {
   classifyMarkup,
   formatMarkupPct,
@@ -208,6 +209,11 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
             >
               <History className="h-4 w-4 text-primary" />
             </Button>
+            <DeleteSaleDialog
+              saleId={sale.fullId ?? sale.id}
+              cliente={sale.cliente}
+              produto={sale.produto}
+            />
           </div>
         </div>
       </div>
