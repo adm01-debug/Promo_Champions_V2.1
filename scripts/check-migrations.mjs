@@ -54,6 +54,12 @@ const FORBIDDEN_LITERALS = [
 ];
 const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
 
+// BOM UTF-8 (EF BB BF) na frente do arquivo: valido em texto, invalido para
+// quem faz replay de SQL - o primeiro statement chega com os bytes grudados.
+export function hasUtf8Bom(bytes) {
+  return bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+}
+
 // Recebe SQL já sem comentários e sem literais de string (structuralView),
 // devolve uma mensagem por statement destrutivo sem escopo encontrado.
 // Statement = texto entre ';' — aproximação suficiente para este gate
@@ -139,13 +145,14 @@ for (const name of entries) {
 
 for (const name of entries) {
   if (!name.endsWith('.sql')) continue;
-  const sql = readFileSync(join(MIGRATIONS_DIR, name), 'utf8');
-  if (sql.charCodeAt(0) === 0xfeff) {
+  const bytes = readFileSync(join(MIGRATIONS_DIR, name));
+  if (hasUtf8Bom(bytes)) {
     fail(
       `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 — remova os 3 bytes iniciais ` +
         '(quebra replay por ferramenta de linha de comando e não aparece na revisão)',
     );
   }
+  const sql = bytes.toString('utf8');
   if (stripComments(sql).trim() === '') {
     fail(`${MIGRATIONS_DIR}/${name}: migration vazia (apenas comentários/espaços)`);
   }
