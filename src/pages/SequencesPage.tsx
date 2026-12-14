@@ -33,9 +33,11 @@ import {
   ArrowLeft,
   FlaskConical,
   Settings2,
+  UserPlus,
 } from 'lucide-react';
 import { SequenceBuilder } from '@/components/sequences/SequenceBuilder';
 import { SequenceEnrollmentsDrawer } from '@/components/sequences/SequenceEnrollmentsDrawer';
+import { EnrollContactsDialog } from '@/components/sequences/EnrollContactsDialog';
 import { ABTestPanel } from '@/components/sequences/ABTestPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -48,6 +50,7 @@ export default function SequencesPage() {
 
   const [selected, setSelected] = useState<Sequence | null>(null);
   const [enrollOpen, setEnrollOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
@@ -90,6 +93,10 @@ export default function SequencesPage() {
                 />
                 <span className="text-sm">{selected.enabled ? 'Ativa' : 'Pausada'}</span>
               </div>
+              <Button variant="outline" onClick={() => setAddOpen(true)}>
+                <UserPlus className="h-4 w-4 mr-2" />
+                Inscrever contatos
+              </Button>
               <Button variant="outline" onClick={() => setEnrollOpen(true)}>
                 <Users className="h-4 w-4 mr-2" />
                 Inscritos
@@ -125,6 +132,11 @@ export default function SequencesPage() {
           <SequenceEnrollmentsDrawer
             open={enrollOpen}
             onOpenChange={setEnrollOpen}
+            sequenceId={selected.id}
+          />
+          <EnrollContactsDialog
+            open={addOpen}
+            onOpenChange={setAddOpen}
             sequenceId={selected.id}
           />
         </div>
