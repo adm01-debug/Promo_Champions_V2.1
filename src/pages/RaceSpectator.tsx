@@ -24,18 +24,27 @@ export default function RaceSpectator() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const [rows, setRows] = useState<SpectatorRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!seasonId) return;
     let cancelled = false;
     async function load() {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('race_spectator_view')
         .select(
           'car_id, salesperson_id, salesperson_name, avatar_url, car_number, primary_color, total_sales, progress'
         )
         .eq('season_id', seasonId as string);
       if (cancelled) return;
+      // Erro descartado aqui fazia a leitura falhar e a TV mostrar
+      // "Nenhum piloto na pista" como se a corrida estivesse vazia.
+      if (error) {
+        setFailed(true);
+        setLoading(false);
+        return;
+      }
+      setFailed(false);
       const sorted = (data ?? []).sort((a, b) => Number(b.progress) - Number(a.progress));
       setRows(sorted as SpectatorRow[]);
       setLoading(false);
@@ -75,6 +84,10 @@ export default function RaceSpectator() {
 
       {loading ? (
         <p className="text-muted-foreground text-center py-12">Carregando pista…</p>
+      ) : failed ? (
+        <p className="text-destructive text-center py-12">
+          A leitura falhou agora. A pista não está vazia — ela não foi lida.
+        </p>
       ) : rows.length === 0 ? (
         <p className="text-muted-foreground text-center py-12">Nenhum piloto na pista.</p>
       ) : (
