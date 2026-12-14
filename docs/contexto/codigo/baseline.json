@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ba5bf01ccff8ddbe843949c109f9f555d51837b2",
+  "commit": "5b1e7a4e042cecd78da075ced7a240f12999721b",
   "branch": "main",
-  "data_commit": "2026-12-14T03:48:35Z",
+  "data_commit": "2026-12-14T03:48:38Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5b1e7a4",
+    "data": "2026-12-14",
+    "assunto": "docs: auditoria 14/12 — inventário de código sem uso e deploy travado na Vercel (#1431)"
+   },
    {
     "sha": "ba5bf01",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "d9b3dda",
     "data": "2026-12-13",
     "assunto": "chore(qa): registra a verificacao da Onda 1 contra producao (etapa 240) (#1325)"
-   },
-   {
-    "sha": "8fe7cba",
-    "data": "2026-12-13",
-    "assunto": "docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)"
    }
   ],
-  "arquivos_mudados_7d": 584,
+  "arquivos_mudados_7d": 593,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4506,
+  "arquivos_total": 4515,
   "arquivos_codigo": 3245,
   "linhas_codigo": 530971,
   "rotas": 183,
@@ -331,7 +331,7 @@
   "testes": 572,
   "workflows": 30,
   "scripts": 86,
-  "docs_md": 266
+  "docs_md": 274
  },
  "por_pasta": {
   "commitlint.config.js": {

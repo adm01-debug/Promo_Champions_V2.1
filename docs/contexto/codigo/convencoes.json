@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: auditoria 14/12 — inventário de código sem uso e deploy travado na Vercel (#1431)",
    "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)",
    "feat(ui): tela para inscrever contatos em sequências (#1428)",
    "docs: atualização da auditoria em 14/12 (PRs desde 05/12, regras de negócio e planos novos) (#1430)",
-   "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)",
-   "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)"
+   "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
