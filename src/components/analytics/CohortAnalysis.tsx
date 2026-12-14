@@ -16,7 +16,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { Users } from 'lucide-react';
+import { AlertTriangle, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { format, startOfMonth, subMonths, differenceInMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -30,7 +31,12 @@ export const CohortAnalysis: FC = () => {
   const [months, setMonths] = useState('6');
   const numMonths = parseInt(months);
 
-  const { data: cohorts, isLoading } = useQuery<CohortData[]>({
+  const {
+    data: cohorts,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<CohortData[]>({
     queryKey: ['cohort-analysis', numMonths],
     queryFn: async () => {
       const now = new Date();
@@ -46,9 +52,13 @@ export const CohortAnalysis: FC = () => {
       if (clientErr) throw clientErr;
 
       // Fetch all sales to check repeat activity
+      // Venda apagada (soft delete) NAO pode contar como retencao: sem o
+      // filtro `deleted_at is null` o cohort mostrava cliente retido por
+      // causa de negocio que o time ja excluiu.
       const { data: sales, error: salesErr } = await supabase
         .from('sales')
         .select('client_name, created_at')
+        .is('deleted_at', null)
         .gte('created_at', startDate.toISOString());
 
       if (salesErr) throw salesErr;
@@ -169,6 +179,23 @@ export const CohortAnalysis: FC = () => {
             {[1, 2, 3, 4].map(i => (
               <div key={i} className="h-8 bg-muted rounded" />
             ))}
+          </div>
+        ) : isError ? (
+          /* Falha de leitura NAO pode virar 'Dados insuficientes': o dono
+             leria como cliente que nunca voltou a comprar e cobraria o time
+             por retencao que nao foi medida. */
+          <div className="text-center py-8 space-y-3">
+            <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+            <p className="text-sm font-medium text-destructive">
+              Não foi possível carregar o cohort
+            </p>
+            <p className="text-sm text-muted-foreground">
+              A leitura falhou agora. Não é falta de dado — a retenção deste período não
+              foi medida.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
           </div>
         ) : !cohorts?.length ? (
           <div className="text-center py-8 text-muted-foreground text-sm">

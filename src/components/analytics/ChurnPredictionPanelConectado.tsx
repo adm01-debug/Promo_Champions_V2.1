@@ -1,4 +1,7 @@
 import { useMemo } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { useChurnPrediction, type ChurnPredictionItem } from './useChurnPrediction';
 import { ChurnPredictionPanel, type ChurnPrediction } from './ChurnPredictionPanel';
 
@@ -33,9 +36,33 @@ export function paraOPainel(itens: ChurnPredictionItem[]): ChurnPrediction[] {
 }
 
 export function ChurnPredictionPanelConectado() {
-  const { data, isLoading, refetch } = useChurnPrediction();
+  const { data, isLoading, isError, refetch } = useChurnPrediction();
 
   const predictions = useMemo(() => paraOPainel(data ?? []), [data]);
+
+  // Falha de leitura NAO pode virar 'nenhum cliente em risco de churn': o
+  // hook lanca em erro (useChurnPrediction.ts:41), `data` fica undefined e
+  // paraOPainel devolvia lista vazia. O dono leria a carteira como saudavel e
+  // nao acionaria o cliente que esta de saida.
+  if (isError) {
+    return (
+      <Card className="border-dashed border-destructive/40">
+        <CardContent className="p-8 text-center space-y-3">
+          <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+          <p className="text-sm font-medium text-destructive">
+            Não foi possível carregar o risco de churn
+          </p>
+          <p className="text-sm text-muted-foreground">
+            A leitura falhou agora. Não é que ninguém esteja em risco — os clientes não
+            foram lidos.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <ChurnPredictionPanel
