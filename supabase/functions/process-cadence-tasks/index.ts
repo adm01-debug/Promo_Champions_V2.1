@@ -13,6 +13,7 @@ import {
   horaLocalEmSaoPaulo,
   inicioDoDiaLocal,
   lerRegras,
+  minutosParaProximaTentativa,
   motivoParaNaoEnviar,
 } from "./frequencia.ts";
 
@@ -274,8 +275,10 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
 
     interface TaskOutcome {
       id: string;
-      status: "completed" | "failed" | "skipped";
+      status: "completed" | "failed" | "skipped" | "pending";
       notes: string;
+      /** Quando o bloqueio e temporal: instante em que a tarefa pode rodar de novo. */
+      nextAt?: string;
     }
     const taskOutcomes: TaskOutcome[] = [];
 
@@ -305,17 +308,38 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
       const regras = vendedorId ? regrasPorVendedor.get(vendedorId) : undefined;
       if (regras && vendedorId) {
         const ultimo = sale.client_id ? ultimoEnvioPorCliente.get(sale.client_id) : undefined;
+        const minutosDesdeUltimoEnvio = ultimo
+          ? Math.floor((agora.getTime() - new Date(ultimo).getTime()) / 60_000)
+          : null;
         const motivo = motivoParaNaoEnviar({
           regras,
           horaLocal,
           mensagensHoje: mensagensHojePorVendedor.get(vendedorId) ?? 0,
-          minutosDesdeUltimoEnvio: ultimo
-            ? Math.floor((agora.getTime() - new Date(ultimo).getTime()) / 60_000)
-            : null,
+          minutosDesdeUltimoEnvio,
         });
         if (motivo) {
-          taskOutcomes.push({ id: task.id, status: "skipped", notes: explicarBloqueio(motivo, regras) });
-          results.push({ task_id: task.id, status: "skipped", reason: motivo });
+          // D059: janela silenciosa, teto do dia e intervalo minimo sao bloqueios
+          // temporais. Marcar `skipped` descartava a mensagem para sempre, porque
+          // o claim so enxerga `pending`. Volta para `pending` com a hora em que
+          // o envio passa a ser permitido.
+          const esperaMin = minutosParaProximaTentativa(motivo, {
+            regras,
+            horaLocal,
+            minutosDesdeUltimoEnvio,
+          });
+          const reagendadaPara = new Date(agora.getTime() + esperaMin * 60_000).toISOString();
+          taskOutcomes.push({
+            id: task.id,
+            status: "pending",
+            notes: `${explicarBloqueio(motivo, regras)} Reagendada para ${reagendadaPara}.`,
+            nextAt: reagendadaPara,
+          });
+          results.push({
+            task_id: task.id,
+            status: "reagendado",
+            reason: motivo,
+            retry_em_minutos: esperaMin,
+          });
           continue;
         }
       }
@@ -394,7 +418,11 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
           )
         : Promise.resolve([]),
       ...nonCompletedOps.map(o =>
-        supabase.from("cadence_tasks").update({ status: o.status, notes: o.notes }).eq("id", o.id)
+        supabase.from("cadence_tasks").update({
+          status: o.status,
+          notes: o.notes,
+          ...(o.nextAt ? { scheduled_at: o.nextAt } : {}),
+        }).eq("id", o.id)
       ),
     ]);
 
