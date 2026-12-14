@@ -84,6 +84,29 @@ export function decidirLevelUp(
 }
 
 /**
+ * Decide quanto XP o vendedor acabou de ganhar, para o aviso "+N XP".
+ *
+ * Mesma regra de falha fechada do level-up: sem o valor antigo (REPLICA
+ * IDENTITY default) não avisa, porque não há como saber o ganho real.
+ */
+export function decidirGanhoDeXP(
+  antes: LinhaDeXP | null | undefined,
+  depois: LinhaDeXP | null | undefined
+): { salespersonId: string; xp: number } | null {
+  if (!antes || !depois) return null;
+
+  const xpAntes = numero(antes.total_xp);
+  const xpDepois = numero(depois.total_xp);
+  if (xpAntes === null || xpDepois === null) return null;
+  if (xpDepois <= xpAntes) return null;
+
+  const salespersonId = depois.salesperson_id ?? antes.salesperson_id ?? '';
+  if (!salespersonId) return null;
+
+  return { salespersonId, xp: xpDepois - xpAntes };
+}
+
+/**
  * Decide se a sequência cruzou um marco neste update.
  *
  * Cruzou = o marco é menor ou igual à sequência nova E maior que a antiga. Sem
