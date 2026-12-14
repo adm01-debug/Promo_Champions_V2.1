@@ -62,6 +62,10 @@ export const ALLOWLIST = {
   // com limite de volume antes do parse (ver enforceRateLimit no proprio arquivo)
   'log-web-vitals':
     'telemetria de performance do front; rate-limit antes do parse e nenhum dado de negocio',
+  // portao de IP do login: consultado ANTES de existir sessao, entao nao ha JWT
+  // para o gateway validar. Devolve apenas o IP do proprio chamador; nenhum dado
+  // de negocio, nenhuma escrita. Ver src/lib/security/ipGate.ts
+  'get-client-ip': 'portao de IP pre-login; devolve somente o IP do proprio chamador',
 };
 
 /**
