@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   MARCOS_DE_STREAK,
+  decidirGanhoDeXP,
   decidirLevelUp,
   decidirMarcoDeStreak,
 } from './decidirCelebracao';
@@ -151,5 +152,41 @@ describe('decidirMarcoDeStreak', () => {
         { current_streak: 7, salesperson_id: 'v1' }
       )
     ).toBeNull();
+  });
+});
+
+describe('decidirGanhoDeXP', () => {
+  it('devolve o ganho quando o XP sobe', () => {
+    expect(
+      decidirGanhoDeXP(
+        { total_xp: 100, salesperson_id: 'v1' },
+        { total_xp: 115, salesperson_id: 'v1' }
+      )
+    ).toEqual({ salespersonId: 'v1', xp: 15 });
+  });
+
+  it('NAO avisa sem o XP antigo (REPLICA IDENTITY default manda so a PK)', () => {
+    expect(
+      decidirGanhoDeXP({ salesperson_id: 'v1' }, { total_xp: 115, salesperson_id: 'v1' })
+    ).toBeNull();
+  });
+
+  it('NAO avisa quando o XP nao sobe', () => {
+    expect(
+      decidirGanhoDeXP(
+        { total_xp: 115, salesperson_id: 'v1' },
+        { total_xp: 115, salesperson_id: 'v1' }
+      )
+    ).toBeNull();
+    expect(
+      decidirGanhoDeXP(
+        { total_xp: 115, salesperson_id: 'v1' },
+        { total_xp: 90, salesperson_id: 'v1' }
+      )
+    ).toBeNull();
+  });
+
+  it('NAO avisa sem vendedor identificado', () => {
+    expect(decidirGanhoDeXP({ total_xp: 1 }, { total_xp: 5 })).toBeNull();
   });
 });
