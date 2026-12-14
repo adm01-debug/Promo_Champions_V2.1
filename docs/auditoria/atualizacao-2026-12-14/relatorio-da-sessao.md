@@ -319,11 +319,50 @@ Supabase.
 **O que foi feito:** um comentário no #1431 explicando que o bloqueio é do projeto todo
 ([comentário 7685865851](https://github.com/adm01-debug/Promo_Champions_V2.1/pull/1431#issuecomment-7685865851)).
 
+### 02:50 — Conferência independente do próprio relatório
+
+**O que aconteceu:** antes do merge, um segundo conjunto de agentes conferiu cada número e cada afirmação deste
+pacote contra o código, o CSV e a API do GitHub. Os 38 fatos sobre o GitHub (PRs, commits, comentários, horários)
+bateram. Quatro afirmações do texto estavam erradas:
+
+| Onde                                         | Estava                                                     | Correto                                                                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README e este relatório                      | 85 achados já catalogados                                  | **81**: P001, P011, P052 e P056 tinham sido contados duas vezes                                                                                       |
+| `codigo-sem-uso.md`, README e este relatório | 37 exports sem uso, 5 da classe A                          | **38**, com **6** da classe A: o knip achou 37 e o `XPToastContext` foi achado à mão; o CSV já tinha as 38 linhas                                     |
+| README (D033) e este relatório (§1)          | Fila de vendas sem consumidor no Finance e no Supply       | **Só o Finance.** O Supply tem fila própria (`supply_outbox`), que já roda (N082)                                                                     |
+| `codigo-sem-uso.md` e este relatório (§4)    | "O único arquivo órfão restante é `src/test/g3Render.tsx`" | Os **9** arquivos órfãos do grafo de imports continuam iguais; só o knip, que conta re-export e import de tipo como uso, aponta apenas `g3Render.tsx` |
+
+**O que foi feito:** as quatro correções foram aplicadas no commit `c3b96a139` desta PR.
+
+### 02:56 — Commit `c3b96a139` em #1431
+
+**O que foi feito:** push de "docs: corrige contagens e alcance da fila de vendas no relatório de 14/12". O hook de
+pré-commit formatou os três arquivos com o prettier e o commitlint aceitou a mensagem.
+
+### 02:59 — `issue_comment.edited` (vercel[bot]) e `status`: Vercel "Deployment was blocked" em #1431 (`c3b96a139`)
+
+```json
+{
+  "context": "Vercel",
+  "description": "Deployment was blocked",
+  "details_url": "https://vercel.com/promo-brindes-2027/promo-champions-v2-1/3VpcdMDM3WYsE5c54Knd5mCU44ku",
+  "pr": "adm01-debug/Promo_Champions_V2.1#1431",
+  "sha": "c3b96a1399368a0c835df22cb75e0b99cc4d11ba",
+  "state": "failure"
+}
+```
+
+**O que foi feito:** nada novo. É o mesmo bloqueio do projeto inteiro, desde 14/12 00:05 UTC, já comentado nesta PR
+([comentário 7685865851](https://github.com/adm01-debug/Promo_Champions_V2.1/pull/1431#issuecomment-7685865851)).
+O bot editou o próprio comentário de status; não há pedido de mudança.
+
 ### Fila do CI
 
 Entre 01:40 e 02:53 a fila de execução do GitHub Actions ficou congestionada: a certa altura havia 19 runs na fila e
 4 rodando. Um vigia em segundo plano conferiu o CI Gate a cada 30 s. O primeiro parou no limite de 40 min, e um
-segundo foi iniciado com limite de 2 h.
+segundo foi iniciado com limite de 2 h. Às 03:02, depois do commit de correção, o vigia passou a
+acompanhar também #1431. Nesse horário o CI Gate de #1428 seguia na fila e os de #1429 e #1431 ainda nem tinham
+sido criados. O merge das três PRs acontece só depois do CI Gate verde.
 
 ## 5. O que não foi verificado, e por quê
 
