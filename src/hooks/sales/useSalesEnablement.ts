@@ -67,9 +67,12 @@ export const useEnablementAssets = (category?: string, archived = false) => {
   });
 };
 
+// Chave distinta de `usePlaybooksByStage` (etapa 134): as duas usavam
+// ['playbooks', stage] e se contaminavam no cache. O prefixo 'playbooks'
+// continua valido para a invalidacao das mutacoes.
 export const usePlaybooks = (stage?: string) => {
   return useQuery({
-    queryKey: ['playbooks', stage],
+    queryKey: ['playbooks', 'enabled', stage ?? null],
     queryFn: async () => {
       let q = supabase
         .from('playbooks')
