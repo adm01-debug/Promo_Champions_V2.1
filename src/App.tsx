@@ -8,6 +8,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { GamificationProvider } from '@/contexts/GamificationProvider';
 import { I18nProvider } from '@/contexts/I18nContext';
 import { DashboardThemeProvider } from '@/contexts/DashboardThemeContext';
 import { AudioProvider } from '@/contexts/AudioContext';
@@ -146,7 +147,9 @@ const App = () => {
                               <CommandPalette />
                               <RouteProgressBar />
                               <IdleWarningBanner />
-                              <AppRoutes />
+                              <GamificationProvider>
+                                <AppRoutes />
+                              </GamificationProvider>
                               <DevOnly>
                                 <PerformanceMonitor />
                               </DevOnly>

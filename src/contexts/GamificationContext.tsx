@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import { gamifiedToast } from '@/components/ui/gamified-toast';
 
-interface GamificationContextType {
+export interface GamificationContextType {
   celebrateLevelUp: (
     previousLevel: number,
     newLevel: number,
@@ -20,7 +20,7 @@ interface GamificationContextType {
   updateStreak: (days: number) => void;
 }
 
-const GamificationContext = createContext<GamificationContextType | null>(null);
+export const GamificationContext = createContext<GamificationContextType | null>(null);
 
 /**
  * Retorna `null` quando nenhum provedor esta montado.
