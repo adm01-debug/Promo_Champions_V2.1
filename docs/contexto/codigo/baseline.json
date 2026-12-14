@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bd6116882f34111c5a6481a669c03a06fbfa5a27",
+  "commit": "39b1ea741addce434e04f42ec8a434dbce4abae1",
   "branch": "main",
-  "data_commit": "2026-12-13T12:48:57-03:00",
+  "data_commit": "2026-12-13T20:08:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "39b1ea7",
+    "data": "2026-12-13",
+    "assunto": "fix(ci): webauthn importa a versao do lockfile e registra check-public-surface (#1398)"
+   },
    {
     "sha": "bd61168",
     "data": "2026-12-13",
@@ -126,14 +131,9 @@
     "sha": "6b2063e",
     "data": "2026-12-12",
     "assunto": "System.Collections.Hashtable[1303]"
-   },
-   {
-    "sha": "7fc8013",
-    "data": "2026-12-12",
-    "assunto": "fix(types): remove needs_review/review_reason duplicados no types.ts (#1288)"
    }
   ],
-  "arquivos_mudados_7d": 706,
+  "arquivos_mudados_7d": 639,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 72
+    "mudancas": 71
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 52
+    "mudancas": 51
    },
    {
     "pasta": "src/components/ui",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/deploy.yml",

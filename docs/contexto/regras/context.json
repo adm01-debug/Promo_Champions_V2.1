@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "bd6116882f34111c5a6481a669c03a06fbfa5a27",
+  "sha": "39b1ea741addce434e04f42ec8a434dbce4abae1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-13 16:22 UTC",
+  "generated_at": "2026-12-14 00:21 UTC",
   "files_total": 4501,
   "code_files": 4105,
   "code_lines": 581213
@@ -339073,10 +339073,20 @@
   }
  },
  "git": {
-  "sha": "bd6116882f34111c5a6481a669c03a06fbfa5a27",
+  "sha": "39b1ea741addce434e04f42ec8a434dbce4abae1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "39b1ea7",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(ci): webauthn importa a versao do lockfile e registra check-public-surface (#1398)",
+    "files": [
+     "scripts/automation.config.json",
+     "supabase/functions/webauthn/index.ts"
+    ]
+   },
    {
     "sha": "bd61168",
     "date": "2026-12-13",
@@ -339376,21 +339386,12 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "2a6277e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore: marca no tracker as 28 etapas ja aplicadas em producao (#1279)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    19
+    18
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -339407,6 +339408,14 @@
    [
     "package.json",
     2
+   ],
+   [
+    "scripts/automation.config.json",
+    1
+   ],
+   [
+    "supabase/functions/webauthn/index.ts",
+    1
    ],
    [
     "src/components/race/RaceArena.tsx",
@@ -339458,14 +339467,6 @@
    ],
    [
     ".github/workflows/dependabot-fix-lockfile.yml",
-    1
-   ],
-   [
-    "src/hooks/dashboard/useDashboardKPIs.ts",
-    1
-   ],
-   [
-    "docs/DEAD_TABLES.md",
     1
    ]
   ]
