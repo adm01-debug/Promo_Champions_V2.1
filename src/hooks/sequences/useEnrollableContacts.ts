@@ -11,7 +11,7 @@ export interface EnrollableContact {
 }
 
 /** Status de venda que ainda estão em aberto no funil (o que faz sentido nutrir). */
-export const OPEN_SALE_STATUSES = [
+const OPEN_SALE_STATUSES = [
   'lead',
   'prospecting',
   'qualified',
