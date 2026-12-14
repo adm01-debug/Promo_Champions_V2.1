@@ -1,9 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
-import { isWonSaleStatus } from '@/constants';
 import { Helmet } from 'react-helmet-async';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { LucideIcon } from 'lucide-react';
 import {
   DollarSign,
   Target,
@@ -13,23 +11,14 @@ import {
   Calendar,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { VendedorDashboardLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
-import {
-  startOfMonth,
-  endOfMonth,
-  format,
-  subMonths,
-  differenceInDays,
-  parseISO,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, format, subMonths } from 'date-fns';
 import { NextBestActionCard } from '@/components/ai/NextBestActionCard';
 import { VendedorHeader } from '@/components/vendedor/VendedorHeader';
 import { VendedorCharts } from '@/components/vendedor/VendedorCharts';
 import { VendedorBottomRow } from '@/components/vendedor/VendedorBottomRow';
 import { PageTransition } from '@/components/transitions/PageTransition';
-import { motion } from 'framer-motion';
 import { useCountUp } from '@/hooks/useCountUp';
 import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCard';
 import { EligibleBonusesCard } from '@/components/vendedor/EligibleBonusesCard';
@@ -44,6 +33,9 @@ import { useUserRoles } from '@/hooks/useUserRoles';
 import { decidirAcessoPainelVendedor } from '@/lib/vendedorAcesso';
 
 import { formatBRL } from '@/lib/money';
+import { AcessoPainelVendedor } from '@/components/vendedor/AcessoPainelVendedor';
+import { StatCardsDoVendedor, type StatDoVendedor } from '@/components/vendedor/StatCardsDoVendedor';
+import { calcularMetricasPainelVendedor } from '@/lib/vendedorMetricas';
 interface Sale {
   id: string;
   client_name: string;
@@ -116,126 +108,17 @@ const useVendedorData = (id: string, enabled = true) => {
   });
 };
 
-const StatCard = ({
-  title,
-  value,
-  change,
-  icon: Icon,
-  variant = 'default',
-  isHero = false,
+
+
+const ConteudoPainelVendedor = ({
+  acessoAte,
 }: {
-  title: string;
-  value: string;
-  numericValue?: number;
-  change?: number;
-  icon: LucideIcon;
-  variant?: 'default' | 'primary' | 'success';
-  isHero?: boolean;
+  acessoAte: ReturnType<typeof decidirAcessoPainelVendedor> | null;
 }) => {
-  const isPositive = change && change > 0;
-  const isNegative = change && change < 0;
-
-  return (
-    <div
-      className={cn(
-        'glass rounded-xl p-5 relative overflow-hidden group transition-all duration-300',
-        variant === 'primary' && 'gradient-border glow-primary',
-        variant === 'success' && 'border-success/30 bg-success/5',
-        isHero && 'sm:col-span-2 lg:col-span-2 p-8'
-      )}
-    >
-      {isHero && (
-        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-          <Icon className="h-24 w-24" />
-        </div>
-      )}
-
-      <div className="flex items-center gap-3 mb-3">
-        <div
-          className={cn(
-            'p-2 rounded-lg',
-            variant === 'primary'
-              ? 'gradient-primary'
-              : variant === 'success'
-                ? 'bg-success/20'
-                : 'bg-muted'
-          )}
-        >
-          <Icon
-            className={cn(
-              'h-4 w-4',
-              variant === 'primary' || variant === 'success'
-                ? 'text-primary-foreground'
-                : 'text-muted-foreground'
-            )}
-          />
-        </div>
-        <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-          {title}
-        </span>
-        {change !== undefined && (
-          <span
-            className={cn(
-              'text-xs font-bold px-2 py-0.5 rounded-full ml-auto',
-              isPositive && 'bg-success/20 text-success',
-              isNegative && 'bg-destructive/20 text-destructive',
-              !isPositive && !isNegative && 'bg-muted text-muted-foreground'
-            )}
-          >
-            {isPositive && '+'}
-            {change}%
-          </span>
-        )}
-      </div>
-
-      <div className="flex items-baseline gap-2">
-        <p
-          className={cn(
-            'font-black tracking-tighter',
-            isHero ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-2xl',
-            variant === 'primary' && 'gradient-text'
-          )}
-        >
-          {isHero && (
-            <span className="text-2xl sm:text-3xl mr-1 text-muted-foreground/50 font-medium">
-              R$
-            </span>
-          )}
-          {value}
-        </p>
-      </div>
-
-      {isHero && (
-        <div className="mt-4 h-1 w-full bg-muted rounded-full overflow-hidden">
-          <motion.div
-            className="h-full gradient-primary"
-            initial={{ width: 0 }}
-            animate={{ width: '100%' }}
-            transition={{ duration: 1, delay: 0.5 }}
-          />
-        </div>
-      )}
-    </div>
-  );
-};
-
-const VendedorDashboard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { salesperson: meuCadastro, isLoading: authLoading } = useAuth();
-  const { isAdminOrManager, isLoadingCurrentRole } = useUserRoles();
 
-  // Etapa 115 (A-82): a rota era só "autenticada" e abria o painel financeiro
-  // de qualquer vendedor. Admin/gestor veem todos; os demais, só o próprio.
-  const acesso = decidirAcessoPainelVendedor({
-    id,
-    meuSalespersonId: meuCadastro?.id,
-    isAdminOrManager,
-  });
-  const aguardandoPapel = authLoading || isLoadingCurrentRole;
-  const podeCarregar = acesso === 'ok';
-
-  const { data, isLoading, error } = useVendedorData(id || '', podeCarregar);
+  const { data, isLoading, error } = useVendedorData(id || '', acessoAte === 'ok');
 
   const { salesperson, goal, currentSales, previousSales, allSales } = data || {
     salesperson: null as never,
@@ -245,90 +128,25 @@ const VendedorDashboard = () => {
     allSales: [] as Sale[],
   };
 
-  const completedSales = currentSales.filter(s => isWonSaleStatus(s.status));
-  const totalRevenue = completedSales.reduce((sum, s) => sum + Number(s.amount), 0);
-  const previousRevenue = previousSales
-    .filter(s => isWonSaleStatus(s.status))
-    .reduce((sum, s) => sum + Number(s.amount), 0);
-  const revenueChange =
-    previousRevenue > 0 ? ((totalRevenue - previousRevenue) / previousRevenue) * 100 : 0;
-  const goalProgress = goal > 0 ? (totalRevenue / goal) * 100 : 0;
-  const commission = (totalRevenue * (salesperson?.commission_rate || 0)) / 100;
-  const pendingSales = currentSales.filter(
-    s => s.status === 'pending' || s.status === 'negotiation'
-  );
-  const pipelineValue = pendingSales.reduce((sum, s) => sum + Number(s.amount), 0);
+  const {
+    totalRevenue,
+    revenueChange,
+    goalProgress,
+    commission,
+    pipelineValue,
+    chartData,
+    categoryData,
+    recentDeals,
+    staleTasks,
+    daysRemaining,
+    dailyRequired,
+  } = calcularMetricasPainelVendedor({ salesperson, goal, currentSales, previousSales, allSales });
 
   const animatedRevenue = useCountUp(totalRevenue, { duration: 1400 });
   const animatedCommission = useCountUp(commission, { duration: 1400 });
   const animatedPipeline = useCountUp(pipelineValue, { duration: 1400 });
   const animatedGoal = useCountUp(goal, { duration: 1400 });
-
-  const salesByDay: Record<string, number> = {};
-  completedSales.forEach(sale => {
-    const day = format(parseISO(sale.created_at), 'dd/MM');
-    salesByDay[day] = (salesByDay[day] || 0) + Number(sale.amount);
-  });
-  const chartData = Object.entries(salesByDay).map(([day, value]) => ({ day, value }));
-
-  const salesByCategory: Record<string, number> = {};
-  completedSales.forEach(sale => {
-    salesByCategory[sale.category] =
-      (salesByCategory[sale.category] || 0) + Number(sale.amount);
-  });
-  const categoryData = Object.entries(salesByCategory).map(([name, value]) => ({
-    name,
-    value,
-  }));
-
-  const recentDeals = allSales.slice(0, 5);
-  const staleTasks = pendingSales.filter(
-    sale => differenceInDays(new Date(), parseISO(sale.created_at)) >= 3
-  );
-  const daysRemaining = differenceInDays(endOfMonth(new Date()), new Date());
-  const dailyRequired =
-    goal > 0 && daysRemaining > 0
-      ? Math.max(0, (goal - totalRevenue) / daysRemaining)
-      : 0;
-
-  // Etapa 1295: o id da URL precisa ser UUID antes de virar filtro de API.
-  if (!aguardandoPapel && acesso === 'id-invalido') {
-    return (
-      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-          <h2 className="text-section-title mb-2">Identificador de vendedor inválido</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            O link usado n?o cont?m um identificador v?lido. Volte para a lista de
-            vendedores.
-          </p>
-          <Link to="/vendedores">
-            <Button variant="outline">Voltar para Vendedores</Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (!aguardandoPapel && acesso === 'sem-acesso') {
-    return (
-      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-          <h2 className="text-section-title mb-2">Acesso não autorizado</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Você só pode ver o seu próprio painel. Fale com um gestor se precisar dos
-            números de outro vendedor.
-          </p>
-          <Button variant="outline" onClick={() => navigate(-1)}>
-            Voltar
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!aguardandoPapel && !isLoading && (error || !data)) {
+  if (!isLoading && (error || !data)) {
     return (
       <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
         <div className="text-center">
@@ -341,6 +159,40 @@ const VendedorDashboard = () => {
       </div>
     );
   }
+
+  const stats: StatDoVendedor[] = [
+    {
+      title: 'Faturamento Mensal',
+      value: animatedRevenue.toLocaleString('pt-BR'),
+      numericValue: totalRevenue,
+      change: Number(revenueChange.toFixed(1)),
+      icon: DollarSign,
+      variant: 'primary' as const,
+      delay: '100ms',
+      isHero: true,
+    },
+    {
+      title: 'Comissão Estimada',
+      value: `${formatBRL(animatedCommission)}`,
+      icon: TrendingUp,
+      variant: 'success' as const,
+      delay: '200ms',
+    },
+    {
+      title: 'Meta Individual',
+      value: `${formatBRL(animatedGoal)}`,
+      icon: Target,
+      variant: 'default' as const,
+      delay: '150ms',
+    },
+    {
+      title: 'Pipeline Ativo',
+      value: `${formatBRL(animatedPipeline)}`,
+      icon: ShoppingBag,
+      variant: 'default' as const,
+      delay: '250ms',
+    },
+  ];
 
   return (
     <PageTransition>
@@ -379,59 +231,7 @@ const VendedorDashboard = () => {
 
             {id && <CoachingProgressCard salespersonId={id} />}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  title: 'Faturamento Mensal',
-                  value: animatedRevenue.toLocaleString('pt-BR'),
-                  numericValue: totalRevenue,
-                  change: Number(revenueChange.toFixed(1)),
-                  icon: DollarSign,
-                  variant: 'primary' as const,
-                  delay: '100ms',
-                  isHero: true,
-                },
-                {
-                  title: 'Comissão Estimada',
-                  value: `${formatBRL(animatedCommission)}`,
-                  icon: TrendingUp,
-                  variant: 'success' as const,
-                  delay: '200ms',
-                },
-                {
-                  title: 'Meta Individual',
-                  value: `${formatBRL(animatedGoal)}`,
-                  icon: Target,
-                  variant: 'default' as const,
-                  delay: '150ms',
-                },
-                {
-                  title: 'Pipeline Ativo',
-                  value: `${formatBRL(animatedPipeline)}`,
-                  icon: ShoppingBag,
-                  variant: 'default' as const,
-                  delay: '250ms',
-                },
-              ].map(stat => (
-                <motion.div
-                  key={stat.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: parseInt(stat.delay) / 1000 }}
-                  className={cn(stat.isHero ? 'sm:col-span-2 lg:col-span-2' : '')}
-                >
-                  <StatCard
-                    title={stat.title}
-                    value={stat.value}
-                    numericValue={stat.numericValue}
-                    change={stat.change}
-                    icon={stat.icon}
-                    variant={stat.variant}
-                    isHero={stat.isHero}
-                  />
-                </motion.div>
-              ))}
-            </div>
+            <StatCardsDoVendedor stats={stats} />
 
             {dailyRequired > 0 && goalProgress < 100 && (
               <div
@@ -479,6 +279,34 @@ const VendedorDashboard = () => {
         </div>
       </SkeletonTransition>
     </PageTransition>
+  );
+
+};
+
+const VendedorDashboard = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { salesperson: meuCadastro, isLoading: authLoading } = useAuth();
+  const { isAdminOrManager, isLoadingCurrentRole } = useUserRoles();
+
+  // Etapa 115 (A-82): a rota exigia apenas estar autenticado, entao qualquer
+  // usuario abria o painel financeiro de qualquer vendedor. Admin/gestor veem
+  // todos; os demais, so o proprio.
+  const acesso = decidirAcessoPainelVendedor({
+    id,
+    meuSalespersonId: meuCadastro?.id,
+    isAdminOrManager,
+  });
+  const aguardandoPapel = authLoading || isLoadingCurrentRole;
+
+  return (
+    <AcessoPainelVendedor
+      acesso={acesso}
+      aguardandoPapel={aguardandoPapel}
+      onVoltar={() => navigate(-1)}
+    >
+      <ConteudoPainelVendedor acessoAte={aguardandoPapel ? null : acesso} />
+    </AcessoPainelVendedor>
   );
 };
 
