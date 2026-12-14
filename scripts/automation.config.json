@@ -26,6 +26,38 @@
   },
   "registrations": [
     {
+      "id": "legacy-161-check-edge-surface",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-surface.mjs"],
+      "manual": ["node", "scripts/check-edge-surface.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencia literal: .github/workflows/edge-surface-drift.yml (Superficie edge x Management API, etapa 161 / achado A-114). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-161-check-edge-surface-test",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-surface.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-edge-surface.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencia literal: .github/workflows/edge-surface-drift.yml (node --test ... scripts/check-edge-surface.test.mjs). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-5176684a37e170b4",
+      "kind": "legacy",
+      "files": ["scripts/qa/consultas-sem-limite.mjs"],
+      "manual": ["node", "scripts/qa/consultas-sem-limite.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencia literal: docs/qa/CONSULTAS-SEM-LIMITE.md (reproducao do levantamento). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-5176684a37e170b5",
+      "kind": "legacy",
+      "files": ["scripts/qa/inventario-policies.mjs"],
+      "manual": ["node", "scripts/qa/inventario-policies.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencia literal: docs/qa/023-POLICIES-PERMISSIVAS.md (levantamento de policies). O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "core",
       "kind": "tool",
       "files": ["scripts/automation.mjs"],
