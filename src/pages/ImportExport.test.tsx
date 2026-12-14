@@ -112,3 +112,32 @@ describe('ImportExport - leitura do CSV (etapa 129 / A-129)', () => {
     expect(screen.getByRole('button', { name: /Importar 1 registros/ })).toBeEnabled();
   });
 });
+
+describe('ImportExport - motivo do descarte na triagem', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    URL.createObjectURL = vi.fn(() => 'blob:mock');
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  it('separa descarte por falta de nome e por contato invalido', async () => {
+    const { container } = render(wrap(<ImportExport />));
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const csv = [
+      'name,email',
+      'Acme,contato@acme.com',
+      ',sem-nome@acme.com',
+      'Bob,email-invalido',
+    ].join('\n');
+
+    await userEvent.upload(input, new File([csv], 'clientes.csv', { type: 'text/csv' }));
+    await waitFor(() =>
+      expect(screen.getByText(/registros encontrados/)).toBeInTheDocument()
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Pré-visualizar' }));
+
+    // Antes os dois motivos caiam no mesmo numero e o texto chamava todos de "sem nome".
+    expect(await screen.findByText(/1 sem nome/)).toBeInTheDocument();
+    expect(screen.getByText(/1 com contato inv/i)).toBeInTheDocument();
+  });
+});
