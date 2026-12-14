@@ -45,7 +45,7 @@
     "npm:@radix-ui/react-toggle-group@^1.2.1": "1.2.1_@types+react@19.3.3_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
     "npm:@radix-ui/react-toggle@^1.2.1": "1.2.1_@types+react@19.3.3_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
     "npm:@radix-ui/react-tooltip@^1.4.1": "1.4.1_@types+react@19.3.3_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
-    "npm:@sentry/react@^10.75.3": "10.75.3_react@19.3.1",
+    "npm:@sentry/react@^11.24.0": "11.27.0_react@19.3.1",
     "npm:@sentry/vite-plugin@^11.12.0": "11.12.0",
     "npm:@simplewebauthn/server@14.1.0": "14.1.0",
     "npm:@supabase/supabase-js@2.49.4": "2.49.4",
@@ -3018,19 +3018,20 @@
         "selderee"
       ]
     },
-    "@sentry/browser-utils@10.75.3": {
-      "integrity": "sha512-T2oQSMMZ5mWDRlyCDx9HtPRzO0qMxYojmHjYwpKvzB2dmk9NFnTS+aGXNYVv2i1/Uz0dbl8RGETBDiFM5UOs+w==",
+    "@sentry/browser-utils@11.27.0": {
+      "integrity": "sha512-xC5IEUAEQ24Zmy8WvS+uNcYmrslPKV0Euq6ow1tc1uTfu7XGBSi8SDk9AOzQ5ZuhHxJMEwMAgwK8j37JrBIXeQ==",
       "dependencies": [
-        "@sentry/conventions@0.16.0",
-        "@sentry/core@10.75.3"
+        "@sentry/conventions@0.38.0",
+        "@sentry/core@11.27.0",
+        "web-vitals"
       ]
     },
-    "@sentry/browser@10.75.3": {
-      "integrity": "sha512-tqjrG3dnk7LHPDiIxg/5MVF+ONV3VI33fJbAdlSODZD9/i09gXXfp5yoI70HBuasYVMGoCwoUowDfuRoZWEBuA==",
+    "@sentry/browser@11.27.0": {
+      "integrity": "sha512-IcijOfXOpmZ9IMiGL53mwDFwqI1fvj1J1F9tgNpN57uo8jBryvN0tuLutiS0uNJ9ZOoeE9dHX6fLwVThggpyRw==",
       "dependencies": [
         "@sentry/browser-utils",
-        "@sentry/conventions@0.16.0",
-        "@sentry/core@10.75.3",
+        "@sentry/conventions@0.38.0",
+        "@sentry/core@11.27.0",
         "@sentry/feedback",
         "@sentry/replay",
         "@sentry/replay-canvas"
@@ -3047,17 +3048,11 @@
         "sentry"
       ]
     },
-    "@sentry/conventions@0.16.0": {
-      "integrity": "sha512-fO9PLmHdVURcSPUpWCItWAtgKiMwGdJHbovoSEyLplX5sxs2ugvI4CBPTrkkgqhObnZOD0CnWBKDzSVQYBKEyQ=="
-    },
     "@sentry/conventions@0.32.0": {
       "integrity": "sha512-WkSQcDhUUsz1SwxR23LpmyPKba+dgxxiH0DWV4VSM9yaAvhhl87ppW2Ts3g4piIKCVflc31aJeWy+biUbYfsMQ=="
     },
-    "@sentry/core@10.75.3": {
-      "integrity": "sha512-QHgzobetM4UgEVbyqx9WPJzRq0YzyNg2CeeoM1Bf84ivYJXXiiVWxjzc0RHk3c0DHY5/6O6nJqos1xVL55dgZA==",
-      "dependencies": [
-        "@sentry/conventions@0.16.0"
-      ]
+    "@sentry/conventions@0.38.0": {
+      "integrity": "sha512-JMjECG8vRRZUffebxoqx9BVorVd0J0u4t9xJGY3E2VAGce47v/C6JutV+5muoEXHgDrx68OnMFaQA8qNeD/0tw=="
     },
     "@sentry/core@11.12.0": {
       "integrity": "sha512-HKER7EcRpPPgC8mLRe5BzP6njfRYFZ53BFLZxVp1whWbY6lp/b2mvTBk4q6+rKsUFhLhRDsd6jL8y/8ddEWv6A==",
@@ -3065,33 +3060,40 @@
         "@sentry/conventions@0.32.0"
       ]
     },
-    "@sentry/feedback@10.75.3": {
-      "integrity": "sha512-F9w4xK1/qd2cDvudyxPF23weFV/+4wDykRg7ay2iapRPqsSgHlHshkq9+OGLqrevhFrPUEizRMimulPuREHUiQ==",
+    "@sentry/core@11.27.0": {
+      "integrity": "sha512-XOWLFj4ffYQTlLTSggrXW4dUgRv8FGvnGgQ2M9NoVw0frdpiXvuugmp3zWzVh3vq2qzE06kPlvFTr9lU2i/K2Q==",
       "dependencies": [
-        "@sentry/core@10.75.3"
+        "@sentry/conventions@0.38.0"
       ]
     },
-    "@sentry/react@10.75.3_react@19.3.1": {
-      "integrity": "sha512-Bj8bF3j66GiGNa55LuGlkSWuYmuNWQSlrUBFKgjPJMCc75Ix/c+0EzLueRw6ttKGju+4FmKhF5aqYxcPJNH0MA==",
+    "@sentry/feedback@11.27.0": {
+      "integrity": "sha512-rVtaisEXzIt4q5xfHgCJuKBMghcyy90OpO3BfL0XqTFzd2pecAnbiOWhlwzNy1Zb2rNutn5WxAdh5waySaVhCg==",
+      "dependencies": [
+        "@sentry/core@11.27.0"
+      ]
+    },
+    "@sentry/react@11.27.0_react@19.3.1": {
+      "integrity": "sha512-QPL/VzRdCST/GrjPKyl5Imcaav/8veki3DYXUkwJRMmQpJIZxNWPJpC9ciVZR/eou9/6P6bDtSwLfTW7Xd1XZQ==",
       "dependencies": [
         "@sentry/browser",
-        "@sentry/conventions@0.16.0",
-        "@sentry/core@10.75.3",
+        "@sentry/conventions@0.38.0",
+        "@sentry/core@11.27.0",
         "react@19.3.1"
       ]
     },
-    "@sentry/replay-canvas@10.75.3": {
-      "integrity": "sha512-uzmOMJ7O2BGIcfXtiqLrK25LmpbGll2YgJGf5Ulkv2tGSCpXRyC0JHl3mtQcb90AAjB/5/yS1xDAkZLWIEHHSQ==",
+    "@sentry/replay-canvas@11.27.0": {
+      "integrity": "sha512-zzyljHMRKUtKM3Fy4Nt8I3A1nnl0I0EVM3oDNfRdtPIrc38nEi8g+88//KxKiYeRaXLpq/QEQLQERkzv8qxVSQ==",
       "dependencies": [
-        "@sentry/core@10.75.3",
+        "@sentry/browser-utils",
+        "@sentry/core@11.27.0",
         "@sentry/replay"
       ]
     },
-    "@sentry/replay@10.75.3": {
-      "integrity": "sha512-PSWveKEo/eGqcj7tjgNPLZCOQ5Gd0j0NCvVZvOyUhyZJ+W8rLXg4XrlWAlDGz6fjtK++oO1AOmcbv0Aonq+WlQ==",
+    "@sentry/replay@11.27.0": {
+      "integrity": "sha512-g1Q08jeclI/ARLDFi4uNHoWqBimMVG1oqh1urOLSNqRafZV7/h9dXBPwLS5wedENhE+g2scWtODcAqOqf4y7Zg==",
       "dependencies": [
         "@sentry/browser-utils",
-        "@sentry/core@10.75.3"
+        "@sentry/core@11.27.0"
       ]
     },
     "@sentry/vite-plugin@11.12.0": {
@@ -8934,7 +8936,7 @@
         "npm:@radix-ui/react-toggle-group@^1.2.1",
         "npm:@radix-ui/react-toggle@^1.2.1",
         "npm:@radix-ui/react-tooltip@^1.4.1",
-        "npm:@sentry/react@^10.75.3",
+        "npm:@sentry/react@^11.24.0",
         "npm:@sentry/vite-plugin@^11.12.0",
         "npm:@simplewebauthn/server@14.1.0",
         "npm:@supabase/supabase-js@^2.119.2",
