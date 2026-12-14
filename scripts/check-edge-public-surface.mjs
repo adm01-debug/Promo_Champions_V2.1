@@ -62,6 +62,11 @@ export const ALLOWLIST = {
   // com limite de volume antes do parse (ver enforceRateLimit no proprio arquivo)
   'log-web-vitals':
     'telemetria de performance do front; rate-limit antes do parse e nenhum dado de negocio',
+  // portao de IP do login: consultado ANTES de existir sessao, entao nao ha JWT
+  // para o gateway validar. Le as RPCs com service_role e devolve somente o
+  // booleano para o IP do proprio chamador; nenhuma escrita.
+  // Ver supabase/functions/ip-gate/index.ts
+  'ip-gate': 'portao de IP pre-login; devolve so o resultado para o proprio IP',
 };
 
 /**

@@ -1,5 +1,7 @@
+import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { checarPortaoDeIp } from '@/lib/security/ipGate';
 
 // Hook para verificar se um IP está bloqueado
 export function useCheckIPStatus() {
@@ -15,7 +17,11 @@ export function useCheckIPStatus() {
     };
   };
 
-  return { checkIP };
+  // IP do próprio cliente (o navegador não tem esse dado): o portão consulta
+  // `ip-gate` e decide pela mesma regra do `checkIP`.
+  const checarCliente = useCallback(() => checarPortaoDeIp(supabase), []);
+
+  return { checkIP, checarCliente };
 }
 
 // Hook para tentativas de login

@@ -12,6 +12,8 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import { useToast } from '@/hooks/use-toast';
+import { useCheckIPStatus } from '@/hooks/useSecurityMonitoring';
+import { MENSAGEM_IP_BLOQUEADO } from '@/lib/security/ipGate';
 
 interface Salesperson {
   id: string;
@@ -128,10 +130,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [fetchSalesperson]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
-  }, []);
+  // Portão de IP do login: usa a mesma regra de `is_ip_blocked`/`is_ip_whitelisted`
+  // (fonte única em src/lib/security/ipGate.ts), falhando aberto se a checagem não responder.
+  const { checarCliente } = useCheckIPStatus();
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      const portao = await checarCliente();
+      if (portao.bloqueado) return { error: new Error(MENSAGEM_IP_BLOQUEADO) };
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      return { error };
+    },
+    [checarCliente]
+  );
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();

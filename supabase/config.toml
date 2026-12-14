@@ -136,6 +136,14 @@ verify_jwt = false
 # migrate-helper removido: edge function aposentada no V2 (não deployada no destino; verify_jwt=false é risco de segurança)
 # Health check público para monitor externo de uptime (docs/RUNBOOK.md §4).
 # Não lê banco nem dados do usuário — resposta é apenas {status, version, timestamp}.
+# ip-gate roda no formulario de login, ANTES de existir sessao: nao ha JWT para
+# o gateway validar. As RPCs is_ip_blocked/is_ip_whitelisted sao SECURITY
+# DEFINER sem EXECUTE para anon (medido: HTTP 401 42501), entao a function usa
+# service_role e devolve apenas o resultado para o IP do proprio chamador, lido
+# do header do gateway. Ver supabase/functions/ip-gate/index.ts.
+[functions.ip-gate]
+verify_jwt = false
+
 [functions.health]
 verify_jwt = false
 
