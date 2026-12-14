@@ -15,6 +15,17 @@ export interface Cadence {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  /** Contador de versao: toda edicao da cadencia ou dos passos cria uma versao nova. */
+  version?: number;
+  origem_id?: string | null;
+  stop_on_reply?: boolean;
+  stop_on_won?: boolean;
+  stop_on_lost?: boolean;
+  stop_on_unsubscribe?: boolean;
+  allowed_start?: string;
+  allowed_end?: string;
+  allowed_weekdays?: number[];
+  timezone?: string;
 }
 
 export interface CadenceStep {

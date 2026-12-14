@@ -2581,34 +2581,106 @@ export type Database = {
           },
         ]
       }
+      cadence_versions: {
+        Row: {
+          cadence_id: string
+          change_kind: string
+          changed_by: string | null
+          changed_by_name: string | null
+          created_at: string
+          id: string
+          snapshot: Json
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          cadence_id: string
+          change_kind: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          id?: string
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          cadence_id?: string
+          change_kind?: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          id?: string
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cadence_versions_cadence_id_fkey"
+            columns: ["cadence_id"]
+            isOneToOne: false
+            referencedRelation: "cadences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cadences: {
         Row: {
+          allowed_end: string
+          allowed_start: string
+          allowed_weekdays: number[]
           cadence_type: Database["public"]["Enums"]["cadence_type"]
           created_at: string
           description: string | null
           id: string
           is_active: boolean
           name: string
+          origem_id: string | null
+          stop_on_lost: boolean
+          stop_on_reply: boolean
+          stop_on_unsubscribe: boolean
+          stop_on_won: boolean
+          timezone: string
           updated_at: string
+          version: number
         }
         ComputedFields: never
         Insert: {
+          allowed_end?: string
+          allowed_start?: string
+          allowed_weekdays?: number[]
           cadence_type?: Database["public"]["Enums"]["cadence_type"]
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
           name: string
+          origem_id?: string | null
+          stop_on_lost?: boolean
+          stop_on_reply?: boolean
+          stop_on_unsubscribe?: boolean
+          stop_on_won?: boolean
+          timezone?: string
           updated_at?: string
+          version?: number
         }
         Update: {
+          allowed_end?: string
+          allowed_start?: string
+          allowed_weekdays?: number[]
           cadence_type?: Database["public"]["Enums"]["cadence_type"]
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
           name?: string
+          origem_id?: string | null
+          stop_on_lost?: boolean
+          stop_on_reply?: boolean
+          stop_on_unsubscribe?: boolean
+          stop_on_won?: boolean
+          timezone?: string
           updated_at?: string
+          version?: number
         }
         Relationships: []
       }
@@ -26094,6 +26166,14 @@ export type Database = {
           sent: number
           total: number
         }[]
+      }
+      cadencias_ativas_para_gifts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      duplicar_cadencia: {
+        Args: { _cadence_id: string; _nome?: string }
+        Returns: string
       }
       get_cadence_metrics: {
         Args: { _cadence_id?: string; _days?: number }

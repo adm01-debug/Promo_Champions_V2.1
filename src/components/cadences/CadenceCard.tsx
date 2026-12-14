@@ -16,6 +16,9 @@ import {
   Pencil,
   Power,
   CheckSquare,
+  Settings2,
+  History,
+  Copy,
 } from 'lucide-react';
 import { Linkedin } from '@/components/icons/Linkedin';
 import { useState } from 'react';
@@ -63,6 +66,10 @@ interface CadenceCardProps {
   onSelect?: () => void;
   isSelected?: boolean;
   isDeleting?: boolean;
+  onDuplicate?: () => void;
+  onHistory?: () => void;
+  onRules?: () => void;
+  isDuplicating?: boolean;
 }
 
 function CadenceCardImpl({
@@ -72,6 +79,10 @@ function CadenceCardImpl({
   onSelect,
   isSelected,
   isDeleting,
+  onDuplicate,
+  onHistory,
+  onRules,
+  isDuplicating,
 }: CadenceCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -109,6 +120,13 @@ function CadenceCardImpl({
                   className="text-[10px] bg-linear-to-r from-primary/20 to-primary/10 text-primary border-primary/30 font-medium shadow-sm"
                 >
                   {steps.length} etapas
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="text-[10px] bg-muted/40 text-muted-foreground border-border/50"
+                  title="Cada edicao cria uma versao nova"
+                >
+                  v{cadence.version ?? 1}
                 </Badge>
                 {!cadence.is_active && (
                   <Badge
@@ -155,6 +173,52 @@ function CadenceCardImpl({
                   <ChevronDown className="h-4 w-4" />
                 )}
               </Button>
+              {onRules && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Regras de parada e horario"
+                  title="Regras de parada e horario"
+                  className="h-7 w-7 hover:bg-primary/10 hover:text-primary transition-all duration-200 hover:scale-110"
+                  onClick={e => {
+                    e.stopPropagation();
+                    onRules();
+                  }}
+                >
+                  <Settings2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {onHistory && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Historico de versoes"
+                  title="Historico de versoes"
+                  className="h-7 w-7 hover:bg-primary/10 hover:text-primary transition-all duration-200 hover:scale-110"
+                  onClick={e => {
+                    e.stopPropagation();
+                    onHistory();
+                  }}
+                >
+                  <History className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {onDuplicate && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Duplicar cadencia"
+                  title="Duplicar cadencia"
+                  className="h-7 w-7 hover:bg-primary/10 hover:text-primary transition-all duration-200 hover:scale-110"
+                  disabled={isDuplicating}
+                  onClick={e => {
+                    e.stopPropagation();
+                    onDuplicate();
+                  }}
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </Button>
+              )}
               {onDelete && (
                 <Button
                   variant="ghost"

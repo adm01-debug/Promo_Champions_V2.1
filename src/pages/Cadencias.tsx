@@ -11,6 +11,9 @@ import { CreateCadenceDialog } from '@/components/cadences/CreateCadenceDialog';
 import { EnrollmentRulesDialog } from '@/components/cadences/EnrollmentRulesDialog';
 import { ABTestDialog } from '@/components/cadences/ABTestDialog';
 import { CadenceCard } from '@/components/cadences/CadenceCard';
+import { CadenceVersionHistoryDialog } from '@/components/cadences/CadenceVersionHistoryDialog';
+import { CadenceStopRulesDialog } from '@/components/cadences/CadenceStopRulesDialog';
+import { useDuplicateCadence } from '@/hooks/cadences/useCadenceVersions';
 import { ContactRulesDialog } from '@/components/cadences/ContactRulesDialog';
 import { TodaysCadenceTasks } from '@/components/cadences/TodaysCadenceTasks';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -552,13 +555,37 @@ function CadenceCardWithSteps({
   isDeleting?: boolean;
 }) {
   const { data: steps } = useCadenceSteps(cadence.id);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const duplicar = useDuplicateCadence();
 
   return (
-    <CadenceCard
-      cadence={cadence}
-      steps={steps || []}
-      onDelete={onDelete}
-      isDeleting={isDeleting}
-    />
+    <>
+      <CadenceCard
+        cadence={cadence}
+        steps={steps || []}
+        onDelete={onDelete}
+        isDeleting={isDeleting}
+        onHistory={() => setHistoryOpen(true)}
+        onRules={() => setRulesOpen(true)}
+        onDuplicate={() => duplicar.mutate({ cadenceId: cadence.id })}
+        isDuplicating={duplicar.isPending}
+      />
+      {historyOpen && (
+        <CadenceVersionHistoryDialog
+          cadenceId={cadence.id}
+          cadenceName={cadence.name}
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+        />
+      )}
+      {rulesOpen && (
+        <CadenceStopRulesDialog
+          cadence={cadence}
+          open={rulesOpen}
+          onOpenChange={setRulesOpen}
+        />
+      )}
+    </>
   );
 }
