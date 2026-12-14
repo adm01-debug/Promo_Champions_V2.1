@@ -3,8 +3,8 @@
  *
  * Framework de experimentos: experiments + experiment_variants (com peso) + experiment_assignments.
  *  - Criação com 2+ variantes e pesos; o experimento nasce inativo.
- *  - Atribuição determinística por usuário (src/lib/experiments/atribuicao.ts), consumida pelo hook
- *    useVarianteDoExperimento; aqui há um simulador e o relatório de distribuição real × esperada.
+ *  - Atribuição determinística por usuário (src/lib/experiments/atribuicao.ts), `useDistribuicaoDoExperimento` (real × esperado) e `useVarianteDoExperimento`
+ *    (variante do usuário logado no experimento ATIVO selecionado), ao lado do simulador de outro usuário.
  *  - ab_tests vira o registro de decisões dos testes (hipótese, aprendizado, decisão), no rodapé.
  *
  * Escrita só admin/gestor (RLS "Admins and managers can manage experiments").
@@ -47,6 +47,7 @@ import {
   useDistribuicaoDoExperimento,
   useExcluirExperimento,
   useExperimentos,
+  useVarianteDoExperimento,
   type ExperimentoRow,
 } from '@/hooks/experiments/useExperiments';
 import { RegistroDeDecisoesCard } from '@/components/experiments/RegistroDeDecisoesCard';
@@ -206,6 +207,10 @@ function NovoExperimentoDialog({
 
 function RelatorioDoExperimento({ experimento }: { experimento: ExperimentoRow }) {
   const dist = useDistribuicaoDoExperimento(experimento);
+  // Só experimento ativo atribui variante; inativo devolve null sem consultar.
+  const minhaVariante = useVarianteDoExperimento(
+    experimento.is_active ? experimento.id : undefined
+  );
   const [usuario, setUsuario] = useState('');
 
   const simulada = useMemo(
@@ -272,6 +277,19 @@ function RelatorioDoExperimento({ experimento }: { experimento: ExperimentoRow }
           </TableBody>
         </Table>
       )}
+      <div className="flex items-center gap-2">
+        <Label className="shrink-0 text-xs">Sua variante</Label>
+        <Badge
+          variant={minhaVariante.data ? 'secondary' : 'outline'}
+          className="shrink-0"
+        >
+          {minhaVariante.isLoading
+            ? 'carregando'
+            : experimento.is_active
+              ? (minhaVariante.data?.name ?? 'sem variante')
+              : 'experimento inativo'}
+        </Badge>
+      </div>
       <div className="flex items-center gap-2">
         <Label htmlFor={`sim-${experimento.id}`} className="shrink-0 text-xs">
           Simular usuário
