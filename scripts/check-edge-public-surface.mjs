@@ -62,6 +62,11 @@ export const ALLOWLIST = {
   // com limite de volume antes do parse (ver enforceRateLimit no proprio arquivo)
   'log-web-vitals':
     'telemetria de performance do front; rate-limit antes do parse e nenhum dado de negocio',
+  // coletor da CSP Report-Only: quem posta e o proprio browser, sem sessao.
+  // Publica por desenho (ver docs/decisions/ADR-009); a defesa e corpo limitado a
+  // 8 KB e ingestao por fingerprint, que agrupa flood em uma linha existente.
+  'csp-report':
+    'coletor de violacao de CSP postado pelo browser sem Authorization; corpo limitado e ingestao por fingerprint',
 };
 
 /**
