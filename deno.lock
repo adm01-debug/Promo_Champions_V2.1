@@ -58,7 +58,7 @@
     "npm:@testing-library/user-event@^14.6.14": "14.6.14_@testing-library+dom@10.4.2",
     "npm:@types/canvas-confetti@^1.9.0": "1.9.0",
     "npm:@types/leaflet.markercluster@^1.5.6": "1.5.6",
-    "npm:@types/leaflet@^1.9.22": "1.9.22",
+    "npm:@types/leaflet@^1.9.23": "1.9.23",
     "npm:@types/papaparse@^5.5.2": "5.5.2",
     "npm:@types/qrcode@^1.5.6": "1.5.6",
     "npm:@types/react-dom@^19.3.0": "19.3.0_@types+react@19.3.3",
@@ -3596,8 +3596,8 @@
         "@types/leaflet"
       ]
     },
-    "@types/leaflet@1.9.22": {
-      "integrity": "sha512-h3lhECYEKDasG7LFHu+GiHqAvsgLuQvlJvVZzJDGONo3sEL+wUOqSFLnwkZlK0qVxnxbuGFW8iBlJNYs5wgndA==",
+    "@types/leaflet@1.9.23": {
+      "integrity": "sha512-rpvCoR7fQ2I4tFGIDjuyRAXl25e9YiJ9eE7AdJY5aJF8tkgg4ph3fRb9zafM6ZB1YO5LYziZQwh/vW3IOat/+Q==",
       "dependencies": [
         "@types/geojson"
       ]
@@ -8946,7 +8946,7 @@
         "npm:@testing-library/user-event@^14.6.14",
         "npm:@types/canvas-confetti@^1.9.0",
         "npm:@types/leaflet.markercluster@^1.5.6",
-        "npm:@types/leaflet@^1.9.22",
+        "npm:@types/leaflet@^1.9.23",
         "npm:@types/papaparse@^5.5.2",
         "npm:@types/qrcode@^1.5.6",
         "npm:@types/react-dom@^19.3.0",
