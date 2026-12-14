@@ -46,7 +46,7 @@ async function initSentry(): Promise<void> {
     sdk.init({
       dsn,
       environment: import.meta.env.MODE,
-      sendDefaultPii: false,
+      dataCollection: { userInfo: false },
     });
     sentry = sdk;
     for (const b of BREADCRUMBS) {
