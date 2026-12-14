@@ -22,6 +22,7 @@ import { RouteProgressBar } from '@/components/navigation/RouteProgressBar';
 import { PerformanceMonitor } from '@/components/performance/PerformanceMonitor';
 import { DevOnly } from '@/components/auth/DevOnly';
 import { initErrorTracking, captureError, captureException } from '@/lib/errorTracking';
+import { monitorQueryCache } from '@/hooks/useQueryPerformance';
 
 // Initialize error tracking on app load
 initErrorTracking();
@@ -51,6 +52,8 @@ const queryCache = new QueryCache({
     });
   },
 });
+
+monitorQueryCache(queryCache);
 
 const queryClient = new QueryClient({
   queryCache,

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { QueryCache } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { logger } from '@/lib/log/logger';
 
@@ -192,6 +193,39 @@ export function useQueryPerformance<T>(
       startTime.current = null;
     }
   }, [isLoading, isError, queryKey, data]);
+}
+
+/**
+ * Mede toda consulta do app a partir do QueryCache global: marca o início no
+ * `fetch` e registra a duração no `success`/`error` final. É o que alimenta o
+ * card "Performance Queries" do /admin, que lia um store sempre vazio.
+ * `setQueryData` manual não conta: só fecha medição que teve `fetch`.
+ */
+export function monitorQueryCache(cache: QueryCache): () => void {
+  const inicio = new Map<string, number>();
+  return cache.subscribe(event => {
+    if (event.type === 'removed') {
+      inicio.delete(event.query.queryHash);
+      return;
+    }
+    if (event.type !== 'updated') return;
+    const hash = event.query.queryHash;
+    const tipo = event.action.type;
+    if (tipo === 'fetch') {
+      inicio.set(hash, performance.now());
+      return;
+    }
+    if (tipo !== 'success' && tipo !== 'error') return;
+    const t0 = inicio.get(hash);
+    if (t0 === undefined) return;
+    inicio.delete(hash);
+    addMetric({
+      queryKey: JSON.stringify(event.query.queryKey).slice(0, 200),
+      duration: Math.round(performance.now() - t0),
+      timestamp: Date.now(),
+      status: tipo,
+    });
+  });
 }
 
 // Console logger for metrics (call manually or on interval)
