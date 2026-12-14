@@ -14937,6 +14937,7 @@ export type Database = {
       }
       quotes: {
         Row: {
+          cadencia_id: string | null
           approval_channel: string | null
           approval_evidence_id: string | null
           approved_at: string | null
