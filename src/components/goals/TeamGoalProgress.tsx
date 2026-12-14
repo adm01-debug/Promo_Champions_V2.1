@@ -40,6 +40,9 @@ export function TeamGoalProgress({
   predictedAttainment,
 }: TeamGoalProgressProps) {
   const progressCapped = Math.min(progress, 100);
+  // Etapa 065 (A-132): com o time sem meta lancada, `progress` chega 0 e a tela
+  // escrevia "0.0%" -- que parece atingimento zero, nao ausencia de meta.
+  const semMeta = totalGoal <= 0;
   const projectionProgress = totalGoal > 0 ? (projection / totalGoal) * 100 : 0;
 
   const totalDays = daysElapsed + daysRemaining;
@@ -106,7 +109,7 @@ export function TeamGoalProgress({
                   Budget Alvo
                 </span>
                 <span className="text-xs font-black text-foreground tracking-tight drop-shadow-sm">
-                  {formatBRL(totalGoal)}
+                  {semMeta ? '—' : formatBRL(totalGoal)}
                 </span>
               </div>
             </div>
@@ -118,7 +121,13 @@ export function TeamGoalProgress({
                 </span>
               </div>
               <p className="text-4xl font-display font-black tracking-tighter text-foreground italic leading-none">
-                {progress.toFixed(1)}%
+                {semMeta ? (
+                  <span className="text-base not-italic normal-case tracking-normal text-muted-foreground">
+                    Meta não lançada
+                  </span>
+                ) : (
+                  `${progress.toFixed(1)}%`
+                )}
               </p>
               {predictedAttainment !== undefined && (
                 <div className="flex items-center justify-end gap-1 mt-1">

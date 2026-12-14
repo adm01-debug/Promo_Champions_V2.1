@@ -6,17 +6,40 @@
  * migrations nao replayam (docs/agentes/replay-do-repo-261117.md) e o projeto
  * nao tem PITR. Ele so serve se for retrato fiel do banco vivo.
  *
- * A regra: se a PR mexe em migration OU em schema.sql, tem que mexer nos dois.
- * Migration nova sem schema.sql regenerado = o arquivo envelhece em silencio,
- * que e exatamente o defeito que a etapa 037 corrigiu.
+ * Dois casos, de proposito:
+ *
+ * 1. O que esta sendo commitado. Se a PR mexe em migration, tem que mexer em
+ *    schema.sql no mesmo commit. Regenerar e responsabilidade do autor, porque
+ *    o CI nao tem credencial do banco.
+ *
+ * 2. O que ja esta no repo. Se o schema.sql esta em dia, ele descreve as 1052
+ *    policies de producao; se ficou para tras, descreve menos. O inventario de
+ *    producao (docs/estado/policies-snapshot.json) e o retrato do banco real:
+ *    cada policy dele tem que aparecer no schema.sql. Policy nova em producao
+ *    sem schema.sql regenerado reprova aqui, mesmo com o commit (1) limpo.
+ *
+ * O que NAO entra na conta: os schemas da plataforma Supabase (auth, storage,
+ * realtime, cron, net, vault) e as extensoes. O schema.sql cobre public e
+ * private e as policies de storage.objects/realtime/cron vivem fora deles.
+ *
+ * Baseline: as policies que ja estavam faltando quando a regra (2) entrou
+ * (12/12/2026) ficam registradas em BASELINE e nao reprovam; so a policy
+ * NOVA conta como regressao. Regenerar o schema.sql derruba o baseline para
+ * zero sem precisar editar este arquivo.
  *
  * Uso no CI:  node scripts/db/check-schema-sql-fresh.mjs --base origin/main
  * Uso local:  node scripts/db/check-schema-sql-fresh.mjs
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
-const SCHEMA = "supabase/schema.sql";
-const MIGRATIONS_DIR = "supabase/migrations/";
+const SCHEMA = 'supabase/schema.sql';
+const MIGRATIONS_DIR = 'supabase/migrations/';
+const SNAPSHOT = 'docs/estado/policies-snapshot.json';
+
+// Policies de producao que ja faltavam quando a regra (2) entrou. O gate
+// compara nomes: so uma ausencia fora desta lista reprova.
+const BASELINE_PATH = 'scripts/db/schema-sql-policies-baseline.json';
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(name);
@@ -29,69 +52,120 @@ function changedFiles(base) {
   let from = base;
   try {
     from =
-      execFileSync("git", ["merge-base", base, "HEAD"], {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
+      execFileSync('git', ['merge-base', base, 'HEAD'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
       }).trim() || base;
   } catch {
     // base sem merge-base (ex.: base == HEAD~1 num repo raso): usa ela direto.
   }
-  const out = execFileSync("git", ["diff", "--name-only", from], {
-    encoding: "utf8",
+  const out = execFileSync('git', ['diff', '--name-only', from], {
+    encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
   });
   // `git diff` nao enxerga arquivo novo ainda nao rastreado.
-  const untracked = execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {
-    encoding: "utf8",
+  const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard'], {
+    encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
   });
   const files = new Set(
-    [...out.split("\n"), ...untracked.split("\n")].map((l) => l.trim()).filter(Boolean),
+    [...out.split('\n'), ...untracked.split('\n')].map(l => l.trim()).filter(Boolean)
   );
   return [...files];
 }
 
-const base = arg("--base", null);
+const base = arg('--base', null);
 
 let files;
 try {
-  files = base ? changedFiles(base) : changedFiles("HEAD~1");
+  files = base ? changedFiles(base) : changedFiles('HEAD~1');
 } catch (error) {
   console.error(
-    `check-schema-sql-fresh: nao consegui calcular o diff contra ${base ?? "HEAD~1"}: ${error.message}`,
+    `check-schema-sql-fresh: nao consegui calcular o diff contra ${base ?? 'HEAD~1'}: ${error.message}`
   );
   process.exit(2);
 }
 
-const tocouMigration = files.some((f) => f.startsWith(MIGRATIONS_DIR));
+const tocouMigration = files.some(f => f.startsWith(MIGRATIONS_DIR));
 const tocouSchema = files.includes(SCHEMA);
 
-if (!tocouMigration) {
-  console.log(`check-schema-sql-fresh: sem migration no diff (${base ?? "HEAD~1"}), nada a fazer.`);
+if (tocouMigration && !tocouSchema) {
+  const migrations = files.filter(f => f.startsWith(MIGRATIONS_DIR));
+  console.error(
+    [
+      'check-schema-sql-fresh: FALHOU.',
+      '',
+      `Esta PR altera ${migrations.length} arquivo(s) em ${MIGRATIONS_DIR} e nao regenerou ${SCHEMA}.`,
+      '',
+      'Por que importa: as migrations nao replayam e nao ha PITR. O schema.sql e a unica',
+      'forma de reconstruir o banco; se ele fica para tras, a rede de seguranca e falsa.',
+      '',
+      'Como corrigir:',
+      '  SUPABASE_ACCESS_TOKEN=<token do painel> npm run schema:regen',
+      '  git add supabase/schema.sql',
+      '',
+      'Arquivos de migration nesta PR:',
+      ...migrations.map(m => `  - ${m}`),
+    ].join('\n')
+  );
+  process.exit(1);
+}
+
+// ---- regra (2): schema.sql cobre as policies de producao ----
+
+let snapshot;
+try {
+  snapshot = JSON.parse(readFileSync(SNAPSHOT, 'utf8'));
+} catch {
+  console.log(`check-schema-sql-fresh: sem ${SNAPSHOT} para comparar, regra (2) pulada.`);
   process.exit(0);
 }
 
-if (tocouSchema) {
-  console.log(`check-schema-sql-fresh: migration + ${SCHEMA} regenerados juntos. ok.`);
+const politicas = Array.isArray(snapshot)
+  ? snapshot
+  : (snapshot.policies ?? snapshot.items ?? snapshot.rows ?? []);
+const relevantes = politicas.filter(
+  p => ['public', 'private'].includes(p.schema) && p.nome
+);
+
+const schemaSql = readFileSync(SCHEMA, 'utf8');
+const faltando = relevantes.filter(p => !schemaSql.includes(`POLICY "${p.nome}"`));
+
+let baseline = [];
+try {
+  baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8')).ausentes ?? [];
+} catch {
+  console.log(
+    `check-schema-sql-fresh: sem ${BASELINE_PATH}, comparando todas as ausencias.`
+  );
+}
+const aceitas = new Set(baseline.map(b => `${b.schema}.${b.tabela}.${b.nome}`));
+const novas = faltando.filter(p => !aceitas.has(`${p.schema}.${p.tabela}.${p.nome}`));
+
+if (novas.length === 0) {
+  console.log(
+    `check-schema-sql-fresh: ${faltando.length} policy(s) de producao ausentes do ${SCHEMA}, ` +
+      `todas ja no baseline (${aceitas.size}); nenhuma nova.`
+  );
   process.exit(0);
 }
 
-const migrations = files.filter((f) => f.startsWith(MIGRATIONS_DIR));
 console.error(
   [
-    "check-schema-sql-fresh: FALHOU.",
-    "",
-    `Esta PR altera ${migrations.length} arquivo(s) em ${MIGRATIONS_DIR} e nao regenerou ${SCHEMA}.`,
-    "",
-    "Por que importa: as migrations nao replayam e nao ha PITR. O schema.sql e a unica",
-    "forma de reconstruir o banco; se ele fica para tras, a rede de seguranca e falsa.",
-    "",
-    "Como corrigir:",
-    "  SUPABASE_ACCESS_TOKEN=<token do painel> npm run schema:regen",
-    "  git add supabase/schema.sql",
-    "",
-    "Arquivos de migration nesta PR:",
-    ...migrations.map((m) => `  - ${m}`),
-  ].join("\n"),
+    'check-schema-sql-fresh: FALHOU.',
+    '',
+    `${faltando.length} policies de ${SNAPSHOT} nao estao em ${SCHEMA}, e ${novas.length} delas nao estao no baseline:`,
+    'policy de producao entrou sem o schema.sql ser regenerado.',
+    '',
+    'Exemplos:',
+    ...novas.slice(0, 40).map(p => `  - ${p.schema}.${p.tabela}: ${p.nome}`),
+    '',
+    'Como corrigir:',
+    '  SUPABASE_ACCESS_TOKEN=<token do painel> npm run schema:regen',
+    '  git add supabase/schema.sql',
+    '',
+    'Ou, se a policy foi removida de proposito em producao, atualize',
+    `${SNAPSHOT} para refletir o banco e rode de novo.`,
+  ].join('\n')
 );
 process.exit(1);

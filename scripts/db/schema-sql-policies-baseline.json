@@ -1,0 +1,841 @@
+{
+  "gerado_em": "2026-12-12",
+  "por_que": "Policies de producao que ja faltavam em supabase/schema.sql quando a regra de frescor (etapa 037) passou a conferir isso. Ficam aqui para o gate reprovar apenas policy NOVA ausente. Regenerar o schema.sql esvazia esta lista.",
+  "ausentes": [
+    {
+      "schema": "public",
+      "tabela": "ai_sales_insights",
+      "nome": "ai_sales_insights_owner_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "buying_committee",
+      "nome": "buying_committee_owner_all"
+    },
+    {
+      "schema": "public",
+      "tabela": "cadence_ab_assignments",
+      "nome": "cadence_ab_assignments_owner_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_intelligence_triggers",
+      "nome": "call_intelligence_triggers_admin_write"
+    },
+    {
+      "schema": "public",
+      "tabela": "coaching_scorecard_config",
+      "nome": "coaching_scorecard_config_admin_write"
+    },
+    {
+      "schema": "public",
+      "tabela": "cron_job_last_run",
+      "nome": "cron_job_last_run_admin_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "cron_job_last_run_cursor",
+      "nome": "cron_job_last_run_cursor_admin_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "experiment_assignments",
+      "nome": "experiment_assignments_self_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "internal_edge_job_allowlist",
+      "nome": "internal_edge_job_allowlist_admin_all"
+    },
+    {
+      "schema": "public",
+      "tabela": "internal_edge_job_allowlist",
+      "nome": "internal_edge_job_allowlist_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "activities",
+      "nome": "admin_delete_activities"
+    },
+    {
+      "schema": "public",
+      "tabela": "auto_task_queue_settings",
+      "nome": "auto_task_queue_settings_admin_write"
+    },
+    {
+      "schema": "public",
+      "tabela": "auto_task_queue_settings",
+      "nome": "auto_task_queue_settings_read_auth"
+    },
+    {
+      "schema": "public",
+      "tabela": "automation_runs",
+      "nome": "automation_runs_select_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "buying_committee_members",
+      "nome": "bcm_delete"
+    },
+    {
+      "schema": "public",
+      "tabela": "buying_committee_members",
+      "nome": "bcm_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "buying_committee_members",
+      "nome": "bcm_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "buying_committee_members",
+      "nome": "bcm_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "cadence_alert_templates",
+      "nome": "Admins/managers can manage alert templates"
+    },
+    {
+      "schema": "public",
+      "tabela": "cadence_outcome_rules",
+      "nome": "Admins/managers can manage outcome rules"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_coaching_scorecards",
+      "nome": "ccs_read_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_coaching_scorecards",
+      "nome": "ccs_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_conversation_metrics",
+      "nome": "ccm_select_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_conversation_metrics",
+      "nome": "ccm_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_critical_moments",
+      "nome": "ccm_admin_delete"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_critical_moments",
+      "nome": "ccm_owner_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_critical_moments",
+      "nome": "ccm_owner_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_metric_benchmarks",
+      "nome": "cmb_select_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_metric_benchmarks",
+      "nome": "cmb_write_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_recording_ingest_jobs",
+      "nome": "admin_can_read_all_ingest_jobs"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_recording_ingest_jobs",
+      "nome": "salesperson_can_enqueue_own_ingest_jobs"
+    },
+    {
+      "schema": "public",
+      "tabela": "call_recording_ingest_jobs",
+      "nome": "salesperson_can_read_own_ingest_jobs"
+    },
+    {
+      "schema": "public",
+      "tabela": "chat_messages",
+      "nome": "Users can delete own chat_messages"
+    },
+    {
+      "schema": "public",
+      "tabela": "client_portfolio",
+      "nome": "admin_delete_client_portfolio"
+    },
+    {
+      "schema": "public",
+      "tabela": "clients",
+      "nome": "admin_delete_clients"
+    },
+    {
+      "schema": "public",
+      "tabela": "coaching_opportunities",
+      "nome": "coaching_opp_read_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "coaching_opportunities",
+      "nome": "coaching_opp_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "coaching_skill_benchmarks",
+      "nome": "coaching_bench_read_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "coaching_skill_benchmarks",
+      "nome": "coaching_bench_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "cohort_analyses",
+      "nome": "owner_full_access_cohorts"
+    },
+    {
+      "schema": "public",
+      "tabela": "contact_engagement_score",
+      "nome": "ces_admin_all"
+    },
+    {
+      "schema": "public",
+      "tabela": "contact_engagement_score",
+      "nome": "ces_select_owner"
+    },
+    {
+      "schema": "public",
+      "tabela": "credit_outbox",
+      "nome": "credit_outbox_admin_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "critical_moment_notifications",
+      "nome": "cmn_recipient_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "critical_moment_notifications",
+      "nome": "cmn_recipient_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "csat_ces_surveys",
+      "nome": "cs_sv_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "csat_ces_surveys",
+      "nome": "cs_sv_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "custom_reports",
+      "nome": "owner_full_access"
+    },
+    {
+      "schema": "public",
+      "tabela": "custom_reports",
+      "nome": "shared_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "deal_health_scores",
+      "nome": "Insert health scores for accessible sales"
+    },
+    {
+      "schema": "public",
+      "tabela": "deal_risk_signals",
+      "nome": "Insert risk signals for accessible sales"
+    },
+    {
+      "schema": "public",
+      "tabela": "deal_velocity_predictions",
+      "nome": "dvp_admin_write"
+    },
+    {
+      "schema": "public",
+      "tabela": "deal_velocity_predictions",
+      "nome": "dvp_select_own_or_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "designs_inbound",
+      "nome": "Admins e managers podem ler designs_inbound"
+    },
+    {
+      "schema": "public",
+      "tabela": "edge_retry_events",
+      "nome": "admins_can_read_edge_retry_events"
+    },
+    {
+      "schema": "public",
+      "tabela": "edge_retry_events",
+      "nome": "service_role_can_insert_edge_retry_events"
+    },
+    {
+      "schema": "public",
+      "tabela": "embedded_report_tokens",
+      "nome": "creator_full_access_tokens"
+    },
+    {
+      "schema": "public",
+      "tabela": "engagement_score_history",
+      "nome": "esh_admin_all"
+    },
+    {
+      "schema": "public",
+      "tabela": "engagement_score_history",
+      "nome": "esh_select_owner"
+    },
+    {
+      "schema": "public",
+      "tabela": "entity_versions",
+      "nome": "Authenticated users can view versions"
+    },
+    {
+      "schema": "public",
+      "tabela": "error_logs",
+      "nome": "authenticated can insert error logs"
+    },
+    {
+      "schema": "public",
+      "tabela": "expansion_opportunities",
+      "nome": "cs_eo_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "expansion_opportunities",
+      "nome": "cs_eo_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "expansion_playbooks",
+      "nome": "cs_ep_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "follow_up_audit_logs",
+      "nome": "Admins and managers can update audit logs"
+    },
+    {
+      "schema": "public",
+      "tabela": "forecast_accuracy",
+      "nome": "fa_read_auth"
+    },
+    {
+      "schema": "public",
+      "tabela": "forecast_accuracy",
+      "nome": "fa_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "forecast_confidence_scores",
+      "nome": "fcs_read_auth"
+    },
+    {
+      "schema": "public",
+      "tabela": "forecast_confidence_scores",
+      "nome": "fcs_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "forecast_snapshots",
+      "nome": "fs_read_auth"
+    },
+    {
+      "schema": "public",
+      "tabela": "forecast_snapshots",
+      "nome": "fs_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "leagues",
+      "nome": "Admin ou gestor apaga liga vazia"
+    },
+    {
+      "schema": "public",
+      "tabela": "leagues",
+      "nome": "Admin ou gestor cadastra liga"
+    },
+    {
+      "schema": "public",
+      "tabela": "leagues",
+      "nome": "Admin ou gestor edita liga"
+    },
+    {
+      "schema": "public",
+      "tabela": "mql_qualifications",
+      "nome": "mql_qualifications_owner_all"
+    },
+    {
+      "schema": "public",
+      "tabela": "notifications",
+      "nome": "notifications_delete_own"
+    },
+    {
+      "schema": "public",
+      "tabela": "notifications",
+      "nome": "notifications_insert_own_or_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "notifications",
+      "nome": "notifications_select_own"
+    },
+    {
+      "schema": "public",
+      "tabela": "notifications",
+      "nome": "notifications_update_own"
+    },
+    {
+      "schema": "public",
+      "tabela": "nps_surveys",
+      "nome": "nps_surveys_delete_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "nps_surveys",
+      "nome": "nps_surveys_insert_owner_or_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "nps_surveys",
+      "nome": "nps_surveys_select_owner_or_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "nps_surveys",
+      "nome": "nps_surveys_update_owner_or_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "onboarding_journeys",
+      "nome": "cs_oj_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "onboarding_journeys",
+      "nome": "cs_oj_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "onboarding_steps",
+      "nome": "cs_os_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "onboarding_steps",
+      "nome": "cs_os_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "page_analytics",
+      "nome": "Admins can view all analytics"
+    },
+    {
+      "schema": "public",
+      "tabela": "personal_assistant_briefings",
+      "nome": "pab_admin_manager_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "personal_assistant_briefings",
+      "nome": "pab_owner_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "personal_assistant_briefings",
+      "nome": "pab_owner_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "personal_assistant_briefings",
+      "nome": "pab_owner_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipeline_inspections",
+      "nome": "pipeline_inspections_owner_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipeline_inspection_snapshots",
+      "nome": "pis_insert_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipeline_inspection_snapshots",
+      "nome": "pis_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipeline_stages",
+      "nome": "pipeline_stages_delete_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipeline_stages",
+      "nome": "pipeline_stages_insert_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipeline_stages",
+      "nome": "pipeline_stages_update_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipelines",
+      "nome": "pipelines_delete_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipelines",
+      "nome": "pipelines_insert_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "pipelines",
+      "nome": "pipelines_update_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "plan_rollback_ddl",
+      "nome": "plan_rollback_ddl_admin_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "price_protection_rules",
+      "nome": "price_protection_rules_admin_delete"
+    },
+    {
+      "schema": "public",
+      "tabela": "price_protection_rules",
+      "nome": "price_protection_rules_admin_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "price_protection_rules",
+      "nome": "price_protection_rules_admin_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "pricing_rules",
+      "nome": "pricing_rules_admin_delete"
+    },
+    {
+      "schema": "public",
+      "tabela": "pricing_rules",
+      "nome": "pricing_rules_admin_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "pricing_rules",
+      "nome": "pricing_rules_admin_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "prize_wheel_prizes",
+      "nome": "Admin gerencia premios da roleta"
+    },
+    {
+      "schema": "public",
+      "tabela": "prize_wheel_prizes",
+      "nome": "Autenticado le premios da roleta"
+    },
+    {
+      "schema": "public",
+      "tabela": "product_stock_log",
+      "nome": "product_stock_log_admin_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "product_usage_events",
+      "nome": "cs_pue_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "product_usage_events",
+      "nome": "cs_pue_insert_owner"
+    },
+    {
+      "schema": "public",
+      "tabela": "product_usage_events",
+      "nome": "cs_pue_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "product_usage_summary",
+      "nome": "cs_pus_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "product_usage_summary",
+      "nome": "cs_pus_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "products",
+      "nome": "admin_delete_products"
+    },
+    {
+      "schema": "public",
+      "tabela": "qbr_reports",
+      "nome": "qbr_delete_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "qbr_reports",
+      "nome": "qbr_insert_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "qbr_reports",
+      "nome": "qbr_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "qbr_schedule",
+      "nome": "cs_qbr_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "qbr_schedule",
+      "nome": "cs_qbr_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "quota_attainment_actions",
+      "nome": "Authenticated can view quota actions"
+    },
+    {
+      "schema": "public",
+      "tabela": "quota_attainment_alerts",
+      "nome": "Authenticated read alerts"
+    },
+    {
+      "schema": "public",
+      "tabela": "quota_attainment_forecasts",
+      "nome": "Authenticated can view quota forecasts"
+    },
+    {
+      "schema": "public",
+      "tabela": "quota_attainment_predictions",
+      "nome": "Authenticated read predictions"
+    },
+    {
+      "schema": "public",
+      "tabela": "quotes",
+      "nome": "admin_delete_quotes"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_badges",
+      "nome": "view_race_badges"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_cars",
+      "nome": "admin_manage_cars"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_cars",
+      "nome": "insert_own_car"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_cars",
+      "nome": "update_own_car"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_cars",
+      "nome": "view_race_cars"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_daily_snapshots",
+      "nome": "race_daily_snapshots_admin_manage"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_daily_snapshots",
+      "nome": "race_daily_snapshots_select_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_events",
+      "nome": "view_race_events"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_powerups",
+      "nome": "view_powerups"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_scoring_rules",
+      "nome": "admin_manage_scoring_rules"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_scoring_rules",
+      "nome": "read_scoring_rules_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_seasons",
+      "nome": "admin_manage_race_seasons"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_seasons",
+      "nome": "view_race_seasons"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_user_daily_checkins",
+      "nome": "race_user_daily_checkins_own_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "race_user_daily_checkins",
+      "nome": "race_user_daily_checkins_own_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "renewals",
+      "nome": "cs_rn_modify"
+    },
+    {
+      "schema": "public",
+      "tabela": "renewals",
+      "nome": "cs_rn_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "report_executions",
+      "nome": "report_owner_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "report_executions",
+      "nome": "report_owner_view"
+    },
+    {
+      "schema": "public",
+      "tabela": "report_schedules",
+      "nome": "creator_full_access"
+    },
+    {
+      "schema": "public",
+      "tabela": "sales",
+      "nome": "admin_delete_sales"
+    },
+    {
+      "schema": "public",
+      "tabela": "sales_outbox",
+      "nome": "sales_outbox_admin_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "salesperson_coaching_aggregates",
+      "nome": "sca_read_authenticated"
+    },
+    {
+      "schema": "public",
+      "tabela": "salesperson_coaching_aggregates",
+      "nome": "sca_write_admin_manager"
+    },
+    {
+      "schema": "public",
+      "tabela": "semantic_index",
+      "nome": "semantic_index_select_own_or_admin"
+    },
+    {
+      "schema": "public",
+      "tabela": "stage_probabilities",
+      "nome": "stage_probabilities_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "stage_velocity_baselines",
+      "nome": "svb_admin_write"
+    },
+    {
+      "schema": "public",
+      "tabela": "suppliers",
+      "nome": "admin_delete_suppliers"
+    },
+    {
+      "schema": "public",
+      "tabela": "supply_outbox",
+      "nome": "supply_outbox_admin_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "support_tickets",
+      "nome": "cs_st_delete"
+    },
+    {
+      "schema": "public",
+      "tabela": "support_tickets",
+      "nome": "cs_st_insert"
+    },
+    {
+      "schema": "public",
+      "tabela": "support_tickets",
+      "nome": "cs_st_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "support_tickets",
+      "nome": "cs_st_update"
+    },
+    {
+      "schema": "public",
+      "tabela": "tasks",
+      "nome": "admin_delete_tasks"
+    },
+    {
+      "schema": "public",
+      "tabela": "teams",
+      "nome": "admin_delete_teams"
+    },
+    {
+      "schema": "public",
+      "tabela": "webhook_dispatch_rate",
+      "nome": "webhook_dispatch_rate_admin_select"
+    },
+    {
+      "schema": "public",
+      "tabela": "webhook_inbound_log",
+      "nome": "webhook_inbound_log_authenticated_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "webhook_inbound_log",
+      "nome": "webhook_inbound_log_service_all"
+    },
+    {
+      "schema": "public",
+      "tabela": "webhook_outbox",
+      "nome": "webhook_outbox_admin_read"
+    },
+    {
+      "schema": "public",
+      "tabela": "winloss_webhook_outbox",
+      "nome": "winloss_webhook_outbox_admin_read"
+    }
+  ]
+}

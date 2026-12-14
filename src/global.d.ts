@@ -54,3 +54,4 @@ interface SpeechRecognitionErrorEvent extends Event {
 // ('production' | 'preview' | 'development'); '' fora da Vercel.
 // Ver src/config/deployEnv.ts.
 declare const __DEPLOY_ENV__: string;
+declare const __APP_VERSION__: string;

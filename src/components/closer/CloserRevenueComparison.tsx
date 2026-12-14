@@ -63,8 +63,9 @@ function useCloserRevenueComparison(period: PeriodFilter) {
         .from('sales')
         .select('salesperson_id, amount')
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', range.start.toISOString())
-        .lte('created_at', range.end.toISOString());
+        // Etapa 063: comparativo de receita por closer = fechamento.
+        .gte('closed_at', range.start.toISOString())
+        .lte('closed_at', range.end.toISOString());
 
       const revenueMap = new Map<string, number>();
       const dealsMap = new Map<string, number>();

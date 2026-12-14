@@ -50,8 +50,9 @@ export function useGamifiedProfile(salespersonId?: string) {
             .select('amount')
             .eq('salesperson_id', salespersonId)
             .in('status', [...WON_SALE_STATUSES])
-            .gte('created_at', monthStart.toISOString())
-            .lte('created_at', monthEnd.toISOString()),
+            // Etapa 063: pontos e posicao do mes saem do fechamento.
+            .gte('closed_at', monthStart.toISOString())
+            .lte('closed_at', monthEnd.toISOString()),
           supabase
             .from('sales_streaks')
             .select('current_streak, longest_streak')
@@ -88,8 +89,8 @@ export function useGamifiedProfile(salespersonId?: string) {
         .from('sales')
         .select('salesperson_id, amount')
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', monthStart.toISOString())
-        .lte('created_at', monthEnd.toISOString());
+        .gte('closed_at', monthStart.toISOString())
+        .lte('closed_at', monthEnd.toISOString());
 
       const salesBySp = new Map<string, number>();
       (allSales || []).forEach(s => {

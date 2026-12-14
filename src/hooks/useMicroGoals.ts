@@ -34,8 +34,9 @@ export function useMicroGoals(salespersonId?: string) {
           .from('sales')
           .select('salesperson_id, amount')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+          // Etapa 063: mesmo corte de mes das metas (fechamento, nao criacao).
+          .gte('closed_at', monthStart.toISOString())
+          .lte('closed_at', monthEnd.toISOString()),
         supabase
           .from('daily_streak_achievements')
           .select('salesperson_id, streak_count')

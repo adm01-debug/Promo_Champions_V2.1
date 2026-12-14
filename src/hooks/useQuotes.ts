@@ -275,6 +275,11 @@ export function useUpdateQuoteStatus() {
       } else if ((err as Error)?.message === MOTIVO_OBRIGATORIO) {
         toast.error('Escolha o motivo da rejeição');
       } else {
+        // Etapa 056 (A-87): sem isto, quando o UPDATE falhava a lista continuava
+        // mostrando o status antigo — o banco nao mudou, mas a tela tambem nao
+        // recarregava, e o usuario achava que havia mudado.
+        qc.invalidateQueries({ queryKey: ['quotes'] });
+        qc.invalidateQueries({ queryKey: ['quotes-summary'] });
         toast.error('Erro ao atualizar status');
       }
     },

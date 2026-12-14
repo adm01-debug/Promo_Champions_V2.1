@@ -30,6 +30,38 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PR_URL: ${{ github.event.pull_request.html_url }}
     steps:
+      # Atualização automática de dependência é exatamente o caso em que a
+      # auditoria de vulnerabilidade precisa bloquear: o `Security Audit` é
+      # informativo no CI Gate, então o portão dele aqui é explícito.
+      - name: Exigir Security Audit verde antes do auto-merge
+        env:
+          AUDIT_CHECK: Security Audit (production deps)
+        run: |
+          set -uo pipefail
+          for i in $(seq 1 30); do
+            STATE=$(gh pr checks "$PR_URL" --json name,state \
+              --jq ".[] | select(.name == \"$AUDIT_CHECK\") | .state" 2>/dev/null | head -n1)
+            case "${STATE:-}" in
+              SUCCESS)
+                echo "Security Audit verde — liberando auto-merge"
+                exit 0
+                ;;
+              FAILURE|CANCELLED|TIMED_OUT|ACTION_REQUIRED|STALE)
+                echo "::error::Security Audit em '$STATE' — auto-merge não habilitado"
+                exit 1
+                ;;
+              "")
+                echo "Security Audit ainda não reportou (tentativa $i/30)"
+                ;;
+              *)
+                echo "Security Audit: $STATE (tentativa $i/30)"
+                ;;
+            esac
+            sleep 20
+          done
+          echo "::error::Security Audit não ficou verde em 10 minutos — auto-merge não habilitado"
+          exit 1
+
       - name: Habilitar auto-merge (squash)
         run: gh pr merge --auto --squash "$PR_URL"
 
@@ -63,9 +95,15 @@ jobs:
             echo "PR #$NUMBER: mergeState=$MERGE_STATE autoMerge=$HAS_AUTOMERGE"
 
             if [ "$HAS_AUTOMERGE" != "true" ]; then
-              gh pr merge --auto --squash "$URL" \
-                && echo "  auto-merge habilitado" \
-                || echo "  ::warning::falha ao habilitar auto-merge (checks vermelhos ou repo sem auto-merge)"
+              AUDIT=$(gh pr checks "$URL" --json name,state \
+                --jq '.[] | select(.name == "Security Audit (production deps)") | .state' 2>/dev/null | head -n1)
+              if [ "${AUDIT:-}" != "SUCCESS" ]; then
+                echo "  ::warning::Security Audit ainda em '${AUDIT:-ausente}' — auto-merge não habilitado nesta varredura"
+              else
+                gh pr merge --auto --squash "$URL" \
+                  && echo "  auto-merge habilitado" \
+                  || echo "  ::warning::falha ao habilitar auto-merge (checks vermelhos ou repo sem auto-merge)"
+              fi
             fi
 
             if [ "$MERGE_STATE" = "DIRTY" ] || [ "$MERGE_STATE" = "BEHIND" ]; then

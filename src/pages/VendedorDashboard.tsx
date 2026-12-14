@@ -31,6 +31,7 @@ import { VendedorBottomRow } from '@/components/vendedor/VendedorBottomRow';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { useCountUp } from '@/hooks/useCountUp';
+import { useCommissionRate } from '@/hooks/sales/useCommissionRate';
 import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCard';
 import { EligibleBonusesCard } from '@/components/vendedor/EligibleBonusesCard';
 import { CoachingProgressCard } from '@/components/conversational/CoachingProgressCard';
@@ -39,9 +40,11 @@ import { PersonalAssistantSummaryCard } from '@/components/dashboard/PersonalAss
 import { MyAssignedTasks } from '@/components/dashboard/MyAssignedTasks';
 import { ClientContactAlertsWidget } from '@/components/vendedor/ClientContactAlertsWidget';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { decidirAcessoPainelVendedor } from '@/lib/vendedorAcesso';
 
 import { formatBRL } from '@/lib/money';
-import { ehUuid } from '@/lib/ops/saudeOperacional';
 interface Sale {
   id: string;
   client_name: string;
@@ -52,14 +55,10 @@ interface Sale {
   created_at: string;
 }
 
-const useVendedorData = (id: string) => {
+const useVendedorData = (id: string, enabled = true) => {
   return useQuery({
     queryKey: ['vendedor-dashboard', id],
     queryFn: async () => {
-      // O id vem da URL e é interpolado em `.or(...)`: string livre aqui é
-      // porta de entrada de injeção de filtro. Recusa antes de consultar.
-      if (!ehUuid(id)) throw new Error('Identificador de vendedor inválido');
-
       const { data: salesperson, error: spError } = await supabase
         .from('salespeople')
         .select('*')
@@ -114,7 +113,7 @@ const useVendedorData = (id: string) => {
         allSales: (allSales || []) as Sale[],
       };
     },
-    enabled: !!id,
+    enabled: enabled && !!id,
   });
 };
 
@@ -224,8 +223,24 @@ const StatCard = ({
 const VendedorDashboard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const idValido = ehUuid(id || '');
-  const { data, isLoading, error } = useVendedorData(id || '');
+  const { salesperson: meuCadastro, isLoading: authLoading } = useAuth();
+  const { isAdminOrManager, isLoadingCurrentRole } = useUserRoles();
+
+  // Etapa 115 (A-82): a rota era só "autenticada" e abria o painel financeiro
+  // de qualquer vendedor. Admin/gestor veem todos; os demais, só o próprio.
+  const acesso = decidirAcessoPainelVendedor({
+    id,
+    meuSalespersonId: meuCadastro?.id,
+    isAdminOrManager,
+  });
+  const aguardandoPapel = authLoading || isLoadingCurrentRole;
+  const podeCarregar = acesso === 'ok';
+
+  const { data, isLoading, error } = useVendedorData(id || '', podeCarregar);
+
+  // Etapa 042 (A-122): a taxa que a tela estima tem de ser a mesma que o banco
+  // paga. `commission_rate` digitado a mao podia ser o dobro da regra vigente.
+  const { data: bankCommissionRate } = useCommissionRate(podeCarregar ? id : null);
 
   const { salesperson, goal, currentSales, previousSales, allSales } = data || {
     salesperson: null as never,
@@ -243,7 +258,9 @@ const VendedorDashboard = () => {
   const revenueChange =
     previousRevenue > 0 ? ((totalRevenue - previousRevenue) / previousRevenue) * 100 : 0;
   const goalProgress = goal > 0 ? (totalRevenue / goal) * 100 : 0;
-  const commission = (totalRevenue * (salesperson?.commission_rate || 0)) / 100;
+  const effectiveCommissionRate =
+    bankCommissionRate ?? salesperson?.commission_rate ?? 0;
+  const commission = (totalRevenue * effectiveCommissionRate) / 100;
   const pendingSales = currentSales.filter(
     s => s.status === 'pending' || s.status === 'negotiation'
   );
@@ -281,14 +298,48 @@ const VendedorDashboard = () => {
       ? Math.max(0, (goal - totalRevenue) / daysRemaining)
       : 0;
 
-  if (!isLoading && (error || !data)) {
+  // Etapa 1295: o id da URL precisa ser UUID antes de virar filtro de API.
+  if (!aguardandoPapel && acesso === 'id-invalido') {
     return (
       <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
         <div className="text-center">
           <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-          <h2 className="text-section-title mb-2">
-            {idValido ? 'Vendedor não encontrado' : 'Identificador de vendedor inválido'}
-          </h2>
+          <h2 className="text-section-title mb-2">Identificador de vendedor inválido</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            O link usado n?o cont?m um identificador v?lido. Volte para a lista de vendedores.
+          </p>
+          <Link to="/vendedores">
+            <Button variant="outline">Voltar para Vendedores</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!aguardandoPapel && acesso === 'sem-acesso') {
+    return (
+      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-section-title mb-2">Acesso não autorizado</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Você só pode ver o seu próprio painel. Fale com um gestor se precisar dos
+            números de outro vendedor.
+          </p>
+          <Button variant="outline" onClick={() => navigate(-1)}>
+            Voltar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!aguardandoPapel && !isLoading && (error || !data)) {
+    return (
+      <div className="min-h-screen bg-background p-6 lg:p-8 flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-section-title mb-2">Vendedor não encontrado</h2>
           <Link to="/vendedores">
             <Button variant="outline">Voltar para Vendedores</Button>
           </Link>
@@ -327,7 +378,7 @@ const VendedorDashboard = () => {
 
             <RunRateProjectionCard
               salespersonId={id}
-              commissionRate={salesperson?.commission_rate}
+              commissionRate={effectiveCommissionRate}
             />
 
             <EligibleBonusesCard salespersonId={id} />

@@ -15,9 +15,11 @@
 // ficava "skipped" em silencio e nenhum alerta critico chegava a ninguem.
 //
 // Remetente Resend: ALERT_FROM_EMAIL deve apontar para um remetente do domínio
-// verificado no Resend (ex.: "Alertas <alertas@promobrindes.com.br>"). Sem a
-// env, cai no fallback `onboarding@resend.dev`, que SÓ funciona para envio ao
-// próprio email da conta Resend — documentado em docs/runbooks/alertas-operacionais.md.
+// verificado no Resend (ex.: "Alertas <alertas@promobrindes.com.br>"). NÃO há
+// remetente de reserva: `onboarding@resend.dev` SÓ entrega no próprio email da
+// conta Resend, então usá-lo como padrão fazia o alerta critico "sair" com
+// sucesso e nunca chegar a ninguem. Sem a env a funcao falha explicitamente —
+// documentado em docs/runbooks/alertas-operacionais.md.
 //
 // Toda mensagem escalada leva o link do runbook correspondente (RUNBOOK_URLS)
 // e o trace_id da request para correlação.
@@ -34,9 +36,26 @@ export function runbookUrl(slug: string): string {
   return `${RUNBOOK_BASE}/${slug}.md`;
 }
 
-/** Remetente dos emails de alerta — domínio verificado via env, com fallback documentado. */
+/**
+ * Remetente dos emails de alerta — obrigatoriamente de um dominio verificado
+ * no Resend (env ALERT_FROM_EMAIL).
+ *
+ * Lanca quando a env nao existe, de proposito: o valor de reserva antigo
+ * (`onboarding@resend.dev`) so entrega ao email da propria conta Resend, ou
+ * seja, o alerta era marcado como enviado e nao chegava a ninguem. Todos os
+ * chamadores tratam a falha no mesmo try/catch do envio, entao a escalacao
+ * fica registrada como falha em vez de falso sucesso.
+ */
 export function alertFromEmail(): string {
-  return Deno.env.get("ALERT_FROM_EMAIL") ?? "Alertas <onboarding@resend.dev>";
+  const from = Deno.env.get("ALERT_FROM_EMAIL")?.trim();
+  if (!from) {
+    throw new Error(
+      "ALERT_FROM_EMAIL nao configurado: o remetente de reserva onboarding@resend.dev " +
+        "so entrega ao email da propria conta Resend. Configure um remetente de dominio " +
+        "verificado (ex.: \"Alertas <alertas@promobrindes.com.br>\").",
+    );
+  }
+  return from;
 }
 
 /**

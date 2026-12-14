@@ -15,6 +15,10 @@ export interface CommissionBonusAward {
   /** Base de calculo — so existe nos premios calculados no servidor. */
   base_amount: number | null;
   bonus_kind: 'fixed' | 'percentage';
+  /** Regra do bônus no momento da concessão (base do percentual). Opcional: awards antigos não têm. */
+  bonus_percentage?: number | null;
+  /** Base de cálculo usada quando bonus_kind = percentage. Opcional: awards antigos não têm. */
+  base_amount?: number | null;
   status: AwardStatus;
   awarded_at: string;
   paid_at: string | null;
@@ -26,6 +30,11 @@ export interface CommissionBonusAward {
 export interface AwardWithRefs extends CommissionBonusAward {
   bonus_name?: string | null;
   salesperson_name?: string | null;
+}
+
+function toNullableNumber(value: unknown): number | null {
+  const n = Number(value);
+  return value === null || value === undefined || Number.isNaN(n) ? null : n;
 }
 
 const AWARDS_KEY = ['commission-bonus-awards'] as const;
@@ -42,7 +51,9 @@ export function useCommissionBonusAwards(opts?: {
     queryFn: async (): Promise<AwardWithRefs[]> => {
       let q = supabase
         .from('commission_bonus_awards')
-        .select('*, commission_bonuses(name), salespeople(name)')
+        .select(
+          '*, commission_bonuses(name, bonus_amount), salespeople(name)'
+        )
         .order('awarded_at', { ascending: false })
         .limit(500);
 
@@ -55,6 +66,9 @@ export function useCommissionBonusAwards(opts?: {
       return (data ?? []).map((r: Record<string, unknown>) => ({
         // eslint-disable-next-line no-restricted-syntax
         ...(r as unknown as CommissionBonusAward),
+        bonus_percentage:
+          toNullableNumber(r.bonus_percentage) ??
+          toNullableNumber((r.commission_bonuses as { bonus_amount?: unknown } | null)?.bonus_amount),
         bonus_name:
           ((r.commission_bonuses as { name?: string } | null) ?? null)?.name ?? null,
         salesperson_name:

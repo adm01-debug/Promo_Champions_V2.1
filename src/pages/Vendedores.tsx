@@ -10,6 +10,8 @@ import {
   SalespersonRole,
 } from '@/components/vendedores/SalespersonForm';
 import { SendRankingNotificationsButton } from '@/components/ranking/SendRankingNotificationsButton';
+import { InviteUserDialog } from '@/components/admin/InviteUserDialog';
+import { useUserRoles } from '@/hooks/useUserRoles';
 import { GoalEditDialog } from '@/components/vendedores/GoalEditDialog';
 import { SalesChart } from '@/components/vendedores/SalesChart';
 import { PeriodFilterButtons } from '@/components/vendedores/PeriodFilter';
@@ -40,6 +42,7 @@ const Vendedores = () => {
   const [viewMode, setViewMode] = useState<'classic' | 'gamified'>('gamified');
   const { data: salespeople, isLoading, error } = useSalespeopleRanking(period);
   const { data: gamificationData } = useGamificationData();
+  const { isAdmin } = useUserRoles();
   const [editingSalesperson, setEditingSalesperson] = useState<{
     id: string;
     name: string;
@@ -91,6 +94,7 @@ const Vendedores = () => {
                 <div className="flex items-center gap-3">
                   <PeriodFilterButtons value={period} onChange={setPeriod} />
                   <SendRankingNotificationsButton />
+                  {isAdmin && <InviteUserDialog />}
                   <SalespersonForm />
                 </div>
               </div>

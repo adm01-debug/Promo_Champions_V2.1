@@ -13,7 +13,7 @@ export interface HourCell {
 
 interface SaleRow {
   status: string | null;
-  updated_at: string | null;
+  closed_at: string | null;
 }
 
 export function useWinByHourMatrix() {
@@ -25,9 +25,11 @@ export function useWinByHourMatrix() {
 
       const { data, error } = await supabase
         .from('sales')
-        .select('status, updated_at')
+        .select('status, closed_at')
         .in('status', [...WON_SALE_STATUSES, ...LOST_SALE_STATUSES])
-        .gte('updated_at', ninetyDaysAgo.toISOString())
+        // Etapa 063: a hora da vitoria/derrota e a do fechamento; `updated_at`
+        // mudava a cada edicao e deslocava a celula.
+        .gte('closed_at', ninetyDaysAgo.toISOString())
         .limit(2000);
 
       if (error) throw error;
@@ -48,8 +50,8 @@ export function useWinByHourMatrix() {
       }
 
       rows.forEach(r => {
-        if (!r.updated_at) return;
-        const dt = new Date(r.updated_at);
+        if (!r.closed_at) return;
+        const dt = new Date(r.closed_at);
         const k = `${dt.getDay()}-${dt.getHours()}`;
         const cell = grid.get(k);
         if (!cell) return;

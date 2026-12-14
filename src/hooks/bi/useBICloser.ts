@@ -25,6 +25,7 @@ import {
   transformChartData,
 } from '@/hooks/bi/useBICloserTransformers';
 import { fetchStageProbabilities } from '@/lib/stageProbabilities';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 interface BICloserData {
   totalRevenue: number;
@@ -114,29 +115,29 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
         pipelineRes,
         allClosersRes,
         dealOutcomesRes,
-        stageHistoryRes,
         allClientSalesRes,
       ] = await Promise.all([
         supabase
           .from('sales')
           .select(
-            'id, amount, status, category, source, client_name, created_at, updated_at'
+            'id, amount, status, category, source, client_name, created_at, closed_at, updated_at'
           )
           .eq('salesperson_id', targetSalespersonId)
-          .gte('created_at', dateRange.start.toISOString())
-          .lte('created_at', dateRange.end.toISOString()),
+          // Etapa 063: a competencia de receita do closer e o fechamento.
+          .gte('closed_at', dateRange.start.toISOString())
+          .lte('closed_at', dateRange.end.toISOString()),
         supabase
           .from('sales')
           .select('id, amount, status')
           .eq('salesperson_id', targetSalespersonId)
-          .gte('created_at', previousRange.start.toISOString())
-          .lte('created_at', previousRange.end.toISOString()),
+          .gte('closed_at', previousRange.start.toISOString())
+          .lte('closed_at', previousRange.end.toISOString()),
         supabase
           .from('sales')
           .select('id, amount, status')
           .eq('salesperson_id', targetSalespersonId)
-          .gte('created_at', lastYearRange.start.toISOString())
-          .lte('created_at', lastYearRange.end.toISOString()),
+          .gte('closed_at', lastYearRange.start.toISOString())
+          .lte('closed_at', lastYearRange.end.toISOString()),
         supabase
           .from('sales_goals')
           .select('goal_amount')
@@ -165,15 +166,11 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
           .gte('created_at', dateRange.start.toISOString())
           .lte('created_at', dateRange.end.toISOString()),
         supabase
-          .from('deal_stage_history')
-          .select('stage, entered_at, exited_at')
-          .gte('entered_at', dateRange.start.toISOString()),
-        supabase
           .from('sales')
-          .select('client_name, amount, category, created_at, status')
+          .select('client_name, amount, category, created_at, closed_at, status')
           .eq('salesperson_id', targetSalespersonId)
           .in('status', [...WON_SALE_STATUSES])
-          .order('created_at', { ascending: false })
+          .order('closed_at', { ascending: false })
           .limit(500),
       ]);
 
@@ -181,12 +178,33 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
       const previousSales = previousSalesRes.data || [];
       const lastYearSales = lastYearSalesRes.data || [];
       const goal = goalRes.data?.goal_amount || 0;
-      const commissionRate = salespersonRes.data?.commission_rate || 10;
+      // Etapa 042 (A-122): estimar com a regra que o banco paga, nao com a taxa
+      // digitada em `salespeople.commission_rate` (padrao 10 contra regra de 5).
+      const { data: taxaDoBanco } =
+        targetSalespersonId != null
+          ? await supabase.rpc('fn_commission_rate_for', { p_salesperson_id: targetSalespersonId })
+          : { data: null };
+      const commissionRate =
+        taxaDoBanco == null
+          ? salespersonRes.data?.commission_rate || 10
+          : Number(taxaDoBanco);
       const pipelineDeals = pipelineRes.data || [];
       const allClosers = allClosersRes.data || [];
       const dealOutcomes = dealOutcomesRes.data || [];
-      const stageHistory = stageHistoryRes.data || [];
       const allClientSales = allClientSalesRes.data || [];
+
+      // `deal_stage_history` tem 1.429 linhas vivas, acima do teto de ~1000 do
+      // PostgREST: a consulta direta perdia as mais recentes em silencio e
+      // subestimava o tempo por estagio.
+      const stageHistory = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('deal_stage_history')
+            .select('stage, entered_at, exited_at')
+            .gte('entered_at', dateRange.start.toISOString())
+            .range(from, to),
+        { label: 'useBICloser:deal_stage_history' }
+      );
 
       // Revenue metrics
       const completedSales = currentSales.filter(s => isWonSaleStatus(s.status));
@@ -269,18 +287,23 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
       };
 
       // Ranking
-      const { data: allCloserSales } = await supabase
-        .from('sales')
-        .select('salesperson_id, amount')
-        .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', dateRange.start.toISOString())
-        .lte('created_at', dateRange.end.toISOString())
-        .in(
-          'salesperson_id',
-          allClosers.map(c => c.id)
-        );
+      const allCloserSales = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('sales')
+            .select('salesperson_id, amount')
+            .in('status', [...WON_SALE_STATUSES])
+            .gte('created_at', dateRange.start.toISOString())
+            .lte('created_at', dateRange.end.toISOString())
+            .in(
+              'salesperson_id',
+              allClosers.map(c => c.id)
+            )
+            .range(from, to),
+        { label: 'useBICloser:ranking' }
+      );
       const closerRevenues: Record<string, number> = {};
-      (allCloserSales || []).forEach(s => {
+      allCloserSales.forEach(s => {
         if (s.salesperson_id)
           closerRevenues[s.salesperson_id] =
             (closerRevenues[s.salesperson_id] || 0) + Number(s.amount);
