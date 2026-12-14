@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5821bd50c50bc454fbcde092a73d6946938ab11",
+  "commit": "ba5bf01ccff8ddbe843949c109f9f555d51837b2",
   "branch": "main",
-  "data_commit": "2026-12-14T03:18:34Z",
+  "data_commit": "2026-12-14T03:48:35Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ba5bf01",
+    "data": "2026-12-14",
+    "assunto": "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)"
+   },
    {
     "sha": "b5821bd",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "8fe7cba",
     "data": "2026-12-13",
     "assunto": "docs(schema): convenção de negação por grant e por policy (etapa 182) (#1321)"
-   },
-   {
-    "sha": "cec7616",
-    "data": "2026-12-12",
-    "assunto": "infra: tira o db push do deploy e aplica migrations pelo caminho canônico (#1274)"
    }
   ],
-  "arquivos_mudados_7d": 581,
+  "arquivos_mudados_7d": 584,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4505,
-  "arquivos_codigo": 3244,
-  "linhas_codigo": 530897,
+  "arquivos_total": 4506,
+  "arquivos_codigo": 3245,
+  "linhas_codigo": 530971,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 428,
   "migrations": 834,
   "cron_jobs": 67,
-  "testes": 571,
+  "testes": 572,
   "workflows": 30,
   "scripts": 86,
   "docs_md": 266
@@ -624,7 +624,7 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 167
+   "linhas": 170
   },
   "src/components": {
    "arquivos": 1499,
@@ -643,8 +643,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 725,
-   "linhas": 85457
+   "arquivos": 726,
+   "linhas": 85528
   },
   "src/integrations": {
    "arquivos": 5,
@@ -848,7 +848,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linha": 113,
+   "linha": 116,
    "tipo": "TODO",
    "texto": "componente motion respeitar o"
   },

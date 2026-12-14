@@ -11447,8 +11447,8 @@
   {
    "modulo": "hooks",
    "arquivos": 158,
-   "testes": 42,
-   "linhas": 22340,
+   "testes": 43,
+   "linhas": 22374,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

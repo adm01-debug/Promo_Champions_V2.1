@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5821bd50c` · branch `main` · 2026-12-14 03:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ba5bf01ccf` · branch `main` · 2026-12-14 04:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1435,6 +1435,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `record` | escreve | `src/hooks/useMicroGoals.ts` |
 | `type` | `recovery` | escreve | `supabase/functions/send-password-reset/index.ts` |
 | `type` | `registration` | escreve | `supabase/functions/webauthn/index.ts` |
+| `type` | `removed` | compara | `src/hooks/useQueryPerformance.ts` |
 | `type` | `reply` | escreve | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
 | `type` | `revenue` | compara, escreve | `src/components/dashboard/DashboardEmptyState.tsx`<br>`src/types/index.ts` |
 | `type` | `revenue_kpi` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
@@ -1486,6 +1487,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `tween` | escreve | `src/components/race/RaceArena.tsx` |
 | `type` | `unsubscribe` | compara | `supabase/functions/_shared/unsubscribe.ts` |
 | `type` | `update_stage` | compara | `supabase/functions/execute-workflow/index.ts` |
+| `type` | `updated` | compara | `src/hooks/useQueryPerformance.ts` |
 | `type` | `victory` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx`<br>`src/components/gamification/CelebrationOverlayProvider.tsx`<br>`src/hooks/race/useRaceSounds.ts`<br>`supabase/functions/process-race-event/index.ts` |
 | `type` | `warning` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/dashboard/AlertsPanel.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
 | `type` | `week` | compara, escreve | `src/components/revenue-intelligence/forecastHelpers.ts`<br>`supabase/functions/generate-revenue-forecast/index.ts` |
@@ -1605,9 +1607,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
-| `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/admin/filasTravadas.ts`<br>`src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>… +61 |
-| … +184 linhas — lista completa em `context.json` | | | |
+| … +189 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -4732,7 +4732,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (3831 testes em 512 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3833 testes em 513 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5036,7 +5036,7 @@ _nenhum item encontrado_
 | `src/hooks/forecast/useScenarioBaseline.test.tsx` | 5 | computeScenarioBaseline · soma só vendas ganhas na janela e calcula win-rate e receita por vendedor · sem vendas fechadas devolve base zerada e métricas nulas (sem número inventado) · useScenarioBaseline … |
 | `src/hooks/race/racePreferences.test.ts` | 5 | racePreferences · modo de visão inválido cai no padrão focus · lê o cache local com os mesmos defaults dos hooks · aplica o banco no cache e devolve só o que mudou … |
 | `src/hooks/race/snapshotHelpers.test.ts` | 5 | evolucaoDePosicao · filtra o vendedor, ordena por data e calcula ganho de posições · sem dados devolve vazio, e com um dia só não há variação · linhasDoSnapshot … |
-| … +212 linhas — lista completa em `context.json` | | |
+| … +213 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5050,6 +5050,7 @@ _nenhum item encontrado_
 | `outcome` | `src/components/pipeline/DealTimeline.tsx` |
 | `stage_change` | `src/components/pipeline/DealTimeline.tsx` |
 | `task_completed` | `src/components/pipeline/DealTimeline.tsx` |
+| `removed` | `src/hooks/useQueryPerformance.ts` |
 | `cliente.email` | `src/lib/mergeTags.ts` |
 | `cliente.empresa` | `src/lib/mergeTags.ts` |
 | `cliente.nome` | `src/lib/mergeTags.ts` |

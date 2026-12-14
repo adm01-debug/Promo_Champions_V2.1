@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b5821bd50c50bc454fbcde092a73d6946938ab11",
+  "sha": "ba5bf01ccff8ddbe843949c109f9f555d51837b2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-14 03:36 UTC",
-  "files_total": 4510,
-  "code_files": 4108,
-  "code_lines": 581658
+  "generated_at": "2026-12-14 04:16 UTC",
+  "files_total": 4511,
+  "code_files": 4109,
+  "code_lines": 581732
  },
  "version": "1.3.2",
- "facts_hash": "c769b07e8552b42e",
+ "facts_hash": "32a377bc259f5564",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -426,7 +426,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1678,
-   ".ts": 1473,
+   ".ts": 1474,
    ".sql": 864,
    ".mjs": 82,
    ".js": 6,
@@ -112233,7 +112233,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 278,
+   "lines": 281,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -112254,6 +112254,7 @@
    "imports_modules": [
     "src/components",
     "src/contexts",
+    "src/hooks",
     "src/index.css",
     "src/lib",
     "src/routes"
@@ -112607,8 +112608,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 725,
-   "lines": 85457,
+   "files": 726,
+   "lines": 85528,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -156598,6 +156599,36 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useQueryPerformance.ts",
+    "field": "type",
+    "value": "removed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useQueryPerformance.ts",
+    "field": "type",
+    "value": "updated",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useQueryPerformance.ts",
+    "field": "tipo",
+    "value": "fetch",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useQueryPerformance.ts",
+    "field": "tipo",
+    "value": "success",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useQueryPerformance.ts",
+    "field": "tipo",
+    "value": "error",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useQuotes.ts",
     "field": "new_status",
     "value": "converted",
@@ -176476,6 +176507,14 @@
     "name": "não suprime quando o silêncio está desligado"
    },
    {
+    "file": "src/hooks/useQueryPerformance.test.ts",
+    "name": "monitorQueryCache"
+   },
+   {
+    "file": "src/hooks/useQueryPerformance.test.ts",
+    "name": "registra sucesso e erro de consultas reais e ignora setQueryData manual"
+   },
+   {
     "file": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
     "name": "useQuotes — sincronização com o pipeline é do banco"
    },
@@ -186312,6 +186351,10 @@
    {
     "file": "src/components/pipeline/DealTimeline.tsx",
     "event": "task_completed"
+   },
+   {
+    "file": "src/hooks/useQueryPerformance.ts",
+    "event": "removed"
    },
    {
     "file": "src/lib/mergeTags.ts",
@@ -212860,6 +212903,12 @@
      "record": [
       "escreve:src/hooks/useMicroGoals.ts"
      ],
+     "removed": [
+      "compara:src/hooks/useQueryPerformance.ts"
+     ],
+     "updated": [
+      "compara:src/hooks/useQueryPerformance.ts"
+     ],
      "sale": [
       "escreve:src/hooks/useTeamActivityFeed.ts"
      ],
@@ -214494,6 +214543,15 @@
      "action": [
       "compara:src/components/workflows/InspetorDeNo.tsx",
       "compara:supabase/functions/workflow-executor/index.ts"
+     ],
+     "fetch": [
+      "compara:src/hooks/useQueryPerformance.ts"
+     ],
+     "success": [
+      "compara:src/hooks/useQueryPerformance.ts"
+     ],
+     "error": [
+      "compara:src/hooks/useQueryPerformance.ts"
      ],
      "alterado": [
       "escreve:src/lib/ops/saudeOperacional.ts"
@@ -254811,7 +254869,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 167,
+   "lines": 170,
    "exports": [
     "default App"
    ],
@@ -282031,12 +282089,22 @@
     "usePushPreferences"
    ]
   },
+  "src/hooks/useQueryPerformance.test.ts": {
+   "path": "src/hooks/useQueryPerformance.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "tests": [
+    "monitorQueryCache",
+    "registra sucesso e erro de consultas reais e ignora setQueryData manual"
+   ]
+  },
   "src/hooks/useQueryPerformance.ts": {
    "path": "src/hooks/useQueryPerformance.ts",
-   "lines": 234,
+   "lines": 268,
    "exports": [
     "function getQueryMetrics",
-    "function useQueryPerformance"
+    "function useQueryPerformance",
+    "function monitorQueryCache"
    ],
    "env": [
     "DEV"
@@ -282069,6 +282137,31 @@
      "field": "status",
      "value": "error",
      "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "removed",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "updated",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "fetch",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "success",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "error",
+     "kind": "compara"
     }
    ],
    "hooks": [
@@ -282080,6 +282173,9 @@
      "params": "queryKey: string",
      "body": "if (!alertConfig.enabled) return false; const lastAlerted = alertedQueries.get(queryKey); if (lastAlerted && Date.now() - lastAlerted < ALERT_COOLDOWN_MS) { return false; } return true;"
     }
+   ],
+   "webhook_events": [
+    "removed"
    ]
   },
   "src/hooks/useQuotes.sincronizacao.guard.test.ts": {
@@ -339291,10 +339387,21 @@
   }
  },
  "git": {
-  "sha": "b5821bd50c50bc454fbcde092a73d6946938ab11",
+  "sha": "ba5bf01ccff8ddbe843949c109f9f555d51837b2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ba5bf01",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)",
+    "files": [
+     "src/App.tsx",
+     "src/hooks/useQueryPerformance.test.ts",
+     "src/hooks/useQueryPerformance.ts"
+    ]
+   },
    {
     "sha": "b5821bd",
     "date": "2026-12-14",
@@ -339597,18 +339704,6 @@
      "src/test/consoleGuard.ts",
      "src/test/setup.ts"
     ]
-   },
-   {
-    "sha": "6b2063e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "System.Collections.Hashtable[1303]",
-    "files": [
-     "docs/WEBHOOKS_SAIDA.md",
-     "supabase/functions/_shared/webhook-auth.ts",
-     "supabase/functions/_shared/webhook-auth_test.ts",
-     "supabase/functions/dispatch-webhook/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -339623,6 +339718,18 @@
    [
     ".github/workflows/deploy.yml",
     2
+   ],
+   [
+    "src/App.tsx",
+    1
+   ],
+   [
+    "src/hooks/useQueryPerformance.test.ts",
+    1
+   ],
+   [
+    "src/hooks/useQueryPerformance.ts",
+    1
    ],
    [
     "src/components/sequences/EnrollContactsDialog.test.tsx",
@@ -339678,18 +339785,6 @@
    ],
    [
     "src/components/gamification/decidirCelebracao.ts",
-    1
-   ],
-   [
-    "tests/e2e/core-flows.spec.ts",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
-    1
-   ],
-   [
-    "supabase/functions/webauthn/index.ts",
     1
    ]
   ]

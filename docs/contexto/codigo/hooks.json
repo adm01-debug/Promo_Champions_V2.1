@@ -12210,7 +12210,7 @@
    "hooks_exportados": [
     "useQueryPerformance"
    ],
-   "linhas": 234,
+   "linhas": 268,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12220,11 +12220,12 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/App.tsx",
     "src/hooks/admin/useAdminStats.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useQuotes.ts",

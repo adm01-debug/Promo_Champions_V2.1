@@ -81,6 +81,7 @@
    "src/contexts/AuthContext.tsx",
    "src/contexts/DashboardThemeContext.tsx",
    "src/contexts/I18nContext.tsx",
+   "src/hooks/useQueryPerformance.ts",
    "src/lib/errorTracking.ts",
    "src/routes/AppRoutes.tsx"
   ],

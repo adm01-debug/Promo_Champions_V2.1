@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (462)",
+   "co-localizado (*.test) (463)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)",
    "feat(ui): tela para inscrever contatos em sequências (#1428)",
    "docs: atualização da auditoria em 14/12 (PRs desde 05/12, regras de negócio e planos novos) (#1430)",
    "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)",
-   "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)",
-   "fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)"
+   "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

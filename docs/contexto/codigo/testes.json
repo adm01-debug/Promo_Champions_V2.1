@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 571,
+ "total": 572,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 479
+  "unit": 480
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 462
+   "arquivos": 463
   },
   {
    "padrao": "tests/",
@@ -2943,6 +2943,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/hooks/useQueryPerformance.test.ts",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [
+    "src/hooks/useQueryPerformance.ts"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
    "tipo": "unit",
    "linhas": 53,
@@ -5211,6 +5220,7 @@
   "src/hooks/useProductRecommendations.ts": 1,
   "src/hooks/useProducts.ts": 1,
   "src/hooks/usePushPreferences.ts": 1,
+  "src/hooks/useQueryPerformance.ts": 1,
   "src/hooks/useQuotes.ts": 1,
   "src/hooks/useRegistrarPerda.ts": 1,
   "src/hooks/useRunRateProjection.ts": 1,
@@ -5839,7 +5849,6 @@
    "src/hooks/usePriceHistory.ts",
    "src/hooks/useProgressiveGoals.ts",
    "src/hooks/usePushNotifications.ts",
-   "src/hooks/useQueryPerformance.ts",
    "src/hooks/useRankingNotifications.ts",
    "src/hooks/useRankNotifications.ts",
    "src/hooks/useRateLimit.ts",
