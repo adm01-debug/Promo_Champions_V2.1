@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `39b1ea741a` · branch `main` · 2026-12-14 00:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88e21c0414` · branch `main` · 2026-12-14 02:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4731,7 +4731,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (3820 testes em 511 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3821 testes em 511 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|

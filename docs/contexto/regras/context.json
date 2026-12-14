@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "39b1ea741addce434e04f42ec8a434dbce4abae1",
+  "sha": "88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-14 00:21 UTC",
+  "generated_at": "2026-12-14 02:20 UTC",
   "files_total": 4501,
   "code_files": 4105,
-  "code_lines": 581213
+  "code_lines": 581240
  },
  "version": "1.3.2",
- "facts_hash": "95734f80273f960e",
+ "facts_hash": "e47c48f42b2f14d0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -114252,7 +114252,7 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8465,
+   "lines": 8492,
    "tables": [
     "accounts",
     "audit_logs",
@@ -184530,19 +184530,23 @@
    },
    {
     "file": "tests/e2e/core-flows.spec.ts",
-    "name": "Freight Quest - Core User Flows"
+    "name": "Fluxos centrais"
    },
    {
     "file": "tests/e2e/core-flows.spec.ts",
-    "name": "should navigate to dashboard and check for sale cards"
+    "name": "com sessão real"
    },
    {
     "file": "tests/e2e/core-flows.spec.ts",
-    "name": "should open AI Insights on a Sale card"
+    "name": "dashboard abre no painel de indicadores, sem cair no login"
    },
    {
     "file": "tests/e2e/core-flows.spec.ts",
-    "name": "should show validation error on invalid login"
+    "name": "vendas lista as vendas ou diz que não há nenhuma"
+   },
+   {
+    "file": "tests/e2e/core-flows.spec.ts",
+    "name": "login com e-mail inválido mostra a validação e fica na tela"
    },
    {
     "file": "tests/e2e/dashboard-navigation.spec.ts",
@@ -337087,13 +337091,18 @@
   },
   "tests/e2e/core-flows.spec.ts": {
    "path": "tests/e2e/core-flows.spec.ts",
-   "lines": 60,
+   "lines": 87,
    "is_test": true,
+   "rule_comments": [
+    "Trocar o período não pode derrubar o painel nem recarregar a rota.",
+    "O score é o número que o componente renderiza — não pode sair vazio."
+   ],
    "tests": [
-    "Freight Quest - Core User Flows",
-    "should navigate to dashboard and check for sale cards",
-    "should open AI Insights on a Sale card",
-    "should show validation error on invalid login"
+    "Fluxos centrais",
+    "com sessão real",
+    "dashboard abre no painel de indicadores, sem cair no login",
+    "vendas lista as vendas ou diz que não há nenhuma",
+    "login com e-mail inválido mostra a validação e fica na tela"
    ]
   },
   "tests/e2e/dashboard-navigation.spec.ts": {
@@ -339073,10 +339082,26 @@
   }
  },
  "git": {
-  "sha": "39b1ea741addce434e04f42ec8a434dbce4abae1",
+  "sha": "88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "88e21c0",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)",
+    "files": [
+     "tests/e2e/core-flows.spec.ts"
+    ]
+   },
+   {
+    "sha": "e0555f4",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)",
+    "files": []
+   },
    {
     "sha": "39b1ea7",
     "date": "2026-12-13",
@@ -339368,34 +339393,16 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "77c0dc1",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(qa): tracker marca 235 e 239 (suites SQL ja escritas e ligadas ao runner) (#1297)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "d8d94a8",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(types): types.ts descreve commissions.needs_review e review_reason (#1301)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    18
+    17
    ],
    [
     "src/integrations/supabase/types.ts",
-    4
+    3
    ],
    [
     ".github/workflows/deploy.yml",
@@ -339408,6 +339415,10 @@
    [
     "package.json",
     2
+   ],
+   [
+    "tests/e2e/core-flows.spec.ts",
+    1
    ],
    [
     "scripts/automation.config.json",
@@ -339463,10 +339474,6 @@
    ],
    [
     "scripts/check-migrations.mjs",
-    1
-   ],
-   [
-    ".github/workflows/dependabot-fix-lockfile.yml",
     1
    ]
   ]

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "39b1ea741addce434e04f42ec8a434dbce4abae1",
+  "commit": "88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a",
   "branch": "main",
-  "data_commit": "2026-12-13T20:08:10-03:00",
+  "data_commit": "2026-12-14T01:38:54Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "88e21c0",
+    "data": "2026-12-14",
+    "assunto": "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)"
+   },
+   {
+    "sha": "e0555f4",
+    "data": "2026-12-13",
+    "assunto": "fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)"
+   },
    {
     "sha": "39b1ea7",
     "data": "2026-12-13",
@@ -121,19 +131,9 @@
     "sha": "8528d88",
     "data": "2026-12-12",
     "assunto": "System.Collections.Hashtable[1284]"
-   },
-   {
-    "sha": "9f925a0",
-    "data": "2026-12-12",
-    "assunto": "System.Collections.Hashtable[1292]"
-   },
-   {
-    "sha": "6b2063e",
-    "data": "2026-12-12",
-    "assunto": "System.Collections.Hashtable[1303]"
    }
   ],
-  "arquivos_mudados_7d": 639,
+  "arquivos_mudados_7d": 626,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 71
+    "mudancas": 70
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4496,
   "arquivos_codigo": 3241,
-  "linhas_codigo": 530452,
+  "linhas_codigo": 530479,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -696,7 +696,7 @@
   },
   "tests/e2e": {
    "arquivos": 54,
-   "linhas": 7514
+   "linhas": 7541
   },
   "tests/migrations": {
    "arquivos": 3,

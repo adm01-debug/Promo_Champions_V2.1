@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `39b1ea741addce434e04f42ec8a434dbce4abae1` (2026-12-13T20:08:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a` (2026-12-14T01:38:54Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4496 |
 | arquivos_codigo | 3241 |
-| linhas_codigo | 530452 |
+| linhas_codigo | 530479 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -650,8 +650,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31590 nós · 90913 arestas · 1506 comunidades · grafo do commit `39b1ea74`
-- comunidades maiores: schema.sql (664), Button (647), CardHeader (502), Parcial (501) (495), badge.tsx (405), Card (387), cn (352), date-fns (342), @tanstack/react-query (326), Parcial (325) (323), MainLayout.tsx (323), getCorsHeaders (295)
+- 31590 nós · 90919 arestas · 1487 comunidades · grafo do commit `88e21c04`
+- comunidades maiores: schema.sql (688), Button (620), CardContent (516), cn (506), Parcial (501) (496), badge.tsx (405), getCorsHeaders (368), @tanstack/react-query (340), Parcial (325) (323), date-fns (308), public (282), MainLayout.tsx (266)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -845,6 +845,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 ## Últimos commits
+- 2026-12-14 `88e21c0` fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)
+- 2026-12-13 `e0555f4` fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)
 - 2026-12-13 `39b1ea7` fix(ci): webauthn importa a versao do lockfile e registra check-public-surface (#1398)
 - 2026-12-13 `bd61168` feat: mostra a condicao da pista em toda tela que monta a Arena (#1380)
 - 2026-12-13 `04f23bb` fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)
@@ -858,8 +860,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `d6c20dd` perf(painel): coalescer as invalidações em tempo real do KPI (etapa 170) (#1334)
 - 2026-12-13 `890c16d` chore(qa): registra etapas 035, 066 e 067 verificadas (e 045 em PR propria) (#1339)
 - 2026-12-13 `e8b988d` chore(qa): registra etapa 056 cumprida — status de orcamento ja e transacional na main (#1342)
-- 2026-12-13 `1b31d19` docs(banco): registra a divergencia de call_tracking entre repo e producao (etapa 159) (#1355)
-- 2026-12-13 `c9416e4` chore(qa): registra etapas 150, 185, 223 e 246 ja atendidas na main (#1330)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

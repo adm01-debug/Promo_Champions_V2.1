@@ -4440,9 +4440,9 @@
   {
    "arquivo": "tests/e2e/core-flows.spec.ts",
    "tipo": "e2e",
-   "linhas": 60,
+   "linhas": 87,
    "testa": [],
-   "casos": 3
+   "casos": 4
   },
   {
    "arquivo": "tests/e2e/dashboard-navigation.spec.ts",
