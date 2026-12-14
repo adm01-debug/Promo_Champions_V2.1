@@ -174,7 +174,23 @@ jobs:
       # O gerador decide quais objetos a sonda de migration verifica em produção —
       # regressão silenciosa nele faz a sonda mentir sobre o que foi aplicado.
       - name: Testes dos guards de pin, de execução de processo e do gerador de probes
-        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs
+        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs
+
+      # Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): o gateway NAO e a
+      # autoridade — medido em 12/12/2026, `generate-coaching-actions` (declarada
+      # verify_jwt = true) executa sem header de autorizacao. Quem abre a
+      # superficie e a propria funcao, entao funcao aberta sem credencial propria
+      # passa despercebida sem esta guarda.
+      - name: Superfície pública das edge functions não divergiu
+        run: npm run check:superficie-edge
+
+      # Etapa 113 (docs/qa/06-ROTAS-FORA-DO-MENU.md): o inventario de rotas e a
+      # fonte de consulta dos agentes, mas o doc prometia que o gerador leria o
+      # Acesso Rapido do admin e ele nao lia — por isso os mesmos 12 falsos
+      # positivos voltavam a cada auditoria. Agora ele le e o --check impede o
+      # rotas.json commitado de divergir do codigo.
+      - name: Inventário de rotas em dia
+        run: npm run check:rotas
 
   # Gate de higiene de migrations (pacote auditoria DB/integridade):
   # nomenclatura ^\d{8,14}_.*\.sql$, versões únicas, sem arquivo vazio; em PR,
@@ -206,6 +222,19 @@ jobs:
             node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}"
           else
             node scripts/check-migrations.mjs
+          fi
+
+      # Etapa 037 (achado A-46): supabase/schema.sql e a UNICA forma de
+      # reconstruir o banco (as migrations nao replayam e nao ha PITR). Sem esta
+      # guarda, o arquivo envelhece em silencio — foi assim que ele ficou 19
+      # migrations atras. Regra: PR que mexe em migration tem que regenerar o
+      # schema.sql na mesma PR (`SUPABASE_ACCESS_TOKEN=... npm run schema:regen`).
+      - name: Schema.sql acompanha as migrations
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/db/check-schema-sql-fresh.mjs --base "origin/${{ github.base_ref }}"
+          else
+            echo "::notice::fora de PR nao ha base de diff — guarda do schema.sql so roda em PR"
           fi
 
   # Job próprio, FORA dos required checks do ruleset: npm audit consulta o
@@ -298,7 +327,12 @@ jobs:
       # O threshold do vitest.config.ts media 16 arquivos escolhidos a dedo
       # (99,9% de <1% do código) e circulava como se fosse a cobertura do sistema.
       # O escopo é src/** inteiro e este passo garante que o número real só sobe.
-      - name: Coverage ratchet (nunca cai)
+      # O nome anterior ("nunca cai") prometia protecao por teste que o gate nao
+      # entrega: o piso e o proprio coverage-baseline.json (~4,6% de linhas), com
+      # tolerancia de 0,05pp. Ele impede REGRESSAO, nao exige progresso — etapa
+      # 244 do docs/qa/04-PLANO.md (achado A-56). O piso alto por modulo critico
+      # e a coverage ladder, no passo seguinte.
+      - name: Coverage ratchet (impede queda acima de 0.05pp; nao garante cobertura)
         run: npm run coverage:ratchet
 
       # Escada: o ratchet global pode diluir uma queda num módulo crítico.

@@ -1,0 +1,57 @@
+name: Public Surface
+
+# Impede que a superfície pública das edge functions volte a divergir do
+# declarado (etapa QA-161, achado A-114). O script mede o gateway ao vivo e
+# compara com supabase/config.toml; a diferença já existiu com 72 funções
+# abertas sem declaração (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md).
+#
+# Gate tolerante: hoje roda com --warn e só emite ::warning::. Promover a
+# bloqueio depois de uma semana limpa (mesmo cuidado da etapa 039).
+#
+# Não usa segredo: o gateway responde 401 UNAUTHORIZED_NO_AUTH_HEADER sozinho,
+# então o passo funciona em PR de fork sem expor credencial.
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/config.toml'
+      - 'supabase/functions/**'
+      - 'scripts/check-public-surface.mjs'
+      - '.github/workflows/public-surface.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/config.toml'
+      - 'supabase/functions/**'
+      - 'scripts/check-public-surface.mjs'
+      - '.github/workflows/public-surface.yml'
+  schedule:
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-surface-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  surface:
+    name: config.toml vs gateway
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: '20'
+
+      - name: Testes do gate
+        run: node --test scripts/check-public-surface.test.mjs
+
+      - name: Medir superfície e comparar com o config.toml
+        run: node scripts/check-public-surface.mjs --warn
