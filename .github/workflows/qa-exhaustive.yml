@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   qa-exhaustive:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -166,7 +166,7 @@ jobs:
   # Slack quando SLACK_CI_WEBHOOK_URL existir — mesmo padrão do pr-checks.yml.
   notify-failure:
     name: Notify on failure
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 3
     needs: [qa-exhaustive]
     if: failure()
@@ -197,7 +197,7 @@ jobs:
   # mobile-android-chrome. quote-to-sale ja roda em PR por quote-to-sale-e2e.yml
   # e nao e duplicado aqui.
   e2e-weekly:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: pr-preview
     env:

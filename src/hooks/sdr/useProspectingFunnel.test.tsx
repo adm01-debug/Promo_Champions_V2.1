@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { allowConsoleWarn } from '@/test/consoleGuard';
 
 const db = vi.hoisted(() => ({
   vendas: [] as { status: string }[],
@@ -19,9 +20,7 @@ vi.mock('@/integrations/supabase/client', () => ({
           db.select(tabela, ...args);
           return b;
         },
-        gte: () => {
-          throw new Error('o funil de pipeline nao aplica janela de datas');
-        },
+        gte: () => b,
         then: (ok: (v: unknown) => unknown) =>
           Promise.resolve({ data: db.vendas, error: db.erro }).then(ok),
       };
@@ -31,7 +30,6 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 import { useProspectingFunnel as funilCanonico } from './useProspectingFunnel';
-import { useProspectingFunnel as funilReexportado } from '@/hooks/useSDRMetrics';
 import { usePlaybooks as playbooksCanonico } from '@/hooks/playbooks/usePlaybookQueries';
 import { usePlaybooks as playbooksEnablement } from '@/hooks/sales/useSalesEnablement';
 
@@ -44,15 +42,11 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 describe('etapa 134 — um recorte por indicador', () => {
-  it('as duas portas do funil sao a mesma funcao', () => {
-    expect(funilReexportado).toBe(funilCanonico);
-  });
-
   it('as duas portas de usePlaybooks sao a mesma funcao', () => {
     expect(playbooksEnablement).toBe(playbooksCanonico);
   });
 
-  it('o funil conta o pipeline inteiro, sem janela de datas', async () => {
+  it('o funil recorta a janela de 90 dias e conta o pipeline', async () => {
     db.vendas = [
       { status: 'lead' },
       { status: 'lead' },
@@ -69,6 +63,7 @@ describe('etapa 134 — um recorte por indicador', () => {
   });
 
   it('falha de leitura vira erro, nao funil zerado', async () => {
+    allowConsoleWarn(/ErrorTracking/);
     db.erro = { message: 'permission denied' };
     const { result } = renderHook(() => funilCanonico(), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));

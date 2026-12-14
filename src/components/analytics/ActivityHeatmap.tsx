@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Calendar } from 'lucide-react';
+import { Flame, Calendar, AlertTriangle } from 'lucide-react';
 import { format, eachDayOfInterval, subDays, startOfWeek, isSameDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
@@ -74,7 +74,11 @@ export function ActivityHeatmap({
 }: ActivityHeatmapProps) {
   const { salesperson } = useAuth();
 
-  const { data: fetchedData } = useQuery({
+  const {
+    data: fetchedData,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['activity-heatmap', salesperson?.id],
     queryFn: async () => {
       if (!salesperson?.id) return [];
@@ -85,7 +89,7 @@ export function ActivityHeatmap({
         .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .gte('created_at', startDate.toISOString());
-      if (error) return [];
+      if (error) throw error;
       const countMap = new Map<string, number>();
       data.forEach(a => {
         const key = format(new Date(a.created_at), 'yyyy-MM-dd');
@@ -176,6 +180,21 @@ export function ActivityHeatmap({
       </CardHeader>
 
       <CardContent className="overflow-x-auto pb-4">
+        {isError && !externalData ? (
+          <div className="flex items-center gap-2 text-xs text-destructive py-2">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              Não foi possível carregar as atividades. O mapa não é vazio — não foi lido.
+            </span>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="underline underline-offset-2 hover:text-destructive/80"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        ) : null}
         {/* Month labels */}
         <div className="flex mb-1 ml-8">
           {monthLabels.map((label, i) => (

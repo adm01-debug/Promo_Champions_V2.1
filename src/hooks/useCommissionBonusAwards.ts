@@ -10,11 +10,11 @@ export interface CommissionBonusAward {
   salesperson_id: string;
   period_month: string; // YYYY-MM-DD (first day of month)
   computed_amount: number;
+  /** Percentual original, quando o premio e do tipo `percentage`. */
+  bonus_percentage: number | null;
+  /** Base de calculo — so existe nos premios calculados no servidor. */
+  base_amount: number | null;
   bonus_kind: 'fixed' | 'percentage';
-  /** Regra do bônus no momento da concessão (base do percentual). Opcional: awards antigos não têm. */
-  bonus_percentage?: number | null;
-  /** Base de cálculo usada quando bonus_kind = percentage. Opcional: awards antigos não têm. */
-  base_amount?: number | null;
   status: AwardStatus;
   awarded_at: string;
   paid_at: string | null;

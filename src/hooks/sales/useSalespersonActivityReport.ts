@@ -65,53 +65,66 @@ export function useSalespersonActivityReport(months: number = 1) {
 
       if (spError) throw spError;
 
-      // Contagem no banco (etapa 162): baixar `activities` inteiro truncava em
-      // 1000 linhas sem erro, e o painel subcontava atividade, taxa de conexao
-      // e produtividade por dia.
-      const { data: porVendedor, error: actError } = await supabase.rpc(
-        'bi_atividades_por_vendedor',
-        { p_desde: startDate.toISOString(), p_ate: endDate.toISOString() }
+      // Contagem feita no banco (etapa 162): o `select('*')` anterior era cortado
+      // em 1000 linhas pelo PostgREST e o relatorio mostrava menos atividade do
+      // que houve, sem erro. A RPC devolve uma linha por vendedor x tipo x
+      // desfecho, entao a resposta cabe inteira.
+      const { data: counts, error: actError } = await supabase.rpc(
+        'fn_activity_counts_by_salesperson',
+        {
+          p_start: startDate.toISOString(),
+          p_end: endDate.toISOString(),
+        }
       );
 
       if (actError) throw actError;
 
-      const contagem = new Map(
-        (
-          (porVendedor ?? []) as Array<{
-            salesperson_id: string;
-            total: number | string;
-            calls: number | string;
-            emails: number | string;
-            meetings: number | string;
-            linkedin: number | string;
-            whatsapp: number | string;
-            connected: number | string;
-            scheduled: number | string;
-            qualified: number | string;
-            no_answer: number | string;
-            not_interested: number | string;
-          }>
-        ).map(row => [row.salesperson_id, row])
-      );
+      type ActivityCountRow = {
+        salesperson_id: string;
+        activity_type: string | null;
+        outcome: string | null;
+        total: number;
+      };
+
+      const bySalesperson = new Map<
+        string,
+        { types: Record<string, number>; outcomes: Record<string, number>; total: number }
+      >();
+
+      for (const row of (counts ?? []) as ActivityCountRow[]) {
+        let bucket = bySalesperson.get(row.salesperson_id);
+        if (!bucket) {
+          bucket = { types: {}, outcomes: {}, total: 0 };
+          bySalesperson.set(row.salesperson_id, bucket);
+        }
+        bucket.total += row.total;
+        if (row.activity_type) {
+          bucket.types[row.activity_type] = (bucket.types[row.activity_type] ?? 0) + row.total;
+        }
+        if (row.outcome) {
+          bucket.outcomes[row.outcome] = (bucket.outcomes[row.outcome] ?? 0) + row.total;
+        }
+      }
 
       // Calculate per-salesperson data
       const salespersonData: SalespersonActivityData[] = (salespeople || []).map(sp => {
-        const row = contagem.get(sp.id);
-        const n = (valor: number | string | undefined) => Number(valor ?? 0);
+        const bucket = bySalesperson.get(sp.id);
+        const types = bucket?.types ?? {};
+        const outcomes = bucket?.outcomes ?? {};
 
-        const calls = n(row?.calls);
-        const emails = n(row?.emails);
-        const meetings = n(row?.meetings);
-        const linkedin = n(row?.linkedin);
-        const whatsapp = n(row?.whatsapp);
+        const calls = types['call'] ?? 0;
+        const emails = types['email'] ?? 0;
+        const meetings = types['meeting'] ?? 0;
+        const linkedin = types['linkedin'] ?? 0;
+        const whatsapp = types['whatsapp'] ?? 0;
 
-        const connected = n(row?.connected);
-        const scheduled = n(row?.scheduled);
-        const qualified = n(row?.qualified);
-        const no_answer = n(row?.no_answer);
-        const not_interested = n(row?.not_interested);
+        const connected = outcomes['connected'] ?? 0;
+        const scheduled = outcomes['scheduled'] ?? 0;
+        const qualified = outcomes['qualified'] ?? 0;
+        const no_answer = outcomes['no_answer'] ?? 0;
+        const not_interested = outcomes['not_interested'] ?? 0;
 
-        const total = n(row?.total);
+        const total = bucket?.total ?? 0;
         const attempted = total;
 
         return {
@@ -191,41 +204,43 @@ export function useActivityTrend(salespersonId?: string, days: number = 30) {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
-      // Contagem por dia no banco (etapa 162), pelo mesmo motivo do relatorio
-      // da equipe: a leitura direta de `activities` truncava sem avisar.
-      const { data, error } = await supabase.rpc('bi_atividades_por_dia', {
-        p_desde: startDate.toISOString(),
-        p_ate: endDate.toISOString(),
-        p_salesperson_id: salespersonId ?? undefined,
-      });
-      if (error) throw error;
+      let query = supabase
+        .from('activities')
+        .select('created_at, activity_type')
+        .is('deleted_at', null)
+        .gte('created_at', startDate.toISOString())
+        .lte('created_at', endDate.toISOString());
 
-      const porDia = new Map(
-        (
-          (data ?? []) as Array<{
-            dia: string;
-            total: number | string;
-            calls: number | string;
-            emails: number | string;
-            meetings: number | string;
-          }>
-        ).map(row => [row.dia, row])
-      );
+      if (salespersonId) {
+        query = query.eq('salesperson_id', salespersonId);
+      }
+
+      const { data: activities, error } = await query;
+      if (error) throw error;
 
       // Group by date
       const dailyData: Record<string, ActivityTrendData> = {};
 
       for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
         const dateStr = getLocalISODate(d);
-        const row = porDia.get(dateStr);
         dailyData[dateStr] = {
           date: dateStr,
-          calls: Number(row?.calls ?? 0),
-          emails: Number(row?.emails ?? 0),
-          meetings: Number(row?.meetings ?? 0),
-          total: Number(row?.total ?? 0),
+          calls: 0,
+          emails: 0,
+          meetings: 0,
+          total: 0,
         };
       }
+
+      (activities || []).forEach(activity => {
+        const dateStr = getLocalISODate(new Date(activity.created_at));
+        if (dailyData[dateStr]) {
+          dailyData[dateStr].total++;
+          if (activity.activity_type === 'call') dailyData[dateStr].calls++;
+          if (activity.activity_type === 'email') dailyData[dateStr].emails++;
+          if (activity.activity_type === 'meeting') dailyData[dateStr].meetings++;
+        }
+      });
 
       return Object.values(dailyData).sort((a, b) => a.date.localeCompare(b.date));
     },

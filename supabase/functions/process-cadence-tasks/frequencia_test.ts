@@ -6,6 +6,7 @@ import {
   inicioDoDiaLocal,
   lerRegras,
   minutosDoDia,
+  minutosParaProximaTentativa,
   motivoParaNaoEnviar,
   REGRAS_PADRAO,
 } from "./frequencia.ts";
@@ -111,4 +112,54 @@ Deno.test("explicarBloqueio descreve o motivo com os valores do vendedor", () =>
   assertEquals(explicarBloqueio("quiet_hours", REGRAS_PADRAO).includes("20:00-08:00"), true);
   assertEquals(explicarBloqueio("limite_do_dia", REGRAS_PADRAO).includes("3 mensagens"), true);
   assertEquals(explicarBloqueio("intervalo_minimo", REGRAS_PADRAO).includes("240 min"), true);
+});
+
+Deno.test("D059: bloqueio temporal devolve a tarefa para a hora permitida", () => {
+  const regras = REGRAS_PADRAO; // silencio 20:00-08:00, teto 3, intervalo 240
+
+  // Dentro da janela silenciosa: espera ate o fim dela (07:59 -> 08:00, ou seja 1 min + 1).
+  assertEquals(
+    minutosParaProximaTentativa("quiet_hours", {
+      regras,
+      horaLocal: "07:59",
+      minutosDesdeUltimoEnvio: null,
+    }),
+    2,
+  );
+  // 22:30 -> 08:00 do dia seguinte = 570 min (+1 de folga).
+  assertEquals(
+    minutosParaProximaTentativa("quiet_hours", {
+      regras,
+      horaLocal: "22:30",
+      minutosDesdeUltimoEnvio: null,
+    }),
+    571,
+  );
+  // Teto do dia estourado as 12:00: espera a virada local (720 min + 5).
+  assertEquals(
+    minutosParaProximaTentativa("limite_do_dia", {
+      regras,
+      horaLocal: "12:00",
+      minutosDesdeUltimoEnvio: null,
+    }),
+    725,
+  );
+  // Intervalo minimo de 240 min, ultimo envio ha 30 min: faltam 210.
+  assertEquals(
+    minutosParaProximaTentativa("intervalo_minimo", {
+      regras,
+      horaLocal: "10:00",
+      minutosDesdeUltimoEnvio: 30,
+    }),
+    210,
+  );
+  // Nunca enviado a este contato: o intervalo inteiro.
+  assertEquals(
+    minutosParaProximaTentativa("intervalo_minimo", {
+      regras,
+      horaLocal: "10:00",
+      minutosDesdeUltimoEnvio: null,
+    }),
+    240,
+  );
 });

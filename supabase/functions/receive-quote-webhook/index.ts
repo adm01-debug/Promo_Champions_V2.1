@@ -9,6 +9,7 @@ import {
   mapToPipelineStatus,
   QUOTE_STATUS_VALIDOS,
 } from "./status-mapping.ts";
+import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -37,6 +38,7 @@ interface IncomingQuote {
   client_phone?: string | null;
   seller_id?: string | null;
   seller_name?: string | null;
+  seller_email?: string | null;
   status: string;
   subtotal?: number;
   discount_percent?: number;
@@ -214,6 +216,18 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
         quote.items.length > 3
           ? `${productSummary} +${quote.items.length - 3} itens`
           : productSummary || `Orçamento ${quote.quote_number}`;
+
+      // ── Vendedor do Gifts → vendedor do CRM (external_seller_map) ──
+      // A RPC só acha o dono do orçamento pelo vínculo; sem ele, orçamento e
+      // venda entravam sem vendedor. Não bloqueia: falha só fica no log.
+      const vinculoVendedor = await garantirVinculoVendedorGifts(
+        supabase,
+        quote.seller_id,
+        quote.seller_email,
+      );
+      if (vinculoVendedor !== "ja_vinculado" && vinculoVendedor !== "vinculado") {
+        console.warn(`[receive-quote-webhook] vendedor do Gifts sem vinculo: ${vinculoVendedor} (quote ${quote.quote_number})`);
+      }
 
       // ── Escrita atômica: cliente + quote + quote_items + sale ──
       // Toda a mutação roda em UMA transação dentro da RPC

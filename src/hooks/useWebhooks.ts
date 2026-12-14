@@ -48,6 +48,7 @@ export const WEBHOOK_EVENTS = [
   { value: 'task.completed', label: 'Tarefa Concluída' },
   { value: 'approval.requested', label: 'Aprovação Solicitada' },
   { value: 'approval.decided', label: 'Aprovação Decidida' },
+  { value: 'orcamento.aprovado', label: 'Orçamento Aprovado (e-mail do cliente)' },
 ];
 
 export function useWebhooks() {

@@ -275,14 +275,10 @@ describe('contratos do front com o banco', () => {
    * Antes estava vazio: `decide_approval_request` (20261219210000), `expire_pending_approval_requests`
    * e `fn_sales_outbox_payload` já estão no types.ts.
    */
-  const PENDENTES_DE_MIGRATION = new Set<string>([
-    'decide_commercial_approval',
-    // Etapa 165: agregacao por vendedor no banco. As duas nascem na migration
-    // 20261220002500, que ainda nao foi aplicada em producao -- por isso ainda
-    // nao estao no types.ts gerado. Saem desta lista quando a migration entrar.
-    'bi_vendas_por_status',
-    'bi_vendas_ganhas_por_cliente',
-  ]);
+  // Vazio desde o rebalance da onda G sobre a main: `decide_commercial_approval`,
+  // `bi_vendas_por_status` e `bi_vendas_ganhas_por_cliente` ja aparecem no
+  // types.ts gerado (as versoes correspondentes estao no ledger de producao).
+  const PENDENTES_DE_MIGRATION = new Set<string>([]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
     const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));

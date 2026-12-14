@@ -49,8 +49,7 @@ test('acusa DELETE sem WHERE dentro de bloco DO $$ ... $$', () => {
   const sql = 'DO $$ BEGIN DELETE FROM public.sales; END $$;';
   assert.deepEqual(findDestructiveWithoutScope(sql), ['DELETE FROM sem WHERE']);
 });
-
-test('hasUtf8Bom acusa BOM UTF-8 na frente do arquivo', () => {
+test('hasUtf8Bom acusa BOM UTF-8 no inicio do arquivo', () => {
   assert.equal(hasUtf8Bom(Buffer.from([0xef, 0xbb, 0xbf, 0x2d, 0x2d, 0x20])), true);
 });
 
@@ -58,7 +57,7 @@ test('hasUtf8Bom aceita SQL sem BOM', () => {
   assert.equal(hasUtf8Bom(Buffer.from('-- migration\nCREATE TABLE x ();', 'utf8')), false);
 });
 
-test('hasUtf8Bom não confunde arquivo vazio nem curto', () => {
+test('hasUtf8Bom ignora arquivo vazio e truncado', () => {
   assert.equal(hasUtf8Bom(Buffer.from([])), false);
   assert.equal(hasUtf8Bom(Buffer.from([0xef, 0xbb])), false);
 });

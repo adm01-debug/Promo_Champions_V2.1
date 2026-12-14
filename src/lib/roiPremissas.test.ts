@@ -59,6 +59,13 @@ describe('lerPremissasROI', () => {
   });
 });
 
+describe('chaves de app_config', () => {
+  it('aponta para o prefixo roi. e nao para chaves de outro cadastro', () => {
+    expect(CHAVE_SALARIO_ROI).toBe('roi.base_salary_monthly');
+    expect(CHAVE_LTV_ROI).toBe('roi.ltv_multiplier');
+  });
+});
+
 describe('descreverPremissas', () => {
   it('compoe texto com salario, fator e origem', () => {
     const texto = descreverPremissas(

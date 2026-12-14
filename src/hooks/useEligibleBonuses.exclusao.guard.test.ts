@@ -7,27 +7,27 @@ import { describe, expect, it, vi } from 'vitest';
  * Guarda de regressao da etapa 070 (achado A-130): as duas consultas a `sales`
  * que decidem elegibilidade a premio precisam ignorar registro excluido
  * logicamente. Sem `.is('deleted_at', null)` uma venda excluida continua
- * contando para o marco de premiacao.
+ * contando para o marco de premiacao na tela, enquanto o servidor
+ * (`award_bonus_if_eligible`) ja a ignora desde 20261219110000.
  */
-const filters: string[] = [];
+const filtros: string[] = [];
 
-function makeChain(table: string): unknown {
+function makeChain(tabela: string): Record<string, unknown> {
   const chain: Record<string, unknown> = {};
-  const pass = () => chain;
-  for (const m of ['select', 'eq', 'gte', 'lte', 'or', 'order', 'head']) chain[m] = pass;
-  chain.is = (column: string, value: unknown) => {
-    filters.push(`${table}:${column}=${String(value)}`);
+  const passa = () => chain;
+  for (const m of ['select', 'eq', 'gte', 'lte', 'or', 'order', 'head', 'returns', 'maybeSingle']) {
+    chain[m] = passa;
+  }
+  chain.is = (coluna: string, valor: unknown) => {
+    filtros.push(`${tabela}:${coluna}=${String(valor)}`);
     return chain;
   };
-  chain.maybeSingle = pass;
-  chain.returns = pass;
-  chain.then = (resolve: (v: unknown) => unknown) =>
-    resolve({ data: [], error: null, count: 0 });
+  chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null, count: 0 });
   return chain;
 }
 
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: (table: string) => makeChain(table) },
+  supabase: { from: (tabela: string) => makeChain(tabela) },
 }));
 
 const { useEligibleBonuses } = await import('./useEligibleBonuses');
@@ -39,11 +39,11 @@ function wrapper({ children }: { children: ReactNode }) {
 
 describe('useEligibleBonuses — exclusao logica (etapa 070)', () => {
   it('as duas consultas de sales ignoram registro excluido', async () => {
-    filters.length = 0;
+    filtros.length = 0;
     const { result } = renderHook(() => useEligibleBonuses('sp-1'), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    const salesFilters = filters.filter(f => f.startsWith('sales:deleted_at=null'));
-    expect(salesFilters.length).toBe(2);
+    const salesFiltrados = filtros.filter(f => f === 'sales:deleted_at=null');
+    expect(salesFiltrados).toHaveLength(2);
   });
 });

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useSystemSoundSettings } from '@/hooks/useSystemSoundSettings';
 import { useRetryMutation } from '@/hooks/useRetryMutation';
@@ -70,5 +70,23 @@ export const useCreateSale = () => {
       }
       toast.error('Erro ao criar venda após múltiplas tentativas');
     },
+  });
+};
+
+/** Exclusão lógica da venda; a restauração passa pela Lixeira do admin. */
+export const useDeleteSale = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      salesService.softDeleteSale(id, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sales-list'] });
+      queryClient.invalidateQueries({ queryKey: ['sales'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+      queryClient.invalidateQueries({ queryKey: ['deleted-records', 'sales'] });
+      toast.success('Venda excluída. Admin pode restaurar na Lixeira.');
+    },
+    onError: (err: Error) => toast.error(`Erro ao excluir venda: ${err.message}`),
   });
 };

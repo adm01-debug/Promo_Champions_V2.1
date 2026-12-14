@@ -253,4 +253,32 @@ export const salesService = {
     if (error) throw error;
     return data;
   },
+
+  /**
+   * Soft-delete de venda: preenche `deleted_at`/`deleted_by`/`delete_reason`.
+   * DELETE físico é restrito a admin/gestor na RLS e não alimenta a lixeira.
+   * A view `sales_with_markup` já filtra `deleted_at IS NULL`.
+   */
+  async softDeleteSale(id: string, reason?: string) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data, error } = await supabase
+      .from('sales')
+      .update({
+        deleted_at: new Date().toISOString(),
+        deleted_by: user?.id ?? null,
+        delete_reason: reason?.trim() || null,
+      })
+      .eq('id', id)
+      .is('deleted_at', null)
+      .select('id');
+
+    if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error('Sem permissão para excluir esta venda.');
+    }
+    return data[0].id as string;
+  },
 };

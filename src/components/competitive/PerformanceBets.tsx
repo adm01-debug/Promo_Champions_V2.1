@@ -80,13 +80,14 @@ function PerformanceBetsComponent() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: bets = [] } = useQuery({
+  const { data: bets = [], isError: isBetsError } = useQuery({
     queryKey: ['performance-bets'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('performance_bets')
         .select('*, salespeople:salesperson_id(id, name)')
         .order('created_at', { ascending: false });
+      if (error) throw error;
       return data || [];
     },
   });
@@ -289,8 +290,18 @@ function PerformanceBetsComponent() {
         </Card>
       </div>
 
+      {isBetsError && (
+        <Card>
+          <CardContent className="p-12 text-center">
+            <Coins className="h-12 w-12 mx-auto mb-4 text-destructive/50" />
+            <h3 className="text-section-title">Não foi possível carregar as apostas</h3>
+            <p className="text-sm text-muted-foreground">Tente novamente em instantes.</p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Active Bets */}
-      {activeBets.length > 0 && (
+      {!isBetsError && activeBets.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">
             🔥 Apostas Ativas
@@ -355,7 +366,7 @@ function PerformanceBetsComponent() {
       )}
 
       {/* Completed Bets */}
-      {completedBets.length > 0 && (
+      {!isBetsError && completedBets.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">
             📜 Histórico
@@ -383,7 +394,7 @@ function PerformanceBetsComponent() {
         </div>
       )}
 
-      {bets.length === 0 && (
+      {!isBetsError && bets.length === 0 && (
         <Card>
           <CardContent className="p-12 text-center">
             <Coins className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />

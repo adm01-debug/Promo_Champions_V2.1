@@ -80,15 +80,16 @@ function TournamentBracketsComponent() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: tournaments = [] } = useQuery({
+  const { data: tournaments = [], isError: isTournamentsError } = useQuery({
     queryKey: ['tournaments'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('tournaments')
         .select(
           '*, tournament_participants(*, salespeople:salesperson_id(id, name)), tournament_matches(*)'
         )
         .order('created_at', { ascending: false });
+      if (error) throw error;
       return data || [];
     },
   });
@@ -277,7 +278,15 @@ function TournamentBracketsComponent() {
         </Dialog>
       </div>
 
-      {tournaments.length === 0 ? (
+      {isTournamentsError ? (
+        <Card>
+          <CardContent className="p-12 text-center">
+            <Swords className="h-12 w-12 mx-auto mb-4 text-destructive/50" />
+            <h3 className="text-section-title">Não foi possível carregar os torneios</h3>
+            <p className="text-sm text-muted-foreground">Tente novamente em instantes.</p>
+          </CardContent>
+        </Card>
+      ) : tournaments.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
             <Swords className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />

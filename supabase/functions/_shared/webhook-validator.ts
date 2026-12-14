@@ -184,6 +184,9 @@ export const WebhookContracts = {
       client_phone: z.string().optional().nullable(),
       seller_id: z.string().optional().nullable(),
       seller_name: z.string().optional().nullable(),
+      // E-mail do vendedor no Promo Gifts (vem do JWT dele): liga o orçamento
+      // ao vendedor do CRM (receive-quote-webhook/vendedor-gifts.ts).
+      seller_email: z.string().optional().nullable(),
       notes: z.string().optional().nullable(),
       valid_until: z.string().optional().nullable(),
       items: z.array(

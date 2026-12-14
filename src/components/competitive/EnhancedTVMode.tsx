@@ -16,6 +16,7 @@ import {
   Rocket,
   Tv,
   Maximize2,
+  AlertTriangle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
@@ -46,13 +47,15 @@ function EnhancedTVModeComponent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- omite screens (lista literal recriada a cada render; incluir reiniciaria o intervalo de rotacao a cada render)
   }, [autoRotate]);
 
-  const { data: salespeople = [] } = useQuery({
+  const { data: salespeople = [], isError: isSalespeopleError } = useQuery({
     queryKey: ['tv-salespeople'],
     queryFn: async () => {
-      const { data: sp } = await supabase.rpc('get_active_salespeople');
-      const { data: xpData } = await supabase
+      const { data: sp, error: spError } = await supabase.rpc('get_active_salespeople');
+      if (spError) throw spError;
+      const { data: xpData, error: xpError } = await supabase
         .from('salesperson_xp')
         .select('salesperson_id, total_xp, current_level');
+      if (xpError) throw xpError;
       const xpMap = new Map((xpData || []).map(x => [x.salesperson_id, x]));
       return (sp || [])
         .map(s => ({
@@ -65,10 +68,10 @@ function EnhancedTVModeComponent() {
     refetchInterval: 10000,
   });
 
-  const { data: latestSales = [] } = useQuery({
+  const { data: latestSales = [], isError: isLatestSalesError } = useQuery({
     queryKey: ['tv-latest-sales'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('sales')
         .select(
           'id, client_name, product_name, amount, status, created_at, salesperson_id'
@@ -76,21 +79,30 @@ function EnhancedTVModeComponent() {
         .eq('status', 'won')
         .order('created_at', { ascending: false })
         .limit(10);
+      if (error) throw error;
       return data || [];
     },
     refetchInterval: 10000,
   });
 
-  const { data: goals = [] } = useQuery({
+  const { data: goals = [], isError: isGoalsError } = useQuery({
     queryKey: ['tv-goals'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('sales_goals')
         .select('*, salespeople:salesperson_id(name)');
+      if (error) throw error;
       return data || [];
     },
     refetchInterval: 30000,
   });
+
+  const currentScreenError =
+    (currentScreen === 'leaderboard' || currentScreen === 'streaks') && isSalespeopleError
+      ? true
+      : currentScreen === 'latest-sales' && isLatestSalesError
+        ? true
+        : currentScreen === 'goals' && isGoalsError;
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -237,262 +249,277 @@ function EnhancedTVModeComponent() {
             </div>
           </div>
 
-          <AnimatePresence mode="wait">
-            {currentScreen === 'leaderboard' && (
-              <motion.div
-                key="lb"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="space-y-4"
-              >
-                {salespeople.slice(0, 8).map((sp, i) => (
-                  <motion.div
-                    key={sp.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className={cn(
-                      'flex items-center gap-6 p-5 rounded-2xl border transition-all duration-500 group/row overflow-hidden relative',
-                      i === 0
-                        ? 'bg-rank-gold/10 border-rank-gold/30 shadow-2xl shadow-rank-gold/10'
-                        : 'bg-white/5 border-white/5'
-                    )}
-                  >
-                    <div
+          {currentScreenError ? (
+            <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+              <AlertTriangle className="h-10 w-10 text-destructive" />
+              <p className="text-lg font-black uppercase tracking-widest text-destructive">
+                Não foi possível carregar os dados desta tela
+              </p>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest opacity-60">
+                Tentando novamente automaticamente
+              </p>
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              {currentScreen === 'leaderboard' && (
+                <motion.div
+                  key="lb"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="space-y-4"
+                >
+                  {salespeople.slice(0, 8).map((sp, i) => (
+                    <motion.div
+                      key={sp.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }}
                       className={cn(
-                        'text-3xl font-black italic w-12 text-center drop-shadow-lg',
-                        i === 0 ? 'text-rank-gold' : 'text-muted-foreground/40'
+                        'flex items-center gap-6 p-5 rounded-2xl border transition-all duration-500 group/row overflow-hidden relative',
+                        i === 0
+                          ? 'bg-rank-gold/10 border-rank-gold/30 shadow-2xl shadow-rank-gold/10'
+                          : 'bg-white/5 border-white/5'
                       )}
                     >
-                      {i === 0 ? '01' : i === 1 ? '02' : i === 2 ? '03' : `${i + 1}`}
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-black text-xl italic uppercase tracking-tighter text-foreground">
-                        {sp.name}
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-black uppercase tracking-widest bg-black/40 border-white/10"
-                        >
-                          LVL {sp.level || 1}
-                        </Badge>
-                        <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest opacity-60">
-                          {sp.role}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right">
                       <div
                         className={cn(
-                          'text-3xl font-black italic tracking-tighter leading-none',
-                          i === 0 ? 'text-rank-gold' : 'text-primary'
+                          'text-3xl font-black italic w-12 text-center drop-shadow-lg',
+                          i === 0 ? 'text-rank-gold' : 'text-muted-foreground/40'
                         )}
                       >
-                        {(sp.xp || 0).toLocaleString()}{' '}
-                        <span className="text-[10px] font-black uppercase tracking-widest opacity-60">
-                          XP
-                        </span>
+                        {i === 0 ? '01' : i === 1 ? '02' : i === 2 ? '03' : `${i + 1}`}
                       </div>
-                      {i === 0 && (
-                        <p className="text-[9px] font-black text-rank-gold uppercase tracking-[0.2em] mt-1">
-                          Arena Legend
-                        </p>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
+                      <div className="flex-1">
+                        <div className="font-black text-xl italic uppercase tracking-tighter text-foreground">
+                          {sp.name}
+                        </div>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] font-black uppercase tracking-widest bg-black/40 border-white/10"
+                          >
+                            LVL {sp.level || 1}
+                          </Badge>
+                          <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest opacity-60">
+                            {sp.role}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div
+                          className={cn(
+                            'text-3xl font-black italic tracking-tighter leading-none',
+                            i === 0 ? 'text-rank-gold' : 'text-primary'
+                          )}
+                        >
+                          {(sp.xp || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">
+                            XP
+                          </span>
+                        </div>
+                        {i === 0 && (
+                          <p className="text-[9px] font-black text-rank-gold uppercase tracking-[0.2em] mt-1">
+                            Arena Legend
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
 
-            {currentScreen === 'latest-sales' && (
-              <motion.div
-                key="ls"
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -50 }}
-                className="space-y-4"
-              >
-                {latestSales.map((sale, i) => (
-                  <motion.div
-                    key={sale.id}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="flex items-center gap-6 p-6 rounded-3xl bg-emerald-500/5 border border-emerald-500/20 group/sale overflow-hidden relative"
-                  >
-                    <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(16,185,129,0.03),transparent)] animate-shimmer" />
-                    <div className="h-16 w-16 rounded-2xl bg-emerald-500/20 flex items-center justify-center shadow-2xl relative z-10">
-                      <DollarSign className="h-8 w-8 text-emerald-400 drop-shadow-[0_0_8px_rgba(16,185,129,0.4)]" />
-                    </div>
-                    <div className="flex-1 relative z-10">
-                      <div className="font-black text-2xl italic uppercase tracking-tighter text-foreground leading-none mb-2">
-                        {sale.client_name}
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/20 text-[10px] font-black uppercase tracking-widest">
-                          {sale.product_name}
-                        </Badge>
-                        <div className="h-4 w-px bg-white/10" />
-                        <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest flex items-center gap-1.5">
-                          <Rocket className="size-3 text-emerald-400" />{' '}
-                          {spMap.get(sale.salesperson_id ?? '') || 'Elite Closer'}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right relative z-10">
-                      <div className="text-4xl font-black italic tracking-tighter text-emerald-400 leading-none">
-                        {formatBRL(sale.amount || 0)}
-                      </div>
-                      <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-2 italic">
-                        Transação Verificada
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-
-            {currentScreen === 'goals' && (
-              <motion.div
-                key="gl"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="grid grid-cols-1 md:grid-cols-2 gap-6"
-              >
-                {goals.slice(0, 6).map((goal, i: number) => {
-                  const goalWithAmount = goal as typeof goal & {
-                    current_amount?: number;
-                  };
-                  const progress =
-                    goal.goal_amount > 0
-                      ? Math.min(
-                          ((goalWithAmount.current_amount || 0) / goal.goal_amount) * 100,
-                          100
-                        )
-                      : 0;
-                  return (
+              {currentScreen === 'latest-sales' && (
+                <motion.div
+                  key="ls"
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -50 }}
+                  className="space-y-4"
+                >
+                  {latestSales.map((sale, i) => (
                     <motion.div
-                      key={goal.id}
+                      key={sale.id}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: i * 0.1 }}
+                      className="flex items-center gap-6 p-6 rounded-3xl bg-emerald-500/5 border border-emerald-500/20 group/sale overflow-hidden relative"
+                    >
+                      <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(16,185,129,0.03),transparent)] animate-shimmer" />
+                      <div className="h-16 w-16 rounded-2xl bg-emerald-500/20 flex items-center justify-center shadow-2xl relative z-10">
+                        <DollarSign className="h-8 w-8 text-emerald-400 drop-shadow-[0_0_8px_rgba(16,185,129,0.4)]" />
+                      </div>
+                      <div className="flex-1 relative z-10">
+                        <div className="font-black text-2xl italic uppercase tracking-tighter text-foreground leading-none mb-2">
+                          {sale.client_name}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/20 text-[10px] font-black uppercase tracking-widest">
+                            {sale.product_name}
+                          </Badge>
+                          <div className="h-4 w-px bg-white/10" />
+                          <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest flex items-center gap-1.5">
+                            <Rocket className="size-3 text-emerald-400" />{' '}
+                            {spMap.get(sale.salesperson_id ?? '') || 'Elite Closer'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right relative z-10">
+                        <div className="text-4xl font-black italic tracking-tighter text-emerald-400 leading-none">
+                          {formatBRL(sale.amount || 0)}
+                        </div>
+                        <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-2 italic">
+                          Transação Verificada
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
+
+              {currentScreen === 'goals' && (
+                <motion.div
+                  key="gl"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                >
+                  {goals.slice(0, 6).map((goal, i: number) => {
+                    const goalWithAmount = goal as typeof goal & {
+                      current_amount?: number;
+                    };
+                    const progress =
+                      goal.goal_amount > 0
+                        ? Math.min(
+                            ((goalWithAmount.current_amount || 0) / goal.goal_amount) *
+                              100,
+                            100
+                          )
+                        : 0;
+                    return (
+                      <motion.div
+                        key={goal.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                      >
+                        <Card className="glass border-white/5 overflow-hidden group/goal">
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center gap-3">
+                                <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover/goal:rotate-6 transition-transform">
+                                  <Target className="size-5" />
+                                </div>
+                                <span className="font-black italic uppercase tracking-tighter text-lg">
+                                  {goal.salespeople?.name || 'Closer'}
+                                </span>
+                              </div>
+                              <Badge
+                                className={cn(
+                                  'text-[10px] font-black uppercase tracking-widest h-8 px-3',
+                                  progress >= 100
+                                    ? 'bg-emerald-500 text-white'
+                                    : 'bg-white/5 border-white/10'
+                                )}
+                              >
+                                {progress.toFixed(0)}% COMPLETE
+                              </Badge>
+                            </div>
+                            <div className="h-3 bg-black/40 rounded-full overflow-hidden border border-white/5 shadow-inner">
+                              <motion.div
+                                className={cn(
+                                  'h-full relative',
+                                  progress >= 100 ? 'bg-emerald-500' : 'bg-primary'
+                                )}
+                                initial={{ width: 0 }}
+                                animate={{ width: `${progress}%` }}
+                                transition={{ duration: 1.5, ease: 'circOut' }}
+                              >
+                                <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent)] animate-shimmer" />
+                              </motion.div>
+                            </div>
+                            <div className="flex justify-between mt-3 px-1">
+                              <div className="flex flex-col">
+                                <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">
+                                  Atual
+                                </span>
+                                <span className="text-sm font-black italic text-foreground tracking-tighter">
+                                  R${' '}
+                                  {((goalWithAmount.current_amount || 0) / 1000).toFixed(
+                                    1
+                                  )}
+                                  k
+                                </span>
+                              </div>
+                              <div className="flex flex-col text-right">
+                                <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">
+                                  Meta
+                                </span>
+                                <span className="text-sm font-black italic text-muted-foreground/60 tracking-tighter">
+                                  R$ {((goal.goal_amount || 0) / 1000).toFixed(1)}k
+                                </span>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    );
+                  })}
+                  {goals.length === 0 && (
+                    <div className="col-span-2 text-center py-12 text-muted-foreground uppercase tracking-widest font-black opacity-20">
+                      Nenhuma meta ativa no momento
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {currentScreen === 'streaks' && (
+                <motion.div
+                  key="st"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="grid grid-cols-2 lg:grid-cols-4 gap-6"
+                >
+                  {salespeople.slice(0, 8).map((sp, i) => (
+                    <motion.div
+                      key={sp.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.1 }}
                     >
-                      <Card className="glass border-white/5 overflow-hidden group/goal">
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                              <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover/goal:rotate-6 transition-transform">
-                                <Target className="size-5" />
+                      <Card className="glass border-white/5 overflow-hidden group/streak text-center">
+                        <CardContent className="p-8">
+                          <div className="relative inline-block mb-6">
+                            <div className="text-5xl group-hover:scale-110 transition-transform duration-500">
+                              {i < 3 ? '🔥' : '⚡'}
+                            </div>
+                            {i < 3 && (
+                              <div className="absolute -top-2 -right-2 size-6 rounded-full bg-rank-gold flex items-center justify-center border-2 border-background animate-pulse shadow-lg">
+                                <Sparkles className="size-3 text-white" />
                               </div>
-                              <span className="font-black italic uppercase tracking-tighter text-lg">
-                                {goal.salespeople?.name || 'Closer'}
-                              </span>
-                            </div>
-                            <Badge
-                              className={cn(
-                                'text-[10px] font-black uppercase tracking-widest h-8 px-3',
-                                progress >= 100
-                                  ? 'bg-emerald-500 text-white'
-                                  : 'bg-white/5 border-white/10'
-                              )}
-                            >
-                              {progress.toFixed(0)}% COMPLETE
-                            </Badge>
+                            )}
                           </div>
-                          <div className="h-3 bg-black/40 rounded-full overflow-hidden border border-white/5 shadow-inner">
-                            <motion.div
-                              className={cn(
-                                'h-full relative',
-                                progress >= 100 ? 'bg-emerald-500' : 'bg-primary'
-                              )}
-                              initial={{ width: 0 }}
-                              animate={{ width: `${progress}%` }}
-                              transition={{ duration: 1.5, ease: 'circOut' }}
-                            >
-                              <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent)] animate-shimmer" />
-                            </motion.div>
+                          <div className="font-black italic uppercase tracking-tighter text-lg truncate mb-2">
+                            {sp.name}
                           </div>
-                          <div className="flex justify-between mt-3 px-1">
-                            <div className="flex flex-col">
-                              <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">
-                                Atual
-                              </span>
-                              <span className="text-sm font-black italic text-foreground tracking-tighter">
-                                R${' '}
-                                {((goalWithAmount.current_amount || 0) / 1000).toFixed(1)}
-                                k
-                              </span>
+                          <div className="flex flex-col gap-1">
+                            <div className="text-3xl font-black italic tracking-tighter text-primary">
+                              LVL {sp.level || 1}
                             </div>
-                            <div className="flex flex-col text-right">
-                              <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">
-                                Meta
-                              </span>
-                              <span className="text-sm font-black italic text-muted-foreground/60 tracking-tighter">
-                                R$ {((goal.goal_amount || 0) / 1000).toFixed(1)}k
-                              </span>
+                            <div className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] opacity-60">
+                              {(sp.xp || 0).toLocaleString()} TOTAL XP
                             </div>
                           </div>
                         </CardContent>
                       </Card>
                     </motion.div>
-                  );
-                })}
-                {goals.length === 0 && (
-                  <div className="col-span-2 text-center py-12 text-muted-foreground uppercase tracking-widest font-black opacity-20">
-                    Nenhuma meta ativa no momento
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {currentScreen === 'streaks' && (
-              <motion.div
-                key="st"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="grid grid-cols-2 lg:grid-cols-4 gap-6"
-              >
-                {salespeople.slice(0, 8).map((sp, i) => (
-                  <motion.div
-                    key={sp.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                  >
-                    <Card className="glass border-white/5 overflow-hidden group/streak text-center">
-                      <CardContent className="p-8">
-                        <div className="relative inline-block mb-6">
-                          <div className="text-5xl group-hover:scale-110 transition-transform duration-500">
-                            {i < 3 ? '🔥' : '⚡'}
-                          </div>
-                          {i < 3 && (
-                            <div className="absolute -top-2 -right-2 size-6 rounded-full bg-rank-gold flex items-center justify-center border-2 border-background animate-pulse shadow-lg">
-                              <Sparkles className="size-3 text-white" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="font-black italic uppercase tracking-tighter text-lg truncate mb-2">
-                          {sp.name}
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <div className="text-3xl font-black italic tracking-tighter text-primary">
-                            LVL {sp.level || 1}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] opacity-60">
-                            {(sp.xp || 0).toLocaleString()} TOTAL XP
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
         </CardContent>
       </Card>
     </div>

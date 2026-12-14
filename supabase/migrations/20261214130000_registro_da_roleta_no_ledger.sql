@@ -1,0 +1,12 @@
+-- ============================================================================
+-- Marcador de versao: NAO executa nada.
+--
+-- No ledger de producao (supabase_migrations.schema_migrations) a versao
+-- 20261214130000 e a migration da roleta, aplicada em 08/12/2026 (run
+-- 48186204280, arquivo 20261214130000_premios_da_roleta_configuraveis.sql).
+-- A roleta mora hoje em 20261215000100_premios_da_roleta_configuraveis.sql.
+-- Este arquivo existe so para a versao do ledger ter arquivo no repositorio
+-- (Migrations Drift). O cron de vendas que ocupava esta versao foi para
+-- 20261219650000_cron_sales_dispatch_fila_finance.sql.
+-- ============================================================================
+SELECT 1;

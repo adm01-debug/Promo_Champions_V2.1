@@ -119,7 +119,7 @@ for t in trg: A('%s;\n'%t['def'])
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 A("\n-- ==========================================================\n-- 12. ROW LEVEL SECURITY\n-- ==========================================================\n")
 for r in rls: A('ALTER TABLE IF EXISTS %s.%s ENABLE ROW LEVEL SECURITY;\n'%(r['sch'],r['tbl']))
-pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private') order by 1,2,3")
+pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private','storage','realtime','cron') order by 1,2,3")
 A("\n-- ==========================================================\n-- 13. POLICIES (%d)\n-- ==========================================================\n"%len(pol))
 for p in pol:
     r=p['roles'].strip('{}')
@@ -128,9 +128,55 @@ for p in pol:
     if p['qual']: pp.append('USING (%s)'%p['qual'])
     if p['with_check']: pp.append('WITH CHECK (%s)'%p['with_check'])
     A('%s;\n'%' '.join(pp))
-grants=q("select table_schema as sch, table_name as tbl, grantee, string_agg(privilege_type, ', ' order by privilege_type) as privs from information_schema.role_table_grants where table_schema in ('public','private') and grantee in ('anon','authenticated','service_role') group by 1,2,3 order by 1,2,3")
+ORD=("SELECT","INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER","MAINTAIN","EXECUTE","USAGE")
+ord="array_position(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN','EXECUTE','USAGE'], a.privilege_type)"
+ROLES="('anon','authenticated','service_role')"
+gr_t=q("select n.nspname as sch, c.relname as nome, c.relkind::text as k, pg_get_userbyid(a.grantee) as grantee, string_agg(a.privilege_type, ', ' order by %s) as privs from pg_class c join pg_namespace n on n.oid=c.relnamespace cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a where n.nspname in ('public','private') and c.relkind in ('r','p','v','m','S') and a.grantee <> 0 and pg_get_userbyid(a.grantee) in %s group by 1,2,3,4 order by 1,2,4,3"%(ord,ROLES))
+gr_f=q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args, pg_get_userbyid(a.grantee) as grantee, string_agg(a.privilege_type, ', ' order by %s) as privs from pg_proc p join pg_namespace n on n.oid=p.pronamespace cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where n.nspname in ('public','private') and a.grantee <> 0 and pg_get_userbyid(a.grantee) in %s group by 1,2,3,4 order by 1,2,3,4"%(ord,ROLES))
+gr_s=q("select n.nspname as sch, case when a.grantee=0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end as grantee, string_agg(a.privilege_type, ', ' order by %s) as privs from pg_namespace n cross join lateral aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) a where n.nspname in ('public','private') and (a.grantee=0 or pg_get_userbyid(a.grantee) in %s) group by 1,2 order by 1,2"%(ord,ROLES))
+grants=gr_t+gr_f+gr_s
 A("\n-- ==========================================================\n-- 14. GRANTS (%d)\n-- ==========================================================\n"%len(grants))
-for g in grants: A('GRANT %s ON TABLE %s.%s TO %s;\n'%(g['privs'],g['sch'],g['tbl'],g['grantee']))
+for g in gr_s: A('GRANT %s ON SCHEMA %s TO %s;\n'%(g['privs'],g['sch'],g['grantee']))
+for g in gr_t: A('GRANT %s ON %s %s.%s TO %s;\n'%(g['privs'],'SEQUENCE' if g['k']=='S' else 'TABLE',g['sch'],g['nome'],g['grantee']))
+for g in gr_f: A('GRANT %s ON FUNCTION %s.%s(%s) TO %s;\n'%(g['privs'],g['sch'],g['nome'],g['args'],g['grantee']))
+# 15. REVOKE EXECUTE de PUBLIC (seguranca de funcoes expostas via PostgREST)
+rl=q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) a where a.grantee=0 and a.privilege_type='EXECUTE') order by 1,2,3")
+A("\n-- ==========================================================\n-- 15. REVOKE EXECUTE DE PUBLIC (%d)\n-- ==========================================================\n"%len(rl))
+for r in rl: A('REVOKE EXECUTE ON FUNCTION %s.%s(%s) FROM PUBLIC;\n'%(r['sch'],r['nome'],r['args']))
+
+# 16. COMMENT ON (dicionario de dados do schema real)
+def esc(s): return "'"+str(s).replace("'","''")+"'"
+cm=[]
+for c in q("select n.nspname as sch, obj_description(n.oid,'pg_namespace') as txt from pg_namespace n where n.nspname in ('public','private') and obj_description(n.oid,'pg_namespace') is not null order by 1"):
+    cm.append('COMMENT ON SCHEMA %s IS %s;'%(c['sch'],esc(c['txt'])))
+rk={'r':'TABLE','p':'TABLE','v':'VIEW','m':'MATERIALIZED VIEW','i':'INDEX','S':'SEQUENCE'}
+for c in q("select n.nspname as sch, c.relname as nome, c.relkind::text as k, obj_description(c.oid,'pg_class') as txt from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r','p','v','m','i','S') and obj_description(c.oid,'pg_class') is not null order by 1,2"):
+    if rk.get(c['k']): cm.append('COMMENT ON %s %s.%s IS %s;'%(rk[c['k']],c['sch'],c['nome'],esc(c['txt'])))
+for c in q("select n.nspname as sch, c.relname as tbl, a.attname as col, col_description(c.oid,a.attnum) as txt from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r','p','v','m') and a.attnum>0 and not a.attisdropped and col_description(c.oid,a.attnum) is not null order by 1,2,3"):
+    cm.append('COMMENT ON COLUMN %s.%s.%s IS %s;'%(c['sch'],c['tbl'],c['col'],esc(c['txt'])))
+for c in q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args, obj_description(p.oid,'pg_proc') as txt from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and obj_description(p.oid,'pg_proc') is not null order by 1,2,3"):
+    cm.append('COMMENT ON FUNCTION %s.%s(%s) IS %s;'%(c['sch'],c['nome'],c['args'],esc(c['txt'])))
+A("\n-- ==========================================================\n-- 16. COMENTARIOS (%d)\n-- ==========================================================\n"%len(cm))
+for c in cm: A(c+'\n')
+
+# 17. ALTER DEFAULT PRIVILEGES (privilegios herdados por objetos futuros)
+PM={'r':'SELECT','w':'UPDATE','a':'INSERT','d':'DELETE','D':'TRUNCATE','x':'REFERENCES','t':'TRIGGER','m':'MAINTAIN','X':'EXECUTE','U':'USAGE'}
+OM={'r':'TABLES','f':'FUNCTIONS','S':'SEQUENCES'}
+dm=[]
+for d in q("select n.nspname as sch, pg_get_userbyid(d.defaclrole) as dono, d.defaclobjtype::text as ot, d.defaclacl::text as acl from pg_default_acl d join pg_namespace n on n.oid=d.defaclnamespace where n.nspname in ('public','private') order by 1,2,3"):
+    if d['ot'] not in OM: continue
+    for e in d['acl'].strip('{}').split(','):
+        e=e.strip().strip('{}')
+        if not e or '=' not in e: continue
+        grantee=e.split('=')[0].strip('"')
+        privs=e.split('=')[1].split('/')[0]
+        kws=[PM[k] for k in privs if k in PM]
+        if not kws: continue
+        if grantee=='': grantee='PUBLIC'
+        dm.append('ALTER DEFAULT PRIVILEGES FOR ROLE %s IN SCHEMA %s GRANT %s ON %s TO %s;'%(d['dono'],d['sch'],', '.join(kws),OM[d['ot']],grantee))
+A("\n-- ==========================================================\n-- 17. ALTER DEFAULT PRIVILEGES (%d)\n-- ==========================================================\n"%len(dm))
+for d in dm: A(d+'\n')
+
 texto=''.join(L)
 open(OUT,'w',encoding='utf-8').write(texto)
-print("gerado:",len(texto),"bytes,",texto.count(chr(10)),"linhas | ext=%d enums=%d tab=%d cons=%d fk=%d idx=%d fn=%d views=%d mv=%d trg=%d rls=%d pol=%d grants=%d"%(len(ext),len(enums),len(tab),sum(len(v) for v in ct.values()),len(cfk),len(idx),len(fns),len(views),len(mvs),len(trg),len(rls),len(pol),len(grants)))
+print("gerado:",len(texto),"bytes,",texto.count(chr(10)),"linhas | ext=%d enums=%d tab=%d cons=%d fk=%d idx=%d fn=%d views=%d mv=%d trg=%d rls=%d pol=%d grants=%d revoke=%d cmt=%d dacl=%d"%(len(ext),len(enums),len(tab),sum(len(v) for v in ct.values()),len(cfk),len(idx),len(fns),len(views),len(mvs),len(trg),len(rls),len(pol),len(grants),len(rl),len(cm),len(dm)))

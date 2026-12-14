@@ -2,7 +2,7 @@ import { FC } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWinLossAnalysis, type WinLossDetail } from '@/hooks/useWinLossAnalysis';
-import { Trophy, Maximize2 } from 'lucide-react';
+import { Trophy, Maximize2, AlertTriangle } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { WinLossKpiCards } from './win-loss/WinLossKpiCards';
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export const WinLossAnalysis: FC<Props> = ({ details }) => {
-  const { data, isLoading } = useWinLossAnalysis();
+  const { data, isLoading, isError, refetch } = useWinLossAnalysis();
   const navigate = useNavigate();
   const location = useLocation();
   const isDedicatedPage = location.pathname === '/analytics/win-loss';
@@ -35,6 +35,26 @@ export const WinLossAnalysis: FC<Props> = ({ details }) => {
           </Card>
         ))}
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className="border-dashed border-destructive/40">
+        <CardContent className="p-8 text-center space-y-3">
+          <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+          <p className="text-sm font-medium text-destructive">
+            Não foi possível carregar ganhos e perdas
+          </p>
+          <p className="text-sm text-muted-foreground">
+            A leitura falhou agora. Não é que não houve vendas ou perdas — elas não foram
+            lidas.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 

@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 import {
   TrendingUp,
   DollarSign,
@@ -94,6 +95,14 @@ function useRevenueForecastData() {
           .gte('closed_at', sixMonthsAgo.toISOString()),
       ]);
 
+      // As 4 queries rodam em Promise.all: usar .data || [] sem checar
+      // .error escondia falha de leitura como projecao zerada, sem aviso,
+      // na mesma tela que ja teve sinal invertido documentado acima.
+      if (salesRes.error) throw salesRes.error;
+      if (pipelineRes.error) throw pipelineRes.error;
+      if (goalsRes.error) throw goalsRes.error;
+      if (historyRes.error) throw historyRes.error;
+
       return {
         currentSales: (salesRes.data || []) as SaleRow[],
         pipeline: (pipelineRes.data || []) as SaleRow[],
@@ -109,7 +118,7 @@ function useRevenueForecastData() {
 }
 
 export const RevenueForecast: FC = () => {
-  const { data, isLoading } = useRevenueForecastData();
+  const { data, isLoading, isError, refetch } = useRevenueForecastData();
   const { data: stageProbabilities } = useStageProbabilities();
 
   const forecast = useMemo(() => {
@@ -217,6 +226,26 @@ export const RevenueForecast: FC = () => {
           <div key={i} className="h-32 rounded-xl bg-muted/30 animate-pulse" />
         ))}
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className="border-dashed border-destructive/40">
+        <CardContent className="p-8 text-center space-y-3">
+          <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
+          <h3 className="font-semibold text-destructive">
+            Não foi possível carregar a projeção de receita
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            A leitura falhou agora. A projeção não é R$ 0 e a meta não está zerada — esses
+            números não foram lidos.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 

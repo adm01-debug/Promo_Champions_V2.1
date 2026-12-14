@@ -5,10 +5,9 @@
 //   1. Todo arquivo em supabase/migrations/ segue ^\d{8,14}_.*\.sql$
 //      (sem testes, docs ou versões com letras misturadas ao timestamp).
 //   2. Versões (prefixo antes do primeiro "_") são únicas.
-//   3. Nenhuma migration é vazia (só comentários/espaços).
-//  3b. Nenhuma migration começa com BOM UTF-8 (EF BB BF). O BOM é lixo de
-//      editor antes do '--' e quebra ferramentas de replay de SQL; chegou a
-//      existir em dois arquivos (etapa 156 / A-118).
+//   3. Nenhuma migration é vazia (só comentários/espaços) e nenhuma começa
+//      com BOM UTF-8 (EF BB BF): o BOM é invisível na revisão e quebra o
+//      replay por ferramentas de linha de comando.
 //
 // Regras sobre ARQUIVOS NOVOS (só com --base <ref>, diff contra a base do PR):
 //   4. Migration adicionada no PR precisa ter versão estritamente MAIOR que
@@ -55,8 +54,8 @@ const FORBIDDEN_LITERALS = [
 ];
 const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
 
-// BOM UTF-8 (EF BB BF) na frente do arquivo: válido em texto, inválido para
-// quem faz replay de SQL — o primeiro statement chega com os bytes grudados.
+// BOM UTF-8 (EF BB BF) na frente do arquivo: valido em texto, invalido para
+// quem faz replay de SQL - o primeiro statement chega com os bytes grudados.
 export function hasUtf8Bom(bytes) {
   return bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
 }
@@ -149,7 +148,8 @@ for (const name of entries) {
   const bytes = readFileSync(join(MIGRATIONS_DIR, name));
   if (hasUtf8Bom(bytes)) {
     fail(
-      `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 (EF BB BF) — grave em UTF-8 sem BOM`,
+      `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 — remova os 3 bytes iniciais ` +
+        '(quebra replay por ferramenta de linha de comando e não aparece na revisão)',
     );
   }
   const sql = bytes.toString('utf8');
