@@ -17,11 +17,14 @@
 -- Precisa rodar ANTES de 20261219650000 (versao menor, de proposito).
 -- ============================================================================
 
+-- 20261221002000 (aplicada em 14/12) ja mandou as 241 vendas antigas para
+-- 'quarentena'. O CHECK nasce aceitando os dois vocabularios, para nao derrubar
+-- o estado que ja esta no banco; o UPDATE abaixo vira no-op hoje.
 ALTER TABLE public.sales_outbox
   DROP CONSTRAINT IF EXISTS sales_outbox_status_check;
 ALTER TABLE public.sales_outbox
   ADD CONSTRAINT sales_outbox_status_check
-    CHECK (status = ANY (ARRAY['pending', 'processing', 'delivered', 'dead', 'historico']::text[]));
+    CHECK (status = ANY (ARRAY['pending', 'processing', 'delivered', 'dead', 'quarentena', 'historico']::text[]));
 
 UPDATE public.sales_outbox s
    SET status     = 'historico',
