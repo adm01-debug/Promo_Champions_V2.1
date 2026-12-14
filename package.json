@@ -107,7 +107,7 @@
     "@radix-ui/react-toggle": "^1.2.1",
     "@radix-ui/react-toggle-group": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
-    "@sentry/react": "^10.75.3",
+    "@sentry/react": "^11.24.0",
     "@simplewebauthn/server": "14.1.0",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.105.1",
