@@ -4375,59 +4375,6 @@ export type Database = {
           },
         ]
       }
-      bi_abc_janelas: {
-        Row: {
-          ancora: string | null
-          janela: string | null
-          receita: number | null
-          rotulo: string | null
-          ultima_venda: string | null
-          vendas: number | null
-        }
-        Insert: {
-          ancora?: string | null
-          janela?: string | null
-          receita?: number | null
-          rotulo?: string | null
-          ultima_venda?: string | null
-          vendas?: number | null
-        }
-        Update: {
-          ancora?: string | null
-          janela?: string | null
-          receita?: number | null
-          rotulo?: string | null
-          ultima_venda?: string | null
-          vendas?: number | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
-      bi_abc_vendas: {
-        Row: {
-          eixo: string | null
-          receita: number | null
-          rotulo: string | null
-          ultima_venda: string | null
-          vendas: number | null
-        }
-        Insert: {
-          eixo?: string | null
-          receita?: number | null
-          rotulo?: string | null
-          ultima_venda?: string | null
-          vendas?: number | null
-        }
-        Update: {
-          eixo?: string | null
-          receita?: number | null
-          rotulo?: string | null
-          ultima_venda?: string | null
-          vendas?: number | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
       clients: {
         Row: {
           activated_at: string | null
@@ -5265,8 +5212,8 @@ export type Database = {
           paid_at: string | null
           paid_by: string | null
           payment_notes: string | null
-          review_reason: string | null
           percentage: number
+          review_reason: string | null
           rule_id: string | null
           sale_id: string
           salesperson_id: string
@@ -5287,8 +5234,8 @@ export type Database = {
           paid_at?: string | null
           paid_by?: string | null
           payment_notes?: string | null
-          review_reason?: string | null
           percentage: number
+          review_reason?: string | null
           rule_id?: string | null
           sale_id: string
           salesperson_id: string
@@ -5308,8 +5255,8 @@ export type Database = {
           paid_at?: string | null
           paid_by?: string | null
           payment_notes?: string | null
-          review_reason?: string | null
           percentage?: number
+          review_reason?: string | null
           rule_id?: string | null
           sale_id?: string
           salesperson_id?: string
@@ -21674,9 +21621,6 @@ export type Database = {
       webhook_deliveries: {
         Row: {
           attempts: number
-          last_retry_at: string | null
-          next_retry_at: string | null
-          retry_exhausted: boolean
           created_at: string
           duration_ms: number | null
           error_message: string | null
@@ -21694,9 +21638,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attempts?: number
-          last_retry_at?: string | null
-          next_retry_at?: string | null
-          retry_exhausted?: boolean
           created_at?: string
           duration_ms?: number | null
           error_message?: string | null
@@ -21713,9 +21654,6 @@ export type Database = {
         }
         Update: {
           attempts?: number
-          last_retry_at?: string | null
-          next_retry_at?: string | null
-          retry_exhausted?: boolean
           created_at?: string
           duration_ms?: number | null
           error_message?: string | null
@@ -26422,30 +26360,6 @@ export type Database = {
           score: number
         }[]
       }
-      get_salesperson_activity_report: {
-        Args: {
-          p_start?: string
-          p_end?: string
-          p_salesperson_id?: string
-        }
-        Returns: {
-          salesperson_id: string
-          salesperson_name: string
-          avatar_url: string | null
-          role: string | null
-          total_activities: number
-          calls: number
-          emails: number
-          meetings: number
-          linkedin: number
-          whatsapp: number
-          connected: number
-          scheduled: number
-          qualified: number
-          no_answer: number
-          not_interested: number
-        }[]
-      }
       get_semantic_coverage: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -27166,94 +27080,6 @@ export type Database = {
       verify_reauth_request: {
         Args: { p_password?: string; p_request_id: string }
         Returns: boolean
-      }
-      bi_atividades_por_vendedor: {
-        Args: { p_ate: string; p_desde: string }
-        Returns: {
-          calls: number
-          connected: number
-          emails: number
-          linkedin: number
-          meetings: number
-          no_answer: number
-          not_interested: number
-          qualified: number
-          salesperson_id: string
-          scheduled: number
-          total: number
-          whatsapp: number
-        }[]
-      }
-      bi_atividades_por_dia: {
-        Args: { p_ate: string; p_desde: string; p_salesperson_id?: string }
-        Returns: {
-          calls: number
-          dia: string
-          emails: number
-          meetings: number
-          total: number
-        }[]
-      }
-      bi_vendas_por_periodo: {
-        Args: { p_desde: string }
-        Returns: {
-          dia: string
-          mes: string
-          receita: number
-          semana: string
-          vendas: number
-        }[]
-      }
-      bi_benchmark_do_ramo: {
-        Args: { p_cliente: string; p_days?: number; p_minimo?: number; p_ramo: string }
-        Returns: {
-          escopo: string
-          industry_avg: number
-          metric_name: string
-          unit: string
-        }[]
-      }
-      bi_compras_por_fornecedor: {
-        Args: { p_limit?: number }
-        Returns: {
-          fornecedor: string
-          itens: number
-          produtos: number
-          receita: number
-        }[]
-      }
-      bi_empresas_do_ramo: {
-        Args: { p_cliente?: string; p_ramo: string }
-        Returns: number
-      }
-      bi_sazonalidade_do_ramo: {
-        Args: { p_cliente?: string; p_months?: number; p_ramo: string }
-        Returns: {
-          avg_quotes_per_company: number
-          avg_revenue_per_company: number
-          companies_active: number
-          month: number
-          year: number
-        }[]
-      }
-      bi_top_clientes_do_periodo: {
-        Args: { p_ate: string; p_desde: string; p_limit?: number }
-        Returns: {
-          empresa: string
-          pedidos: number
-          receita: number
-          rotulo: string
-          tipo: string
-        }[]
-      }
-      bi_top_produtos_do_ramo: {
-        Args: { p_cliente?: string; p_days?: number; p_limit?: number; p_ramo: string }
-        Returns: {
-          growth_rate: number
-          product_id: string
-          product_name: string
-          total_sales: number
-        }[]
       }
       win_rate_breakdown: {
         Args: { _days?: number; _dimension?: string }
