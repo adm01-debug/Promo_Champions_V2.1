@@ -45,7 +45,7 @@ env:
 jobs:
   drift:
     name: Repo vs supabase_migrations
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
