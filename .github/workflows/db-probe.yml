@@ -24,7 +24,7 @@ permissions:
 jobs:
   probe:
     name: Sondar objetos das migrations
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
