@@ -28,15 +28,18 @@ export const CurrentCallCard = ({ itemId, saleId, score, onSkip }: Props) => {
     return () => clearInterval(t);
   }, [itemId]);
 
-  const { data: sale } = useQuery({
+  const { data: sale, isError: saleFailed } = useQuery({
     queryKey: ['sale-detail', saleId],
     enabled: !!saleId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('sales')
         .select('id, client_name, status, amount')
         .eq('id', saleId)
         .maybeSingle();
+      // Erro descartado aqui fazia o card mostrar o cliente como "—" igual a
+      // uma venda sem nome, escondendo que a leitura falhou em plena ligação.
+      if (error) throw error;
       return data as {
         id: string;
         client_name: string;
@@ -50,7 +53,7 @@ export const CurrentCallCard = ({ itemId, saleId, score, onSkip }: Props) => {
     queryKey: ['sale-primary-phone', saleId],
     enabled: !!saleId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('account_contacts')
         .select('phone')
         .eq('sale_id', saleId)
@@ -58,6 +61,7 @@ export const CurrentCallCard = ({ itemId, saleId, score, onSkip }: Props) => {
         .order('is_primary', { ascending: false })
         .limit(1)
         .maybeSingle();
+      if (error) throw error;
       return (data?.phone as string | null) ?? null;
     },
   });
@@ -84,7 +88,11 @@ export const CurrentCallCard = ({ itemId, saleId, score, onSkip }: Props) => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Building2 className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-section-title">{sale?.client_name ?? '—'}</h2>
+            <h2 className="text-section-title">
+              {saleFailed
+                ? 'Falha ao carregar dados do cliente'
+                : (sale?.client_name ?? '—')}
+            </h2>
           </div>
           <div className="flex gap-2 mt-2">
             <Badge variant="secondary">Score: {score.toFixed(0)}</Badge>
