@@ -1,6 +1,6 @@
 name: ZZ Ping Min
 on:
-  workflow_dispatch:
+  push:
 jobs:
   a:
     runs-on: ubuntu-latest
