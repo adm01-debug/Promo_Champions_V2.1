@@ -9,6 +9,7 @@ import {
   QUOTE_STATUS_VALIDOS,
 } from "./status-mapping.ts";
 import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
+import { espelharInbound } from "./mirror-inbound.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -217,6 +218,27 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
       );
       if (vinculoVendedor !== "ja_vinculado" && vinculoVendedor !== "vinculado") {
         console.warn(`[receive-quote-webhook] vendedor do Gifts sem vinculo: ${vinculoVendedor} (quote ${quote.quote_number})`);
+      }
+
+      // Espelho em `quotes_inbound`: é o que o painel de vínculo de vendedor
+      // lê. Sem ele, vendedor com e-mail fora do CRM entra sem dono e não
+      // aparece para vincular à mão. Não bloqueia o orçamento.
+      const espelho = await espelharInbound(
+        supabase,
+        {
+          quote_id: quote.id,
+          quote_number: quote.quote_number,
+          status: quote.status,
+          client_name: quote.client_name,
+          total: quote.total,
+          seller_id: quote.seller_id,
+          seller_email: quote.seller_email,
+          updated_at: timestamp ?? null,
+        },
+        { event: action, correlationKey },
+      );
+      if (espelho === "erro") {
+        console.warn(`[receive-quote-webhook] espelho inbound falhou (quote ${quote.quote_number})`);
       }
 
       // ── Escrita atômica: cliente + quote + quote_items + sale ──
