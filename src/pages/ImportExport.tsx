@@ -148,45 +148,53 @@ const ImportExport = () => {
     setMappings(prev => prev.map((m, i) => (i === idx ? { ...m, target } : m)));
   }, []);
 
-  const previewData = useMemo(() => {
-    return rows.slice(0, 5).map(row => {
+  // Etapa 129: um unico mapeamento linha -> registro, usado pela previa, pela
+  // triagem e pela gravacao. Antes havia tres copias da mesma conversao, e uma
+  // delas podia divergir sem ninguem notar.
+  const mapRow = useCallback(
+    (row: Record<string, string>) => {
       const mapped: Record<string, string> = {};
       mappings.forEach(m => {
         if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
       });
       return mapped;
-    });
-  }, [rows, mappings]);
+    },
+    [mappings]
+  );
+
+  const previewData = useMemo(() => {
+    return rows.slice(0, 5).map(mapRow);
+  }, [rows, mapRow]);
 
   // O import so grava linhas com nome; o resto e descartado silenciosamente.
-  // A contagem abaixo torna o descarte visivel antes de confirmar.
-  // Desde a etapa 129 tambem e descartado (e contado) o registro com e-mail ou
-  // telefone invalido: antes ele entrava na base trocado, sem nenhum aviso.
-  const { acceptedCount, rejectedCount } = useMemo(() => {
+  // A contagem abaixo torna o descarte visivel antes de confirmar, e agora mostra
+  // o motivo: sem nome, ou com e-mail/telefone invalido (etapa 129). Antes os dois
+  // casos caiam no mesmo numero, e o texto da confirmacao chamava todos de "sem nome".
+  const triage = useMemo(() => {
     let accepted = 0;
+    let semNome = 0;
+    let contatoInvalido = 0;
     rows.forEach(row => {
-      const mapped: Record<string, string> = {};
-      mappings.forEach(m => {
-        if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
-      });
-      if (mapped.name?.trim() && validateImportRecord(mapped).length === 0) {
+      const mapped = mapRow(row);
+      if (!mapped.name?.trim()) {
+        semNome += 1;
+      } else if (validateImportRecord(mapped).length > 0) {
+        contatoInvalido += 1;
+      } else {
         accepted += 1;
       }
     });
-    return { acceptedCount: accepted, rejectedCount: rows.length - accepted };
-  }, [rows, mappings]);
+    return { accepted, semNome, contatoInvalido, rejected: semNome + contatoInvalido };
+  }, [rows, mapRow]);
+
+  const acceptedCount = triage.accepted;
+  const rejectedCount = triage.rejected;
 
   const importMutation = useMutation({
     mutationFn: async () => {
       const records = rows
-        .map(row => {
-          const mapped: Record<string, string> = {};
-          mappings.forEach(m => {
-            if (m.target !== 'skip') mapped[m.target] = row[m.source] || '';
-          });
-          return mapped;
-        })
-        .filter(r => r.name && validateImportRecord(r).length === 0);
+        .map(mapRow)
+        .filter(r => r.name?.trim() && validateImportRecord(r).length === 0);
 
       return await clientService.importClients(
         records.map(r => ({
@@ -438,10 +446,14 @@ const ImportExport = () => {
                     <p className="text-xl font-display font-bold">{acceptedCount}</p>
                   </div>
                   <div className="rounded-lg border border-border/40 p-3">
-                    <p className="text-xs text-muted-foreground">
-                      Descartados (sem nome ou contato inválido)
-                    </p>
+                    <p className="text-xs text-muted-foreground">Descartados</p>
                     <p className="text-xl font-display font-bold">{rejectedCount}</p>
+                    {rejectedCount > 0 && (
+                      <p className="text-[11px] text-muted-foreground">
+                        {triage.semNome} sem nome · {triage.contatoInvalido} com contato
+                        inválido
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex gap-2 justify-end">
@@ -469,7 +481,7 @@ const ImportExport = () => {
                         {acceptedCount} registros na base de clientes e não pode ser
                         desfeita pela tela.
                         {rejectedCount > 0 &&
-                          ` ${rejectedCount} linha(s) sem nome serão descartadas.`}
+                          ` ${rejectedCount} linha(s) serão descartadas: ${triage.semNome} sem nome e ${triage.contatoInvalido} com e-mail ou telefone inválido.`}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
