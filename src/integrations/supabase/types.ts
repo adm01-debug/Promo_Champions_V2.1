@@ -14604,6 +14604,114 @@ export type Database = {
           },
         ]
       }
+      quote_client_approval_evidence: {
+        Row: {
+          auth_dkim: string | null
+          auth_dmarc: string | null
+          auth_spf: string | null
+          created_at: string
+          crm_contact_id: string | null
+          file_name: string | null
+          file_sha256: string | null
+          file_size: number | null
+          id: string
+          in_reply_to: string | null
+          is_free_email: boolean | null
+          message_id: string | null
+          mime_type: string | null
+          override_at: string | null
+          override_by: string | null
+          override_reason: string | null
+          quote_id: string
+          received_at: string | null
+          sender_domain: string | null
+          sender_email: string
+          sender_name: string | null
+          singu_contact_id: string | null
+          source: string
+          storage_path: string | null
+          subject: string | null
+          suggested_classification: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          auth_dkim?: string | null
+          auth_dmarc?: string | null
+          auth_spf?: string | null
+          created_at?: string
+          crm_contact_id?: string | null
+          file_name?: string | null
+          file_sha256?: string | null
+          file_size?: number | null
+          id?: string
+          in_reply_to?: string | null
+          is_free_email?: never
+          message_id?: string | null
+          mime_type?: string | null
+          override_at?: string | null
+          override_by?: string | null
+          override_reason?: string | null
+          quote_id: string
+          received_at?: string | null
+          sender_domain?: never
+          sender_email: string
+          sender_name?: string | null
+          singu_contact_id?: string | null
+          source: string
+          storage_path?: string | null
+          subject?: string | null
+          suggested_classification?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          auth_dkim?: string | null
+          auth_dmarc?: string | null
+          auth_spf?: string | null
+          created_at?: string
+          crm_contact_id?: string | null
+          file_name?: string | null
+          file_sha256?: string | null
+          file_size?: number | null
+          id?: string
+          in_reply_to?: string | null
+          is_free_email?: never
+          message_id?: string | null
+          mime_type?: string | null
+          override_at?: string | null
+          override_by?: string | null
+          override_reason?: string | null
+          quote_id?: string
+          received_at?: string | null
+          sender_domain?: never
+          sender_email?: string
+          sender_name?: string | null
+          singu_contact_id?: string | null
+          source?: string
+          storage_path?: string | null
+          subject?: string | null
+          suggested_classification?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_client_approval_evidence_crm_contact_id_fkey"
+            columns: ["crm_contact_id"]
+            isOneToOne: false
+            referencedRelation: "account_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_client_approval_evidence_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_items: {
         Row: {
           billing_period: string | null
@@ -14757,7 +14865,10 @@ export type Database = {
       }
       quotes: {
         Row: {
+          approval_channel: string | null
+          approval_evidence_id: string | null
           approved_at: string | null
+          approved_by: string | null
           billing_status: string | null
           client_email: string | null
           client_id: string | null
@@ -14804,7 +14915,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval_channel?: string | null
+          approval_evidence_id?: string | null
           approved_at?: string | null
+          approved_by?: string | null
           billing_status?: string | null
           client_email?: string | null
           client_id?: string | null
@@ -14850,7 +14964,10 @@ export type Database = {
           version?: number
         }
         Update: {
+          approval_channel?: string | null
+          approval_evidence_id?: string | null
           approved_at?: string | null
+          approved_by?: string | null
           billing_status?: string | null
           client_email?: string | null
           client_id?: string | null
@@ -14896,6 +15013,13 @@ export type Database = {
           version?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "quotes_approval_evidence_id_fkey"
+            columns: ["approval_evidence_id"]
+            isOneToOne: false
+            referencedRelation: "quote_client_approval_evidence"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "quotes_client_id_fkey"
             columns: ["client_id"]
@@ -26336,6 +26460,7 @@ export type Database = {
         Args: { p_function_name: string }
         Returns: number
       }
+      is_free_email_domain: { Args: { p_domain: string }; Returns: boolean }
       is_admin_or_manager:
         | { Args: Record<PropertyKey, never>; Returns: boolean }
         | { Args: { _user_id: string }; Returns: boolean }
@@ -26599,6 +26724,14 @@ export type Database = {
       regenerate_backup_codes: {
         Args: Record<PropertyKey, never>
         Returns: string[]
+      }
+      override_quote_approval_free_email: {
+        Args: { p_evidence_id: string; p_justificativa: string }
+        Returns: Json
+      }
+      register_quote_client_approval: {
+        Args: { p_evidence_id: string; p_quote_id: string }
+        Returns: Json
       }
       register_race_daily_checkin: {
         Args: { _salesperson_id: string; _season_id: string }
