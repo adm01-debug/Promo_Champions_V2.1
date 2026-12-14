@@ -48,9 +48,9 @@ export const PlaybookCard = ({ playbook }: { playbook: Playbook }) => {
               <span className="truncate">{item.content}</span>
             </div>
           ))}
-          {playbook.items?.length > 3 && (
+          {(playbook.items?.length ?? 0) > 3 && (
             <p className="text-[10px] text-muted-foreground pl-6">
-              + {playbook.items.length - 3} passos recomendados
+              + {(playbook.items?.length ?? 0) - 3} passos recomendados
             </p>
           )}
         </div>

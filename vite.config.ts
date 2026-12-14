@@ -1,10 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import { resolve } from 'path';
-import { readdirSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+
+const { version: APP_VERSION } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+) as { version: string };
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,8 +18,17 @@ export default defineConfig({
   // produção.
   define: {
     __DEPLOY_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? ''),
+    // Etapa 158 (A-15): versão do package.json disponível no bundle e no rodapé
+    // do login, para saber qual release está no ar sem abrir o repositório.
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
   },
   plugins: [
+    // Etapa 158 (A-15): sem a versão no HTML não dá para dizer qual código está
+    // no ar. O valor sai do package.json no build; placeholder em index.html.
+    {
+      name: 'inject-app-version',
+      transformIndexHtml: (html: string) => html.replaceAll('%APP_VERSION%', APP_VERSION),
+    },
     react(),
     VitePWA({
       injectRegister: false,

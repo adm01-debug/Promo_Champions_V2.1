@@ -99,7 +99,9 @@ describe('buildMarkupSellersCsv', () => {
     const csv = buildMarkupSellersCsv([
       { salespersonId: 'v1', name: 'Ana', average: 42.5, criticalCount: 1, total: 3 },
     ]);
-    expect(csv).toContain('Vendedor;Markup médio;Vendas;Vendas críticas (<20%)');
+    expect(csv).toContain(
+      'Vendedor;Markup sobre a receita (%);Vendas;Vendas críticas (<20%)'
+    );
     expect(csv).toContain('Ana;42,5%;3;1');
   });
 

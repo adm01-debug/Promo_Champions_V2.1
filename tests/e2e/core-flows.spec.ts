@@ -32,17 +32,25 @@ test.describe('Fluxos centrais', () => {
 
       // O painel renderiza o indicador ou o estado vazio explícito — nunca tela em branco.
       await expect(
-        page.getByText('Faturamento Total').or(page.getByText('Nenhum faturamento registrado')).first(),
+        page
+          .getByText('Faturamento Total')
+          .or(page.getByText('Nenhum faturamento registrado'))
+          .first()
       ).toBeVisible();
       await expect(
-        page.getByText('Conversão Global').or(page.getByText('Sem dados de conversão')).first(),
+        page
+          .getByText('Conversão Global')
+          .or(page.getByText('Sem dados de conversão'))
+          .first()
       ).toBeVisible();
 
       // Trocar o período não pode derrubar o painel nem recarregar a rota.
       const seletorPeriodo = page.getByRole('button', { name: /PERÍODO:/i });
       await seletorPeriodo.click();
       await page.getByRole('menuitem', { name: 'Semana', exact: true }).click();
-      await expect(page.getByRole('button', { name: /PERÍODO:\s*Semana/i })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /PERÍODO:\s*Semana/i })
+      ).toBeVisible();
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect(page).toHaveTitle(/Dashboard/i);
     });
@@ -83,5 +91,44 @@ test.describe('Fluxos centrais', () => {
 
     await expect(page.getByText('Email inválido')).toBeVisible();
     await expect(page).toHaveURL(/\/auth$/);
+  });
+});
+
+test.describe('Fluxos centrais — login', () => {
+  test('login com senha errada mostra o erro e mantém o usuário em /auth', async ({
+    page,
+  }) => {
+    // Anônimo: nenhuma sessão no storage, /auth não deve redirecionar.
+    await page.route('**/rest/v1/**', route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'content-range': '0-0/0' },
+        body: JSON.stringify([]),
+      })
+    );
+    await page.route('**/auth/v1/token*', route =>
+      route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: 'invalid_grant',
+          error_description: 'Invalid login credentials',
+          msg: 'Invalid login credentials',
+        }),
+      })
+    );
+    await page.addInitScript(() => localStorage.clear());
+
+    await page.goto('/');
+
+    await page.getByLabel('E-mail de Acesso').fill('invalid@example.com');
+    await page.getByLabel('Senha de Acesso').fill('senhaerrada123');
+    await page.getByRole('button', { name: /acessar circuito/i }).click();
+
+    await expect(page.getByText(/Credenciais inválidas/)).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page).toHaveURL(/\/auth/);
   });
 });

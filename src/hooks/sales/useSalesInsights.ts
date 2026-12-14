@@ -47,19 +47,20 @@ export function useSalesInsights() {
           .from('sales')
           .select('client_name, amount')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+          // Etapa 063: ticket medio e comparativo do mes seguem o fechamento.
+          .gte('closed_at', monthStart.toISOString())
+          .lte('closed_at', monthEnd.toISOString()),
         supabase
           .from('sales')
           .select('client_name, amount')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', prevMonthStart.toISOString())
-          .lte('created_at', prevMonthEnd.toISOString()),
+          .gte('closed_at', prevMonthStart.toISOString())
+          .lte('closed_at', prevMonthEnd.toISOString()),
         supabase
           .from('sales')
-          .select('client_name, amount, created_at')
+          .select('client_name, amount, closed_at')
           .in('status', [...WON_SALE_STATUSES])
-          .order('created_at', { ascending: false }),
+          .order('closed_at', { ascending: false }),
         supabase.from('clients').select('name, company'),
       ]);
 

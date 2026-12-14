@@ -5,9 +5,10 @@
 //   1. Todo arquivo em supabase/migrations/ segue ^\d{8,14}_.*\.sql$
 //      (sem testes, docs ou versões com letras misturadas ao timestamp).
 //   2. Versões (prefixo antes do primeiro "_") são únicas.
-//   3. Nenhuma migration é vazia (só comentários/espaços) e nenhuma começa
-//      com BOM UTF-8 (EF BB BF): o BOM é invisível na revisão e quebra o
-//      replay por ferramentas de linha de comando.
+//   3. Nenhuma migration é vazia (só comentários/espaços).
+//  3b. Nenhuma migration começa com BOM UTF-8 (EF BB BF). O BOM é lixo de
+//      editor antes do '--' e quebra ferramentas de replay de SQL; chegou a
+//      existir em dois arquivos (etapa 156 / A-118).
 //
 // Regras sobre ARQUIVOS NOVOS (só com --base <ref>, diff contra a base do PR):
 //   4. Migration adicionada no PR precisa ter versão estritamente MAIOR que
@@ -53,6 +54,12 @@ const FORBIDDEN_LITERALS = [
   { pattern: /eyJhbGci[A-Za-z0-9_-]*/g, label: "token JWT (prefixo 'eyJhbGci')" },
 ];
 const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
+
+// BOM UTF-8 (EF BB BF) na frente do arquivo: válido em texto, inválido para
+// quem faz replay de SQL — o primeiro statement chega com os bytes grudados.
+export function hasUtf8Bom(bytes) {
+  return bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+}
 
 // Recebe SQL já sem comentários e sem literais de string (structuralView),
 // devolve uma mensagem por statement destrutivo sem escopo encontrado.
@@ -139,13 +146,13 @@ for (const name of entries) {
 
 for (const name of entries) {
   if (!name.endsWith('.sql')) continue;
-  const sql = readFileSync(join(MIGRATIONS_DIR, name), 'utf8');
-  if (sql.charCodeAt(0) === 0xfeff) {
+  const bytes = readFileSync(join(MIGRATIONS_DIR, name));
+  if (hasUtf8Bom(bytes)) {
     fail(
-      `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 — remova os 3 bytes iniciais ` +
-        '(quebra replay por ferramenta de linha de comando e não aparece na revisão)',
+      `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 (EF BB BF) — grave em UTF-8 sem BOM`,
     );
   }
+  const sql = bytes.toString('utf8');
   if (stripComments(sql).trim() === '') {
     fail(`${MIGRATIONS_DIR}/${name}: migration vazia (apenas comentários/espaços)`);
   }

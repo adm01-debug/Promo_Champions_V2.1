@@ -39,7 +39,7 @@ export const SalesMarkupTrendChart: FC<Props> = ({ data }) => {
 
   return (
     <Card className="p-5" data-report-chart="markup-trend">
-      <h3 className="text-section-title mb-4">Evolução do markup médio</h3>
+      <h3 className="text-section-title mb-4">Evolução do markup sobre a receita</h3>
       <div className="h-64">
         {hasData ? (
           <ResponsiveContainer width="100%" height="100%">

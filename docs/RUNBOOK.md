@@ -8,6 +8,7 @@
 4. [Monitoramento Externo de Uptime](#monitoramento-externo-de-uptime)
 5. [Troubleshooting](#troubleshooting)
 6. [Alerta disparou — o que fazer](#alerta-disparou--o-que-fazer) ·
+   [Cron: falhou, parado ou sem rodar](#cron-falhou-parado-ou-sem-rodar) ·
    [Runbooks por integração](runbooks/alertas-operacionais.md) ([Bitrix24](runbooks/bitrix24.md),
    [Twilio](runbooks/twilio.md), [WhatsApp/Multichannel](runbooks/whatsapp-multichannel.md),
    [N8N](runbooks/n8n.md), [Email](runbooks/email-transacional.md),
@@ -35,6 +36,26 @@
    dono e fica no próprio runbook.
 
 ---
+
+### Cron: falhou, parado ou sem rodar
+
+Três sintomas diferentes, o mesmo primeiro passo: `SELECT jobid, jobname, schedule, active FROM cron.job ORDER BY jobname;`
+
+| Sintoma                                               | Como confirmar                                                                                                                                                    | Ação                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cron falhando**                                     | `SELECT jobname, status, return_message, start_time FROM cron.job_run_details WHERE status = 'failed' ORDER BY start_time DESC LIMIT 20;`                         | Procedimento completo em [runbooks/cron-failures.md](runbooks/cron-failures.md). Causa mais comum: secret `X-Cron-Secret` fora de sincronia com `_internal_secrets.coaching_cron_secret`.                                                            |
+| **Cron parado** (não existe mais ou `active = false`) | `SELECT jobname, active FROM cron.job WHERE active = false;` e comparação com a lista esperada: `SELECT jobname FROM cron.job ORDER BY 1;`                        | Reagendar pela migration dona do job — nunca por `cron.schedule` avulso no SQL editor, porque some no próximo ambiente. Os jobs operacionais nascem em `supabase/migrations/*_reconcile_operational_edge_crons.sql` e nas migrations de cada função. |
+| **Cron sem rodar há mais que o intervalo**            | `SELECT jobname, MAX(start_time) AS ultimo FROM cron.job_run_details d JOIN cron.job j USING (jobid) GROUP BY 1 ORDER BY 2 NULLS FIRST;` — `NULL` ou muito antigo | Ver se o `net.http_post` chega na função: chamar a função à mão com o mesmo header e comparar. Se a chamada manual funciona, o problema é o agendamento; se não, é a função.                                                                         |
+
+**Dead letter acumulando.** Cada fila tem a sua:
+
+| Fila                                                                                                    | Como listar                                                                                                                               | Ação típica                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Webhook de saída                                                                                        | `SELECT webhook_id, event_type, attempts, error_message FROM webhook_deliveries WHERE success = false ORDER BY created_at DESC LIMIT 20;` | Conferir se o receptor voltou; reenviar a entrega. A partir da etapa 184 a fila se reenvia sozinha a cada 5 min e marca `retry_exhausted = true` quando desiste. |
+| Callback V4                                                                                             | `SELECT * FROM v4_callback_dead_letters WHERE resolved_at IS NULL ORDER BY next_retry_at LIMIT 20;`                                       | Ver [Callback V4](#callback-v4-promo-gifts-v4) abaixo.                                                                                                           |
+| Outboxes (`webhook_outbox`, `sales_outbox`, `winloss_webhook_outbox`, `supply_outbox`, `credit_outbox`) | `SELECT count(*) FROM <outbox> WHERE processed_at IS NULL OR processed_at < now() - interval '1 hour';`                                   | Outbox parada = worker não está rodando; ver o cron dono da outbox em `cron.job`.                                                                                |
+
+**Quem recebe e quando escalar.** Falha de cron é `severity=critical`: o `cron-failure-alerter` grava notificação para os admins **e** escala para Slack (`SLACK_ALERT_WEBHOOK_URL`) e e-mail (`ALERT_ESCALATION_EMAIL` → `ADMIN_NOTIFICATION_EMAIL` → admins em `user_roles`). Job que falha sozinho e volta na execução seguinte não exige ação; job que falha **três execuções seguidas** ou cujo silêncio passa de 3× o intervalo chama o dono.
 
 ## Deploy
 
@@ -170,6 +191,92 @@ e confirmar que o alerta externo chega em <5 min.
 1. Token expirado? Verificar refresh token flow
 2. RLS blocking? Testar query como service_role
 3. Role incorreto? Verificar `user_roles` table
+
+### `cron.job_run_details` cresce e não diminui (etapa 153)
+
+`cleanup-stale-logs-daily` (`SELECT public.fn_cleanup_stale_logs(90)`, 03:15) **passa
+verde e não encolhe o histórico do pg_cron** — não é defeito dele. O corpo da função
+(`supabase/migrations/20260711153757_a957a586-...sql:8-45`) só limpa **10 tabelas do
+schema `public`**, todas por `created_at < now() - 90 dias`:
+
+`access_denied_logs`, `geo_access_logs`, `rate_limit_logs`, `email_tracking_events`,
+`login_attempts`, `webhook_inbound_log`, `error_logs`, `duplicate_block_logs`,
+`mfa_verification_attempts`, `page_analytics`.
+
+`cron.job_run_details` fica no schema `cron`, é propriedade de `supabase_admin` e o role
+de migration recebe `42501: must be owner of table job_run_details` — **não dá para
+apagar nem indexar**. Está medido em
+`supabase/migrations/20261125100000_cron_job_run_details_sem_seq_scan.sql:1-24`
+(269.138 linhas / 65 MB em 22/11/2026, ~4.390 linhas/dia).
+
+Decisão registrada: **não** tentar `DELETE FROM cron.job_run_details` (já falhou e está
+documentado) e **não** aumentar a frequência dos jobs. O custo que o volume causava — seq
+scan de 156 ms por job dentro de `detect_stalled_cron_jobs()` — já foi eliminado pela
+tabela espelho `public.cron_job_last_run` (`20261125100000`), e o pico de contenção caiu
+com o espalhamento de schedules (`20261125110000`). O volume é aceito; para reduzi-lo de
+verdade só desligando jobs, o que é decisão de negócio, não de operação.
+
+Monitorar por `public.cron_job_last_run` (barato) e não por `cron.job_run_details` (caro).
+
+### Webhook de saída bloqueado — domínio não liberado (etapa 095)
+
+O despachante (`supabase/functions/winloss-webhook-dispatcher/index.ts`) recusa qualquer
+destino fora de `public.webhook_allowed_domains`, e a lista é **fail-CLOSED**: vazia,
+todo webhook de saída é bloqueado. Isso é intencional (proteção contra SSRF) — não
+"conserte" populando com `%` nem removendo o filtro.
+
+Caminho normal: `/webhooks` → aba **Domínios Liberados** → informe o host (`api.cliente.com`)
+ou o sufixo de um nível (`*.cliente.com`) e uma descrição. A tela valida o mesmo formato do
+CHECK `webhook_allowed_domains_pattern_formato` antes de gravar. Só administradores leem e
+alteram (policy "Admins manage webhook_allowed_domains"; `anon` sem grant).
+
+Fallback por SQL, quando a tela não estiver acessível:
+
+```sql
+INSERT INTO public.webhook_allowed_domains (pattern, description)
+VALUES ('api.cliente.com', 'Integração X — liberado em <data>');
+```
+
+Conferir:
+
+```sql
+SELECT pattern, description, created_at FROM public.webhook_allowed_domains ORDER BY pattern;
+```
+
+Domínio que aparece na coluna "Entregas Recentes" com erro de destino bloqueado: libere o
+host e reprocesse a entrega pela própria tela. Liberar `*.cliente.com` também libera
+`api.cliente.com`, mas **não** libera `cliente.com` nem `a.b.cliente.com` (um nível só).
+
+### Assinatura dos webhooks de saída (etapa 185)
+
+Todo webhook de saída assinado (`dispatch-webhook`) envia três cabeçalhos quando o webhook
+tem `secret`:
+
+| Cabeçalho                | Conteúdo                                                  | Uso                     |
+| ------------------------ | --------------------------------------------------------- | ----------------------- |
+| `X-Webhook-Event`        | tipo do evento                                            | roteamento              |
+| `X-Webhook-Timestamp`    | epoch em segundos                                         | janela de validade      |
+| `X-Webhook-Signature`    | HMAC-SHA256 **hex** do corpo bruto                        | formato antigo, mantido |
+| `X-Webhook-Signature-V2` | `t=<epoch>,v1=<hex>` do HMAC de `"<epoch>.<corpo bruto>"` | formato recomendado     |
+
+**Receptor novo (recomendado).** Recalcule `HMAC_SHA256(secret, timestamp + "." + corpo_cru)`,
+compare em tempo constante com `v1` e recuse `t` com mais de **5 minutos** de diferença —
+mesma fórmula e mesma janela que `supabase/functions/_shared/webhook-auth.ts` já exige de
+quem envia webhooks para nós. É o que impede um POST capturado de ser reexecutado.
+
+```python
+ts, v1 = dict(part.split("=", 1) for part in header.split(","))
+esperado = hmac.new(secret.encode(), f"{ts}.{raw_body}".encode(), hashlib.sha256).hexdigest()
+assert hmac.compare_digest(esperado, v1)
+assert abs(time.time() - int(ts)) <= 300
+```
+
+**Receptor antigo** que valida `X-Webhook-Signature` (hex do corpo puro) continua funcionando
+sem mudança — o cabeçalho não foi alterado. Nada precisa ser feito, mas migrar para o V2 é o
+que fecha o replay.
+
+A assinatura é gerada em `supabase/functions/dispatch-webhook/signature.ts`; os testes
+(`signature_test.ts`) calculam o HMAC de forma independente, como um receptor faria.
 
 ### Push Notifications Não Chegam
 

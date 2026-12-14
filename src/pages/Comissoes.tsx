@@ -20,6 +20,7 @@ import { CommissionCalculator } from '@/components/financeiro/CommissionCalculat
 import { cn } from '@/lib/utils';
 
 import { formatBRL } from '@/lib/money';
+import { totalizarComissoes } from '@/lib/comissoesTotais';
 const statusBadge: Record<
   CommissionStatus,
   { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
@@ -39,16 +40,7 @@ export default function Comissoes() {
     refetch,
   } = useMyCommissions();
 
-  const totals = useMemo(() => {
-    const t = { pending: 0, approved: 0, paid: 0, all: 0 };
-    for (const c of commissions) {
-      if (c.status !== 'cancelled') t.all += c.commission_amount;
-      if (c.status === 'pending') t.pending += c.commission_amount;
-      else if (c.status === 'approved') t.approved += c.commission_amount;
-      else if (c.status === 'paid') t.paid += c.commission_amount;
-    }
-    return t;
-  }, [commissions]);
+  const totals = useMemo(() => totalizarComissoes(commissions), [commissions]);
 
   const renderList = (filter?: CommissionStatus) => {
     const list = filter ? commissions.filter(c => c.status === filter) : commissions;

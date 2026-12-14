@@ -2,6 +2,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
 import { isWonSaleStatus } from '@/constants';
+import { CHAVES_PREMISSAS_ROI, lerPremissasROI } from '@/lib/roiPremissas';
 
 interface SalespersonROI {
   id: string;
@@ -103,10 +104,31 @@ export function useROIDashboard(periodMonths: number = 3) {
     },
   });
 
+  // Premissas do ROI vem de public.app_config (etapa 119): salario base e fator
+  // de LTV eram fixos aqui e decidiam contratacao. Erro de leitura NAO derruba a
+  // tela — cai no padrao declarado e a tela mostra qual premissa foi usada.
+  const { data: configPremissas } = useQuery({
+    queryKey: ['app-config', 'roi-premissas'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('app_config' as never)
+        .select('key, value')
+        .in('key', [...CHAVES_PREMISSAS_ROI]);
+      if (error) throw error;
+      return (data ?? []) as Array<{ key: string; value: unknown }>;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const premissasLidas = useMemo(
+    () => lerPremissasROI(configPremissas),
+    [configPremissas]
+  );
+
   const roiData = useMemo((): SalespersonROI[] => {
     if (!salespeople || !sales || !activities) return [];
 
-    const BASE_SALARY_MONTHLY = 3500; // Estimated average base salary
+    const { salarioBaseMensal, multiplicadorLtv } = premissasLidas.premissas;
 
     return salespeople
       .map(sp => {
@@ -116,7 +138,7 @@ export function useROIDashboard(periodMonths: number = 3) {
         const spActivities = activities.filter(a => a.salesperson_id === sp.id);
 
         const commissionPaid = totalRevenue * ((sp.commission_rate || 10) / 100);
-        const estimatedCost = BASE_SALARY_MONTHLY * periodMonths + commissionPaid;
+        const estimatedCost = salarioBaseMensal * periodMonths + commissionPaid;
 
         const roi =
           estimatedCost > 0 ? ((totalRevenue - estimatedCost) / estimatedCost) * 100 : 0;
@@ -126,7 +148,7 @@ export function useROIDashboard(periodMonths: number = 3) {
 
         // LTV: average deal value (simplified)
         const avgDealSize = wonSales.length > 0 ? totalRevenue / wonSales.length : 0;
-        const ltv = avgDealSize * 2.5; // Estimated repeat factor
+        const ltv = avgDealSize * multiplicadorLtv;
 
         // Payback: how many days to recover cost
         const daysInPeriod = periodMonths * 30;
@@ -161,7 +183,7 @@ export function useROIDashboard(periodMonths: number = 3) {
         };
       })
       .sort((a, b) => b.roi - a.roi);
-  }, [salespeople, sales, activities, periodMonths]);
+  }, [salespeople, sales, activities, periodMonths, premissasLidas]);
 
   const summary = useMemo((): ROISummary => {
     if (!roiData.length) {
@@ -200,6 +222,9 @@ export function useROIDashboard(periodMonths: number = 3) {
   return {
     roiData,
     summary,
+    // A tela mostra a premissa usada: ROI calculado sobre salario ou fator de
+    // LTV errado e numero que justifica decisao de contratacao.
+    premissas: premissasLidas,
     isLoading: loadingSalespeople || loadingSales || loadingActivities,
     // Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,
     // CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao.

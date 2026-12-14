@@ -63,6 +63,9 @@ describe('useWeeklyRanking (QA-069)', () => {
     expect(mocks.lte).toHaveBeenCalledTimes(1);
     const chain = mocks.chain as Record<string, ReturnType<typeof vi.fn>>;
     expect(chain.in).toHaveBeenCalledWith('status', expect.any(Array));
-    expect(chain.gte).toHaveBeenCalledWith('created_at', expect.any(String));
+    // Etapa 063: a janela do ranking e a do fechamento (`closed_at`), nao a da
+    // criacao da venda — senao um negocio aberto em marco pontuava em marco.
+    expect(chain.gte).toHaveBeenCalledWith('closed_at', expect.any(String));
+    expect(chain.gte).not.toHaveBeenCalledWith('created_at', expect.any(String));
   });
 });

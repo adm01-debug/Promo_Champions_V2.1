@@ -76,7 +76,7 @@ export default function SalesReportPage() {
     const csv = buildCsv(data.markupSeries, [
       { header: 'Período', value: p => p.name },
       {
-        header: 'Markup médio %',
+        header: 'Markup sobre a receita (%)',
         value: p =>
           p.value === null ? 'Sem custo' : p.value.toFixed(2).replace('.', ','),
       },

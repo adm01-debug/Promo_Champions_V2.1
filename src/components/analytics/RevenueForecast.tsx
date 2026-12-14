@@ -44,6 +44,7 @@ interface SaleRow {
   amount: number;
   status: string;
   created_at: string;
+  closed_at?: string | null;
   salesperson_id: string | null;
 }
 
@@ -66,10 +67,11 @@ function useRevenueForecastData() {
       const [salesRes, pipelineRes, goalsRes, historyRes] = await Promise.all([
         supabase
           .from('sales')
-          .select('id, amount, status, created_at, salesperson_id')
+          .select('id, amount, status, created_at, closed_at, salesperson_id')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+          // Etapa 063: receita realizada do mes = fechamento no mes.
+          .gte('closed_at', monthStart.toISOString())
+          .lte('closed_at', monthEnd.toISOString()),
         supabase
           .from('sales')
           .select('id, amount, status, created_at, salesperson_id')
@@ -87,9 +89,9 @@ function useRevenueForecastData() {
         supabase.from('sales_goals').select('salesperson_id, goal_amount'),
         supabase
           .from('sales')
-          .select('id, amount, status, created_at')
+          .select('id, amount, status, created_at, closed_at')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', sixMonthsAgo.toISOString()),
+          .gte('closed_at', sixMonthsAgo.toISOString()),
       ]);
 
       return {
@@ -156,7 +158,9 @@ export const RevenueForecast: FC = () => {
     // Historical monthly revenue for trend chart
     const monthlyHistory: Record<string, number> = {};
     history.forEach(s => {
-      const key = format(parseISO(s.created_at), 'MMM/yy', { locale: ptBR });
+      const key = format(parseISO(s.closed_at ?? s.created_at), 'MMM/yy', {
+        locale: ptBR,
+      });
       monthlyHistory[key] = (monthlyHistory[key] || 0) + Number(s.amount);
     });
     const currentMonthKey = format(now, 'MMM/yy', { locale: ptBR });

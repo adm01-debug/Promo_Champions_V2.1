@@ -65,35 +65,53 @@ export function useSalespersonActivityReport(months: number = 1) {
 
       if (spError) throw spError;
 
-      // Fetch activities in period
-      const { data: activities, error: actError } = await supabase
-        .from('activities')
-        .select('*')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
+      // Contagem no banco (etapa 162): baixar `activities` inteiro truncava em
+      // 1000 linhas sem erro, e o painel subcontava atividade, taxa de conexao
+      // e produtividade por dia.
+      const { data: porVendedor, error: actError } = await supabase.rpc(
+        'bi_atividades_por_vendedor',
+        { p_desde: startDate.toISOString(), p_ate: endDate.toISOString() }
+      );
 
       if (actError) throw actError;
 
+      const contagem = new Map(
+        (
+          (porVendedor ?? []) as Array<{
+            salesperson_id: string;
+            total: number | string;
+            calls: number | string;
+            emails: number | string;
+            meetings: number | string;
+            linkedin: number | string;
+            whatsapp: number | string;
+            connected: number | string;
+            scheduled: number | string;
+            qualified: number | string;
+            no_answer: number | string;
+            not_interested: number | string;
+          }>
+        ).map(row => [row.salesperson_id, row])
+      );
+
       // Calculate per-salesperson data
       const salespersonData: SalespersonActivityData[] = (salespeople || []).map(sp => {
-        const spActivities = (activities || []).filter(a => a.salesperson_id === sp.id);
+        const row = contagem.get(sp.id);
+        const n = (valor: number | string | undefined) => Number(valor ?? 0);
 
-        const calls = spActivities.filter(a => a.activity_type === 'call').length;
-        const emails = spActivities.filter(a => a.activity_type === 'email').length;
-        const meetings = spActivities.filter(a => a.activity_type === 'meeting').length;
-        const linkedin = spActivities.filter(a => a.activity_type === 'linkedin').length;
-        const whatsapp = spActivities.filter(a => a.activity_type === 'whatsapp').length;
+        const calls = n(row?.calls);
+        const emails = n(row?.emails);
+        const meetings = n(row?.meetings);
+        const linkedin = n(row?.linkedin);
+        const whatsapp = n(row?.whatsapp);
 
-        const connected = spActivities.filter(a => a.outcome === 'connected').length;
-        const scheduled = spActivities.filter(a => a.outcome === 'scheduled').length;
-        const qualified = spActivities.filter(a => a.outcome === 'qualified').length;
-        const no_answer = spActivities.filter(a => a.outcome === 'no_answer').length;
-        const not_interested = spActivities.filter(
-          a => a.outcome === 'not_interested'
-        ).length;
+        const connected = n(row?.connected);
+        const scheduled = n(row?.scheduled);
+        const qualified = n(row?.qualified);
+        const no_answer = n(row?.no_answer);
+        const not_interested = n(row?.not_interested);
 
-        const total = spActivities.length;
+        const total = n(row?.total);
         const attempted = total;
 
         return {
@@ -173,43 +191,41 @@ export function useActivityTrend(salespersonId?: string, days: number = 30) {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
-      let query = supabase
-        .from('activities')
-        .select('created_at, activity_type')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
-
-      if (salespersonId) {
-        query = query.eq('salesperson_id', salespersonId);
-      }
-
-      const { data: activities, error } = await query;
+      // Contagem por dia no banco (etapa 162), pelo mesmo motivo do relatorio
+      // da equipe: a leitura direta de `activities` truncava sem avisar.
+      const { data, error } = await supabase.rpc('bi_atividades_por_dia', {
+        p_desde: startDate.toISOString(),
+        p_ate: endDate.toISOString(),
+        p_salesperson_id: salespersonId ?? undefined,
+      });
       if (error) throw error;
+
+      const porDia = new Map(
+        (
+          (data ?? []) as Array<{
+            dia: string;
+            total: number | string;
+            calls: number | string;
+            emails: number | string;
+            meetings: number | string;
+          }>
+        ).map(row => [row.dia, row])
+      );
 
       // Group by date
       const dailyData: Record<string, ActivityTrendData> = {};
 
       for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
         const dateStr = getLocalISODate(d);
+        const row = porDia.get(dateStr);
         dailyData[dateStr] = {
           date: dateStr,
-          calls: 0,
-          emails: 0,
-          meetings: 0,
-          total: 0,
+          calls: Number(row?.calls ?? 0),
+          emails: Number(row?.emails ?? 0),
+          meetings: Number(row?.meetings ?? 0),
+          total: Number(row?.total ?? 0),
         };
       }
-
-      (activities || []).forEach(activity => {
-        const dateStr = getLocalISODate(new Date(activity.created_at));
-        if (dailyData[dateStr]) {
-          dailyData[dateStr].total++;
-          if (activity.activity_type === 'call') dailyData[dateStr].calls++;
-          if (activity.activity_type === 'email') dailyData[dateStr].emails++;
-          if (activity.activity_type === 'meeting') dailyData[dateStr].meetings++;
-        }
-      });
 
       return Object.values(dailyData).sort((a, b) => a.date.localeCompare(b.date));
     },

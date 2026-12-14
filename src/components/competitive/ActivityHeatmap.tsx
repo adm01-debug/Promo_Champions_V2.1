@@ -52,15 +52,17 @@ const ActivityHeatmapComponent: FC = () => {
 
       const { data, error } = await supabase
         .from('sales')
-        .select('created_at')
+        .select('closed_at')
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', since.toISOString());
+        // Etapa 063: o mapa de calor de vendas marca a hora do fechamento.
+        .gte('closed_at', since.toISOString());
       if (error) throw error;
 
       const grid: number[][] = Array.from({ length: 7 }, () => Array(12).fill(0));
 
       (data || []).forEach(s => {
-        const d = new Date(s.created_at);
+        if (!s.closed_at) return;
+        const d = new Date(s.closed_at);
         const day = d.getDay();
         const hour = d.getHours();
         if (hour >= 7 && hour <= 18) {

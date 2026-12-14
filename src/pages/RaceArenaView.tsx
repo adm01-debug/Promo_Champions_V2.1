@@ -24,6 +24,7 @@ import {
   RaceAudioPreferences,
   PitStopPanel,
   TrackConditionsBadge,
+  TrackWeatherOverlay,
   GhostCar,
   GhostStatusBadge,
   RaceCommentaryPanel,
@@ -345,6 +346,9 @@ export default function RaceArenaView({ roleType }: Props) {
                   cars={leaderboard}
                   boostingIds={boostingIds}
                   currentUserSalespersonId={myCar?.salesperson_id}
+                  weatherOverlay={
+                    <TrackWeatherOverlay condition={trackConditions.condition} />
+                  }
                   overlayChildren={
                     <>
                       <GhostCar ghost={ghost} />

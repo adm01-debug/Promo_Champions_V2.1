@@ -54,17 +54,19 @@ const RankingCompetitivo = () => {
         (from, to) =>
           supabase
             .from('sales')
-            .select('salesperson_id, amount, created_at')
+            .select('salesperson_id, amount, closed_at')
             .in('status', [...WON_SALE_STATUSES])
-            .gte('created_at', firstMonth.start.toISOString())
-            .lte('created_at', lastMonth.end.toISOString())
+            // Etapa 063: cada mes do grafico soma o que fechou no mes.
+            .gte('closed_at', firstMonth.start.toISOString())
+            .lte('closed_at', lastMonth.end.toISOString())
             .range(from, to),
         { label: 'RankingCompetitivo:sales' }
       );
 
       return monthRanges.map(({ date, start, end }) => {
         const monthSales = sales.filter(s => {
-          const createdAt = new Date(s.created_at);
+          if (!s.closed_at) return false;
+          const createdAt = new Date(s.closed_at);
           return createdAt >= start && createdAt <= end;
         });
         return {

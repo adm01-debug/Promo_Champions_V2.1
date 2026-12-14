@@ -34,7 +34,7 @@ import {
 import { useMemo, useState } from 'react';
 import type { QuoteCadenceRow } from '@/hooks/cadences/useQuoteCadences';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useGamificationSafe } from '@/contexts/GamificationContext';
+import { toast } from 'sonner';
 
 import { formatBRL } from '@/lib/money';
 interface Props {
@@ -62,7 +62,6 @@ export function QuoteCadenceDetailDrawer({ row, open, onOpenChange }: Props) {
   const complete = useCompleteCadenceTask();
   const skip = useSkipCadenceTask();
   const reschedule = useRescheduleCadenceTask();
-  const gamification = useGamificationSafe();
   const [notesById, setNotesById] = useState<Record<string, string>>({});
   const [rescheduleById, setRescheduleById] = useState<Record<string, string>>({});
   const [drawerTab, setDrawerTab] = useState<'tasks' | 'history'>('tasks');
@@ -85,10 +84,21 @@ export function QuoteCadenceDetailDrawer({ row, open, onOpenChange }: Props) {
 
   const handleComplete = (taskId: string) => {
     complete.mutate(
-      { taskId, notes: notesById[taskId] },
+      { taskId, notes: notesById[taskId], silent: true },
       {
         onSuccess: () => {
-          gamification?.rewardXP(15, 'Tarefa de cadência concluída');
+          // O XP e creditado no servidor pelo trigger
+          // `trg_award_xp_on_quote_cadence_task_complete` (15 XP) na propria
+          // gravacao do status. Antes havia aqui uma chamada a um contexto de
+          // gamificacao que nenhum provedor montava -- o aviso nunca aparecia
+          // e o vendedor podia achar que nao ganhou nada (etapa 116, A-92).
+          if (row?.quote?.id) {
+            toast.success('+15 XP creditado', {
+              description: 'Tarefa de cadência concluída',
+            });
+          } else {
+            toast.success('Tarefa concluída!');
+          }
         },
       }
     );
@@ -208,7 +218,7 @@ export function QuoteCadenceDetailDrawer({ row, open, onOpenChange }: Props) {
                                   size="sm"
                                   onClick={() => handleComplete(t.id)}
                                   disabled={complete.isPending}
-                                  aria-label="Concluir tarefa e ganhar XP"
+                                  aria-label="Concluir tarefa e creditar 15 XP"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
                                   Concluir{' '}

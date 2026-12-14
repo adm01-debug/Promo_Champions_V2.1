@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
+/** Minimo de empresas no ramo para a media setorial dizer algo. */
+const MIN_EMPRESAS_SETOR = 3;
+
 export const useIndustryTrends = (clientId?: string, ramoAtividade?: string) => {
   return useQuery({
     queryKey: ['bi-tool-industry-trends', clientId, ramoAtividade],
@@ -8,20 +11,25 @@ export const useIndustryTrends = (clientId?: string, ramoAtividade?: string) => 
     queryFn: async () => {
       if (!ramoAtividade) return [];
 
-      const { data: clientsInBranch } = await supabase
-        .from('clients')
-        .select('id')
-        .eq('ramo_atividade', ramoAtividade)
-        .neq('id', clientId || '');
+      // O ramo e resolvido no banco (etapa 166): antes a carteira inteira de
+      // `clients` descia para o navegador so para montar a lista de ids.
+      const { data: qtdEmpresas, error: erroEmpresas } = await supabase.rpc(
+        'bi_empresas_do_ramo',
+        { p_ramo: ramoAtividade, p_cliente: clientId ?? undefined }
+      );
+      if (erroEmpresas) throw erroEmpresas;
+      if (Number(qtdEmpresas ?? 0) < MIN_EMPRESAS_SETOR) return [];
 
-      const companyIds = (clientsInBranch || []).map(c => c.id);
-      if (companyIds.length < 3) return [];
-
-      const { data: industryProducts } = await supabase.rpc('get_industry_top_products', {
-        _company_ids: companyIds,
-        _days: 90,
-        _limit: 5,
-      });
+      const { data: industryProducts, error: erroProdutos } = await supabase.rpc(
+        'bi_top_produtos_do_ramo',
+        {
+          p_ramo: ramoAtividade,
+          p_cliente: clientId ?? undefined,
+          p_days: 90,
+          p_limit: 5,
+        }
+      );
+      if (erroProdutos) throw erroProdutos;
 
       if (!industryProducts || industryProducts.length === 0) return [];
 
@@ -44,23 +52,22 @@ export const useClientSeasonality = (clientId?: string, ramoAtividade?: string) 
     queryKey: ['bi-tool-seasonality', clientId, ramoAtividade],
     enabled: !!clientId,
     queryFn: async () => {
-      const { data: clientsInBranch } = ramoAtividade
-        ? await supabase
-            .from('clients')
-            .select('id')
-            .eq('ramo_atividade', ramoAtividade)
-            .neq('id', clientId || '')
-        : { data: [] };
-
-      const companyIds = (clientsInBranch || []).map(c => c.id);
+      const { data: qtdEmpresas } = ramoAtividade
+        ? await supabase.rpc('bi_empresas_do_ramo', {
+            p_ramo: ramoAtividade,
+            p_cliente: clientId!,
+          })
+        : { data: 0 };
+      const temBaseSetorial = Number(qtdEmpresas ?? 0) >= MIN_EMPRESAS_SETOR;
 
       const [{ data: clientSeasonalityRes }, { data: industrySeasonalityRes }] =
         await Promise.all([
           supabase.rpc('get_client_seasonality', { _client_id: clientId!, _months: 24 }),
-          companyIds.length >= 3
-            ? supabase.rpc('get_industry_seasonality', {
-                _company_ids: companyIds,
-                _months: 24,
+          temBaseSetorial
+            ? supabase.rpc('bi_sazonalidade_do_ramo', {
+                p_ramo: ramoAtividade!,
+                p_cliente: clientId!,
+                p_months: 24,
               })
             : Promise.resolve({ data: [] }),
         ]);

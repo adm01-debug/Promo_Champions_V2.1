@@ -46,11 +46,37 @@ describe('parseImportCsv (etapa 129 / A-129)', () => {
     expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com' }]);
   });
 
+  it('mantem a coluna que veio sem cabecalho, em vez de descartar o dado', () => {
+    const { headers, rows } = parseImportCsv(
+      'nome,,telefone\nAcme,obs,(11) 98765-4321\n'
+    );
+
+    expect(headers).toEqual(['nome', 'coluna 2', 'telefone']);
+    expect(rows[0]['coluna 2']).toBe('obs');
+  });
+
   it('nao inventa registro quando o arquivo so tem cabecalho', () => {
     const { headers, rows } = parseImportCsv('nome,email');
 
     expect(headers).toEqual(['nome', 'email']);
     expect(rows).toEqual([]);
+  });
+
+  // Etapa 148: os dois casos de borda que faltavam no teste do caminho de importacao.
+  it('preenche com vazio a coluna que a linha nao trouxe', () => {
+    const csv = 'nome,email,telefone\nAcme,contato@acme.com';
+
+    const { rows } = parseImportCsv(csv);
+
+    expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com', telefone: '' }]);
+  });
+
+  it('ignora linha so com separadores', () => {
+    const csv = 'nome,email\n,\nAcme,contato@acme.com';
+
+    const { rows } = parseImportCsv(csv);
+
+    expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com' }]);
   });
 });
 

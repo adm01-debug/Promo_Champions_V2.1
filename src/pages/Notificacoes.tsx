@@ -399,10 +399,11 @@ export default function Notificacoes() {
                         </li>
                       </ul>
                       <p className="pt-4 text-[10px] uppercase font-black opacity-60">
-                        Status do Servidor de Email:{' '}
-                        <span className="text-success">
-                          Ativo (onboarding@resend.dev)
-                        </span>
+                        Remetente dos emails de alerta: definido em{' '}
+                        <span className="text-foreground">ALERT_FROM_EMAIL</span> (domínio
+                        verificado no Resend). Sem essa variável o envio falha com erro
+                        explícito — não há remetente de reserva, porque o endereço de
+                        teste do Resend só entrega para a própria conta.
                       </p>
                     </CardContent>
                   </Card>

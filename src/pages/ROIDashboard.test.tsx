@@ -33,9 +33,15 @@ vi.mock('@/hooks/dashboard/useROIDashboard', () => ({
   useROIDashboard: () => ({
     roiData: [],
     summary: estado.isError ? resumoVazio : resumoCheio,
+    assumptions: { baseSalaryMonthly: 3500, ltvRepeatFactor: 2.5, fromConfig: true },
     isLoading: false,
     isError: estado.isError,
     refetch: vi.fn(),
+    premissas: {
+      premissas: { salarioBaseMensal: 3500, multiplicadorLtv: 2.5 },
+      origemSalario: 'padrao',
+      origemLtv: 'padrao',
+    },
   }),
 }));
 
@@ -77,5 +83,20 @@ describe('ROIDashboard', () => {
       screen.queryByText(/Não foi possível carregar o ROI/i)
     ).not.toBeInTheDocument();
     expect(screen.getByTestId('ranking')).toBeInTheDocument();
+  });
+
+  it('mostra em que premissa o ROI se apoia', async () => {
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    const premissas = screen.getByTestId('roi-premissas');
+    expect(premissas).toHaveTextContent(/R\$\s?3\.500/);
+    expect(premissas).toHaveTextContent(/x 2,5/);
+    expect(premissas).toHaveTextContent(/padrao do sistema/);
   });
 });
