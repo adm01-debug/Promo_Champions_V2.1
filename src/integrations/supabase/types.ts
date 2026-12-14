@@ -25561,6 +25561,15 @@ export type Database = {
         Args: { p_error?: string; p_ids: string[]; p_ok: boolean }
         Returns: number
       }
+      fn_activity_counts_by_salesperson: {
+        Args: { p_start: string; p_end: string }
+        Returns: {
+          salesperson_id: string
+          activity_type: string
+          outcome: string
+          total: number
+        }[]
+      }
       fn_admin_cleanup_stale_logs: {
         Args: { _days?: number }
         Returns: {
