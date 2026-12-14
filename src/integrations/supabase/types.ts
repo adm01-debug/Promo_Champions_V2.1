@@ -11986,6 +11986,7 @@ export type Database = {
           order_id: string
           product_name: string
           quantity: number
+          sku: string | null
           unit_price: number
         }
         ComputedFields: never
@@ -11995,6 +11996,7 @@ export type Database = {
           order_id: string
           product_name: string
           quantity?: number
+          sku?: string | null
           unit_price?: number
         }
         Update: {
@@ -12003,6 +12005,7 @@ export type Database = {
           order_id?: string
           product_name?: string
           quantity?: number
+          sku?: string | null
           unit_price?: number
         }
         Relationships: [
@@ -14612,6 +14615,7 @@ export type Database = {
           product_name: string
           quantity: number
           quote_id: string
+          sku: string | null
           total_price: number
           unit_price: number
         }
@@ -14626,6 +14630,7 @@ export type Database = {
           product_name: string
           quantity?: number
           quote_id: string
+          sku?: string | null
           total_price: number
           unit_price: number
         }
@@ -14639,6 +14644,7 @@ export type Database = {
           product_name?: string
           quantity?: number
           quote_id?: string
+          sku?: string | null
           total_price?: number
           unit_price?: number
         }
