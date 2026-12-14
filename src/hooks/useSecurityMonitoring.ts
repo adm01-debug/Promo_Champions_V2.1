@@ -18,7 +18,7 @@ export function useCheckIPStatus() {
   };
 
   // IP do próprio cliente (o navegador não tem esse dado): o portão consulta
-  // `get-client-ip` e decide pela mesma regra do `checkIP`.
+  // `ip-gate` e decide pela mesma regra do `checkIP`.
   const checarCliente = useCallback(() => checarPortaoDeIp(supabase), []);
 
   return { checkIP, checarCliente };
