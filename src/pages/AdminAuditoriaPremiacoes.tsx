@@ -39,6 +39,11 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import {
+  countLegacyPercentageAwards,
+  isLegacyPercentageAward,
+  sumAwardsInBrl,
+} from '@/lib/awardTotals';
 const brl = (n: number) => formatBRL(n, { decimals: 2 });
 
 const statusMeta: Record<AwardStatus, { label: string; className: string }> = {
@@ -169,23 +174,25 @@ export default function AdminAuditoriaPremiacoes() {
   }, [rawAwards, periodFilter, salespersonFilter]);
 
   const kpis = useMemo(() => {
-    const total = awards.reduce((acc, a) => acc + Number(a.computed_amount || 0), 0);
     const pending = awards.filter(a => a.status === 'pending');
-    const pendingSum = pending.reduce(
-      (acc, a) => acc + Number(a.computed_amount || 0),
-      0
-    );
-    const paidSum = awards
-      .filter(a => a.status === 'paid')
-      .reduce((acc, a) => acc + Number(a.computed_amount || 0), 0);
-    return { total, pendingCount: pending.length, pendingSum, paidSum };
+    const total = sumAwardsInBrl(awards);
+    const pendingSum = sumAwardsInBrl(pending);
+    const paidSum = sumAwardsInBrl(awards.filter(a => a.status === 'paid'));
+    const legacyPercentageCount = countLegacyPercentageAwards(awards);
+    return {
+      total,
+      pendingCount: pending.length,
+      pendingSum,
+      paidSum,
+      legacyPercentageCount,
+    };
   }, [awards]);
 
   const consolidated = useMemo<ConsolidatedRow[]>(() => {
     const map = new Map<string, ConsolidatedRow>();
     for (const a of awards) {
       const key = a.salesperson_id;
-      const amount = Number(a.computed_amount || 0);
+      const amount = isLegacyPercentageAward(a) ? 0 : Number(a.computed_amount || 0);
       const current = map.get(key) ?? {
         salesperson_id: key,
         salesperson_name: a.salesperson_name ?? '—',
@@ -401,6 +408,12 @@ export default function AdminAuditoriaPremiacoes() {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-black tabular-nums">{brl(kpis.total)}</p>
+            {kpis.legacyPercentageCount > 0 && (
+              <p className="text-[11px] text-muted-foreground">
+                {kpis.legacyPercentageCount} prêmio(s) percentual(is) antigo(s) gravado(s)
+                como percentual, fora da soma
+              </p>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -545,7 +558,7 @@ export default function AdminAuditoriaPremiacoes() {
                         <TableCell className="text-right tabular-nums font-semibold">
                           {a.bonus_kind === 'fixed'
                             ? brl(Number(a.computed_amount))
-                            : `${Number(a.computed_amount).toFixed(2)}%`}
+                            : `${Number(a.bonus_percentage ?? a.computed_amount).toFixed(2)}%`}
                         </TableCell>
                         <TableCell>
                           <Badge
