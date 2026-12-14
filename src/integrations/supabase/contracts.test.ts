@@ -270,9 +270,13 @@ describe('contratos do front com o banco', () => {
   /**
    * RPCs criadas por migration ainda não aplicada em produção. Entram no types.ts quando o
    * `types-sync.yml` rodar depois do merge; aí a entrada deve sair daqui (o teste abaixo cobra isso).
-   * Hoje está vazio: `decide_approval_request` (20261219210000), `expire_pending_approval_requests`
+   * Hoje só `decide_commercial_approval` (20261219690000), a RPC transacional da
+   * aprovação comercial (Achado A-136); entra no types.ts no `types-sync.yml` seguinte.
+   * Antes estava vazio: `decide_approval_request` (20261219210000), `expire_pending_approval_requests`
    * e `fn_sales_outbox_payload` já estão no types.ts.
    */
+  // Etapa 165: as agregacoes por vendedor e o decide_commercial_approval ja
+  // entraram no types.ts gerado, entao nada esta pendente de migration.
   const PENDENTES_DE_MIGRATION = new Set<string>([]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {

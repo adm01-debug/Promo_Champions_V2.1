@@ -11,12 +11,17 @@ interface ChannelCredential {
   channel: ChannelKind;
   provider: ProviderKind;
   label: string | null;
-  credentials: Record<string, string>;
   from_number: string | null;
   enabled: boolean;
   verified_at: string | null;
   created_at: string;
 }
+
+// Colunas explícitas de propósito: `credentials` (jsonb) está fora do grant de
+// `authenticated` desde a etapa 094 — o token de provedor nunca chega ao
+// navegador. Pedir `*` faria a consulta falhar por permissão.
+const CREDENTIAL_COLUMNS =
+  'id, owner_id, channel, provider, label, from_number, enabled, verified_at, created_at';
 
 export const useChannelCredentials = () => {
   return useQuery({
@@ -24,7 +29,7 @@ export const useChannelCredentials = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('channel_credentials')
-        .select('*')
+        .select(CREDENTIAL_COLUMNS)
         .order('created_at', { ascending: false });
       if (error) throw error;
       // eslint-disable-next-line no-restricted-syntax
@@ -45,21 +50,25 @@ export const useCreateChannelCredential = () => {
     }) => {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) throw new Error('Not authenticated');
-      const { data, error } = await supabase
-        .from('channel_credentials')
-        .insert({
-          owner_id: auth.user.id,
-          channel: input.channel,
-          provider: input.provider,
-          label: input.label ?? null,
-          from_number: input.from_number ?? null,
-          credentials: input.credentials,
-          enabled: true,
-        })
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
+      // RPC em vez de INSERT: o valor dos campos sensíveis vai para
+      // `_internal_secrets` e a linha guarda apenas `internal:<chave>`
+      // (etapa 094). Nada de token em texto puro no banco nem no retorno.
+      /* eslint-disable no-restricted-syntax */
+      const { data, error } = await (
+        supabase.rpc as unknown as (
+          fn: string,
+          args: Record<string, unknown>
+        ) => Promise<{ data: unknown; error: { message: string } | null }>
+      )('create_channel_credential', {
+        p_channel: input.channel,
+        p_provider: input.provider,
+        p_label: input.label ?? null,
+        p_from_number: input.from_number ?? null,
+        p_secrets: input.credentials,
+      });
+      /* eslint-enable no-restricted-syntax */
+      if (error) throw new Error(error.message);
+      return data as string;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['channel-credentials'] });

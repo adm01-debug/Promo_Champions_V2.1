@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { resolveAlertRecipients } from "./alert-escalation.ts";
+import { alertFromEmail, resolveAlertRecipients } from "./alert-escalation.ts";
 
 // Em produção nem ALERT_ESCALATION_EMAIL nem ADMIN_NOTIFICATION_EMAIL estavam
 // configurados: com RESEND_API_KEY presente mas sem destinatário, a escalação
@@ -8,6 +8,7 @@ import { resolveAlertRecipients } from "./alert-escalation.ts";
 // que lê os admins do banco sem exigir secret novo.
 
 const ENV_KEYS = [
+  "ALERT_FROM_EMAIL",
   "ALERT_ESCALATION_EMAIL",
   "ADMIN_NOTIFICATION_EMAIL",
   "SUPABASE_URL",
@@ -167,6 +168,54 @@ Deno.test("resolveAlertRecipients: falha de rede não propaga exceção", async 
     assertEquals(await resolveAlertRecipients(), []);
   } finally {
     globalThis.fetch = fetchOriginal;
+    restaurarEnv(antes);
+  }
+});
+
+// Etapa 183 (achado A-107): o remetente NAO tem valor de reserva. Antes, sem
+// ALERT_FROM_EMAIL, o envio saia de `onboarding@resend.dev` — que o Resend so
+// entrega para o email da propria conta — e era registrado como "sent". Estes
+// testes travam a falha explicita.
+Deno.test("alertFromEmail: usa ALERT_FROM_EMAIL configurado, apara espacos", () => {
+  const antes = limparEnv();
+  try {
+    Deno.env.set("ALERT_FROM_EMAIL", "  Alertas <alertas@promobrindes.com.br>  ");
+    assertEquals(alertFromEmail(), "Alertas <alertas@promobrindes.com.br>");
+  } finally {
+    restaurarEnv(antes);
+  }
+});
+
+Deno.test("alertFromEmail: sem ALERT_FROM_EMAIL falha em vez de usar o remetente de teste", () => {
+  const antes = limparEnv();
+  try {
+    let erro: Error | null = null;
+    try {
+      alertFromEmail();
+    } catch (e) {
+      erro = e as Error;
+    }
+    assertEquals(erro instanceof Error, true);
+    // A mensagem precisa dizer o que configurar; "onboarding@resend.dev" so
+    // pode aparecer como explicacao do motivo, nunca como remetente devolvido.
+    assertEquals(erro!.message.includes("ALERT_FROM_EMAIL"), true);
+  } finally {
+    restaurarEnv(antes);
+  }
+});
+
+Deno.test("alertFromEmail: env vazia conta como ausente", () => {
+  const antes = limparEnv();
+  try {
+    Deno.env.set("ALERT_FROM_EMAIL", "   ");
+    let falhou = false;
+    try {
+      alertFromEmail();
+    } catch {
+      falhou = true;
+    }
+    assertEquals(falhou, true);
+  } finally {
     restaurarEnv(antes);
   }
 });

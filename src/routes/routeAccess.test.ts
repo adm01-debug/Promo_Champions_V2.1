@@ -14,6 +14,7 @@ import {
   adminOnlyRoutes,
   managerOnlyRoutes,
   canAccessPath,
+  filterItemsByAccess,
   requiredRoleFor,
 } from './routeAccess';
 import {
@@ -172,11 +173,22 @@ describe('menu lateral — nenhum item oferecido a quem não pode abrir', () => 
     expect(blockedForSales.length).toBeGreaterThan(5);
   });
 
-  it('itens de administração são exclusivos de admin', () => {
-    const sources = urlsBetween('export const adminOnlyItems', 'export const viewModes');
-    const notAdminOnly = sources.filter(url => requiredRoleFor(url) !== 'admin');
-    // Etapa 173 vai decidir se gestor também entra nesses itens; até lá, o menu
-    // só é exibido para admin, e o filtro garante que ninguém recebe link morto.
-    expect(notAdminOnly.every(url => canAccessPath(url, admin))).toBe(true);
+  it('a seção Administração nunca é oferecida a quem não pode abrir', () => {
+    // O AppSidebar renderiza a seção com filterItemsByAccess(adminOnlyItems,
+    // routeAccess): o que sobra é sempre abrível. Se algum item da lista deixar
+    // de abrir para o vendedor, a seção para ele continua vazia.
+    const filtrados = filterItemsByAccess(adminOnlyItems, nobody);
+    expect(filtrados.map(item => item.url)).toEqual([]);
+  });
+
+  it('gestor recebe na seção Administração só os itens de rota <Manager>', () => {
+    // Achado A-69 / etapa 173: a regra de negócio adotada foi não tirar acesso de
+    // ninguém — gestor continua entrando nas rotas <Manager> que já abria, e
+    // passa a ver o link delas. As rotas <Admin> não aparecem para ele.
+    const paraGestor = filterItemsByAccess(adminOnlyItems, gestor).map(item => item.url);
+    expect(paraGestor.length).toBeGreaterThan(5);
+    expect(paraGestor.every(url => requiredRoleFor(url) === 'manager')).toBe(true);
+    const paraAdmin = filterItemsByAccess(adminOnlyItems, admin).map(item => item.url);
+    expect(paraAdmin.length).toBeGreaterThan(paraGestor.length);
   });
 });

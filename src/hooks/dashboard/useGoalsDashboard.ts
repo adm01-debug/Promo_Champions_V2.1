@@ -72,8 +72,10 @@ export function useGoalsDashboard() {
             .select('salesperson_id, amount')
             .is('deleted_at', null)
             .in('status', [...WON_SALE_STATUSES])
-            .gte('created_at', monthStart.toISOString())
-            .lte('created_at', monthEnd.toISOString()),
+            // Etapa 063: a meta do mes conta a venda que fechou no mes; usar
+            // `created_at` jogava no mes corrente negocios abertos meses antes.
+            .gte('closed_at', monthStart.toISOString())
+            .lte('closed_at', monthEnd.toISOString()),
           supabase
             .from('quota_attainment_predictions')
             .select('*')
@@ -86,6 +88,19 @@ export function useGoalsDashboard() {
       if (predictionsResult.error) throw predictionsResult.error;
 
       const salespeople = salespeopleResult.data || [];
+
+      // Etapa 042 (A-122): a estimativa da tela de Metas passa a usar a taxa que
+      // o banco aplica. Antes usava `commission_rate` digitado (padrao 10) contra
+      // uma regra de 5 — o vendedor via o dobro do que recebia.
+      const { data: taxasDoBanco } = await supabase.rpc('fn_commission_rates_for_salespeople', {
+        p_ids: salespeople.map(sp => sp.id),
+      });
+      const taxaPorVendedor = new Map<string, number>(
+        ((taxasDoBanco ?? []) as { salesperson_id: string; percentage: number }[]).map(r => [
+          r.salesperson_id,
+          Number(r.percentage),
+        ])
+      );
       const goals = goalsResult.data || [];
       const sales = salesResult.data || [];
       const predictions = predictionsResult.data || [];
@@ -105,7 +120,8 @@ export function useGoalsDashboard() {
         const onTrack = projection >= goalAmount;
 
         // Commission calculations
-        const commissionRate = Number(sp.commission_rate) || 10;
+        const commissionRate =
+          taxaPorVendedor.get(sp.id) ?? (Number(sp.commission_rate) || 10);
         const currentCommission = currentSales * (commissionRate / 100);
         const projectedCommission = projection * (commissionRate / 100);
 

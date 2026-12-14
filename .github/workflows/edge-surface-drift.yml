@@ -1,0 +1,62 @@
+name: Edge Surface Drift
+
+# Etapa 161 do docs/qa/04-PLANO.md (achado A-114).
+#
+# `supabase/config.toml` declara, funcao por funcao, se o gateway exige JWT.
+# O arquivo e editado a mao e o estado real muda por deploy -- nada impedia a
+# diferenca de voltar. A medicao de 07/12/2026
+# (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md) encontrou 28 funcoes declaradas
+# abertas e apenas 7 realmente abertas.
+#
+# Compara o config.toml com a Management API, que devolve o verify_jwt efetivo
+# SEM executar nenhum handler (sondar o endpoint com POST dispararia a funcao
+# em producao). Roda por agenda porque a divergencia nasce de deploy, nao de PR.
+#
+# Modo: aviso por padrao. Ha divergencia conhecida e nao corrigida (etapa 160 e
+# decisao do dono), entao bloqueio de imediato so deixaria a CI vermelha sem
+# corrigir nada. Promover a bloqueio depois de uma semana limpa -- mesmo cuidado
+# da etapa 039.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'warn (aviso) ou block (reprova o job)'
+        type: choice
+        options: [warn, block]
+        default: warn
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/config.toml'
+      - 'scripts/check-edge-surface.mjs'
+      - 'scripts/check-edge-surface.test.mjs'
+      - '.github/workflows/edge-surface-drift.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-surface-drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: config.toml x gateway (verify_jwt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Testes do comparador (sem rede)
+        run: node --test scripts/check-edge-surface.test.mjs
+
+      # A-58: o segredo fica no step, nunca no env do job.
+      - name: Comparar superficie publica
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          node scripts/check-edge-surface.mjs \
+            --mode=${{ github.event.inputs.mode || 'warn' }}

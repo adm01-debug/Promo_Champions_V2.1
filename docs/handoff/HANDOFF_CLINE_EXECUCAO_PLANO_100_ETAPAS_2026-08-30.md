@@ -9,6 +9,25 @@
 **Branch padrão:** `main`  
 **Documento canônico do diagnóstico e plano:** [AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md](../auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md)
 
+## 0. Status consolidado (revisao de 2026-12-13)
+
+Este plano de 100 etapas foi **absorvido pelo plano de 274 etapas** (`docs/qa/04-PLANO.md`). A fonte de verdade do progresso e `docs/qa/05-PROGRESSO.md`, que hoje tem **zero etapas abertas** (167 `[x]`, 86 `[A]` com nota de bloqueio). As caixas `[ ]` das secoes abaixo sao o **registro historico do handoff original** e nao representam pendencia atual; nao as use como fila de trabalho.
+
+**Concluido com evidencia nesta arvore:**
+
+- `P002` / `P005` - `migrate-helper` removida: `supabase/functions/migrate-helper` nao existe e `supabase/config.toml:136` registra a aposentadoria (verify_jwt=false era risco).
+- `P008` / `P009` / `P031` / `P035` - contencao de `anon` virou migrations `revoke_anon` no repo; **ainda nao aplicadas em producao** (ver bloqueios).
+- `P058` / `P059` - `types.ts` regenerado e `src/integrations/supabase/contracts.test.ts` cobre `.from`/`.rpc` contra os tipos (com lista de excecoes para RPC de migration pendente).
+- `P060` - gate de drift/versao no CI: `scripts/check-migrations.mjs`, roda em `pr-checks`.
+
+**Bloqueios que so o dono resolve:**
+
+- `P001` / `P003` / `P004` / `P010` / `P051` - congelamento de releases, rotacao de chave e credenciais e baseline de estado vivo dependem de autorizacao e de **senha valida do banco**. As duas senhas do arquivo de credenciais sao recusadas pelo Postgres de producao (`password authentication failed for user "postgres"`), o que tambem impede regenerar `schema.sql` e medir `pg_stat_statements`.
+- Deploy das edge functions e aplicacao das migrations pendentes: **GitHub Actions sem runner** (`runners total_count: 0`), todos os jobs ficam `queued`.
+
+**Nao verificado nesta revisao:** `P055` (`CREATE POLICY IF NOT EXISTS`), `P061`-`P064` (typecheck/lint/testes Deno), `P083` (483 testes Playwright) e os itens de reconciliacao de dados `P021`-`P030` (exigem acesso ao banco vivo).
+
+
 ## 1. Missão do Cline
 
 Executar o plano de 100 etapas de forma incremental, verificável e reversível, preservando o design e as funcionalidades já corretas. O objetivo não é produzir uma grande reescrita nem apenas fazer o código compilar. O objetivo final é obter um sistema seguro, coerente com o banco vivo, testado e operando em produção com tráfego real dentro dos SLOs.

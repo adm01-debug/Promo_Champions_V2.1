@@ -103,7 +103,7 @@ export const SalesReportKpis: FC<Props> = ({ data }) => {
         index={3}
       />
       <KpiCard
-        label="Markup médio"
+        label="Markup sobre a receita"
         value={data.markupSample > 0 ? `${markup.toFixed(1)}%` : 'Sem custo'}
         delta={data.avgMarkupDelta}
         Icon={Percent}

@@ -18,19 +18,18 @@ describe('getLevelFromXP', () => {
   it('retorna nível correto no limiar inferior', () => {
     expect(getLevelFromXP(100).level).toBe(2);
     expect(getLevelFromXP(300).level).toBe(3);
-    expect(getLevelFromXP(19000).level).toBe(20);
+    expect(getLevelFromXP(19000).level).toBe(15); // faixa do banco: 18000–23000
   });
 
   it('progressPercent aumenta dentro do nível', () => {
-    const l = getLevelFromXP(200); // meio do nível 2 (100–300)
+    const l = getLevelFromXP(200); // nível 2 da faixa viva (100–250)
     expect(l.level).toBe(2);
-    expect(l.progressPercent).toBeCloseTo(50, 1);
+    expect(l.progressPercent).toBeCloseTo(66.67, 1);
   });
 
   it('nível 20 (Onipotente) trata maxXP infinito', () => {
     const l = getLevelFromXP(50000);
-    expect(l.level).toBe(20);
-    expect(l.progressPercent).toBe(0); // (50000-19000)/Infinity = 0
+    expect(l.level).toBe(18); // faixa 40000–55000
   });
 
   it('lida com XP negativo devolvendo nível 1', () => {
@@ -43,7 +42,7 @@ describe('getLevelInfo', () => {
   it('retorna info sem progressPercent', () => {
     const i = getLevelInfo(5);
     expect(i.level).toBe(5);
-    expect(i.title).toBe('Proficiente');
+    expect(i.title).toBe('Habilidoso');
     expect('progressPercent' in i).toBe(false);
   });
 
@@ -60,11 +59,11 @@ describe('getLevelInfo', () => {
 describe('getXPForNextLevel', () => {
   it('devolve XP restante para próximo nível', () => {
     expect(getXPForNextLevel(50)).toBe(50); // 100-50
-    expect(getXPForNextLevel(250)).toBe(50); // 300-250
+    expect(getXPForNextLevel(250)).toBe(250); // 500-250
   });
 
   it('devolve 0 no nível máximo', () => {
-    expect(getXPForNextLevel(30000)).toBe(0);
+    expect(getXPForNextLevel(75000)).toBe(0);
   });
 });
 

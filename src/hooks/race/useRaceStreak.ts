@@ -51,13 +51,15 @@ export function useRaceStreak({ salespersonId, seasonStart, seasonEnd }: Params)
     queryFn: async (): Promise<{ dates: string[] }> => {
       const { data, error } = await supabase
         .from('sales')
-        .select('created_at')
+        .select('closed_at')
         .eq('salesperson_id', salespersonId!)
         .in('status', [...WON_SALE_STATUSES])
-        .gte('created_at', seasonStart!)
-        .lte('created_at', seasonEnd!);
+        // Etapa 063: a data que aparece no calendario da corrida e a do
+        // fechamento, nao a da criacao do negocio.
+        .gte('closed_at', seasonStart!)
+        .lte('closed_at', seasonEnd!);
       if (error) throw error;
-      return { dates: (data ?? []).map(d => d.created_at as string) };
+      return { dates: (data ?? []).map(d => d.closed_at as string) };
     },
     enabled,
     staleTime: 30_000,

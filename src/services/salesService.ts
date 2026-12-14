@@ -6,7 +6,7 @@ import { SALE_STATUS_LABELS } from '@/constants';
 import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import type { PostgrestLike } from '@/lib/supabase/chunkedIn';
 import {
-  summarizeMarkup,
+  summarizeMarkupFromRevenue,
   type MarkupSummary,
   type MarkupTier,
 } from '@/lib/markupHelpers';
@@ -221,17 +221,21 @@ export const salesService = {
   /**
    * Resumo de rentabilidade da seleção atual (mesmos filtros de `getSalesPage`),
    * calculado sobre TODAS as linhas filtradas — não só a página visível.
-   * Seleciona apenas `markup_pct` e percorre janelas de `.range()`.
+   * Seleciona `markup_pct` e `amount` (o valor é necessário para ponderar o markup pela
+   * receita) e percorre janelas de `.range()`.
    */
   async getSalesMarkupSummary(filters: SalesListFilters): Promise<MarkupSummary> {
-    const rows = await fetchAllRows<{ markup_pct: number | null }>(
+    const rows = await fetchAllRows<{ markup_pct: number | null; amount: number | null }>(
       (from, to) =>
         // eslint-disable-next-line no-restricted-syntax
-        buildSalesListQuery('markup_pct', filters)
+        buildSalesListQuery('markup_pct, amount', filters)
           .order('id', { ascending: true })
-          .range(from, to) as unknown as PostgrestLike<{ markup_pct: number | null }>
+          .range(from, to) as unknown as PostgrestLike<{
+          markup_pct: number | null;
+          amount: number | null;
+        }>
     );
-    return summarizeMarkup(rows.map(r => r.markup_pct));
+    return summarizeMarkupFromRevenue(rows);
   },
 
   async createSale(input: CreateSaleInput) {

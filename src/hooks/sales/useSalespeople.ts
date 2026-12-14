@@ -53,6 +53,14 @@ function getDateRange(period: PeriodFilter): { start: Date; end: Date } {
   }
 }
 
+/** Linha de public.bi_vendas_por_status (20261220002500, etapa 165). */
+interface AgregadoStatus {
+  vendedor_id: string | null;
+  status: string;
+  deals: number;
+  valor: number;
+}
+
 export function useSalespeople() {
   return useQuery({
     queryKey: ['salespeople'],
@@ -96,20 +104,45 @@ export function useSalespeopleRanking(period: PeriodFilter = 'month') {
 
       if (goalsError) throw goalsError;
 
-      // Fetch sales for selected period
-      const { data: sales, error: salesError } = await supabase
-        .from('sales')
-        .select('*')
-        .gte('created_at', start.toISOString())
-        .lte('created_at', end.toISOString())
-        .in('status', [...WON_SALE_STATUSES]);
+      // Etapa 165 (A-24): o periodo vem agregado do banco por vendedor, em vez de
+      // baixar cada venda ganha com select('*') so para somar aqui.
+      const { data: agregado, error: salesError } = await supabase.rpc(
+        'bi_vendas_por_status' as never,
+        {
+          p_desde: start.toISOString(),
+          p_ate: end.toISOString(),
+          p_statuses: [...WON_SALE_STATUSES],
+        } as never
+      );
 
       if (salesError) throw salesError;
 
+      const vendasPorVendedor = new Map<string, { total: number; deals: number }>();
+      ((agregado ?? []) as AgregadoStatus[]).forEach(row => {
+        if (!row.vendedor_id) return;
+        const atual = vendasPorVendedor.get(row.vendedor_id) ?? { total: 0, deals: 0 };
+        atual.total += Number(row.valor);
+        atual.deals += Number(row.deals);
+        vendasPorVendedor.set(row.vendedor_id, atual);
+      });
+
+      // Etapa 042 (A-122): a comissao da lista passa a usar a mesma regra que o
+      // banco paga. Uma chamada em lote evita N RPCs para N vendedores.
+      const idsDosVendedores = (salespeople || []).map(sp => sp.id);
+      const { data: taxasDoBanco } = await supabase.rpc('fn_commission_rates_for_salespeople', {
+        p_ids: idsDosVendedores,
+      });
+      const taxaPorVendedor = new Map<string, number>(
+        ((taxasDoBanco ?? []) as { salesperson_id: string; percentage: number }[]).map(r => [
+          r.salesperson_id,
+          Number(r.percentage),
+        ])
+      );
+
       // Calculate stats for each salesperson
       const salespeopleWithStats: SalespersonWithStats[] = (salespeople || []).map(sp => {
-        const spSales = (sales || []).filter(s => s.salesperson_id === sp.id);
-        const totalSales = spSales.reduce((sum, s) => sum + Number(s.amount), 0);
+        const vendasDoVendedor = vendasPorVendedor.get(sp.id) ?? { total: 0, deals: 0 };
+        const totalSales = vendasDoVendedor.total;
         const goal = (goals || []).find(g => g.salesperson_id === sp.id);
         const goalAmount = goal ? Number(goal.goal_amount) : 0;
 
@@ -122,13 +155,14 @@ export function useSalespeopleRanking(period: PeriodFilter = 'month') {
         }
 
         const goalProgress = adjustedGoal > 0 ? (totalSales / adjustedGoal) * 100 : 0;
-        const commission = totalSales * (Number(sp.commission_rate) / 100);
+        const taxaEfetiva = taxaPorVendedor.get(sp.id) ?? Number(sp.commission_rate);
+        const commission = totalSales * (taxaEfetiva / 100);
 
         return {
           ...sp,
-          commission_rate: Number(sp.commission_rate),
+          commission_rate: taxaPorVendedor.get(sp.id) ?? Number(sp.commission_rate),
           totalSales,
-          completedSales: spSales.length,
+          completedSales: vendasDoVendedor.deals,
           goalAmount: adjustedGoal,
           goalProgress,
           commission,

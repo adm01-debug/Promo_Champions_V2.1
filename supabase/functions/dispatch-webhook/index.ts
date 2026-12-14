@@ -241,6 +241,11 @@ Deno.serve(
           error_message: errMsg,
           success,
           duration_ms: duration,
+          // Etapa 184: a primeira falha ja entra na fila de reenvio
+          // (dispatch-webhook-retry roda no cron a cada 5 min).
+          ...(success
+            ? {}
+            : { next_retry_at: new Date(Date.now() + 60_000).toISOString() }),
         });
 
         webhookUpdateOps.push(

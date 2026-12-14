@@ -63,15 +63,16 @@ describe('salesReportHelpers.buildKpis', () => {
 });
 
 describe('salesReportHelpers.buildKpis markup', () => {
-  it('ignora vendas sem custo e vendas não ganhas no markup médio', () => {
+  it('ignora vendas sem custo e vendas não ganhas no markup sobre a receita', () => {
     const kpis = buildKpis([
-      sale({ status: 'completed', amount: 100, markup_pct: 50 }),
-      sale({ status: 'completed', amount: 100, markup_pct: 30 }),
+      sale({ status: 'completed', amount: 100, markup_pct: 50, total_cost: 100 / 1.5 }),
+      sale({ status: 'completed', amount: 100, markup_pct: 30, total_cost: 100 / 1.3 }),
       sale({ status: 'completed', amount: 100, markup_pct: null }),
       sale({ status: 'pending', amount: 100, markup_pct: 999 }),
     ]);
     expect(kpis.markupSample).toBe(2);
-    expect(kpis.avgMarkup).toBe(40);
+    // 200 de receita sobre 143,59 de custo = 39,29% (não a média dos percentuais, 40%)
+    expect(kpis.avgMarkup).toBeCloseTo(39.29, 1);
   });
 
   it('retorna zero quando nenhuma venda tem custo', () => {
@@ -354,9 +355,10 @@ describe('buildMarkupSeries', () => {
     product_name: 'P',
     salesperson_id: 's1',
     markup_pct,
+    total_cost: markup_pct === null ? null : 100 / (1 + markup_pct / 100),
   });
 
-  it('agrega média diária no período semanal e usa null em buckets vazios', () => {
+  it('agrega markup sobre a receita por dia e usa null em buckets vazios', () => {
     const start = new Date('2026-07-20T00:00:00');
     const end = new Date('2026-07-26T23:59:59');
     const series = buildMarkupSeries(
@@ -370,7 +372,8 @@ describe('buildMarkupSeries', () => {
       end
     );
     expect(series).toHaveLength(7);
-    expect(series[0].value).toBe(40);
+    // 200 de receita sobre 143,59 de custo — markup sobre a receita do dia
+    expect(series[0].value).toBeCloseTo(39.29, 1);
     expect(series[0].sample).toBe(2);
     expect(series[1].value).toBeNull();
     expect(series[1].sample).toBe(0);
@@ -429,15 +432,18 @@ describe('buildMarkupRanking', () => {
       product_name: 'P',
       salesperson_id,
       markup_pct,
+      total_cost:
+        markup_pct === null ? null : amount / (1 + markup_pct / 100),
     });
 
-  it('ordena por markup médio decrescente e calcula amostra/receita', () => {
+  it('ordena por markup sobre a receita decrescente e calcula amostra/receita', () => {
     const rows = buildMarkupRanking(
       [sale('1', 'p1', 20), sale('2', 'p1', 40), sale('3', 'p2', 50, 'completed', 2000)],
       people
     );
     expect(rows.map(r => r.name)).toEqual(['Bruno', 'Ana']);
-    expect(rows[1].avgMarkup).toBe(30);
+    // 2.000 de receita sobre 1.547,62 de custo = 29,23% (não 30% da média dos percentuais)
+    expect(rows[1].avgMarkup).toBeCloseTo(29.23, 1);
     expect(rows[1].sample).toBe(2);
     expect(rows[0].revenue).toBe(2000);
   });

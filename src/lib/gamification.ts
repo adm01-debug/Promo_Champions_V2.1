@@ -1,4 +1,12 @@
 // Gamification utility functions
+//
+// Etapa 228 (A-133): as faixas de nivel viviam aqui duplicadas (0/100/300/600...)
+// e divergiam das faixas que o banco usa para liga e premiacao
+// (`public.app_config.xp.level_thresholds`, aplicadas por
+// `award_bonus_if_eligible`). Agora tudo deriva de `src/lib/xpLevels.ts`, que
+// acompanha a configuracao viva carregada por `useSalespersonXP`.
+
+import { LEVEL_INFO, LEVEL_THRESHOLDS } from '@/lib/xpLevels';
 
 interface LevelInfo {
   level: number;
@@ -9,30 +17,35 @@ interface LevelInfo {
   progressPercent: number;
 }
 
-const LEVELS = [
-  { level: 1, title: 'Iniciante', emoji: '🌱', minXP: 0, maxXP: 100 },
-  { level: 2, title: 'Aprendiz', emoji: '📚', minXP: 100, maxXP: 300 },
-  { level: 3, title: 'Praticante', emoji: '💪', minXP: 300, maxXP: 600 },
-  { level: 4, title: 'Competente', emoji: '⭐', minXP: 600, maxXP: 1000 },
-  { level: 5, title: 'Proficiente', emoji: '🔥', minXP: 1000, maxXP: 1500 },
-  { level: 6, title: 'Experiente', emoji: '💎', minXP: 1500, maxXP: 2100 },
-  { level: 7, title: 'Avançado', emoji: '🚀', minXP: 2100, maxXP: 2800 },
-  { level: 8, title: 'Expert', emoji: '👑', minXP: 2800, maxXP: 3600 },
-  { level: 9, title: 'Mestre', emoji: '🏆', minXP: 3600, maxXP: 4500 },
-  { level: 10, title: 'Lenda', emoji: '⚡', minXP: 4500, maxXP: 5500 },
-  { level: 11, title: 'Campeão', emoji: '🎯', minXP: 5500, maxXP: 6600 },
-  { level: 12, title: 'Veterano', emoji: '🛡️', minXP: 6600, maxXP: 7800 },
-  { level: 13, title: 'Elite', emoji: '💫', minXP: 7800, maxXP: 9100 },
-  { level: 14, title: 'Supremo', emoji: '🌟', minXP: 9100, maxXP: 10500 },
-  { level: 15, title: 'Imortal', emoji: '✨', minXP: 10500, maxXP: 12000 },
-  { level: 16, title: 'Titã', emoji: '⚔️', minXP: 12000, maxXP: 13600 },
-  { level: 17, title: 'Semideus', emoji: '🌙', minXP: 13600, maxXP: 15300 },
-  { level: 18, title: 'Deus', emoji: '☀️', minXP: 15300, maxXP: 17100 },
-  { level: 19, title: 'Criador', emoji: '🌈', minXP: 17100, maxXP: 19000 },
-  { level: 20, title: 'Onipotente', emoji: '👁️', minXP: 19000, maxXP: Infinity },
-];
+type LevelBase = Omit<LevelInfo, 'progressPercent'>;
+
+let ultimosThresholds: number[] | null = null;
+
+/** Recalcula `LEVELS` quando a configuracao viva de thresholds muda. */
+export function refreshLevels(): void {
+  const mesmos =
+    ultimosThresholds !== null &&
+    ultimosThresholds.length === LEVEL_THRESHOLDS.length &&
+    ultimosThresholds.every((v, i) => v === LEVEL_THRESHOLDS[i]);
+  if (mesmos) return;
+
+  ultimosThresholds = [...LEVEL_THRESHOLDS];
+  const levels: LevelBase[] = LEVEL_THRESHOLDS.map((minXP, i) => ({
+    level: i + 1,
+    title: LEVEL_INFO[i + 1]?.title ?? '',
+    emoji: LEVEL_INFO[i + 1]?.emoji ?? '',
+    minXP,
+    maxXP: LEVEL_THRESHOLDS[i + 1] ?? Infinity,
+  }));
+  LEVELS.splice(0, LEVELS.length, ...levels);
+}
+
+/** Niveis atuais (identidade estavel; o conteudo acompanha a config viva). */
+export const LEVELS: LevelBase[] = [];
+refreshLevels();
 
 export function getLevelFromXP(totalXP: number): LevelInfo {
+  refreshLevels();
   for (let i = LEVELS.length - 1; i >= 0; i--) {
     if (totalXP >= LEVELS[i].minXP) {
       const level = LEVELS[i];
@@ -53,8 +66,9 @@ export function getLevelFromXP(totalXP: number): LevelInfo {
   };
 }
 
-/** Get level info by level number (1-20). Returns LevelInfo without progressPercent. */
-export function getLevelInfo(level: number): Omit<LevelInfo, 'progressPercent'> {
+/** Get level info by level number. Returns LevelInfo without progressPercent. */
+export function getLevelInfo(level: number): LevelBase {
+  refreshLevels();
   const clampedLevel = Math.max(1, Math.min(level, LEVELS.length));
   const info = LEVELS[clampedLevel - 1];
   return {
@@ -78,5 +92,3 @@ export function formatXP(xp: number): string {
   }
   return xp.toString();
 }
-
-export { LEVELS };

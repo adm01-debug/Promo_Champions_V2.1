@@ -125,7 +125,7 @@ export const useAlerts = () => {
                 peopleWithGoals.map(p => p.id)
               )
               .in('status', [...WON_SALE_STATUSES])
-              .gte('created_at', currentMonth)
+              .gte('closed_at', currentMonth)
               .range(from, to),
           { label: 'useAlerts:monthSales' }
         );

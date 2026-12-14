@@ -24,7 +24,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const { useProspectingFunnel, PROSPECTING_FUNNEL_WINDOW_DAYS } = await import(
+const { useProspectingFunnel } = await import(
   './useProspectingFunnel'
 );
 
@@ -38,19 +38,21 @@ describe('useProspectingFunnel — fonte unica (etapa 134)', () => {
     chamadas.length = 0;
   });
 
-  it('recorta as vendas pela janela declarada', async () => {
+  it('nao recorta o funil por janela movel', async () => {
     const { result } = renderHook(() => useProspectingFunnel(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(PROSPECTING_FUNNEL_WINDOW_DAYS).toBe(90);
-    const filtro = chamadas.find(c => c.tabela === 'sales' && c.coluna === 'created_at');
-    expect(filtro).toBeDefined();
-    const dias =
-      (Date.now() - new Date(String(filtro?.valor)).getTime()) / (24 * 60 * 60 * 1000);
-    expect(Math.round(dias)).toBe(90);
+    // Etapa 134: o funil e a foto do pipeline agora. A janela movel de 90 dias
+    // cortava negociacao de ciclo longo e fazia "Fechados" desaparecer da tela.
+    expect(chamadas.filter(c => c.tabela === 'sales' && c.coluna === 'created_at')).toHaveLength(
+      0
+    );
+    const etapas = result.current.data?.map(etapa => etapa.stage);
+    expect(etapas).toHaveLength(5);
+    expect(etapas?.[0]).toBe('Leads');
+    expect(etapas?.[4]).toBe('Fechados');
   });
-
-  it('nao existe segunda copia do gancho em useSDRMetrics', () => {
-    expect('useProspectingFunnel' in sdrMetrics).toBe(false);
+  it('useSDRMetrics reexporta o gancho unico em vez de manter copia propria', () => {
+    expect(sdrMetrics.useProspectingFunnel).toBe(useProspectingFunnel);
   });
 });

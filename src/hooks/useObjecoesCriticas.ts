@@ -21,7 +21,7 @@ export function useVendasPerdidas(dias = 90) {
         .from('sales')
         .select('loss_reason, competitor_name, closed_at, created_at')
         .in('status', LOST_SALE_STATUSES)
-        .gte('created_at', desde)
+        .gte('closed_at', desde)
         .limit(1000);
       if (error) throw error;
       return (data ?? []).map(v => ({

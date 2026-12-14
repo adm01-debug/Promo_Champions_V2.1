@@ -108,11 +108,13 @@ jobs:
 
       - name: Migrations hygiene gate (check-migrations)
         run: |
-          if [ -f scripts/check-migrations.mjs ]; then
-            node scripts/check-migrations.mjs
-          else
-            echo "::warning::scripts/check-migrations.mjs ainda não existe na main (chega via PR de higiene de migrations) — gate pulado neste deploy."
+          # Arquivo ausente = ref errada/checkout incompleto, não "gate ainda não existe":
+          # ele está versionado. Pular em silêncio deixava o deploy verde sem validar.
+          if [ ! -f scripts/check-migrations.mjs ]; then
+            echo "::error::scripts/check-migrations.mjs ausente na ref validada — gate de migrations NÃO rodou."
+            exit 1
           fi
+          node scripts/check-migrations.mjs
 
   deploy:
     name: Deploy → production
@@ -131,14 +133,32 @@ jobs:
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
 
+      - name: Publicar a versão do app nas edge functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          # Etapa 158 (A-15): `supabase/functions/health` devolve
+          # Deno.env.get('APP_VERSION') — sem esta secret ele responde "dev" e
+          # fica impossível dizer qual release está no ar.
+          VERSION=$(node -p "require('./package.json').version")
+          echo "Versão do app: $VERSION"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::warning::SUPABASE_ACCESS_TOKEN ausente — APP_VERSION não publicada; health seguirá respondendo 'dev'."
+            exit 0
+          fi
+          supabase secrets set APP_VERSION="$VERSION" --project-ref usyxfpqlsspldubptrdl
+
       - name: Deploy das edge functions (requer SUPABASE_ACCESS_TOKEN)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
+          # Sem o token NADA é publicado: falhar aqui em vez de avisar e sair verde
+          # (foi assim que 182 edge functions ficaram no repo sem chegar em produção).
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "::warning::SUPABASE_ACCESS_TOKEN não configurado — deploy das edge functions fica para execução manual:"
-            echo "  supabase functions deploy --project-ref usyxfpqlsspldubptrdl"
-            exit 0
+            echo "::error::SUPABASE_ACCESS_TOKEN não configurado — nenhuma edge function foi publicada."
+            echo "Cadastre o secret no environment 'production': supabase functions deploy --project-ref usyxfpqlsspldubptrdl"
+            exit 1
           fi
           # Plano pago (teto acima de 171): deploya TODAS as edge functions do repo.
           # Descobre as functions dinamicamente (qualquer diretório com index.ts),
@@ -149,6 +169,22 @@ jobs:
             supabase functions deploy "$FN" --yes --project-ref usyxfpqlsspldubptrdl
           done
           echo "::notice::Deploy dinâmico: subiu todas as edge functions presentes no repo. Remova do diretório as obsoletas para não re-deployá-las."
+      # Etapa 158 (A-15): o `health` responde `version: "dev"` desde sempre, entao
+      # ninguem sabe qual codigo esta no ar. A versao sai do package.json do commit
+      # que esta sendo publicado; `health` le `APP_VERSION` e o front ja carrega a
+      # mesma string no <meta name="app-version">.
+      - name: Publicar a versao para o `health`
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::warning::SUPABASE_ACCESS_TOKEN ausente — APP_VERSION nao publicado"
+            exit 0
+          fi
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          echo "APP_VERSION=$APP_VERSION"
+          supabase secrets set "APP_VERSION=$APP_VERSION" --project-ref usyxfpqlsspldubptrdl
+
       - name: Conferir migrations pendentes no ledger (DDL entra pelo apply-migration)
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -182,18 +218,28 @@ jobs:
           echo "Se a tag foi criada a partir de main, o sync automático já cobre."
           echo "Caso contrário, confirme o deploy no painel da Vercel."
 
-      # 'health' é deployada junto (deploy dinâmico de todas) e deve responder 200.
-      # HTTP diferente de 200 aqui é falha real de deploy — os passos abaixo avisam.
+      # Etapa 249 (A-60): este check tratava falha pós-deploy como informativa
+      # (`::warning::` e sai verde). É a última barreira antes de o dono
+      # considerar o deploy bom, então agora REPROVA — com três tentativas
+      # curtas antes, para não virar alarme falso por cold start/transiência.
+      # A rota é estática (`health` só lê APP_VERSION), não depende de dado.
       - name: Post-deploy health check (edge function 'health')
         run: |
           URL="https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/health"
-          CODE=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 20 "$URL" || true)
+          CODE="000"
+          for tentativa in 1 2 3; do
+            CODE=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 20 "$URL" || true)
+            if [ "$CODE" = "200" ]; then break; fi
+            echo "Tentativa $tentativa/3: HTTP $CODE — aguardando 10s"
+            sleep 10
+          done
           cat /tmp/health.json 2>/dev/null || true
           if [ "$CODE" = "200" ]; then
             echo "Health check OK ($CODE)"
-          else
-            echo "::warning::Health check retornou HTTP $CODE — a function 'health' agora é deployada (deploy dinâmico de todas); HTTP diferente de 200 é falha real."
+            exit 0
           fi
+          echo "::error::Health check retornou HTTP $CODE após 3 tentativas — o deploy NÃO está bom. 'health' é deployada pelo deploy dinâmico de todas as functions; HTTP diferente de 200 é falha real."
+          exit 1
 
       - name: Resumo do deploy
         run: |

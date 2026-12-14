@@ -4,24 +4,24 @@ import { renderHook } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-let salesRows: Array<{
-  amount: number | null;
-  product_name: string | null;
-  client_name: string | null;
-  client_id?: string | null;
-  status: string;
+// Linhas de public.bi_abc_vendas: { eixo, rotulo, receita }.
+let agregadoRows: Array<{ eixo: 'produto' | 'cliente'; rotulo: string; receita: number }> = [];
+// Linhas de public.bi_abc_janelas: { janela, rotulo, receita, ancora }.
+let janelaRows: Array<{
+  janela: 'recente' | 'anterior';
+  rotulo: string;
+  receita: number;
+  ancora: string | null;
 }> = [];
-
 let clientRows: Array<{ id: string; name: string }> = [];
 
-// O mock despacha por tabela: antes devolvia as vendas para qualquer `from()`,
-// então a consulta a `clients` recebia vendas e o agrupamento por client_id
-// nunca era exercitado.
+// A agregacao passou a vir do banco (etapa 164): o mock despacha por tabela,
+// porque antes ele devolvia as vendas para qualquer `from()` e a consulta a
+// `clients` recebia vendas.
 vi.mock('@/integrations/supabase/client', () => {
   const makeQuery = (rows: () => unknown[]) => {
     const query = {
       select: () => query,
-      in: () => query,
       then: (resolve: (value: { data: unknown[]; error: null }) => unknown) =>
         Promise.resolve({ data: rows(), error: null }).then(resolve),
     };
@@ -29,8 +29,11 @@ vi.mock('@/integrations/supabase/client', () => {
   };
   return {
     supabase: {
-      from: (table: string) =>
-        table === 'clients' ? makeQuery(() => clientRows) : makeQuery(() => salesRows),
+      from: (table: string) => {
+        if (table === 'bi_abc_vendas') return makeQuery(() => agregadoRows);
+        if (table === 'bi_abc_janelas') return makeQuery(() => janelaRows);
+        return makeQuery(() => clientRows);
+      },
     },
   };
 });
@@ -43,18 +46,22 @@ function wrapper({ children }: { children: ReactNode }) {
   return createElement(QueryClientProvider, { client }, children);
 }
 
+/** Soma uma linha por cliente, como a view faz. */
+const clientes = (...linhas: Array<[string, number]>) =>
+  linhas.map(([rotulo, receita]) => ({ eixo: 'cliente' as const, rotulo, receita }));
+
 describe('useABCAnalysis', () => {
   beforeEach(() => {
-    salesRows = [];
+    agregadoRows = [];
+    janelaRows = [];
     clientRows = [];
   });
 
-  it('calcula a concentração dos maiores clientes a partir das vendas reais', async () => {
-    salesRows = [
-      { amount: 500, product_name: 'Caneca', client_name: 'Cliente 1', status: 'won' },
-      { amount: 300, product_name: 'Caneta', client_name: 'Cliente 2', status: 'won' },
-      { amount: 100, product_name: 'Caneta', client_name: 'Cliente 3', status: 'won' },
-      { amount: 100, product_name: 'Boné', client_name: 'Cliente 4', status: 'won' },
+  it('calcula a concentração dos maiores clientes a partir da agregação do banco', async () => {
+    agregadoRows = [
+      { eixo: 'produto', rotulo: 'Caneca', receita: 500 },
+      { eixo: 'produto', rotulo: 'Caneta', receita: 400 },
+      ...clientes(['c1', 500], ['c2', 300], ['c3', 100], ['c4', 100]),
     ];
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
@@ -71,9 +78,7 @@ describe('useABCAnalysis', () => {
   });
 
   it('não devolve insights, movimentações nem automações fictícias', async () => {
-    salesRows = [
-      { amount: 200, product_name: 'Caneca', client_name: 'Cliente 1', status: 'won' },
-    ];
+    agregadoRows = clientes(['c1', 200]);
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -87,12 +92,9 @@ describe('useABCAnalysis', () => {
   });
 
   it('concentração até o limiar documentado é informativa, não alerta', async () => {
-    salesRows = Array.from({ length: 10 }, (_, i) => ({
-      amount: 100,
-      product_name: 'Caneca',
-      client_name: `Cliente ${i + 1}`,
-      status: 'won',
-    }));
+    agregadoRows = clientes(
+      ...Array.from({ length: 10 }, (_, i) => [`c${i}`, 100] as [string, number])
+    );
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -109,12 +111,9 @@ describe('useABCAnalysis', () => {
 
   it('exatamente no limiar de 50% ainda é info', async () => {
     // 6 clientes iguais: top 3 = 300 de 600 → 50,0% (não excede o limiar).
-    salesRows = Array.from({ length: 6 }, (_, i) => ({
-      amount: 100,
-      product_name: 'Caneca',
-      client_name: `Cliente ${i + 1}`,
-      status: 'won',
-    }));
+    agregadoRows = clientes(
+      ...Array.from({ length: 6 }, (_, i) => [`c${i}`, 100] as [string, number])
+    );
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -127,27 +126,13 @@ describe('useABCAnalysis', () => {
 
   it('clientes distintos com o mesmo nome não são fundidos', async () => {
     // O bug corrigido: client_name repetido colapsava clientes diferentes num
-    // só grupo e inflava a concentração.
+    // só grupo e inflava a concentração. A identidade vem de client_id, que é
+    // a chave que a view devolve em `rotulo`.
     clientRows = [
       { id: 'c1', name: 'Cliente Demo' },
       { id: 'c2', name: 'Cliente Demo' },
     ];
-    salesRows = [
-      {
-        amount: 600,
-        product_name: 'Caneca',
-        client_name: 'Cliente Demo',
-        client_id: 'c1',
-        status: 'won',
-      },
-      {
-        amount: 400,
-        product_name: 'Caneca',
-        client_name: 'Cliente Demo',
-        client_id: 'c2',
-        status: 'won',
-      },
-    ];
+    agregadoRows = clientes(['c1', 600], ['c2', 400]);
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -158,22 +143,7 @@ describe('useABCAnalysis', () => {
 
   it('mesmo cliente com nomes divergentes vira um grupo, rotulado pelo cadastro', async () => {
     clientRows = [{ id: 'c1', name: 'Nome do Cadastro' }];
-    salesRows = [
-      {
-        amount: 300,
-        product_name: 'Caneca',
-        client_name: 'Apelido A',
-        client_id: 'c1',
-        status: 'won',
-      },
-      {
-        amount: 200,
-        product_name: 'Caneca',
-        client_name: 'Apelido B',
-        client_id: 'c1',
-        status: 'won',
-      },
-    ];
+    agregadoRows = clientes(['c1', 500]);
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -185,24 +155,9 @@ describe('useABCAnalysis', () => {
     });
   });
 
-  it('venda sem client_id continua agrupada pelo nome', async () => {
+  it('venda sem client_id é rotulada pelo nome e a receita é a soma da curva', async () => {
     clientRows = [{ id: 'c1', name: 'Com Cadastro' }];
-    salesRows = [
-      {
-        amount: 400,
-        product_name: 'Caneca',
-        client_name: 'Com Cadastro',
-        client_id: 'c1',
-        status: 'won',
-      },
-      {
-        amount: 100,
-        product_name: 'Caneca',
-        client_name: 'Sem Cadastro',
-        client_id: null,
-        status: 'won',
-      },
-    ];
+    agregadoRows = clientes(['c1', 400], ['name:Sem Cadastro', 100]);
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -212,6 +167,34 @@ describe('useABCAnalysis', () => {
       'Sem Cadastro',
     ]);
     expect(result.current.data?.totalRevenue).toBe(500);
+  });
+
+  it('as janelas só ganham rótulo quando as duas têm dado', async () => {
+    agregadoRows = clientes(['c1', 400]);
+    janelaRows = [{ janela: 'recente', rotulo: 'c1', receita: 400, ancora: '2026-03-10T12:00:00Z' }];
+
+    const { result } = renderHook(() => useABCAnalysis(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    // Só a recente tem dado: sem comparação, sem rótulo.
+    expect(result.current.data?.clientsRecentWindow).toHaveLength(1);
+    expect(result.current.data?.clientsPreviousWindow).toEqual([]);
+    expect(result.current.data?.windowLabel).toBe('');
+  });
+
+  it('com as duas janelas preenchidas, o rótulo vem da âncora publicada pela view', async () => {
+    agregadoRows = clientes(['c1', 400]);
+    janelaRows = [
+      { janela: 'recente', rotulo: 'c1', receita: 400, ancora: '2026-03-10T12:00:00Z' },
+      { janela: 'anterior', rotulo: 'c1', receita: 250, ancora: '2026-03-10T12:00:00Z' },
+    ];
+
+    const { result } = renderHook(() => useABCAnalysis(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const esperado = new Date(Date.parse('2026-03-10T12:00:00Z') - 1).toLocaleDateString('pt-BR');
+    expect(result.current.data?.windowLabel).toBe(`365 dias até ${esperado}`);
+    expect(result.current.data?.clientsPreviousWindow[0]?.revenue).toBe(250);
   });
 
   it('sem vendas, não gera nenhum insight', async () => {

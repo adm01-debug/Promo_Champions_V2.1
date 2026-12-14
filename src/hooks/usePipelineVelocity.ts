@@ -44,16 +44,16 @@ export function usePipelineVelocity() {
           .lte('entered_at', monthEnd.toISOString()),
         supabase
           .from('sales')
-          .select('id, salesperson_id, amount, status, created_at')
+          .select('id, salesperson_id, amount, status, closed_at')
           .in('status', [...WON_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+          .gte('closed_at', monthStart.toISOString())
+          .lte('closed_at', monthEnd.toISOString()),
         supabase
           .from('sales')
           .select('id, salesperson_id, status')
           .in('status', [...LOST_SALE_STATUSES])
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+          .gte('closed_at', monthStart.toISOString())
+          .lte('closed_at', monthEnd.toISOString()),
       ]);
 
       if (spResult.error) throw spResult.error;

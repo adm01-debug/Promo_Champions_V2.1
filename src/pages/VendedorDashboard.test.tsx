@@ -49,3 +49,14 @@ describe('Painel do vendedor — identificador da URL', () => {
     await waitFor(() => expect(consultas.tabelas[0]).toBe('salespeople'));
   });
 });
+
+// Etapa 115 (A-82): o painel passou a depender de useAuth/useUserRoles para
+// decidir o acesso. Este suite cobre a validacao do identificador, entao o
+// acesso e concedido como admin para nao depender de sessao real.
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ salesperson: null, isLoading: false }),
+}));
+
+vi.mock('@/hooks/useUserRoles', () => ({
+  useUserRoles: () => ({ isAdminOrManager: true, isLoadingCurrentRole: false }),
+}));

@@ -65,7 +65,7 @@ function kpis(doc: jsPDF, data: SalesReportData, startY: number): number {
       delta: data.current.conversionRateDelta,
     },
     {
-      label: 'Markup médio',
+      label: 'Markup s/ receita',
       value:
         data.current.markupSample > 0
           ? `${data.current.avgMarkup.toFixed(1)}%`
@@ -238,7 +238,7 @@ export async function generateSalesReportPdf(
     } else {
       autoTable(doc, {
         startY: 142,
-        head: [['#', 'Vendedor', 'Markup médio', 'Vendas', 'Receita']],
+        head: [['#', 'Vendedor', 'Markup s/receita', 'Vendas', 'Receita']],
         body: rankingRows.map((r, i) => [
           String(i + 1),
           r.name,

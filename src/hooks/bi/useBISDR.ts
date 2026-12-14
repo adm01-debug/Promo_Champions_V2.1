@@ -8,6 +8,7 @@ import {
 } from '@/hooks/bi/useBIFilters';
 import { differenceInDays } from 'date-fns';
 import { transformBISDRData } from '@/hooks/bi/useBISDRTransformers';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 export interface BISDRData {
   totalLeadsGenerated: number;
@@ -143,19 +144,25 @@ export function useBISDR({ dateRange, salespersonId }: UseBISDROptions) {
       ]);
 
       const allSDRs = allSDRsRes.data || [];
-      const { data: allSDRSales } = await supabase
-        .from('sales')
-        .select('salesperson_id')
-        .gte('created_at', dateRange.start.toISOString())
-        .lte('created_at', dateRange.end.toISOString())
-        // chunked-in-safe: allSDRs derivado de is_active (~50)
-        .in(
-          'salesperson_id',
-          allSDRs.map(s => s.id)
-        );
+      // Uma venda por linha: o periodo pode passar do teto de ~1000 do
+      // PostgREST, e o corte silencioso encolheria a contagem por SDR.
+      const allSDRSales = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('sales')
+            .select('salesperson_id')
+            .gte('created_at', dateRange.start.toISOString())
+            .lte('created_at', dateRange.end.toISOString())
+            .in(
+              'salesperson_id',
+              allSDRs.map(s => s.id)
+            )
+            .range(from, to),
+        { label: 'useBISDR:allSDRSales' }
+      );
 
       const sdrSalesCounts: Record<string, number> = {};
-      (allSDRSales || []).forEach(s => {
+      allSDRSales.forEach(s => {
         if (s.salesperson_id)
           sdrSalesCounts[s.salesperson_id] = (sdrSalesCounts[s.salesperson_id] || 0) + 1;
       });

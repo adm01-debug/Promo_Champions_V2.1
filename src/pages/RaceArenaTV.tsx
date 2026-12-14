@@ -1,12 +1,17 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RaceArena as Arena, RaceCommentaryPanel } from '@/components/race';
+import {
+  RaceArena as Arena,
+  RaceCommentaryPanel,
+  TrackWeatherOverlay,
+} from '@/components/race';
 import { useRaceSeasonByRole, type RoleType } from '@/hooks/race/useRaceSeasonByRole';
 import { useRaceLeaderboard } from '@/hooks/race/useRaceLeaderboard';
 import { useRaceEvents } from '@/hooks/race/useRaceEvents';
 import { useRaceCommentary } from '@/hooks/race/useRaceCommentary';
 import { useRaceViewTelemetry } from '@/hooks/race/useRaceViewTelemetry';
+import { useTrackConditions } from '@/hooks/race/useTrackConditions';
 import { differenceInSeconds, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Trophy, Flag } from 'lucide-react';
@@ -31,6 +36,12 @@ function TvPista({ roleType }: { roleType: RoleType }) {
     recentEvents: events,
     secondsToEnd,
     enabled: !!season,
+  });
+
+  const trackConditions = useTrackConditions({
+    events,
+    leaderboard,
+    seasonStart: season?.start_date,
   });
 
   const top5 = leaderboard.slice(0, 5);
@@ -92,7 +103,10 @@ function TvPista({ roleType }: { roleType: RoleType }) {
 
       {/* Pista grande */}
       <div className="col-span-9 relative">
-        <Arena cars={leaderboard} />
+        <Arena
+          cars={leaderboard}
+          weatherOverlay={<TrackWeatherOverlay condition={trackConditions.condition} />}
+        />
         {season && (
           <div className="absolute top-4 right-4 px-4 py-2 rounded-full bg-card/80 backdrop-blur border border-border flex items-center gap-2">
             <Flag className="w-4 h-4 text-primary" />
