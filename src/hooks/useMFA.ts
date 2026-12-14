@@ -242,9 +242,10 @@ export const useMFA = () => {
       if (!uid) return false;
 
       try {
-        // Grava o telefone e o código (`setup_sms_mfa`), depois dispara a
-        // entrega. Antes só a RPC rodava e a tela anunciava "código enviado"
-        // sem que nada saísse do servidor.
+        // Grava o telefone (`setup_sms_mfa`), depois dispara a entrega. A RPC
+        // nao gera codigo: quem gera e `gerar_codigo_sms_mfa`, chamada pela
+        // function de entrega. Antes o setup gravava um codigo e a entrega
+        // recusava por "aguarde 60 s", entao o SMS nunca saia.
         const { data, error } = await supabase.rpc('setup_sms_mfa', {
           p_phone: phoneNumber,
         });
