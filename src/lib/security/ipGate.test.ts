@@ -8,25 +8,22 @@ import {
 
 interface Cenario {
   ip?: unknown;
-  erroIp?: Error;
-  bloqueado?: boolean;
-  liberado?: boolean;
-  erroRpc?: Error;
+  bloqueado?: unknown;
+  liberado?: unknown;
+  erro?: Error;
 }
 
-/** Cliente falso: `invoke`/`rpc` sao espiões, entao o teste tambem confere as chamadas. */
+/** Cliente falso: `invoke` e espiao, entao o teste tambem confere a chamada. */
 function clienteFalso(c: Cenario = {}) {
-  const invoke = vi.fn(async (_nome: 'get-client-ip') => ({
-    data: 'ip' in c ? { ip: c.ip } : { ip: '203.0.113.9' },
-    error: c.erroIp ?? null,
+  const invoke = vi.fn(async (_nome: 'ip-gate') => ({
+    data: {
+      ip: 'ip' in c ? c.ip : '203.0.113.9',
+      bloqueado: 'bloqueado' in c ? c.bloqueado : false,
+      liberadoPorWhitelist: 'liberado' in c ? c.liberado : false,
+    },
+    error: c.erro ?? null,
   }));
-  const rpc = vi.fn(
-    async (nome: 'is_ip_blocked' | 'is_ip_whitelisted', _args: { check_ip: string }) => ({
-      data: nome === 'is_ip_blocked' ? Boolean(c.bloqueado) : Boolean(c.liberado),
-      error: c.erroRpc ?? null,
-    })
-  );
-  return { functions: { invoke }, rpc };
+  return { functions: { invoke } };
 }
 
 describe('ipUtilizavel', () => {
@@ -61,12 +58,7 @@ describe('checarPortaoDeIp', () => {
       ip: '198.51.100.7',
       verificado: true,
     });
-    expect(cliente.rpc).toHaveBeenCalledWith('is_ip_blocked', {
-      check_ip: '198.51.100.7',
-    });
-    expect(cliente.rpc).toHaveBeenCalledWith('is_ip_whitelisted', {
-      check_ip: '198.51.100.7',
-    });
+    expect(cliente.functions.invoke).toHaveBeenCalledWith('ip-gate');
   });
 
   it('libera IP bloqueado que esta na whitelist', async () => {
@@ -85,28 +77,38 @@ describe('checarPortaoDeIp', () => {
     });
   });
 
-  it('nao consulta o banco quando o gateway nao informa o IP', async () => {
+  it('devolve IP apara espacos e mantem o resultado', async () => {
+    const cliente = clienteFalso({ ip: '  198.51.100.8  ', bloqueado: true });
+    await expect(checarPortaoDeIp(cliente)).resolves.toMatchObject({
+      bloqueado: true,
+      ip: '198.51.100.8',
+    });
+  });
+
+  it('falha aberta quando o gateway nao informa o IP', async () => {
     const cliente = clienteFalso({ ip: 'unknown' });
     await expect(checarPortaoDeIp(cliente)).resolves.toEqual({
       bloqueado: false,
       ip: null,
       verificado: false,
     });
-    expect(cliente.rpc).not.toHaveBeenCalled();
   });
 
   it('falha aberta quando a edge function responde erro', async () => {
-    const cliente = clienteFalso({ erroIp: new Error('gateway fora') });
+    const cliente = clienteFalso({ erro: new Error('gateway fora') });
     await expect(checarPortaoDeIp(cliente)).resolves.toMatchObject({
       bloqueado: false,
       verificado: false,
     });
   });
 
-  it('falha aberta quando a RPC responde erro', async () => {
-    const cliente = clienteFalso({ bloqueado: true, erroRpc: new Error('rpc fora') });
-    await expect(checarPortaoDeIp(cliente)).resolves.toMatchObject({
+  it('nao bloqueia quando o corpo vem vazio', async () => {
+    const cliente: ClienteDoPortaoIp = {
+      functions: { invoke: async () => ({ data: null, error: null }) },
+    };
+    await expect(checarPortaoDeIp(cliente)).resolves.toEqual({
       bloqueado: false,
+      ip: null,
       verificado: false,
     });
   });
@@ -114,7 +116,6 @@ describe('checarPortaoDeIp', () => {
   it('falha aberta quando a checagem estoura o tempo limite', async () => {
     const cliente: ClienteDoPortaoIp = {
       functions: { invoke: () => new Promise<never>(() => {}) },
-      rpc: vi.fn(async () => ({ data: false, error: null })),
     };
     await expect(checarPortaoDeIp(cliente, 5)).resolves.toMatchObject({
       bloqueado: false,

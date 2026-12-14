@@ -1,14 +1,14 @@
 /**
  * Portao de IP no login (uma unica chamada de I/O por checagem).
  *
- * Fonte unica da regra: `is_ip_blocked` + `is_ip_whitelisted` no banco. O IP do
- * cliente vem da edge function `get-client-ip` (ela le x-forwarded-for do
- * gateway; o navegador nao tem esse dado).
+ * Fonte unica da regra: `is_ip_blocked` + `is_ip_whitelisted` no banco, lidas
+ * pela edge function `ip-gate` (o navegador nao tem acesso a essas RPCs e nao
+ * conhece o proprio IP publico; ver supabase/functions/ip-gate/index.ts).
  *
  * Falha aberta por decisao explicita: se a checagem nao concluir em
- * `TEMPO_LIMITE_MS` (rede, gateway, RPC), o login NAO e bloqueado. Derrubar o
+ * `TEMPO_LIMITE_MS` (rede, gateway, banco), o login NAO e bloqueado. Derrubar o
  * login inteiro por indisponibilidade de um controle auxiliar seria pior que o
- * risco que ele cobre — e o bloqueio por tentativas (`lockoutPolicy`, aplicado
+ * risco que ele cobre - e o bloqueio por tentativas (`lockoutPolicy`, aplicado
  * no banco) continua valendo.
  */
 
@@ -19,7 +19,7 @@ export interface ResultadoPortaoIp {
   verificado: boolean;
 }
 
-/** Valor devolvido por `get-client-ip` quando o gateway nao informa o IP. */
+/** Valor devolvido pelo gateway quando nao informa o IP. */
 export const IP_DESCONHECIDO = 'unknown';
 
 export const TEMPO_LIMITE_MS = 2000;
@@ -27,17 +27,11 @@ export const TEMPO_LIMITE_MS = 2000;
 export const MENSAGEM_IP_BLOQUEADO =
   'Acesso bloqueado para este endereco de rede. Fale com o administrador.';
 
-/** Cliente minimo necessario — evita acoplar o modulo ao tipo gerado do banco. */
+/** Cliente minimo necessario - evita acoplar o modulo ao tipo gerado do banco. */
 export interface ClienteDoPortaoIp {
   functions: {
-    invoke: (
-      nome: 'get-client-ip'
-    ) => PromiseLike<{ data: unknown; error: Error | null }>;
+    invoke: (nome: 'ip-gate') => PromiseLike<{ data: unknown; error: Error | null }>;
   };
-  rpc: (
-    nome: 'is_ip_blocked' | 'is_ip_whitelisted',
-    args: { check_ip: string }
-  ) => PromiseLike<{ data: unknown; error: Error | null }>;
 }
 
 /** IP utilizavel: presente, nao vazio e diferente do sentinela do gateway. */
@@ -67,8 +61,14 @@ async function comTempoLimite<T>(promessa: PromiseLike<T>, ms: number): Promise<
   }
 }
 
+interface CorpoDoPortaoIp {
+  ip?: unknown;
+  bloqueado?: unknown;
+  liberadoPorWhitelist?: unknown;
+}
+
 /**
- * Consulta o IP do cliente e devolve se o login deve ser recusado.
+ * Consulta o resultado do portao para o IP do chamador.
  * Nunca lanca: qualquer falha vira `{ bloqueado: false, verificado: false }`.
  */
 export async function checarPortaoDeIp(
@@ -81,25 +81,21 @@ export async function checarPortaoDeIp(
     verificado: false,
   };
   try {
-    const respostaIp = await comTempoLimite(
-      cliente.functions.invoke('get-client-ip'),
+    const resposta = await comTempoLimite(
+      cliente.functions.invoke('ip-gate'),
       tempoLimiteMs
     );
-    if (respostaIp.error) return semChecagem;
+    if (resposta.error) return semChecagem;
 
-    const corpo = respostaIp.data as { ip?: unknown } | null;
-    const ip = corpo?.ip;
-    if (!ipUtilizavel(ip)) return semChecagem;
-
-    const [bloqueio, whitelist] = await Promise.all([
-      comTempoLimite(cliente.rpc('is_ip_blocked', { check_ip: ip }), tempoLimiteMs),
-      comTempoLimite(cliente.rpc('is_ip_whitelisted', { check_ip: ip }), tempoLimiteMs),
-    ]);
-    if (bloqueio.error || whitelist.error) return semChecagem;
+    const corpo = resposta.data as CorpoDoPortaoIp | null;
+    if (!ipUtilizavel(corpo?.ip)) return semChecagem;
 
     return {
-      bloqueado: decidirBloqueioDeIp(bloqueio.data === true, whitelist.data === true),
-      ip,
+      bloqueado: decidirBloqueioDeIp(
+        corpo.bloqueado === true,
+        corpo.liberadoPorWhitelist === true
+      ),
+      ip: corpo.ip.trim(),
       verificado: true,
     };
   } catch {
