@@ -244,3 +244,11 @@
 # 20261209050000). Registrada aqui para o drift nao ficar cego; a versao mais
 # nova roda de novo e e idempotente.
 20261208540000
+# 14/12/2026: a mudanca real (trigger tr_territory_conquest, funcao
+# private.handle_territory_conquest e a view coaching_impact_metrics) esta em
+# producao desde 08/12 sob a versao 20261208540000 (statements NULL no ledger).
+# O arquivo 20261219630000_conquista_e_conversao_usam_deal_status.sql e
+# reconciliacao retroativa: reproduz o estado real para replay limpo e corrige a
+# divergencia do 20261209050000 (que grava a funcao inline). Registrada aqui para
+# o drift nao ficar cego; a versao roda de novo e e idempotente.
+20261219630000
