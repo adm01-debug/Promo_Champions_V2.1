@@ -53,11 +53,11 @@ export function SellerMapPanel() {
     );
   }
 
-  const vincular = (email: string, source: string) => {
+  const vincular = (email: string, source: string, externalId?: string) => {
     const salespersonId = escolha[`${source}::${email}`];
     if (!salespersonId) return;
     link.mutate(
-      { externalEmail: email, externalSource: source, salespersonId },
+      { externalEmail: email, externalSource: source, salespersonId, externalId },
       {
         onSuccess: () =>
           setEscolha(prev => {
@@ -136,7 +136,9 @@ export function SellerMapPanel() {
                     <Button
                       size="sm"
                       disabled={!escolha[chave] || link.isPending}
-                      onClick={() => vincular(p.external_email, p.external_source)}
+                      onClick={() =>
+                        vincular(p.external_email, p.external_source, p.external_id)
+                      }
                     >
                       <Link2 className="h-4 w-4 mr-2" />
                       Vincular
@@ -192,6 +194,7 @@ export function SellerMapPanel() {
                           externalEmail: row.external_email ?? row.external_id,
                           externalSource: row.external_source,
                           salespersonId: v,
+                          externalId: row.external_id,
                         });
                       })}
                     </TableCell>

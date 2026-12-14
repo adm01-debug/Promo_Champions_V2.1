@@ -18,11 +18,26 @@ export interface UnmappedSeller {
   external_email: string;
   external_source: string;
   quotes: number;
+  /**
+   * Chave usada pelo CRM para achar o dono do orçamento: o id do vendedor no
+   * sistema externo (`raw_payload.seller_id`) quando a carga traz o id; no
+   * legado é o próprio e-mail.
+   */
+  external_id: string;
 }
 
 /** Chave única da tabela: (external_source, external_id). */
 const chave = (source: string, externalId: string) =>
   `${source}::${externalId.toLowerCase()}`;
+
+/** Id do vendedor guardado no espelho da carga recebida, se houver. */
+function idExterno(raw: unknown): string | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = (raw as { seller_id?: unknown }).seller_id;
+  if (typeof id !== 'string') return null;
+  const limpo = id.trim().toLowerCase();
+  return limpo.length > 0 ? limpo : null;
+}
 
 /** De-para `external_seller_map` com o nome do vendedor do CRM resolvido. */
 export function useExternalSellerMap() {
@@ -79,7 +94,7 @@ export function useUnmappedInboundSellers() {
     queryFn: async (): Promise<UnmappedSeller[]> => {
       const { data: inbound, error } = await supabase
         .from('quotes_inbound')
-        .select('seller_email, source')
+        .select('seller_email, source, raw_payload')
         .not('seller_email', 'is', null)
         .order('received_at', { ascending: false })
         .limit(500);
@@ -98,12 +113,18 @@ export function useUnmappedInboundSellers() {
       (inbound ?? []).forEach(q => {
         const email = (q.seller_email ?? '').toLowerCase().trim();
         if (!email) return;
-        const k = chave(q.source, email);
+        // A RPC `sync_quote_from_webhook` procura o dono por
+        // `external_id = quote.seller_id` — o id do vendedor no sistema
+        // externo. Vincular pelo e-mail criava linha que a RPC nunca achava.
+        const externoId = idExterno(q.raw_payload) ?? email;
+        const k = chave(q.source, externoId);
         if (jaMapeado.has(k)) return;
+        if (externoId !== email && jaMapeado.has(chave(q.source, email))) return;
         const atual = contagem.get(k);
         if (atual) atual.quotes += 1;
         else
           contagem.set(k, {
+            external_id: externoId,
             external_email: email,
             external_source: q.source,
             quotes: 1,
@@ -123,15 +144,19 @@ export function useLinkExternalSeller() {
       externalEmail,
       externalSource,
       salespersonId,
+      externalId,
     }: {
       externalEmail: string;
       externalSource: string;
       salespersonId: string;
+      /** Id do vendedor no sistema externo; sem ele o e-mail é a chave. */
+      externalId?: string;
     }) => {
       const email = externalEmail.toLowerCase().trim();
+      const id = (externalId ?? email).toLowerCase().trim();
       const { error } = await supabase.from('external_seller_map').upsert(
         {
-          external_id: email,
+          external_id: id,
           external_source: externalSource,
           external_email: email,
           salesperson_id: salespersonId,
