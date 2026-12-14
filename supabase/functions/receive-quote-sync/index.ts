@@ -22,6 +22,7 @@ import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { ehUrlPdfDoProjeto } from "../_shared/quote-pdf-url.ts";
+import { statusPermitidoNaSincronizacao } from "./status-oficial.ts";
 
 const encoder = new TextEncoder();
 const MAX_WEBHOOK_BODY_BYTES = 240 * 1024;
@@ -247,12 +248,21 @@ async function handleV4(
   if (quoteRow.total_value === undefined) quoteRow.total_value = 0;
 
   const { data: existing, error: selErr } = await supabase
-    .from("quotes").select("id").eq("external_quote_id", externalQuoteId).maybeSingle();
+    .from("quotes").select("id, status").eq("external_quote_id", externalQuoteId).maybeSingle();
   if (selErr) {
     await releaseDedupeReservation(supabase, dedupeReservationId);
     await logInbound(supabase, { status: "lookup_failed", http_status: 500, event, correlation_key, external_quote_id: externalQuoteId, error_message: selErr.message, payload: parsed, source: "v4" });
     return json(req, { error: "lookup_failed", details: selErr.message }, 500);
   }
+
+  // Status oficial (aprovado/recusado/convertido) é do Champions: o V4 não grava.
+  const statusPermitido = statusPermitidoNaSincronizacao(
+    quoteRow.status,
+    (existing as { status?: string | null } | null)?.status ?? null,
+    Boolean(existing?.id),
+  );
+  if (statusPermitido === undefined) delete quoteRow.status;
+  else quoteRow.status = statusPermitido;
 
   type SyncedQuote = { id: string; external_quote_id: string; status: string };
   let upserted: SyncedQuote | null = null;
