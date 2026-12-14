@@ -11,7 +11,7 @@
     "jsr:@std/path@^1.1.5": "1.1.6",
     "npm:@axe-core/playwright@^4.14.1": "4.14.1_playwright-core@1.65.2",
     "npm:@commitlint/cli@^21.2.4": "21.2.4_typescript@7.0.2",
-    "npm:@commitlint/config-conventional@^21.2.3": "21.2.4",
+    "npm:@commitlint/config-conventional@^21.3.0": "21.3.0",
     "npm:@dnd-kit/core@^6.3.1": "6.3.1_react@19.3.1_react-dom@19.3.1",
     "npm:@dnd-kit/sortable@10": "10.0.0_@dnd-kit+core@6.3.1_react@19.3.1_react-dom@19.3.1",
     "npm:@dnd-kit/utilities@^3.2.2": "3.2.2_react@19.3.1",
@@ -977,8 +977,8 @@
       ],
       "bin": true
     },
-    "@commitlint/config-conventional@21.2.4": {
-      "integrity": "sha512-IRldtwgNmR0SySR7wizFbhRmq45lPt6H3XCNTMyVN7jrPLgi8JlTRR6Eg1HLWUQt9P1Lh3k6eY25ilDa47EE6w==",
+    "@commitlint/config-conventional@21.3.0": {
+      "integrity": "sha512-jWTouDSbhDqlJyJCN3RW0v7nxhU28MsUb5Gsrp8An6W4Xqa3GkrvjMdRbnoVX7S8oVgHy12p8Pmq2r8PCPOQ7w==",
       "dependencies": [
         "@commitlint/types",
         "conventional-changelog-conventionalcommits"
@@ -1086,8 +1086,8 @@
         "escalade"
       ]
     },
-    "@commitlint/types@21.2.3": {
-      "integrity": "sha512-sGEA473TlCvhCGNoTBY9OXZVWdscIXdGt0dm8EpB+2MRfmt8LNh/X56P/T3nCtEB+eH5qGEa3odphSAoUxSfSQ==",
+    "@commitlint/types@21.3.0": {
+      "integrity": "sha512-3tg5Ea8vNvA1a1oBoyTcRXNJwVWZec9LBxud8XYmljNeYtya2ZToaGUyFlAfctiHIHDmf1Ijq5F8zXmnEY9r2w==",
       "dependencies": [
         "conventional-commits-parser",
         "picocolors"
@@ -8900,7 +8900,7 @@
       "dependencies": [
         "npm:@axe-core/playwright@^4.14.1",
         "npm:@commitlint/cli@^21.2.4",
-        "npm:@commitlint/config-conventional@^21.2.3",
+        "npm:@commitlint/config-conventional@^21.3.0",
         "npm:@dnd-kit/core@^6.3.1",
         "npm:@dnd-kit/sortable@10",
         "npm:@dnd-kit/utilities@^3.2.2",
