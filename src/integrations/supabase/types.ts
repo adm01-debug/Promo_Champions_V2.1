@@ -4987,8 +4987,10 @@ export type Database = {
         Row: {
           admin_notes: string | null
           awarded_at: string
+          base_amount: number | null
           bonus_id: string
           bonus_kind: string
+          bonus_percentage: number | null
           computed_amount: number
           created_at: string
           id: string
@@ -5002,8 +5004,10 @@ export type Database = {
         Insert: {
           admin_notes?: string | null
           awarded_at?: string
+          base_amount?: number | null
           bonus_id: string
           bonus_kind: string
+          bonus_percentage?: number | null
           computed_amount?: number
           created_at?: string
           id?: string
@@ -5016,8 +5020,10 @@ export type Database = {
         Update: {
           admin_notes?: string | null
           awarded_at?: string
+          base_amount?: number | null
           bonus_id?: string
           bonus_kind?: string
+          bonus_percentage?: number | null
           computed_amount?: number
           created_at?: string
           id?: string
@@ -6240,6 +6246,61 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      csp_violation_reports: {
+        Row: {
+          blocked_uri: string | null
+          disposition: string | null
+          document_uri: string | null
+          effective_directive: string | null
+          fingerprint: string
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          line_number: number | null
+          occurrences: number
+          page_url: string
+          sample: string | null
+          source_file: string | null
+          user_agent: string | null
+          violated_directive: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_uri?: string | null
+          disposition?: string | null
+          document_uri?: string | null
+          effective_directive?: string | null
+          fingerprint: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          line_number?: number | null
+          occurrences?: number
+          page_url: string
+          sample?: string | null
+          source_file?: string | null
+          user_agent?: string | null
+          violated_directive?: string | null
+        }
+        Update: {
+          blocked_uri?: string | null
+          disposition?: string | null
+          document_uri?: string | null
+          effective_directive?: string | null
+          fingerprint?: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          line_number?: number | null
+          occurrences?: number
+          page_url?: string
+          sample?: string | null
+          source_file?: string | null
+          user_agent?: string | null
+          violated_directive?: string | null
+        }
+        Relationships: []
       }
       custom_reports: {
         Row: {
@@ -8507,6 +8568,45 @@ export type Database = {
           version_number?: number
         }
         Relationships: []
+      }
+      error_log_alerts: {
+        Row: {
+          alerted_at: string
+          category: string | null
+          component: string | null
+          error_log_id: string
+          id: string
+          notified_admin_count: number
+          severity: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alerted_at?: string
+          category?: string | null
+          component?: string | null
+          error_log_id: string
+          id?: string
+          notified_admin_count?: number
+          severity?: string | null
+        }
+        Update: {
+          alerted_at?: string
+          category?: string | null
+          component?: string | null
+          error_log_id?: string
+          id?: string
+          notified_admin_count?: number
+          severity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "error_log_alerts_error_log_id_fkey"
+            columns: ["error_log_id"]
+            isOneToOne: true
+            referencedRelation: "error_logs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       error_logs: {
         Row: {
@@ -13113,6 +13213,7 @@ export type Database = {
         Row: {
           description: string | null
           id: string
+          is_public: boolean
           setting_key: string
           setting_value: string
           updated_at: string
@@ -13121,6 +13222,7 @@ export type Database = {
         Insert: {
           description?: string | null
           id?: string
+          is_public?: boolean
           setting_key: string
           setting_value: string
           updated_at?: string
@@ -13128,6 +13230,7 @@ export type Database = {
         Update: {
           description?: string | null
           id?: string
+          is_public?: boolean
           setting_key?: string
           setting_value?: string
           updated_at?: string
@@ -21418,9 +21521,12 @@ export type Database = {
           error_message: string | null
           event_type: string
           id: string
+          last_retry_at: string | null
+          next_retry_at: string | null
           payload: NonNullable<Json>
           response_body: string | null
           response_status: number | null
+          retry_exhausted: boolean
           success: boolean
           webhook_id: string
         }
@@ -21432,9 +21538,12 @@ export type Database = {
           error_message?: string | null
           event_type: string
           id?: string
+          last_retry_at?: string | null
+          next_retry_at?: string | null
           payload: NonNullable<Json>
           response_body?: string | null
           response_status?: number | null
+          retry_exhausted?: boolean
           success?: boolean
           webhook_id: string
         }
@@ -21445,9 +21554,12 @@ export type Database = {
           error_message?: string | null
           event_type?: string
           id?: string
+          last_retry_at?: string | null
+          next_retry_at?: string | null
           payload?: NonNullable<Json>
           response_body?: string | null
           response_status?: number | null
+          retry_exhausted?: boolean
           success?: boolean
           webhook_id?: string
         }
@@ -23231,6 +23343,29 @@ export type Database = {
           },
         ]
       }
+      bi_abc_janelas: {
+        Row: {
+          ancora: string | null
+          janela: string | null
+          receita: number | null
+          rotulo: string | null
+          ultima_venda: string | null
+          vendas: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      bi_abc_vendas: {
+        Row: {
+          eixo: string | null
+          receita: number | null
+          rotulo: string | null
+          ultima_venda: string | null
+          vendas: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       call_sentiment_summary: {
         Row: {
           avg_score: number | null
@@ -24914,6 +25049,127 @@ export type Database = {
           previous_value: number
         }[]
       }
+      bi_atividades_por_dia: {
+        Args: { p_ate: string; p_desde: string; p_salesperson_id?: string }
+        Returns: {
+          calls: number
+          dia: string
+          emails: number
+          meetings: number
+          total: number
+        }[]
+      }
+      bi_atividades_por_vendedor: {
+        Args: { p_ate: string; p_desde: string }
+        Returns: {
+          calls: number
+          connected: number
+          emails: number
+          linkedin: number
+          meetings: number
+          no_answer: number
+          not_interested: number
+          qualified: number
+          salesperson_id: string
+          scheduled: number
+          total: number
+          whatsapp: number
+        }[]
+      }
+      bi_benchmark_do_ramo: {
+        Args: {
+          p_cliente: string
+          p_days?: number
+          p_minimo?: number
+          p_ramo: string
+        }
+        Returns: {
+          escopo: string
+          industry_avg: number
+          metric_name: string
+          unit: string
+        }[]
+      }
+      bi_compras_por_fornecedor: {
+        Args: { p_limit?: number }
+        Returns: {
+          fornecedor: string
+          itens: number
+          produtos: number
+          receita: number
+        }[]
+      }
+      bi_empresas_do_ramo: {
+        Args: { p_cliente?: string; p_ramo: string }
+        Returns: number
+      }
+      bi_sazonalidade_do_ramo: {
+        Args: { p_cliente?: string; p_months?: number; p_ramo: string }
+        Returns: {
+          avg_quotes_per_company: number
+          avg_revenue_per_company: number
+          companies_active: number
+          month: number
+          year: number
+        }[]
+      }
+      bi_top_clientes_do_periodo: {
+        Args: { p_ate: string; p_desde: string; p_limit?: number }
+        Returns: {
+          empresa: string
+          pedidos: number
+          receita: number
+          rotulo: string
+          tipo: string
+        }[]
+      }
+      bi_top_produtos_do_ramo: {
+        Args: {
+          p_cliente?: string
+          p_days?: number
+          p_limit?: number
+          p_ramo: string
+        }
+        Returns: {
+          growth_rate: number
+          product_id: string
+          product_name: string
+          total_sales: number
+        }[]
+      }
+      bi_vendas_ganhas_por_cliente: {
+        Args: { p_ate?: string; p_desde?: string; p_statuses?: string[] }
+        Returns: {
+          cliente: string
+          compras: number
+          valor: number
+          vendedor_id: string
+        }[]
+      }
+      bi_vendas_por_periodo: {
+        Args: { p_desde: string }
+        Returns: {
+          dia: string
+          mes: string
+          receita: number
+          semana: string
+          vendas: number
+        }[]
+      }
+      bi_vendas_por_status: {
+        Args: {
+          p_ate?: string
+          p_desde?: string
+          p_salesperson_ids?: string[]
+          p_statuses?: string[]
+        }
+        Returns: {
+          deals: number
+          status: string
+          valor: number
+          vendedor_id: string
+        }[]
+      }
       bulk_approve_assignments: {
         Args: { _ids: string[]; _xp_overrides?: Json }
         Returns: number
@@ -25154,6 +25410,16 @@ export type Database = {
         }
         Returns: string
       }
+      create_channel_credential: {
+        Args: {
+          p_channel: string
+          p_from_number: string
+          p_label: string
+          p_provider: string
+          p_secrets: Json
+        }
+        Returns: string
+      }
       create_winloss_webhook_subscription: {
         Args: { p_events: string[]; p_url: string }
         Returns: {
@@ -25183,6 +25449,35 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "approval_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      decide_commercial_approval: {
+        Args: {
+          p_justification?: string
+          p_request_id: string
+          p_status: string
+        }
+        Returns: {
+          approved_at: string | null
+          approver_id: string | null
+          competence_month: string
+          created_at: string | null
+          effective_at: string | null
+          entity_id: string | null
+          id: string
+          justification: string | null
+          new_values: NonNullable<Json>
+          old_values: Json | null
+          requester_id: string | null
+          status: string
+          type: string
+          updated_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "commercial_approval_requests"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -25309,6 +25604,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      fn_admin_csp_violations: {
+        Args: { _limit?: number; _since?: string }
+        Returns: {
+          blocked_uri: string
+          effective_directive: string
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          occurrences: number
+          page_url: string
+          sample: string
+          source_file: string
+        }[]
+      }
       fn_admin_get_new_cron_failures: {
         Args: { _since_minutes?: number }
         Returns: {
@@ -25318,6 +25627,17 @@ export type Database = {
           return_message: string
           start_time: string
           status: string
+        }[]
+      }
+      fn_admin_get_new_error_logs: {
+        Args: { _since_minutes?: number }
+        Returns: {
+          category: string
+          component: string
+          created_at: string
+          id: string
+          message: string
+          severity: string
         }[]
       }
       fn_admin_list_dead_letter_ingest_jobs: {
@@ -25344,6 +25664,10 @@ export type Database = {
           _status: string
         }
         Returns: string
+      }
+      fn_admin_mark_error_logs_alerted: {
+        Args: { _error_log_ids: string[]; _notified_admin_count?: number }
+        Returns: number
       }
       fn_admin_platform_slo: {
         Args: Record<PropertyKey, never>
@@ -25464,15 +25788,20 @@ export type Database = {
         }[]
       }
       fn_commission_rate_for: {
-        Args: { p_salesperson_id: string; p_category?: string; p_amount?: number }
-        Returns: number | null
+        Args: {
+          p_amount?: number
+          p_category?: string
+          p_month?: string
+          p_salesperson_id: string
+        }
+        Returns: number
       }
       fn_commission_rates_for_salespeople: {
         Args: { p_ids: string[] }
         Returns: {
-          salesperson_id: string
-          rule_id: string
           percentage: number
+          rule_id: string
+          salesperson_id: string
         }[]
       }
       fn_convert_quote_to_sale: { Args: { _quote_id: string }; Returns: Json }
@@ -25484,6 +25813,8 @@ export type Database = {
         Args: { _schedule: string }
         Returns: string
       }
+      fn_csp_report_ingest: { Args: { p_payload: Json }; Returns: string }
+      fn_csp_reports_purge: { Args: { _dias?: number }; Returns: number }
       fn_gc_call_recording_ingest_jobs: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -25886,6 +26217,26 @@ export type Database = {
           recovered_count: number
           recovery_rate: number
           still_failing: number
+        }[]
+      }
+      get_salesperson_activity_report: {
+        Args: { p_end?: string; p_salesperson_id?: string; p_start?: string }
+        Returns: {
+          avatar_url: string
+          calls: number
+          connected: number
+          emails: number
+          linkedin: number
+          meetings: number
+          no_answer: number
+          not_interested: number
+          qualified: number
+          role: string
+          salesperson_id: string
+          salesperson_name: string
+          scheduled: number
+          total_activities: number
+          whatsapp: number
         }[]
       }
       get_score_trend: {
