@@ -28,7 +28,11 @@ const KUDOS_TYPES: Record<string, { label: string; emoji: string }> = {
 export function useKudos() {
   const queryClient = useQueryClient();
 
-  const { data: kudos, isLoading } = useQuery({
+  const {
+    data: kudos,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['kudos'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -95,5 +99,5 @@ export function useKudos() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['kudos'] }),
   });
 
-  return { kudos: kudos || [], isLoading, sendKudos, KUDOS_TYPES };
+  return { kudos: kudos || [], isLoading, isError, sendKudos, KUDOS_TYPES };
 }
