@@ -6,22 +6,22 @@
    "src/pages (177)"
   ],
   "componentes": [
-   "src/components (1214)",
+   "src/components (1216)",
    "src/pages (187)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (553)",
+   "src/hooks (554)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (77)",
+   "src/lib (81)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (463)",
+   "co-localizado (*.test) (494)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1408)"
+  ".tsx (1410)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(deps): bump astral-sh/setup-uv (#1433)",
-   "chore(deps): bump actions/setup-node (#1432)",
-   "chore(deps): bump googleapis/release-please-action from 5.0.0 to 5.0.1 (#1434)",
-   "docs: auditoria 14/12 — inventário de código sem uso e deploy travado na Vercel (#1431)",
-   "feat(hooks): card Performance Queries do /admin passa a medir as consultas reais (#1429)"
+   "fix(ci): ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina (#1487)",
+   "chore(deps): @sentry/react 11 e PII explicito desligado (#1490)",
+   "chore(deps): regenera lockfile dos bumps travados (#1488)",
+   "chore(deps): bump @hookform/resolvers from 7.0.10 to 7.0.12 (#1456)",
+   "chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

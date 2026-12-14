@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1408,
+ "total": 1410,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -1980,7 +1980,7 @@
     "ActivityHeatmap"
    ],
    "export_default": null,
-   "linhas": 267,
+   "linhas": 286,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useAuth"
@@ -2117,7 +2117,7 @@
     "ChurnPredictionPanelConectado"
    ],
    "export_default": null,
-   "linhas": 48,
+   "linhas": 75,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useChurnPrediction"
@@ -2133,7 +2133,7 @@
     "ClientHealthPanel"
    ],
    "export_default": null,
-   "linhas": 301,
+   "linhas": 328,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [
@@ -2227,7 +2227,7 @@
     "CohortAnalysis"
    ],
    "export_default": null,
-   "linhas": 242,
+   "linhas": 269,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [
@@ -2398,7 +2398,7 @@
     "LeadSLAMonitor"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 192,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [
@@ -2543,7 +2543,7 @@
     "PerformanceComparison"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 242,
    "dominio": "components/analytics",
    "hooks_locais": [
     "usePerformanceComparison"
@@ -2559,7 +2559,7 @@
     "RevenueForecast"
    ],
    "export_default": null,
-   "linhas": 489,
+   "linhas": 518,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useStageProbabilities"
@@ -2699,7 +2699,7 @@
     "WinLossAnalysis"
    ],
    "export_default": null,
-   "linhas": 91,
+   "linhas": 111,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useWinLossAnalysis"
@@ -5048,7 +5048,7 @@
     "EnhancedTVMode"
    ],
    "export_default": null,
-   "linhas": 503,
+   "linhas": 530,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [
@@ -5231,7 +5231,7 @@
     "PerformanceBets"
    ],
    "export_default": null,
-   "linhas": 402,
+   "linhas": 413,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useDirtyFields",
@@ -5380,7 +5380,7 @@
     "TerritoryWars"
    ],
    "export_default": null,
-   "linhas": 274,
+   "linhas": 287,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [
@@ -5396,7 +5396,7 @@
     "TournamentBrackets"
    ],
    "export_default": null,
-   "linhas": 528,
+   "linhas": 537,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useDirtyFields",
@@ -5448,7 +5448,7 @@
     "WallOfFame"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 238,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useKudos"
@@ -8471,7 +8471,7 @@
     "CurrentCallCard"
    ],
    "export_default": null,
-   "linhas": 137,
+   "linhas": 145,
    "dominio": "components/dialer",
    "hooks_locais": [
     "useCallLogsForSale",
@@ -9375,7 +9375,7 @@
     "CelebrationOverlayProvider"
    ],
    "export_default": null,
-   "linhas": 298,
+   "linhas": 306,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useAuth",
@@ -12097,7 +12097,7 @@
     "MyRaceCarMiniCard"
    ],
    "export_default": null,
-   "linhas": 92,
+   "linhas": 95,
    "dominio": "components/profile",
    "hooks_locais": [
     "useRaceBadges",
@@ -12288,7 +12288,7 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 250,
+   "linhas": 241,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -12308,6 +12308,26 @@
    "dominio": "components/quotes",
    "hooks_locais": [
     "useConvertQuoteToSale"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/RegistrarAprovacaoDialog.tsx",
+   "exports": [
+    "RegistrarAprovacaoDialog"
+   ],
+   "export_default": null,
+   "linhas": 368,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useOverrideQuoteApprovalFreeEmail",
+    "usePermissions",
+    "useQuoteApprovalEvidences",
+    "useRegisterQuoteClientApproval",
+    "useUploadQuoteApprovalEvidence"
    ],
    "tabelas": [],
    "edges": [],
@@ -14991,7 +15011,7 @@
     "CadenceOutcomeConfig"
    ],
    "export_default": null,
-   "linhas": 415,
+   "linhas": 418,
    "dominio": "components/sales",
    "hooks_locais": [],
    "tabelas": [
@@ -15160,12 +15180,28 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/sales/DeleteSaleDialog.tsx",
+   "exports": [
+    "DeleteSaleDialog"
+   ],
+   "export_default": null,
+   "linhas": 114,
+   "dominio": "components/sales",
+   "hooks_locais": [
+    "useDeleteSale"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/sales/SaleHUDCard.tsx",
    "exports": [
     "SaleHUDCard"
    ],
    "export_default": null,
-   "linhas": 444,
+   "linhas": 450,
    "dominio": "components/sales",
    "hooks_locais": [],
    "tabelas": [],
@@ -17350,7 +17386,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 39,
+   "usado_por": 40,
    "orfao": false
   },
   {
@@ -17413,7 +17449,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 616,
+   "usado_por": 617,
    "orfao": false
   },
   {
@@ -17447,7 +17483,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 627,
+   "usado_por": 635,
    "orfao": false
   },
   {
@@ -17479,7 +17515,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 794,
+   "usado_por": 795,
    "orfao": false
   },
   {
@@ -17550,7 +17586,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 142,
+   "usado_por": 143,
    "orfao": false
   },
   {
@@ -17621,7 +17657,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 231,
+   "usado_por": 232,
    "orfao": false
   },
   {
@@ -17635,7 +17671,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 177,
+   "usado_por": 179,
    "orfao": false
   },
   {
@@ -17866,7 +17902,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 372,
+   "usado_por": 373,
    "orfao": false
   },
   {
@@ -17944,7 +17980,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 77,
+   "usado_por": 79,
    "orfao": false
   },
   {
@@ -19617,7 +19653,7 @@
     "AdminComercial"
    ],
    "export_default": "AdminComercial",
-   "linhas": 874,
+   "linhas": 812,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -19960,7 +19996,7 @@
     "AdminAuditoriaPremiacoes"
    ],
    "export_default": "AdminAuditoriaPremiacoes",
-   "linhas": 605,
+   "linhas": 618,
    "dominio": "pages",
    "hooks_locais": [
     "useCommissionBonusAwards",
@@ -20730,7 +20766,7 @@
     "Comissoes"
    ],
    "export_default": "Comissoes",
-   "linhas": 303,
+   "linhas": 295,
    "dominio": "pages",
    "hooks_locais": [
     "useMyCommissions"
@@ -21348,7 +21384,7 @@
     "ImportExport"
    ],
    "export_default": "ImportExport",
-   "linhas": 518,
+   "linhas": 530,
    "dominio": "pages",
    "hooks_locais": [
     "useLogAuditEvent"
@@ -22036,7 +22072,7 @@
     "RaceSpectator"
    ],
    "export_default": "RaceSpectator",
-   "linhas": 108,
+   "linhas": 121,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -22208,7 +22244,7 @@
     "ROIDashboard"
    ],
    "export_default": "ROIDashboard",
-   "linhas": 429,
+   "linhas": 439,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp",

@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 100,
+ "total": 104,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
-  "lib": 77,
+  "lib": 81,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -16,9 +16,10 @@
    "arquivo": "scripts/db/generate-schema-sql.py",
    "camada": "python",
    "exports": [
+    "esc",
     "q"
    ],
-   "linhas": 136,
+   "linhas": 182,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -445,7 +446,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 631,
+   "usado_por": 632,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -606,7 +607,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 26919,
+   "linhas": 27390,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -615,7 +616,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 29,
+   "usado_por": 30,
    "usado_por_modulos": [
     "components/cadences",
     "components/customer-success",
@@ -720,6 +721,32 @@
    ],
    "export_default": null,
    "linhas": 74,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/awardTotals.ts",
+   "camada": "lib",
+   "exports": [
+    "AwardAmountRow",
+    "countLegacyPercentageAwards",
+    "isLegacyPercentageAward",
+    "sumAwardsInBrl"
+   ],
+   "export_default": null,
+   "linhas": 30,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -843,6 +870,31 @@
    "usado_por_modulos": [
     "components/cadences",
     "hooks/cadences"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/comissoesTotais.ts",
+   "camada": "lib",
+   "exports": [
+    "ComissaoParaTotal",
+    "TotaisComissao",
+    "totalizarComissoes"
+   ],
+   "export_default": null,
+   "linhas": 36,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1103,12 +1155,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/errors",
     "components/shared",
     "hooks",
     "hooks/dashboard",
+    "hooks/sdr",
     "lib/log"
    ],
    "coberto_por_testes": 0,
@@ -1453,7 +1506,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 201,
+   "usado_por": 202,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -2059,6 +2112,49 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/quotes/emailDeAprovacao.ts",
+   "camada": "lib",
+   "exports": [
+    "BUCKET_PROVAS_DE_APROVACAO",
+    "CabecalhosDoEmail",
+    "ClassificacaoSugerida",
+    "EXTENSOES_ACEITAS",
+    "ErroAprovacaoCodigo",
+    "MENSAGENS_ERRO_APROVACAO",
+    "ROTULO_CLASSIFICACAO",
+    "TAMANHO_MAXIMO_PROVA",
+    "caminhoDaProva",
+    "codigoDoErroDeAprovacao",
+    "decodificarRfc2047",
+    "dominioDoEmail",
+    "emailValido",
+    "extensaoDoArquivo",
+    "lerCabecalhosDoEml",
+    "mimeDaProva",
+    "nomeSeguroDoArquivo",
+    "sha256Hex",
+    "sugerirClassificacao",
+    "validarArquivoDeProva"
+   ],
+   "export_default": null,
+   "linhas": 301,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/quotes",
+    "hooks"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/race/easings.ts",
    "camada": "lib",
    "exports": [
@@ -2251,6 +2347,38 @@
     "pages"
    ],
    "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/roiPremissas.ts",
+   "camada": "lib",
+   "exports": [
+    "CHAVES_PREMISSAS_ROI",
+    "CHAVE_LTV_ROI",
+    "CHAVE_SALARIO_ROI",
+    "OrigemPremissa",
+    "PADRAO_PREMISSAS_ROI",
+    "PremissasROI",
+    "PremissasROILidas",
+    "descreverPremissas",
+    "lerPremissasROI"
+   ],
+   "export_default": null,
+   "linhas": 82,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "hooks/dashboard",
+    "pages"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -3302,7 +3430,7 @@
     "salesService"
    ],
    "export_default": null,
-   "linhas": 253,
+   "linhas": 281,
    "tabelas": [
     "sales",
     "sales_with_markup"
@@ -3323,7 +3451,7 @@
     "hooks/sales",
     "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `979d5e318c` · branch `main` · 2026-12-14 07:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8dd6552f79` · branch `main` · 2026-12-14 19:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -11,7 +11,23 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 
 | Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
 |---|---|---|---|---|---|---|
+| `saved_filters` | Users can insert own filters | INSERT | public | permissive |  | `auth.uid() = user_id` |
 | `saved_filters` | Users manage own filters | ALL | public | permissive | `auth.uid() = user_id` |  |
+| `salespeople` | Users can delete own salesperson record | DELETE | authenticated | permissive | `auth_user_id = auth.uid()` |  |
+| `achievements` | Authenticated users can read achievements | SELECT | authenticated | permissive | `true` |  |
+| `salesperson_xp` | Authenticated users can read salesperson_xp | SELECT | authenticated | permissive | `true` |  |
+| `cadence_steps` | Authenticated users can read cadence_steps | SELECT | authenticated | permissive | `true` |  |
+| `cadences` | Authenticated users can read cadences | SELECT | authenticated | permissive | `true` |  |
+| `category_metrics` | Authenticated users can read category_metrics | SELECT | authenticated | permissive | `true` |  |
+| `products` | Authenticated users can read products | SELECT | authenticated | permissive | `true` |  |
+| `playbooks` | Authenticated users can read playbooks | SELECT | authenticated | permissive | `true` |  |
+| `playbook_items` | Authenticated users can read playbook_items | SELECT | authenticated | permissive | `true` |  |
+| `objections_library` | Authenticated users can read objections_library | SELECT | authenticated | permissive | `true` |  |
+| `user_roles` | Admins can manage all roles | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `access_denied_logs` | Authenticated users can log access denied | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
+| `security_alert_settings` | Admins can view security settings | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `security_alert_settings` | Admins can update security settings | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `security_alert_settings` | Admins can insert security settings | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
 | `clients` | Admins and managers can delete clients | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `products` | Admins and managers can delete products | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `teams` | Admins and managers can delete teams | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
@@ -70,272 +86,267 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `users` | Users view own profile | SELECT | public | permissive | `id = auth.uid() OR EXISTS ( SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.role IN ('admin', 'manager') )` |  |
 | `users` | Users update own profile | UPDATE | public | permissive | `id = auth.uid()` |  |
 | `users` | Admins full users access | ALL | public | permissive | `EXISTS ( SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.role = 'admin' )` |  |
+| `saved_filters` | Users can view their own saved filters | SELECT | public | permissive | `auth.uid() = user_id` |  |
+| `saved_filters` | Users can delete their own saved filters | DELETE | public | permissive | `auth.uid() = user_id` |  |
 | `quotes` | Admins can delete quotes | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `workflow_rules` | Users can manage own workflow rules | ALL | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` | `salesperson_id = public.get_current_salesperson_id()` |
+| `email_tracking_events` | Users can view own email tracking | ALL | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` | `salesperson_id = public.get_current_salesperson_id()` |
+| `dashboard_layouts` | Users can manage own dashboard layout | ALL | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` | `salesperson_id = public.get_current_salesperson_id()` |
+| `feed_reactions` | Authenticated can delete own reactions | DELETE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `sales_battles` | Admins can manage battles | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `battle_participants` | Admins can update participants | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `competitive_seasons` | Admins can manage seasons | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `rank_change_notifications` | Users can update own notifications | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `salesperson_leagues` | Anyone can read leagues | SELECT | authenticated | permissive | `true` |  |
+| `salesperson_leagues` | System can manage leagues | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `sales_streaks` | Anyone can read streaks | SELECT | authenticated | permissive | `true` |  |
+| `sales_streaks` | Insert own streak | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `weekly_matchups` | Anyone can read matchups | SELECT | authenticated | permissive | `true` |  |
+| `weekly_matchups` | Admins manage matchups | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `salesperson_badges` | Authenticated can view earned badges | SELECT | authenticated | permissive | `true` |  |
+| `salesperson_badges` | Users can update own badges | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `salesperson_badges` | System can insert badges | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `progressive_goals` | Users can insert own goals | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `kudos` | Authenticated can view kudos | SELECT | authenticated | permissive | `true` |  |
+| `kudos` | Users can send kudos | INSERT | authenticated | permissive |  | `from_salesperson_id = public.get_current_salesperson_id()` |
+| `kudos` | Admins can update kudos | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `tournaments` | Auth users can read tournaments | SELECT | authenticated | permissive | `true` |  |
+| `tournament_participants` | Auth users can read participants | SELECT | authenticated | permissive | `true` |  |
+| `tournament_matches` | Auth users can read matches | SELECT | authenticated | permissive | `true` |  |
+| `sales_territories` | Auth users can read territories | SELECT | authenticated | permissive | `true` |  |
+| `territory_history` | Auth users can read territory history | SELECT | authenticated | permissive | `true` |  |
+| `active_sessions` | Users can read own sessions | SELECT | authenticated | permissive | `user_id = auth.uid()` |  |
+| `active_sessions` | Users can insert own sessions | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
+| `active_sessions` | Users can update own sessions | UPDATE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `active_sessions` | Users can delete own sessions | DELETE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `push_subscriptions` | Users can read own push subscriptions | SELECT | authenticated | permissive | `user_id = auth.uid()` |  |
+| `push_subscriptions` | Users can insert own push subscriptions | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
+| `push_subscriptions` | Users can update own push subscriptions | UPDATE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `push_subscriptions` | Users can delete own push subscriptions | DELETE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `webauthn_challenges` | Users can read own webauthn challenges | SELECT | authenticated | permissive | `user_id = auth.uid()` |  |
+| `webauthn_challenges` | Users can insert own webauthn challenges | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
+| `webauthn_challenges` | Users can delete own webauthn challenges | DELETE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `rate_limit_logs` | Admins can read rate_limit_logs | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `activity_goals` | Users can insert own activity_goals | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `activity_goals` | Users can update own activity_goals | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `activity_goals` | Admins can delete activity_goals | DELETE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `achievements` | Users can insert own achievements | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `active_power_ups` | Users can insert own power_ups | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `deal_stage_history` | Users can insert own deal_stage_history | INSERT | authenticated | permissive |  | `sale_id IN ( SELECT id FROM public.sales WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |
+| `deal_stage_history` | Users can update own deal_stage_history | UPDATE | authenticated | permissive | `sale_id IN ( SELECT id FROM public.sales WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `cadence_tasks` | Users can insert own cadence_tasks | INSERT | authenticated | permissive |  | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |
+| `cadence_tasks` | Users can update own cadence_tasks | UPDATE | authenticated | permissive | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `cadence_tasks` | Users can delete own cadence_tasks | DELETE | authenticated | permissive | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `icp_data` | Admins can insert icp_data | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `icp_data` | Admins can update icp_data | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `playbook_progress` | Users can insert own playbook_progress | INSERT | authenticated | permissive |  | `completed_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
+| `playbook_progress` | Users can update own playbook_progress | UPDATE | authenticated | permissive | `completed_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `playbook_progress` | Users can delete own playbook_progress | DELETE | authenticated | permissive | `completed_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `prospect_cadences` | Users can insert own prospect_cadences | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
+| `prospect_cadences` | Users can update own prospect_cadences | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `prospect_cadences` | Users can delete own prospect_cadences | DELETE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `performance_bets` | Users can insert own bets | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `performance_bets` | Users can update own bets | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `battle_participants` | Users can join battles as self | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `feed_comments` | Users can insert own feed_comments | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `feed_reactions` | Users can insert own feed_reactions | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `sales_territories` | Admins can insert territories | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `sales_territories` | Admins can update territories | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `tournaments` | Admins can insert tournaments | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `tournaments` | Admins can update tournaments | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `tournament_matches` | Admins can insert matches | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `tournament_matches` | Admins can update matches | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `tournament_participants` | Users can insert own tournament_participants | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
+| `tournament_participants` | Users can update own tournament_participants | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `territory_history` | Admins can insert territory_history | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `salespeople` | Admins can insert salespeople | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `lead_routing_log` | Admins can insert lead_routing_log | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `rank_change_notifications` | Users can insert own rank_notifications | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `victory_feed` | Users can insert own victory_feed | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
+| `quote_sync_logs` | Admins can insert quote_sync_logs | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `clients` | Users can read assigned clients | SELECT | authenticated | permissive | `id IN ( SELECT client_id FROM public.client_portfolio WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `suppliers` | Admin and managers can read suppliers | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `chat_conversations` | Users can read own chat_conversations | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `chat_messages` | Users can read own chat_messages | SELECT | authenticated | permissive | `conversation_id IN ( SELECT id FROM public.chat_conversations WHERE salesperson_id = public.get_current_salesperson_id() )` |  |
+| `document_signers` | Users can read own document_signers | SELECT | authenticated | permissive | `document_id IN ( SELECT id FROM public.digital_signatures WHERE created_by = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `deal_chat_history` | Users can read own deal_chat_history | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `client_portfolio` | Users can read own client_portfolio | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `document_signers` | Authenticated users can insert document_signers | INSERT | authenticated | permissive |  | `document_id IN ( SELECT id FROM public.digital_signatures WHERE created_by = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |
+| `document_signers` | Authenticated users can update document_signers | UPDATE | authenticated | permissive | `document_id IN ( SELECT id FROM public.digital_signatures WHERE created_by = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `chat_conversations` | Users can insert own chat_conversations | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id()` |
+| `chat_conversations` | Users can update own chat_conversations | UPDATE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `chat_conversations` | Users can delete own chat_conversations | DELETE | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `digital_signatures` | Users can read own digital_signatures | SELECT | authenticated | permissive | `created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `digital_signatures` | Users can update own digital_signatures | UPDATE | authenticated | permissive | `created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `chat_messages` | Users can insert own chat_messages | INSERT | authenticated | permissive |  | `conversation_id IN ( SELECT id FROM public.chat_conversations WHERE salesperson_id = public.get_current_salesperson_id() )` |
+| `lead_routing_log` | Admin and managers can read lead_routing_log | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `daily_streak_achievements` | Users can read own daily_streak_achievements | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `challenge_progress` | Users can read own challenge_progress | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `daily_challenge_progress` | Users can read own daily_challenge_progress | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `teams` | Authenticated users can read teams | SELECT | authenticated | permissive | `true` |  |
+| `price_alerts` | Admin and managers can update price_alerts | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `deal_chat_history` | Users can insert own deal_chat_history | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
+| `digital_signatures` | Users can insert own digital_signatures | INSERT | authenticated | permissive |  | `created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
+| `xp_history` | Users can read own xp_history | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `price_history` | Admin and managers can insert price_history | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `salespeople` | Admin can update any salesperson | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `icp_data` | Users can read own client icp_data | SELECT | authenticated | permissive | `client_id IN (SELECT client_id FROM public.client_portfolio WHERE salesperson_id = public.get_current_salesperson_id()) OR public.is_admin_or_manager(auth.uid())` |  |
+| `deal_stage_history` | Users can read own deal_stage_history | SELECT | authenticated | permissive | `sale_id IN (SELECT id FROM public.sales WHERE salesperson_id = public.get_current_salesperson_id()) OR public.is_admin_or_manager(auth.uid())` |  |
+| `prospect_cadences` | Users can read own prospect_cadences | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `daily_metrics` | Admin and managers can read daily_metrics | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `territory_history` | Users can read own territory_history | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `rate_limit_settings` | Admin can read rate_limit_settings | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `permissions` | Admin and managers can read permissions | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `role_permissions` | Admin and managers can read role_permissions | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `salespeople` | Users can read own salesperson record | SELECT | authenticated | permissive | `auth_user_id = auth.uid() OR public.is_admin_or_manager(auth.uid())` |  |
+| `progressive_goals` | Users can view own goals or admin | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `activity_goals` | Users can view own activity_goals or admin | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `cadence_tasks` | Users can view own cadence_tasks or admin | SELECT | authenticated | permissive | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `playbook_progress` | Users can view own playbook_progress or admin | SELECT | authenticated | permissive | `completed_by = public.get_current_salesperson_id() OR sale_id IN ( SELECT id FROM public.sales WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
+| `password_reset_requests` | Users can insert own reset requests | INSERT | authenticated | permissive |  | `user_id = auth.uid() AND user_email = public.get_current_user_email() AND status = 'pending'` |
+| `circuit_breaker_events` | Admin/manager can log circuit breaker events | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `price_alerts` | Admin/manager can insert price_alerts | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `user_mfa_settings` | Deny direct SELECT - use RPCs | SELECT | authenticated | permissive | `false` |  |
+| `sms_verification_codes` | Deny direct SELECT - use RPCs | SELECT | authenticated | permissive | `false` |  |
+| `team_closers` | Authenticated can view team closers | SELECT | authenticated | permissive | `true` |  |
+| `weekly_challenges` | Authenticated can view weekly challenges | SELECT | authenticated | permissive | `true` |  |
+| `daily_challenges` | Authenticated can view daily challenges | SELECT | authenticated | permissive | `true` |  |
+| `rank_change_notifications` | Users can read own rank notifications | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id()` |  |
+| `user_roles` | Only admins can insert roles | INSERT | authenticated | permissive |  | `has_role(auth.uid(), 'admin'::app_role)` |
+| `user_roles` | Only admins can update roles | UPDATE | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `user_roles` | Only admins can delete roles | DELETE | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `sms_verification_codes` | Deny direct INSERT - use RPCs | INSERT | authenticated | permissive |  | `false` |
+| `sdr_alert_history` | Only admins can view SDR alert history | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `query_telemetry` | Admins can view telemetry | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `query_telemetry` | Admins can delete telemetry | DELETE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `api_tokens` | Admins can manage API tokens | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `score_change_logs` | Admins and managers can view score logs | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `team_custom_fields` | Admins can manage custom fields | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `salesperson_custom_field_values` | Admins can manage field values | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `score_change_logs` | Authenticated can insert score logs | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
+| `team_custom_fields` | Authenticated can view custom fields | SELECT | authenticated | permissive | `public.is_authenticated()` |  |
+| `mood_entries` | Users can read own mood entries | SELECT | authenticated | permissive | `salesperson_id IN ( SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() )` |  |
+| `mood_entries` | Users can insert own mood entries | INSERT | authenticated | permissive |  | `salesperson_id IN ( SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() )` |
+| `mood_entries` | Users can update own mood entries | UPDATE | authenticated | permissive | `salesperson_id IN ( SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() )` |  |
+| `combo_tracking` | Anyone can read combo_tracking | SELECT | authenticated | permissive | `true` |  |
+| `leagues` | Anyone can read leagues | SELECT | authenticated | permissive | `true` |  |
+| `league_members` | Anyone can read league_members | SELECT | authenticated | permissive | `true` |  |
 | `storage.objects` | Authenticated users can upload their own avatar | INSERT | authenticated | permissive |  | `bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]` |
 | `storage.objects` | Users can update their own avatar | UPDATE | authenticated | permissive | `bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]` |  |
 | `storage.objects` | Users can delete their own avatar | DELETE | authenticated | permissive | `bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]` |  |
+| `combo_tracking` | Users can insert own combo_tracking | INSERT | authenticated | permissive |  | `salesperson_id = (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1)` |
+| `league_members` | Users can insert own league_members | INSERT | authenticated | permissive |  | `salesperson_id = (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1)` |
 | `storage.objects` | Users can read own quote PDFs | SELECT | authenticated | permissive | `bucket_id = 'quote-pdfs' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
 | `storage.objects` | Users can delete own quote PDFs | DELETE | authenticated | permissive | `bucket_id = 'quote-pdfs' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
 | `storage.objects` | Service role can upload quote PDFs | INSERT | service_role | permissive |  | `bucket_id = 'quote-pdfs'` |
 | `storage.objects` | Service role can update quote PDFs | UPDATE | service_role | permissive | `bucket_id = 'quote-pdfs'` |  |
+| `performance_bets` | Users can read own or all bets | SELECT | authenticated | permissive | `salesperson_id = (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1) OR public.is_admin_or_manager(auth.uid())` |  |
+| `page_analytics` | Users can insert own analytics | INSERT | authenticated | permissive |  | `salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid())` |
+| `page_analytics` | Users can view own analytics | SELECT | authenticated | permissive | `salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid())` |  |
+| `page_analytics` | Users can update own analytics | UPDATE | authenticated | permissive | `salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid())` |  |
+| `query_telemetry` | Authenticated users can insert own telemetry | INSERT | authenticated | permissive |  | `auth.uid() IS NOT NULL` |
+| `feature_flags` | Authenticated users can view feature flags | SELECT | authenticated | permissive | `true` |  |
+| `feature_flags` | Only admins can manage feature flags | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `error_logs` | Only admins can view error logs | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
 | `error_logs` | Authenticated users can insert their own error logs | INSERT | authenticated | permissive |  | `auth.uid() IS NOT NULL AND (user_id IS NULL OR user_id = auth.uid())` |
+| `user_mfa_settings` | Authenticated users can insert their own MFA settings | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
+| `sms_verification_codes` | Deny select on sms_verification_codes | SELECT | authenticated | permissive | `false` |  |
+| `sms_verification_codes` | Deny insert on sms_verification_codes | INSERT | authenticated | permissive |  | `false` |
+| `sms_verification_codes` | Deny update on sms_verification_codes | UPDATE | authenticated | permissive | `false` |  |
+| `sms_verification_codes` | Deny delete on sms_verification_codes | DELETE | authenticated | permissive | `false` |  |
+| `sms_verification_codes` | Deny anon select on sms_verification_codes | SELECT | anon | permissive | `false` |  |
+| `sms_verification_codes` | Deny anon insert on sms_verification_codes | INSERT | anon | permissive |  | `false` |
+| `sms_verification_codes` | Deny anon update on sms_verification_codes | UPDATE | anon | permissive | `false` |  |
+| `sms_verification_codes` | Deny anon delete on sms_verification_codes | DELETE | anon | permissive | `false` |  |
+| `access_denied_logs` | Authenticated users can log access denied events | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
+| `quotes` | Salespeople can view own quotes | SELECT | authenticated | permissive | `get_current_salesperson_id() IS NOT NULL AND created_by IS NOT NULL AND created_by = get_current_salesperson_id()` |  |
+| `quotes` | Admins and managers can view all quotes | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
+| `quote_sync_logs` | Admins can view quote sync logs | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
+| `notification_preferences` | Users can view own notification preferences | SELECT | authenticated | permissive | `user_id = auth.uid()` |  |
+| `notification_preferences` | Users can update own notification preferences | UPDATE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `notification_preferences` | Users can delete own notification preferences | DELETE | authenticated | permissive | `user_id = auth.uid()` |  |
+| `notification_preferences` | Users can insert own notification preferences | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
+| `password_reset_requests` | Users can view their own reset requests | SELECT | authenticated | permissive | `auth.uid() IS NOT NULL AND user_email = get_current_user_email()` |  |
+| `password_reset_requests` | Admins can manage password_reset_requests | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `active_power_ups` | Users can view own or admin can view all power-ups | SELECT | authenticated | permissive | `salesperson_id IN ( SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() ) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'manager'::public.app_role)` |  |
+| `available_spins` | Users can view own or admin can view all spins | SELECT | authenticated | permissive | `salesperson_id IN ( SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() ) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'manager'::public.app_role)` |  |
 | `realtime.messages` | Scoped realtime subscriptions | ALL | authenticated | permissive | `topic LIKE 'realtime:public:%' OR topic = ('user:' \|\| auth.uid()::text) OR topic = ('presence:' \|\| auth.uid()::text)` | `topic LIKE 'realtime:public:%' OR topic = ('user:' \|\| auth.uid()::text) OR topic = ('presence:' \|\| auth.uid()::text)` |
-| `storage.objects` | report_owners_can_read_exports | SELECT | authenticated | permissive | `bucket_id = 'report-exports' AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()))` |  |
-| `pipeline_coverage_recommendations` | Authenticated users can update coverage recommendations | UPDATE | authenticated | permissive | `true` |  |
-| `cadence_alert_templates` | Public write for alert templates | ALL | public | permissive | `true` |  |
-| `cadence_outcome_rules` | Public write for outcome rules | ALL | public | permissive | `true` |  |
-| `sales` | Admins and Managers can delete sales | DELETE | public | permissive | `public.is_admin_or_manager()` |  |
-| `sales` | sales_insert_policy | INSERT | authenticated | permissive |  | `true` |
-| `activities` | activities_select_policy | SELECT | authenticated | permissive | `true` |  |
-| `activities` | activities_insert_policy | INSERT | authenticated | permissive |  | `true` |
-| `sales_goals` | sales_goals_select_policy | SELECT | authenticated | permissive | `true` |  |
-| `activity_goals` | activity_goals_select_policy | SELECT | authenticated | permissive | `true` |  |
-| `achievements` | achievements_select_policy | SELECT | authenticated | permissive | `true` |  |
-| `achievements` | achievements_insert_policy | INSERT | authenticated | permissive |  | `true` |
-| `conversation_analyses` | conversation_analyses_select_policy | SELECT | authenticated | permissive | `true` |  |
-| `conversation_analyses` | conversation_analyses_insert_policy | INSERT | authenticated | permissive |  | `true` |
-| `storage.objects` | Users can list their own avatars | SELECT | authenticated | permissive | `bucket_id = 'avatars' AND (auth.uid())::text = (storage.foldername(name))[1]` |  |
-| `maintenance_log` | Deny writes to non-service on maintenance_log | ALL | anon, authenticated | restrictive | `true` | `false` |
-| `login_attempts` | Service role can insert login_attempts | INSERT | service_role | permissive |  | `true` |
-| `storage.objects` | Salespeople delete own call audio | DELETE | authenticated | permissive | `bucket_id = 'call-recordings' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
-| `storage.objects` | Salespeople read own call audio | SELECT | authenticated | permissive | `bucket_id = 'call-recordings' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
-| `storage.objects` | Salespeople upload own call audio | INSERT | authenticated | permissive |  | `bucket_id = 'call-recordings' AND auth.uid()::text = (storage.foldername(name))[1]` |
-| `storage.objects` | owner can read own report snapshots | SELECT | authenticated | permissive | `bucket_id = 'report-snapshots' AND ( public.is_admin_or_manager(auth.uid()) OR (storage.foldername(name))[1] = auth.uid()::text )` |  |
-| `storage.objects` | report_owners_can_write_exports | INSERT | authenticated | permissive |  | `bucket_id = 'report-exports' AND auth.uid()::text = (storage.foldername(name))[1]` |
-| `designs_inbound` | Admins e managers podem ler designs_inbound | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::app_role) OR public.has_role(auth.uid(), 'manager'::app_role) OR seller_email = auth.jwt() ->> 'email'` |  |
-| `supply_outbox` | supply_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `cadence_alert_templates` | Admins/managers can manage alert templates | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `cadence_outcome_rules` | Admins/managers can manage outcome rules | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `follow_up_audit_logs` | Admins and managers can update audit logs | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `chat_messages` | Users can delete own chat_messages | DELETE | authenticated | permissive | `conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE chat_conversations.salesperson_id = get_current_salesperson_id() )` |  |
-| `error_logs` | authenticated can insert error logs | INSERT | authenticated | permissive |  | `(user_id IS NULL) OR (user_id = auth.uid())` |
-| `credit_outbox` | credit_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `winloss_webhook_outbox` | winloss_webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `page_analytics` | Admins can view all analytics | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
-| `webhook_outbox` | webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `internal_edge_job_allowlist` | internal_edge_job_allowlist_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `internal_edge_job_allowlist` | internal_edge_job_allowlist_admin_all | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
-| `sales_outbox` | sales_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `leagues` | Admin ou gestor cadastra liga | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
-| `leagues` | Admin ou gestor edita liga | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
-| `leagues` | Admin ou gestor apaga liga vazia | DELETE | authenticated | permissive | `public.is_admin_or_manager(auth.uid()) AND NOT EXISTS ( SELECT 1 FROM public.league_members m WHERE m.league_id = leagues.id )` |  |
-| `prize_wheel_prizes` | Autenticado le premios da roleta | SELECT | authenticated | permissive | `true` |  |
-| `prize_wheel_prizes` | Admin gerencia premios da roleta | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` | `public.has_role(auth.uid(), 'admin'::public.app_role)` |
-| `pricing_rules` | pricing_rules_admin_insert | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
-| `pricing_rules` | pricing_rules_admin_update | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
-| `pricing_rules` | pricing_rules_admin_delete | DELETE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `price_protection_rules` | price_protection_rules_admin_insert | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
-| `price_protection_rules` | price_protection_rules_admin_update | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
-| `price_protection_rules` | price_protection_rules_admin_delete | DELETE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
-| `product_stock_log` | product_stock_log_admin_insert | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
-| `cadence_ab_assignments` | cadence_ab_assignments_owner_insert | INSERT | authenticated | permissive |  | `EXISTS ( SELECT 1 FROM public.prospect_cadences pc JOIN public.cadence_ab_tests t ON t.id = cadence_ab_assignments.ab_test_id WHERE pc.id = cadence_ab_assignments.prospect_cadence_id AND pc.salesperson_id = public.get_current_salesperson_id() AND t.status = 'running' AND ( (cadence_ab_assignments.va …` |
-| `experiment_assignments` | experiment_assignments_self_insert | INSERT | authenticated | permissive |  | `auth.uid() = user_id AND EXISTS ( SELECT 1 FROM public.experiments e JOIN public.experiment_variants v ON v.experiment_id = e.id WHERE e.id = experiment_assignments.experiment_id AND v.id = experiment_assignments.variant_id AND COALESCE(e.is_active, false) )` |
-| `product_usage_events` | cs_pue_insert_owner | INSERT | authenticated | permissive |  | `EXISTS ( SELECT 1 FROM public.accounts a WHERE a.id = product_usage_events.account_id AND a.owner_id = public.get_current_salesperson_id() )` |
-| `buying_committee` | buying_committee_owner_all | ALL | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = buying_committee.sale_id AND s.salesperson_id = public.get_current_salesperson_id() )` | `EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = buying_committee.sale_id AND s.salesperson_id = public.get_current_salesperson_id() )` |
-| `ai_sales_insights` | ai_sales_insights_owner_select | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = ai_sales_insights.sale_id AND (s.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())) )` |  |
-| `pipeline_inspections` | pipeline_inspections_owner_select | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = pipeline_inspections.sale_id AND s.salesperson_id = public.get_current_salesperson_id() )` |  |
-| `mql_qualifications` | mql_qualifications_owner_all | ALL | authenticated | permissive | `qualified_by = public.get_current_salesperson_id() OR EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = mql_qualifications.sale_id AND s.salesperson_id = public.get_current_salesperson_id() )` | `qualified_by = public.get_current_salesperson_id() AND ( sale_id IS NULL OR EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = mql_qualifications.sale_id AND s.salesperson_id = public.get_current_salesperson_id() ) )` |
-| `coaching_scorecard_config` | coaching_scorecard_config_admin_write | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` | `public.has_role(auth.uid(), 'admin'::public.app_role)` |
-| `call_intelligence_triggers` | call_intelligence_triggers_admin_write | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` | `public.has_role(auth.uid(), 'admin'::public.app_role)` |
-| `report_executions` | report_owner_insert | INSERT | authenticated | permissive |  | `EXISTS ( SELECT 1 FROM public.custom_reports r WHERE r.id = report_executions.report_id AND (r.owner_id = auth.uid() OR public.is_admin_or_manager(auth.uid())) )` |
-| `cron_job_last_run` | cron_job_last_run_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
-| `cron_job_last_run_cursor` | cron_job_last_run_cursor_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
-| `webhook_dispatch_rate` | webhook_dispatch_rate_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
-| `plan_rollback_ddl` | plan_rollback_ddl_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
-| `call_coaching_scorecards` | Dono ou gestor veem scorecard de coaching da ligacao | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
-| `call_conversation_metrics` | Dono ou gestor veem metricas de conversa da ligacao | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid()) OR EXISTS ( SELECT 1 FROM public.call_recordings cr WHERE cr.id = call_conversation_metrics.recording_id AND cr.salesperson_id = public.get_current_salesperson_id() )` |  |
-| `coaching_opportunities` | Dono ou gestor veem oportunidades de coaching | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
-| `salesperson_coaching_aggregates` | Dono ou gestor veem agregado de coaching | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
-| `skill_assessments` | Dono ou gestor veem avaliacao de skill | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
-| `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
-| `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
-| `access_denied_logs` | Authenticated users can log access denied | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
-| `access_denied_logs` | Authenticated users can log access denied events | INSERT | authenticated | permissive |  | `(auth.uid() = user_id)` |
-| `access_denied_logs` | Users can insert their own access logs | INSERT | PUBLIC | permissive |  | `(auth.uid() = user_id)` |
-| `account_activities` | Insert activities for accessible accounts | INSERT | authenticated | permissive |  | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_activities.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |
-| `account_activities` | View activities of accessible accounts | SELECT | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_activities.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
-| `account_contacts` | Manage contacts of accessible accounts | ALL | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_contacts.account_id) AND (a.owner_id = get_current_salesperson_id())))))` | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_contacts.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |
-| `account_contacts` | View contacts of accessible accounts | SELECT | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_contacts.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
-| `account_plans` | Account plans owner or admin can read | SELECT | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (created_by = auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_plans.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
-| `account_plans` | Account plans owner or admin can update | UPDATE | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (created_by = auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_plans.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
-| `account_plans` | Owners or admins can insert account plans | INSERT | authenticated | permissive |  | `((created_by = auth.uid()) AND (is_admin_or_manager(auth.uid()) OR (created_by = auth.uid())))` |
-| `accounts` | Managers can delete accounts | DELETE | authenticated | permissive | `( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager)` |  |
-| `accounts` | Owners and managers can insert accounts | INSERT | authenticated | permissive |  | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` |
-| `accounts` | Owners and managers can update accounts | UPDATE | authenticated | permissive | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` |
-| `accounts` | Owners and managers can view accounts | SELECT | authenticated | permissive | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` |  |
-| `achievements` | Authenticated users can read achievements | SELECT | authenticated | permissive | `true` |  |
-| `achievements` | Users can insert own achievements | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `active_power_ups` | Users can insert own power_ups | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `active_power_ups` | Users can view own or admin can view all power-ups | SELECT | authenticated | permissive | `((salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| `active_sessions` | Admins can view all sessions | SELECT | PUBLIC | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
-| `active_sessions` | Users can delete own sessions | DELETE | authenticated | permissive | `(user_id = auth.uid())` |  |
-| `active_sessions` | Users can insert own sessions | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
-| `active_sessions` | Users can read own sessions | SELECT | authenticated | permissive | `(user_id = auth.uid())` |  |
-| `active_sessions` | Users can update own sessions | UPDATE | authenticated | permissive | `(user_id = auth.uid())` |  |
-| `active_sessions` | Users can view own sessions | SELECT | PUBLIC | permissive | `(auth.uid() = user_id)` |  |
-| `activities` | Users can insert own activities | INSERT | PUBLIC | permissive |  | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
-| `activities` | Users can read own activities or admins all | SELECT | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `activities` | Users can update own activities | UPDATE | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `activities` | admin_delete_activities | DELETE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `activity_audit_logs` | Users can view audit logs for their activities | SELECT | authenticated | permissive | `((EXISTS ( SELECT 1 FROM activities a WHERE ((a.id = activity_audit_logs.activity_id) AND (a.salesperson_id = get_current_salesperson_id())))) OR is_admin_or_manager(auth.uid()))` |  |
-| `activity_goals` | Admins can delete activity_goals | DELETE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `activity_goals` | Users can insert own activity_goals | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `activity_goals` | Users can update own activity_goals | UPDATE | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `activity_goals` | Users can view own activity_goals or admin | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `agenda_events` | Admins/Managers view all agenda events | SELECT | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `agenda_events` | Salespeople manage own agenda events | ALL | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` | `(salesperson_id = get_current_salesperson_id())` |
-| `ai_agent_actions` | View actions of accessible runs | SELECT | authenticated | permissive | `(EXISTS ( SELECT 1 FROM ai_agent_runs r WHERE ((r.id = ai_agent_actions.run_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))))` |  |
-| `ai_agent_runs` | Cancel own agent runs | UPDATE | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role))` | `(((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role)) AND (status = 'cancelled'::text) AND (result IS NULL) AND (completed_at IS NULL) AND ((approved_by IS NULL) OR (approved_by = auth.uid())))` |
-| `ai_agent_runs` | Insert own pending agent runs | INSERT | authenticated | permissive |  | `(((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role)) AND (status = 'pending'::text) AND (approved_by IS NULL) AND (result IS NULL) AND (completed_at IS NULL) AND (steps = '[]'::jsonb))` |
-| `ai_agent_runs` | Salespeople view own agent runs | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| `ai_narrative_cache` | Authenticated users can read cache | SELECT | authenticated | permissive | `true` |  |
-| `ai_narrative_cache` | Service role manages cache | ALL | service_role | permissive | `true` | `true` |
-| `ai_sales_insights` | Users can view insights for their sales | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = ai_sales_insights.sale_id) AND (sales.salesperson_id = auth.uid()))))` |  |
-| `api_tokens` | Admins can manage API tokens | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `api_tokens` | Users can see own tokens | SELECT | authenticated | permissive | `((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
-| `app_config` | admin manager write app_config | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `app_config` | authenticated read app_config | SELECT | authenticated | permissive | `true` |  |
-| `approval_decisions` | Admins and managers can create decisions | INSERT | authenticated | permissive |  | `(is_admin_or_manager(auth.uid()) AND (approver_id = auth.uid()))` |
-| `approval_decisions` | Users can view decisions on their requests | SELECT | authenticated | permissive | `(EXISTS ( SELECT 1 FROM approval_requests ar WHERE ((ar.id = approval_decisions.request_id) AND ((ar.requester_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))` |  |
-| `approval_requests` | Admins and managers can update requests | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `approval_requests` | Users can create requests | INSERT | authenticated | permissive |  | `(requester_id = auth.uid())` |
-| `approval_requests` | Users can view own requests | SELECT | authenticated | permissive | `((requester_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
-| `approval_workflows` | Admins and managers can manage workflows | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `approval_workflows` | Authenticated users can view active workflows | SELECT | authenticated | permissive | `(is_active = true)` |  |
-| `asset_usage_logs` | Users insert own usage logs | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
-| `asset_usage_logs` | Users see own logs, managers see all | SELECT | authenticated | permissive | `((user_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
-| `audit_log` | Admins can view all audit logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM auth.users WHERE ((users.id = auth.uid()) AND ((users.raw_user_meta_data ->> 'role'::text) = 'admin'::text))))` |  |
-| `audit_log` | Users can view own audit logs | SELECT | PUBLIC | permissive | `(auth.uid() = user_id)` |  |
-| `audit_logs` | Admins can view audit logs | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
-| `audit_logs` | Users can insert own audit entries | INSERT | authenticated | permissive |  | `(auth.uid() = actor_id)` |
-| `auto_task_queue_settings` | auto_task_queue_settings_admin_write | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `auto_task_queue_settings` | auto_task_queue_settings_read_auth | SELECT | authenticated | permissive | `true` |  |
-| `automation_runs` | Authenticated users can view runs | SELECT | authenticated | permissive | `true` |  |
-| `automation_runs` | automation_runs_select_admin_manager | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `automation_workflows` | Admins/managers manage workflows | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `automation_workflows` | Authenticated users can view active workflows | SELECT | PUBLIC | permissive | `(auth.uid() IS NOT NULL)` |  |
-| `available_spins` | Own spins manage | ALL | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `available_spins` | Users can view own or admin can view all spins | SELECT | authenticated | permissive | `((salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| `available_spins` | Users can view their own spins | SELECT | PUBLIC | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
-| `battle_participants` | Admins can add battle participants | INSERT | authenticated | permissive |  | `is_admin_or_manager(auth.uid())` |
-| `battle_participants` | Admins can update participants | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `battle_participants` | Authenticated can read battle_participants | SELECT | PUBLIC | permissive | `(auth.uid() IS NOT NULL)` |  |
-| `battle_participants` | Users can join battles as self | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `bitrix24_sync_logs` | Admins and managers can view sync logs | SELECT | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `blocked_ips` | Admins can manage blocked_ips | ALL | PUBLIC | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `buying_committee` | Users can manage committee for their sales | ALL | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = buying_committee.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id FROM user_roles WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
-| `buying_committee` | Users can view committee for their sales | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = buying_committee.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id FROM user_roles WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
-| `buying_committee_members` | bcm_delete | DELETE | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
-| `buying_committee_members` | bcm_insert | INSERT | PUBLIC | permissive |  | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |
-| `buying_committee_members` | bcm_select | SELECT | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
-| `buying_committee_members` | bcm_update | UPDATE | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
-| `buying_signals` | Admins e Managers podem ver sinais de compra | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role])))))` |  |
-| `cadence_ab_assignments` | Admins/managers manage ab assignments | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `cadence_ab_assignments` | Authenticated can view ab assignments | SELECT | authenticated | permissive | `true` |  |
-| `cadence_ab_tests` | Admins/managers manage ab tests | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `cadence_ab_tests` | Authenticated can view ab tests | SELECT | authenticated | permissive | `true` |  |
-| `cadence_advanced_stats` | Leitura pública autenticada para stats | SELECT | PUBLIC | permissive | `(auth.role() = 'authenticated'::text)` |  |
-| `cadence_alert_templates` | Authenticated read for alert templates | SELECT | authenticated | permissive | `true` |  |
-| `cadence_enrollment_rules` | Admins/managers can manage enrollment rules | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
-| `cadence_funnel_rules` | Authenticated users can view funnel rules | SELECT | authenticated | permissive | `true` |  |
-| `cadence_funnel_rules` | Only admins can manage funnel rules | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
-| `cadence_outcome_rules` | Authenticated read for outcome rules | SELECT | authenticated | permissive | `true` |  |
-| `cadence_steps` | Admins and managers can delete cadence_steps | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `cadence_steps` | Admins and managers can insert cadence_steps | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
-| `cadence_steps` | Admins and managers can update cadence_steps | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `cadence_steps` | Authenticated users can read cadence_steps | SELECT | authenticated | permissive | `true` |  |
-| `cadence_tasks` | Users can delete own cadence_tasks | DELETE | authenticated | permissive | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
-| `cadence_tasks` | Users can insert own cadence_tasks | INSERT | authenticated | permissive |  | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |
-| `cadence_tasks` | Users can update own cadence_tasks | UPDATE | authenticated | permissive | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
-| `cadence_tasks` | Users can view own cadence_tasks or admin | SELECT | authenticated | permissive | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
-| `cadences` | Admins and managers can delete cadences | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `cadences` | Admins and managers can insert cadences | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
-| `cadences` | Admins and managers can update cadences | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `cadences` | Authenticated users can read cadences | SELECT | authenticated | permissive | `true` |  |
-| `call_coaching_scorecards` | ccs_read_authenticated | SELECT | authenticated | permissive | `true` |  |
-| `call_coaching_scorecards` | ccs_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `call_conversation_metrics` | ccm_select_authenticated | SELECT | authenticated | permissive | `true` |  |
-| `call_conversation_metrics` | ccm_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `call_critical_moments` | Authenticated users can insert critical moments | INSERT | PUBLIC | permissive |  | `(auth.uid() = owner_id)` |
-| `call_critical_moments` | Users can view own critical moments | SELECT | authenticated | permissive | `((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))` |  |
-| `call_critical_moments` | ccm_admin_delete | DELETE | PUBLIC | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR (owner_id = auth.uid()))` |  |
-| `call_critical_moments` | ccm_owner_read | SELECT | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |  |
-| `call_critical_moments` | ccm_owner_update | UPDATE | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |  |
-| `call_insights` | System inserts insights | INSERT | PUBLIC | permissive |  | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_insights.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
-| `call_insights` | View insights via recording access | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_insights.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
-| `call_intelligence_triggers` | Allow read for all authenticated users | SELECT | PUBLIC | permissive | `(auth.role() = 'authenticated'::text)` |  |
-| `call_logs` | Delete own call logs | DELETE | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
-| `call_logs` | Insert own call logs | INSERT | PUBLIC | permissive |  | `(owner_id = auth.uid())` |
-| `call_logs` | Update own call logs | UPDATE | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
-| `call_logs` | View call logs | SELECT | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| `call_metric_benchmarks` | cmb_select_authenticated | SELECT | authenticated | permissive | `true` |  |
-| `call_metric_benchmarks` | cmb_write_admin | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `call_objection_analysis` | Admin/manager write objection analysis | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `call_objection_analysis` | Authenticated read objection analysis | SELECT | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| `call_objections` | Admin/manager write call objections | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `call_objections` | Authenticated read call objections | SELECT | authenticated | permissive | `true` |  |
-| `call_question_analysis` | auth read question analysis | SELECT | authenticated | permissive | `true` |  |
-| `call_question_analysis` | managers write question analysis | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `call_questions` | auth read questions | SELECT | authenticated | permissive | `true` |  |
-| `call_questions` | managers write questions | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `call_recording_ingest_jobs` | admin_can_read_all_ingest_jobs | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
-| `call_recording_ingest_jobs` | salesperson_can_enqueue_own_ingest_jobs | INSERT | authenticated | permissive |  | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |
-| `call_recording_ingest_jobs` | salesperson_can_read_own_ingest_jobs | SELECT | authenticated | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
-| `call_recordings` | Admins delete recordings | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `call_recordings` | Salespeople create own recordings | INSERT | PUBLIC | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `call_recordings` | Salespeople update own recordings | UPDATE | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `call_recordings` | Salespeople view own recordings | SELECT | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `call_sentiment_timeline` | Service role manages sentiment timeline | ALL | PUBLIC | permissive | `(auth.role() = 'service_role'::text)` | `(auth.role() = 'service_role'::text)` |
-| `call_sentiment_timeline` | View sentiment of own/managed recordings | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM call_recordings cr WHERE ((cr.id = call_sentiment_timeline.recording_id) AND ((cr.salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))))` |  |
-| `call_transcripts` | System inserts transcripts | INSERT | PUBLIC | permissive |  | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_transcripts.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
-| `call_transcripts` | View transcripts via recording access | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_transcripts.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
-| `campaign_health_alerts` | admin can delete campaign health alerts | DELETE | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
-| `campaign_health_alerts` | owner or admin can view campaign health alerts | SELECT | authenticated | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
-| `category_metrics` | Admins and managers can delete category_metrics | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `category_metrics` | Admins and managers can insert category_metrics | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
-| `category_metrics` | Admins and managers can update category_metrics | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `category_metrics` | Authenticated users can read category_metrics | SELECT | authenticated | permissive | `true` |  |
-| `challenge_progress` | Users can read own challenge_progress | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
-| `channel_credentials` | Owners can delete their credentials | DELETE | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
-| `channel_credentials` | Owners can insert their credentials | INSERT | authenticated | permissive |  | `(owner_id = auth.uid())` |
-| `channel_credentials` | Owners can update their credentials | UPDATE | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
-| `channel_credentials` | Owners can view their credentials | SELECT | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
-| `channel_interactions` | Users can create own interactions | INSERT | PUBLIC | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `channel_interactions` | Users can delete own interactions | DELETE | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `channel_interactions` | Users can update own interactions | UPDATE | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `channel_interactions` | Users can view own interactions | SELECT | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `chat_conversations` | Users can delete own chat_conversations | DELETE | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `chat_conversations` | Users can insert own chat_conversations | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
-| `chat_conversations` | Users can read own chat_conversations | SELECT | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `chat_conversations` | Users can update own chat_conversations | UPDATE | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
-| `chat_messages` | Users can insert own chat_messages | INSERT | authenticated | permissive |  | `(conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE (chat_conversations.salesperson_id = get_current_salesperson_id())))` |
-| … +852 linhas — lista completa em `context.json` | | | | | | |
+| `supplier_risk_assessments` | Admin/manager can view supplier_risk_assessments | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `price_history` | Admin/manager can view price_history | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `price_alerts` | Admin/manager can view price_alerts | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `supplier_products` | Admin/manager can view supplier_products | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `supplier_orders` | Admin/manager can view supplier_orders | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `supplier_order_items` | Admin/manager can view supplier_order_items | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `salesperson_custom_field_values` | Own or admin can view field values | SELECT | authenticated | permissive | `salesperson_id = get_current_salesperson_id() OR is_admin_or_manager(auth.uid())` |  |
+| `inventory_levels` | Admin/manager can view inventory levels | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `stock_movements` | Admin/manager can view stock movements | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `prize_wheel_spins` | Own or admin can view spins | SELECT | authenticated | permissive | `salesperson_id = get_current_salesperson_id() OR is_admin_or_manager(auth.uid())` |  |
+| `sales` | Admins can update any sale | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `salesperson_xp` | Admins can update salesperson_xp | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `sales_streaks` | Admins can update sales_streaks | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `combo_tracking` | Admins can update combo_tracking | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `progressive_goals` | Admins can update progressive_goals | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `league_members` | Admins can update league_members | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `pipelines` | Authenticated users can view pipelines | SELECT | authenticated | permissive | `true` |  |
+| `pipeline_stages` | Authenticated users can view pipeline stages | SELECT | authenticated | permissive | `true` |  |
+| `approval_workflows` | Authenticated users can view active workflows | SELECT | authenticated | permissive | `is_active = true` |  |
+| `approval_workflows` | Admins and managers can manage workflows | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `approval_requests` | Users can view own requests | SELECT | authenticated | permissive | `requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())` |  |
+| `approval_requests` | Users can create requests | INSERT | authenticated | permissive |  | `requester_id = auth.uid()` |
+| `approval_requests` | Admins and managers can update requests | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `approval_decisions` | Users can view decisions on their requests | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.approval_requests ar WHERE ar.id = request_id AND (ar.requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())) )` |  |
+| `approval_decisions` | Admins and managers can create decisions | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid()) AND approver_id = auth.uid()` |
+| `webhooks` | Admins and managers can view webhooks | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `webhooks` | Admins and managers can manage webhooks | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `webhook_deliveries` | Admins and managers can view deliveries | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `sla_policies` | Authenticated can view SLA policies | SELECT | authenticated | permissive | `true` |  |
+| `sla_policies` | Admin/manager can manage SLA policies | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `sla_violations` | Salespeople view own violations | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid()) OR EXISTS (SELECT 1 FROM public.sales s WHERE s.id = sla_violations.sale_id AND s.salesperson_id = public.get_current_salesperson_id())` |  |
+| `sla_violations` | Admin/manager manage violations | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `lead_routing_rules` | Authenticated view routing rules | SELECT | authenticated | permissive | `true` |  |
+| `lead_routing_rules` | Admin/manager manage routing rules | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `lead_assignments` | View own assignments | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid()) OR salesperson_id = public.get_current_salesperson_id()` |  |
+| `lead_assignments` | Admin/manager manage assignments | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| `workflows` | Admins/managers can manage workflows | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
+| `workflows` | Authenticated can view active workflows | SELECT | authenticated | permissive | `is_active = true OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
+| `workflow_executions` | Admins view all executions | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR triggered_by = auth.uid()` |  |
+| `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
+| … +830 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
 | `saved_filters` | `id` | default gen_random_uuid() |
-| `saved_filters` | `user_id` | obrigatório |
+| `saved_filters` | `user_id` | obrigatório; FK → users.id ON DELETE CASCADE |
 | `saved_filters` | `entity_type` | obrigatório |
 | `saved_filters` | `name` | obrigatório |
 | `saved_filters` | `filters` | default '{}'::jsonb |
 | `saved_filters` | `is_default` | default false |
 | `saved_filters` | `created_at` | default now() |
 | `saved_filters` | `updated_at` | default now() |
+| `saved_filters` | `(tabela)` | constraint saved_filters_pkey PRIMARY KEY (id) |
+| `saved_filters` | `(tabela)` | constraint unique_filter_name_per_user_entity UNIQUE (user_id, entity_type, name) |
+| `saved_filters` | `(tabela)` | constraint saved_filters_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE |
 | `entity_versions` | `id` | default gen_random_uuid() |
 | `entity_versions` | `entity_type` | obrigatório |
 | `entity_versions` | `entity_id` | obrigatório |
 | `entity_versions` | `version_number` | obrigatório |
 | `entity_versions` | `data` | default '{}'::jsonb |
+| `entity_versions` | `changed_by` | FK → users.id ON DELETE SET NULL |
 | `entity_versions` | `changed_at` | default now() |
+| `entity_versions` | `(tabela)` | constraint entity_versions_pkey PRIMARY KEY (id) |
+| `entity_versions` | `(tabela)` | constraint unique_entity_version UNIQUE (entity_type, entity_id, version_number) |
+| `entity_versions` | `(tabela)` | constraint entity_versions_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES auth.users(id) ON DELETE SET NULL |
 | `audit_log` | `id` | default gen_random_uuid() |
 | `audit_log` | `table_name` | obrigatório |
 | `audit_log` | `record_id` | obrigatório |
 | `audit_log` | `action` | obrigatório |
+| `audit_log` | `user_id` | FK → users.id ON DELETE SET NULL |
 | `audit_log` | `created_at` | default now() |
+| `audit_log` | `(tabela)` | constraint audit_log_action_check CHECK ((action = ANY (ARRAY['INSERT'::text, 'UPDATE'::text, 'DELETE'::text]))) |
+| `audit_log` | `(tabela)` | constraint audit_log_pkey PRIMARY KEY (id) |
+| `audit_log` | `(tabela)` | constraint audit_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL |
 | `sales` | `id` | default gen_random_uuid() |
 | `sales` | `client_name` | obrigatório |
 | `sales` | `product_name` | obrigatório |
@@ -344,14 +355,36 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `sales` | `category` | default 'subscription'::text |
 | `sales` | `created_at` | default now() |
 | `sales` | `updated_at` | default now() |
+| `sales` | `salesperson_id` | FK → salespeople.id ON DELETE SET NULL |
 | `sales` | `source` | default 'other'::text |
+| `sales` | `pipeline_id` | FK → pipelines.id ON DELETE SET NULL |
+| `sales` | `account_id` | FK → accounts.id ON DELETE SET NULL |
+| `sales` | `client_id` | FK → clients.id ON DELETE SET NULL |
+| `sales` | `product_id` | FK → products.id ON DELETE SET NULL |
 | `sales` | `stock_reduced` | default false |
 | `sales` | `enrichment_data` | default '{}'::jsonb |
 | `sales` | `enrichment_status` | default 'pending'::text |
+| `sales` | `lost_to_competitor_id` | FK → competitors_registry.id ON DELETE SET NULL |
+| `sales` | `territory_id` | FK → territories.id ON DELETE SET NULL |
 | `sales` | `ai_prediction_score` | default 0 |
 | `sales` | `whatsapp_status` | default 'not_connected'::text |
+| `sales` | `sdr_id` | FK → salespeople.id ON DELETE SET NULL |
+| `sales` | `closer_id` | FK → salespeople.id ON DELETE SET NULL |
 | `sales` | `is_first_sale` | default false |
 | `sales` | `version` | default 1 |
+| `sales` | `(tabela)` | constraint sales_amount_positive CHECK ((amount >= (0)::numeric)) |
+| `sales` | `(tabela)` | constraint sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text]))) |
+| `sales` | `(tabela)` | constraint sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text])))) |
+| `sales` | `(tabela)` | constraint sales_pkey PRIMARY KEY (id) |
+| `sales` | `(tabela)` | constraint sales_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_closer_id_fkey FOREIGN KEY (closer_id) REFERENCES salespeople(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_lost_to_competitor_id_fkey FOREIGN KEY (lost_to_competitor_id) REFERENCES competitors_registry(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_pipeline_id_fkey FOREIGN KEY (pipeline_id) REFERENCES pipelines(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_sdr_id_fkey FOREIGN KEY (sdr_id) REFERENCES salespeople(id) ON DELETE SET NULL |
+| `sales` | `(tabela)` | constraint sales_territory_id_fkey FOREIGN KEY (territory_id) REFERENCES territories(id) ON DELETE SET NULL |
 | `daily_metrics` | `id` | default gen_random_uuid() |
 | `daily_metrics` | `date` | obrigatório |
 | `daily_metrics` | `revenue` | default 0 |
@@ -361,11 +394,15 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `daily_metrics` | `conversion_rate` | default 0 |
 | `daily_metrics` | `avg_ticket` | default 0 |
 | `daily_metrics` | `created_at` | default now() |
+| `daily_metrics` | `(tabela)` | constraint daily_metrics_date_key UNIQUE (date) |
+| `daily_metrics` | `(tabela)` | constraint daily_metrics_pkey PRIMARY KEY (id) |
 | `category_metrics` | `id` | default gen_random_uuid() |
 | `category_metrics` | `date` | obrigatório |
 | `category_metrics` | `category` | obrigatório |
 | `category_metrics` | `percentage` | default 0 |
 | `category_metrics` | `created_at` | default now() |
+| `category_metrics` | `(tabela)` | constraint category_metrics_date_category_key UNIQUE (date, category) |
+| `category_metrics` | `(tabela)` | constraint category_metrics_pkey PRIMARY KEY (id) |
 | `salespeople` | `id` | default gen_random_uuid() |
 | `salespeople` | `name` | obrigatório |
 | `salespeople` | `commission_rate` | default 10.00 |
@@ -374,30 +411,50 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salespeople` | `updated_at` | default now() |
 | `salespeople` | `role` | default 'hybrid'::salesperson_role |
 | `salespeople` | `score_total` | default 0 |
+| `salespeople` | `squad_id` | FK → squads.id ON DELETE SET NULL |
 | `salespeople` | `notify_sales_in_app` | default true |
 | `salespeople` | `notify_sales_email` | default false |
+| `salespeople` | `(tabela)` | constraint salespeople_auth_user_id_key UNIQUE (auth_user_id) |
+| `salespeople` | `(tabela)` | constraint salespeople_email_key UNIQUE (email) |
+| `salespeople` | `(tabela)` | constraint salespeople_pkey PRIMARY KEY (id) |
+| `salespeople` | `(tabela)` | constraint salespeople_squad_id_fkey FOREIGN KEY (squad_id) REFERENCES squads(id) ON DELETE SET NULL |
 | `sales_goals` | `id` | default gen_random_uuid() |
-| `sales_goals` | `salesperson_id` | obrigatório |
+| `sales_goals` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
 | `sales_goals` | `month` | obrigatório |
 | `sales_goals` | `goal_amount` | default 0 |
 | `sales_goals` | `created_at` | default now() |
+| `sales_goals` | `(tabela)` | constraint sales_goals_pkey PRIMARY KEY (id) |
+| `sales_goals` | `(tabela)` | constraint sales_goals_salesperson_id_month_key UNIQUE (salesperson_id, month) |
+| `sales_goals` | `(tabela)` | constraint sales_goals_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `deal_outcomes` | `id` | default gen_random_uuid() |
+| `deal_outcomes` | `sale_id` | FK → sales.id ON DELETE CASCADE |
+| `deal_outcomes` | `salesperson_id` | FK → salespeople.id ON DELETE CASCADE |
 | `deal_outcomes` | `outcome` | obrigatório |
 | `deal_outcomes` | `reason` | obrigatório |
 | `deal_outcomes` | `created_at` | default now() |
+| `deal_outcomes` | `(tabela)` | constraint deal_outcomes_outcome_check CHECK ((outcome = ANY (ARRAY['won'::text, 'lost'::text]))) |
+| `deal_outcomes` | `(tabela)` | constraint deal_outcomes_pkey PRIMARY KEY (id) |
+| `deal_outcomes` | `(tabela)` | constraint deal_outcomes_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
+| `deal_outcomes` | `(tabela)` | constraint deal_outcomes_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE |
 | `deal_stage_history` | `id` | default gen_random_uuid() |
+| `deal_stage_history` | `sale_id` | FK → sales.id ON DELETE CASCADE |
 | `deal_stage_history` | `stage` | obrigatório |
 | `deal_stage_history` | `entered_at` | default now() |
 | `deal_stage_history` | `is_backfilled` | default false |
+| `deal_stage_history` | `(tabela)` | constraint deal_stage_history_pkey PRIMARY KEY (id) |
+| `deal_stage_history` | `(tabela)` | constraint deal_stage_history_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
 | `objections_library` | `id` | default gen_random_uuid() |
 | `objections_library` | `objection` | obrigatório |
 | `objections_library` | `response` | obrigatório |
 | `objections_library` | `category` | default 'general'::text |
 | `objections_library` | `effectiveness_score` | default 0 |
 | `objections_library` | `usage_count` | default 0 |
+| `objections_library` | `created_by` | FK → salespeople.id ON DELETE SET NULL |
 | `objections_library` | `created_at` | default now() |
 | `objections_library` | `updated_at` | default now() |
 | `objections_library` | `tags` | default '{}'::text[] |
+| `objections_library` | `(tabela)` | constraint objections_library_pkey PRIMARY KEY (id) |
+| `objections_library` | `(tabela)` | constraint objections_library_created_by_fkey FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `notification_preferences` | `id` | default gen_random_uuid() |
 | `notification_preferences` | `email` | obrigatório |
 | `notification_preferences` | `is_active` | default true |
@@ -411,51 +468,89 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `notification_preferences` | `created_at` | default now() |
 | `notification_preferences` | `updated_at` | default now() |
 | `notification_preferences` | `consecutive_days_threshold` | default 3 |
+| `notification_preferences` | `(tabela)` | constraint notification_preferences_pkey PRIMARY KEY (id) |
+| `notification_preferences` | `(tabela)` | constraint valid_frequency CHECK ((frequency = ANY (ARRAY['realtime'::text, 'daily'::text, 'weekly'::text]))) |
 | `tasks` | `id` | default gen_random_uuid() |
 | `tasks` | `title` | obrigatório |
+| `tasks` | `salesperson_id` | FK → salespeople.id ON DELETE CASCADE |
+| `tasks` | `sale_id` | FK → sales.id ON DELETE SET NULL |
 | `tasks` | `priority` | default 'medium'::task_priority |
 | `tasks` | `status` | default 'pending'::task_status |
 | `tasks` | `task_type` | default 'other'::task_type |
 | `tasks` | `due_date` | default CURRENT_DATE |
 | `tasks` | `created_at` | default now() |
 | `tasks` | `updated_at` | default now() |
+| `tasks` | `source_insight_id` | FK → win_loss_insights.id ON DELETE SET NULL |
+| `tasks` | `client_id` | FK → clients.id ON DELETE CASCADE |
+| `tasks` | `(tabela)` | constraint tasks_due_date_check CHECK ((due_date >= '2020-01-01'::date)) |
+| `tasks` | `(tabela)` | constraint tasks_pkey PRIMARY KEY (id) |
+| `tasks` | `(tabela)` | constraint tasks_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE |
+| `tasks` | `(tabela)` | constraint tasks_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL |
+| `tasks` | `(tabela)` | constraint tasks_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE |
+| `tasks` | `(tabela)` | constraint tasks_source_insight_id_fkey FOREIGN KEY (source_insight_id) REFERENCES win_loss_insights(id) ON DELETE SET NULL |
 | `playbooks` | `id` | default gen_random_uuid() |
 | `playbooks` | `stage` | obrigatório |
 | `playbooks` | `title` | obrigatório |
 | `playbooks` | `created_at` | default now() |
 | `playbooks` | `updated_at` | default now() |
+| `playbooks` | `(tabela)` | constraint playbooks_pkey PRIMARY KEY (id) |
 | `playbook_items` | `id` | default gen_random_uuid() |
-| `playbook_items` | `playbook_id` | obrigatório |
+| `playbook_items` | `playbook_id` | obrigatório; FK → playbooks.id ON DELETE CASCADE |
 | `playbook_items` | `content` | obrigatório |
 | `playbook_items` | `item_order` | default 0 |
 | `playbook_items` | `is_required` | default false |
 | `playbook_items` | `item_type` | default 'checklist'::text |
 | `playbook_items` | `created_at` | default now() |
+| `playbook_items` | `asset_id` | FK → sales_enablement_assets.id ON DELETE SET NULL |
+| `playbook_items` | `(tabela)` | constraint playbook_items_pkey PRIMARY KEY (id) |
+| `playbook_items` | `(tabela)` | constraint playbook_items_asset_id_fkey FOREIGN KEY (asset_id) REFERENCES sales_enablement_assets(id) ON DELETE SET NULL |
+| `playbook_items` | `(tabela)` | constraint playbook_items_playbook_id_fkey FOREIGN KEY (playbook_id) REFERENCES playbooks(id) ON DELETE CASCADE |
 | `playbook_progress` | `id` | default gen_random_uuid() |
-| `playbook_progress` | `playbook_item_id` | obrigatório |
-| `playbook_progress` | `sale_id` | obrigatório |
+| `playbook_progress` | `playbook_item_id` | obrigatório; FK → playbook_items.id ON DELETE CASCADE |
+| `playbook_progress` | `sale_id` | obrigatório; FK → sales.id ON DELETE CASCADE |
 | `playbook_progress` | `completed_at` | default now() |
+| `playbook_progress` | `completed_by` | FK → salespeople.id ON DELETE SET NULL |
+| `playbook_progress` | `(tabela)` | constraint playbook_progress_pkey PRIMARY KEY (id) |
+| `playbook_progress` | `(tabela)` | constraint playbook_progress_playbook_item_id_sale_id_key UNIQUE (playbook_item_id, sale_id) |
+| `playbook_progress` | `(tabela)` | constraint playbook_progress_completed_by_fkey FOREIGN KEY (completed_by) REFERENCES salespeople(id) ON DELETE SET NULL |
+| `playbook_progress` | `(tabela)` | constraint playbook_progress_playbook_item_id_fkey FOREIGN KEY (playbook_item_id) REFERENCES playbook_items(id) ON DELETE CASCADE |
+| `playbook_progress` | `(tabela)` | constraint playbook_progress_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
 | `lead_scores` | `id` | default gen_random_uuid() |
-| `lead_scores` | `sale_id` | obrigatório |
+| `lead_scores` | `sale_id` | obrigatório; FK → sales.id ON DELETE CASCADE |
 | `lead_scores` | `score` | default 0 |
 | `lead_scores` | `factors` | default '{}'::jsonb |
 | `lead_scores` | `calculated_at` | default now() |
 | `lead_scores` | `created_at` | default now() |
 | `lead_scores` | `updated_at` | default now() |
+| `lead_scores` | `(tabela)` | constraint lead_scores_pkey PRIMARY KEY (id) |
+| `lead_scores` | `(tabela)` | constraint lead_scores_sale_id_key UNIQUE (sale_id) |
+| `lead_scores` | `(tabela)` | constraint lead_scores_score_range CHECK (((score IS NULL) OR ((score >= 0) AND (score <= 100)))) |
+| `lead_scores` | `(tabela)` | constraint lead_scores_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
 | `activities` | `id` | default gen_random_uuid() |
+| `activities` | `sale_id` | FK → sales.id ON DELETE SET NULL |
+| `activities` | `salesperson_id` | FK → salespeople.id ON DELETE SET NULL |
 | `activities` | `activity_type` | obrigatório |
 | `activities` | `outcome` | obrigatório |
 | `activities` | `created_at` | default now() |
+| `activities` | `client_id` | FK → clients.id ON DELETE SET NULL |
 | `activities` | `lead_status` | default 'prospect'::text |
 | `activities` | `qualification_score` | default 0 |
+| `activities` | `deleted_by` | FK → users.id |
+| `activities` | `(tabela)` | constraint activities_duration_positive CHECK (((duration_minutes IS NULL) OR (duration_minutes >= 0))) |
+| `activities` | `(tabela)` | constraint activities_pkey PRIMARY KEY (id) |
+| `activities` | `(tabela)` | constraint activities_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL |
+| `activities` | `(tabela)` | constraint activities_deleted_by_fkey FOREIGN KEY (deleted_by) REFERENCES auth.users(id) |
+| `activities` | `(tabela)` | constraint activities_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL |
+| `activities` | `(tabela)` | constraint activities_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `cadences` | `id` | default gen_random_uuid() |
 | `cadences` | `name` | obrigatório |
 | `cadences` | `is_active` | default true |
 | `cadences` | `created_at` | default now() |
 | `cadences` | `updated_at` | default now() |
 | `cadences` | `cadence_type` | default 'prospecting'::cadence_type |
+| `cadences` | `(tabela)` | constraint cadences_pkey PRIMARY KEY (id) |
 | `cadence_steps` | `id` | default gen_random_uuid() |
-| `cadence_steps` | `cadence_id` | obrigatório |
+| `cadence_steps` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE CASCADE |
 | `cadence_steps` | `day_number` | default 1 |
 | `cadence_steps` | `action_type` | obrigatório |
 | `cadence_steps` | `title` | obrigatório |
@@ -464,27 +559,51 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_steps` | `needs_approval` | default false |
 | `cadence_steps` | `singu_variables` | default '[]'::jsonb |
 | `cadence_steps` | `task_type` | default 'manual'::text |
-| `cadence_steps` | `encerra_cadencia` | obrigatório |
+| `cadence_steps` | `encerra_cadencia` | default false |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_action_type_check CHECK ((action_type = ANY (ARRAY['email'::text, 'call'::text, 'linkedin'::text, 'whatsapp'::text, 'meeting'::text, 'other'::text]))) |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_offset_hours_check CHECK (((offset_hours IS NULL) OR ((offset_hours > (0)::numeric) AND (offset_hours <= (2000)::numeric)))) |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_pkey PRIMARY KEY (id) |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_prioridades_check CHECK (((prioridades IS NULL) OR (prioridades <@ ARRAY['alta'::text, 'media'::text, 'baixa'::text]))) |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE |
 | `prospect_cadences` | `id` | default gen_random_uuid() |
-| `prospect_cadences` | `cadence_id` | obrigatório |
+| `prospect_cadences` | `sale_id` | FK → sales.id ON DELETE CASCADE |
+| `prospect_cadences` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE CASCADE |
+| `prospect_cadences` | `salesperson_id` | FK → salespeople.id ON DELETE SET NULL |
 | `prospect_cadences` | `status` | default 'active'::text |
 | `prospect_cadences` | `started_at` | default now() |
 | `prospect_cadences` | `current_step` | default 0 |
 | `prospect_cadences` | `created_at` | default now() |
 | `prospect_cadences` | `updated_at` | default now() |
+| `prospect_cadences` | `enrolled_via_rule_id` | FK → cadence_enrollment_rules.id ON DELETE SET NULL |
 | `prospect_cadences` | `enrollment_source` | default 'manual'::text |
+| `prospect_cadences` | `quote_id` | FK → quotes.id ON DELETE CASCADE |
 | `prospect_cadences` | `funnel_stage` | default 'new'::text |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_funnel_stage_check CHECK ((funnel_stage = ANY (ARRAY['new'::text, 'high_interest'::text, 'waiting_approval'::text, 'scheduled'::text]))) |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_pkey PRIMARY KEY (id) |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))) |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_sale_id_cadence_id_key UNIQUE (sale_id, cadence_id) |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_status_check CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text, 'cancelled'::text]))) |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_target_check CHECK (((sale_id IS NOT NULL) OR (quote_id IS NOT NULL))) |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_enrolled_via_rule_id_fkey FOREIGN KEY (enrolled_via_rule_id) REFERENCES cadence_enrollment_rules(id) ON DELETE SET NULL |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `cadence_tasks` | `id` | default gen_random_uuid() |
-| `cadence_tasks` | `prospect_cadence_id` | obrigatório |
-| `cadence_tasks` | `cadence_step_id` | obrigatório |
+| `cadence_tasks` | `prospect_cadence_id` | obrigatório; FK → prospect_cadences.id ON DELETE CASCADE |
+| `cadence_tasks` | `cadence_step_id` | obrigatório; FK → cadence_steps.id ON DELETE CASCADE |
 | `cadence_tasks` | `scheduled_date` | obrigatório |
 | `cadence_tasks` | `status` | default 'pending'::text |
 | `cadence_tasks` | `created_at` | default now() |
 | `cadence_tasks` | `priority` | default 'normal'::text |
 | `cadence_tasks` | `task_type` | default 'manual'::text |
-| `cadence_tasks` | `updated_at` | obrigatório |
+| `cadence_tasks` | `updated_at` | default now() |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_pkey PRIMARY KEY (id) |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text]))) |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_cadence_step_id_fkey FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE CASCADE |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE |
 | `activity_goals` | `id` | default gen_random_uuid() |
-| `activity_goals` | `salesperson_id` | obrigatório |
+| `activity_goals` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
 | `activity_goals` | `calls_goal` | default 30 |
 | `activity_goals` | `emails_goal` | default 20 |
 | `activity_goals` | `meetings_goal` | default 3 |
@@ -492,137 +611,19 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `activity_goals` | `whatsapp_goal` | default 15 |
 | `activity_goals` | `created_at` | default now() |
 | `activity_goals` | `updated_at` | default now() |
+| `activity_goals` | `(tabela)` | constraint activity_goals_pkey PRIMARY KEY (id) |
+| `activity_goals` | `(tabela)` | constraint activity_goals_salesperson_id_key UNIQUE (salesperson_id) |
+| `activity_goals` | `(tabela)` | constraint activity_goals_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `achievements` | `id` | default gen_random_uuid() |
-| `achievements` | `salesperson_id` | obrigatório |
+| `achievements` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
 | `achievements` | `achievement_type` | default 'daily_goal'::text |
-| `achievements` | `achievement_date` | default CURRENT_DATE |
-| `achievements` | `details` | default '{}'::jsonb |
-| `achievements` | `created_at` | default now() |
-| `salesperson_xp` | `id` | default gen_random_uuid() |
-| `salesperson_xp` | `salesperson_id` | obrigatório |
-| `salesperson_xp` | `total_xp` | default 0 |
-| `salesperson_xp` | `current_level` | default 1 |
-| `salesperson_xp` | `xp_to_next_level` | default 100 |
-| `salesperson_xp` | `created_at` | default now() |
-| `salesperson_xp` | `updated_at` | default now() |
-| `xp_history` | `id` | default gen_random_uuid() |
-| `xp_history` | `salesperson_id` | obrigatório |
-| `xp_history` | `xp_amount` | obrigatório |
-| `xp_history` | `source_type` | obrigatório |
-| `xp_history` | `created_at` | default now() |
-| `clients` | `id` | default gen_random_uuid() |
-| `clients` | `name` | obrigatório |
-| `clients` | `total_value` | default 0 |
-| `clients` | `created_at` | default now() |
-| `clients` | `updated_at` | default now() |
-| `clients` | `email_verified` | default false |
-| `clients` | `phone_verified` | default false |
-| `clients` | `is_activated` | default false |
-| `products` | `id` | default gen_random_uuid() |
-| `products` | `name` | obrigatório |
-| `products` | `category` | default 'subscription'::text |
-| `products` | `price` | default 0 |
-| `products` | `sales_count` | default 0 |
-| `products` | `rating` | default 0 |
-| `products` | `status` | default 'ativo'::text |
-| `products` | `created_at` | default now() |
-| `products` | `updated_at` | default now() |
-| `products` | `stock_quantity` | default 0 |
-| `products` | `min_stock_level` | default 5 |
-| `user_roles` | `id` | default gen_random_uuid() |
-| `user_roles` | `user_id` | obrigatório |
-| `user_roles` | `role` | default 'salesperson'::app_role |
-| `user_roles` | `created_at` | default now() |
-| `user_roles` | `updated_at` | default now() |
-| `access_denied_logs` | `id` | default gen_random_uuid() |
-| `access_denied_logs` | `user_id` | obrigatório |
-| `access_denied_logs` | `attempted_path` | obrigatório |
-| `access_denied_logs` | `created_at` | default now() |
-| `security_alert_settings` | `id` | default gen_random_uuid() |
-| `security_alert_settings` | `spike_threshold` | default 5 |
-| `security_alert_settings` | `time_window_hours` | default 1 |
-| `security_alert_settings` | `cooldown_hours` | default 24 |
-| `security_alert_settings` | `created_at` | default now() |
-| `security_alert_settings` | `updated_at` | default now() |
-| `security_alert_history` | `id` | default gen_random_uuid() |
-| `security_alert_history` | `alert_type` | default 'access_denied_spike'::text |
-| `security_alert_history` | `recipients` | obrigatório |
-| `security_alert_history` | `access_count` | obrigatório |
-| `security_alert_history` | `time_window_hours` | obrigatório |
-| `security_alert_history` | `threshold_used` | obrigatório |
-| `security_alert_history` | `created_at` | default now() |
-| `circuit_breaker_events` | `id` | default gen_random_uuid() |
-| `circuit_breaker_events` | `circuit_name` | obrigatório |
-| `circuit_breaker_events` | `event_type` | obrigatório |
-| `circuit_breaker_events` | `failure_count` | default 0 |
-| `circuit_breaker_events` | `details` | default '{}'::jsonb |
-| `circuit_breaker_events` | `created_at` | default now() |
-| `teams` | `id` | default gen_random_uuid() |
-| `teams` | `name` | obrigatório |
-| `teams` | `is_active` | default true |
-| `teams` | `inactivity_days` | default 365 |
-| `teams` | `created_at` | default now() |
-| `teams` | `updated_at` | default now() |
-| `team_closers` | `id` | default gen_random_uuid() |
-| `team_closers` | `team_id` | obrigatório |
-| `team_closers` | `closer_id` | obrigatório |
-| `team_closers` | `created_at` | default now() |
-| `icp_data` | `id` | default gen_random_uuid() |
-| `icp_data` | `client_id` | obrigatório |
-| `icp_data` | `is_icp_match` | default false |
-| `icp_data` | `created_at` | default now() |
-| `icp_data` | `updated_at` | default now() |
-| `icp_data` | `icp_score` | default 0 |
-| `client_portfolio` | `id` | default gen_random_uuid() |
-| `client_portfolio` | `client_id` | obrigatório |
-| `client_portfolio` | `salesperson_id` | obrigatório |
-| `client_portfolio` | `status` | default 'inactive'::text |
-| `client_portfolio` | `assigned_at` | default now() |
-| `client_portfolio` | `source` | default 'database'::text |
-| `client_portfolio` | `created_at` | default now() |
-| `client_portfolio` | `updated_at` | default now() |
-| `client_portfolio` | `is_active` | default true |
-| `lead_routing_log` | `id` | default gen_random_uuid() |
-| `lead_routing_log` | `routing_reason` | obrigatório |
-| `lead_routing_log` | `created_at` | default now() |
-| `portfolio_settings` | `id` | default gen_random_uuid() |
-| `portfolio_settings` | `setting_key` | obrigatório |
-| `portfolio_settings` | `setting_value` | obrigatório |
-| `portfolio_settings` | `updated_at` | default now() |
-| `bitrix24_sync_logs` | `id` | default gen_random_uuid() |
-| `bitrix24_sync_logs` | `sync_type` | default 'sync-all'::text |
-| `bitrix24_sync_logs` | `status` | default 'success'::text |
-| `bitrix24_sync_logs` | `companies_from_bitrix` | default 0 |
-| `bitrix24_sync_logs` | `companies_to_bitrix` | default 0 |
-| `bitrix24_sync_logs` | `deals_from_bitrix` | default 0 |
-| `bitrix24_sync_logs` | `deals_to_bitrix` | default 0 |
-| `bitrix24_sync_logs` | `triggered_by` | default 'manual'::text |
-| `bitrix24_sync_logs` | `created_at` | default now() |
-| `sdr_alert_history` | `id` | default gen_random_uuid() |
-| `sdr_alert_history` | `created_at` | default now() |
-| `sdr_alert_history` | `triggered_by` | default 'cron'::text |
-| `sdr_alert_history` | `sdrs_notified` | default 0 |
-| `sdr_alert_history` | `threshold_used` | default 3 |
-| `sdr_alert_history` | `sdr_details` | default '[]'::jsonb |
-| `sdr_alert_history` | `admin_emails` | default '{}'::text[] |
-| `email_logs` | `id` | default gen_random_uuid() |
-| `email_logs` | `function_name` | obrigatório |
-| `email_logs` | `recipient_email` | obrigatório |
-| `email_logs` | `status` | default 'sent'::text |
-| `email_logs` | `metadata` | default '{}'::jsonb |
-| `email_logs` | `created_at` | default now() |
-| `chat_conversations` | `id` | default gen_random_uuid() |
-| `chat_conversations` | `salesperson_id` | obrigatório |
-| `chat_conversations` | `title` | default 'Nova |
-| `chat_conversations` | `created_at` | default now() |
-| `chat_conversations` | `updated_at` | default now() |
-| `chat_messages` | `id` | default gen_random_uuid() |
-| … +2744 linhas — lista completa em `context.json` | | |
+| … +4272 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
+| trigger_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_saved_filters_updated_at` |  |
 | on_auth_user_created_role | AFTER INSERT | `auth.users` | `handle_new_user_role` |  |
 | audit_soft_delete_clients | AFTER UPDATE | `clients` | `log_soft_delete` |  |
 | audit_soft_delete_deals | AFTER UPDATE | `deals` | `log_soft_delete` |  |
@@ -630,333 +631,318 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | audit_deals | AFTER INSERT OR UPDATE OR DELETE | `deals` | `audit_trigger_func` |  |
 | audit_clients | AFTER INSERT OR UPDATE OR DELETE | `clients` | `audit_trigger_func` |  |
 | audit_users | AFTER INSERT OR UPDATE OR DELETE | `users` | `audit_trigger_func` |  |
+| trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
+| trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| update_cadence_tasks_updated_at | BEFORE UPDATE | `cadence_tasks` | `update_updated_at_column` |  |
-| trg_designs_inbound_updated_at | BEFORE UPDATE | `designs_inbound` | `set_designs_inbound_updated_at` |  |
-| trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
-| trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
-| trg_credit_enqueue_from_order | AFTER INSERT | `orders` | `tg_credit_enqueue_from_order` |  |
-| trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
-| trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
-| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
-| trg_auto_assign_lead_on_sale | AFTER INSERT | `sales` | `tg_auto_assign_lead_on_sale` | `NEW.salesperson_id IS NULL` |
-| trg_webhook_outbox_updated_at | BEFORE UPDATE | `webhook_outbox` | `tg_webhook_outbox_touch_updated_at` |  |
-| trg_webhook_outbox_from_sale | AFTER INSERT OR UPDATE | `sales` | `tg_webhook_outbox_from_sale` |  |
-| trg_webhook_outbox_from_client | AFTER INSERT | `clients` | `tg_webhook_outbox_from_client` |  |
-| trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
-| trg_webhook_outbox_from_approval | AFTER INSERT OR UPDATE OF STATUS | `approval_requests` | `tg_webhook_outbox_from_approval` |  |
-| trg_refresh_ranking_apos_venda | AFTER INSERT OR UPDATE OR DELETE | `sales` | `refresh_ranking_after_sales_change` |  |
-| trg_sales_outbox_updated_at | BEFORE UPDATE | `sales_outbox` | `tg_sales_outbox_touch_updated_at` |  |
-| audit_business_changes | AFTER UPDATE OR DELETE | `products` | `audit_log_row_change` |  |
-| audit_business_changes | AFTER UPDATE OR DELETE | `suppliers` | `audit_log_row_change` |  |
-| audit_business_changes | AFTER UPDATE OR DELETE | `teams` | `audit_log_row_change` |  |
-| update_prize_wheel_prizes_updated_at | BEFORE UPDATE | `prize_wheel_prizes` | `update_updated_at_column` |  |
-| trg_pricing_rules_updated_at | BEFORE UPDATE | `pricing_rules` | `update_updated_at_column` |  |
-| trg_price_protection_rules_updated_at | BEFORE UPDATE | `price_protection_rules` | `update_updated_at_column` |  |
-| trg_product_stock_log_sync_stock | AFTER INSERT | `product_stock_log` | `sync_product_stock_from_log` |  |
-| update_coaching_scorecard_config_updated_at | BEFORE UPDATE | `coaching_scorecard_config` | `update_updated_at_column` |  |
-| update_call_intelligence_triggers_updated_at | BEFORE UPDATE | `call_intelligence_triggers` | `update_updated_at_column` |  |
-| trg_ab_tests_updated_at | BEFORE UPDATE | `ab_tests` | `update_updated_at_column` |  |
-| trg_internal_secrets_updated_at | BEFORE UPDATE | `_internal_secrets` | `update_updated_at_column` |  |
-| trg_app_config_updated_at | BEFORE UPDATE | `app_config` | `update_updated_at_column` |  |
-| trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
-| trg_churn_alert_settings_updated_at | BEFORE UPDATE | `churn_alert_settings` | `update_updated_at_column` |  |
-| trg_client_churn_alerts_state_updated_at | BEFORE UPDATE | `client_churn_alerts_state` | `update_updated_at_column` |  |
-| trg_data_retention_policies_updated_at | BEFORE UPDATE | `data_retention_policies` | `update_updated_at_column` |  |
-| trg_geo_access_logs_updated_at | BEFORE UPDATE | `geo_access_logs` | `update_updated_at_column` |  |
-| trg_integration_logs_updated_at | BEFORE UPDATE | `integration_logs` | `update_updated_at_column` |  |
-| trg_rate_limit_logs_updated_at | BEFORE UPDATE | `rate_limit_logs` | `update_updated_at_column` |  |
-| trg_stage_probabilities_updated_at | BEFORE UPDATE | `stage_probabilities` | `update_updated_at_column` |  |
-| trg_v4_callback_alert_settings_updated_at | BEFORE UPDATE | `v4_callback_alert_settings` | `update_updated_at_column` |  |
-| trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
-| update_account_plans_updated_at | BEFORE UPDATE | `account_plans` | `update_updated_at_column` |  |
-| trg_accounts_updated_at | BEFORE UPDATE | `accounts` | `update_updated_at_column` |  |
+| trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
+| trg_order_items_sku_gifts | BEFORE INSERT | `order_items` | `tg_order_items_sku_gifts` |  |
+| trg_supply_outbox_produto_sku | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_produto_sku` |  |
+| trg_sequences_updated | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
+| trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
+| update_quote_client_approval_evidence_updated_at | BEFORE UPDATE | `quote_client_approval_evidence` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `quote_client_approval_evidence` | `audit_log_row_change` |  |
+| trg_quotes_guard_client_approval | BEFORE INSERT OR UPDATE OF STATUS | `quotes` | `tg_quotes_guard_client_approval` |  |
+| trg_webhook_outbox_from_quote_approval | AFTER UPDATE OF STATUS | `quotes` | `tg_webhook_outbox_from_quote_approval` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
-| tr_maintain_streaks | AFTER INSERT | `activities` | `maintain_sales_streaks` |  |
-| tr_performance_update_activities | AFTER INSERT OR UPDATE | `activities` | `handle_performance_update` |  |
-| tr_sync_battle_score_activities | AFTER INSERT OR UPDATE | `activities` | `sync_battle_score` |  |
-| tr_sync_bets_activities | AFTER INSERT OR DELETE OR UPDATE | `activities` | `sync_performance_bets` |  |
-| tr_sync_combo_activities | AFTER INSERT | `activities` | `sync_combo_on_activity` |  |
-| trg_activities_auto_pause | AFTER INSERT | `activities` | `trg_activities_auto_pause_sequences` |  |
-| update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
-| update_activity_goals_updated_at | BEFORE UPDATE | `activity_goals` | `update_updated_at_column` |  |
-| update_agenda_events_updated_at | BEFORE UPDATE | `agenda_events` | `update_updated_at_column` |  |
-| trg_ai_agent_runs_updated_at | BEFORE UPDATE | `ai_agent_runs` | `update_updated_at_column` |  |
-| trg_ai_narrative_cache_updated_at | BEFORE UPDATE | `ai_narrative_cache` | `update_updated_at_column` |  |
-| trg_audit_api_tokens | AFTER INSERT OR DELETE OR UPDATE | `api_tokens` | `process_audit_log` |  |
-| update_approval_requests_updated_at | BEFORE UPDATE | `approval_requests` | `update_updated_at_column` |  |
-| update_approval_workflows_updated_at | BEFORE UPDATE | `approval_workflows` | `update_updated_at_column` |  |
-| on_asset_influence_boost | AFTER INSERT | `asset_usage_logs` | `notify_asset_influence_boost` |  |
-| trg_asset_view_increment | AFTER INSERT | `asset_usage_logs` | `increment_asset_view_count` |  |
-| trg_auto_task_queue_settings_updated_at | BEFORE UPDATE | `auto_task_queue_settings` | `update_updated_at_column` |  |
-| trg_automation_workflows_updated_at | BEFORE UPDATE | `automation_workflows` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `available_spins` | `handle_updated_at` |  |
-| update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `buying_committee` | `handle_updated_at` |  |
-| trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
-| update_ab_tests_updated_at | BEFORE UPDATE | `cadence_ab_tests` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `cadence_alert_templates` | `handle_updated_at` |  |
-| update_enrollment_rules_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `update_updated_at_column` |  |
-| update_cadence_funnel_rules_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `cadence_outcome_rules` | `handle_updated_at` |  |
-| trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
-| update_cadences_updated_at | BEFORE UPDATE | `cadences` | `update_updated_at_column` |  |
-| tr_critical_moment_health | AFTER INSERT OR UPDATE | `call_critical_moments` | `trigger_recalculate_deal_health` |  |
-| trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
-| trg_notify_critical_moment | AFTER INSERT | `call_critical_moments` | `notify_critical_moment_created` |  |
-| set_updated_at | BEFORE UPDATE | `call_metric_benchmarks` | `handle_updated_at` |  |
-| call_recording_ingest_jobs_updated_at | BEFORE UPDATE | `call_recording_ingest_jobs` | `update_updated_at_column` |  |
-| trg_auto_coaching_after_summary | AFTER INSERT OR UPDATE OF SUMMARIZED_AT | `call_recordings` | `trigger_auto_coaching_on_recording` |  |
-| trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
-| update_call_recordings_updated_at | BEFORE UPDATE | `call_recordings` | `update_updated_at_column` |  |
-| trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
-| update_challenge_progress_updated_at | BEFORE UPDATE | `challenge_progress` | `update_updated_at_column` |  |
-| trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
-| trg_auto_pause_cadence_on_response | AFTER INSERT | `channel_interactions` | `auto_pause_cadence_on_response` |  |
-| update_chat_conversations_updated_at | BEFORE UPDATE | `chat_conversations` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
-| update_client_portfolio_updated_at | BEFORE UPDATE | `client_portfolio` | `update_updated_at_column` |  |
-| update_client_renewals_updated_at | BEFORE UPDATE | `client_renewals` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `clients` | `audit_log_row_change` |  |
-| log_clients_access | AFTER INSERT OR DELETE OR UPDATE | `clients` | `log_data_access` |  |
-| tr_auto_add_client_portfolio | AFTER INSERT | `clients` | `auto_add_client_to_portfolio` |  |
-| update_clients_updated_at | BEFORE UPDATE | `clients` | `update_updated_at_column` |  |
-| trg_coaching_actions_updated_at | BEFORE UPDATE | `coaching_actions` | `update_updated_at_column` |  |
-| update_coaching_sessions_updated_at | BEFORE UPDATE | `coaching_sessions` | `update_updated_at_column` |  |
-| update_cohort_analyses_updated_at | BEFORE UPDATE | `cohort_analyses` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `combo_tracking` | `handle_updated_at` |  |
-| update_commercial_approvals_updated_at | BEFORE UPDATE | `commercial_approval_requests` | `update_updated_at_column` |  |
-| trg_notify_bonus_paid | AFTER INSERT OR UPDATE OF STATUS | `commission_bonus_awards` | `notify_salesperson_on_bonus_paid` | `(new.status = 'paid'::text)` |
-| update_commission_bonus_awards_updated_at | BEFORE UPDATE | `commission_bonus_awards` | `update_updated_at_column` |  |
-| update_commission_bonuses_updated_at | BEFORE UPDATE | `commission_bonuses` | `update_updated_at_column` |  |
-| update_commission_rules_updated_at | BEFORE UPDATE | `commission_rules` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `commissions` | `audit_log_row_change` |  |
-| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `commissions` | `enforce_status_transition` |  |
-| update_commissions_updated_at | BEFORE UPDATE | `commissions` | `update_updated_at_column` |  |
-| tr_competitor_mention_health | AFTER INSERT OR UPDATE | `competitor_mentions` | `trigger_recalculate_deal_health` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `orders` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `products` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `suppliers` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `teams` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `user_roles` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `webhooks` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `winloss_webhook_subscriptions` | `audit_log_row_change` |  |
+| audit_tasks_changes | AFTER UPDATE | `tasks` | `handle_audit_logging` |  |
+| bump_version | BEFORE UPDATE | `quotes` | `bump_row_version` |  |
+| bump_version | BEFORE UPDATE | `sales` | `bump_row_version` |  |
+| call_recording_ingest_jobs_updated_at | BEFORE UPDATE | `call_recording_ingest_jobs` | `update_updated_at_column` |  |
+| check_mood_value | BEFORE INSERT OR UPDATE | `mood_entries` | `validate_mood_value` |  |
+| ensure_single_default_filter_trigger | BEFORE INSERT OR UPDATE | `saved_filters` | `ensure_single_default_filter` |  |
+| log_clients_access | AFTER INSERT OR DELETE OR UPDATE | `clients` | `log_data_access` |  |
+| on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
+| on_asset_influence_boost | AFTER INSERT | `asset_usage_logs` | `notify_asset_influence_boost` |  |
 | on_competitor_price_update | AFTER INSERT | `competitors_pricing` | `check_price_threats` |  |
-| trg_competitors_registry_updated_at | BEFORE UPDATE | `competitors_registry` | `update_updated_at_column` |  |
-| update_consent_records_updated_at | BEFORE UPDATE | `consent_records` | `update_updated_at_column` |  |
+| refresh_monthly_summary_on_sale | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trigger_refresh_monthly_summary` |  |
+| sales_status_no_vocabulario_trg | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `sales_status_no_vocabulario` |  |
+| set_updated_at | BEFORE UPDATE | `available_spins` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `buying_committee` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_alert_templates` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_outcome_rules` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `call_metric_benchmarks` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `combo_tracking` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `contact_engagement_score` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `contact_send_time_profile` | `handle_updated_at` |  |
-| trg_recompute_engagement_on_signal | AFTER INSERT OR UPDATE | `contact_send_time_profile` | `trg_recompute_engagement` |  |
-| update_cs_tickets_updated_at | BEFORE UPDATE | `cs_tickets` | `update_updated_at_column` |  |
-| update_custom_reports_updated_at | BEFORE UPDATE | `custom_reports` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `daily_challenge_progress` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `daily_challenges` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `dashboard_layouts` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `external_seller_map` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `follow_up_settings` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `geo_blocked_regions` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `icp_parameters` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `league_members` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `monthly_sales_summary` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `objection_library` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `orders` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `pipelines` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `progressive_goals` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sales_streaks` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sales_territories` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `salesperson_commission_configs` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `salesperson_custom_field_values` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `salesperson_leagues` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `scheduled_reports` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sdr_alert_configs` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sdr_performance_settings` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `semantic_index` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `team_custom_fields` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `territories` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `user_winloss_preferences` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `v4_callback_dead_letters` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `winloss_alert_settings` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `workflow_rules` | `handle_updated_at` |  |
+| set_updated_at_webhook_allowed_domains | BEFORE UPDATE | `webhook_allowed_domains` | `update_updated_at_column` |  |
+| set_updated_at_webhook_dispatch_rate | BEFORE UPDATE | `webhook_dispatch_rate` | `update_updated_at_column` |  |
+| tr_auto_add_client_portfolio | AFTER INSERT | `clients` | `auto_add_client_to_portfolio` |  |
+| tr_auto_followup_on_sale | AFTER UPDATE | `sales` | `auto_create_sale_followup` |  |
+| tr_check_battle_achievements | AFTER UPDATE OF WINNER_ID | `weekly_matchups` | `check_battle_achievements` |  |
+| tr_competitor_mention_health | AFTER INSERT OR UPDATE | `competitor_mentions` | `trigger_recalculate_deal_health` |  |
+| tr_critical_moment_health | AFTER INSERT OR UPDATE | `call_critical_moments` | `trigger_recalculate_deal_health` |  |
+| tr_handle_sale_commissions | AFTER INSERT OR UPDATE | `sales` | `handle_sale_commissions` |  |
+| tr_handle_stock_on_sale | AFTER UPDATE | `sales` | `handle_stock_management` |  |
+| tr_maintain_streaks | AFTER INSERT | `activities` | `maintain_sales_streaks` |  |
+| tr_manage_stock | BEFORE INSERT OR UPDATE | `sales` | `manage_stock_on_sale` |  |
+| tr_notify_battle_victory | AFTER UPDATE | `sales_battles` | `fn_notify_victory` | `(new.status = 'completed'::text)` |
+| tr_notify_sale_victory | AFTER UPDATE | `sales` | `fn_notify_victory` | `(new.deal_status = 'completed'::deal_status)` |
+| tr_performance_update_activities | AFTER INSERT OR UPDATE | `activities` | `handle_performance_update` |  |
+| tr_performance_update_sales | AFTER INSERT OR UPDATE | `sales` | `handle_performance_update` |  |
+| tr_set_sdr_id | BEFORE INSERT | `sales` | `set_sdr_id_on_insert` |  |
+| tr_sync_battle_score_activities | AFTER INSERT OR UPDATE | `activities` | `sync_battle_score` |  |
+| tr_sync_battle_score_sales | AFTER INSERT OR UPDATE | `sales` | `sync_battle_score` |  |
+| tr_sync_bets_activities | AFTER INSERT OR DELETE OR UPDATE | `activities` | `sync_performance_bets` |  |
+| tr_sync_bets_sales | AFTER INSERT OR DELETE OR UPDATE | `sales` | `sync_performance_bets` |  |
+| tr_sync_combo_activities | AFTER INSERT | `activities` | `sync_combo_on_activity` |  |
+| tr_sync_territory | AFTER INSERT OR DELETE OR UPDATE | `sales` | `sync_territory_ownership` |  |
+| tr_sync_total_xp | AFTER INSERT | `xp_history` | `sync_total_xp` |  |
+| tr_template_versioning | BEFORE UPDATE | `follow_up_settings` | `handle_template_versioning` |  |
+| tr_territory_conquest | AFTER INSERT | `sales` | `handle_territory_conquest` | `(new.deal_status = 'completed'::deal_status)` |
+| tr_update_product_stock | AFTER INSERT OR UPDATE | `sales` | `update_product_stock` |  |
+| tr_victory_sale | AFTER UPDATE | `sales` | `auto_victory_post` | `(old.deal_status IS DISTINCT FROM new.deal_status)` |
+| trg_ab_tests_updated_at | BEFORE UPDATE | `ab_tests` | `update_updated_at_column` |  |
+| trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
+| trg_accounts_updated_at | BEFORE UPDATE | `accounts` | `update_updated_at_column` |  |
+| trg_activities_auto_pause | AFTER INSERT | `activities` | `trg_activities_auto_pause_sequences` |  |
+| trg_ai_agent_runs_updated_at | BEFORE UPDATE | `ai_agent_runs` | `update_updated_at_column` |  |
+| trg_ai_narrative_cache_updated_at | BEFORE UPDATE | `ai_narrative_cache` | `update_updated_at_column` |  |
+| trg_app_config_updated_at | BEFORE UPDATE | `app_config` | `update_updated_at_column` |  |
+| trg_asset_view_increment | AFTER INSERT | `asset_usage_logs` | `increment_asset_view_count` |  |
+| trg_audit_api_tokens | AFTER INSERT OR DELETE OR UPDATE | `api_tokens` | `process_audit_log` |  |
+| trg_audit_user_roles | AFTER INSERT OR DELETE OR UPDATE | `user_roles` | `audit_user_roles_change` |  |
+| trg_auto_assign_lead_on_sale | AFTER INSERT | `sales` | `tg_auto_assign_lead_on_sale` | `(new.salesperson_id IS NULL)` |
+| trg_auto_coaching_after_summary | AFTER INSERT OR UPDATE OF SUMMARIZED_AT | `call_recordings` | `trigger_auto_coaching_on_recording` |  |
+| trg_auto_create_commission | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_create_commission` |  |
+| trg_auto_enroll_on_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_enroll_in_cadence` |  |
+| trg_auto_enroll_quote_cadence | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `auto_enroll_quote_cadence` |  |
+| trg_auto_forecast_category | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `auto_set_forecast_category` |  |
+| trg_auto_link_sale_to_account | BEFORE INSERT OR UPDATE OF CLIENT_NAME | `sales` | `auto_link_sale_to_account` |  |
+| trg_auto_map_inbound_seller | AFTER INSERT OR UPDATE OF SELLER_EMAIL | `quotes_inbound` | `fn_auto_map_inbound_seller` |  |
+| trg_auto_pause_cadence_on_response | AFTER INSERT | `channel_interactions` | `auto_pause_cadence_on_response` |  |
+| trg_auto_task_queue_settings_updated_at | BEFORE UPDATE | `auto_task_queue_settings` | `update_updated_at_column` |  |
+| trg_automation_workflows_updated_at | BEFORE UPDATE | `automation_workflows` | `update_updated_at_column` |  |
+| trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
+| trg_award_xp_on_quote_approved_via_cadence | AFTER UPDATE | `quotes` | `award_xp_on_quote_approved_via_cadence` |  |
+| trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
+| trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
+| trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
+| trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
+| trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
+| trg_channel_credentials_limpa_segredos | AFTER DELETE | `channel_credentials` | `channel_credentials_limpa_segredos` |  |
+| trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
+| trg_churn_alert_settings_updated_at | BEFORE UPDATE | `churn_alert_settings` | `update_updated_at_column` |  |
+| trg_client_churn_alerts_state_updated_at | BEFORE UPDATE | `client_churn_alerts_state` | `update_updated_at_column` |  |
+| trg_coaching_actions_updated_at | BEFORE UPDATE | `coaching_actions` | `update_updated_at_column` |  |
+| trg_competitors_registry_updated_at | BEFORE UPDATE | `competitors_registry` | `update_updated_at_column` |  |
+| trg_convert_quote_to_order | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `convert_quote_to_order` |  |
+| trg_credit_enqueue_from_order | AFTER INSERT | `orders` | `tg_credit_enqueue_from_order` |  |
+| trg_data_retention_policies_updated_at | BEFORE UPDATE | `data_retention_policies` | `update_updated_at_column` |  |
 | trg_data_subject_requests_guard_payload | BEFORE INSERT OR UPDATE OF PAYLOAD | `data_subject_requests` | `data_subject_requests_guard_payload` |  |
-| update_data_subject_requests_updated_at | BEFORE UPDATE | `data_subject_requests` | `update_updated_at_column` |  |
-| trg_snapshot_committee_coverage | AFTER INSERT OR UPDATE | `deal_committee_coverage` | `snapshot_committee_coverage` |  |
-| update_committee_coverage_updated_at | BEFORE UPDATE | `deal_committee_coverage` | `update_updated_at_column` |  |
 | trg_deal_health_scores_updated | BEFORE UPDATE | `deal_health_scores` | `update_updated_at_column` |  |
-| update_deal_stakeholders_updated_at | BEFORE UPDATE | `deal_stakeholders` | `update_updated_at_column` |  |
-| trg_dvp_updated_at | BEFORE UPDATE | `deal_velocity_predictions` | `update_updated_at_column` |  |
-| update_demand_forecasts_updated_at | BEFORE UPDATE | `demand_forecasts` | `update_updated_at_column` |  |
+| trg_deal_stage_history | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_deal_stage_history` |  |
+| trg_designs_inbound_updated_at | BEFORE UPDATE | `designs_inbound` | `set_designs_inbound_updated_at` |  |
 | trg_dialer_queues_updated | BEFORE UPDATE | `dialer_queues` | `update_updated_at_column` |  |
-| update_digital_signatures_updated_at | BEFORE UPDATE | `digital_signatures` | `update_updated_at_column` |  |
+| trg_dvp_updated_at | BEFORE UPDATE | `deal_velocity_predictions` | `update_updated_at_column` |  |
 | trg_email_bulk_drafts_recovery | BEFORE UPDATE | `email_bulk_drafts` | `track_bulk_draft_recovery` |  |
 | trg_email_bulk_drafts_updated | BEFORE UPDATE | `email_bulk_drafts` | `update_updated_at_column` |  |
 | trg_email_bulk_jobs_updated | BEFORE UPDATE | `email_bulk_jobs` | `update_updated_at_column` |  |
-| trg_snapshot_engagement_score | AFTER INSERT OR UPDATE | `email_engagement_scores` | `snapshot_engagement_score` |  |
 | trg_email_tracking_to_cadence_intent | AFTER INSERT | `email_tracking_events` | `trg_process_email_tracking_event` |  |
-| update_enriched_company_intelligence_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `update_updated_at_column` |  |
+| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `commissions` | `enforce_status_transition` |  |
+| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
+| trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `external_seller_map` | `handle_updated_at` |  |
-| update_feature_flags_updated_at | BEFORE UPDATE | `feature_flags` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `follow_up_settings` | `handle_updated_at` |  |
-| tr_template_versioning | BEFORE UPDATE | `follow_up_settings` | `handle_template_versioning` |  |
-| update_follow_up_templates_updated_at | BEFORE UPDATE | `follow_up_templates` | `update_updated_at_column` |  |
-| update_follow_up_territory_rules_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `geo_blocked_regions` | `handle_updated_at` |  |
-| trig_update_icp_score | BEFORE INSERT OR UPDATE | `icp_data` | `fn_calculate_icp_score` |  |
-| update_icp_data_updated_at | BEFORE UPDATE | `icp_data` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `icp_parameters` | `handle_updated_at` |  |
+| trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
+| trg_generate_cadence_tasks | AFTER INSERT | `prospect_cadences` | `generate_cadence_tasks` |  |
+| trg_geo_access_logs_updated_at | BEFORE UPDATE | `geo_access_logs` | `update_updated_at_column` |  |
 | trg_integration_autotest_settings_updated | BEFORE UPDATE | `integration_autotest_settings` | `update_updated_at_column` |  |
 | trg_integration_connections_updated | BEFORE UPDATE | `integration_connections` | `update_updated_at_column` |  |
+| trg_integration_logs_updated_at | BEFORE UPDATE | `integration_logs` | `update_updated_at_column` |  |
 | trg_integration_secret_refs_updated_at | BEFORE UPDATE | `integration_secret_refs` | `update_updated_at_column` |  |
-| update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
-| update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
+| trg_internal_secrets_updated_at | BEFORE UPDATE | `_internal_secrets` | `update_updated_at_column` |  |
 | trg_lead_routing_rules_updated | BEFORE UPDATE | `lead_routing_rules` | `update_updated_at_column` |  |
 | trg_lead_score_explanations_updated | BEFORE UPDATE | `lead_score_explanations` | `update_updated_at_column` |  |
 | trg_lead_scores_history | AFTER INSERT OR UPDATE OF SCORE | `lead_scores` | `record_lead_score_history` |  |
-| update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `league_members` | `handle_updated_at` |  |
-| update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `monthly_sales_summary` | `handle_updated_at` |  |
-| check_mood_value | BEFORE INSERT OR UPDATE | `mood_entries` | `validate_mood_value` |  |
-| update_mql_qualifications_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
-| update_notification_preferences_updated_at | BEFORE UPDATE | `notification_preferences` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `objection_library` | `handle_updated_at` |  |
-| update_objections_library_updated_at | BEFORE UPDATE | `objections_library` | `update_updated_at_column` |  |
-| trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
-| audit_business_changes | AFTER DELETE OR UPDATE | `orders` | `audit_log_row_change` |  |
-| set_updated_at | BEFORE UPDATE | `orders` | `handle_updated_at` |  |
 | trg_log_order_creation | AFTER INSERT | `orders` | `log_order_creation` |  |
 | trg_log_order_status_change | BEFORE UPDATE OF STATUS | `orders` | `log_order_status_change` |  |
+| trg_normalize_quotes_inbound | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_normalize_quotes_inbound` |  |
+| trg_notify_bonus_paid | AFTER INSERT OR UPDATE OF STATUS | `commission_bonus_awards` | `notify_salesperson_on_bonus_paid` | `(new.status = 'paid'::text)` |
+| trg_notify_critical_moment | AFTER INSERT | `call_critical_moments` | `notify_critical_moment_created` |  |
+| trg_notify_critical_winloss | AFTER INSERT | `win_loss_patterns` | `notify_critical_winloss_pattern` |  |
+| trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
+| trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
 | trg_outbound_messages_updated_at | BEFORE UPDATE | `outbound_messages` | `update_updated_at_column` |  |
-| update_password_reset_requests_updated_at | BEFORE UPDATE | `password_reset_requests` | `update_updated_at_column` |  |
-| update_performance_bets_updated_at | BEFORE UPDATE | `performance_bets` | `update_updated_at_column` |  |
-| update_person_intelligence_updated_at | BEFORE UPDATE | `person_intelligence` | `update_updated_at_column` |  |
-| trg_pab_updated_at | BEFORE UPDATE | `personal_assistant_briefings` | `update_updated_at_column` |  |
 | trg_pa_nudges_protect | BEFORE UPDATE | `personal_assistant_nudges` | `protect_pa_nudge_content` |  |
 | trg_pa_nudges_updated_at | BEFORE UPDATE | `personal_assistant_nudges` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `pipelines` | `handle_updated_at` |  |
-| update_playbooks_updated_at | BEFORE UPDATE | `playbooks` | `update_updated_at_column` |  |
-| update_portfolio_settings_updated_at | BEFORE UPDATE | `portfolio_settings` | `update_updated_at_column` |  |
-| audit_soft_delete_products | AFTER UPDATE | `products` | `log_soft_delete` |  |
-| update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `progressive_goals` | `handle_updated_at` |  |
-| trg_generate_cadence_tasks | AFTER INSERT | `prospect_cadences` | `generate_cadence_tasks` |  |
-| update_prospect_cadences_updated_at | BEFORE UPDATE | `prospect_cadences` | `update_updated_at_column` |  |
-| update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
+| trg_pab_updated_at | BEFORE UPDATE | `personal_assistant_briefings` | `update_updated_at_column` |  |
+| trg_price_protection_rules_updated_at | BEFORE UPDATE | `price_protection_rules` | `update_updated_at_column` |  |
+| trg_pricing_rules_updated_at | BEFORE UPDATE | `pricing_rules` | `update_updated_at_column` |  |
+| trg_product_stock_log_sync_stock | AFTER INSERT | `product_stock_log` | `sync_product_stock_from_log` |  |
 | trg_qbr_schedule_uat | BEFORE UPDATE | `qbr_schedule` | `update_updated_at_column` |  |
-| audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
-| bump_version | BEFORE UPDATE | `quotes` | `bump_row_version` |  |
-| trg_auto_enroll_quote_cadence | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `auto_enroll_quote_cadence` |  |
-| trg_award_xp_on_quote_approved_via_cadence | AFTER UPDATE | `quotes` | `award_xp_on_quote_approved_via_cadence` |  |
-| trg_convert_quote_to_order | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `convert_quote_to_order` |  |
-| trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
-| update_quotes_updated_at | BEFORE UPDATE | `quotes` | `update_updated_at_column` |  |
-| trg_auto_map_inbound_seller | AFTER INSERT OR UPDATE OF SELLER_EMAIL | `quotes_inbound` | `fn_auto_map_inbound_seller` |  |
-| trg_normalize_quotes_inbound | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_normalize_quotes_inbound` |  |
 | trg_quotes_inbound_ordering_guard | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_quotes_inbound_ordering_guard` |  |
 | trg_quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_quotes_inbound_updated_at` |  |
 | trg_race_cars_guard_counters | BEFORE INSERT OR UPDATE | `race_cars` | `race_cars_guard_counters` |  |
 | trg_race_cars_updated | BEFORE UPDATE | `race_cars` | `update_updated_at_column` |  |
-| validate_race_event_trigger | BEFORE INSERT | `race_events` | `validate_race_event` |  |
-| update_race_rivalries_persistent_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `update_updated_at_column` |  |
 | trg_race_seasons_updated | BEFORE UPDATE | `race_seasons` | `update_updated_at_column` |  |
-| update_race_teams_updated_at | BEFORE UPDATE | `race_teams` | `update_updated_at_column` |  |
 | trg_race_user_preferences_updated_at | BEFORE UPDATE | `race_user_preferences` | `update_updated_at_column` |  |
-| update_rate_limit_settings_updated_at | BEFORE UPDATE | `rate_limit_settings` | `update_updated_at_column` |  |
-| trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
-| update_report_schedules_updated_at | BEFORE UPDATE | `report_schedules` | `update_updated_at_column` |  |
-| trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
-| update_revenue_forecasts_updated_at | BEFORE UPDATE | `revenue_forecasts` | `update_updated_at_column` |  |
-| audit_business_changes | AFTER DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
-| bump_version | BEFORE UPDATE | `sales` | `bump_row_version` |  |
-| refresh_monthly_summary_on_sale | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trigger_refresh_monthly_summary` |  |
-| tr_auto_followup_on_sale | AFTER UPDATE | `sales` | `auto_create_sale_followup` |  |
-| tr_handle_sale_commissions | AFTER INSERT OR UPDATE | `sales` | `handle_sale_commissions` |  |
-| tr_handle_stock_on_sale | AFTER UPDATE | `sales` | `handle_stock_management` |  |
-| tr_manage_stock | BEFORE INSERT OR UPDATE | `sales` | `manage_stock_on_sale` |  |
-| tr_notify_sale_victory | AFTER UPDATE | `sales` | `fn_notify_victory` | `(new.deal_status = 'completed'::deal_status)` |
-| tr_performance_update_sales | AFTER INSERT OR UPDATE | `sales` | `handle_performance_update` |  |
-| tr_set_sdr_id | BEFORE INSERT | `sales` | `set_sdr_id_on_insert` |  |
-| tr_sync_battle_score_sales | AFTER INSERT OR UPDATE | `sales` | `sync_battle_score` |  |
-| tr_sync_bets_sales | AFTER INSERT OR DELETE OR UPDATE | `sales` | `sync_performance_bets` |  |
-| tr_sync_territory | AFTER INSERT OR DELETE OR UPDATE | `sales` | `sync_territory_ownership` |  |
-| tr_territory_conquest | AFTER INSERT | `sales` | `handle_territory_conquest` |  |
-| tr_update_client_ltv | AFTER INSERT OR UPDATE | `sales` | `update_client_ltv_on_sale` |  |
-| tr_update_client_total_value | AFTER INSERT OR DELETE OR UPDATE | `sales` | `handle_client_ltv_update` |  |
-| tr_update_client_value | AFTER INSERT OR DELETE OR UPDATE | `sales` | `update_client_total_value` |  |
-| tr_update_product_stock | AFTER INSERT OR UPDATE | `sales` | `update_product_stock` |  |
-| tr_victory_sale | AFTER UPDATE | `sales` | `auto_victory_post` | `(old.deal_status IS DISTINCT FROM new.deal_status)` |
-| trg_auto_create_commission | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_create_commission` |  |
-| trg_auto_enroll_on_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_enroll_in_cadence` |  |
-| trg_auto_forecast_category | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `auto_set_forecast_category` |  |
-| trg_auto_link_sale_to_account | BEFORE INSERT OR UPDATE OF CLIENT_NAME | `sales` | `auto_link_sale_to_account` |  |
-| trg_deal_stage_history | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_deal_stage_history` |  |
-| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
+| trg_rate_limit_logs_updated_at | BEFORE UPDATE | `rate_limit_logs` | `update_updated_at_column` |  |
+| trg_recompute_engagement_on_signal | AFTER INSERT OR UPDATE | `contact_send_time_profile` | `trg_recompute_engagement` |  |
 | trg_record_sale_stage_transition | AFTER INSERT OR UPDATE OF STATUS | `sales` | `record_sale_stage_transition` |  |
-| trg_refresh_ranking_on_sale_change | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trg_refresh_ranking_on_sale` |  |
+| trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
+| trg_refresh_ranking_apos_venda | AFTER INSERT OR DELETE OR UPDATE | `sales` | `refresh_ranking_after_sales_change` |  |
+| trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
+| trg_sales_outbox_updated_at | BEFORE UPDATE | `sales_outbox` | `tg_sales_outbox_touch_updated_at` |  |
 | trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
-| update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
-| update_sales_updated_at | BEFORE UPDATE | `sales` | `update_updated_at_column` |  |
-| update_territories_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_territories` |  |
-| tr_notify_battle_victory | AFTER UPDATE | `sales_battles` | `fn_notify_victory` | `(new.status = 'completed'::text)` |
-| on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
 | trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `sales_streaks` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `sales_territories` | `handle_updated_at` |  |
-| update_salespeople_updated_at | BEFORE UPDATE | `salespeople` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `salesperson_commission_configs` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `salesperson_custom_field_values` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `salesperson_leagues` | `handle_updated_at` |  |
-| update_salesperson_preferences_updated_at | BEFORE UPDATE | `salesperson_preferences` | `update_updated_at_column` |  |
-| update_salesperson_xp_updated_at | BEFORE UPDATE | `salesperson_xp` | `update_updated_at_column` |  |
-| ensure_single_default_filter_trigger | BEFORE INSERT OR UPDATE | `saved_filters` | `ensure_single_default_filter` |  |
-| trigger_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_saved_filters_updated_at` |  |
-| trigger_single_default_filter | BEFORE INSERT OR UPDATE OF IS_DEFAULT | `saved_filters` | `ensure_single_default_filter` | `(new.is_default = true)` |
-| update_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `scheduled_reports` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `sdr_alert_configs` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `sdr_performance_settings` | `handle_updated_at` |  |
-| update_security_alert_settings_updated_at | BEFORE UPDATE | `security_alert_settings` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `semantic_index` | `handle_updated_at` |  |
 | trg_seq_enrollments_updated_at | BEFORE UPDATE | `sequence_enrollments` | `update_updated_at_column` |  |
-| trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
-| update_skill_assessments_updated_at | BEFORE UPDATE | `skill_assessments` | `update_updated_at_column` |  |
-| update_skill_tracks_updated_at | BEFORE UPDATE | `skill_development_tracks` | `update_updated_at_column` |  |
 | trg_sla_policies_updated | BEFORE UPDATE | `sla_policies` | `update_updated_at_column` |  |
 | trg_sla_violations_updated | BEFORE UPDATE | `sla_violations` | `update_updated_at_column` |  |
+| trg_snapshot_committee_coverage | AFTER INSERT OR UPDATE | `deal_committee_coverage` | `snapshot_committee_coverage` |  |
+| trg_snapshot_engagement_score | AFTER INSERT OR UPDATE | `email_engagement_scores` | `snapshot_engagement_score` |  |
 | trg_squads_updated_at | BEFORE UPDATE | `squads` | `update_updated_at_column` |  |
-| update_stage_bottleneck_insights_updated_at | BEFORE UPDATE | `stage_bottleneck_insights` | `update_updated_at_column` |  |
-| update_stage_conversion_metrics_updated_at | BEFORE UPDATE | `stage_conversion_metrics` | `update_updated_at_column` |  |
 | trg_stage_inactivity_rules_updated | BEFORE UPDATE | `stage_inactivity_rules` | `update_updated_at_column` |  |
-| trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
-| update_supplier_orders_updated_at | BEFORE UPDATE | `supplier_orders` | `update_updated_at_column` |  |
-| trigger_record_price_history | AFTER UPDATE | `supplier_products` | `record_price_history` |  |
-| update_supplier_products_updated_at | BEFORE UPDATE | `supplier_products` | `update_updated_at_column` |  |
-| audit_soft_delete_suppliers | AFTER UPDATE | `suppliers` | `log_soft_delete` |  |
-| update_suppliers_updated_at | BEFORE UPDATE | `suppliers` | `update_updated_at_column` |  |
+| trg_stage_probabilities_updated_at | BEFORE UPDATE | `stage_probabilities` | `update_updated_at_column` |  |
+| trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
 | trg_support_tickets_uat | BEFORE UPDATE | `support_tickets` | `update_updated_at_column` |  |
+| trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
 | trg_task_assignments_updated | BEFORE UPDATE | `task_assignments` | `update_updated_at_column` |  |
 | trg_task_catalog_updated | BEFORE UPDATE | `task_catalog` | `update_updated_at_column` |  |
-| audit_tasks_changes | AFTER UPDATE | `tasks` | `handle_audit_logging` |  |
-| update_tasks_updated_at | BEFORE UPDATE | `tasks` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `team_custom_fields` | `handle_updated_at` |  |
-| audit_soft_delete_teams | AFTER UPDATE | `teams` | `log_soft_delete` |  |
-| update_teams_updated_at | BEFORE UPDATE | `teams` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `territories` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `user_2fa` | `handle_updated_at` |  |
-| user_2fa_updated_at | BEFORE UPDATE | `user_2fa` | `update_2fa_updated_at` |  |
-| user_app_settings_touch_updated_at | BEFORE UPDATE | `user_app_settings` | `update_updated_at_column` |  |
+| trg_v4_callback_alert_settings_updated_at | BEFORE UPDATE | `v4_callback_alert_settings` | `update_updated_at_column` |  |
+| trg_webhook_outbox_from_approval | AFTER INSERT OR UPDATE OF STATUS | `approval_requests` | `tg_webhook_outbox_from_approval` |  |
+| trg_webhook_outbox_from_client | AFTER INSERT | `clients` | `tg_webhook_outbox_from_client` |  |
+| trg_webhook_outbox_from_sale | AFTER INSERT OR UPDATE | `sales` | `tg_webhook_outbox_from_sale` |  |
+| trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
+| trg_webhook_outbox_updated_at | BEFORE UPDATE | `webhook_outbox` | `tg_webhook_outbox_touch_updated_at` |  |
+| trg_website_visitor_log_consent | BEFORE INSERT | `website_visitor_logs` | `fn_website_visitor_log_consent` |  |
+| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
+| trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
+| trig_update_icp_score | BEFORE INSERT OR UPDATE | `icp_data` | `fn_calculate_icp_score` |  |
+| trigger_record_price_history | AFTER UPDATE | `supplier_products` | `record_price_history` |  |
+| trigger_single_default_filter | BEFORE INSERT OR UPDATE OF IS_DEFAULT | `saved_filters` | `ensure_single_default_filter` | `(new.is_default = true)` |
+| update_ab_tests_updated_at | BEFORE UPDATE | `cadence_ab_tests` | `update_updated_at_column` |  |
+| update_account_plans_updated_at | BEFORE UPDATE | `account_plans` | `update_updated_at_column` |  |
+| update_activity_goals_updated_at | BEFORE UPDATE | `activity_goals` | `update_updated_at_column` |  |
+| update_agenda_events_updated_at | BEFORE UPDATE | `agenda_events` | `update_updated_at_column` |  |
+| update_approval_requests_updated_at | BEFORE UPDATE | `approval_requests` | `update_updated_at_column` |  |
+| update_approval_workflows_updated_at | BEFORE UPDATE | `approval_workflows` | `update_updated_at_column` |  |
+| update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
+| update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
+| update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
+| update_cadence_funnel_rules_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `update_updated_at_column` |  |
+| update_cadence_tasks_updated_at | BEFORE UPDATE | `cadence_tasks` | `update_updated_at_column` |  |
+| update_cadences_updated_at | BEFORE UPDATE | `cadences` | `update_updated_at_column` |  |
+| update_call_intelligence_triggers_updated_at | BEFORE UPDATE | `call_intelligence_triggers` | `update_updated_at_column` |  |
+| update_call_recordings_updated_at | BEFORE UPDATE | `call_recordings` | `update_updated_at_column` |  |
+| update_challenge_progress_updated_at | BEFORE UPDATE | `challenge_progress` | `update_updated_at_column` |  |
+| update_chat_conversations_updated_at | BEFORE UPDATE | `chat_conversations` | `update_updated_at_column` |  |
+| update_client_portfolio_updated_at | BEFORE UPDATE | `client_portfolio` | `update_updated_at_column` |  |
+| update_client_renewals_updated_at | BEFORE UPDATE | `client_renewals` | `update_updated_at_column` |  |
+| update_clients_updated_at | BEFORE UPDATE | `clients` | `update_updated_at_column` |  |
+| update_coaching_scorecard_config_updated_at | BEFORE UPDATE | `coaching_scorecard_config` | `update_updated_at_column` |  |
+| update_coaching_sessions_updated_at | BEFORE UPDATE | `coaching_sessions` | `update_updated_at_column` |  |
+| update_cohort_analyses_updated_at | BEFORE UPDATE | `cohort_analyses` | `update_updated_at_column` |  |
+| update_commercial_approvals_updated_at | BEFORE UPDATE | `commercial_approval_requests` | `update_updated_at_column` |  |
+| update_commission_bonus_awards_updated_at | BEFORE UPDATE | `commission_bonus_awards` | `update_updated_at_column` |  |
+| update_commission_bonuses_updated_at | BEFORE UPDATE | `commission_bonuses` | `update_updated_at_column` |  |
+| update_commission_rules_updated_at | BEFORE UPDATE | `commission_rules` | `update_updated_at_column` |  |
+| update_commissions_updated_at | BEFORE UPDATE | `commissions` | `update_updated_at_column` |  |
+| update_committee_coverage_updated_at | BEFORE UPDATE | `deal_committee_coverage` | `update_updated_at_column` |  |
+| update_consent_records_updated_at | BEFORE UPDATE | `consent_records` | `update_updated_at_column` |  |
+| update_cs_tickets_updated_at | BEFORE UPDATE | `cs_tickets` | `update_updated_at_column` |  |
+| update_custom_reports_updated_at | BEFORE UPDATE | `custom_reports` | `update_updated_at_column` |  |
+| update_data_subject_requests_updated_at | BEFORE UPDATE | `data_subject_requests` | `update_updated_at_column` |  |
+| update_deal_stakeholders_updated_at | BEFORE UPDATE | `deal_stakeholders` | `update_updated_at_column` |  |
+| update_demand_forecasts_updated_at | BEFORE UPDATE | `demand_forecasts` | `update_updated_at_column` |  |
+| update_digital_signatures_updated_at | BEFORE UPDATE | `digital_signatures` | `update_updated_at_column` |  |
+| update_enriched_company_intelligence_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `update_updated_at_column` |  |
+| update_enrollment_rules_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `update_updated_at_column` |  |
+| update_feature_flags_updated_at | BEFORE UPDATE | `feature_flags` | `update_updated_at_column` |  |
+| update_follow_up_templates_updated_at | BEFORE UPDATE | `follow_up_templates` | `update_updated_at_column` |  |
+| update_follow_up_territory_rules_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `update_updated_at_column` |  |
+| update_icp_data_updated_at | BEFORE UPDATE | `icp_data` | `update_updated_at_column` |  |
+| update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
+| update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
+| update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
+| update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
 | update_mfa_settings_updated_at | BEFORE UPDATE | `user_mfa_settings` | `update_updated_at_column` |  |
-| audit_business_changes | AFTER DELETE OR UPDATE | `user_roles` | `audit_log_row_change` |  |
-| trg_audit_user_roles | AFTER INSERT OR DELETE OR UPDATE | `user_roles` | `audit_user_roles_change` |  |
-| update_user_roles_updated_at | BEFORE UPDATE | `user_roles` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `user_winloss_preferences` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `v4_callback_dead_letters` | `handle_updated_at` |  |
-| v4_callback_metrics_updated_at | BEFORE UPDATE | `v4_callback_metrics` | `update_updated_at_column` |  |
-| set_updated_at_webhook_allowed_domains | BEFORE UPDATE | `webhook_allowed_domains` | `update_updated_at_column` |  |
-| … +12 linhas — lista completa em `context.json` | | | | |
+| update_mql_qualifications_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
+| update_notification_preferences_updated_at | BEFORE UPDATE | `notification_preferences` | `update_updated_at_column` |  |
+| update_objections_library_updated_at | BEFORE UPDATE | `objections_library` | `update_updated_at_column` |  |
+| update_password_reset_requests_updated_at | BEFORE UPDATE | `password_reset_requests` | `update_updated_at_column` |  |
+| update_performance_bets_updated_at | BEFORE UPDATE | `performance_bets` | `update_updated_at_column` |  |
+| update_person_intelligence_updated_at | BEFORE UPDATE | `person_intelligence` | `update_updated_at_column` |  |
+| update_playbooks_updated_at | BEFORE UPDATE | `playbooks` | `update_updated_at_column` |  |
+| update_portfolio_settings_updated_at | BEFORE UPDATE | `portfolio_settings` | `update_updated_at_column` |  |
+| update_prize_wheel_prizes_updated_at | BEFORE UPDATE | `prize_wheel_prizes` | `update_updated_at_column` |  |
+| update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
+| update_prospect_cadences_updated_at | BEFORE UPDATE | `prospect_cadences` | `update_updated_at_column` |  |
+| update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
+| update_quotes_updated_at | BEFORE UPDATE | `quotes` | `update_updated_at_column` |  |
+| update_race_rivalries_persistent_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `update_updated_at_column` |  |
+| update_race_teams_updated_at | BEFORE UPDATE | `race_teams` | `update_updated_at_column` |  |
+| update_rate_limit_settings_updated_at | BEFORE UPDATE | `rate_limit_settings` | `update_updated_at_column` |  |
+| update_report_schedules_updated_at | BEFORE UPDATE | `report_schedules` | `update_updated_at_column` |  |
+| update_revenue_forecasts_updated_at | BEFORE UPDATE | `revenue_forecasts` | `update_updated_at_column` |  |
+| update_sales_updated_at | BEFORE UPDATE | `sales` | `update_updated_at_column` |  |
+| update_salespeople_updated_at | BEFORE UPDATE | `salespeople` | `update_updated_at_column` |  |
+| update_salesperson_preferences_updated_at | BEFORE UPDATE | `salesperson_preferences` | `update_updated_at_column` |  |
+| update_salesperson_xp_updated_at | BEFORE UPDATE | `salesperson_xp` | `update_updated_at_column` |  |
+| update_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_updated_at_column` |  |
+| update_security_alert_settings_updated_at | BEFORE UPDATE | `security_alert_settings` | `update_updated_at_column` |  |
+| update_skill_assessments_updated_at | BEFORE UPDATE | `skill_assessments` | `update_updated_at_column` |  |
+| update_skill_tracks_updated_at | BEFORE UPDATE | `skill_development_tracks` | `update_updated_at_column` |  |
+| … +16 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `aplicar_decisao_credito` | decisao_invalida | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
-| `register_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
-| `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
-| `register_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
-| `revoke_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
-| `revoke_voice_recording_consent` | sem_permissao_para_revogar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
-| `revoke_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
-| `anonymize_jsonb_pii` | forbidden: somente admin/manager ou service_role podem varrer PII em JSONB | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
-| `anonymize_jsonb_pii` | pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip) | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
-| `anonymize_jsonb_pii` | sem primary key de coluna unica: update por caminho nao aplicavel | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
-| `mfa_sms_status` | unauthorized | `supabase/migrations/20261209010000_mfa_sms_entrega_real.sql` |
-| `bulk_transition_sale_status` | p_new_status obrigatorio | `supabase/migrations/20261211150000_bulk_transition_sale_status.sql` |
-| `admin_settle_performance_bets` | Apenas admin pode liquidar apostas | `supabase/migrations/20261216051502_liquidacao_de_apostas_admin.sql` |
-| `capture_salesperson_telemetry` | Sem permissão para capturar telemetria | `supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql` |
-| `refresh_cadence_advanced_stats` | Sem permissão para atualizar estatísticas de cadência | `supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql` |
-| `decide_approval_request` | not_authenticated | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `decide_approval_request` | not_authorized | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `decide_approval_request` | invalid_decision: % | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `decide_approval_request` | request_not_found | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `decide_approval_request` | request_not_pending: % | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `decide_approval_request` | workflow_not_found | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `decide_approval_request` | already_decided | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
-| `create_winloss_webhook_subscription` | Not authenticated | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
-| `create_winloss_webhook_subscription` | Apenas administradores podem criar webhooks. | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
-| `create_winloss_webhook_subscription` | URL inválida. | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
-| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql` |
-| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql` |
-| `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
+| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_REQUIRED] Aprovação do cliente só vale com o e-mail corporativo dele anexado como prova (RN-24). | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `tg_quotes_guard_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `register_quote_client_approval` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `register_quote_client_approval` | [QUOTE_NOT_FOUND] Orçamento não encontrado | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `register_quote_client_approval` | [FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `register_quote_client_approval` | [ALREADY_APPROVED] Orçamento já está % | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `register_quote_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `register_quote_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `override_quote_approval_free_email` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `override_quote_approval_free_email` | [FORBIDDEN] Só o coordenador libera e-mail gratuito | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `override_quote_approval_free_email` | [JUSTIFICATIVA_OBRIGATORIA] Escreva a justificativa (mínimo 10 caracteres) | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `override_quote_approval_free_email` | [EVIDENCE_NOT_FOUND] Prova não encontrada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `override_quote_approval_free_email` | [NOT_FREE_EMAIL] Esta prova já é de e-mail corporativo; não precisa liberação | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
@@ -965,17 +951,24 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_edge_cron_status` | forbidden | `supabase/schema.sql` |
 | `admin_get_cron_job_stats` | FORBIDDEN | `supabase/schema.sql` |
 | `admin_reset_query_stats` | access denied | `supabase/schema.sql` |
+| `admin_settle_performance_bets` | Apenas admin pode liquidar apostas | `supabase/schema.sql` |
 | `admin_top_queries` | access denied | `supabase/schema.sql` |
 | `anonymize_data_subject` | forbidden: somente admin/manager ou service_role podem anonimizar titulares | `supabase/schema.sql` |
 | `anonymize_data_subject` | pelo menos um identificador do titular é obrigatório (email, subject_id, phone ou ip) | `supabase/schema.sql` |
+| `anonymize_jsonb_pii` | forbidden: somente admin/manager ou service_role podem varrer PII em JSONB | `supabase/schema.sql` |
+| `anonymize_jsonb_pii` | pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip) | `supabase/schema.sql` |
+| `anonymize_jsonb_pii` | sem primary key de coluna unica: update por caminho nao aplicavel | `supabase/schema.sql` |
+| `aplicar_decisao_credito` | decisao_invalida | `supabase/schema.sql` |
 | `append_agent_step` | Run not found | `supabase/schema.sql` |
 | `append_agent_step` | Not authorized | `supabase/schema.sql` |
 | `approve_agent_run` | Run not found | `supabase/schema.sql` |
 | `approve_agent_run` | Not authorized | `supabase/schema.sql` |
+| `assign_cadence_variant` | autenticação obrigatória | `supabase/schema.sql` |
 | `assign_task_to_squad` | Only admins can assign tasks to squads | `supabase/schema.sql` |
 | `auto_assign_lead` | Apenas administradores e gestores podem atribuir leads | `supabase/schema.sql` |
 | `auto_assign_lead` | sale_id é obrigatório | `supabase/schema.sql` |
 | `auto_assign_lead` | Venda não encontrada | `supabase/schema.sql` |
+| `auto_assign_lead` | Nenhuma regra ativa é compatível: existe regra com filtro de UF, que o sistema não avalia porque não há UF cadastrada no cliente | `supabase/schema.sql` |
 | `auto_assign_lead` | Nenhuma regra ativa é compatível com a venda | `supabase/schema.sql` |
 | `auto_assign_lead` | Estratégia de regra não suportada: % | `supabase/schema.sql` |
 | `auto_assign_lead` | Nenhum vendedor ativo está disponível para atribuição | `supabase/schema.sql` |
@@ -985,6 +978,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `award_sale_xp` | Venda não encontrada | `supabase/schema.sql` |
 | `award_salesperson_xp` | forbidden: award_salesperson_xp é interno (service_role) | `supabase/schema.sql` |
 | `bulk_approve_assignments` | Only admins can bulk approve | `supabase/schema.sql` |
+| `bulk_transition_sale_status` | p_new_status obrigatorio | `supabase/schema.sql` |
+| `calculate_deal_risk_score` | not_authenticated | `supabase/schema.sql` |
+| `calculate_deal_risk_score` | sale_not_found | `supabase/schema.sql` |
+| `calculate_deal_risk_score` | not_authorized | `supabase/schema.sql` |
+| `capture_salesperson_telemetry` | Sem permissão para capturar telemetria | `supabase/schema.sql` |
 | `check_2fa_failed_attempts` | forbidden | `supabase/schema.sql` |
 | `claim_daily_challenge_reward` | Autenticação obrigatória para resgatar recompensa | `supabase/schema.sql` |
 | `claim_daily_challenge_reward` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
@@ -999,16 +997,41 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `complete_agent_run` | Run not found | `supabase/schema.sql` |
 | `complete_agent_run` | Not authorized | `supabase/schema.sql` |
 | `complete_call_recording_ingest_job` | job % not found | `supabase/schema.sql` |
+| `compute_cohort_retention` | not_authenticated | `supabase/schema.sql` |
+| `compute_customer_health_v2` | not_authenticated | `supabase/schema.sql` |
+| `compute_customer_health_v2` | not_authorized | `supabase/schema.sql` |
 | `compute_pipeline_inspection` | Not authorized | `supabase/schema.sql` |
 | `create_activities_from_action_items` | Recording not found | `supabase/schema.sql` |
 | `create_activities_from_action_items` | Not authorized | `supabase/schema.sql` |
 | `create_agent_run` | No salesperson context | `supabase/schema.sql` |
 | `create_agent_run` | Target entity not found | `supabase/schema.sql` |
 | `create_agent_run` | Target entity not owned by caller | `supabase/schema.sql` |
+| `create_channel_credential` | not_authenticated | `supabase/schema.sql` |
+| `create_channel_credential` | p_secrets precisa ser um objeto com ao menos um campo | `supabase/schema.sql` |
+| `create_winloss_webhook_subscription` | Not authenticated | `supabase/schema.sql` |
+| `create_winloss_webhook_subscription` | Apenas administradores podem criar webhooks. | `supabase/schema.sql` |
+| `create_winloss_webhook_subscription` | URL inválida. | `supabase/schema.sql` |
+| `decide_approval_request` | not_authenticated | `supabase/schema.sql` |
+| `decide_approval_request` | not_authorized | `supabase/schema.sql` |
+| `decide_approval_request` | invalid_decision: % | `supabase/schema.sql` |
+| `decide_approval_request` | request_not_found | `supabase/schema.sql` |
+| `decide_approval_request` | request_not_pending: % | `supabase/schema.sql` |
+| `decide_approval_request` | workflow_not_found | `supabase/schema.sql` |
+| `decide_approval_request` | already_decided | `supabase/schema.sql` |
+| `decide_commercial_approval` | not_authenticated | `supabase/schema.sql` |
+| `decide_commercial_approval` | status_invalido: % | `supabase/schema.sql` |
+| `decide_commercial_approval` | solicitacao_nao_encontrada: % | `supabase/schema.sql` |
+| `decide_commercial_approval` | not_authorized | `supabase/schema.sql` |
+| `decide_commercial_approval` | not_authorized | `supabase/schema.sql` |
+| `decide_commercial_approval` | solicitacao_ja_decidida: % | `supabase/schema.sql` |
+| `decide_commercial_approval` | tipo_desconhecido: % | `supabase/schema.sql` |
 | `declare_step_winner` | Not authorized | `supabase/schema.sql` |
 | `declare_step_winner` | Variant not found | `supabase/schema.sql` |
 | `detect_slow_queries` | thresholds_must_be_positive | `supabase/schema.sql` |
 | `enforce_status_transition` | Transição de status inválida em %: % → % | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -1017,20 +1040,28 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_admin_conversion_trail` | [INVALID_INPUT] informe quote_id ou sale_id | `supabase/schema.sql` |
 | `fn_admin_cron_alert_breakdown` | access_denied | `supabase/schema.sql` |
 | `fn_admin_cron_alert_metrics` | access denied | `supabase/schema.sql` |
+| `fn_admin_csp_violations` | access denied | `supabase/schema.sql` |
 | `fn_admin_get_new_cron_failures` | access denied | `supabase/schema.sql` |
+| `fn_admin_get_new_error_logs` | access denied | `supabase/schema.sql` |
 | `fn_admin_list_dead_letter_ingest_jobs` | access_denied | `supabase/schema.sql` |
+| `fn_admin_mark_error_logs_alerted` | access denied | `supabase/schema.sql` |
+| `fn_admin_platform_slo` | permission denied: admin role required | `supabase/schema.sql` |
 | `fn_admin_replay_dead_letter_ingest_job` | access_denied | `supabase/schema.sql` |
 | `fn_admin_reset_circuit` | permission denied: admin role required | `supabase/schema.sql` |
 | `fn_admin_reset_circuit` | circuit_name required | `supabase/schema.sql` |
+| `fn_admin_web_vitals_p75` | permission denied: admin role required | `supabase/schema.sql` |
 | `fn_backfill_orders_conversion_seq` | [NOT_AUTHENTICATED] Sessão ausente | `supabase/schema.sql` |
 | `fn_backfill_orders_conversion_seq` | [FORBIDDEN] Apenas administradores podem reexecutar o backfill | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [QUOTE_NOT_FOUND] Orçamento não encontrado | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [FORBIDDEN] Você não tem permissão para converter este orçamento | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: % | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [INVALID_TOTAL] Valor total do orçamento inválido | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [EMPTY_ITEMS] Orçamento sem itens não pode virar venda | `supabase/schema.sql` |
-| `fn_convert_quote_to_sale` | [TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%) | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [QUOTE_NOT_FOUND] OrÃ§amento nÃ£o encontrado | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [FORBIDDEN] VocÃª nÃ£o tem permissÃ£o para converter este orÃ§amento | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [INVALID_STATUS] OrÃ§amento precisa estar aprovado/aceito. Status atual: % | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [INVALID_TOTAL] Valor total do orÃ§amento invÃ¡lido | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [EMPTY_ITEMS] OrÃ§amento sem itens nÃ£o pode virar venda | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [TOTAL_MISMATCH] Total do orÃ§amento (%) nÃ£o bate com a soma dos itens (%) | `supabase/schema.sql` |
+| `fn_csp_report_ingest` | access denied | `supabase/schema.sql` |
+| `fn_csp_report_ingest` | fingerprint e page_url sao obrigatorios | `supabase/schema.sql` |
+| `fn_csp_reports_purge` | access denied | `supabase/schema.sql` |
 | `fn_record_conversion_attempt` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
 | `fn_test_backdate_cron_alert` | requires negative synthetic jobid | `supabase/schema.sql` |
 | `fn_test_cleanup_cron_alerts` | requires negative synthetic jobid | `supabase/schema.sql` |
@@ -1041,6 +1072,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_deleted_records` | unsupported_soft_delete_table | `supabase/schema.sql` |
 | `get_deleted_records` | limit_out_of_range | `supabase/schema.sql` |
 | `get_login_lockout_status` | email_invalid | `supabase/schema.sql` |
+| `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
+| `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_semantic_coverage` | forbidden | `supabase/schema.sql` |
 | `grant_task_xp` | Only admins can grant XP | `supabase/schema.sql` |
 | `grant_task_xp` | Assignment not found | `supabase/schema.sql` |
@@ -1051,13 +1084,18 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `increment_goal_progress` | Invalid increment (must be 1-100) | `supabase/schema.sql` |
 | `increment_sales_streak` | Not authorized | `supabase/schema.sql` |
 | `increment_v4_callback_metric` | invalid metric column: % | `supabase/schema.sql` |
+| `initialize_totp` | Not authenticated | `supabase/schema.sql` |
+| `initialize_totp` | Usuário já usa o MFA nativo; configure o autenticador pelo MFA nativo. | `supabase/schema.sql` |
 | `log_security_event` | not_authenticated | `supabase/schema.sql` |
 | `log_security_event` | severity_invalid | `supabase/schema.sql` |
 | `log_security_event` | event_payload_invalid | `supabase/schema.sql` |
 | `manual_xp_adjustment` | Only admins can adjust XP | `supabase/schema.sql` |
 | `manual_xp_adjustment` | Reason is required (min 3 chars) | `supabase/schema.sql` |
 | `mark_entity_for_reindex` | forbidden | `supabase/schema.sql` |
+| `mfa_sms_status` | unauthorized | `supabase/schema.sql` |
 | `next_dialer_item` | Not authorized for queue % | `supabase/schema.sql` |
+| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
+| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
 | `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
@@ -1074,11 +1112,18 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_failed_login_attempt` | email_invalid | `supabase/schema.sql` |
 | `record_failed_login_attempt` | rate_limit_exceeded | `supabase/schema.sql` |
 | `record_successful_login_attempt` | not_authenticated | `supabase/schema.sql` |
+| `refresh_cadence_advanced_stats` | Sem permissão para atualizar estatísticas de cadência | `supabase/schema.sql` |
+| `register_voice_recording_consent` | nao_autenticado | `supabase/schema.sql` |
+| `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/schema.sql` |
+| `register_voice_recording_consent` | telefone_invalido | `supabase/schema.sql` |
 | `restore_deleted_record` | forbidden | `supabase/schema.sql` |
 | `restore_deleted_record` | actor_mismatch | `supabase/schema.sql` |
 | `restore_deleted_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
 | `restore_record` | forbidden | `supabase/schema.sql` |
 | `restore_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
+| `revoke_voice_recording_consent` | nao_autenticado | `supabase/schema.sql` |
+| `revoke_voice_recording_consent` | sem_permissao_para_revogar_consentimento | `supabase/schema.sql` |
+| `revoke_voice_recording_consent` | telefone_invalido | `supabase/schema.sql` |
 | `route_unassigned_client_portfolio` | Apenas administradores e gestores podem rotear clientes | `supabase/schema.sql` |
 | `route_unassigned_client_portfolio` | client_id é obrigatório | `supabase/schema.sql` |
 | `route_unassigned_client_portfolio` | Estratégia de roteamento inválida: % | `supabase/schema.sql` |
@@ -1087,6 +1132,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `route_unassigned_client_portfolio` | Cliente já possui uma carteira; use o fluxo explícito de transferência | `supabase/schema.sql` |
 | `route_unassigned_client_portfolio` | Nenhum closer ou híbrido ativo está disponível para roteamento | `supabase/schema.sql` |
 | `route_unassigned_client_portfolio` | Vendedor de destino inválido ou inativo | `supabase/schema.sql` |
+| `sales_status_no_vocabulario` | status "%" fora dos estágios de pipeline e do vocabulário de vendas | `supabase/schema.sql` |
 | `send_notification` | Not authorized to send notification to other users | `supabase/schema.sql` |
 | `soft_delete_record` | forbidden | `supabase/schema.sql` |
 | `soft_delete_record` | actor_mismatch | `supabase/schema.sql` |
@@ -1096,6 +1142,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `spin_prize_wheel` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
 | `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
 | `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
+| `spin_prize_wheel` | Roleta sem premios ativos | `supabase/schema.sql` |
 | `sync_challenge_progress` | Perfil comercial não encontrado | `supabase/schema.sql` |
 | `sync_challenge_progress` | forbidden: só o próprio progresso pode ser sincronizado | `supabase/schema.sql` |
 | `toggle_workflow_active` | Not authorized | `supabase/schema.sql` |
@@ -1111,8 +1158,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_secrets_missing | `supabase/schema.sql` |
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
 | `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
-| `trigger_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
-| `trigger_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Not authorized | `supabase/schema.sql` |
 | `update_call_recording_summary` | Recording not found | `supabase/schema.sql` |
@@ -1123,16 +1168,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `update_client_portfolio_status` | not_authenticated | `supabase/schema.sql` |
 | `update_client_portfolio_status` | portfolio_not_found | `supabase/schema.sql` |
 | `update_client_portfolio_status` | forbidden | `supabase/schema.sql` |
+| `update_lead_score` | Not authorized | `supabase/schema.sql` |
+| `update_lead_score` | Not authorized | `supabase/schema.sql` |
 | `update_own_sale` | Not authenticated as a salesperson | `supabase/schema.sql` |
 | `update_own_sale` | Sale not found or not owned by you | `supabase/schema.sql` |
 | `update_user_mfa_settings` | Not authenticated | `supabase/schema.sql` |
+| `update_user_mfa_settings` | Segredo TOTP e códigos de recuperação só são gerados no servidor. | `supabase/schema.sql` |
 | `update_user_mfa_settings` | Invalid preferred_method. Must be totp, sms, or none. | `supabase/schema.sql` |
 | `validate_mood_value` | mood_score must be between 1 and 5 | `supabase/schema.sql` |
 | `validate_race_event` | race_event rejected: season % does not exist | `supabase/schema.sql` |
 | `validate_race_event` | race_event rejected: season % is not active (status=%) | `supabase/schema.sql` |
 | `validate_race_event` | race_event rejected: no race_car found for salesperson % | `supabase/schema.sql` |
-| `fn_admin_platform_slo` | permission denied: admin role required | `supabase/schema.sql` |
-| `fn_admin_web_vitals_p75` | permission denied: admin role required | `supabase/schema.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1144,48 +1190,48 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sales` | `enrichment_status` | **livre (sem enum/CHECK)** | `pending` |
 | `sales` | `whatsapp_status` | **livre (sem enum/CHECK)** | `not_connected` |
 | `sales` | `stage` | **livre (sem enum/CHECK)** |  |
-| `sales` | `deal_status` | **livre (sem enum/CHECK)** |  |
+| `sales` | `deal_status` | `pending`, `qualified`, `proposal`, `negotiation`, `completed`, `lost` |  |
 | `deal_stage_history` | `stage` | **livre (sem enum/CHECK)** |  |
 | `tasks` | `status` | `pending`, `in_progress`, `completed`, `cancelled` | `pending` |
 | `playbooks` | `stage` | **livre (sem enum/CHECK)** |  |
 | `activities` | `lead_status` | **livre (sem enum/CHECK)** | `prospect` |
 | `cadence_steps` | `step_order` | **livre (sem enum/CHECK)** | `0` |
-| `prospect_cadences` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `prospect_cadences` | `status` | `active`, `cancelled`, `completed`, `paused` | `active` |
 | `prospect_cadences` | `current_step` | **livre (sem enum/CHECK)** | `0` |
-| `prospect_cadences` | `funnel_stage` | **livre (sem enum/CHECK)** | `new` |
-| `cadence_tasks` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `prospect_cadences` | `funnel_stage` | `high_interest`, `new`, `scheduled`, `waiting_approval` | `new` |
+| `cadence_tasks` | `status` | `completed`, `failed`, `pending`, `processing`, `skipped` | `pending` |
 | `products` | `status` | **livre (sem enum/CHECK)** | `ativo` |
 | `circuit_breaker_events` | `previous_state` | **livre (sem enum/CHECK)** |  |
 | `circuit_breaker_events` | `new_state` | **livre (sem enum/CHECK)** |  |
-| `client_portfolio` | `status` | **livre (sem enum/CHECK)** | `inactive` |
+| `client_portfolio` | `status` | `active`, `at_risk`, `churned`, `inactive`, `nurturing` | `inactive` |
 | `bitrix24_sync_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
 | `email_logs` | `status` | **livre (sem enum/CHECK)** | `sent` |
 | `suppliers` | `state` | **livre (sem enum/CHECK)** |  |
-| `supplier_orders` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `digital_signatures` | `status` | **livre (sem enum/CHECK)** | `draft` |
-| `document_signers` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `supplier_orders` | `status` | `cancelled`, `confirmed`, `delivered`, `pending`, `shipped` | `pending` |
+| `digital_signatures` | `status` | `draft`, `expired`, `pending`, `rejected`, `signed` | `draft` |
+| `document_signers` | `status` | `pending`, `rejected`, `signed` | `pending` |
 | `migration_log` | `status` | **livre (sem enum/CHECK)** |  |
-| `password_reset_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `password_reset_requests` | `status` | `approved`, `completed`, `expired`, `pending`, `rejected` | `pending` |
 | `webhook_logs` | `status` | **livre (sem enum/CHECK)** |  |
 | `webhook_logs` | `response_status` | **livre (sem enum/CHECK)** |  |
-| `webhook_events` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `quotes` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `webhook_events` | `status` | `failed`, `pending`, `success` | `pending` |
+| `quotes` | `status` | `accepted`, `approved`, `converted`, `draft`, `expired`, `rejected`, `sent`, `won` | `draft` |
 | `quotes` | `sync_status` | **livre (sem enum/CHECK)** | `none` |
 | `quotes` | `billing_status` | **livre (sem enum/CHECK)** | `pending` |
 | `quote_sync_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
 | `sales_battles` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `competitive_seasons` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `weekly_matchups` | `status` | **livre (sem enum/CHECK)** | `active` |
-| `tournaments` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
-| `tournament_matches` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `performance_bets` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `tournaments` | `status` | `active`, `completed`, `upcoming` | `upcoming` |
+| `tournament_matches` | `status` | `active`, `completed`, `pending` | `pending` |
+| `performance_bets` | `status` | `active`, `cancelled`, `lost`, `won` | `active` |
 | `message_templates` | `pipeline_stage` | **livre (sem enum/CHECK)** |  |
-| `channel_interactions` | `status` | **livre (sem enum/CHECK)** | `sent` |
+| `channel_interactions` | `status` | `delivered`, `failed`, `read`, `replied`, `scheduled`, `sent` | `sent` |
 | `pipeline_stages` | `stage_order` | **livre (sem enum/CHECK)** | `0` |
-| `nps_surveys` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `commissions` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `agenda_events` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `approval_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `nps_surveys` | `status` | `pending`, `responded`, `sent` | `pending` |
+| `commissions` | `status` | `approved`, `cancelled`, `paid`, `pending` | `pending` |
+| `agenda_events` | `status` | `cancelled`, `completed`, `in_progress`, `pending` | `pending` |
+| `approval_requests` | `status` | `approved`, `cancelled`, `expired`, `pending`, `rejected` | `pending` |
 | `webhook_deliveries` | `response_status` | **livre (sem enum/CHECK)** |  |
 | `sla_policies` | `stage` | **livre (sem enum/CHECK)** |  |
 | `sla_violations` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1196,36 +1242,36 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `workflow_executions` | `step_log` | **livre (sem enum/CHECK)** |  |
 | `cadence_enrollment_rules` | `trigger_stage` | **livre (sem enum/CHECK)** |  |
 | `cadence_ab_tests` | `status` | **livre (sem enum/CHECK)** | `draft` |
-| `call_recordings` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `call_recordings` | `status` | `analyzing`, `failed`, `pending`, `ready`, `transcribing` | `pending` |
 | `deal_health_scores` | `days_in_stage` | **livre (sem enum/CHECK)** | `0` |
-| `accounts` | `health_status` | **livre (sem enum/CHECK)** | `unknown` |
-| `automation_runs` | `status` | **livre (sem enum/CHECK)** | `success` |
+| `accounts` | `health_status` | `at_risk`, `critical`, `healthy`, `unknown` | `unknown` |
+| `automation_runs` | `status` | `failed`, `partial`, `skipped`, `success` | `success` |
 | `sales_enablement_assets` | `funnel_stage` | **livre (sem enum/CHECK)** |  |
 | `pipeline_inspection_snapshots` | `stage` | **livre (sem enum/CHECK)** |  |
 | `pipeline_inspection_snapshots` | `days_in_stage` | **livre (sem enum/CHECK)** | `0` |
-| `support_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
-| `renewals` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
-| `onboarding_journeys` | `status` | **livre (sem enum/CHECK)** | `not_started` |
+| `support_tickets` | `status` | `open`, `pending`, `resolved`, `closed` | `open` |
+| `renewals` | `status` | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | `upcoming` |
+| `onboarding_journeys` | `status` | `not_started`, `in_progress`, `completed`, `stalled` | `not_started` |
 | `onboarding_journeys` | `current_step` | **livre (sem enum/CHECK)** | `0` |
 | `onboarding_steps` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `expansion_opportunities` | `status` | **livre (sem enum/CHECK)** | `identified` |
-| `report_executions` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `scheduled_report_runs` | `status` | **livre (sem enum/CHECK)** | `running` |
+| `expansion_opportunities` | `status` | `identified`, `qualified`, `proposed`, `won`, `lost` | `identified` |
+| `report_executions` | `status` | `failed`, `pending`, `running`, `success` | `pending` |
+| `scheduled_report_runs` | `status` | `failed`, `running`, `success` | `running` |
 | `sequence_steps` | `step_order` | **livre (sem enum/CHECK)** |  |
-| `sequence_enrollments` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `sequence_enrollments` | `status` | `active`, `completed`, `exited`, `failed`, `paused` | `active` |
 | `sequence_enrollments` | `current_step` | **livre (sem enum/CHECK)** | `0` |
-| `sequence_step_executions` | `status` | **livre (sem enum/CHECK)** |  |
-| `outbound_messages` | `status` | **livre (sem enum/CHECK)** | `queued` |
-| `ai_agent_runs` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `sequence_step_executions` | `status` | `failed`, `queued`, `sent`, `skipped` |  |
+| `outbound_messages` | `status` | `delivered`, `failed`, `queued`, `read`, `sent` | `queued` |
+| `ai_agent_runs` | `status` | `awaiting_approval`, `cancelled`, `completed`, `failed`, `pending`, `running` | `pending` |
 | `ai_agent_actions` | `step_index` | **livre (sem enum/CHECK)** |  |
-| `ai_agent_actions` | `status` | **livre (sem enum/CHECK)** | `success` |
+| `ai_agent_actions` | `status` | `error`, `executing`, `pending_approval`, `skipped`, `success` | `success` |
 | `email_bulk_jobs` | `status` | **livre (sem enum/CHECK)** | `draft` |
-| `scheduled_sends` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `dialer_queue_items` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `scheduled_sends` | `status` | `cancelled`, `failed`, `pending`, `processing`, `sent` | `pending` |
+| `dialer_queue_items` | `status` | `calling`, `done`, `pending`, `skipped`, `snoozed` | `pending` |
 | `twilio_call_sessions` | `status` | **livre (sem enum/CHECK)** | `initiated` |
-| `coaching_actions` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `call_critical_moments` | `status` | **livre (sem enum/CHECK)** | `new` |
-| `deal_velocity_predictions` | `velocity_status` | **livre (sem enum/CHECK)** | `on_track` |
+| `coaching_actions` | `status` | `accepted`, `dismissed`, `pending`, `practiced` | `pending` |
+| `call_critical_moments` | `status` | `acknowledged`, `actioned`, `dismissed`, `new` | `new` |
+| `deal_velocity_predictions` | `velocity_status` | `ahead`, `on_track`, `slow`, `stalled` | `on_track` |
 | `deal_velocity_predictions` | `current_stage` | **livre (sem enum/CHECK)** |  |
 | `deal_velocity_predictions` | `days_in_stage` | **livre (sem enum/CHECK)** |  |
 | `deal_velocity_predictions` | `expected_days_in_stage` | **livre (sem enum/CHECK)** |  |
@@ -1234,7 +1280,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `stage_conversion_metrics` | `from_stage` | **livre (sem enum/CHECK)** |  |
 | `stage_conversion_metrics` | `to_stage` | **livre (sem enum/CHECK)** |  |
 | `stage_bottleneck_insights` | `stage` | **livre (sem enum/CHECK)** |  |
-| `race_seasons` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
+| `race_seasons` | `status` | `active`, `finished`, `upcoming` | `upcoming` |
 | `pipeline_coverage_snapshots` | `stage` | **livre (sem enum/CHECK)** |  |
 | `win_probability_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
 | `call_objections` | `resolution_status` | **livre (sem enum/CHECK)** | `unresolved` |
@@ -1245,47 +1291,47 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `win_loss_analyses` | `lost_stage` | **livre (sem enum/CHECK)** |  |
 | `win_calibration_buckets` | `stage` | **livre (sem enum/CHECK)** |  |
 | `win_probability_deal_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
-| `coaching_sessions` | `status` | **livre (sem enum/CHECK)** | `scheduled` |
+| `coaching_sessions` | `status` | `canceled`, `completed`, `scheduled` | `scheduled` |
 | `task_assignments` | `status` | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | `pending` |
 | `winloss_webhook_subscriptions` | `last_status` | **livre (sem enum/CHECK)** |  |
 | `winloss_webhook_deliveries` | `status` | **livre (sem enum/CHECK)** | `0` |
 | `winloss_webhook_dead_letters` | `last_status` | **livre (sem enum/CHECK)** |  |
-| `winloss_webhook_dead_letters` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `winloss_webhook_dead_letters` | `status` | `archived`, `pending`, `replayed`, `replaying` | `pending` |
 | `winloss_webhook_dead_letters` | `last_replay_status` | **livre (sem enum/CHECK)** |  |
-| `orders` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `orders` | `credit_status` | **livre (sem enum/CHECK)** |  |
+| `orders` | `status` | `cancelled`, `confirmed`, `delivered`, `pending`, `preparing`, `shipped` | `pending` |
+| `orders` | `credit_status` | `aguardando_credito`, `aprovado`, `nao_aplicavel`, `reprovado` | `nao_aplicavel` |
 | `order_status_events` | `status` | **livre (sem enum/CHECK)** |  |
 | `winloss_webhook_replay_audit` | `http_status` | **livre (sem enum/CHECK)** | `0` |
 | `integration_health_checks` | `status` | `success`, `failure`, `degraded`, `pending` |  |
 | `integration_autotest_jobs` | `status` | **livre (sem enum/CHECK)** | `running` |
-| `commercial_approval_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `commercial_approval_requests` | `status` | `approved`, `pending`, `rejected` | `pending` |
 | `follow_up_audit_logs` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `follow_up_notifications` | `status` | **livre (sem enum/CHECK)** | `unread` |
-| `cadence_funnel_rules` | `from_stage` | **livre (sem enum/CHECK)** |  |
-| `cadence_funnel_rules` | `to_stage` | **livre (sem enum/CHECK)** |  |
+| `cadence_funnel_rules` | `from_stage` | `high_interest`, `new`, `scheduled`, `waiting_approval` |  |
+| `cadence_funnel_rules` | `to_stage` | `high_interest`, `new`, `scheduled`, `waiting_approval` |  |
 | `cadence_outcome_rules` | `to_stage` | **livre (sem enum/CHECK)** |  |
 | `duplicate_block_logs` | `status` | **livre (sem enum/CHECK)** | `Blocked` |
 | `integration_logs` | `status` | **livre (sem enum/CHECK)** |  |
 | `mql_qualifications` | `qualification_status` | **livre (sem enum/CHECK)** | `pending` |
-| `lead_churn_risk` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `lead_churn_risk` | `status` | `active`, `ignored`, `resolved` | `active` |
 | `sale_notifications_audit` | `status` | **livre (sem enum/CHECK)** | `sent` |
 | `enriched_company_intelligence` | `funding_stage` | **livre (sem enum/CHECK)** |  |
 | `cs_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
 | `client_renewals` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `whatsapp_conversations` | `status` | **livre (sem enum/CHECK)** |  |
-| `quote_sync_inbound_log` | `status` | **livre (sem enum/CHECK)** |  |
+| `quote_sync_inbound_log` | `status` | `accepted`, `bad_request`, `duplicate`, `error`, `ignored`, `method_not_allowed`, `not_found`, `processed`, `rejected`, `unauthorized` |  |
 | `quote_sync_inbound_log` | `http_status` | **livre (sem enum/CHECK)** |  |
-| `quotes_inbound` | `status` | **livre (sem enum/CHECK)** |  |
+| `quotes_inbound` | `status` | `approved`, `cancelled`, `converted`, `created`, `draft`, `expired`, `lost`, `open`, `pending`, `rejected`, `sent`, `updated`, `won` |  |
 | `webhook_inbound_log` | `http_status` | **livre (sem enum/CHECK)** |  |
-| `maintenance_log` | `status` | **livre (sem enum/CHECK)** | `running` |
+| `maintenance_log` | `status` | `completed`, `failed`, `running`, `skipped` | `running` |
 | `quote_conversion_audit` | `previous_status` | **livre (sem enum/CHECK)** |  |
 | `quote_conversion_audit` | `new_status` | **livre (sem enum/CHECK)** |  |
 | `cron_failure_alerts` | `status` | **livre (sem enum/CHECK)** |  |
-| `call_recording_ingest_jobs` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `call_recording_ingest_jobs` | `status` | `dead_letter`, `failed`, `pending`, `processing`, `succeeded` | `pending` |
 | `forecast_narrative_dead_letters` | `http_status` | **livre (sem enum/CHECK)** |  |
-| `commission_bonus_awards` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `commission_bonus_awards` | `status` | `cancelled`, `paid`, `pending` | `pending` |
 | `stage_inactivity_rules` | `stage` | **livre (sem enum/CHECK)** |  |
-| `data_subject_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `data_subject_requests` | `status` | `completed`, `in_progress`, `pending`, `rejected` | `pending` |
 | `status_transitions` | `status_origem` | **livre (sem enum/CHECK)** |  |
 | `status_transitions` | `status_destino` | **livre (sem enum/CHECK)** |  |
 | `stage_probabilities` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1520,7 +1566,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
 | `status` | `analyzing` | escreve | `supabase/functions/analyze-call/index.ts` |
-| `status` | `approved` | compara, escreve, filtra | `src/components/quotes/QuoteCard.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>… +8 |
+| `status` | `approved` | compara, escreve, filtra | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +8 |
 | `status` | `aprovado` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `archived` | compara, escreve | `src/components/win-loss/ReplayStatusByIdPanel.tsx`<br>`src/hooks/win-loss/useWebhookDeadLetters.ts` |
 | `status` | `at_risk` | compara | `src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
@@ -1602,12 +1648,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `open` | compara, escreve, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts`<br>`supabase/functions/helpdesk-sync/vinculo_test.ts` |
 | `status` | `overdue` | escreve | `src/components/bi/ChurnTaskCompletionCard.tsx` |
 | `status` | `overloaded` | compara | `supabase/functions/territory-optimization/index.ts` |
-| `status` | `paid` | compara, escreve | `src/components/customer-success/cs360HubUtils.ts`<br>`src/hooks/useCommissionBonusAwards.ts`<br>`src/hooks/useCommissions.ts`<br>`src/pages/AdminAuditoriaPremiacoes.tsx`<br>`src/pages/Comissoes.tsx`<br>… +2 |
+| `status` | `paid` | compara, escreve | `src/components/customer-success/cs360HubUtils.ts`<br>`src/hooks/useCommissionBonusAwards.ts`<br>`src/hooks/useCommissions.ts`<br>`src/lib/comissoesTotais.ts`<br>`src/pages/AdminAuditoriaPremiacoes.tsx`<br>… +3 |
 | `status` | `partial` | compara | `src/hooks/useWorkflows.ts`<br>`src/pages/WorkflowsPage.tsx` |
 | `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
-| … +189 linhas — lista completa em `context.json` | | | |
+| … +190 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1627,6 +1673,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | integration_source | `db`, `env`, `secret` | banco |
 | integration_health_status | `success`, `failure`, `degraded`, `pending` | banco |
 | integration_trigger | `manual`, `auto` | banco |
+| cadence_type | `prospecting`, `quote_followup` | banco |
+| cs_survey_type | `csat`, `ces` | banco |
+| deal_status | `pending`, `qualified`, `proposal`, `negotiation`, `completed`, `lost` | banco |
+| expansion_opp_status | `identified`, `qualified`, `proposed`, `won`, `lost` | banco |
+| expansion_type | `upsell`, `cross_sell`, `expansion` | banco |
+| forecast_category | `commit`, `best_case`, `pipeline`, `omitted`, `closed` | banco |
+| onboarding_status | `not_started`, `in_progress`, `completed`, `stalled` | banco |
+| qbr_frequency | `monthly`, `quarterly`, `biannual`, `annual` | banco |
+| renewal_status | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | banco |
+| support_ticket_priority | `low`, `normal`, `high`, `urgent` | banco |
+| support_ticket_status | `open`, `pending`, `resolved`, `closed` | banco |
 | Severidade | morta \| atrasada \| processando \| na_fila | `src/components/admin/filasTravadas.ts` |
 | CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
 | HealthStatusFilter | all \| healthy \| warning \| failing | `src/components/admin/connections/CredentialsSourceContext.ts` |
@@ -1757,7 +1814,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ActivityOutcome | connected \| no_answer \| scheduled \| voicemail \| busy \| callback \| not_interested \| qualified \| bad_timing \| wrong_person \| unsubscribed | `src/hooks/activities/useActivities.ts` |
 | RankingApiMethod | GET \| POST \| PUT | `src/hooks/admin/rankingApiCatalog.ts` |
 | CreditOutboxStatus | pending \| processing \| delivered \| dead | `src/hooks/admin/useCreditAnalysis.ts` |
-| SOFT_DELETE_TABLES | 'clients', 'activities', 'products', 'suppliers', 'teams', | `src/hooks/admin/useDeletedRecords.ts` |
+| SOFT_DELETE_TABLES | 'clients', 'activities', 'products', 'suppliers', 'teams', 'sales', | `src/hooks/admin/useDeletedRecords.ts` |
 | SituacaoRegistro | apagado \| ativo \| desconhecido | `src/hooks/admin/useSaudeOperacional.ts` |
 | CHAVE_SAUDE | 'admin', 'saude-operacional' | `src/hooks/admin/useSaudeOperacional.ts` |
 | V4DeadLetterStatus | pending \| exhausted \| resolved | `src/hooks/admin/useV4Callbacks.ts` |
@@ -1838,6 +1895,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | WLGranularity | week \| month | `src/hooks/win-loss/useWinLossViewPrefs.ts` |
 | PrioridadeFollowUp | alta \| media \| baixa | `src/lib/cadenciaHorasUteis.ts` |
 | MarkupTier | excellent \| healthy \| critical \| unknown | `src/lib/markupHelpers.ts` |
+| OrigemPremissa | configurado \| padrao | `src/lib/roiPremissas.ts` |
+| CHAVES_PREMISSAS_ROI | CHAVE_SALARIO_ROI, CHAVE_LTV_ROI | `src/lib/roiPremissas.ts` |
 | FaixaDeSaude | critica \| risco \| estavel \| excelente | `src/lib/customerSuccess/saudeDoClienteV2.ts` |
 | DECISOES | 'adotar', 'descartar', 'repetir' | `src/lib/experiments/registroDeDecisao.ts` |
 | Severidade | ok \| atencao \| critico | `src/lib/ops/saudeOperacional.ts` |
@@ -1859,6 +1918,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TIPOS_DE_SINAL | 'stagnation', 'no_contact', 'engagement_drop', 'price_resistance', 'competitor_mentioned', 'single_threaded', 'overdue_followup', | `src/lib/pipeline/riscoDoDeal.ts` |
 | SEVERIDADES | 'low', 'medium', 'high', 'critical' | `src/lib/pipeline/riscoDoDeal.ts` |
 | SeveridadeAlerta | abaixo_da_margem \| sem_custo | `src/lib/pricing/regrasDePreco.ts` |
+| ClassificacaoSugerida | aprovacao \| recusa \| duvida \| indefinida | `src/lib/quotes/emailDeAprovacao.ts` |
+| ErroAprovacaoCodigo | NOT_AUTHENTICATED \| QUOTE_NOT_FOUND \| FORBIDDEN \| ALREADY_APPROVED \| APPROVAL_EVIDENCE_REQUIRED \| APPROVAL_EVIDENCE_MISMATCH \| FREE_EMAIL_NEEDS_OVERRIDE \| JUSTIFICATIVA_OBRIGATORIA \| EVIDENCE_NOT_FOUND \| NOT_FREE_EMAIL \| DUPLICADA \| UNKNOWN | `src/lib/quotes/emailDeAprovacao.ts` |
+| EXTENSOES_ACEITAS | '.eml', '.msg', '.pdf' | `src/lib/quotes/emailDeAprovacao.ts` |
 | EASE_F1_BRAKE | 0.16, 1, 0.3, 1 | `src/lib/race/easings.ts` |
 | TIPOS_DE_PERIODO | 'week', 'month', 'quarter' | `src/lib/reports/coortesDeRetencao.ts` |
 | NivelRisco | normal \| atencao \| bloqueado | `src/lib/security/lockoutPolicy.ts` |
@@ -1897,18 +1959,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
 | DIMENSOES | 'talk', 'questions', 'objections', 'sentiment', 'moments' | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
 | CHAVES_TOKEN_BITRIX24 | "bitrix24_access_token", "bitrix24_refresh_token", "bitrix24_token_expires", | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
-| AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
-| CATEGORIAS_DE_NOTIFICACAO | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/execute-workflow/actions.ts` |
-| PRIORIDADES_DE_NOTIFICACAO | "low", "medium", "high", "critical" | `supabase/functions/execute-workflow/actions.ts` |
-| ResultadoSubstituicao | substituido \| mantido_sem_conteudo_novo | `supabase/functions/mine-win-loss-patterns/substituir.ts` |
-| AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
-| MotivoDeBloqueio | quiet_hours \| limite_do_dia \| intervalo_minimo | `supabase/functions/process-cadence-tasks/frequencia.ts` |
-| PapelNoTime | sdr \| closer \| hybrid | `supabase/functions/ranking-api/time.ts` |
-| LogLevel | info \| warn \| error | `supabase/functions/run-retry-tests/retry.ts` |
-| ALLOWED_ENTITIES | 'sales', 'accounts', 'activities', 'leads', 'salespeople_public', 'clients', | `supabase/functions/scheduled-reports-runner/entidade.ts` |
-| LogLevel | info \| warn \| error | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
-| TipoDeNo | trigger \| condition \| action | `supabase/functions/workflow-executor/passos.ts` |
-| ACOES_SUPORTADAS | "create_task", "log_activity", "update_stage" | `supabase/functions/workflow-executor/passos.ts` |
+| … +16 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2120,6 +2171,9 @@ _nenhum item encontrado_
 | `colaboradores` | type=number | `src/components/icp/ICPEditDialog.tsx` |
 | `regra-prioridade` | type=number, min=0 | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | `ajuste-qtd` | type=number, min=1, step=1 | `src/components/products/ProductStockHistoryDialog.tsx` |
+| `prova-arquivo` | accept=.eml,.msg,.pdf,message/rfc822,application/vnd.ms-outlook,application/pdf | `src/components/quotes/RegistrarAprovacaoDialog.tsx` |
+| `prova-remetente` | type=email | `src/components/quotes/RegistrarAprovacaoDialog.tsx` |
+| `prova-recebido` | type=datetime-local | `src/components/quotes/RegistrarAprovacaoDialog.tsx` |
 | `car-nick` | max | `src/components/race/CarCustomizer.tsx` |
 | `esc-nome` | max | `src/components/race/admin/EscuderiasAdmin.tsx` |
 | `esc-emoji` | max | `src/components/race/admin/EscuderiasAdmin.tsx` |
@@ -2164,45 +2218,47 @@ _nenhum item encontrado_
 
 | View | SELECT |
 |---|---|
-| `v_active_clients` | `SELECT id, name, email, phone, company, total_value, created_at, updated_at, deleted_at, deleted_by, delete_reason, lat, lng, user_id, last_interaction_at, lead_source, email_verified, phone_verified, last_enrichment_id, is_activated, activated_at, ramo_atividade FROM clients WHERE deleted_at IS NUL …` |
+| `v_active_clients` | `SELECT id, name, email, phone, company, total_value, created_at, updated_at, deleted_at, deleted_by, delete_reason, lat, lng, user_id, last_interaction_at, lead_source, email_verified, phone_verified, last_enrichment_id, is_activated, activated_at, ramo_atividade FROM clients WHERE (deleted_at IS NU …` |
 | `v_deleted_clients` | `SELECT c.id, c.name, c.email, c.phone, c.company, c.total_value, c.created_at, c.updated_at, c.deleted_at, c.deleted_by, c.delete_reason, c.lat, c.lng, c.user_id, c.last_interaction_at, c.lead_source, c.email_verified, c.phone_verified, c.last_enrichment_id, c.is_activated, c.activated_at, c.ramo_at …` |
 | `v_active_deals` | `SELECT * FROM deals WHERE deleted_at IS NULL` |
 | `v_deleted_deals` | `SELECT d.*, u.email as deleted_by_email FROM deals d LEFT JOIN auth.users u ON u.id = d.deleted_by WHERE d.deleted_at IS NOT NULL` |
-| `v_active_activities` | `SELECT id, sale_id, salesperson_id, activity_type, outcome, notes, duration_minutes, contact_name, created_at, client_id, lead_status, mql_qualified_at, qualification_score, deleted_at, deleted_by, delete_reason FROM activities WHERE deleted_at IS NULL` |
-| `v_active_products` | `SELECT id, name, category, price, sales_count, rating, status, created_at, updated_at, sku, stock_quantity, min_stock_level, description, default_cost, cost_synced_at, deleted_at, deleted_by, delete_reason FROM products WHERE deleted_at IS NULL` |
-| `v_active_suppliers` | `SELECT id, name, contact_name, email, phone, address, city, state, country, cnpj, category, payment_terms, lead_time_days, reliability_score, is_active, notes, created_at, updated_at, deleted_at, deleted_by, delete_reason FROM suppliers WHERE deleted_at IS NULL` |
-| `v_active_teams` | `SELECT id, name, sdr_id, is_active, inactivity_days, created_at, updated_at, deleted_at, deleted_by, delete_reason FROM teams WHERE deleted_at IS NULL` |
+| `v_active_activities` | `SELECT id, sale_id, salesperson_id, activity_type, outcome, notes, duration_minutes, contact_name, created_at, client_id, lead_status, mql_qualified_at, qualification_score, deleted_at, deleted_by, delete_reason FROM activities WHERE (deleted_at IS NULL)` |
+| `v_active_products` | `SELECT id, name, category, price, sales_count, rating, status, created_at, updated_at, sku, stock_quantity, min_stock_level, description, default_cost, cost_synced_at, deleted_at, deleted_by, delete_reason FROM products WHERE (deleted_at IS NULL)` |
+| `v_active_suppliers` | `SELECT id, name, contact_name, email, phone, address, city, state, country, cnpj, category, payment_terms, lead_time_days, reliability_score, is_active, notes, created_at, updated_at, deleted_at, deleted_by, delete_reason FROM suppliers WHERE (deleted_at IS NULL)` |
+| `v_active_teams` | `SELECT id, name, sdr_id, is_active, inactivity_days, created_at, updated_at, deleted_at, deleted_by, delete_reason FROM teams WHERE (deleted_at IS NULL)` |
 | `deals_active` | `SELECT * FROM deals WHERE deleted_at IS NULL` |
-| `clients_active` | `SELECT id, name, email, phone, company, total_value, created_at, updated_at, deleted_at, deleted_by, delete_reason, lat, lng, user_id, last_interaction_at, lead_source, email_verified, phone_verified, last_enrichment_id, is_activated, activated_at, ramo_atividade FROM clients WHERE deleted_at IS NUL …` |
-| `activities_active` | `SELECT id, sale_id, salesperson_id, activity_type, outcome, notes, duration_minutes, contact_name, created_at, client_id, lead_status, mql_qualified_at, qualification_score, deleted_at, deleted_by, delete_reason FROM activities WHERE deleted_at IS NULL` |
-| `tasks_active` | `SELECT id, title, description, salesperson_id, sale_id, priority, status, task_type, due_date, due_time, completed_at, created_at, updated_at, source_insight_id, client_id, deleted_at FROM tasks WHERE deleted_at IS NULL` |
-| `salespeople_public` | `SELECT id, name, avatar_url, role, is_active FROM salespeople WHERE is_active = true` |
-| `sequence_variant_performance` | `SELECT v.step_id, v.id AS variant_id, v.label, count(e.id)::integer AS sent, count(e.replied_at)::integer AS replied, CASE WHEN count(e.id) > 0 THEN round(100.0 * count(e.replied_at)::numeric / count(e.id)::numeric, 2) ELSE 0::numeric END AS reply_rate FROM sequence_step_variants v LEFT JOIN sequenc …` |
+| `clients_active` | `SELECT id, name, email, phone, company, total_value, created_at, updated_at, deleted_at, deleted_by, delete_reason, lat, lng, user_id, last_interaction_at, lead_source, email_verified, phone_verified, last_enrichment_id, is_activated, activated_at, ramo_atividade FROM clients WHERE (deleted_at IS NU …` |
+| `activities_active` | `SELECT id, sale_id, salesperson_id, activity_type, outcome, notes, duration_minutes, contact_name, created_at, client_id, lead_status, mql_qualified_at, qualification_score, deleted_at, deleted_by, delete_reason FROM activities WHERE (deleted_at IS NULL)` |
+| `tasks_active` | `SELECT id, title, description, salesperson_id, sale_id, priority, status, task_type, due_date, due_time, completed_at, created_at, updated_at, source_insight_id, client_id, deleted_at FROM tasks WHERE (deleted_at IS NULL)` |
+| `salespeople_public` | `SELECT id, name, avatar_url, role, is_active FROM salespeople WHERE (is_active = true)` |
+| `sequence_variant_performance` | `SELECT v.step_id, v.id AS variant_id, v.label, (count(e.id))::integer AS sent, (count(e.replied_at))::integer AS replied, CASE WHEN (count(e.id) > 0) THEN round(((100.0 * (count(e.replied_at))::numeric) / (count(e.id))::numeric), 2) ELSE (0)::numeric END AS reply_rate FROM (sequence_step_variants v …` |
 | `contact_best_send_window` | `SELECT contact_id, contact_type, hour_of_day, day_of_week, opens, clicks, replies, score, rank FROM ( SELECT p.id, p.contact_id, p.contact_type, p.hour_of_day, p.day_of_week, p.opens, p.clicks, p.replies, p.score, p.updated_at, row_number() OVER (PARTITION BY p.contact_id, p.contact_type ORDER BY p. …` |
-| `engagement_score_leaderboard` | `SELECT id, contact_id, contact_type, score, tier, total_opens, total_clicks, total_replies, last_signal_at, updated_at, CASE WHEN contact_type = 'lead'::text THEN ( SELECT sales.client_name FROM sales WHERE sales.id = ces.contact_id) WHEN contact_type = 'client'::text THEN ( SELECT clients.name FROM …` |
-| `call_sentiment_summary` | `SELECT recording_id, count(*) AS segments_count, avg(score)::numeric(4,3) AS avg_score, avg(score) FILTER (WHERE speaker = 'salesperson'::text)::numeric(4,3) AS avg_score_salesperson, avg(score) FILTER (WHERE speaker = 'client'::text)::numeric(4,3) AS avg_score_client, count(*) FILTER (WHERE sentime …` |
-| `client_purchase_seasonality` | `SELECT c.id AS client_id, c.name AS client_name, EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))::integer AS month_of_year, EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))::integer AS day_of_week, count(*)::integer AS deal_count, COALESCE(avg(s.amoun …` |
+| `engagement_score_leaderboard` | `SELECT id, contact_id, contact_type, score, tier, total_opens, total_clicks, total_replies, last_signal_at, updated_at, CASE WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.client_name FROM sales WHERE (sales.id = ces.contact_id)) WHEN (contact_type = 'client'::text) THEN ( SELECT clients.nam …` |
+| `call_sentiment_summary` | `SELECT recording_id, count(*) AS segments_count, (avg(score))::numeric(4,3) AS avg_score, (avg(score) FILTER (WHERE (speaker = 'salesperson'::text)))::numeric(4,3) AS avg_score_salesperson, (avg(score) FILTER (WHERE (speaker = 'client'::text)))::numeric(4,3) AS avg_score_client, count(*) FILTER (WHE …` |
+| `client_purchase_seasonality` | `SELECT c.id AS client_id, c.name AS client_name, (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS month_of_year, (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS day_of_week, (count(*))::integer AS deal_count, COALESCE(avg(s …` |
 | `race_leaderboard_view` | `WITH season_metrics AS ( SELECT rs.id AS season_id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id AS car_id, rc.salesperson_id, sp.name AS salesperson_name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname, COALESCE(sum(s.amount) FILTER …` |
-| `v_pipeline_coverage_summary` | `SELECT DISTINCT ON ((COALESCE(owner_id::text, 'global'::text))) COALESCE(owner_id::text, 'global'::text) AS owner_key, owner_id, period_start, period_end, sum(quota_amount) OVER (PARTITION BY (COALESCE(owner_id::text, 'global'::text)), calculated_at) AS total_quota, sum(weighted_pipeline) OVER (PART …` |
-| `coaching_impact_metrics` | `WITH base AS ( SELECT cs.id AS session_id, cs.salesperson_id, cs.coach_id, cs.completed_at, cs.focus_skills, cs.outcome_rating FROM coaching_sessions cs WHERE cs.status = 'completed'::text AND cs.completed_at IS NOT NULL AND cs.salesperson_id IS NOT NULL ), score_pre AS ( SELECT b_1.session_id, avg( …` |
-| `revenue_forecast_view` | `WITH open_deals AS ( SELECT s.id, s.salesperson_id, s.amount, s.status, s.forecast_category, s.created_at, s.updated_at, sp.probability AS stage_probability FROM sales s JOIN stage_probabilities sp ON sp.stage = s.status WHERE sp.probability > 0::numeric AND sp.probability < 1::numeric ), category_a …` |
-| `conversation_insights_summary` | `SELECT analyzed_by AS user_id, count(*)::integer AS total_analyses, count(*) FILTER (WHERE sentiment = 'positive'::text)::integer AS positive_count, count(*) FILTER (WHERE sentiment = 'negative'::text)::integer AS negative_count, count(*) FILTER (WHERE sentiment = 'neutral'::text)::integer AS neutra …` |
+| `v_pipeline_coverage_summary` | `SELECT DISTINCT ON (COALESCE((owner_id)::text, 'global'::text)) COALESCE((owner_id)::text, 'global'::text) AS owner_key, owner_id, period_start, period_end, sum(quota_amount) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_quota, sum(weighted_pipeline) OVER (PA …` |
+| `coaching_impact_metrics` | `WITH base AS ( SELECT cs.id AS session_id, cs.salesperson_id, cs.coach_id, cs.completed_at, cs.focus_skills, cs.outcome_rating FROM coaching_sessions cs WHERE ((cs.status = 'completed'::text) AND (cs.completed_at IS NOT NULL) AND (cs.salesperson_id IS NOT NULL)) ), score_pre AS ( SELECT b_1.session_ …` |
+| `revenue_forecast_view` | `WITH open_deals AS ( SELECT s.id, s.salesperson_id, s.amount, s.status, s.forecast_category, s.created_at, s.updated_at, sp.probability AS stage_probability FROM (sales s JOIN stage_probabilities sp ON ((sp.stage = s.status))) WHERE ((sp.probability > (0)::numeric) AND (sp.probability < (1)::numeric …` |
+| `conversation_insights_summary` | `SELECT analyzed_by AS user_id, (count(*))::integer AS total_analyses, (count(*) FILTER (WHERE (sentiment = 'positive'::text)))::integer AS positive_count, (count(*) FILTER (WHERE (sentiment = 'negative'::text)))::integer AS negative_count, (count(*) FILTER (WHERE (sentiment = 'neutral'::text)))::int …` |
 | `latest_briefing_view` | `SELECT id, briefing_date, pulse_score, headline, narrative, key_wins, key_risks, recommended_actions, generated_by, created_by, created_at FROM executive_briefings ORDER BY briefing_date DESC, created_at DESC LIMIT 1` |
-| `race_rivalries_view` | `WITH overtake_pairs AS ( SELECT race_events.season_id, race_events.salesperson_id AS overtaker_id, (race_events.metadata ->> 'overtaken_id'::text)::uuid AS overtaken_id, race_events.created_at FROM race_events WHERE race_events.event_type = 'overtake'::text AND race_events.metadata ? 'overtaken_id': …` |
+| `race_rivalries_view` | `WITH overtake_pairs AS ( SELECT race_events.season_id, race_events.salesperson_id AS overtaker_id, (COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid AS overtaken_id, race_events.created_at FROM race_events WHERE ((race_events.event_type = …` |
 | `race_spectator_view` | `SELECT season_id, car_id, salesperson_id, salesperson_name, avatar_url, car_number, primary_color, secondary_color, car_style, nickname, role_type, total_sales, deals_count, score, progress FROM race_leaderboard_view` |
-| `follow_up_audit_view` | `SELECT al.id, al.sale_id, s.client_name AS lead_name, al.user_id, sp.name AS user_name, al.action_type, al.details, al.status, al.retry_count, al.created_at FROM follow_up_audit_logs al LEFT JOIN sales s ON al.sale_id = s.id LEFT JOIN salespeople sp ON al.user_id = sp.auth_user_id` |
+| `follow_up_audit_view` | `SELECT al.id, al.sale_id, s.client_name AS lead_name, al.user_id, sp.name AS user_name, al.action_type, al.details, al.status, al.retry_count, al.created_at FROM ((follow_up_audit_logs al LEFT JOIN sales s ON ((al.sale_id = s.id))) LEFT JOIN salespeople sp ON ((al.user_id = sp.auth_user_id)))` |
 | `competitive_ranking` | `SELECT id, name, avatar_url, role, total_sales, deals_count, leads_count, rank FROM mv_competitive_ranking` |
-| `web_vitals_p75_last7d` | `SELECT route, metric, count(*) AS samples, percentile_cont(0.75::double precision) WITHIN GROUP (ORDER BY value) AS p75, percentile_cont(0.95::double precision) WITHIN GROUP (ORDER BY value) AS p95, avg(value) AS avg_value, sum( CASE WHEN rating = 'poor'::text THEN 1 ELSE 0 END)::double precision / …` |
-| `v_rate_limit_blocked_sellers` | `SELECT identifier, identifier_type, action AS endpoint, request_count, window_start, window_end AS blocked_until, EXTRACT(epoch FROM window_end - now()) AS seconds_until_unblock, created_at FROM rate_limit_logs WHERE action = 'quote-sync-promo-champions'::text AND blocked = true AND window_end IS NO …` |
-| `v_quote_to_sale_invariants` | `WITH dup AS ( SELECT count(*) AS n FROM ( SELECT orders.order_number FROM orders WHERE orders.order_number IS NOT NULL GROUP BY orders.order_number HAVING count(*) > 1) d ), orphans AS ( SELECT count(*) AS n FROM sales s WHERE (s.source = ANY (ARRAY['quote_conversion'::text, 'gift_store'::text])) AN …` |
+| `web_vitals_p75_last7d` | `SELECT route, metric, count(*) AS samples, percentile_cont((0.75)::double precision) WITHIN GROUP (ORDER BY value) AS p75, percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY value) AS p95, avg(value) AS avg_value, ((sum( CASE WHEN (rating = 'poor'::text) THEN 1 ELSE 0 END))::double pre …` |
+| `v_rate_limit_blocked_sellers` | `SELECT identifier, identifier_type, action AS endpoint, request_count, window_start, window_end AS blocked_until, EXTRACT(epoch FROM (window_end - now())) AS seconds_until_unblock, created_at FROM rate_limit_logs WHERE ((action = 'quote-sync-promo-champions'::text) AND (blocked = true) AND (window_e …` |
+| `v_quote_to_sale_invariants` | `WITH dup AS ( SELECT count(*) AS n FROM ( SELECT orders.order_number FROM orders WHERE (orders.order_number IS NOT NULL) GROUP BY orders.order_number HAVING (count(*) > 1)) d ), orphans AS ( SELECT count(*) AS n FROM sales s WHERE ((s.source = ANY (ARRAY['quote_conversion'::text, 'gift_store'::text] …` |
 | `v_security_definer_exposure` | `SELECT n.nspname AS schema_name, p.proname AS function_name, pg_get_function_identity_arguments(p.oid) AS args, has_function_privilege('anon'::name, p.oid, 'EXECUTE'::text) AS anon_can_execute, has_function_privilege('authenticated'::name, p.oid, 'EXECUTE'::text) AS authenticated_can_execute, has_fu …` |
 | `v_platform_wal_health` | `SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty FROM pg_ls_waldir() pg_ls_waldir(name, size, modification)) AS wal_dir_size, ( SELECT pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty) AS db_size, ( SELECT count(*) AS count FROM pg_replication_slots WHER …` |
-| `v_platform_slo` | `WITH days AS ( SELECT generate_series((CURRENT_DATE - '29 days'::interval)::date::timestamp with time zone, CURRENT_DATE::timestamp with time zone, '1 day'::interval)::date AS day ), dispatch AS ( SELECT date_trunc('day'::text, wd.created_at)::date AS day, count(*) FILTER (WHERE wd.succeeded IS TRUE …` |
+| `v_platform_slo` | `WITH days AS ( SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day ), dispatch AS ( SELECT (date_trunc('day'::text, wd.created_at))::date AS day, count(*) FILTER (WHERE (wd.succee …` |
 | `v_quote_conversion_history` | `SELECT a.id AS audit_id, a.created_at AS occurred_at, a.quote_id, q.title AS quote_title, q.client_name AS quote_client, a.sale_id, a.order_id, a.order_number, a.previous_status, a.new_status, a.reused_order, a.idempotent, a.success, a.error_code, a.error_message, a.latency_ms, a.request_id, a.actor …` |
-| `v_quote_conversion_metrics_daily` | `SELECT date_trunc('day'::text, created_at)::date AS day, count(*) AS attempts, count(*) FILTER (WHERE success) AS successes, count(*) FILTER (WHERE NOT success) AS failures, count(*) FILTER (WHERE idempotent) AS idempotent_hits, count(*) FILTER (WHERE reused_order) AS reused_orders, round(count(*) F …` |
-| `v_web_vitals_p75` | `SELECT date_trunc('day'::text, created_at)::date AS day, COALESCE(NULLIF(route, ''::text), '/'::text) AS route, CASE WHEN viewport_width IS NULL THEN 'unknown'::text WHEN viewport_width < 768 THEN 'mobile'::text WHEN viewport_width < 1024 THEN 'tablet'::text ELSE 'desktop'::text END AS device_type, …` |
-| `sales_with_markup` | `SELECT id, client_id, client_name, product_id, product_name, sku, amount, status, salesperson_id, sdr_id, closer_id, created_at, updated_at, markup_pct, cost_source, cost_synced_at, CASE WHEN has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) THEN unit_cost ELSE NUL …` |
+| `v_quote_conversion_metrics_daily` | `SELECT (date_trunc('day'::text, created_at))::date AS day, count(*) AS attempts, count(*) FILTER (WHERE success) AS successes, count(*) FILTER (WHERE (NOT success)) AS failures, count(*) FILTER (WHERE idempotent) AS idempotent_hits, count(*) FILTER (WHERE reused_order) AS reused_orders, round((((cou …` |
+| `v_web_vitals_p75` | `SELECT (date_trunc('day'::text, created_at))::date AS day, COALESCE(NULLIF(route, ''::text), '/'::text) AS route, CASE WHEN (viewport_width IS NULL) THEN 'unknown'::text WHEN (viewport_width < 768) THEN 'mobile'::text WHEN (viewport_width < 1024) THEN 'tablet'::text ELSE 'desktop'::text END AS devic …` |
+| `sales_with_markup` | `SELECT id, client_id, client_name, product_id, product_name, sku, amount, status, salesperson_id, sdr_id, closer_id, created_at, updated_at, markup_pct, cost_source, cost_synced_at, CASE WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN unit_cost ELSE N …` |
 | `mv_competitive_ranking` | `WITH monthly_sales AS ( SELECT salesperson_id, SUM(amount) as total_sales, COUNT(*) as deals_count FROM public.sales WHERE status IN ('completed', 'won', 'closed') AND COALESCE(closed_at, updated_at) >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo' AND …` |
+| `bi_abc_vendas` | `WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'clos …` |
+| `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -2698,6 +2754,10 @@ _nenhum item encontrado_
   ```
   const deduped = Array.from(new Set(ids ?? [])); if (deduped.length === 0) { return { ok: false, message: 'Selecione ao menos 1 entrega para reenviar.' }; } if (deduped.length > MAX_REPLAY_IDS) { return { ok: false, message: `Máximo de ${MAX_REPLAY_IDS} por reenvio (selecionado: ${deduped.length}).`, }; } const invalid = deduped.filter(id => typeof id !== 'string' || !UUID_RE.test(id)); if (invalid.length > 0) { const sample = invalid .slice(0, 3) .map(id => (id.length > 8 ? `${id.slice(0, 8)}…` …
   ```
+- **totalizarComissoes(lista: readonly ComissaoParaTotal[])** — `src/lib/comissoesTotais.ts`
+  ```
+  const t: TotaisComissao = { pending: 0, approved: 0, paid: 0, all: 0 }; for (const c of lista) { const valor = Number(c.commission_amount); if (!Number.isFinite(valor)) continue; if (c.status === 'cancelled') continue; t.all += valor; if (c.status === 'pending') t.pending += valor; else if (c.status === 'approved') t.approved += valor; else if (c.status === 'paid') t.paid += valor; } return t;
+  ```
 - **validateImportRecord(record: Record<string, string | null | undefined>)** — `src/lib/csvImportParser.ts`
   ```
   const errors: string[] = []; const email = (record.email ?? '').trim(); if (email && !isValidImportEmail(email)) errors.push(`email invalido: ${email}`); const phone = (record.phone ?? '').trim(); if (phone && !isValidImportPhone(phone)) errors.push(`telefone invalido: ${phone}`); return errors;
@@ -2822,6 +2882,14 @@ _nenhum item encontrado_
   ```
   const { linhas, regrasEscalonamento, regrasProtecao } = entrada; const solicitado = Math.max(0, finito(entrada.descontoManual)); const base = linhas.map(l => { const quantidade = Math.max(0, finito(l.quantidade)); const preco = Math.max(0, finito(l.precoUnitario)); const subtotal = arredondar(quantidade * preco); const regra = escolherEscalonamento(regrasEscalonamento, l.produtoId, quantidade); const descontoEscalonadoPct = regra?.descontoPct ?? 0; const protecao = escolherProtecao(regrasProteca …
   ```
+- **validarArquivoDeProva(arquivo: { name: string; size: number; })** — `src/lib/quotes/emailDeAprovacao.ts`
+  ```
+  const ext = extensaoDoArquivo(arquivo.name); if (!ext || !(EXTENSOES_ACEITAS as readonly string[]).includes(ext)) { return 'Anexe o e-mail do cliente em .eml, .msg ou PDF.'; } if (arquivo.size <= 0) return 'O arquivo está vazio.'; if (arquivo.size > TAMANHO_MAXIMO_PROVA) return 'O arquivo passa de 25 MB.'; return null;
+  ```
+- **emailValido(email: string)** — `src/lib/quotes/emailDeAprovacao.ts`
+  ```
+  return EMAIL_REGEX.test(email.trim());
+  ```
 - **validarAnalise(entrada: EntradaDeAnalise)** — `src/lib/reports/coortesDeRetencao.ts`
   ```
   const erros: string[] = []; if (entrada.name.trim().length < 3) erros.push('Dê um nome à análise (mínimo 3 caracteres).'); if (!TIPOS_DE_PERIODO.includes(entrada.period_type)) erros.push('Escolha o tipo de período.'); if ( !Number.isInteger(entrada.periods) || entrada.periods < PERIODOS_MIN || entrada.periods > PERIODOS_MAX ) { erros.push(`Janela de ${PERIODOS_MIN} a ${PERIODOS_MAX} períodos.`); } return erros;
@@ -2860,7 +2928,7 @@ _nenhum item encontrado_
   ```
 - **Comissoes()** — `src/pages/Comissoes.tsx`
   ```
-  const { data: commissions = [], isLoading, isError, error, refetch, } = useMyCommissions(); const totals = useMemo(() => { const t = { pending: 0, approved: 0, paid: 0, all: 0 }; for (const c of commissions) { if (c.status !== 'cancelled') t.all += c.commission_amount; if (c.status === 'pending') t.pending += c.commission_amount; else if (c.status === 'approved') t.approved += c.commission_amount; else if (c.status === 'paid') t.paid += c.commission_amount; } return t; }, [commissions]); const r …
+  const { data: commissions = [], isLoading, isError, error, refetch, } = useMyCommissions(); const totals = useMemo(() => totalizarComissoes(commissions), [commissions]); const renderList = (filter?: CommissionStatus) => { const list = filter ? commissions.filter(c => c.status === filter) : commissions; if (isLoading) { return ( <div className="space-y-3"> {Array.from({ length: 4 }).map((_, i) => ( <Skeleton key={i} className="h-20 rounded-lg" /> ))} </div> ); } if (isError) { return <QueryErrorS …
   ```
 - **calculateStreak(dates: string[], grouped: Record<string, DailyChallengeWithProgress[]>)** — `src/pages/HistoricoDesafiosDiarios.tsx`
   ```
@@ -3114,6 +3182,7 @@ _nenhum item encontrado_
 | `transition={{ delay: index * 0.05 }}` | `src/components/analytics/CompetencyRadar.tsx` |
 | `const thresholdHigh = maxLTV * 0.6;` | `src/components/analytics/LTVBySegment.tsx` |
 | `const thresholdMed = maxLTV * 0.25;` | `src/components/analytics/LTVBySegment.tsx` |
+| `A leitura falhou agora. O SLA não é 100% — ele não foi lido.` | `src/components/analytics/LeadSLAMonitor.tsx` |
 | `// Combined forecast (60% linear + 40% pipeline)` | `src/components/analytics/RevenueForecast.tsx` |
 | `Math.max(20, (daysPassed / totalDays) * 50 + Math.min(50, paceScore * 0.5))` | `src/components/analytics/RevenueForecast.tsx` |
 | `linearProjection * 0.6 + (currentRevenue + weightedPipeline) * 0.4;` | `src/components/analytics/RevenueForecast.tsx` |
@@ -3390,8 +3459,7 @@ _nenhum item encontrado_
 | `const forecastWinRate = winRate * 0.4 + recentWinRate * 0.6;` | `src/hooks/win-loss/useWinLossAggregations.ts` |
 | `const score = Math.round(wr * 0.5 + ticketNorm * 0.25 + cycleNorm * 0.25);` | `src/hooks/win-loss/useWinLossSalespersonScore.ts` |
 | `* (default) ≈ 68% confidence; configurable via `confidenceZ` for other coverages.` | `src/hooks/win-loss/useWinLossScenarios.ts` |
-| `* 1.00=68% · 1.28=80% · 1.645=90% · 1.96=95%` | `src/hooks/win-loss/useWinLossScenarios.ts` |
-| … +97 linhas — lista completa em `context.json` | |
+| … +99 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -3503,7 +3571,6 @@ _nenhum item encontrado_
 | `SENTIMENTO_CRITICO` | `-0.3` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `STEP_DONE` | `'completed'` | `src/hooks/customer-success/useOnboardingJourneys.ts` |
 | `STEP_PENDING` | `'pending'` | `src/hooks/customer-success/useOnboardingJourneys.ts` |
-| `BASE_SALARY_MONTHLY` | `3500` | `src/hooks/dashboard/useROIDashboard.ts` |
 | `DAY_MS` | `86` | `src/hooks/email/emailOptOutMetricsHelpers.ts` |
 | `MAX_RETRIES` | `4` | `src/hooks/email/failedDraftsHelpers.ts` |
 | `RECOVERY_RISK_THRESHOLD` | `70` | `src/hooks/email/recoveryRateHelpers.ts` |
@@ -3541,6 +3608,7 @@ _nenhum item encontrado_
 | `STALE_MS` | `1000` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
 | `LIMITE_PADRAO_DE_REJEICAO` | `40` | `src/hooks/sdr/sdrPerformanceSettingsHelpers.ts` |
 | `CHAVE_LOCAL_DO_LIMITE` | `'sdr_rejection_threshold'` | `src/hooks/sdr/sdrPerformanceSettingsHelpers.ts` |
+| `PROSPECTING_FUNNEL_WINDOW_DAYS` | `90` | `src/hooks/sdr/useProspectingFunnel.ts` |
 | `LIMITE_TENTATIVAS` | `1000` | `src/hooks/security/useAdminSeguranca.ts` |
 | `TAMANHO_PAGINA_MFA` | `25` | `src/hooks/security/useAdminSeguranca.ts` |
 | `LIMITE_VISITANTES` | `100` | `src/hooks/security/useAdminSeguranca.ts` |
@@ -3570,6 +3638,8 @@ _nenhum item encontrado_
 | `EOL` | `'\r\n'` | `src/lib/csv.ts` |
 | `FLUSH_INTERVAL` | `30` | `src/lib/errorTracking.ts` |
 | `MAX_BUFFER` | `50` | `src/lib/errorTracking.ts` |
+| `CHAVE_SALARIO_ROI` | `'roi.base_salary_monthly'` | `src/lib/roiPremissas.ts` |
+| `CHAVE_LTV_ROI` | `'roi.ltv_multiplier'` | `src/lib/roiPremissas.ts` |
 | `CACHE_TTL_MS` | `10` | `src/lib/stageProbabilities.ts` |
 | `RECOVERY_WINDOW_MS` | `30` | `src/lib/staleAssetRecovery.ts` |
 | `MAX_RECOVERY_ATTEMPTS` | `1` | `src/lib/staleAssetRecovery.ts` |
@@ -3584,6 +3654,8 @@ _nenhum item encontrado_
 | `LARGURA_DA_FAIXA` | `20` | `src/lib/pipeline/calibracaoDeProbabilidade.ts` |
 | `INFLUENCIA_MIN` | `1` | `src/lib/pipeline/comiteDeCompra.ts` |
 | `INFLUENCIA_MAX` | `5` | `src/lib/pipeline/comiteDeCompra.ts` |
+| `BUCKET_PROVAS_DE_APROVACAO` | `'quote-approval-evidence'` | `src/lib/quotes/emailDeAprovacao.ts` |
+| `TAMANHO_MAXIMO_PROVA` | `25` | `src/lib/quotes/emailDeAprovacao.ts` |
 | `CAMPO_DO_COHORT` | `'first_completed_sale'` | `src/lib/reports/coortesDeRetencao.ts` |
 | `CAMPO_DA_METRICA` | `'active_customers'` | `src/lib/reports/coortesDeRetencao.ts` |
 | `PERIODOS_MIN` | `1` | `src/lib/reports/coortesDeRetencao.ts` |
@@ -3695,11 +3767,7 @@ _nenhum item encontrado_
 | `MAX_EVENT_LENGTH` | `120` | `supabase/functions/receive-design-sync/index.ts` |
 | `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/index.ts` |
 | `MAX_EVENT_LENGTH` | `120` | `supabase/functions/receive-quote-sync/index.ts` |
-| `MAX_EXTERNAL_QUOTE_ID_LENGTH` | `128` | `supabase/functions/receive-quote-sync/index.ts` |
-| `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/security_test.ts` |
-| `MAX_PDF_BYTES` | `10` | `supabase/functions/receive-quote-webhook/index.ts` |
-| `MS_POR_DIA` | `86` | `supabase/functions/recompute-stage-baselines/janela.ts` |
-| … +59 linhas — lista completa em `context.json` | | |
+| … +63 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3834,9 +3902,7 @@ _nenhum item encontrado_
 | `startDate = subDays(now, 7);` | `src/hooks/useSDRActivityTrend.ts` |
 | `startDate = subMonths(now, 1);` | `src/hooks/useSDRActivityTrend.ts` |
 | `startDate = subMonths(now, 3);` | `src/hooks/useSDRActivityTrend.ts` |
-| `const ninetyDaysAgo = subDays(new Date(), 90);` | `src/hooks/useSDRMetrics.ts` |
 | `const thirtyDaysAgo = subDays(new Date(), 30);` | `src/hooks/useSDRMetrics.ts` |
-| `staleTime: 10 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
 | `staleTime: 15 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
 | `staleTime: 30 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
@@ -3900,6 +3966,7 @@ _nenhum item encontrado_
 | `prevStart: startOfWeek(subWeeks(now, 1), { locale: ptBR }),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
 | `prevStart: startOfYear(subYears(now, 1)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
 | `gcTime: 10 * 60 * 1000,` | `src/hooks/dashboard/useGoalsDashboard.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/dashboard/useROIDashboard.ts` |
 | `const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/deal-intelligence/useCommitteeCoverage.ts` |
 | `(1000 * 60 * 60 * 24)` | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
 | `(exited.getTime() - entered.getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
@@ -3953,6 +4020,7 @@ _nenhum item encontrado_
 | `(endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/sales/useSalespersonActivityReport.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/sales/useTerritoryOptions.ts` |
 | `const STALE_MS = 1000 * 60 * 60 * 6; // 6h` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
+| `staleTime: 10 * 60 * 1000,` | `src/hooks/sdr/useProspectingFunnel.ts` |
 | `const TTL_MS = 24 * 60 * 60 * 1000;` | `src/hooks/win-loss/useInsightExplanation.ts` |
 | `(agora.getTime() - new Date(row.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/win-loss/useNextBestWinLossDeal.ts` |
 | `filters.since ?? new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
@@ -4005,7 +4073,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| … +192 linhas — lista completa em `context.json` | |
+| … +196 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4082,6 +4150,7 @@ _nenhum item encontrado_
 | 100 | `src/hooks/usePriceHistory.ts` |
 | 50 | `src/hooks/usePriceHistory.ts` |
 | 3 | `src/hooks/useProductRecommendations.ts` |
+| 50 | `src/hooks/useQuoteApprovalEvidence.ts` |
 | 500 | `src/hooks/useQuotes.ts` |
 | 20 | `src/hooks/useRankNotifications.ts` |
 | 1 | `src/hooks/useRankingNotifications.ts` |
@@ -4310,8 +4379,7 @@ _nenhum item encontrado_
 | 15 | `supabase/functions/next-best-action/index.ts` |
 | 20 | `supabase/functions/next-best-action/index.ts` |
 | 25 | `supabase/functions/next-best-action/index.ts` |
-| 5000 | `supabase/functions/nlq-query/queryResolvers.ts` |
-| … +77 linhas — lista completa em `context.json` | |
+| … +79 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4546,6 +4614,7 @@ _nenhum item encontrado_
 | Orçamento não enviado — ${detail \|\|  | `src/components/quotes/QuoteCard.tsx` |
 | Link do PDF inválido nesta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
 | Sem acesso ao PDF desta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
+| >                 {erroArquivo}               </p>             )}           </div>           <div className= | `src/components/quotes/RegistrarAprovacaoDialog.tsx` |
 |              >               <motion.div                 aria-hidden                 className= | `src/components/race/LeaderTakeoverCelebration.tsx` |
 |                  >                   <motion.div                     aria-hidden                     className= | `src/components/race/OvertakeHighlight.tsx` |
 |  className= | `src/components/race/RacePanelErrorBoundary.tsx` |
@@ -4582,6 +4651,7 @@ _nenhum item encontrado_
 | Nome e conteúdo são obrigatórios | `src/components/sales/cadence/CadenceAlertConfig.tsx` |
 | Preencha todos os campos obrigatórios | `src/components/sales/cadence/CadenceFunnelConfig.tsx` |
 | Erro ao carregar regras | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
+| Erro ao carregar templates de alerta | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
 | Erro ao excluir | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
 | Erro:  | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
 | Erro ao processar evento no banco | `src/components/sales/cadence/CadenceSimulationDialog.tsx` |
@@ -4615,9 +4685,7 @@ _nenhum item encontrado_
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
-| Erro ao remover dispositivo | `src/components/security/KnownDevices.tsx` |
-|  className= | `src/components/security/Legacy2FACard.tsx` |
-| … +876 linhas — lista completa em `context.json` | |
+| … +881 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4732,7 +4800,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (3833 testes em 513 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3999 testes em 544 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4783,12 +4851,15 @@ _nenhum item encontrado_
 | `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
 | `src/pages/winLossInsights.test.ts` | 15 | percentual · arredonda para inteiro · não divide por zero nem devolve NaN · destaque de ganho … |
 | `src/test/quote-conversion-errors.test.ts` | 15 | parseConvertQuoteError · extrai código de  · devolve UNKNOWN para mensagens sem prefixo, vazias ou desconhecidas · tolera espaços em branco antes do prefixo … |
+| `supabase/functions/notify-v4-quote-status/contrato-gifts.test.ts` | 15 | lista de eventos é a mesma do receptor do Gifts · status ${status} -> ${evento}, corpo aceito pelo CallbackSchema do Gifts · campos: external/crm id, occurred_at ISO com fuso e total_value · occurred_at é estável entre reenvios (chave de idempotência do Gifts) … |
 | `src/components/clients/OrderDetailsDialog.test.tsx` | 14 | OrderDetailsDialog — exportar detalhes · exporta os campos que existem de verdade no pedido · nao promete comprovante: o rotulo diz o que o botao entrega · OrderDetailsDialog — historico de etapas … |
 | `src/components/pipeline/DealCard.test.tsx` | 14 | DealCard — sem dado inventado · não mostra comitê fictício, selo RevOps nem ações falsas · mostra a contagem real de stakeholders do deal · abre o WhatsApp com o telefone cadastrado do cliente … |
 | `src/components/purchase-intelligence/resumoFinanceiro.test.ts` | 14 | chaveDoCliente · prefere o id · cai para o nome normalizado quando nao ha id · devolve null sem id e sem nome … |
 | `src/components/sales/territorioDaVenda.test.ts` | 14 | sugerirTerritorio · casa pelo nome do produto · ignora acento, caixa e espaco em volta · cai para a categoria quando o produto nao casa … |
+| `src/hooks/useQuoteApprovalEvidence.test.tsx` | 14 | useQuoteApprovalEvidences · lista as provas do orçamento · sem orçamento não consulta · useUploadQuoteApprovalEvidence … |
 | `src/hooks/customer-success/useExpansionPlaybooks.test.tsx` | 14 | useExpansionPlaybooks · lê os playbooks cadastrados · useAccountTiers · devolve as faixas distintas das contas, ordenadas e sem vazio … |
 | `src/lib/pipeline/qualificacaoMql.test.ts` | 14 | textoParaLista · separa por linha/vírgula, apara e remove duplicados sem diferenciar caixa · pontuarBant · conta as dimensões respondidas … |
+| `src/lib/quotes/emailDeAprovacao.test.ts` | 14 | lerCabecalhosDoEml · extrai remetente, ids, assunto, data e autenticação do arquivo · arquivo sem cabeçalho útil devolve nulos, sem quebrar · decodifica RFC 2047 em base64 e quoted-printable … |
 | `src/lib/winloss/riskSeverity.test.ts` | 14 | deriveSeverity — matriz de severidade Win/Loss · classifica como critical apenas quando final≥80 E conf≥0.7 · classifica como high para final entre 65 e 79 (independente de conf) · classifica como medium para final entre 50 e 64 … |
 | `src/lib/winloss/winlossContract.test.ts` | 14 | contrato front/edge — severity · deriveSeverity (front) === severityFromScore (edge) para toda a grade · adapter score-only do front (conf=1) === edge com conf plena · SEVERITY_RULES (tabela UI) bate com o contrato em toda a grade … |
 | `src/test/regressions.test.ts` | 14 | Regression: ABC Analysis · handles empty performance array · handles zero total revenue · classifies by Pareto 80/15/5 … |
@@ -4800,6 +4871,7 @@ _nenhum item encontrado_
 | `src/hooks/sales/useSalesEnablement.test.tsx` | 13 | useSalesEnablement — editar, arquivar e reativar materiais · lista só materiais ativos por padrão e só arquivados quando pedido · edita pelo id e grava campos vazios como null · falha ao editar quando a RLS bloqueia (0 linhas) … |
 | `src/hooks/security/useMinhaAtividadeSeguranca.test.tsx` | 13 | useMinhasSessoes · converte o INET em texto · não consulta sem usuário · expõe erro de leitura … |
 | `src/hooks/webhooks/useWebhookAllowedDomains.test.tsx` | 13 | validarPadrao · aceita host exato e sufixo de um nível · recusa URL, porta, espaço e vazio · normaliza caixa e ponto final … |
+| `src/lib/csvImportParser.test.ts` | 13 | parseImportCsv (etapa 129 / A-129) · mantem as colunas quando o campo entre aspas contem o delimitador · detecta  · ignora BOM, linhas vazias e espacos no cabecalho … |
 | `src/lib/security/lockoutPolicy.test.ts` | 13 | validarPolitica · aceita a política padrão · recusa limiar e janela inválidos · avaliarTentativas … |
 | `src/lib/validators/brSchemas.test.ts` | 13 | brPhoneField · aceita campo vazio (opcional):  · brCpfOrCnpjField · aceita documento válido: %s … |
 | `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
@@ -4821,12 +4893,12 @@ _nenhum item encontrado_
 | `src/test/bi-helpers.test.ts` | 12 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · buildConversionByMonth devolve a taxa real, nao zero … |
 | `supabase/functions/_shared/campaign-health.test.ts` | 12 | percent protege contra divisão por zero · campanha saudável não gera alertas · snapshot inválido não gera alertas · opt-out acima do limiar gera warning e crítico … |
 | `supabase/functions/receive-design-sync/mapping.test.ts` | 12 | isUuid aceita uuid v4 minusculo · isUuid rejeita string vazia, null e uuid truncado · schema aceita o payload completo que o Promo Design emite · toDesignRow traduz todos os campos do payload … |
+| `scripts/check-migrations.test.mjs` | 11 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `scripts/lib/seguranca-processo.test.mjs` | 11 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
 | `src/components/analytics/emailEngagementFunnel.test.ts` | 11 | etapasDeEngajamento · usa as taxas reais nas tres etapas, na ordem do funil · nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro · zera tudo quando nenhum e-mail foi enviado … |
 | `src/components/dashboard/widgets/pipelineFunnel.test.ts` | 11 | etapasDoFunil · devolve as etapas na ordem do funil, nao por volume · soma quantidade e valor por etapa · status nulo entra como pending em vez de virar etapa vazia … |
 | `src/hooks/useRunRateProjection.test.ts` | 11 | computeRunRateProjection · primeiro dia do mês: paceDaily = mtd, projeta para todos os dias do mês · meio do mês com bom ritmo: confidence media, projeção acima da meta · gap grande: dailyPaceRequired calculado corretamente … |
 | `src/hooks/sales/useContactFrequencyRules.test.tsx` | 11 | parseContactRules / serializeContactRules · retorna null quando não há regras salvas · lê o formato gravado por ContactRulesDialog e completa o que falta com o padrão · ignora valores inválidos no jsonb … |
-| `src/lib/csvImportParser.test.ts` | 11 | parseImportCsv (etapa 129 / A-129) · mantem as colunas quando o campo entre aspas contem o delimitador · detecta  · ignora BOM, linhas vazias e espacos no cabecalho … |
 | `src/lib/navigationGuard.test.tsx` | 11 | navigationGuard · requestNavigation executa direto sem sujeira · requestNavigation confirma antes de sair com sujeira · requestNavigation bloqueia quando o usuário cancela … |
 | `src/lib/auth/passwordErrorMessages.test.ts` | 11 | classifyPasswordError · returns unknown for null/undefined · detects HIBP leaked password via message · detects HIBP via weak_password code even when message is empty … |
 | `src/lib/experiments/atribuicao.test.ts` | 11 | hashEstavel · é determinístico e sem sinal · escolherVariante · o mesmo usuário cai sempre na mesma variante, mesmo com a lista embaralhada … |
@@ -4836,6 +4908,7 @@ _nenhum item encontrado_
 | `src/lib/winloss/scenarioChartKey.test.ts` | 11 | buildScenarioChartKey · retorna scenario-empty quando data vazia · retorna scenario-empty quando fitN=0 mesmo com data · retorna scenario-insufficient com fitN < 3 … |
 | `src/pages/cicloDeVendas.test.ts` | 11 | mediaDoPipeline · devolve null sem estagio medido · ignora estagio com zero dia e arredonda a uma casa · comparativoDeEstagios … |
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
+| `supabase/functions/receive-quote-webhook/status-mapping.test.ts` | 11 | mapeia cada status externo conhecido para o interno esperado · expirada nao vira ganho — o caso que custa receita e comissao · so cotacao aprovada vira status de ganho no pipeline · aceita variacao de caixa e espaco em volta, como o parceiro manda … |
 | `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
 | `src/components/analytics/semNumeroInventado.test.tsx` | 10 | painel de churn sem massa inventada · estado vazio em vez de cliente de exemplo · sem prop nenhuma também não inventa cliente · mostra o cliente medido quando existe risco … |
@@ -4850,10 +4923,10 @@ _nenhum item encontrado_
 | `src/hooks/pricing/useRegrasDoOrcamento.test.tsx` | 10 | useRegrasDoOrcamento · converte linhas do banco em regras do cálculo e descarta tipo desconhecido · sem regras cadastradas devolve listas vazias · erro de leitura vira estado de erro … |
 | `src/hooks/profile/useUpdateOwnProfile.test.tsx` | 10 | nomeValido · exige de 2 a 120 caracteres sem contar espaços nas pontas · urlDeAvatarValida · aceita vazio e http(s), recusa javascript: e texto solto … |
 | `src/hooks/sales/useAssetsEfficiency.test.tsx` | 10 | resumir · ordena por receita e soma só o que veio do banco · devolve zeros quando nenhuma consulta respondeu · mensagemDeErro … |
+| `src/lib/roiPremissas.test.ts` | 10 | lerPremissasROI · sem configuracao usa o padrao e diz que e padrao · usa os dois valores configurados quando existem · aceita string numerica com virgula e com ponto … |
 | `src/lib/pipeline/inspecaoDePipeline.test.ts` | 10 | passosDeTexto · remove marcadores e linhas vazias · validarInspecao · exige nota ou passo … |
 | `src/lib/security/visitorPrivacy.test.ts` | 10 | mascararIp · esconde os dois últimos octetos de IPv4 · esconde o fim de IPv6 · nunca devolve o valor original quando o formato é estranho … |
 | `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
-| `supabase/functions/receive-quote-webhook/status-mapping.test.ts` | 10 | mapeia cada status externo conhecido para o interno esperado · expirada nao vira ganho — o caso que custa receita e comissao · aceita variacao de caixa e espaco em volta, como o parceiro manda · status desconhecido devolve null, nao um valor padrao … |
 | `scripts/check-rls-policies-diff.test.mjs` | 9 | sem mudanca nao reporta nada · policy nova e reportada · policy removida e reportada · USING alterado e reportado com o campo … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
 | `src/components/competitive/LeagueSystem.test.tsx` | 9 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
@@ -4874,9 +4947,9 @@ _nenhum item encontrado_
 | `src/hooks/security/useMfaSmsStatus.test.tsx` | 9 | interpretarStatus · lê o jsonb da RPC · assume desligado e sem canal quando o campo falta ou vem torto · nunca devolve segundos negativos e arredonda para cima … |
 | `src/lib/pipeline/moverEmMassa.test.ts` | 9 | transicaoValida · permite mesma etapa, origem nula e origem fora do vocabulário · só permite destino cadastrado para origem conhecida · planejarMovimentoEmMassa … |
 | `src/lib/security/securityEvent.test.ts` | 9 | validarEventoManual · normaliza um evento válido · reporta todos os campos inválidos de uma vez · respeita os limites de tamanho do banco … |
+| `src/pages/ImportExport.test.tsx` | 9 | ImportExport - formatos de exportacao · oferece CSV, XLSX e JSON · XLSX usa o exportador de planilha em vez de montar CSV · JSON baixa a base serializada sem passar pelo exportador de planilha … |
 | `src/test/consoleGuard.test.ts` | 9 | consoleGuard · formata erro, string e objeto numa linha · trunca mensagens longas · aponta o que não foi declarado e silencia o que foi … |
 | `tests/e2e/auth-navigation.spec.ts` | 9 | Authentication and Navigation Flows · should redirect unauthenticated users from /dashboard to /auth · should allow a user to login and see the dashboard · should navigate between pages after login … |
-| `scripts/check-migrations.test.mjs` | 8 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
 | `src/components/activities/duelo.test.ts` | 8 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/admin/JsonbPiiScanPanel.test.tsx` | 8 | JsonbPiiScanPanel · só libera a varredura depois de um identificador · a prévia mostra por tabela e deixa claro que nada foi alterado · não oferece aplicar sem prévia, e só aplica após confirmar … |
@@ -4884,6 +4957,7 @@ _nenhum item encontrado_
 | `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
 | `src/components/customer-success/ExpansionPlaybooksPanel.test.tsx` | 8 | ExpansionPlaybooksPanel · avisa que sem playbook a detecção não cria oportunidade · lista o playbook com o gatilho em português e a ação sugerida · marca o playbook cujo gatilho o detector não avalia … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
+| `src/components/quotes/RegistrarAprovacaoDialog.test.tsx` | 8 | RegistrarAprovacaoDialog · sem prova mostra o estado vazio e não oferece confirmação · com prova corporativa o vendedor confirma a aprovação · e-mail gratuito fica bloqueado e o vendedor não vê a liberação … |
 | `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 8 | ContactFrequencyRules · avisa que as regras são aplicadas automaticamente no envio · marca os valores como padrão quando nada foi salvo · mostra as regras salvas no banco … |
 | `src/components/security/MinhaAtividadeSeguranca.test.tsx` | 8 | MinhaAtividadeSeguranca · mostra sessões com resumo do navegador e IP · avisa quando não há atividade em cada aba · mostra acessos a dados e tentativas de MFA com resultado … |
 | `src/hooks/salesRealtimeUtils.test.ts` | 8 | awardSaleXP quando o servidor creditou primeiro · recupera o XP da venda em vez de devolver null · detecta a subida de nível pelo total menos o XP desta venda · não inventa subida de nível quando o crédito não cruzou limiar … |
@@ -4905,6 +4979,7 @@ _nenhum item encontrado_
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
 | `src/pages/admin/AdminRegrasDePrecoPage.test.tsx` | 8 | AdminRegrasDePrecoPage · lista as regras de escalonamento vindas do banco · mostra estado vazio quando não há regras · mostra erro com nova tentativa quando a leitura falha … |
+| `supabase/functions/receive-quote-webhook/contrato-gifts.test.ts` | 8 | contrato Gifts: corpo real do quote-sync-promo-champions passa no quoteSync · contrato Gifts: status enviado pelo Gifts vira orçamento enviado / proposta · contrato Gifts: sem seller_email (ou null) continua aceito · vínculo: cria external_seller_map gift_store pelo e-mail do vendedor ativo … |
 | `scripts/check-public-surface.test.mjs` | 7 | parseConfigToml le verify_jwt e assume true quando o bloco nao declara · parseConfigToml ignora chaves fora de um bloco [functions.*] · toDeployedMap usa slug e trata verify_jwt ausente como true · compareSurface nao acusa nada quando config e projeto concordam … |
 | `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
@@ -4937,7 +5012,6 @@ _nenhum item encontrado_
 | `src/lib/reports/serieMensalDeVendas.test.ts` | 7 | rotuloDoMes · formata YYYY-MM e preserva valor inesperado · montarSerieMensal · ordena por mês, limita à janela e calcula taxa de ganho … |
 | `src/lib/winloss/severityFromScore.test.ts` | 7 | severityFromScore · classifica critical em score >= 80 · classifica high entre 65 e 79 · classifica medium entre 50 e 64 … |
 | `src/pages/AccountBasedSelling.test.tsx` | 7 | AccountBasedSelling — editar/excluir conta · vendedor (dono) vê Editar mas não vê Excluir · dono edita a conta: envia id e campos do formulário · admin/gestor vê Excluir, com aviso da cascata, e confirma a exclusão … |
-| `src/pages/ImportExport.test.tsx` | 7 | ImportExport - formatos de exportacao · oferece CSV, XLSX e JSON · XLSX usa o exportador de planilha em vez de montar CSV · JSON baixa a base serializada sem passar pelo exportador de planilha … |
 | `src/pages/admin/AdminCoachingConfigPage.test.tsx` | 7 | AdminCoachingConfigPage · mostra os pesos configurados e libera salvar quando somam 100 · bloqueia salvar quando a soma não fecha 100 · estado vazio dos pesos explica o que fazer … |
 | `src/pages/admin/AdminExperimentosPage.test.tsx` | 7 | AdminExperimentosPage · lista experimentos com variantes e pesos · estado vazio · estado de erro com nova tentativa … |
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
@@ -4947,6 +5021,7 @@ _nenhum item encontrado_
 | `src/components/admin/seguranca/BloqueioPaisPanel.test.tsx` | 6 | BloqueioPaisPanel · lista os países bloqueados · avisa quando nenhum país está bloqueado · mostra erro ao ler a lista … |
 | `src/components/admin/seguranca/FalhasDeLoginPanel.test.tsx` | 6 | FalhasDeLoginPanel · lista e-mails com falhas e a situação pela política · avisa quando não há falha na janela · mostra erro de leitura … |
 | `src/components/admin/seguranca/SimuladorRateLimitCard.test.tsx` | 6 | SimuladorRateLimitCard · exige ação e identificador · simula com a ação escolhida · mostra o resultado da simulação … |
+| `src/components/analytics/cohortChurnFalhaDeLeitura.test.tsx` | 6 | CohortAnalysis · ignora venda apagada ao medir retenção · falha de leitura avisa em vez de  · ChurnPredictionPanelConectado … |
 | `src/components/competitive/PrizeWheel.test.tsx` | 6 | PrizeWheel · com prêmios configurados libera o giro ao vendedor com saldo · sem prêmios configurados bloqueia o giro e explica · enquanto carrega os prêmios não deixa girar nem acusa erro … |
 | `src/components/dashboard/IntegrationStatusPanel.test.tsx` | 6 | IntegrationStatusPanel · nao consulta o banco nem renderiza para quem nao le os logs de email · le os logs reais de email em vez da tabela sem produtor · mostra o evento de email gravado pelo servidor … |
 | `src/components/deal-workspace/InspecoesDePipelineCard.test.tsx` | 6 | InspecoesDePipelineCard · lista o histórico com snapshot, variação e próximos passos · mostra o estado vazio · mostra o erro da consulta … |
@@ -5029,14 +5104,7 @@ _nenhum item encontrado_
 | `src/hooks/useDealProbability.test.tsx` | 5 | useDealProbability — origem do número (etapa 117) · marca a análise vinda do servidor como  · marca a heurística local como  · marca como  … |
 | `src/hooks/useInactiveDeals.test.tsx` | 5 | useInactiveDeals · começa carregando e expõe o vendedor real do deal para notificação · sinaliza erro quando a consulta de vendas falha (não mostra  · começa em loading e termina com os deals inativos reais … |
 | `src/hooks/useTerritories.test.ts` | 5 | mapearTerritorio · expoe territories.name como territory_name da tela · zera metrica nula em vez de renderizar null no cartao · territorio sem dono vira owner null e nao undefined … |
-| `src/hooks/automation/executeWorkflowActions.test.ts` | 5 | execute-workflow — log_activity · usa um outcome que existe no enum activity_outcome · grava o salespeople.id recebido e um activity_type válido · execute-workflow — create_task … |
-| `src/hooks/conversational/useCompetitorMarketIntel.test.tsx` | 5 | useCompetitorMarketIntel · combina registro, contagem de menções e battle card, ordenando por menções · mutations de concorrente · salvar concorrente invalida também a Market Intel … |
-| `src/hooks/dialer/usePowerDialer.test.tsx` | 5 | usePowerDialer — editar e excluir fila · atualiza nome, estratégia e filtro da fila e invalida a lista · acusa erro quando o RLS não deixa alterar a fila (0 linhas) · exclui a fila e invalida a lista … |
-| `src/hooks/experiments/useExperiments.test.tsx` | 5 | useVarianteDoExperimento · atribui a variante determinística e grava a própria linha · reaproveita a atribuição já gravada sem inserir de novo · experimento inativo não atribui nada … |
-| `src/hooks/forecast/useScenarioBaseline.test.tsx` | 5 | computeScenarioBaseline · soma só vendas ganhas na janela e calcula win-rate e receita por vendedor · sem vendas fechadas devolve base zerada e métricas nulas (sem número inventado) · useScenarioBaseline … |
-| `src/hooks/race/racePreferences.test.ts` | 5 | racePreferences · modo de visão inválido cai no padrão focus · lê o cache local com os mesmos defaults dos hooks · aplica o banco no cache e devolve só o que mudou … |
-| `src/hooks/race/snapshotHelpers.test.ts` | 5 | evolucaoDePosicao · filtra o vendedor, ordena por data e calcula ganho de posições · sem dados devolve vazio, e com um dia só não há variação · linhasDoSnapshot … |
-| … +213 linhas — lista completa em `context.json` | | |
+| … +244 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5319,6 +5387,9 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261208530000_webhook_outbox_generico.sql` |
 | `notify` | `supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql` |
 | `notify_sale_completion` | `supabase/migrations/20261219110000_award_bonus_valida_trigger_condition_no_servidor.sql` |
+| `notify` | `supabase/migrations/20261219650000_webhook_deliveries_reenvio.sql` |
+| `notify` | `supabase/migrations/20261219731000_callback_v4_status_completos_para_o_gifts.sql` |
+| `notify` | `supabase/migrations/20261219760000_v4_callback_no_contrato_do_gifts.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -5343,6 +5414,10 @@ _nenhum item encontrado_
 | três primeiras devolvem vazio e a quarta devolve erro de permissão. | `src/components/admin/PlatformDiagnosticsPanel.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
+| Falha de leitura NAO pode virar 'nenhum cliente em risco de churn': o | `src/components/analytics/ChurnPredictionPanelConectado.tsx` |
+| Venda apagada (soft delete) NAO pode contar como retencao: sem o | `src/components/analytics/CohortAnalysis.tsx` |
+| causa de negocio que o time ja excluiu. | `src/components/analytics/CohortAnalysis.tsx` |
+| Falha de leitura NAO pode virar 'Dados insuficientes': o dono | `src/components/analytics/CohortAnalysis.tsx` |
 | Venda apagada (soft delete) NAO pode entrar no LTV: sem o filtro | `src/components/analytics/LTVBySegment.tsx` |
 | segmento somavam negocio que o time ja excluiu. | `src/components/analytics/LTVBySegment.tsx` |
 | Falha de leitura NAO pode virar 'Dados insuficientes': o dono | `src/components/analytics/LTVBySegment.tsx` |
@@ -5467,6 +5542,7 @@ _nenhum item encontrado_
 | e-mail — a resposta tardia da primeira não pode sobrescrever a segunda). | `src/hooks/useLoginRateLimiter.ts` |
 | Falha de fetch não pode parecer "MFA inativo" — expõe o erro. | `src/hooks/useMFA.ts` |
 | * Negócio que acabou de ir para "Perdido" e ainda não tem motivo. | `src/hooks/useMotivoDePerda.ts` |
+| Venda apagada (soft delete) nao pode contar na receita/rank do | `src/hooks/usePerformanceComparison.ts` |
 | Bitrix24 — e disparava comissão/XP/probabilidade de fechamento ao arquivar. | `src/hooks/usePipeline.ts` |
 | QueryClient global nao pode servir dados da sessao anterior. | `src/hooks/usePipelineVelocity.ts` |
 | verde "Configuração salva com sucesso" com a regra da empresa | `src/hooks/usePortfolioSettings.ts` |
@@ -5577,14 +5653,17 @@ _nenhum item encontrado_
 | * Client-side validation for webhook replay IDs. | `src/hooks/win-loss/validateReplayIds.ts` |
 | * Falhas são engolidas — analytics jamais deve quebrar o app. | `src/lib/analytics.ts` |
 | NÃO grava mais no DB na entrada; apenas registra estado em memória. | `src/lib/analytics.ts` |
+| * Soma apenas grandezas em reais, ignorando percentuais legados. */ | `src/lib/awardTotals.ts` |
 | O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo | `src/lib/cadenciaHorasUteis.ts` |
 | * Sem prioridade vale Média (mesma regra do BizProc 4852). */ | `src/lib/cadenciaHorasUteis.ts` |
+| `private.handle_sale_commissions()` gravou com a regra que casou ou com o | `src/lib/comissoesTotais.ts` |
 | delimitador (Papa faz sozinho entre `,` `;` `\t` `\|`) e validacao de | `src/lib/csvImportParser.ts` |
 | * Valida apenas o que o import grava. Campo vazio nao e erro -- e-mail e | `src/lib/csvImportParser.ts` |
 | * Datas de negócio (America/Sao_Paulo) para o frontend. | `src/lib/date.ts` |
 | * Re-exporta o contrato compartilhado `supabase/functions/_shared/business-date.ts` | `src/lib/date.ts` |
 | agregações e campos de negócio. | `src/lib/date.ts` |
 | Deve ser instalada uma única vez pelo `NavigationGuardBridge`. | `src/lib/navigationGuard.ts` |
+| * O painel de ROI decide contratacao e comissao, mas o salario base e o fator de | `src/lib/roiPremissas.ts` |
 | swallow — telemetry must never break UX */ | `src/lib/webVitals.ts` |
 | notificação, escolher negócio na tabela de cobertura. | `src/lib/a11y/clicavel.ts` |
 | * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
@@ -5617,12 +5696,4 @@ _nenhum item encontrado_
 | produto ganha da global; dentro do grupo, vence o maior degrau (e, empatando, o maior desconto). | `src/lib/pricing/regrasDePreco.ts` |
 | * Regra de margem da linha: a específica do produto (a mais exigente) ou, na falta, a global. */ | `src/lib/pricing/regrasDePreco.ts` |
 | * Desconto máximo (em R$) que a linha suporta sem romper a margem mínima. */ | `src/lib/pricing/regrasDePreco.ts` |
-| regra de `get_login_lockout_status`). Só devolve e-mails com ao menos uma | `src/lib/security/lockoutPolicy.ts` |
-| * Validação do registro manual de evento de segurança | `src/lib/security/securityEvent.ts` |
-| * Situação de retenção do registro. Registro com consentimento não tem prazo | `src/lib/security/visitorPrivacy.ts` |
-| `fn_website_visitor_log_consent`). Sem prazo e sem consentimento = indefinida | `src/lib/security/visitorPrivacy.ts` |
-| * NÃO reintroduzir `as unknown as T` nas chamadas: a regra | `src/lib/supabase/parseRows.ts` |
-| Validação de dígito verificador de CPF e CNPJ (módulo 11), sem dependência externa. | `src/lib/validators/brDocuments.ts` |
-| * Inclusive lower bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
-| * Inclusive upper bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
-| … +437 linhas — lista completa em `context.json` | |
+| … +458 linhas — lista completa em `context.json` | |

@@ -1053,10 +1053,13 @@
   ],
   "src/components/analytics/ChurnPredictionPanelConectado.tsx": [
    "src/components/analytics/ChurnPredictionPanel.tsx",
-   "src/components/analytics/useChurnPrediction.ts"
+   "src/components/analytics/useChurnPrediction.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx"
   ],
   "src/components/analytics/ClientHealthPanel.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/fetchAllRows.ts",
@@ -1090,6 +1093,7 @@
    "src/components/ui/scroll-area.tsx"
   ],
   "src/components/analytics/CohortAnalysis.tsx": [
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/tooltip.tsx",
@@ -1176,6 +1180,7 @@
   ],
   "src/components/analytics/LeadSLAMonitor.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/client.ts"
@@ -1229,6 +1234,7 @@
    "src/components/analytics/performance/SalespersonCard.tsx",
    "src/components/ui/avatar.tsx",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
@@ -1237,6 +1243,7 @@
   ],
   "src/components/analytics/RevenueForecast.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/constants/index.ts",
@@ -5972,6 +5979,7 @@
   ],
   "src/components/quotes/QuoteCard.tsx": [
    "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
+   "src/components/quotes/RegistrarAprovacaoDialog.tsx",
    "src/components/quotes/RejeitarOrcamentoDialog.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -5993,6 +6001,18 @@
    "src/lib/money.ts",
    "src/lib/quotePdfExporter.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/quotes/RegistrarAprovacaoDialog.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/usePermissions.ts",
+   "src/hooks/useQuoteApprovalEvidence.ts",
+   "src/lib/quotes/emailDeAprovacao.ts"
   ],
   "src/components/quotes/RejeitarOrcamentoDialog.tsx": [
    "src/components/pipeline/motivoDePerda.ts",
@@ -7134,11 +7154,19 @@
    "src/hooks/useProducts.ts",
    "src/lib/money.ts"
   ],
+  "src/components/sales/DeleteSaleDialog.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/sales/useSalesData.ts"
+  ],
   "src/components/sales/SaleHUDCard.tsx": [
    "src/components/activities/ActivityLogForm.tsx",
    "src/components/cadences/EnrollCadenceDialog.tsx",
    "src/components/sales/AIEmailDialog.tsx",
    "src/components/sales/CorrigirNegocioDialog.tsx",
+   "src/components/sales/DeleteSaleDialog.tsx",
    "src/components/sales/WhatsAppDialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -9612,7 +9640,8 @@
   ],
   "src/hooks/dashboard/useROIDashboard.ts": [
    "src/constants/index.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/roiPremissas.ts"
   ],
   "src/hooks/deal-intelligence/useAtRiskDeals.ts": [
    "src/integrations/supabase/client.ts",
@@ -10344,7 +10373,8 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sdr/useProspectingFunnel.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/errorTracking.ts"
   ],
   "src/hooks/sdr/useSDRPerformanceSettings.ts": [
    "src/hooks/sdr/sdrPerformanceSettingsHelpers.ts",
@@ -10791,6 +10821,11 @@
   ],
   "src/hooks/useQueryPerformance.ts": [
    "src/lib/log/logger.ts"
+  ],
+  "src/hooks/useQuoteApprovalEvidence.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/quotes/emailDeAprovacao.ts"
   ],
   "src/hooks/useQuotes.ts": [
    "src/components/quotes/rejeicaoDeOrcamento.ts",
@@ -11274,6 +11309,9 @@
   "src/lib/revenueForecast/csvExport.ts": [
    "src/lib/revenueForecast/forecastEngine.ts"
   ],
+  "src/lib/roiPremissas.ts": [
+   "src/lib/money.ts"
+  ],
   "src/lib/salesReportPdf.ts": [
    "src/lib/money.ts"
   ],
@@ -11424,6 +11462,7 @@
    "src/components/ui/table.tsx",
    "src/hooks/useCommissionBonusAwards.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/awardTotals.ts",
    "src/lib/money.ts",
    "src/lib/supabase/realtime.ts"
   ],
@@ -11979,6 +12018,7 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/useCommissions.ts",
+   "src/lib/comissoesTotais.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
@@ -12798,6 +12838,7 @@
    "src/hooks/dashboard/useROIDashboard.ts",
    "src/hooks/useCountUp.ts",
    "src/lib/money.ts",
+   "src/lib/roiPremissas.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/RaceArenaCareer.tsx": [
@@ -14898,7 +14939,8 @@
   "supabase/functions/notify-v4-quote-status/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/notify-v4-quote-status/contrato-gifts.ts"
   ],
   "supabase/functions/onboarding-launcher/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15105,14 +15147,16 @@
    "supabase/functions/_shared/quote-pdf-url.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-body.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/receive-quote-sync/status-oficial.ts"
   ],
   "supabase/functions/receive-quote-webhook/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/file-signature.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/webhook-validator.ts",
-   "supabase/functions/receive-quote-webhook/status-mapping.ts"
+   "supabase/functions/receive-quote-webhook/status-mapping.ts",
+   "supabase/functions/receive-quote-webhook/vendedor-gifts.ts"
   ],
   "supabase/functions/recompute-stage-baselines/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15355,7 +15399,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/html-escape.ts",
    "supabase/functions/_shared/quote-pdf-url.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/send-quote-to-client/assunto.ts"
   ],
   "supabase/functions/send-time-optimizer/index.ts": [
    "supabase/functions/_shared/auth-client.ts",

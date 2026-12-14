@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 572,
+ "total": 606,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 480
+  "unit": 511
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 463
+   "arquivos": 494
   },
   {
    "padrao": "tests/",
@@ -53,11 +53,11 @@
   {
    "arquivo": "scripts/check-migrations.test.mjs",
    "tipo": "unit",
-   "linhas": 52,
+   "linhas": 64,
    "testa": [
     "scripts/check-migrations.mjs"
    ],
-   "casos": 8
+   "casos": 11
   },
   {
    "arquivo": "scripts/check-public-surface.test.mjs",
@@ -542,6 +542,34 @@
    "casos": 7
   },
   {
+   "arquivo": "src/components/analytics/ActivityHeatmap.test.tsx",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [
+    "src/components/analytics/ActivityHeatmap.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/analytics/ClientHealthPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [
+    "src/components/analytics/ClientHealthPanel.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/analytics/cohortChurnFalhaDeLeitura.test.tsx",
+   "tipo": "unit",
+   "linhas": 96,
+   "testa": [
+    "src/components/analytics/ChurnPredictionPanelConectado.tsx",
+    "src/components/analytics/CohortAnalysis.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/analytics/emailEngagementFunnel.test.ts",
    "tipo": "unit",
    "linhas": 73,
@@ -560,6 +588,15 @@
    "casos": 13
   },
   {
+   "arquivo": "src/components/analytics/LeadSLAMonitor.test.tsx",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/components/analytics/LeadSLAMonitor.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/analytics/LTVBySegment.test.tsx",
    "tipo": "unit",
    "linhas": 97,
@@ -576,6 +613,24 @@
     "src/components/analytics/ManualForecastDialog.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/analytics/PerformanceComparison.test.tsx",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [
+    "src/components/analytics/PerformanceComparison.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/analytics/RevenueForecast.test.tsx",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/components/analytics/RevenueForecast.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/components/analytics/semNumeroInventado.test.tsx",
@@ -597,6 +652,15 @@
     "src/components/analytics/WeeklyPerformanceComparison.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/analytics/WinLossAnalysis.test.tsx",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/components/analytics/WinLossAnalysis.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/components/arena/EnhancedActivityCard.test.tsx",
@@ -702,6 +766,15 @@
    "casos": 1
   },
   {
+   "arquivo": "src/components/competitive/EnhancedTVMode.test.tsx",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/components/competitive/EnhancedTVMode.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/competitive/FeatureComparison.test.tsx",
    "tipo": "unit",
    "linhas": 86,
@@ -758,6 +831,15 @@
    "casos": 14
   },
   {
+   "arquivo": "src/components/competitive/PerformanceBets.test.tsx",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "src/components/competitive/PerformanceBets.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/competitive/premioForm.test.ts",
    "tipo": "unit",
    "linhas": 189,
@@ -793,6 +875,33 @@
     "src/components/competitive/temporada.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/competitive/TerritoryWars.test.tsx",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/components/competitive/TerritoryWars.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/competitive/TournamentBrackets.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/components/competitive/TournamentBrackets.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/competitive/WallOfFame.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/components/competitive/WallOfFame.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/components/conversational/BattleCardSuggestion.test.tsx",
@@ -1055,6 +1164,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/components/dialer/CurrentCallCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [
+    "src/components/dialer/CurrentCallCard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/effects/CyberArenaBackground.test.tsx",
    "tipo": "unit",
    "linhas": 55,
@@ -1125,6 +1243,15 @@
    "linhas": 68,
    "testa": [
     "src/components/filters/SavedFiltersBar.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/gamification/CelebrationOverlayProvider.test.tsx",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/components/gamification/CelebrationOverlayProvider.tsx"
    ],
    "casos": 2
   },
@@ -1353,6 +1480,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/components/profile/MyRaceCarMiniCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [
+    "src/components/profile/MyRaceCarMiniCard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
    "tipo": "unit",
    "linhas": 104,
@@ -1435,6 +1571,16 @@
     "src/hooks/useQuotes.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/quotes/RegistrarAprovacaoDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 160,
+   "testa": [
+    "src/components/quotes/RegistrarAprovacaoDialog.tsx",
+    "src/hooks/useQuoteApprovalEvidence.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
@@ -1572,6 +1718,15 @@
    "testa": [
     "src/components/sales/cadence/ApprovalQueue.tsx",
     "src/components/sales/cadence/CadenceTemplateManager.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/components/sales/cadence/CadenceOutcomeConfig.tsx"
    ],
    "casos": 2
   },
@@ -2600,6 +2755,24 @@
    "casos": 11
   },
   {
+   "arquivo": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+   "tipo": "unit",
+   "linhas": 111,
+   "testa": [
+    "src/hooks/sales/useSalespersonActivityReport.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/sales/useSalespersonCoaching.test.tsx",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "src/hooks/sales/useSalespersonCoaching.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/sales/useSalespersonPreferences.test.tsx",
    "tipo": "unit",
    "linhas": 103,
@@ -2634,6 +2807,16 @@
     "src/hooks/sdr/sdrPerformanceSettingsHelpers.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/sdr/useProspectingFunnel.test.ts",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/hooks/sdr/useProspectingFunnel.ts",
+    "src/hooks/useSDRMetrics.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.test.tsx",
@@ -2760,6 +2943,15 @@
     "src/hooks/useDigitalSignatures.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/useEligibleBonuses.exclusao.guard.test.ts",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [
+    "src/hooks/useEligibleBonuses.ts"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/hooks/useEligibleBonuses.test.ts",
@@ -2950,6 +3142,15 @@
     "src/hooks/useQueryPerformance.ts"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/hooks/useQuoteApprovalEvidence.test.tsx",
+   "tipo": "unit",
+   "linhas": 229,
+   "testa": [
+    "src/hooks/useQuoteApprovalEvidence.ts"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
@@ -3173,6 +3374,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/lib/awardTotals.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [
+    "src/lib/awardTotals.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/lib/bi/markupOverviewHelpers.test.ts",
    "tipo": "unit",
    "linhas": 113,
@@ -3191,13 +3401,22 @@
    "casos": 8
   },
   {
+   "arquivo": "src/lib/comissoesTotais.test.ts",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [
+    "src/lib/comissoesTotais.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/lib/csvImportParser.test.ts",
    "tipo": "unit",
-   "linhas": 90,
+   "linhas": 109,
    "testa": [
     "src/lib/csvImportParser.ts"
    ],
-   "casos": 8
+   "casos": 10
   },
   {
    "arquivo": "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
@@ -3415,6 +3634,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/lib/quotes/emailDeAprovacao.test.ts",
+   "tipo": "unit",
+   "linhas": 110,
+   "testa": [
+    "src/lib/quotes/emailDeAprovacao.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/lib/recordingMime.test.ts",
    "tipo": "unit",
    "linhas": 21,
@@ -3459,6 +3687,15 @@
     "src/lib/revenueForecast/forecastEngine.ts"
    ],
    "casos": 24
+  },
+  {
+   "arquivo": "src/lib/roiPremissas.test.ts",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [
+    "src/lib/roiPremissas.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/lib/safeNavigation.test.ts",
@@ -3873,11 +4110,11 @@
   {
    "arquivo": "src/pages/ImportExport.test.tsx",
    "tipo": "unit",
-   "linhas": 115,
+   "linhas": 144,
    "testa": [
     "src/pages/ImportExport.tsx"
    ],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "src/pages/InactivityTriggers.test.tsx",
@@ -3979,11 +4216,11 @@
   {
    "arquivo": "src/pages/RaceSpectator.test.tsx",
    "tipo": "unit",
-   "linhas": 53,
+   "linhas": 72,
    "testa": [
     "src/pages/RaceSpectator.tsx"
    ],
-   "casos": 1
+   "casos": 2
   },
   {
    "arquivo": "src/pages/RelatoriosExecutivos.test.tsx",
@@ -3997,11 +4234,11 @@
   {
    "arquivo": "src/pages/ROIDashboard.test.tsx",
    "tipo": "unit",
-   "linhas": 82,
+   "linhas": 102,
    "testa": [
     "src/pages/ROIDashboard.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/pages/semFraseInventada.test.ts",
@@ -4065,6 +4302,15 @@
     "src/services/comboService.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/services/salesService.softDelete.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/services/salesService.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/services/salesService.test.ts",
@@ -4370,6 +4616,15 @@
    "casos": 12
   },
   {
+   "arquivo": "supabase/functions/notify-v4-quote-status/contrato-gifts.test.ts",
+   "tipo": "unit",
+   "linhas": 195,
+   "testa": [
+    "supabase/functions/notify-v4-quote-status/contrato-gifts.ts"
+   ],
+   "casos": 15
+  },
+  {
    "arquivo": "supabase/functions/notify-v4-quote-status/index.test.ts",
    "tipo": "unit",
    "linhas": 56,
@@ -4402,13 +4657,42 @@
    "casos": 5
   },
   {
+   "arquivo": "supabase/functions/receive-quote-sync/status-oficial.test.ts",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [
+    "supabase/functions/receive-quote-sync/status-oficial.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts",
+   "tipo": "unit",
+   "linhas": 180,
+   "testa": [
+    "supabase/functions/_shared/webhook-validator.ts",
+    "supabase/functions/receive-quote-webhook/status-mapping.ts",
+    "supabase/functions/receive-quote-webhook/vendedor-gifts.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
    "tipo": "unit",
-   "linhas": 104,
+   "linhas": 115,
    "testa": [
     "supabase/functions/receive-quote-webhook/status-mapping.ts"
    ],
-   "casos": 10
+   "casos": 11
+  },
+  {
+   "arquivo": "supabase/functions/send-quote-to-client/assunto.test.ts",
+   "tipo": "unit",
+   "linhas": 19,
+   "testa": [
+    "supabase/functions/send-quote-to-client/assunto.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "supabase/functions/supply-dispatch/contract.test.ts",
@@ -4849,6 +5133,7 @@
   }
  ],
  "sql": [
+  "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
   "supabase/tests/auto_enroll_log_assertions.sql",
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
   "supabase/tests/cadence_tasks_status_check_assertions.sql",
@@ -4875,7 +5160,9 @@
   "supabase/tests/sales_trigger_profile_assertions.sql",
   "supabase/tests/supply_outbox_diagnostics.sql",
   "supabase/tests/supply_outbox_estado.sql",
-  "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql"
+  "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
+  "supabase/tests/sync_quote_status_oficial_assertions.sql",
+  "supabase/tests/v4_callback_contrato_gifts_assertions.sql"
  ],
  "cobertura_por_arquivo": {
   "scripts/automation.mjs": 1,
@@ -4930,12 +5217,19 @@
   "src/components/analytics/ABCActionableAutomations.tsx": 1,
   "src/components/analytics/ABCAnalysis.tsx": 1,
   "src/components/analytics/ABCMatrixShift.tsx": 1,
+  "src/components/analytics/ActivityHeatmap.tsx": 1,
   "src/components/analytics/ChurnPredictionPanel.tsx": 1,
-  "src/components/analytics/ChurnPredictionPanelConectado.tsx": 1,
+  "src/components/analytics/ChurnPredictionPanelConectado.tsx": 2,
+  "src/components/analytics/ClientHealthPanel.tsx": 1,
+  "src/components/analytics/CohortAnalysis.tsx": 1,
   "src/components/analytics/CompetencyRadar.tsx": 1,
   "src/components/analytics/LTVBySegment.tsx": 1,
+  "src/components/analytics/LeadSLAMonitor.tsx": 1,
   "src/components/analytics/ManualForecastDialog.tsx": 1,
+  "src/components/analytics/PerformanceComparison.tsx": 1,
+  "src/components/analytics/RevenueForecast.tsx": 1,
   "src/components/analytics/WeeklyPerformanceComparison.tsx": 1,
+  "src/components/analytics/WinLossAnalysis.tsx": 1,
   "src/components/analytics/emailEngagementFunnel.ts": 1,
   "src/components/analytics/insightsDeDesempenho.ts": 1,
   "src/components/analytics/useChurnPrediction.ts": 1,
@@ -4952,13 +5246,18 @@
   "src/components/clients/ClientLeadScoreCard.tsx": 1,
   "src/components/clients/OrderDetailsDialog.tsx": 1,
   "src/components/competitive/BattleArena.tsx": 1,
+  "src/components/competitive/EnhancedTVMode.tsx": 1,
   "src/components/competitive/FeatureComparison.tsx": 1,
   "src/components/competitive/GerenciarLigas.tsx": 1,
   "src/components/competitive/GerenciarPremios.tsx": 1,
   "src/components/competitive/ImprovementPlan.tsx": 1,
   "src/components/competitive/LeagueSystem.tsx": 1,
+  "src/components/competitive/PerformanceBets.tsx": 1,
   "src/components/competitive/PrizeWheel.tsx": 1,
   "src/components/competitive/RegistrarAvancoMetaDialog.tsx": 1,
+  "src/components/competitive/TerritoryWars.tsx": 1,
+  "src/components/competitive/TournamentBrackets.tsx": 1,
+  "src/components/competitive/WallOfFame.tsx": 1,
   "src/components/competitive/ligaForm.ts": 1,
   "src/components/competitive/premioForm.ts": 1,
   "src/components/competitive/temporada.ts": 1,
@@ -4990,6 +5289,7 @@
   "src/components/deal-workspace/QualificacaoMqlCard.tsx": 1,
   "src/components/deal-workspace/SinaisDeRiscoCard.tsx": 1,
   "src/components/dialer/ClickToCallButton.tsx": 1,
+  "src/components/dialer/CurrentCallCard.tsx": 1,
   "src/components/effects/CyberArenaBackground.tsx": 1,
   "src/components/email/aiEmailHelpers.ts": 1,
   "src/components/enablement/AssetEfficiencyPanel.tsx": 1,
@@ -4998,6 +5298,7 @@
   "src/components/executive-briefing/BriefingNarrative.tsx": 1,
   "src/components/filters/SavedFiltersBar.tsx": 1,
   "src/components/filters/nomeDoFiltro.ts": 1,
+  "src/components/gamification/CelebrationOverlayProvider.tsx": 1,
   "src/components/gamification/LeagueHistoryCard.tsx": 1,
   "src/components/gamification/decidirCelebracao.ts": 1,
   "src/components/intelligence/PipelineStrategicReview.tsx": 1,
@@ -5024,6 +5325,7 @@
   "src/components/pricing/TopDiscountersCard.tsx": 1,
   "src/components/products/ProductStockHistoryDialog.tsx": 1,
   "src/components/profile/EditarMeuPerfilDialog.tsx": 1,
+  "src/components/profile/MyRaceCarMiniCard.tsx": 1,
   "src/components/purchase-intelligence/DuplicateBlockAudit.tsx": 1,
   "src/components/purchase-intelligence/EmptyStateGuide.tsx": 1,
   "src/components/purchase-intelligence/IntelligenceSettings.tsx": 1,
@@ -5033,6 +5335,7 @@
   "src/components/purchase-intelligence/desempenhoDoPedido.ts": 1,
   "src/components/purchase-intelligence/resumoFinanceiro.ts": 1,
   "src/components/quotes/QuoteDetailDialog.tsx": 1,
+  "src/components/quotes/RegistrarAprovacaoDialog.tsx": 1,
   "src/components/quotes/rejeicaoDeOrcamento.ts": 1,
   "src/components/race/CheckinStreakStrip.tsx": 1,
   "src/components/race/PositionEvolutionCard.tsx": 1,
@@ -5049,6 +5352,7 @@
   "src/components/revops/PipelineCoveragePanel.tsx": 1,
   "src/components/sales/SaleHUDCard.tsx": 1,
   "src/components/sales/cadence/ApprovalQueue.tsx": 1,
+  "src/components/sales/cadence/CadenceOutcomeConfig.tsx": 1,
   "src/components/sales/cadence/CadenceReportPanel.tsx": 1,
   "src/components/sales/cadence/CadenceTemplateManager.tsx": 2,
   "src/components/sales/cadence/ContactFrequencyRules.tsx": 1,
@@ -5175,10 +5479,13 @@
   "src/hooks/sales/useSalesBattles.ts": 1,
   "src/hooks/sales/useSalesChartData.ts": 1,
   "src/hooks/sales/useSalesEnablement.ts": 2,
+  "src/hooks/sales/useSalespersonActivityReport.ts": 1,
+  "src/hooks/sales/useSalespersonCoaching.ts": 1,
   "src/hooks/sales/useSalespersonPreferences.ts": 1,
   "src/hooks/sales/useUpdateOwnSale.ts": 1,
   "src/hooks/salesRealtimeUtils.ts": 1,
   "src/hooks/sdr/sdrPerformanceSettingsHelpers.ts": 1,
+  "src/hooks/sdr/useProspectingFunnel.ts": 1,
   "src/hooks/sdr/useSDRPerformanceSettings.ts": 1,
   "src/hooks/security/useAdminSeguranca.ts": 1,
   "src/hooks/security/useLegacy2FA.ts": 1,
@@ -5197,7 +5504,7 @@
   "src/hooks/useDealProbability.ts": 1,
   "src/hooks/useDealSLAs.ts": 1,
   "src/hooks/useDigitalSignatures.ts": 1,
-  "src/hooks/useEligibleBonuses.ts": 1,
+  "src/hooks/useEligibleBonuses.ts": 2,
   "src/hooks/useEvolutionCurves.ts": 1,
   "src/hooks/useFormDraft.ts": 1,
   "src/hooks/useIdleTimeout.ts": 1,
@@ -5221,9 +5528,11 @@
   "src/hooks/useProducts.ts": 1,
   "src/hooks/usePushPreferences.ts": 1,
   "src/hooks/useQueryPerformance.ts": 1,
+  "src/hooks/useQuoteApprovalEvidence.ts": 2,
   "src/hooks/useQuotes.ts": 1,
   "src/hooks/useRegistrarPerda.ts": 1,
   "src/hooks/useRunRateProjection.ts": 1,
+  "src/hooks/useSDRMetrics.ts": 1,
   "src/hooks/useSLATracking.ts": 1,
   "src/hooks/useScrollRestoration.ts": 1,
   "src/hooks/useSyncedSetting.ts": 1,
@@ -5248,8 +5557,10 @@
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y/clicavel.ts": 1,
   "src/lib/auth/passwordErrorMessages.ts": 1,
+  "src/lib/awardTotals.ts": 1,
   "src/lib/bi/markupOverviewHelpers.ts": 1,
   "src/lib/cadenciaHorasUteis.ts": 1,
+  "src/lib/comissoesTotais.ts": 1,
   "src/lib/csvImportParser.ts": 1,
   "src/lib/customerSuccess/saudeDoClienteV2.ts": 1,
   "src/lib/draftMigration.ts": 1,
@@ -5273,11 +5584,13 @@
   "src/lib/pipeline/qualificacaoMql.ts": 1,
   "src/lib/pipeline/riscoDoDeal.ts": 1,
   "src/lib/pricing/regrasDePreco.ts": 1,
+  "src/lib/quotes/emailDeAprovacao.ts": 1,
   "src/lib/recordingMime.ts": 1,
   "src/lib/reports/coortesDeRetencao.ts": 1,
   "src/lib/reports/serieMensalDeVendas.ts": 1,
   "src/lib/revenueForecast/csvExport.ts": 1,
   "src/lib/revenueForecast/forecastEngine.ts": 2,
+  "src/lib/roiPremissas.ts": 1,
   "src/lib/safeNavigation.ts": 1,
   "src/lib/security/lockoutPolicy.ts": 1,
   "src/lib/security/securityEvent.ts": 1,
@@ -5346,7 +5659,7 @@
   "src/services/callFeedbackService.ts": 1,
   "src/services/comboService.ts": 1,
   "src/services/knownDeviceService.ts": 1,
-  "src/services/salesService.ts": 1,
+  "src/services/salesService.ts": 2,
   "src/types/index.ts": 1,
   "src/types/sales.ts": 1,
   "src/utils/bi-helpers.ts": 2,
@@ -5356,14 +5669,19 @@
   "supabase/functions/_shared/campaign-health.ts": 1,
   "supabase/functions/_shared/retry-policy.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
+  "supabase/functions/_shared/webhook-validator.ts": 1,
   "supabase/functions/_shared/winloss-contract.ts": 1,
   "supabase/functions/check-v4-callback-alerts/alerts.ts": 1,
   "supabase/functions/detect-winloss-at-risk/scoring.ts": 1,
   "supabase/functions/execute-workflow/actions.ts": 1,
+  "supabase/functions/notify-v4-quote-status/contrato-gifts.ts": 1,
   "supabase/functions/qbr-scheduler/agenda-event.ts": 1,
   "supabase/functions/receive-credit-decision/contract.ts": 1,
   "supabase/functions/receive-design-sync/mapping.ts": 1,
-  "supabase/functions/receive-quote-webhook/status-mapping.ts": 1,
+  "supabase/functions/receive-quote-sync/status-oficial.ts": 1,
+  "supabase/functions/receive-quote-webhook/status-mapping.ts": 2,
+  "supabase/functions/receive-quote-webhook/vendedor-gifts.ts": 1,
+  "supabase/functions/send-quote-to-client/assunto.ts": 1,
   "supabase/functions/supply-dispatch/contract.ts": 1,
   "supabase/functions/winloss-webhook-drain/contract.ts": 1,
   "supabase/functions/workflow-executor/passos.ts": 1
@@ -5757,8 +6075,6 @@
    "src/hooks/sales/useSalespeople.ts",
    "src/hooks/sales/useSalespeopleList.ts",
    "src/hooks/sales/useSalespeopleMin.ts",
-   "src/hooks/sales/useSalespersonActivityReport.ts",
-   "src/hooks/sales/useSalespersonCoaching.ts",
    "src/hooks/sales/useSalespersonCustomFields.ts",
    "src/hooks/sales/useSalesRealtime.ts",
    "src/hooks/sales/useSalesStreaks.ts",
@@ -5767,7 +6083,6 @@
    "src/hooks/scoring/useLeadScoreExplanation.ts",
    "src/hooks/scoring/useLeadScoringMetrics.ts",
    "src/hooks/scoring/useScoreTrend.ts",
-   "src/hooks/sdr/useProspectingFunnel.ts",
    "src/hooks/semantic/useIndexEntity.ts",
    "src/hooks/semantic/useMarkEntityForReindex.ts",
    "src/hooks/semantic/useReindexBatch.ts",
@@ -5864,7 +6179,6 @@
    "src/hooks/useSDRActivityTrend.ts",
    "src/hooks/useSDRAlertNotifications.ts",
    "src/hooks/useSDRAlertSoundSettings.ts",
-   "src/hooks/useSDRMetrics.ts",
    "src/hooks/useSecurityAlertNotifications.ts",
    "src/hooks/useSecurityAlertSoundSettings.ts",
    "src/hooks/useSecurityMonitoring.ts",
@@ -6081,7 +6395,6 @@
    "send-multichannel-message",
    "send-password-reset",
    "send-push-notification",
-   "send-quote-to-client",
    "send-time-optimizer",
    "send-transactional-email",
    "sequence-ab-promote",

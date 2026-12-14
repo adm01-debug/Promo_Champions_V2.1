@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 574,
+ "total": 575,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -977,10 +977,11 @@
     "useDeletedRecords",
     "useRestoreDeletedRecord"
    ],
-   "linhas": 173,
+   "linhas": 189,
    "dominio": "hooks/admin",
    "tabelas": [
-    "activities"
+    "activities",
+    "sales"
    ],
    "rpcs": [
     "get_deleted_records",
@@ -4109,10 +4110,11 @@
    "hooks_exportados": [
     "useROIDashboard"
    ],
-   "linhas": 214,
+   "linhas": 239,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "activities",
+    "app_config",
     "sales",
     "salespeople"
    ],
@@ -8469,28 +8471,31 @@
    "arquivo": "src/hooks/sales/useSalesData.ts",
    "hooks_exportados": [
     "useCreateSale",
+    "useDeleteSale",
     "useSalesData",
     "useSalesMarkupSummary",
     "useSalesPage"
    ],
-   "linhas": 75,
+   "linhas": 93,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useIndexEntity",
+    "useMutation",
     "useQuery",
     "useQueryClient",
     "useRetryMutation",
     "useSystemSoundSettings"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/analytics/AIPerformanceInsights.tsx",
     "src/components/enablement/PlaybookExecutionDialog.tsx",
     "src/components/sales/CreateSaleDialog.tsx",
+    "src/components/sales/DeleteSaleDialog.tsx",
     "src/components/tasks/CreateTaskDialog.tsx",
     "src/pages/Agenda.tsx",
     "src/pages/AutomationBuilder.tsx",
@@ -8512,7 +8517,7 @@
     "useTogglePlaybookItem",
     "useUpdateAsset"
    ],
-   "linhas": 312,
+   "linhas": 315,
    "dominio": "hooks/sales",
    "tabelas": [
     "asset_usage_logs",
@@ -8669,13 +8674,15 @@
     "useActivityTrend",
     "useSalespersonActivityReport"
    ],
-   "linhas": 218,
+   "linhas": 249,
    "dominio": "hooks/sales",
    "tabelas": [
     "activities",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_activity_counts_by_salesperson"
+   ],
    "edges": [],
    "hooks_internos": [
     "useQuery"
@@ -8689,14 +8696,14 @@
     "src/components/analytics/SalespersonActivityTable.tsx",
     "src/pages/RelatorioAtividades.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalespersonCoaching.ts",
    "hooks_exportados": [
     "useSalespersonCoaching"
    ],
-   "linhas": 223,
+   "linhas": 230,
    "dominio": "hooks/sales",
    "tabelas": [
     "activities",
@@ -8715,7 +8722,7 @@
     "src/components/analytics/coaching/CoachingCardGrid.tsx",
     "src/components/analytics/coaching/CoachingMetricsTable.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalespersonCustomFields.ts",
@@ -8965,7 +8972,7 @@
    "hooks_exportados": [
     "useProspectingFunnel"
    ],
-   "linhas": 62,
+   "linhas": 81,
    "dominio": "hooks/sdr",
    "tabelas": [
     "sales"
@@ -8980,7 +8987,7 @@
    "usado_por_arquivos": [
     "src/components/sdr/ProspectingFunnel.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts",
@@ -10149,7 +10156,7 @@
     "useDeleteAward",
     "useUpdateAwardStatus"
    ],
-   "linhas": 119,
+   "linhas": 123,
    "dominio": "hooks",
    "tabelas": [
     "commission_bonus_awards"
@@ -10701,7 +10708,7 @@
    "hooks_exportados": [
     "useEligibleBonuses"
    ],
-   "linhas": 193,
+   "linhas": 197,
    "dominio": "hooks",
    "tabelas": [
     "commission_bonuses",
@@ -10721,7 +10728,7 @@
     "src/components/vendedor/RunRateProjectionCard.tsx",
     "src/hooks/useAutoAwardBonuses.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useEmailMetrics.ts",
@@ -11118,7 +11125,7 @@
    "hooks_exportados": [
     "useKudos"
    ],
-   "linhas": 100,
+   "linhas": 104,
    "dominio": "hooks",
    "tabelas": [
     "kudos"
@@ -11371,7 +11378,7 @@
    "hooks_exportados": [
     "useMFA"
    ],
-   "linhas": 471,
+   "linhas": 472,
    "dominio": "hooks",
    "tabelas": [
     "user_mfa_settings"
@@ -11786,7 +11793,7 @@
    "hooks_exportados": [
     "usePerformanceComparison"
    ],
-   "linhas": 160,
+   "linhas": 176,
    "dominio": "hooks",
    "tabelas": [
     "activities",
@@ -11846,9 +11853,10 @@
     "useAuth"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/executive-briefing/BriefingHub.tsx",
+    "src/components/quotes/RegistrarAprovacaoDialog.tsx",
     "src/components/webhooks/DominiosLiberadosPanel.tsx"
    ],
    "coberto_por_testes": 1
@@ -12226,6 +12234,36 @@
     "src/hooks/admin/useAdminStats.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
+   "hooks_exportados": [
+    "useOverrideQuoteApprovalFreeEmail",
+    "useQuoteApprovalEvidences",
+    "useRegisterQuoteClientApproval",
+    "useUploadQuoteApprovalEvidence"
+   ],
+   "linhas": 184,
+   "dominio": "hooks",
+   "tabelas": [
+    "quote_client_approval_evidence"
+   ],
+   "rpcs": [
+    "override_quote_approval_free_email",
+    "register_quote_client_approval"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/quotes/RegistrarAprovacaoDialog.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useQuotes.ts",
@@ -12708,10 +12746,9 @@
    "hooks_exportados": [
     "useHourlySuccessProbability",
     "useLeadTemperatureDistribution",
-    "useProspectingFunnel",
     "useSDRMetrics"
    ],
-   "linhas": 393,
+   "linhas": 325,
    "dominio": "hooks",
    "tabelas": [
     "lead_scores",
@@ -12734,7 +12771,7 @@
     "src/components/sdr/SDRDashboard.tsx",
     "src/pages/SDRDashboard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useSecurityAlertNotifications.ts",
@@ -13533,7 +13570,7 @@
     "useWebhookDeliveries",
     "useWebhooks"
    ],
-   "linhas": 194,
+   "linhas": 195,
    "dominio": "hooks",
    "tabelas": [
     "webhook_deliveries",

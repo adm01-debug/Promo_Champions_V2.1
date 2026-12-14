@@ -160,7 +160,7 @@
   {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
-   "linhas": 291,
+   "linhas": 298,
    "env": [],
    "npm_scripts": [
     "check:migrations"
@@ -333,7 +333,7 @@
   {
    "arquivo": "scripts/db/generate-schema-sql.py",
    "descricao": "Regenera supabase/schema.sql a partir do banco vivo (etapa 037).",
-   "linhas": 136,
+   "linhas": 182,
    "env": [],
    "npm_scripts": [
     "schema:regen"

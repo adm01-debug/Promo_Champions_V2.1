@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2700,
- "arestas": 11049,
+ "nos": 2711,
+ "arestas": 11086,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 794
-  },
-  {
-   "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 634
+   "importado_por": 795
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 627
+   "importado_por": 635
+  },
+  {
+   "arquivo": "src/integrations/supabase/client.ts",
+   "importado_por": 635
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 616
+   "importado_por": 617
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,15 +26,15 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 372
+   "importado_por": 373
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 231
+   "importado_por": 232
   },
   {
    "arquivo": "src/lib/money.ts",
-   "importado_por": 202
+   "importado_por": 203
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 177
+   "importado_por": 179
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -54,7 +54,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 142
+   "importado_por": 143
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -89,15 +89,15 @@
    "importado_por": 82
   },
   {
+   "arquivo": "src/components/ui/textarea.tsx",
+   "importado_por": 79
+  },
+  {
    "arquivo": "src/components/ui/progress.tsx",
    "importado_por": 78
   },
   {
    "arquivo": "src/components/ui/avatar.tsx",
-   "importado_por": 77
-  },
-  {
-   "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 77
   },
   {
@@ -133,12 +133,12 @@
    "importado_por": 42
   },
   {
-   "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
+   "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 40
   },
   {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 39
+   "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
+   "importado_por": 40
   },
   {
    "arquivo": "supabase/functions/_shared/business-date.ts",
@@ -278,13 +278,13 @@
   },
   {
    "modulo": "hooks",
-   "depende_de": 24,
+   "depende_de": 25,
    "importado_por": 93
   },
   {
    "modulo": "lib",
    "depende_de": 6,
-   "importado_por": 108
+   "importado_por": 109
   },
   {
    "modulo": "components/ui",
