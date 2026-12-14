@@ -6,24 +6,24 @@
    "src/pages (177)"
   ],
   "componentes": [
-   "src/components (1216)",
+   "src/components (1217)",
    "src/pages (187)",
-   "src/contexts (5)"
+   "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (554)",
+   "src/hooks (556)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (81)",
+   "src/lib (89)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (494)",
+   "co-localizado (*.test) (522)",
    "tests/ (59)",
-   "outro (22)"
+   "outro (24)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -33,7 +33,7 @@
    "scripts/ci (4)"
   ],
   "docs": [
-   "docs (50)",
+   "docs (52)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (97%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (96%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (92%)"
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1410)"
+  ".tsx (1413)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ci): ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina (#1487)",
-   "chore(deps): @sentry/react 11 e PII explicito desligado (#1490)",
-   "chore(deps): regenera lockfile dos bumps travados (#1488)",
-   "chore(deps): bump @hookform/resolvers from 7.0.10 to 7.0.12 (#1456)",
-   "chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)"
+   "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)",
+   "feat(gamification): liga o aviso gamificado de XP e o nivel real do perfil (#1500)",
+   "chore(main): release 1.16.0 (#1492)",
+   "fix: mapa de vendedor inbound usa o uuid de origem como chave (#1496)",
+   "Portao de IP ativo no login e variante real na tela de experimentos (#1498)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

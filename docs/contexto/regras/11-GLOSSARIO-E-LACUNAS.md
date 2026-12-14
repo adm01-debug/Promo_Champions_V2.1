@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8dd6552f79` · branch `main` · 2026-12-14 19:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1d31cba7ee` · branch `main` · 2026-12-14 23:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `rate_limit_settings` | Limites de requisições e duração de bloqueio configurados por ação. | 8 colunas | migration |
 | `reauthentication_requests` | Solicitações temporárias de reautenticação para ações sensíveis. | 9 colunas | migration |
 | `renewals` | Contratos de contas empresariais acompanhados para renovação. | 12 colunas | migration |
-| … +443 linhas — lista completa em `context.json` | | | |
+| … +450 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -418,6 +418,8 @@
 | status | valor `unblocked` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useFormGuard.ts` |
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/race/useRaceSounds.ts` |
 | status | valor `activated` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/swUpdater.ts` |
+| status | valor `invalid` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/RaceSpectator.tsx` |
+| status | valor `no-access` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/RaceSpectator.tsx` |
 | status | valor `lighting` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `go` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `unresolved` para `resolution_status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/analyze-objection-handling/index.ts` |
@@ -467,7 +469,7 @@
 | tabela | tabela `stickers` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-rotas.unit.mjs` |
 | tabela | tabela `t` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/ci/inventario-rotas.unit.mjs` |
-| tabela | tabela `tabela` usada no código não existe nas migrations/types do repo | `scripts/inventario/gerar-banco.mjs`<br>`scripts/inventario/gerar-repo.mjs`<br>`src/lib/supabase/parseRows.ts` |
+| tabela | tabela `tabela` usada no código não existe nas migrations/types do repo | `scripts/inventario/gerar-banco.mjs`<br>`scripts/inventario/gerar-repo.mjs`<br>`scripts/qa/consultas-sem-limite.mjs`<br>`src/lib/supabase/parseRows.ts` |
 | tabela | tabela `table` usada no código não existe nas migrations/types do repo | `supabase/functions/_shared/chunked_in_lint_test.ts` |
 | tabela | tabela `team_members` usada no código não existe nas migrations/types do repo | `supabase/functions/_shared/edge_tables_lint_test.ts`<br>`supabase/functions/ranking-api/time.ts` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
@@ -519,6 +521,7 @@
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useVictoryFeed.test.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/admin/useDeletedRecords.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/admin/useSaudeOperacional.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/sdr/useProspectingFunnel.test.tsx` |
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/win-loss/useInsightComments.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/export-winloss-pdf/index.ts` |

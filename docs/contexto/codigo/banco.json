@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 892,
+ "migrations": 893,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -1810,13 +1810,6 @@
    "funcao": "update_updated_at_column"
   },
   {
-   "nome": "trg_auto_map_inbound_seller",
-   "quando": "after",
-   "evento": "insert or update of seller_email",
-   "tabela": "quotes_inbound",
-   "funcao": "fn_auto_map_inbound_seller"
-  },
-  {
    "nome": "trg_normalize_quotes_inbound",
    "quando": "before",
    "evento": "insert or update",
@@ -3045,10 +3038,12 @@
     "cron-failure-alerter",
     "deal-risk-digest",
     "detect-client-churn-alerts",
+    "dispatch-webhook-retry",
     "edge-retry-threshold-alert",
     "email-bulk-retry",
     "email-engagement-scorer",
     "engagement-score-recompute",
+    "error-log-alerter",
     "expansion-detector",
     "generate-coaching-actions",
     "generate-urgent-client-tasks",
@@ -13918,7 +13913,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 30,
+   "usada_no_front": 27,
    "usada_em_edges": [
     "ai-email-composer",
     "bitrix24-sync",
@@ -31426,6 +31421,7 @@
     "cron-failure-alerter",
     "deal-risk-digest",
     "detect-client-churn-alerts",
+    "error-log-alerter",
     "qbr-scheduler",
     "renewal-automation"
    ],
@@ -35069,7 +35065,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_playbooks_updated_at"
@@ -39632,10 +39628,10 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
-    "receive-quote-sync"
+    "receive-quote-sync",
+    "receive-quote-webhook"
    ],
    "triggers": [
-    "trg_auto_map_inbound_seller",
     "trg_normalize_quotes_inbound",
     "trg_quotes_inbound_ordering_guard",
     "trg_quotes_inbound_updated_at"
@@ -43495,7 +43491,7 @@
      "version"
     ]
    },
-   "usada_no_front": 122,
+   "usada_no_front": 117,
    "usada_em_edges": [
     "ai-copilot",
     "ai-email-composer",
@@ -50041,11 +50037,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "supplier_orders": {
    "colunas": {
@@ -50195,13 +50191,13 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "update_supplier_orders_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "supplier_products": {
    "colunas": {
@@ -50734,7 +50730,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "audit_business_changes",
@@ -53530,8 +53526,10 @@
    "usada_no_front": 3,
    "usada_em_edges": [
     "access-denied-alerts",
+    "admin-invite-user",
     "broadcast-sale-notification",
     "cron-failure-alerter",
+    "error-log-alerter",
     "sdr-consecutive-alerts",
     "winloss-webhook-replay",
     "winloss-webhook-timeline"
@@ -54837,7 +54835,8 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "dispatch-webhook"
+    "dispatch-webhook",
+    "dispatch-webhook-retry"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -55766,7 +55765,8 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "dispatch-webhook"
+    "dispatch-webhook",
+    "dispatch-webhook-retry"
    ],
    "triggers": [
     "update_webhooks_updated_at"
@@ -59226,6 +59226,51 @@
    "usada_em": 1
   },
   {
+   "nome": "bi_benchmark_do_ramo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_compras_por_fornecedor",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_empresas_do_ramo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_sazonalidade_do_ramo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_top_clientes_do_periodo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_top_produtos_do_ramo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_vendas_ganhas_por_cliente",
+   "definida": false,
+   "usada_em": 2
+  },
+  {
+   "nome": "bi_vendas_por_periodo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_vendas_por_status",
+   "definida": false,
+   "usada_em": 2
+  },
+  {
    "nome": "bulk_approve_assignments",
    "definida": true,
    "usada_em": 1
@@ -59521,12 +59566,22 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_admin_get_new_error_logs",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_admin_list_dead_letter_ingest_jobs",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "fn_admin_mark_cron_failure_alerted",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_admin_mark_error_logs_alerted",
    "definida": true,
    "usada_em": 1
   },
@@ -59566,7 +59621,22 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_commission_rate_for",
+   "definida": true,
+   "usada_em": 3
+  },
+  {
+   "nome": "fn_commission_rates_for_salespeople",
+   "definida": true,
+   "usada_em": 3
+  },
+  {
    "nome": "fn_convert_quote_to_sale",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_csp_report_ingest",
    "definida": true,
    "usada_em": 1
   },
@@ -59708,17 +59778,17 @@
   {
    "nome": "get_industry_benchmark_stats",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 1
   },
   {
    "nome": "get_industry_seasonality",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 1
   },
   {
    "nome": "get_industry_top_products",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 1
   },
   {
    "nome": "get_login_lockout_status",
@@ -59828,12 +59898,12 @@
   {
    "nome": "is_ip_blocked",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "is_ip_whitelisted",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "is_known_device",
@@ -60078,7 +60148,7 @@
   {
    "nome": "transition_sale_status",
    "definida": true,
-   "usada_em": 4
+   "usada_em": 5
   },
   {
    "nome": "try_edge_job_lock",

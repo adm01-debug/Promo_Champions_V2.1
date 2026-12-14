@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 575,
+ "total": 577,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -346,7 +346,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 201,
+   "linhas": 212,
    "dominio": "contexts",
    "tabelas": [
     "salespeople"
@@ -355,6 +355,7 @@
    "edges": [],
    "hooks_internos": [
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
@@ -363,7 +364,7 @@
     "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 110,
+   "usado_por": 111,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/activities/ActivityGoalForm.tsx",
@@ -433,7 +434,7 @@
    "hooks_exportados": [
     "useGamificationSafe"
    ],
-   "linhas": 28,
+   "linhas": 45,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -442,11 +443,12 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx"
+    "src/components/gamification/DailyChallengesCard.tsx",
+    "src/contexts/GamificationProvider.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/contexts/I18nContext.tsx",
@@ -1008,7 +1010,7 @@
     "useUnlinkExternalSeller",
     "useUnmappedInboundSellers"
    ],
-   "linhas": 170,
+   "linhas": 195,
    "dominio": "hooks/admin",
    "tabelas": [
     "external_seller_map",
@@ -1088,6 +1090,28 @@
     "src/components/admin/connections/N8nTab.tsx",
     "src/components/admin/connections/SmokeTestChecklist.tsx",
     "src/components/admin/connections/SupabaseConnectionsTab.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useInviteUser.ts",
+   "hooks_exportados": [
+    "useInviteUser"
+   ],
+   "linhas": 85,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [
+    "admin-invite-user"
+   ],
+   "hooks_internos": [
+    "useMutation"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/InviteUserDialog.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -1676,11 +1700,12 @@
    "hooks_exportados": [
     "useABCAnalysis"
    ],
-   "linhas": 241,
+   "linhas": 201,
    "dominio": "hooks/bi",
    "tabelas": [
-    "clients",
-    "sales"
+    "bi_abc_janelas",
+    "bi_abc_vendas",
+    "clients"
    ],
    "rpcs": [],
    "edges": [],
@@ -1697,7 +1722,7 @@
    "hooks_exportados": [
     "useBICloser"
    ],
-   "linhas": 367,
+   "linhas": 390,
    "dominio": "hooks/bi",
    "tabelas": [
     "deal_outcomes",
@@ -1706,7 +1731,9 @@
     "sales_goals",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_commission_rate_for"
+   ],
    "edges": [],
    "hooks_internos": [
     "useAuth",
@@ -1804,7 +1831,7 @@
    "hooks_exportados": [
     "useBISDR"
    ],
-   "linhas": 188,
+   "linhas": 195,
    "dominio": "hooks/bi",
    "tabelas": [
     "activities",
@@ -1847,16 +1874,13 @@
    "hooks_exportados": [
     "useBITopClients"
    ],
-   "linhas": 152,
+   "linhas": 105,
    "dominio": "hooks/bi",
-   "tabelas": [
-    "clients",
-    "sales",
-    "supplier_order_items",
-    "supplier_orders",
-    "suppliers"
+   "tabelas": [],
+   "rpcs": [
+    "bi_compras_por_fornecedor",
+    "bi_top_clientes_do_periodo"
    ],
-   "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useQuery"
@@ -1866,7 +1890,7 @@
    "usado_por_arquivos": [
     "src/components/bi/BITopClientsSection.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/bi/useBIVendedor.ts",
@@ -1981,7 +2005,7 @@
    "hooks_exportados": [
     "useClientSearch"
    ],
-   "linhas": 22,
+   "linhas": 24,
    "dominio": "hooks/bi",
    "tabelas": [
     "clients"
@@ -2003,13 +2027,11 @@
    "hooks_exportados": [
     "useClientVsIndustry"
    ],
-   "linhas": 128,
+   "linhas": 114,
    "dominio": "hooks/bi",
-   "tabelas": [
-    "clients"
-   ],
+   "tabelas": [],
    "rpcs": [
-    "get_industry_benchmark_stats"
+    "bi_benchmark_do_ramo"
    ],
    "edges": [],
    "hooks_internos": [
@@ -2049,15 +2071,14 @@
     "useClientSeasonality",
     "useIndustryTrends"
    ],
-   "linhas": 157,
+   "linhas": 164,
    "dominio": "hooks/bi",
-   "tabelas": [
-    "clients"
-   ],
+   "tabelas": [],
    "rpcs": [
-    "get_client_seasonality",
-    "get_industry_seasonality",
-    "get_industry_top_products"
+    "bi_empresas_do_ramo",
+    "bi_sazonalidade_do_ramo",
+    "bi_top_produtos_do_ramo",
+    "get_client_seasonality"
    ],
    "edges": [],
    "hooks_internos": [
@@ -2317,7 +2338,7 @@
     "useCompleteCadenceTask",
     "useSkipCadenceTask"
    ],
-   "linhas": 70,
+   "linhas": 77,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks"
@@ -2334,7 +2355,7 @@
     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
     "src/hooks/useCadences.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
@@ -3875,7 +3896,7 @@
    "hooks_exportados": [
     "useDashboardKPIs"
    ],
-   "linhas": 148,
+   "linhas": 133,
    "dominio": "hooks/dashboard",
    "tabelas": [],
    "rpcs": [
@@ -3896,7 +3917,7 @@
     "src/components/dashboard/widgets/GoalProgressWidget.tsx",
     "src/components/dashboard/widgets/RevenueKpiWidget.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/dashboard/useDashboardKPIsPeriod.ts",
@@ -4050,7 +4071,7 @@
    "hooks_exportados": [
     "useGoalsDashboard"
    ],
-   "linhas": 184,
+   "linhas": 200,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "quota_attainment_predictions",
@@ -4058,7 +4079,9 @@
     "sales_goals",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_commission_rates_for_salespeople"
+   ],
    "edges": [],
    "hooks_internos": [
     "useQuery"
@@ -5607,7 +5630,7 @@
    "hooks_exportados": [
     "useGamifiedProfile"
    ],
-   "linhas": 138,
+   "linhas": 139,
    "dominio": "hooks/gamification",
    "tabelas": [
     "kudos",
@@ -5822,7 +5845,7 @@
     "useSalespersonXP",
     "useXPHistory"
    ],
-   "linhas": 269,
+   "linhas": 138,
    "dominio": "hooks/gamification",
    "tabelas": [
     "app_config",
@@ -5836,7 +5859,7 @@
     "useXpConfig"
    ],
    "canais_realtime": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "usado_por_arquivos": [
     "src/components/achievements/StreakRanking.tsx",
     "src/components/activities/DailyActivityRanking.tsx",
@@ -5852,6 +5875,7 @@
     "src/hooks/gamification/useGamificationData.ts",
     "src/hooks/sales/useSalesRealtime.ts",
     "src/hooks/salesRealtimeUtils.ts",
+    "src/pages/GamifiedProfilePage.tsx",
     "src/pages/RankingCompetitivo.tsx"
    ],
    "coberto_por_testes": 0
@@ -5918,7 +5942,7 @@
    "hooks_exportados": [
     "useWeeklyRanking"
    ],
-   "linhas": 62,
+   "linhas": 66,
    "dominio": "hooks/gamification",
    "tabelas": [
     "sales"
@@ -5990,7 +6014,7 @@
     "useTestChannelSend",
     "useToggleChannelCredential"
    ],
-   "linhas": 126,
+   "linhas": 135,
    "dominio": "hooks/multichannel",
    "tabelas": [
     "channel_credentials"
@@ -6012,7 +6036,7 @@
     "src/components/multichannel/TestSendButton.tsx",
     "src/components/multichannel/multichannelHelpers.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/multichannel/useOutboundMessages.ts",
@@ -6373,11 +6397,12 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/hooks/sales/useSalesEnablement.ts",
     "src/hooks/usePlaybooks.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
@@ -7402,7 +7427,7 @@
    "hooks_exportados": [
     "useRaceStreak"
    ],
-   "linhas": 103,
+   "linhas": 105,
    "dominio": "hooks/race",
    "tabelas": [
     "sales"
@@ -7668,11 +7693,12 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/components/race/RaceArena.tsx",
     "src/components/race/TrackConditionsBadge.tsx",
     "src/components/race/TrackWeatherOverlay.tsx",
+    "src/pages/RaceArenaTV.tsx",
     "src/pages/RaceArenaView.tsx"
    ],
    "coberto_por_testes": 0
@@ -8366,6 +8392,30 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/sales/useCommissionRate.ts",
+   "hooks_exportados": [
+    "useCommissionRate",
+    "useCommissionRates"
+   ],
+   "linhas": 59,
+   "dominio": "hooks/sales",
+   "tabelas": [],
+   "rpcs": [
+    "fn_commission_rate_for",
+    "fn_commission_rates_for_salespeople"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/VendedorDashboard.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/sales/useContactFrequencyRules.ts",
    "hooks_exportados": [
     "useContactFrequencyRules"
@@ -8451,12 +8501,12 @@
    "hooks_exportados": [
     "useSalesChartData"
    ],
-   "linhas": 86,
+   "linhas": 89,
    "dominio": "hooks/sales",
-   "tabelas": [
-    "sales"
+   "tabelas": [],
+   "rpcs": [
+    "bi_vendas_por_periodo"
    ],
-   "rpcs": [],
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
@@ -8465,7 +8515,7 @@
     "src/components/dashboard/SalesChart.tsx",
     "src/pages/Index.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/sales/useSalesData.ts",
@@ -8517,12 +8567,11 @@
     "useTogglePlaybookItem",
     "useUpdateAsset"
    ],
-   "linhas": 315,
+   "linhas": 280,
    "dominio": "hooks/sales",
    "tabelas": [
     "asset_usage_logs",
     "playbook_progress",
-    "playbooks",
     "sales_enablement_assets"
    ],
    "rpcs": [
@@ -8543,7 +8592,7 @@
     "src/components/enablement/PlaybookExecutionDialog.tsx",
     "src/components/enablement/SalesEnablementHub.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/sales/useSalesInsights.ts",
@@ -8553,10 +8602,11 @@
    "linhas": 172,
    "dominio": "hooks/sales",
    "tabelas": [
-    "clients",
-    "sales"
+    "clients"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_ganhas_por_cliente"
+   ],
    "edges": [],
    "hooks_internos": [
     "useQuery"
@@ -8575,14 +8625,16 @@
     "useSalespeopleRanking",
     "useUpdateSalesperson"
    ],
-   "linhas": 174,
+   "linhas": 208,
    "dominio": "hooks/sales",
    "tabelas": [
-    "sales",
     "sales_goals",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople"
+   ],
    "edges": [],
    "hooks_internos": [
     "useMutation",
@@ -8616,7 +8668,7 @@
     "src/pages/Portfolio.tsx",
     "src/pages/Vendedores.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalespeopleList.ts",
@@ -8972,7 +9024,7 @@
    "hooks_exportados": [
     "useProspectingFunnel"
    ],
-   "linhas": 81,
+   "linhas": 77,
    "dominio": "hooks/sdr",
    "tabelas": [
     "sales"
@@ -8983,11 +9035,12 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/sdr/ProspectingFunnel.tsx"
+    "src/components/sdr/ProspectingFunnel.tsx",
+    "src/hooks/useSDRMetrics.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/sdr/useSDRPerformanceSettings.ts",
@@ -9705,7 +9758,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/cadences/TodaysCadenceTasks.tsx",
@@ -9724,6 +9777,7 @@
     "src/components/vendedores/GoalEditDialog.tsx",
     "src/components/vendedores/SalespersonForm.tsx",
     "src/contexts/AuthContext.tsx",
+    "src/hooks/admin/useInviteUser.ts",
     "src/hooks/customer-success/useFiltroPeriodoCs360.ts",
     "src/hooks/dialer/usePowerDialer.ts",
     "src/hooks/email/useComposeEmail.ts",
@@ -9735,8 +9789,7 @@
     "src/hooks/useDemandForecast.ts",
     "src/hooks/useDigitalSignatures.ts",
     "src/hooks/useSDRAlertNotifications.ts",
-    "src/hooks/useSecurityAlertNotifications.ts",
-    "src/hooks/useStagnantTasks.ts"
+    "src/hooks/useSecurityAlertNotifications.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -9789,7 +9842,7 @@
    "usado_por_arquivos": [
     "src/components/vendedor/EligibleBonusesCard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useBackNavigation.ts",
@@ -10066,13 +10119,16 @@
     "useRecentClosedDeals",
     "useTopClosers"
    ],
-   "linhas": 276,
+   "linhas": 295,
    "dominio": "hooks",
    "tabelas": [
     "sales",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_ganhas_por_cliente",
+    "bi_vendas_por_status"
+   ],
    "edges": [],
    "hooks_internos": [
     "useQuery"
@@ -10086,7 +10142,7 @@
     "src/components/closer/TopClosersRanking.tsx",
     "src/pages/CloserDashboard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useClosingTime.ts",
@@ -10156,7 +10212,7 @@
     "useDeleteAward",
     "useUpdateAwardStatus"
    ],
-   "linhas": 123,
+   "linhas": 133,
    "dominio": "hooks",
    "tabelas": [
     "commission_bonus_awards"
@@ -10230,7 +10286,7 @@
    "usado_por_arquivos": [
     "src/pages/CommissionRules.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useCommissions.ts",
@@ -10728,7 +10784,7 @@
     "src/components/vendedor/RunRateProjectionCard.tsx",
     "src/hooks/useAutoAwardBonuses.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/useEmailMetrics.ts",
@@ -11201,7 +11257,7 @@
     "useRoutingHistory",
     "useSalespersonPerformance"
    ],
-   "linhas": 205,
+   "linhas": 206,
    "dominio": "hooks",
    "tabelas": [
     "client_portfolio",
@@ -11300,7 +11356,7 @@
     "useLeadSourceAnalysis",
     "useLeadSourceTrend"
    ],
-   "linhas": 245,
+   "linhas": 247,
    "dominio": "hooks",
    "tabelas": [
     "lead_source_configs",
@@ -11417,7 +11473,7 @@
    "hooks_exportados": [
     "useMicroGoals"
    ],
-   "linhas": 164,
+   "linhas": 165,
    "dominio": "hooks",
    "tabelas": [
     "daily_streak_achievements",
@@ -12276,7 +12332,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 459,
+   "linhas": 464,
    "dominio": "hooks",
    "tabelas": [
     "quotes",
@@ -12540,7 +12596,7 @@
    "hooks_exportados": [
     "useRunRateProjection"
    ],
-   "linhas": 159,
+   "linhas": 160,
    "dominio": "hooks",
    "tabelas": [
     "sales",
@@ -12746,9 +12802,10 @@
    "hooks_exportados": [
     "useHourlySuccessProbability",
     "useLeadTemperatureDistribution",
+    "useProspectingFunnel",
     "useSDRMetrics"
    ],
-   "linhas": 325,
+   "linhas": 329,
    "dominio": "hooks",
    "tabelas": [
     "lead_scores",
@@ -12771,7 +12828,7 @@
     "src/components/sdr/SDRDashboard.tsx",
     "src/pages/SDRDashboard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useSecurityAlertNotifications.ts",
@@ -12826,7 +12883,7 @@
     "useLoginAttempts",
     "useSecurityStats"
    ],
-   "linhas": 131,
+   "linhas": 137,
    "dominio": "hooks",
    "tabelas": [
     "blocked_ips",
@@ -12842,11 +12899,13 @@
    ],
    "edges": [],
    "hooks_internos": [
+    "useCallback",
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/contexts/AuthContext.tsx",
     "src/hooks/useIPBlocking.ts",
     "src/pages/SecurityDashboard.tsx"
    ],
@@ -13404,7 +13463,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 53,
+   "usado_por": 55,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/ProtectedRoute.tsx",
@@ -14570,7 +14629,7 @@
    "hooks_exportados": [
     "useWinByHourMatrix"
    ],
-   "linhas": 67,
+   "linhas": 69,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "sales"

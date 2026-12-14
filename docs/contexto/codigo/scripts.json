@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 86,
+ "total": 88,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -158,6 +158,32 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/check-edge-public-surface.mjs",
+   "descricao": "* Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): impede a superficie publica",
+   "linhas": 207,
+   "env": [],
+   "npm_scripts": [
+    "check:superficie-edge"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-edge-surface.mjs",
+   "descricao": "Etapa 161 do docs/qa/04-PLANO.md (achado A-114): a superficie publica das edge functions nao pode divergir do declarado sem alguem perceber.",
+   "linhas": 187,
+   "env": [
+    "GITHUB_STEP_SUMMARY",
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_PROJECT_REF"
+   ],
+   "npm_scripts": [],
+   "workflows": [
+    "edge-surface-drift.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
    "linhas": 298,
@@ -173,15 +199,15 @@
   },
   {
    "arquivo": "scripts/check-public-surface.mjs",
-   "descricao": "* Etapa 161 do plano de QA (docs/qa/04-PLANO.md): impede que a superficie",
-   "linhas": 171,
+   "descricao": "Gate de superfície pública das edge functions (etapa QA-161, achado A-114). Compara o que `supabase/config.toml` declara com o que o gateway realmente",
+   "linhas": 238,
    "env": [
-    "SUPABASE_ACCESS_TOKEN",
-    "SUPABASE_PROJECT_REF"
+    "SUPABASE_URL"
    ],
    "npm_scripts": [],
    "workflows": [
-    "pr-checks.yml"
+    "pr-checks.yml",
+    "public-surface.yml"
    ],
    "orfao": false
   },
@@ -322,12 +348,14 @@
   {
    "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
    "descricao": "* Etapa 037 - guarda da rede de seguranca do schema (docs/qa/04-PLANO.md).",
-   "linhas": 97,
+   "linhas": 172,
    "env": [],
    "npm_scripts": [
     "schema:fresh"
    ],
-   "workflows": [],
+   "workflows": [
+    "pr-checks.yml"
+   ],
    "orfao": false
   },
   {
@@ -338,7 +366,9 @@
    "npm_scripts": [
     "schema:regen"
    ],
-   "workflows": [],
+   "workflows": [
+    "types-sync.yml"
+   ],
    "orfao": false
   },
   {
@@ -366,7 +396,7 @@
   {
    "arquivo": "scripts/deno-test-suite.mjs",
    "descricao": "* Executor da suíte Deno das edge functions.",
-   "linhas": 251,
+   "linhas": 303,
    "env": [
     "CI",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -427,9 +457,11 @@
   {
    "arquivo": "scripts/gen-api-catalog.mjs",
    "descricao": "* Gera docs/API.md — catálogo real das edge functions, rotas do frontend e",
-   "linhas": 265,
+   "linhas": 324,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "check:api-docs"
+   ],
    "workflows": [],
    "orfao": false
   },
@@ -603,9 +635,11 @@
   {
    "arquivo": "scripts/inventario/gerar-rotas.mjs",
    "descricao": "* Inventario das rotas do front -> inventario/estado/rotas.json (fonte de consulta dos agentes).",
-   "linhas": 338,
+   "linhas": 547,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "check:rotas"
+   ],
    "workflows": [
     "inventario-estado-semanal.yml"
    ],
@@ -767,7 +801,7 @@
   {
    "arquivo": "scripts/run-sql-tests.sh",
    "descricao": "Executor das suites SQL de RLS/contrato (supabase/tests/). Modos:",
-   "linhas": 246,
+   "linhas": 326,
    "env": [],
    "npm_scripts": [
     "test:sql"

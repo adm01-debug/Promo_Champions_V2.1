@@ -46,6 +46,7 @@
     "useCallback",
     "useCancelCadence",
     "useCelebration",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCompleteCadenceTask",
@@ -69,6 +70,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -92,6 +95,7 @@
     "useSalespeopleRanking",
     "useSavedFilters",
     "useSearchParams",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useSoundSettings",
     "useState",
@@ -116,6 +120,7 @@
     "useCadences",
     "useCancelCadence",
     "useCelebration",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCompleteCadenceTask",
@@ -133,6 +138,8 @@
     "useFunnelRules",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "usePauseCadence",
     "useProductRecommendations",
     "useProducts",
@@ -148,6 +155,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSavedFilters",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useSoundSettings",
     "useSystemSoundSettings",
@@ -166,6 +174,7 @@
     "achievements",
     "activities",
     "activity_goals",
+    "blocked_ips",
     "cadence_ab_assignments",
     "cadence_ab_tests",
     "cadence_funnel_rules",
@@ -174,8 +183,11 @@
     "cadences",
     "circuit_breaker_events",
     "clients",
+    "ip_whitelist",
+    "login_attempts",
     "products",
     "prospect_cadences",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "sales_with_markup",
@@ -186,14 +198,21 @@
     "whatsapp_conversations"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "enroll_quote_in_cadence",
+    "fn_commission_rates_for_salespeople",
     "get_auto_paused_count",
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "update_own_sale"
    ],
    "edges": [
     "ai-email-composer",
+    "ip-gate",
     "publish-client-to-singu",
     "send-multichannel-message",
     "send-transactional-email"
@@ -210,7 +229,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
@@ -265,6 +284,7 @@
     "useAccounts",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateAccount",
     "useCreateContact",
@@ -272,12 +292,15 @@
     "useDeleteContact",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
     "useRecalculateAccountScore",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpdateAccount",
@@ -290,12 +313,16 @@
     "useAccountPlan",
     "useAccounts",
     "useAuth",
+    "useCheckIPStatus",
     "useCreateAccount",
     "useCreateContact",
     "useDeleteAccount",
     "useDeleteContact",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useRecalculateAccountScore",
+    "useSecurityStats",
     "useToast",
     "useUpdateAccount",
     "useUpdateAccountPlan",
@@ -306,14 +333,24 @@
     "account_contacts",
     "account_plans",
     "accounts",
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
     "calculate_account_score",
-    "get_current_salesperson_id"
+    "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -324,7 +361,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -342,16 +379,20 @@
     "useAuth",
     "useBackNavigation",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigate",
     "useQuery",
     "useQueryClient",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUserRoles"
@@ -359,17 +400,32 @@
    "hooks_locais": [
     "useAuth",
     "useBackNavigation",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useSecurityStats",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "page_analytics",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -382,7 +438,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,
@@ -486,6 +542,7 @@
     "useAutomationLogs",
     "useAutomationRules",
     "useCallback",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useCircuitBreakerHistory",
     "useCircuitBreakerStats",
@@ -501,6 +558,8 @@
     "useIdleTimeout",
     "useInboundReplyEvents",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -513,6 +572,7 @@
     "useRef",
     "useReindexBatch",
     "useResumeEnrollment",
+    "useSecurityStats",
     "useSemanticCoverage",
     "useSessionManagement",
     "useState",
@@ -527,6 +587,7 @@
     "useAuth",
     "useAutomationLogs",
     "useAutomationRules",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useCircuitBreakerHistory",
     "useCircuitBreakerStats",
@@ -539,11 +600,14 @@
     "useFilasTravadas",
     "useIdleTimeout",
     "useInboundReplyEvents",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useQuoteToSaleInvariants",
     "useReducedMotion",
     "useReindexBatch",
     "useResumeEnrollment",
+    "useSecurityStats",
     "useSemanticCoverage",
     "useSessionManagement",
     "useToast",
@@ -558,6 +622,7 @@
     "automation_runs",
     "automation_workflows",
     "bitrix24_sync_logs",
+    "blocked_ips",
     "circuit_breaker_events",
     "commercial_approval_requests",
     "edge_call_failures",
@@ -566,7 +631,10 @@
     "error_logs",
     "feature_flags",
     "inbound_reply_events",
+    "ip_whitelist",
+    "login_attempts",
     "quote_sync_logs",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "sdr_alert_history",
@@ -582,12 +650,17 @@
    "rpcs": [
     "admin_edge_cron_status",
     "fn_admin_reset_circuit",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "toggle_workflow_active",
     "validate_session"
    ],
    "edges": [
     "external-db-bridge",
+    "ip-gate",
     "sdr-consecutive-alerts",
     "winloss-webhook-replay",
     "winloss-webhook-replay-batch"
@@ -606,7 +679,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 75
   },
   {
    "protegida": true,
@@ -713,6 +786,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreditAnalysis",
     "useEffect",
@@ -721,6 +795,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -730,6 +806,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -737,13 +814,17 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCreditAnalysis",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUserRoles"
@@ -751,17 +832,27 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "credit_outbox",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "orders",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [
     "security.mfa_enforced"
@@ -774,7 +865,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 32
   },
   {
    "protegida": true,
@@ -922,7 +1013,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": true,
@@ -942,10 +1033,13 @@
     "useAllCommissions",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -954,6 +1048,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpdateCommissionStatus"
@@ -961,23 +1056,37 @@
    "hooks_locais": [
     "useAllCommissions",
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useUpdateCommissionStatus"
    ],
    "tabelas": [
+    "blocked_ips",
     "commissions",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "transition_commission_status"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 24
   },
   {
    "protegida": true,
@@ -998,6 +1107,7 @@
     "useAutotestSettings",
     "useBitrix24",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateConnection",
     "useCreateWebhook",
@@ -1015,6 +1125,8 @@
     "useIntegrationConnections",
     "useIntegrationHealth",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -1025,6 +1137,7 @@
     "useReducedMotion",
     "useRef",
     "useRollbackRateSeries",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useTestConnection",
@@ -1039,6 +1152,7 @@
    "hooks_locais": [
     "useAuth",
     "useBitrix24",
+    "useCheckIPStatus",
     "useCreateConnection",
     "useCreateWebhook",
     "useCredentialsSource",
@@ -1053,9 +1167,12 @@
     "useIdleTimeout",
     "useIntegrationConnections",
     "useIntegrationHealth",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
     "useRollbackRateSeries",
+    "useSecurityStats",
     "useSessionManagement",
     "useTestConnection",
     "useTestWebhook",
@@ -1070,6 +1187,7 @@
     "access_denied_logs",
     "active_sessions",
     "bitrix24_sync_logs",
+    "blocked_ips",
     "call_recording_ingest_jobs",
     "edge_retry_events",
     "feature_flags",
@@ -1078,6 +1196,9 @@
     "integration_autotest_settings",
     "integration_connections",
     "integration_health_checks",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "slow_query_alerts",
     "user_roles",
@@ -1093,6 +1214,10 @@
     "fn_admin_cron_alert_metrics",
     "fn_admin_list_dead_letter_ingest_jobs",
     "fn_admin_replay_dead_letter_ingest_job",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
@@ -1102,6 +1227,7 @@
     "dispatch-webhook",
     "edge-retry-threshold-alert",
     "external-db-bridge",
+    "ip-gate",
     "test-integration-connection"
    ],
    "canais_realtime": [],
@@ -1120,7 +1246,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 77
+   "arquivos_puxados": 79
   },
   {
    "protegida": true,
@@ -1139,6 +1265,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useDesignsInbound",
     "useEffect",
@@ -1147,6 +1274,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -1156,6 +1285,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -1163,13 +1293,17 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useDesignsInbound",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUserRoles"
@@ -1177,16 +1311,26 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "designs_inbound",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [
     "security.mfa_enforced"
@@ -1199,7 +1343,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 29
   },
   {
    "protegida": true,
@@ -1219,6 +1363,7 @@
     "useAlternarExperimento",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCriarExperimento",
     "useDecidirTeste",
@@ -1227,6 +1372,8 @@
     "useExcluirExperimento",
     "useExperimentos",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useQuery",
@@ -1234,6 +1381,7 @@
     "useRef",
     "useRegistrarTeste",
     "useRegistroDeDecisoes",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useVarianteDoExperimento"
@@ -1241,33 +1389,48 @@
    "hooks_locais": [
     "useAlternarExperimento",
     "useAuth",
+    "useCheckIPStatus",
     "useCriarExperimento",
     "useDecidirTeste",
     "useDistribuicaoDoExperimento",
     "useExcluirExperimento",
     "useExperimentos",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useRegistrarTeste",
     "useRegistroDeDecisoes",
+    "useSecurityStats",
     "useToast",
     "useVarianteDoExperimento"
    ],
    "tabelas": [
     "ab_tests",
+    "blocked_ips",
     "experiment_assignments",
     "experiment_variants",
     "experiments",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "alert",
     "group"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": true,
@@ -1483,6 +1646,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useExternalSellerMap",
@@ -1492,6 +1656,8 @@
     "useIdleTimeout",
     "useLinkExternalSeller",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -1502,6 +1668,7 @@
     "useReducedMotion",
     "useRef",
     "useSalespeopleMin",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -1511,15 +1678,19 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useExternalSellerMap",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
     "useLinkExternalSeller",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
     "useSalespeopleMin",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUnlinkExternalSeller",
@@ -1529,8 +1700,11 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "external_seller_map",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "quote_sync_inbound_log",
     "quotes_inbound",
     "rate_limit_logs",
@@ -1539,10 +1713,16 @@
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [
     "security.mfa_enforced"
@@ -1555,7 +1735,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 37
   },
   {
    "protegida": true,
@@ -1577,6 +1757,7 @@
     "useCallback",
     "useCalmMode",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useContext",
     "useCountUp",
     "useCreateRaceTeam",
@@ -1592,6 +1773,8 @@
     "useInvalidarEscuderias",
     "useLeaderTakeoverDetector",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
@@ -1631,6 +1814,7 @@
     "useRef",
     "useRemoveRaceTeamMember",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useState",
@@ -1644,6 +1828,7 @@
     "useAuth",
     "useCalmMode",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useCountUp",
     "useCreateRaceTeam",
     "useDailyRaceCheckin",
@@ -1654,6 +1839,8 @@
     "useGhostCar",
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -1688,6 +1875,7 @@
     "useReducedMotion",
     "useRemoveRaceTeamMember",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useToast",
@@ -1696,7 +1884,10 @@
     "useUpsertScoringRule"
    ],
    "tabelas": [
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "page_analytics",
     "race_badges",
     "race_cars",
@@ -1712,14 +1903,20 @@
     "race_teams",
     "race_user_daily_checkins",
     "race_user_preferences",
+    "rate_limit_logs",
     "sales",
     "salespeople"
    ],
    "rpcs": [
     "finalize_race_season",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "register_race_daily_checkin"
    ],
    "edges": [
+    "ip-gate",
     "race-commentary",
     "start-race-season"
    ],
@@ -1741,7 +1938,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 182
+   "arquivos_puxados": 186
   },
   {
    "protegida": true,
@@ -1760,6 +1957,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useFeatureFlag",
@@ -1767,6 +1965,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -1776,6 +1976,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -1783,12 +1984,16 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUserRoles"
@@ -1796,15 +2001,24 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
    "edges": [
+    "ip-gate",
     "ranking-api"
    ],
    "canais_realtime": [],
@@ -1819,7 +2033,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -1867,11 +2081,13 @@
    ],
    "tabelas": [
     "commission_rules",
-    "sales",
     "sales_goals",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -1989,6 +2205,7 @@
     "useArquivarAtividades",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCronSaude",
     "useDispatchRate",
@@ -2000,6 +2217,8 @@
     "useLimpezaLogs",
     "useLimpezaRegistros",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMigracoes",
@@ -2016,6 +2235,7 @@
     "useReplayAuditoria",
     "useRestaurarRegistro",
     "useRollbackDdl",
+    "useSecurityStats",
     "useSessionManagement",
     "useSituacaoRegistro",
     "useSnapshotsTransacoes",
@@ -2030,6 +2250,7 @@
     "useAllowlistJobs",
     "useArquivarAtividades",
     "useAuth",
+    "useCheckIPStatus",
     "useCronSaude",
     "useDispatchRate",
     "useFeatureFlag",
@@ -2038,6 +2259,8 @@
     "useIdleTimeout",
     "useLimpezaLogs",
     "useLimpezaRegistros",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useMigracoes",
     "usePrevisaoArquivarAtividades",
@@ -2047,6 +2270,7 @@
     "useReplayAuditoria",
     "useRestaurarRegistro",
     "useRollbackDdl",
+    "useSecurityStats",
     "useSessionManagement",
     "useSituacaoRegistro",
     "useSnapshotsTransacoes",
@@ -2060,6 +2284,7 @@
     "access_denied_logs",
     "active_sessions",
     "activities",
+    "blocked_ips",
     "cron_failure_alerts",
     "cron_job_last_run",
     "cron_job_last_run_cursor",
@@ -2068,8 +2293,11 @@
     "entity_versions",
     "feature_flags",
     "internal_edge_job_allowlist",
+    "ip_whitelist",
+    "login_attempts",
     "migration_log",
     "plan_rollback_ddl",
+    "rate_limit_logs",
     "salespeople",
     "user_roles",
     "webhook_dispatch_rate",
@@ -2082,11 +2310,17 @@
     "cleanup_old_records",
     "fn_admin_cleanup_stale_logs",
     "fn_list_cron_jobs",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "restore_record",
     "validate_session"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [
     "security.mfa_enforced"
@@ -2101,7 +2335,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 44
   },
   {
    "protegida": true,
@@ -2362,6 +2596,7 @@
     "useAuth",
     "useBulkApprovals",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useFeatureFlag",
@@ -2369,6 +2604,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -2380,6 +2617,7 @@
     "useReducedMotion",
     "useRef",
     "useSalespeopleMin",
+    "useSecurityStats",
     "useSessionManagement",
     "useSquadMembers",
     "useSquads",
@@ -2393,14 +2631,18 @@
    "hooks_locais": [
     "useAuth",
     "useBulkApprovals",
+    "useCheckIPStatus",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "usePendingApprovals",
     "useReducedMotion",
     "useSalespeopleMin",
+    "useSecurityStats",
     "useSessionManagement",
     "useSquadMembers",
     "useSquads",
@@ -2413,7 +2655,11 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "salespeople_public",
     "squad_members",
@@ -2427,11 +2673,17 @@
     "assign_task_to_squad",
     "bulk_approve_assignments",
     "grant_task_xp",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "manual_xp_adjustment",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [
     "security.mfa_enforced"
@@ -2444,7 +2696,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 55
   },
   {
    "protegida": true,
@@ -2502,6 +2754,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useFeatureFlag",
@@ -2509,6 +2762,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -2518,6 +2773,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -2530,12 +2786,16 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUserRoles",
@@ -2548,7 +2808,11 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles",
     "v4_callback_alert_settings",
@@ -2557,10 +2821,15 @@
     "v4_callback_metrics"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
    "edges": [
+    "ip-gate",
     "notify-v4-quote-status"
    ],
    "canais_realtime": [],
@@ -2575,7 +2844,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 40
   },
   {
    "protegida": true,
@@ -2706,6 +2975,7 @@
     "useAsyncReplayQueue",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useDeadLetterById",
     "useDeadLetterErrorGroups",
@@ -2717,6 +2987,8 @@
     "useIdleTimeout",
     "useLatestReplayAuditByDeadLetters",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -2728,6 +3000,7 @@
     "useRef",
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -2738,6 +3011,7 @@
    "hooks_locais": [
     "useAsyncReplayQueue",
     "useAuth",
+    "useCheckIPStatus",
     "useDeadLetterErrorGroups",
     "useDeadLettersCounts",
     "useFeatureFlag",
@@ -2745,10 +3019,13 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLatestReplayAuditByDeadLetters",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUserRoles",
@@ -2758,7 +3035,11 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles",
     "winloss_webhook_dead_letters",
@@ -2768,10 +3049,15 @@
    ],
    "rpcs": [
     "create_winloss_webhook_subscription",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
    "edges": [
+    "ip-gate",
     "winloss-webhook-replay",
     "winloss-webhook-replay-batch"
    ],
@@ -2788,7 +3074,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 55
   },
   {
    "protegida": true,
@@ -2953,6 +3239,7 @@
     "useAddObjection",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useChurnPrediction",
     "useCircuitBreaker",
     "useClosingTime",
@@ -2966,6 +3253,8 @@
     "useIncrementObjectionUsage",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigate",
@@ -2984,6 +3273,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonCoaching",
+    "useSecurityStats",
     "useStageProbabilities",
     "useState",
     "useSystemSoundSettings",
@@ -2997,6 +3287,7 @@
     "useABCAnalysis",
     "useAddObjection",
     "useAuth",
+    "useCheckIPStatus",
     "useChurnPrediction",
     "useCircuitBreaker",
     "useClosingTime",
@@ -3007,6 +3298,8 @@
     "useIdleTimeout",
     "useIncrementObjectionUsage",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useObjectionsLibrary",
     "usePerformanceComparison",
     "useReducedMotion",
@@ -3015,6 +3308,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonCoaching",
+    "useSecurityStats",
     "useStageProbabilities",
     "useSystemSoundSettings",
     "useToast",
@@ -3025,11 +3319,17 @@
    ],
    "tabelas": [
     "activities",
+    "bi_abc_janelas",
+    "bi_abc_vendas",
+    "blocked_ips",
     "circuit_breaker_events",
     "clients",
     "deal_outcomes",
     "deal_stage_history",
+    "ip_whitelist",
+    "login_attempts",
     "objections_library",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "sales_with_markup",
@@ -3037,16 +3337,23 @@
     "stage_probabilities"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "compute_salesperson_retention_cohort",
-    "get_current_salesperson_id"
+    "fn_commission_rates_for_salespeople",
+    "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
+    "ip-gate",
     "salesperson-coaching"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
@@ -3081,15 +3388,16 @@
     "useReducedMotion"
    ],
    "tabelas": [
-    "clients",
-    "sales"
+    "bi_abc_janelas",
+    "bi_abc_vendas",
+    "clients"
    ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -3263,7 +3571,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 15
   },
   {
    "protegida": false,
@@ -3341,12 +3649,15 @@
     "useAuth",
     "useCalibracoesDosDeals",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useFaixasDeCalibracao",
     "useGenerateLossCoaching",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useLostAnalyses",
     "useMemo",
     "useMutation",
@@ -3358,6 +3669,7 @@
     "useRecalcularCalibracaoPorEtapa",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUserRoles",
@@ -3366,19 +3678,27 @@
    "hooks_locais": [
     "useAuth",
     "useCalibracoesDosDeals",
+    "useCheckIPStatus",
     "useFaixasDeCalibracao",
     "useGenerateLossCoaching",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useLostAnalyses",
     "useRecalcularCalibracaoPorEtapa",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useUserRoles",
     "useWinLossAnalysis"
    ],
    "tabelas": [
+    "blocked_ips",
     "deal_outcomes",
     "deal_stage_history",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "salespeople_public",
@@ -3388,9 +3708,15 @@
     "win_loss_analyses",
     "win_probability_deal_calibrations"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
    "edges": [
-    "generate-loss-coaching"
+    "generate-loss-coaching",
+    "ip-gate"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -3403,7 +3729,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -3422,6 +3748,7 @@
     "useApprovalWorkflows",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateApprovalRequest",
     "useCreateWorkflow",
@@ -3430,6 +3757,8 @@
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -3438,6 +3767,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useToggleWorkflowActive",
@@ -3448,12 +3778,16 @@
     "useApprovalRequests",
     "useApprovalWorkflows",
     "useAuth",
+    "useCheckIPStatus",
     "useCreateApprovalRequest",
     "useCreateWorkflow",
     "useDecideApproval",
     "useDeleteWorkflow",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useToggleWorkflowActive",
     "useUpdateWorkflow",
@@ -3462,13 +3796,23 @@
    "tabelas": [
     "approval_requests",
     "approval_workflows",
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
-    "decide_approval_request"
+    "decide_approval_request",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -3479,7 +3823,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -3497,6 +3841,7 @@
     "useAllSalespeopleXP",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCollectibleBadges",
     "useCompetitiveChat",
     "useCompetitiveRanking",
@@ -3525,6 +3870,8 @@
     "useLeagueEnrollment",
     "useLeagues",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigate",
@@ -3547,6 +3894,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useTodayCombo",
@@ -3565,6 +3913,7 @@
    "hooks_locais": [
     "useAllSalespeopleXP",
     "useAuth",
+    "useCheckIPStatus",
     "useCollectibleBadges",
     "useCompetitiveChat",
     "useCompetitiveRanking",
@@ -3587,6 +3936,8 @@
     "useLeagueCatalog",
     "useLeagueEnrollment",
     "useLeagues",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "usePrizeWheel",
     "usePrizeWheelCatalog",
     "usePrizeWheelPrizes",
@@ -3601,6 +3952,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useSecurityStats",
     "useToast",
     "useTodayCombo",
     "useUnsavedDialogGuard",
@@ -3620,6 +3972,7 @@
     "app_config",
     "available_spins",
     "battle_participants",
+    "blocked_ips",
     "collectible_badges",
     "combo_tracking",
     "competitive_chat_messages",
@@ -3631,9 +3984,11 @@
     "daily_challenges",
     "feed_comments",
     "feed_reactions",
+    "ip_whitelist",
     "kudos",
     "league_members",
     "leagues",
+    "login_attempts",
     "performance_bets",
     "prize_wheel_prizes",
     "prize_wheel_spins",
@@ -3643,6 +3998,7 @@
     "race_leaderboard_view",
     "race_seasons",
     "rank_change_notifications",
+    "rate_limit_logs",
     "sales",
     "sales_battles",
     "sales_enablement_assets",
@@ -3661,13 +4017,21 @@
     "xp_history"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "claim_daily_challenge_reward",
+    "fn_commission_rates_for_salespeople",
     "get_active_salespeople",
     "increment_goal_progress",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "spin_prize_wheel",
     "sync_challenge_progress"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -3679,7 +4043,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 112
+   "arquivos_puxados": 115
   },
   {
    "protegida": false,
@@ -3698,11 +4062,14 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useDigitalSignatures",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -3711,26 +4078,42 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useDigitalSignatures",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "digital_signatures",
     "document_signers",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -3742,7 +4125,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -3763,6 +4146,7 @@
     "useAuth",
     "useCallback",
     "useChart",
+    "useCheckIPStatus",
     "useClients",
     "useContext",
     "useCreateActivity",
@@ -3774,6 +4158,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -3787,6 +4173,7 @@
     "useSDRLeaderboard",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpdateActivity",
@@ -3798,17 +4185,21 @@
     "useActivityGoals",
     "useActivityStats",
     "useAuth",
+    "useCheckIPStatus",
     "useClients",
     "useCreateActivity",
     "useDeleteActivity",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "usePagination",
     "useRecentActivities",
     "useReducedMotion",
     "useSDRLeaderboard",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useToast",
     "useUpdateActivity",
     "useUpdateActivityGoals",
@@ -3818,16 +4209,26 @@
     "activities",
     "activity_audit_logs",
     "activity_goals",
+    "blocked_ips",
     "clients",
-    "sales",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales_goals",
     "salespeople",
     "sdr_alert_configs"
    ],
    "rpcs": [
-    "merge_clients"
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
+    "ip-gate",
     "publish-client-to-singu"
    ],
    "canais_realtime": [],
@@ -3838,7 +4239,7 @@
     "combobox",
     "navigation"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 75
   },
   {
    "protegida": true,
@@ -3912,15 +4313,20 @@
     "useAuth",
     "useAuthForm",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useLoginRateLimiter",
     "useMemo",
     "useNavigate",
+    "useQuery",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useWebAuthn"
@@ -3928,27 +4334,38 @@
    "hooks_locais": [
     "useAuth",
     "useAuthForm",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useLoginRateLimiter",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useWebAuthn"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
     "get_login_lockout_status",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "record_failed_login_attempt",
     "record_successful_login_attempt"
    ],
    "edges": [
+    "ip-gate",
     "webauthn"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -3969,6 +4386,7 @@
     "useAuth",
     "useAutomationIntelligence",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useFeatureFlag",
@@ -3976,6 +4394,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -3985,6 +4405,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -3994,12 +4415,16 @@
     "useApplyAutomationTemplate",
     "useAuth",
     "useAutomationIntelligence",
+    "useCheckIPStatus",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUserRoles"
@@ -4008,16 +4433,25 @@
     "access_denied_logs",
     "active_sessions",
     "automation_workflows",
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
    "edges": [
-    "automation-suggestions"
+    "automation-suggestions",
+    "ip-gate"
    ],
    "canais_realtime": [],
    "flags": [
@@ -4031,7 +4465,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -4048,12 +4482,15 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateWorkflowRule",
     "useDeleteWorkflowRule",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -4062,6 +4499,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useToggleWorkflowRule",
@@ -4069,24 +4507,39 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCreateWorkflowRule",
     "useDeleteWorkflowRule",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useToggleWorkflowRule",
     "useWorkflowRules"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "workflow_rules"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -4145,10 +4598,13 @@
     "useBIFilters",
     "useBITopClients",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -4156,6 +4612,7 @@
     "useReducedMotion",
     "useRef",
     "useSalesInsights",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useVendasMacro"
@@ -4165,30 +4622,46 @@
     "useBICloser",
     "useBIFilters",
     "useBITopClients",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useSalesInsights",
+    "useSecurityStats",
     "useToast",
     "useVendasMacro"
    ],
    "tabelas": [
+    "blocked_ips",
     "clients",
     "deal_outcomes",
     "deal_stage_history",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "salespeople",
-    "stage_probabilities",
-    "supplier_order_items",
-    "supplier_orders",
-    "suppliers"
+    "stage_probabilities"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "bi_compras_por_fornecedor",
+    "bi_top_clientes_do_periodo",
+    "bi_vendas_ganhas_por_cliente",
+    "fn_commission_rate_for",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 56
   },
   {
    "protegida": false,
@@ -4261,13 +4734,14 @@
     "sales_with_markup",
     "salespeople",
     "stage_probabilities",
-    "supplier_order_items",
-    "supplier_orders",
-    "suppliers",
     "tasks"
    ],
    "rpcs": [
-    "compute_salesperson_retention_cohort"
+    "bi_compras_por_fornecedor",
+    "bi_top_clientes_do_periodo",
+    "bi_vendas_ganhas_por_cliente",
+    "compute_salesperson_retention_cohort",
+    "fn_commission_rate_for"
    ],
    "edges": [
     "detect-critical-moments"
@@ -4295,10 +4769,13 @@
     "useBISDR",
     "useBITopClients",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -4306,6 +4783,7 @@
     "useReducedMotion",
     "useRef",
     "useSalesInsights",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useVendasMacro"
@@ -4315,28 +4793,43 @@
     "useBIFilters",
     "useBISDR",
     "useBITopClients",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useSalesInsights",
+    "useSecurityStats",
     "useToast",
     "useVendasMacro"
    ],
    "tabelas": [
     "activities",
     "activity_goals",
+    "blocked_ips",
     "clients",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
-    "salespeople",
-    "supplier_order_items",
-    "supplier_orders",
-    "suppliers"
+    "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "bi_compras_por_fornecedor",
+    "bi_top_clientes_do_periodo",
+    "bi_vendas_ganhas_por_cliente",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 56
   },
   {
    "protegida": false,
@@ -4354,6 +4847,7 @@
     "useAuth",
     "useBIVendedor",
     "useCallback",
+    "useCheckIPStatus",
     "useCommissionBonuses",
     "useContext",
     "useDeleteCommissionBonus",
@@ -4361,6 +4855,8 @@
     "useEligibleBonuses",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -4370,6 +4866,7 @@
     "useReducedMotion",
     "useRef",
     "useRunRateProjection",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpsertCommissionBonus"
@@ -4377,12 +4874,16 @@
    "hooks_locais": [
     "useAuth",
     "useBIVendedor",
+    "useCheckIPStatus",
     "useCommissionBonuses",
     "useDeleteCommissionBonus",
     "useEligibleBonuses",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useRunRateProjection",
+    "useSecurityStats",
     "useToast",
     "useUpsertCommissionBonus"
    ],
@@ -4390,21 +4891,33 @@
     "achievements",
     "activities",
     "activity_goals",
+    "blocked_ips",
     "commission_bonuses",
     "competitive_ranking",
     "conversation_analyses",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "sales_streaks",
     "salespeople",
     "stage_probabilities"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "fn_commission_rate_for",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 36
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -4447,12 +4960,15 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useDealChatHistory",
     "useEffect",
     "useElevenLabsVoice",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -4465,6 +4981,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonPreferences",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpdateSalesperson",
@@ -4472,34 +4989,50 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useDealChatHistory",
     "useElevenLabsVoice",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useSalesAssistant",
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonPreferences",
+    "useSecurityStats",
     "useToast",
     "useUpdateSalesperson",
     "useUserRoles"
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "chat_conversations",
     "chat_messages",
     "deal_chat_history",
     "deal_stage_history",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "salespeople",
     "salesperson_preferences",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
    "edges": [
     "elevenlabs-stt",
     "elevenlabs-voice",
+    "ip-gate",
     "sales-assistant-chat"
    ],
    "canais_realtime": [],
@@ -4516,7 +5049,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 47
   },
   {
    "protegida": false,
@@ -4609,6 +5142,7 @@
     "useCadences",
     "useCallback",
     "useCancelCadence",
+    "useCheckIPStatus",
     "useCompleteCadenceTask",
     "useContactFrequencyRules",
     "useContext",
@@ -4633,6 +5167,8 @@
     "useIdleTimeout",
     "useLeadDetailedLogs",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMessageTemplates",
     "useMutation",
@@ -4648,6 +5184,7 @@
     "useReducedMotion",
     "useRef",
     "useResumeCadence",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useState",
     "useToast",
@@ -4675,6 +5212,7 @@
     "useCadenceSteps",
     "useCadences",
     "useCancelCadence",
+    "useCheckIPStatus",
     "useCompleteCadenceTask",
     "useContactFrequencyRules",
     "useCreateABTest",
@@ -4693,6 +5231,8 @@
     "useFunnelRules",
     "useIdleTimeout",
     "useLeadDetailedLogs",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMessageTemplates",
     "usePauseCadence",
     "useProspectCadences",
@@ -4700,6 +5240,7 @@
     "useQuoteCadences",
     "useReducedMotion",
     "useResumeCadence",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useToast",
     "useTodaysCadenceTasks",
@@ -4712,6 +5253,7 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "cadence_ab_assignments",
     "cadence_ab_tests",
     "cadence_advanced_stats",
@@ -4725,9 +5267,12 @@
     "channel_interactions",
     "error_logs",
     "intent_audit_logs",
+    "ip_whitelist",
     "lead_detailed_logs",
+    "login_attempts",
     "message_templates",
     "prospect_cadences",
+    "rate_limit_logs",
     "salespeople",
     "salesperson_preferences",
     "user_roles"
@@ -4737,10 +5282,15 @@
     "get_ab_test_results",
     "get_auto_paused_count",
     "get_cadence_metrics",
-    "process_lead_intent_event"
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "process_lead_intent_event",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "auto-enroll-cadence",
+    "ip-gate",
     "process-cadence-tasks"
    ],
    "canais_realtime": [],
@@ -4754,7 +5304,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 91
+   "arquivos_puxados": 93
   },
   {
    "protegida": false,
@@ -4780,6 +5330,7 @@
     "useCadences",
     "useCallback",
     "useCancelQuoteCadence",
+    "useCheckIPStatus",
     "useCompleteCadenceTask",
     "useContactFrequencyRules",
     "useContext",
@@ -4788,9 +5339,10 @@
     "useEffect",
     "useEnrollQuoteInCadence",
     "useFunnelRules",
-    "useGamificationSafe",
     "useIdleTimeout",
     "useIsMobile",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMediaQuery",
     "useMemo",
     "useMessageTemplates",
@@ -4811,6 +5363,7 @@
     "useResumeQuoteCadence",
     "useSavedFilters",
     "useSearchParams",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useState",
     "useToast",
@@ -4828,15 +5381,17 @@
     "useCadenceTasksByEnrollment",
     "useCadences",
     "useCancelQuoteCadence",
+    "useCheckIPStatus",
     "useCompleteCadenceTask",
     "useContactFrequencyRules",
     "useCreateTemplate",
     "useDeleteTemplate",
     "useEnrollQuoteInCadence",
     "useFunnelRules",
-    "useGamificationSafe",
     "useIdleTimeout",
     "useIsMobile",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMediaQuery",
     "useMessageTemplates",
     "usePauseQuoteCadence",
@@ -4851,12 +5406,14 @@
     "useRescheduleCadenceTask",
     "useResumeQuoteCadence",
     "useSavedFilters",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useToast",
     "useTodaysCadenceTasks",
     "useUpdateTemplate"
    ],
    "tabelas": [
+    "blocked_ips",
     "cadence_alert_templates",
     "cadence_funnel_rules",
     "cadence_outcome_rules",
@@ -4865,8 +5422,11 @@
     "cadences",
     "channel_interactions",
     "intent_audit_logs",
+    "ip_whitelist",
+    "login_attempts",
     "message_templates",
     "prospect_cadences",
+    "rate_limit_logs",
     "salespeople",
     "salesperson_preferences",
     "saved_filters"
@@ -4874,9 +5434,15 @@
    "rpcs": [
     "enroll_quote_in_cadence",
     "get_auto_paused_count",
-    "process_lead_intent_event"
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "process_lead_intent_event",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -4901,17 +5467,22 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
+    "useQuery",
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useTasks",
     "useToast",
@@ -4919,24 +5490,38 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useTasks",
     "useToast",
     "useUpdateTask"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "tasks"
    ],
    "rpcs": [
-    "get_current_salesperson_id"
+    "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -4954,6 +5539,7 @@
     "useAuth",
     "useBehavioralAnalysis",
     "useCallback",
+    "useCheckIPStatus",
     "useClient360",
     "useClientByName",
     "useClientLeadScore",
@@ -4977,6 +5563,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkEntityForReindex",
     "useMemo",
     "useMutation",
@@ -4988,6 +5576,7 @@
     "useReducedMotion",
     "useRef",
     "useSearchParams",
+    "useSecurityStats",
     "useSendComposedEmail",
     "useState",
     "useToast",
@@ -4998,6 +5587,7 @@
    "hooks_locais": [
     "useAuth",
     "useBehavioralAnalysis",
+    "useCheckIPStatus",
     "useClient360",
     "useClientByName",
     "useClientLeadScore",
@@ -5015,9 +5605,12 @@
     "useICPDataMap",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkEntityForReindex",
     "useRecalculateLeadScore",
     "useReducedMotion",
+    "useSecurityStats",
     "useSendComposedEmail",
     "useToast",
     "useUpdateClient",
@@ -5026,12 +5619,16 @@
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "client_churn_alerts_state",
     "client_interactions",
     "clients",
     "deal_stage_transitions",
     "deal_velocity_alerts",
     "icp_data",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "stage_velocity_baselines",
@@ -5040,13 +5637,18 @@
    ],
    "rpcs": [
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "mark_entity_for_reindex",
     "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "update_lead_score"
    ],
    "edges": [
     "ai-email-composer",
     "behavioral-analysis",
+    "ip-gate",
     "publish-client-to-singu",
     "send-transactional-email"
    ],
@@ -5063,7 +5665,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 96
   },
   {
    "protegida": false,
@@ -5083,6 +5685,7 @@
     "useAnalyzeSkillGaps",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCoachingImpact",
     "useCoachingIntelligence",
     "useCoachingOpportunities",
@@ -5097,6 +5700,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -5108,6 +5713,7 @@
     "useRef",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSessionManagement",
     "useSessionPrep",
     "useSkillAssessments",
@@ -5122,6 +5728,7 @@
    "hooks_locais": [
     "useAnalyzeSkillGaps",
     "useAuth",
+    "useCheckIPStatus",
     "useCoachingImpact",
     "useCoachingIntelligence",
     "useCoachingOpportunities",
@@ -5133,10 +5740,13 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useReducedMotion",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSessionManagement",
     "useSessionPrep",
     "useSkillAssessments",
@@ -5150,10 +5760,13 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "coaching_opportunities",
     "coaching_sessions",
     "feature_flags",
-    "sales",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales_goals",
     "salespeople",
     "skill_assessments",
@@ -5161,6 +5774,12 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
@@ -5169,7 +5788,8 @@
     "coaching-impact-summary",
     "coaching-intelligence",
     "coaching-session-prep",
-    "detect-coaching-opportunities"
+    "detect-coaching-opportunities",
+    "ip-gate"
    ],
    "canais_realtime": [],
    "flags": [
@@ -5183,7 +5803,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 67
+   "arquivos_puxados": 69
   },
   {
    "protegida": false,
@@ -5200,36 +5820,54 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useMyCommissions",
     "useQuery",
     "useQueryClient",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMyCommissions",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "commissions",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "transition_commission_status"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -5311,38 +5949,58 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCompetencyData",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
+    "useQuery",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCompetencyData",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "deal_outcomes",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 20
   },
   {
    "protegida": true,
@@ -5407,6 +6065,7 @@
     "useAuth",
     "useCallback",
     "useChart",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useCircuitBreakerHistory",
     "useCircuitBreakerStats",
@@ -5427,6 +6086,8 @@
     "useIdleTimeout",
     "useLegacy2FA",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMFA",
     "useMemo",
     "useMeuHistoricoDeSenha",
@@ -5451,6 +6112,7 @@
     "useScoreChangeLogs",
     "useSearchParams",
     "useSecurityAlertSoundSettings",
+    "useSecurityStats",
     "useSoundSettings",
     "useState",
     "useSystemSoundSettings",
@@ -5467,6 +6129,7 @@
     "useApiTokens",
     "useAudio",
     "useAuth",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useCircuitBreakerHistory",
     "useCircuitBreakerStats",
@@ -5483,6 +6146,8 @@
     "useI18n",
     "useIdleTimeout",
     "useLegacy2FA",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMFA",
     "useMeuHistoricoDeSenha",
     "useMeusAcessosADados",
@@ -5499,6 +6164,7 @@
     "useSalespersonPreferences",
     "useScoreChangeLogs",
     "useSecurityAlertSoundSettings",
+    "useSecurityStats",
     "useSoundSettings",
     "useSystemSoundSettings",
     "useToast",
@@ -5513,6 +6179,7 @@
     "access_denied_logs",
     "activities",
     "api_tokens",
+    "blocked_ips",
     "circuit_breaker_events",
     "data_access_log",
     "error_logs",
@@ -5525,11 +6192,13 @@
     "geo_blocked_regions",
     "ip_whitelist",
     "known_devices",
+    "login_attempts",
     "mfa_verification_attempts",
     "password_history",
     "password_reset_requests",
     "permissions",
     "portfolio_settings",
+    "rate_limit_logs",
     "reauthentication_requests",
     "role_permissions",
     "sales",
@@ -5550,14 +6219,20 @@
     "whatsapp_template_versions"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "check_2fa_failed_attempts",
     "disable_sms",
     "disable_totp",
+    "fn_commission_rates_for_salespeople",
     "generate_api_token",
     "generate_device_fingerprint",
     "get_mfa_status",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "is_known_device",
     "mfa_sms_status",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "regenerate_backup_codes",
     "set_mfa_preferred_method",
     "setup_sms_mfa",
@@ -5570,6 +6245,7 @@
     "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
+    "ip-gate",
     "mfa-sms-code",
     "push-subscribe",
     "send-password-reset",
@@ -5587,7 +6263,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 116
+   "arquivos_puxados": 118
   },
   {
    "protegida": false,
@@ -5640,6 +6316,7 @@
     "useCallSentimentSummary",
     "useCallTriggerSuggestions",
     "useCallback",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -5673,6 +6350,8 @@
     "useIndexEntity",
     "useInfiniteQuery",
     "useLiveIntelligenceFeed",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useMyCriticalMomentsFeed",
@@ -5694,6 +6373,7 @@
     "useSalvarGatilho",
     "useSalvarScorecardConfig",
     "useSearchCallLibrary",
+    "useSecurityStats",
     "useSentimentTimeline",
     "useState",
     "useSummarizeRecording",
@@ -5721,6 +6401,7 @@
     "useCallRecordings",
     "useCallSentimentSummary",
     "useCallTriggerSuggestions",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -5748,6 +6429,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLiveIntelligenceFeed",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
     "useObjectionLibrary",
@@ -5764,6 +6447,7 @@
     "useSalvarGatilho",
     "useSalvarScorecardConfig",
     "useSearchCallLibrary",
+    "useSecurityStats",
     "useSentimentTimeline",
     "useSummarizeRecording",
     "useSystemSoundSettings",
@@ -5775,6 +6459,7 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "call_coaching_scorecards",
     "call_conversation_metrics",
     "call_critical_moments",
@@ -5798,8 +6483,11 @@
     "competitors_registry",
     "conversation_insights_summary",
     "deal_committee_coverage",
+    "ip_whitelist",
     "lead_detailed_logs",
+    "login_attempts",
     "objection_library",
+    "rate_limit_logs",
     "sales",
     "sales_enablement_assets",
     "sales_goals",
@@ -5810,9 +6498,15 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "create_activities_from_action_items",
+    "fn_commission_rates_for_salespeople",
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "search_call_library"
    ],
    "edges": [
@@ -5828,6 +6522,7 @@
     "detect-critical-moments",
     "extract-coaching-actions",
     "extract-committee-from-call",
+    "ip-gate",
     "publish-client-to-singu",
     "summarize-call-recording"
    ],
@@ -5843,7 +6538,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 143
+   "arquivos_puxados": 147
   },
   {
    "protegida": false,
@@ -5948,6 +6643,7 @@
     "useCallSentimentSummary",
     "useCallTriggerSuggestions",
     "useCallback",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -5981,6 +6677,8 @@
     "useIndexEntity",
     "useInfiniteQuery",
     "useLiveIntelligenceFeed",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useMyCriticalMomentsFeed",
@@ -6002,6 +6700,7 @@
     "useSalvarGatilho",
     "useSalvarScorecardConfig",
     "useSearchCallLibrary",
+    "useSecurityStats",
     "useSentimentTimeline",
     "useState",
     "useSummarizeRecording",
@@ -6029,6 +6728,7 @@
     "useCallRecordings",
     "useCallSentimentSummary",
     "useCallTriggerSuggestions",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -6056,6 +6756,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLiveIntelligenceFeed",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
     "useObjectionLibrary",
@@ -6072,6 +6774,7 @@
     "useSalvarGatilho",
     "useSalvarScorecardConfig",
     "useSearchCallLibrary",
+    "useSecurityStats",
     "useSentimentTimeline",
     "useSummarizeRecording",
     "useSystemSoundSettings",
@@ -6083,6 +6786,7 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "call_coaching_scorecards",
     "call_conversation_metrics",
     "call_critical_moments",
@@ -6106,8 +6810,11 @@
     "competitors_registry",
     "conversation_insights_summary",
     "deal_committee_coverage",
+    "ip_whitelist",
     "lead_detailed_logs",
+    "login_attempts",
     "objection_library",
+    "rate_limit_logs",
     "sales",
     "sales_enablement_assets",
     "sales_goals",
@@ -6118,9 +6825,15 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "create_activities_from_action_items",
+    "fn_commission_rates_for_salespeople",
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "search_call_library"
    ],
    "edges": [
@@ -6136,6 +6849,7 @@
     "detect-critical-moments",
     "extract-coaching-actions",
     "extract-committee-from-call",
+    "ip-gate",
     "publish-client-to-singu",
     "summarize-call-recording"
    ],
@@ -6151,7 +6865,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 143
+   "arquivos_puxados": 147
   },
   {
    "protegida": false,
@@ -6172,6 +6886,7 @@
     "useAuth",
     "useBuyingCommittee",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCustomerSuccess",
     "useDeleteCommitteeMember",
@@ -6182,6 +6897,8 @@
     "useGenerateQBR",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -6194,6 +6911,7 @@
     "useRef",
     "useRevenueIntelligenceHub",
     "useRunPipelineInspection",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -6204,6 +6922,7 @@
     "useAgendarRetencao",
     "useAuth",
     "useBuyingCommittee",
+    "useCheckIPStatus",
     "useCustomerSuccess",
     "useDeleteCommitteeMember",
     "useFeatureFlag",
@@ -6211,11 +6930,14 @@
     "useFeatureGate",
     "useGenerateQBR",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useQBRReports",
     "useReducedMotion",
     "useRevenueIntelligenceHub",
     "useRunPipelineInspection",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUpsertCommitteeMember",
@@ -6224,10 +6946,14 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "buying_committee_members",
     "clients",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "qbr_reports",
+    "rate_limit_logs",
     "salespeople",
     "tasks",
     "user_roles"
@@ -6235,10 +6961,15 @@
    "rpcs": [
     "compute_pipeline_inspection",
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
    "edges": [
+    "ip-gate",
     "qbr-generator",
     "revenue-intelligence"
    ],
@@ -6254,7 +6985,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 36
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -6274,6 +7005,7 @@
     "useAccountTiers",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCustomerHealthV2",
     "useCustomerSuccess360",
@@ -6290,6 +7022,8 @@
     "useFiltroPeriodoCs360",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -6302,6 +7036,7 @@
     "useReducedMotion",
     "useRef",
     "useSavePlaybook",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -6312,6 +7047,7 @@
    "hooks_locais": [
     "useAccountTiers",
     "useAuth",
+    "useCheckIPStatus",
     "useCustomerHealthV2",
     "useCustomerSuccess360",
     "useDateRangeValidation",
@@ -6325,11 +7061,14 @@
     "useFilteredCS360Data",
     "useFiltroPeriodoCs360",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "useOrdenacaoPorPedido",
     "usePersistirEstadoCs360",
     "useReducedMotion",
     "useSavePlaybook",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useTogglePlaybook",
@@ -6340,14 +7079,22 @@
     "access_denied_logs",
     "accounts",
     "active_sessions",
+    "blocked_ips",
     "expansion_playbooks",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "product_usage_events",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
     "compute_customer_health_v2",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
@@ -6355,6 +7102,7 @@
     "csat-ces-trigger",
     "expansion-detector",
     "helpdesk-sync",
+    "ip-gate",
     "onboarding-launcher",
     "qbr-scheduler",
     "renewal-automation"
@@ -6373,7 +7121,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 65
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -6398,6 +7146,7 @@
     "useBuyingCommittee",
     "useCalculateDealRisk",
     "useCallback",
+    "useCheckIPStatus",
     "useCommitteeInsights",
     "useContext",
     "useDealHealth",
@@ -6422,6 +7171,8 @@
     "useInsightsImpact",
     "useLatestReplayAuditByDeadLetters",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkEntityForReindex",
     "useMemo",
     "useMqlQualifications",
@@ -6452,6 +7203,7 @@
     "useScriptABTest",
     "useSearchParams",
     "useSeasonComparison",
+    "useSecurityStats",
     "useSensor",
     "useSensors",
     "useSentimentTrend",
@@ -6506,6 +7258,7 @@
     "useAuth",
     "useBuyingCommittee",
     "useCalculateDealRisk",
+    "useCheckIPStatus",
     "useCommitteeInsights",
     "useDealHealth",
     "useDealHealthBatch",
@@ -6526,6 +7279,8 @@
     "useInsightTaskCreation",
     "useInsightsImpact",
     "useLatestReplayAuditByDeadLetters",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkEntityForReindex",
     "useMqlQualifications",
     "useNegocio",
@@ -6548,6 +7303,7 @@
     "useSaveWinLossView",
     "useScriptABTest",
     "useSeasonComparison",
+    "useSecurityStats",
     "useSentimentTrend",
     "useStageBaselines",
     "useStageBottlenecks",
@@ -6591,6 +7347,7 @@
    "tabelas": [
     "activities",
     "ai_sales_insights",
+    "blocked_ips",
     "buying_committee",
     "call_insights",
     "committee_coverage_history",
@@ -6604,8 +7361,11 @@
     "deal_stage_transitions",
     "deal_stakeholders",
     "deal_velocity_alerts",
+    "ip_whitelist",
+    "login_attempts",
     "mql_qualifications",
     "pipeline_inspections",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "salespeople_public",
@@ -6629,7 +7389,11 @@
    "rpcs": [
     "calculate_deal_risk_score",
     "create_winloss_webhook_subscription",
-    "mark_entity_for_reindex"
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "mark_entity_for_reindex",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "analyze-stage-conversion",
@@ -6640,6 +7404,7 @@
     "export-winloss-pdf",
     "extract-committee-from-call",
     "extract-deal-stakeholders",
+    "ip-gate",
     "mine-win-loss-patterns",
     "winloss-webhook-replay",
     "winloss-webhook-replay-batch"
@@ -6677,7 +7442,7 @@
     "technical",
     "toolbar"
    ],
-   "arquivos_puxados": 229
+   "arquivos_puxados": 231
   },
   {
    "protegida": false,
@@ -6790,6 +7555,7 @@
     "useCallback",
     "useChallengeProgress",
     "useChallengesWithProgress",
+    "useCheckIPStatus",
     "useClaimChallengeReward",
     "useContext",
     "useDeactivateWeeklyChallenge",
@@ -6798,6 +7564,8 @@
     "useGamificationData",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -6807,6 +7575,7 @@
     "useReducedMotion",
     "useRef",
     "useSalespersonXP",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUnsavedDialogGuard",
@@ -6819,13 +7588,17 @@
     "useAllSalespeopleXP",
     "useAuth",
     "useChallengesWithProgress",
+    "useCheckIPStatus",
     "useClaimChallengeReward",
     "useDeactivateWeeklyChallenge",
     "useDirtyFields",
     "useGamificationData",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useSalespersonXP",
+    "useSecurityStats",
     "useToast",
     "useUnsavedDialogGuard",
     "useUserRoles",
@@ -6835,7 +7608,11 @@
    "tabelas": [
     "achievements",
     "app_config",
+    "blocked_ips",
     "challenge_progress",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "salesperson_xp",
     "user_roles",
@@ -6844,9 +7621,15 @@
    ],
    "rpcs": [
     "claim_weekly_challenge_reward",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "sync_challenge_progress"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -6857,7 +7640,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -6875,11 +7658,14 @@
     "useAuth",
     "useCallback",
     "useCheckAndAwardStreakMilestone",
+    "useCheckIPStatus",
     "useContext",
     "useCurrentStreak",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -6888,6 +7674,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useStreakAchievements",
     "useToast"
@@ -6895,31 +7682,44 @@
    "hooks_locais": [
     "useAuth",
     "useCheckAndAwardStreakMilestone",
+    "useCheckIPStatus",
     "useCurrentStreak",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useStreakAchievements",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "daily_challenge_progress",
     "daily_challenges",
     "daily_streak_achievements",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
     "calculate_daily_challenge_streak",
     "claim_daily_challenge_reward",
     "claim_streak_achievements",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "sync_challenge_progress"
    ],
    "edges": [
+    "ip-gate",
     "rotate-daily-challenges"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -6936,39 +7736,58 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useEmailTracking",
     "useEmailTrackingStats",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useEmailTracking",
     "useEmailTrackingStats",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "email_tracking_events",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -7018,15 +7837,19 @@
     "useAccountSummary",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
     "useRecomputeAccountEngagement",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useTopAccounts",
@@ -7037,8 +7860,12 @@
     "useAccountContacts",
     "useAccountSummary",
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useRecomputeAccountEngagement",
+    "useSecurityStats",
     "useToast",
     "useTopAccounts",
     "useUserRoles"
@@ -7046,15 +7873,24 @@
    "tabelas": [
     "account_contacts",
     "accounts",
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
     "get_account_engagement_summary",
-    "get_top_accounts"
+    "get_top_accounts",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
-    "account-engagement-aggregator"
+    "account-engagement-aggregator",
+    "ip-gate"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -7066,7 +7902,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -7086,16 +7922,20 @@
     "useAccountSummary",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useEventosDeUso",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
     "useRecomputeAccountEngagement",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useTopAccounts",
@@ -7106,9 +7946,13 @@
     "useAccountContacts",
     "useAccountSummary",
     "useAuth",
+    "useCheckIPStatus",
     "useEventosDeUso",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useRecomputeAccountEngagement",
+    "useSecurityStats",
     "useToast",
     "useTopAccounts",
     "useTrackProductUsage"
@@ -7116,20 +7960,29 @@
    "tabelas": [
     "account_contacts",
     "accounts",
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "product_usage_events",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
     "get_account_engagement_summary",
-    "get_top_accounts"
+    "get_top_accounts",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
-    "account-engagement-aggregator"
+    "account-engagement-aggregator",
+    "ip-gate"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -7213,6 +8066,7 @@
     "useCallLogsForSale",
     "useCallSession",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateQueue",
     "useDeleteQueue",
@@ -7221,6 +8075,8 @@
     "useIdleTimeout",
     "useInitiateCall",
     "useLogCall",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNextItem",
@@ -7231,6 +8087,7 @@
     "useRef",
     "useRegisterVoiceConsent",
     "useRevokeVoiceConsent",
+    "useSecurityStats",
     "useSnoozeItem",
     "useState",
     "useToast",
@@ -7243,17 +8100,21 @@
     "useAuth",
     "useCallLogsForSale",
     "useCallSession",
+    "useCheckIPStatus",
     "useCreateQueue",
     "useDeleteQueue",
     "useDialerQueues",
     "useIdleTimeout",
     "useInitiateCall",
     "useLogCall",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useNextItem",
     "useQueueStats",
     "useRebuildQueue",
     "useRegisterVoiceConsent",
     "useRevokeVoiceConsent",
+    "useSecurityStats",
     "useSnoozeItem",
     "useToast",
     "useTwilioCredentialsCheck",
@@ -7263,10 +8124,14 @@
    ],
    "tabelas": [
     "account_contacts",
+    "blocked_ips",
     "call_logs",
     "channel_credentials",
     "dialer_queue_items",
     "dialer_queues",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "twilio_call_sessions",
@@ -7275,12 +8140,17 @@
    "rpcs": [
     "get_dialer_queue_stats",
     "has_phone_consent",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "next_dialer_item",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "register_voice_recording_consent",
     "revoke_voice_recording_consent"
    ],
    "edges": [
     "dialer-queue-builder",
+    "ip-gate",
     "twilio-click-to-call"
    ],
    "canais_realtime": [],
@@ -7293,7 +8163,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -7356,11 +8226,14 @@
     "useAuth",
     "useCallback",
     "useCancelScheduledSend",
+    "useCheckIPStatus",
     "useContactSendProfile",
     "useContext",
     "useEffect",
     "useGlobalSendTimeStats",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useOptimizeSendTime",
@@ -7369,6 +8242,7 @@
     "useRef",
     "useScheduleOptimalSend",
     "useScheduledSends",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useToggleSendTimeOptimization",
@@ -7378,19 +8252,27 @@
    "hooks_locais": [
     "useAuth",
     "useCancelScheduledSend",
+    "useCheckIPStatus",
     "useContactSendProfile",
     "useGlobalSendTimeStats",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useOptimizeSendTime",
     "useScheduleOptimalSend",
     "useScheduledSends",
+    "useSecurityStats",
     "useToast",
     "useToggleSendTimeOptimization",
     "useTopSendTimeProfiles",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "contact_best_send_window",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "scheduled_sends",
     "send_time_profiles",
@@ -7398,9 +8280,14 @@
     "user_roles"
    ],
    "rpcs": [
-    "get_global_send_time_stats"
+    "get_global_send_time_stats",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
+    "ip-gate",
     "schedule-optimal-send",
     "send-time-optimizer"
    ],
@@ -7414,7 +8301,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -7536,6 +8423,7 @@
     "useAdminFeatureFlags",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateFeatureFlag",
     "useDeleteFeatureFlag",
@@ -7545,6 +8433,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -7553,6 +8443,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpdateFeatureFlag"
@@ -7560,28 +8451,43 @@
    "hooks_locais": [
     "useAdminFeatureFlags",
     "useAuth",
+    "useCheckIPStatus",
     "useCreateFeatureFlag",
     "useDeleteFeatureFlag",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useUpdateFeatureFlag"
    ],
    "tabelas": [
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [
     "experimental_ui"
    ],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -7601,6 +8507,7 @@
     "useAuth",
     "useBIDossierExport",
     "useCallback",
+    "useCheckIPStatus",
     "useClientBI",
     "useClientSearch",
     "useClientSeasonality",
@@ -7611,18 +8518,22 @@
     "useIdleTimeout",
     "useIndustryTrends",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
     "useBIDossierExport",
+    "useCheckIPStatus",
     "useClientBI",
     "useClientSearch",
     "useClientSeasonality",
@@ -7630,27 +8541,41 @@
     "useDebouncedValue",
     "useIdleTimeout",
     "useIndustryTrends",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "clients",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
+    "bi_benchmark_do_ramo",
+    "bi_empresas_do_ramo",
+    "bi_sazonalidade_do_ramo",
+    "bi_top_produtos_do_ramo",
     "get_client_seasonality",
     "get_client_top_products",
-    "get_industry_benchmark_stats",
-    "get_industry_seasonality",
-    "get_industry_top_products"
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "combobox"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 37
   },
   {
    "protegida": false,
@@ -7667,6 +8592,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useFollowUpAuditLogs",
@@ -7674,6 +8600,8 @@
     "useFollowUpSettings",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -7682,6 +8610,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useStageProbabilities",
     "useState",
     "useToast",
@@ -7689,28 +8618,43 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useFollowUpAuditLogs",
     "useFollowUpLeads",
     "useFollowUpSettings",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useStageProbabilities",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "follow_up_audit_logs",
     "follow_up_audit_view",
     "follow_up_settings",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "stage_probabilities",
     "tasks",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -7721,7 +8665,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -7964,38 +8908,57 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCollectibleBadges",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCollectibleBadges",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "collectible_badges",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "salesperson_badges"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -8015,12 +8978,15 @@
     "useArchiveNotification",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useDeleteNotification",
     "useEffect",
     "useIdleTimeout",
     "useInactiveDeals",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useMemo",
@@ -8032,6 +8998,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSendNotification",
     "useStageInactivityRules",
     "useState",
@@ -8040,32 +9007,46 @@
    "hooks_locais": [
     "useArchiveNotification",
     "useAuth",
+    "useCheckIPStatus",
     "useDeleteNotification",
     "useIdleTimeout",
     "useInactiveDeals",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useNotifications",
     "useReducedMotion",
+    "useSecurityStats",
     "useSendNotification",
     "useToast"
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "notifications",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "stage_inactivity_rules"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "mark_all_notifications_read",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "send_notification"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -8227,7 +9208,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -8351,7 +9332,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 50
   },
   {
    "protegida": false,
@@ -8429,6 +9410,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClientKanban",
     "useClients",
@@ -8442,6 +9424,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -8454,6 +9438,7 @@
     "useSalesData",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useState",
     "useSystemSoundSettings",
     "useToast",
@@ -8463,6 +9448,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClientKanban",
     "useClients",
@@ -8470,11 +9456,14 @@
     "useCreateTask",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useRetryMutation",
     "useSalesData",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSystemSoundSettings",
     "useToast",
     "useUpdateKanbanStatus",
@@ -8482,9 +9471,13 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "circuit_breaker_events",
     "client_portfolio",
     "clients",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "sales_with_markup",
@@ -8493,11 +9486,18 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "update_client_portfolio_status"
    ],
    "edges": [
+    "ip-gate",
     "publish-client-to-singu"
    ],
    "canais_realtime": [],
@@ -8510,7 +9510,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 57
   },
   {
    "protegida": false,
@@ -8529,6 +9529,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateRoutingRule",
     "useDeleteRoutingRule",
@@ -8536,6 +9537,8 @@
     "useIdleTimeout",
     "useLeadAssignments",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -8545,6 +9548,7 @@
     "useReducedMotion",
     "useRef",
     "useRoutingRules",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useToggleRoutingRule",
@@ -8553,25 +9557,40 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCreateRoutingRule",
     "useDeleteRoutingRule",
     "useIdleTimeout",
     "useLeadAssignments",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useRoutingRules",
+    "useSecurityStats",
     "useToast",
     "useToggleRoutingRule",
     "useUpdateRoutingRule",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
     "lead_assignments",
     "lead_routing_rules",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -8582,7 +9601,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -8645,7 +9664,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -8710,11 +9729,14 @@
     "useAllSalespeopleXP",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useGoalsDashboard",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -8723,6 +9745,7 @@
     "useReducedMotion",
     "useRef",
     "useSalespersonXP",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useXPHistory",
@@ -8731,31 +9754,47 @@
    "hooks_locais": [
     "useAllSalespeopleXP",
     "useAuth",
+    "useCheckIPStatus",
     "useGoalsDashboard",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useSalespersonXP",
+    "useSecurityStats",
     "useToast",
     "useXPHistory"
    ],
    "tabelas": [
     "app_config",
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "quota_attainment_predictions",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "salespeople",
     "salesperson_xp",
     "xp_history"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "admin",
     "manager"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -8779,6 +9818,7 @@
     "useAllSalespeopleXP",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useClients",
     "useContext",
     "useCreateActivity",
@@ -8789,6 +9829,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigate",
@@ -8801,6 +9843,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useSecurityStats",
     "useState",
     "useStreakRanking",
     "useTeamAchievementStats",
@@ -8819,14 +9862,18 @@
     "useActivityGoals",
     "useAllSalespeopleXP",
     "useAuth",
+    "useCheckIPStatus",
     "useClients",
     "useCreateActivity",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useSecurityStats",
     "useStreakRanking",
     "useTeamAchievementStats",
     "useToast",
@@ -8839,17 +9886,27 @@
     "activities",
     "activity_goals",
     "app_config",
+    "blocked_ips",
     "clients",
-    "sales",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales_goals",
     "salespeople",
     "salesperson_xp",
     "xp_history"
    ],
    "rpcs": [
-    "merge_clients"
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
+    "ip-gate",
     "publish-client-to-singu"
    ],
    "canais_realtime": [],
@@ -8858,7 +9915,7 @@
     "admin",
     "combobox"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 76
   },
   {
    "protegida": false,
@@ -8913,6 +9970,7 @@
     "useAuth",
     "useBriefingHistory",
     "useCallback",
+    "useCheckIPStatus",
     "useCommissionBonuses",
     "useContext",
     "useDeleteCommissionBonus",
@@ -8923,6 +9981,8 @@
     "useFeatureGate",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
@@ -8934,6 +9994,7 @@
     "useReducedMotion",
     "useRef",
     "useRunRateProjection",
+    "useSecurityStats",
     "useSessionManagement",
     "useState",
     "useToast",
@@ -8943,6 +10004,7 @@
    "hooks_locais": [
     "useAuth",
     "useBriefingHistory",
+    "useCheckIPStatus",
     "useCommissionBonuses",
     "useDeleteCommissionBonus",
     "useEligibleBonuses",
@@ -8950,10 +10012,13 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMfaEnforcement",
     "usePersonalAssistant",
     "useReducedMotion",
     "useRunRateProjection",
+    "useSecurityStats",
     "useSessionManagement",
     "useToast",
     "useUpsertCommissionBonus",
@@ -8962,11 +10027,15 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "blocked_ips",
     "commission_bonuses",
     "competitive_ranking",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "personal_assistant_briefings",
     "personal_assistant_nudges",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "sales_streaks",
@@ -8974,10 +10043,15 @@
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "refresh_session",
     "validate_session"
    ],
    "edges": [
+    "ip-gate",
     "personal-assistant-stream"
    ],
    "canais_realtime": [],
@@ -8994,7 +10068,7 @@
     "sdr",
     "user"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -9163,6 +10237,7 @@
     "useChannelCredentials",
     "useChannelInteractions",
     "useChannelStats",
+    "useCheckIPStatus",
     "useComposeEmail",
     "useContext",
     "useCreateChannelCredential",
@@ -9175,6 +10250,8 @@
     "useId",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMessageTemplates",
     "useMutation",
@@ -9185,6 +10262,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSendComposedEmail",
     "useState",
     "useTestChannelSend",
@@ -9196,37 +10274,51 @@
     "useChannelCredentials",
     "useChannelInteractions",
     "useChannelStats",
+    "useCheckIPStatus",
     "useComposeEmail",
     "useCreateChannelCredential",
     "useCreateTemplate",
     "useDeleteChannelCredential",
     "useDeleteTemplate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMessageTemplates",
     "useOutboundMessagesByDay",
     "useReducedMotion",
+    "useSecurityStats",
     "useSendComposedEmail",
     "useTestChannelSend",
     "useToast",
     "useToggleChannelCredential"
    ],
    "tabelas": [
+    "blocked_ips",
     "channel_credentials",
     "channel_interactions",
+    "ip_whitelist",
+    "login_attempts",
     "message_templates",
     "outbound_messages",
+    "rate_limit_logs",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
    "edges": [
     "ai-email-composer",
+    "ip-gate",
     "send-multichannel-message",
     "send-transactional-email"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 47
   },
   {
    "protegida": false,
@@ -9246,6 +10338,7 @@
     "useAuth",
     "useCallback",
     "useCelebrationEffects",
+    "useCheckIPStatus",
     "useContext",
     "useCreateNotificationPreference",
     "useDeleteNotification",
@@ -9253,6 +10346,8 @@
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useMemo",
@@ -9272,6 +10367,7 @@
     "useSaleNotificationAudits",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSendNotification",
     "useSoundSettings",
     "useState",
@@ -9285,10 +10381,13 @@
     "useAudio",
     "useAuth",
     "useCelebrationEffects",
+    "useCheckIPStatus",
     "useCreateNotificationPreference",
     "useDeleteNotification",
     "useDeleteNotificationPreference",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useNotificationPreferences",
@@ -9300,6 +10399,7 @@
     "useSaleNotificationAudits",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSendNotification",
     "useSoundSettings",
     "useToast",
@@ -9308,11 +10408,14 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "error_logs",
+    "ip_whitelist",
+    "login_attempts",
     "notification_preferences",
     "notifications",
+    "rate_limit_logs",
     "sale_notifications_audit",
-    "sales",
     "sales_goals",
     "salespeople",
     "sdr_alert_history",
@@ -9321,10 +10424,17 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "mark_all_notifications_read",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "send_notification"
    ],
    "edges": [
+    "ip-gate",
     "push-subscribe",
     "sdr-consecutive-alerts",
     "send-alert-notifications"
@@ -9340,7 +10450,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 58
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -9472,6 +10582,7 @@
     "useCadences",
     "useCallback",
     "useCancelCadence",
+    "useCheckIPStatus",
     "useCompleteCadenceTask",
     "useContext",
     "useConvertQuoteToSale",
@@ -9495,6 +10606,8 @@
     "useIdleTimeout",
     "useInvalidarRegras",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -9520,6 +10633,7 @@
     "useResumeCadence",
     "useSalvarRegraEscalonamento",
     "useSalvarRegraProtecao",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useState",
     "useToast",
@@ -9537,6 +10651,7 @@
     "useCadenceSteps",
     "useCadences",
     "useCancelCadence",
+    "useCheckIPStatus",
     "useCompleteCadenceTask",
     "useConvertQuoteToSale",
     "useCreateCadence",
@@ -9553,6 +10668,8 @@
     "useFormDraft",
     "useFunnelRules",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useOverrideQuoteApprovalFreeEmail",
     "usePauseCadence",
     "usePermissions",
@@ -9571,6 +10688,7 @@
     "useResumeCadence",
     "useSalvarRegraEscalonamento",
     "useSalvarRegraProtecao",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useToast",
     "useTodaysCadenceTasks",
@@ -9581,18 +10699,22 @@
     "useUploadQuoteApprovalEvidence"
    ],
    "tabelas": [
+    "blocked_ips",
     "cadence_ab_assignments",
     "cadence_ab_tests",
     "cadence_funnel_rules",
     "cadence_steps",
     "cadence_tasks",
     "cadences",
+    "ip_whitelist",
+    "login_attempts",
     "price_protection_rules",
     "pricing_rules",
     "products",
     "prospect_cadences",
     "quote_client_approval_evidence",
     "quotes",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "user_roles"
@@ -9602,10 +10724,15 @@
     "fn_convert_quote_to_sale",
     "get_auto_paused_count",
     "get_user_permissions",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "override_quote_approval_free_email",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "register_quote_client_approval"
    ],
    "edges": [
+    "ip-gate",
     "notify-quote-conversion",
     "send-quote-to-client"
    ],
@@ -9618,7 +10745,7 @@
     "manager",
     "status"
    ],
-   "arquivos_puxados": 71
+   "arquivos_puxados": 75
   },
   {
    "protegida": false,
@@ -9633,14 +10760,18 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAllSalespeopleXP",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCollectibleBadges",
     "useContext",
     "useEffect",
     "useGamifiedProfile",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMeuHistoricoDeLiga",
     "useMutation",
@@ -9650,39 +10781,63 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSalespersonXP",
+    "useSecurityStats",
     "useState",
     "useToast",
-    "useUpdateOwnProfile"
+    "useUpdateOwnProfile",
+    "useXPHistory",
+    "useXpConfig"
    ],
    "hooks_locais": [
+    "useAllSalespeopleXP",
     "useAuth",
+    "useCheckIPStatus",
     "useCollectibleBadges",
     "useGamifiedProfile",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMeuHistoricoDeLiga",
     "useReducedMotion",
+    "useSalespersonXP",
+    "useSecurityStats",
     "useToast",
-    "useUpdateOwnProfile"
+    "useUpdateOwnProfile",
+    "useXPHistory"
    ],
    "tabelas": [
+    "app_config",
+    "blocked_ips",
     "collectible_badges",
+    "ip_whitelist",
     "kudos",
     "league_history",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "sales_streaks",
     "salespeople",
     "salesperson_badges",
     "salesperson_leagues",
-    "weekly_matchups"
+    "salesperson_xp",
+    "weekly_matchups",
+    "xp_history"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "update_own_profile"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,
@@ -9749,6 +10904,7 @@
     "useCalculateLeadScores",
     "useCallback",
     "useCancelCadence",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClientPhonesByIds",
     "useClients",
@@ -9780,6 +10936,8 @@
     "useLeadScoreExplanation",
     "useLeadScores",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMotivoDePerda",
     "useMoveDeal",
@@ -9810,6 +10968,7 @@
     "useSalespeople",
     "useSalespeopleList",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSensor",
     "useSensors",
     "useSkipCadenceTask",
@@ -9848,6 +11007,7 @@
     "useCadences",
     "useCalculateLeadScores",
     "useCancelCadence",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClientPhonesByIds",
     "useClients",
@@ -9872,6 +11032,8 @@
     "useIndexEntity",
     "useLeadScoreExplanation",
     "useLeadScores",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMotivoDePerda",
     "useMoveDeal",
     "useMoveDealMultiPipeline",
@@ -9894,6 +11056,7 @@
     "useSalespeople",
     "useSalespeopleList",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useSkipCadenceTask",
     "useStageProbabilities",
     "useStageProbabilityRpc",
@@ -9912,6 +11075,7 @@
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "cadence_ab_assignments",
     "cadence_ab_tests",
     "cadence_funnel_rules",
@@ -9925,15 +11089,18 @@
     "deal_stage_history",
     "deal_stakeholders",
     "icp_data",
+    "ip_whitelist",
     "lead_churn_risk",
     "lead_score_explanations",
     "lead_score_history",
+    "login_attempts",
     "pipeline_stages",
     "pipelines",
     "playbook_items",
     "playbook_progress",
     "playbooks",
     "prospect_cadences",
+    "rate_limit_logs",
     "revenue_forecast_view",
     "sales",
     "sales_goals",
@@ -9947,18 +11114,25 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
     "bulk_transition_sale_status",
     "bulk_update_deal_stages",
     "enroll_quote_in_cadence",
+    "fn_commission_rates_for_salespeople",
     "get_auto_paused_count",
     "get_current_salesperson_id",
     "get_stage_probability",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "transition_sale_status"
    ],
    "edges": [
     "deal-probability",
     "detect-at-risk-deals",
+    "ip-gate",
     "predictive-scoring-explain",
     "publish-client-to-singu"
    ],
@@ -9975,7 +11149,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 133
+   "arquivos_puxados": 135
   },
   {
    "protegida": false,
@@ -10124,6 +11298,8 @@
     "salespeople"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
     "route_unassigned_client_portfolio",
     "update_client_portfolio_status"
    ],
@@ -10226,7 +11402,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -10243,6 +11419,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateProduct",
     "useDeleteProduct",
@@ -10254,6 +11431,8 @@
     "useIdleTimeout",
     "useLancarAjusteDeEstoque",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -10264,6 +11443,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUpdateProduct",
@@ -10271,27 +11451,42 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCreateProduct",
     "useDeleteProduct",
     "useHistoricoDeEstoque",
     "useIdleTimeout",
     "useLancarAjusteDeEstoque",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "usePagination",
     "useProducts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useUpdateProduct",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "product_stock_log",
     "products",
+    "rate_limit_logs",
     "salespeople",
     "stock_movements",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -10304,7 +11499,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -10326,6 +11521,7 @@
     "useCalmMode",
     "useChampionsHistory",
     "useCheckAndAwardStreakMilestone",
+    "useCheckIPStatus",
     "useContext",
     "useCurrentStreak",
     "useDailyBriefing",
@@ -10334,6 +11530,8 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useMyCareer",
@@ -10350,6 +11548,7 @@
     "useRaceWhatIf",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useSessionDuration",
     "useState",
     "useStreakAchievements",
@@ -10361,12 +11560,15 @@
     "useCalmMode",
     "useChampionsHistory",
     "useCheckAndAwardStreakMilestone",
+    "useCheckIPStatus",
     "useCurrentStreak",
     "useDailyBriefing",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMyCareer",
     "useMyRaceCar",
     "useNextBestActionQuery",
@@ -10378,6 +11580,7 @@
     "useRaceViewTelemetry",
     "useRaceWhatIf",
     "useReducedMotion",
+    "useSecurityStats",
     "useSessionDuration",
     "useStreakAchievements",
     "useToast",
@@ -10385,22 +11588,31 @@
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "daily_streak_achievements",
     "error_logs",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "page_analytics",
     "race_cars",
     "race_leaderboard_view",
     "race_seasons",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
     "calculate_daily_challenge_streak",
-    "claim_streak_achievements"
+    "claim_streak_achievements",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
+    "ip-gate",
     "next-best-action"
    ],
    "canais_realtime": [],
@@ -10417,7 +11629,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 51
+   "arquivos_puxados": 55
   },
   {
    "protegida": false,
@@ -10436,9 +11648,12 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useMyCareer",
@@ -10446,30 +11661,46 @@
     "useQuery",
     "useQueryClient",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMyCareer",
     "useMyRaceCar",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "race_cars",
     "race_leaderboard_view",
     "race_seasons",
+    "rate_limit_logs",
     "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "list"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -10492,6 +11723,7 @@
     "useCalmMode",
     "useCapturarSnapshotDaArena",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useContext",
     "useCountUp",
     "useDailyRaceCheckin",
@@ -10504,6 +11736,8 @@
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
@@ -10542,6 +11776,7 @@
     "useReducedMotion",
     "useRef",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useSnapshotsDaArena",
     "useStartRaceSeason",
@@ -10556,6 +11791,7 @@
     "useCalmMode",
     "useCapturarSnapshotDaArena",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useCountUp",
     "useDailyRaceCheckin",
     "useFeatureFlag",
@@ -10564,6 +11800,8 @@
     "useGhostCar",
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -10597,6 +11835,7 @@
     "useRaceViewTelemetry",
     "useReducedMotion",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useSnapshotsDaArena",
     "useStartRaceSeason",
@@ -10606,7 +11845,10 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "page_analytics",
     "race_badges",
     "race_cars",
@@ -10623,15 +11865,21 @@
     "race_teams",
     "race_user_daily_checkins",
     "race_user_preferences",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "register_race_daily_checkin"
    ],
    "edges": [
     "collect-race-powerup",
+    "ip-gate",
     "race-commentary",
     "start-race-season"
    ],
@@ -10659,7 +11907,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 178
+   "arquivos_puxados": 182
   },
   {
    "protegida": false,
@@ -10678,9 +11926,12 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useMyRaceCar",
@@ -10690,30 +11941,45 @@
     "useRaceUnlocks",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUnlockRaceItem"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMyRaceCar",
     "useRaceLeaderboard",
     "useRaceUnlocks",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useUnlockRaceItem"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "race_cars",
     "race_leaderboard_view",
     "race_unlocks",
+    "rate_limit_logs",
     "salespeople"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "unlock_race_item"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -10722,7 +11988,7 @@
     "listitem",
     "presentation"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -10745,6 +12011,7 @@
     "useCalmMode",
     "useCapturarSnapshotDaArena",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useContext",
     "useCountUp",
     "useDailyRaceCheckin",
@@ -10757,6 +12024,8 @@
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
@@ -10795,6 +12064,7 @@
     "useReducedMotion",
     "useRef",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useSnapshotsDaArena",
     "useStartRaceSeason",
@@ -10809,6 +12079,7 @@
     "useCalmMode",
     "useCapturarSnapshotDaArena",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useCountUp",
     "useDailyRaceCheckin",
     "useFeatureFlag",
@@ -10817,6 +12088,8 @@
     "useGhostCar",
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -10850,6 +12123,7 @@
     "useRaceViewTelemetry",
     "useReducedMotion",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useSnapshotsDaArena",
     "useStartRaceSeason",
@@ -10859,7 +12133,10 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "page_analytics",
     "race_badges",
     "race_cars",
@@ -10876,15 +12153,21 @@
     "race_teams",
     "race_user_daily_checkins",
     "race_user_preferences",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "register_race_daily_checkin"
    ],
    "edges": [
     "collect-race-powerup",
+    "ip-gate",
     "race-commentary",
     "start-race-season"
    ],
@@ -10912,7 +12195,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 178
+   "arquivos_puxados": 182
   },
   {
    "protegida": false,
@@ -10927,8 +12210,7 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
-    "useEffect",
-    "useState"
+    "useEffect"
    ],
    "hooks_locais": [],
    "tabelas": [
@@ -10960,6 +12242,7 @@
     "useCallback",
     "useCalmMode",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useContext",
     "useCountUp",
     "useDailyRaceCheckin",
@@ -10972,6 +12255,8 @@
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
@@ -11008,6 +12293,7 @@
     "useReducedMotion",
     "useRef",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useState",
@@ -11019,6 +12305,7 @@
     "useAuth",
     "useCalmMode",
     "useChampionsHistory",
+    "useCheckIPStatus",
     "useCountUp",
     "useDailyRaceCheckin",
     "useFeatureFlag",
@@ -11027,6 +12314,8 @@
     "useGhostCar",
     "useIdleTimeout",
     "useLeaderTakeoverDetector",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMeusCheckinsDaArena",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -11058,6 +12347,7 @@
     "useRaceViewTelemetry",
     "useReducedMotion",
     "useScreenShake",
+    "useSecurityStats",
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useToast",
@@ -11065,7 +12355,10 @@
     "useUpsertScoringRule"
    ],
    "tabelas": [
+    "blocked_ips",
     "feature_flags",
+    "ip_whitelist",
+    "login_attempts",
     "page_analytics",
     "race_badges",
     "race_cars",
@@ -11080,13 +12373,19 @@
     "race_teams",
     "race_user_daily_checkins",
     "race_user_preferences",
+    "rate_limit_logs",
     "sales",
     "salespeople"
    ],
    "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "register_race_daily_checkin"
    ],
    "edges": [
+    "ip-gate",
     "race-commentary",
     "start-race-season"
    ],
@@ -11108,7 +12407,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 171
+   "arquivos_puxados": 175
   },
   {
    "protegida": false,
@@ -11159,7 +12458,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -11206,7 +12505,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -11592,10 +12891,13 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -11604,30 +12906,45 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "daily_metrics",
+    "ip_whitelist",
+    "login_attempts",
     "notification_preferences",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "salespeople"
    ],
    "rpcs": [
-    "get_active_salespeople"
+    "get_active_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -11689,6 +13006,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCohortAnalyses",
     "useCohortRetention",
     "useContext",
@@ -11696,41 +13014,58 @@
     "useDeleteCohortAnalysis",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
     "useRef",
     "useSaveCohortAnalysis",
+    "useSecurityStats",
     "useState",
     "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCohortAnalyses",
     "useCohortRetention",
     "useCountUp",
     "useDeleteCohortAnalysis",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useSaveCohortAnalysis",
+    "useSecurityStats",
     "useToast"
    ],
    "tabelas": [
+    "blocked_ips",
     "clients",
     "cohort_analyses",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople"
    ],
    "rpcs": [
-    "compute_cohort_retention"
+    "compute_cohort_retention",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -11787,11 +13122,14 @@
     "useAuth",
     "useBackNavigation",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCountUp",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkupMinSamplePreference",
     "useMemo",
     "useMonthlySalesSummary",
@@ -11801,6 +13139,7 @@
     "useQueryClient",
     "useRef",
     "useSalesReport",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUserRoles"
@@ -11808,24 +13147,39 @@
    "hooks_locais": [
     "useAuth",
     "useBackNavigation",
+    "useCheckIPStatus",
     "useCountUp",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkupMinSamplePreference",
     "useMonthlySalesSummary",
     "useSalesReport",
+    "useSecurityStats",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "monthly_sales_summary",
     "page_analytics",
+    "rate_limit_logs",
     "sales_with_markup",
     "salespeople",
     "salespeople_public",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -11840,7 +13194,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -11912,7 +13266,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -11969,6 +13323,7 @@
     "useBriefingHistory",
     "useBuyingCommittee",
     "useCallback",
+    "useCheckIPStatus",
     "useCommitteeCoverage",
     "useCommitteeCoverageHistory",
     "useComputeAccuracy",
@@ -12001,6 +13356,8 @@
     "useLeadAssignment",
     "useLeadAssignments",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMinePatterns",
     "useMutation",
@@ -12028,6 +13385,7 @@
     "useRunPipelineInspection",
     "useRunQuotaPrediction",
     "useRunWinCalibration",
+    "useSecurityStats",
     "useSnapshotForecast",
     "useState",
     "useToast",
@@ -12047,6 +13405,7 @@
     "useAuth",
     "useBriefingHistory",
     "useBuyingCommittee",
+    "useCheckIPStatus",
     "useCommitteeCoverage",
     "useCommitteeCoverageHistory",
     "useComputeAccuracy",
@@ -12076,6 +13435,8 @@
     "useLatestBriefing",
     "useLeadAssignment",
     "useLeadAssignments",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMinePatterns",
     "usePermissions",
     "usePipelinePulse",
@@ -12096,6 +13457,7 @@
     "useRunPipelineInspection",
     "useRunQuotaPrediction",
     "useRunWinCalibration",
+    "useSecurityStats",
     "useSnapshotForecast",
     "useToast",
     "useToggleRoutingRule",
@@ -12108,6 +13470,7 @@
     "useWinProbabilityCalibration"
    ],
    "tabelas": [
+    "blocked_ips",
     "buying_committee_members",
     "committee_coverage_history",
     "conversation_analyses",
@@ -12124,13 +13487,16 @@
     "forecast_accuracy",
     "forecast_confidence_scores",
     "forecast_deal_contributions",
+    "ip_whitelist",
     "lead_assignments",
     "lead_routing_rules",
+    "login_attempts",
     "qbr_reports",
     "quota_attainment_actions",
     "quota_attainment_alerts",
     "quota_attainment_forecasts",
     "quota_attainment_predictions",
+    "rate_limit_logs",
     "revenue_forecasts",
     "sales",
     "salespeople",
@@ -12143,7 +13509,11 @@
    ],
    "rpcs": [
     "compute_pipeline_inspection",
-    "get_user_permissions"
+    "get_user_permissions",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "analyze-conversation",
@@ -12156,6 +13526,7 @@
     "extract-deal-stakeholders",
     "generate-executive-briefing",
     "generate-revenue-forecast",
+    "ip-gate",
     "mine-win-loss-patterns",
     "pipeline-pulse-aggregator",
     "predict-deal-velocity",
@@ -12171,7 +13542,7 @@
     "closer",
     "manager"
    ],
-   "arquivos_puxados": 160
+   "arquivos_puxados": 162
   },
   {
    "protegida": false,
@@ -12190,9 +13561,12 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkCoverageRecommendation",
     "useMemo",
     "useMutation",
@@ -12202,30 +13576,45 @@
     "useRef",
     "useRevOpsHub",
     "useRunPipelineCoverage",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkCoverageRecommendation",
     "usePipelineCoverage",
     "useRevOpsHub",
     "useRunPipelineCoverage",
+    "useSecurityStats",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
     "pipeline_coverage_recommendations",
     "pipeline_coverage_snapshots",
+    "rate_limit_logs",
     "salespeople",
     "salespeople_public",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
    "edges": [
     "analyze-pipeline-coverage",
+    "ip-gate",
     "revops-hub"
    ],
    "canais_realtime": [],
@@ -12238,7 +13627,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -12309,6 +13698,7 @@
     "useAssetsEfficiency",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useContext",
     "useCreateAsset",
@@ -12318,6 +13708,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLogAssetUsage",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useMemo",
@@ -12331,6 +13723,7 @@
     "useRestoreAsset",
     "useRetryMutation",
     "useSalesData",
+    "useSecurityStats",
     "useSendNotification",
     "useState",
     "useSystemSoundSettings",
@@ -12346,6 +13739,7 @@
     "useAssetEfficiency",
     "useAssetsEfficiency",
     "useAuth",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useCreateAsset",
     "useDeleteNotification",
@@ -12353,6 +13747,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLogAssetUsage",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useNotifications",
@@ -12360,6 +13756,7 @@
     "useRestoreAsset",
     "useRetryMutation",
     "useSalesData",
+    "useSecurityStats",
     "useSendNotification",
     "useSystemSoundSettings",
     "useToast",
@@ -12369,10 +13766,15 @@
    ],
    "tabelas": [
     "asset_usage_logs",
+    "blocked_ips",
     "circuit_breaker_events",
+    "ip_whitelist",
+    "login_attempts",
     "notifications",
+    "playbook_items",
     "playbook_progress",
     "playbooks",
+    "rate_limit_logs",
     "sales",
     "sales_enablement_assets",
     "sales_with_markup",
@@ -12382,10 +13784,16 @@
    "rpcs": [
     "calculate_asset_efficiency",
     "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
     "mark_all_notifications_read",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
     "send_notification"
    ],
-   "edges": [],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -12396,7 +13804,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 51
   },
   {
    "protegida": true,
@@ -12496,6 +13904,7 @@
     "verify_mfa_code"
    ],
    "edges": [
+    "ip-gate",
     "mfa-sms-code"
    ],
    "canais_realtime": [],
@@ -12503,7 +13912,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -12521,6 +13930,7 @@
     "useAuth",
     "useCallback",
     "useCancelScheduledSend",
+    "useCheckIPStatus",
     "useContactSendProfile",
     "useContext",
     "useCreateSequence",
@@ -12537,6 +13947,8 @@
     "useGlobalSendTimeStats",
     "useIdleTimeout",
     "useInboundReplyEvents",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useOptimizeSendTime",
@@ -12549,6 +13961,7 @@
     "useResumeEnrollment",
     "useScheduleOptimalSend",
     "useScheduledSends",
+    "useSecurityStats",
     "useSequence",
     "useSequenceEnrollments",
     "useSequenceSteps",
@@ -12569,6 +13982,7 @@
    "hooks_locais": [
     "useAuth",
     "useCancelScheduledSend",
+    "useCheckIPStatus",
     "useContactSendProfile",
     "useCreateSequence",
     "useDebouncedValue",
@@ -12583,6 +13997,8 @@
     "useGlobalSendTimeStats",
     "useIdleTimeout",
     "useInboundReplyEvents",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useOptimizeSendTime",
     "useOutboundMessages",
     "usePromoteSequenceWinners",
@@ -12590,6 +14006,7 @@
     "useResumeEnrollment",
     "useScheduleOptimalSend",
     "useScheduledSends",
+    "useSecurityStats",
     "useSequence",
     "useSequenceEnrollments",
     "useSequenceSteps",
@@ -12607,6 +14024,7 @@
     "useUpsertStepVariant"
    ],
    "tabelas": [
+    "blocked_ips",
     "channel_credentials",
     "clients",
     "contact_best_send_window",
@@ -12614,7 +14032,10 @@
     "engagement_score_history",
     "engagement_score_leaderboard",
     "inbound_reply_events",
+    "ip_whitelist",
+    "login_attempts",
     "outbound_messages",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "scheduled_sends",
@@ -12627,11 +14048,16 @@
    ],
    "rpcs": [
     "declare_step_winner",
-    "get_global_send_time_stats"
+    "get_global_send_time_stats",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "ai-email-composer",
     "engagement-score-recompute",
+    "ip-gate",
     "schedule-optimal-send",
     "send-multichannel-message",
     "send-time-optimizer",
@@ -12642,7 +14068,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 72
+   "arquivos_puxados": 76
   },
   {
    "protegida": false,
@@ -12718,6 +14144,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCompleteTask",
@@ -12732,6 +14159,8 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkDealsReviewed",
     "useMemo",
     "useMutation",
@@ -12748,6 +14177,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSearchParams",
+    "useSecurityStats",
     "useSensor",
     "useSensors",
     "useSortable",
@@ -12762,6 +14192,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCircuitBreaker",
     "useClients",
     "useCompleteTask",
@@ -12769,6 +14200,8 @@
     "useCreateTask",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkDealsReviewed",
     "useNextBestAction",
     "useNextBestActionQuery",
@@ -12777,6 +14210,7 @@
     "useSalesData",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSecurityStats",
     "useStagnantDeals",
     "useSystemSoundSettings",
     "useToast",
@@ -12787,9 +14221,13 @@
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "circuit_breaker_events",
     "clients",
     "error_logs",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "sales_goals",
     "sales_with_markup",
@@ -12798,11 +14236,18 @@
     "user_roles"
    ],
    "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
     "get_current_salesperson_id",
-    "merge_clients"
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "merge_clients",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "create-stagnant-tasks",
+    "ip-gate",
     "next-best-action",
     "publish-client-to-singu"
    ],
@@ -12817,7 +14262,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 73
   },
   {
    "protegida": false,
@@ -12982,13 +14427,15 @@
     "useUpdateTeam"
    ],
    "tabelas": [
-    "sales",
     "sales_goals",
     "salespeople",
     "team_closers",
     "teams"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -13124,6 +14571,7 @@
     "useAuth",
     "useCallback",
     "useCelebration",
+    "useCheckIPStatus",
     "useContext",
     "useCountUp",
     "useDirtyFields",
@@ -13133,12 +14581,15 @@
     "useGamificationData",
     "useId",
     "useIdleTimeout",
+    "useInviteUser",
     "useJoinLeague",
     "useLeagueCatalog",
     "useLeagueEnrollment",
     "useLeagues",
     "useLevelUpCelebration",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkRankingNotificationRead",
     "useMemo",
     "useMutation",
@@ -13153,12 +14604,14 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useSecurityStats",
     "useSendRankingNotifications",
     "useSoundSettings",
     "useState",
     "useToast",
     "useUnsavedDialogGuard",
     "useUpdateSalesperson",
+    "useUserRoles",
     "useXPHistory",
     "useXpConfig"
    ],
@@ -13167,15 +14620,19 @@
     "useAudio",
     "useAuth",
     "useCelebration",
+    "useCheckIPStatus",
     "useCountUp",
     "useDirtyFields",
     "useGamificationData",
     "useIdleTimeout",
+    "useInviteUser",
     "useJoinLeague",
     "useLeagueCatalog",
     "useLeagueEnrollment",
     "useLeagues",
     "useLevelUpCelebration",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMarkRankingNotificationRead",
     "useMyRankingNotification",
     "useRecordAchievement",
@@ -13183,37 +14640,55 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useSecurityStats",
     "useSendRankingNotifications",
     "useSoundSettings",
     "useToast",
     "useUnsavedDialogGuard",
     "useUpdateSalesperson",
+    "useUserRoles",
     "useXPHistory"
    ],
    "tabelas": [
     "achievements",
     "app_config",
+    "blocked_ips",
+    "ip_whitelist",
     "league_members",
     "leagues",
+    "login_attempts",
     "ranking_notifications",
-    "sales",
+    "rate_limit_logs",
     "sales_goals",
     "salespeople",
     "salesperson_xp",
+    "user_roles",
     "xp_history"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "bi_vendas_por_status",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
    "edges": [
+    "admin-invite-user",
+    "ip-gate",
     "notify-ranking-position"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "admin",
     "closer",
     "hybrid",
+    "manager",
+    "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 75
   },
   {
    "protegida": false,
@@ -13230,10 +14705,13 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -13242,31 +14720,47 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useToast",
     "useVictoryFeed"
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useReducedMotion",
+    "useSecurityStats",
     "useToast",
     "useVictoryFeed"
    ],
    "tabelas": [
+    "blocked_ips",
     "feed_comments",
     "feed_reactions",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "victory_feed"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -13285,6 +14779,7 @@
    "hooks": [
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useCreateWebhook",
     "useCreateWebhookAllowedDomain",
@@ -13293,6 +14788,8 @@
     "useEffect",
     "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -13302,6 +14799,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSecurityStats",
     "useState",
     "useTestWebhook",
     "useToast",
@@ -13313,13 +14811,17 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useCreateWebhook",
     "useCreateWebhookAllowedDomain",
     "useDeleteWebhook",
     "useDeleteWebhookAllowedDomain",
     "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "usePermissions",
     "useReducedMotion",
+    "useSecurityStats",
     "useTestWebhook",
     "useToast",
     "useUpdateWebhook",
@@ -13329,6 +14831,10 @@
     "useWebhooks"
    ],
    "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "salespeople",
     "user_roles",
     "webhook_allowed_domains",
@@ -13337,10 +14843,15 @@
     "webhooks"
    ],
    "rpcs": [
-    "get_user_permissions"
+    "get_user_permissions",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "dispatch-webhook",
+    "ip-gate",
     "stress-test-contracts"
    ],
    "canais_realtime": [],
@@ -13349,7 +14860,7 @@
     "admin",
     "manager"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 37
   },
   {
    "protegida": false,
@@ -13370,6 +14881,7 @@
     "useAtRiskSettings",
     "useAuth",
     "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useDealTimeline",
     "useDebouncedValue",
@@ -13387,6 +14899,8 @@
     "useInsightsImpact",
     "useLatestReplayAuditByDeadLetters",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -13405,6 +14919,7 @@
     "useScriptABTest",
     "useSearchParams",
     "useSeasonComparison",
+    "useSecurityStats",
     "useSensor",
     "useSensors",
     "useSentimentTrend",
@@ -13450,6 +14965,7 @@
     "useAtRiskFromPatterns",
     "useAtRiskSettings",
     "useAuth",
+    "useCheckIPStatus",
     "useDealTimeline",
     "useDebouncedValue",
     "useDeleteWinLossView",
@@ -13463,6 +14979,8 @@
     "useInsightTaskCreation",
     "useInsightsImpact",
     "useLatestReplayAuditByDeadLetters",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useNextBestWinLossDeal",
     "usePreviousKpisComputed",
     "usePreviousPeriodKpis",
@@ -13473,6 +14991,7 @@
     "useSaveWinLossView",
     "useScriptABTest",
     "useSeasonComparison",
+    "useSecurityStats",
     "useSentimentTrend",
     "useToast",
     "useUnsavedDialogGuard",
@@ -13510,10 +15029,14 @@
    ],
    "tabelas": [
     "activities",
+    "blocked_ips",
     "call_insights",
     "deal_chat_history",
     "deal_outcomes",
     "deal_stage_history",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
     "sales",
     "salespeople",
     "salespeople_public",
@@ -13532,12 +15055,17 @@
     "winloss_webhook_subscriptions"
    ],
    "rpcs": [
-    "create_winloss_webhook_subscription"
+    "create_winloss_webhook_subscription",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
    ],
    "edges": [
     "analyze-win-loss",
     "detect-winloss-at-risk",
     "export-winloss-pdf",
+    "ip-gate",
     "mine-win-loss-patterns",
     "winloss-webhook-replay",
     "winloss-webhook-replay-batch"
@@ -13567,7 +15095,7 @@
     "table",
     "toolbar"
    ],
-   "arquivos_puxados": 180
+   "arquivos_puxados": 182
   },
   {
    "protegida": false,

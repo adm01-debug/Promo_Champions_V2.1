@@ -2,25 +2,91 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 182,
+ "total": 187,
  "verify_jwt_false": [
+  "access-denied-alerts",
+  "account-engagement-aggregator",
+  "aggregate-coaching-scorecard",
+  "ai-email-composer",
+  "analyze-call",
+  "analyze-conversation",
+  "analyze-conversation-metrics",
+  "analyze-objection-handling",
+  "analyze-question-quality",
+  "analyze-sentiment-timeline",
+  "analyze-skill-gaps",
+  "analyze-stage-conversion",
+  "analyze-win-loss",
+  "auto-enroll-cadence",
+  "automation-suggestions",
+  "behavioral-analysis",
   "bitrix24-oauth",
+  "bitrix24-sync",
+  "broadcast-sale-notification",
+  "calculate-deal-health",
   "campaign-health-alert",
   "check-v4-callback-alerts",
+  "coaching-intelligence",
+  "coaching-session-prep",
+  "collect-race-powerup",
+  "create-stagnant-tasks",
   "credit-dispatch",
   "cron-failure-alerter",
+  "csat-ces-trigger",
+  "csp-report",
+  "deal-probability",
   "deal-risk-digest",
+  "demand-forecast",
+  "detect-at-risk-deals",
   "detect-client-churn-alerts",
+  "detect-coaching-opportunities",
+  "detect-competitor-mentions",
+  "detect-critical-moments",
+  "detect-stuck-deals",
+  "detect-winloss-at-risk",
+  "dialer-queue-builder",
+  "diarize-call-recording",
+  "dispatch-webhook",
+  "dispatch-webhook-retry",
   "edge-retry-threshold-alert",
   "email-bulk-retry",
+  "email-bulk-send",
+  "email-composer-bulk",
+  "email-engagement-scorer",
   "email-unsubscribe",
+  "engagement-score-recompute",
+  "enrich-lead",
+  "error-log-alerter",
+  "execute-workflow",
+  "expansion-detector",
+  "export-winloss-pdf",
+  "external-db-bridge",
+  "extract-coaching-actions",
+  "extract-committee-from-call",
+  "forecast-narrative",
+  "generate-executive-briefing",
   "generate-urgent-client-tasks",
   "health",
+  "helpdesk-sync",
   "inbound-email-webhook",
+  "ip-gate",
   "log-web-vitals",
+  "mfa-sms-code",
+  "mine-win-loss-patterns",
   "multichannel-status-webhook",
+  "next-best-action",
+  "notify-quote-conversion",
+  "notify-ranking-position",
   "notify-v4-quote-status",
+  "onboarding-launcher",
+  "pipeline-pulse-aggregator",
+  "predict-deal-velocity",
+  "predictive-intelligence",
+  "predictive-scoring-explain",
+  "process-cadence-tasks",
   "process-call-recording-ingest",
+  "process-race-event",
+  "race-commentary",
   "ranking-api",
   "receive-catalog-sync",
   "receive-credit-decision",
@@ -28,11 +94,21 @@
   "receive-quote-sync",
   "receive-quote-webhook",
   "report-embed-public",
+  "revenue-forecast-ai",
+  "semantic-search-universal",
+  "send-alert-notifications",
+  "sequence-runner",
+  "start-race-season",
   "supply-dispatch",
   "twilio-call-status",
   "twilio-call-twiml",
+  "visual-search",
+  "wal-health-alert",
   "webhook-outbox-drain",
-  "whatsapp-inbound-webhook"
+  "whatsapp-inbound-webhook",
+  "winloss-webhook-dispatcher",
+  "winloss-webhook-drain",
+  "winloss-webhook-health-monitor"
  ],
  "shared": [
   "supabase/functions/_shared/ai-gateway.ts",
@@ -59,10 +135,14 @@
   "supabase/functions/_shared/cron-job-auth.ts",
   "supabase/functions/_shared/cron-request-auth.ts",
   "supabase/functions/_shared/cron-request-auth_test.ts",
+  "supabase/functions/_shared/csp-report.ts",
+  "supabase/functions/_shared/csp-report_test.ts",
   "supabase/functions/_shared/deal-probability-calc.ts",
   "supabase/functions/_shared/deal-probability-calc_test.ts",
   "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
   "supabase/functions/_shared/edge_tables_lint_test.ts",
+  "supabase/functions/_shared/error-log-aggregate.ts",
+  "supabase/functions/_shared/error-log-aggregate_test.ts",
   "supabase/functions/_shared/fetch-with-timeout.ts",
   "supabase/functions/_shared/file-signature.ts",
   "supabase/functions/_shared/file-signature_test.ts",
@@ -131,7 +211,7 @@
    "entrada": "supabase/functions/access-denied-alerts/index.ts",
    "arquivos": 2,
    "linhas": 482,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -178,7 +258,7 @@
    "entrada": "supabase/functions/account-engagement-aggregator/index.ts",
    "arquivos": 1,
    "linhas": 135,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -290,11 +370,42 @@
    "testes": 0
   },
   {
+   "nome": "admin-invite-user",
+   "entrada": "supabase/functions/admin-invite-user/index.ts",
+   "arquivos": 1,
+   "linhas": 132,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "user_roles"
+   ],
+   "rpcs": [],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "request-id.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/hooks/admin/useInviteUser.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "aggregate-coaching-scorecard",
    "entrada": "supabase/functions/aggregate-coaching-scorecard/index.ts",
    "arquivos": 3,
    "linhas": 496,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -425,7 +536,7 @@
    "entrada": "supabase/functions/ai-email-composer/index.ts",
    "arquivos": 1,
    "linhas": 293,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -468,7 +579,7 @@
    "entrada": "supabase/functions/analyze-call/index.ts",
    "arquivos": 1,
    "linhas": 142,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -507,7 +618,7 @@
    "entrada": "supabase/functions/analyze-conversation/index.ts",
    "arquivos": 1,
    "linhas": 147,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -543,7 +654,7 @@
    "entrada": "supabase/functions/analyze-conversation-metrics/index.ts",
    "arquivos": 1,
    "linhas": 151,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -575,7 +686,7 @@
    "entrada": "supabase/functions/analyze-objection-handling/index.ts",
    "arquivos": 1,
    "linhas": 408,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -654,7 +765,7 @@
    "entrada": "supabase/functions/analyze-question-quality/index.ts",
    "arquivos": 1,
    "linhas": 193,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -687,7 +798,7 @@
    "entrada": "supabase/functions/analyze-sentiment-timeline/index.ts",
    "arquivos": 1,
    "linhas": 267,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -724,7 +835,7 @@
    "entrada": "supabase/functions/analyze-skill-gaps/index.ts",
    "arquivos": 1,
    "linhas": 328,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -766,7 +877,7 @@
    "entrada": "supabase/functions/analyze-stage-conversion/index.ts",
    "arquivos": 1,
    "linhas": 362,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -811,7 +922,7 @@
    "entrada": "supabase/functions/analyze-win-loss/index.ts",
    "arquivos": 1,
    "linhas": 296,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -855,7 +966,7 @@
    "entrada": "supabase/functions/auto-enroll-cadence/index.ts",
    "arquivos": 1,
    "linhas": 247,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -933,7 +1044,7 @@
    "entrada": "supabase/functions/automation-suggestions/index.ts",
    "arquivos": 1,
    "linhas": 170,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -967,7 +1078,7 @@
    "entrada": "supabase/functions/behavioral-analysis/index.ts",
    "arquivos": 1,
    "linhas": 180,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1049,8 +1160,8 @@
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 4,
-   "linhas": 1383,
-   "verify_jwt": true,
+   "linhas": 1423,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1065,6 +1176,7 @@
    "rpcs": [
     "is_admin_or_manager",
     "release_edge_job_lock",
+    "transition_sale_status",
     "try_edge_job_lock"
    ],
    "env": [
@@ -1101,7 +1213,7 @@
    "entrada": "supabase/functions/broadcast-sale-notification/index.ts",
    "arquivos": 1,
    "linhas": 265,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1181,7 +1293,7 @@
    "entrada": "supabase/functions/calculate-deal-health/index.ts",
    "arquivos": 1,
    "linhas": 473,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1495,7 +1607,7 @@
    "entrada": "supabase/functions/coaching-intelligence/index.ts",
    "arquivos": 1,
    "linhas": 161,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1531,7 +1643,7 @@
    "entrada": "supabase/functions/coaching-session-prep/index.ts",
    "arquivos": 1,
    "linhas": 193,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1569,7 +1681,7 @@
    "entrada": "supabase/functions/collect-race-powerup/index.ts",
    "arquivos": 1,
    "linhas": 174,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1675,7 +1787,7 @@
    "entrada": "supabase/functions/create-stagnant-tasks/index.ts",
    "arquivos": 1,
    "linhas": 218,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -1796,7 +1908,7 @@
    "entrada": "supabase/functions/csat-ces-trigger/index.ts",
    "arquivos": 1,
    "linhas": 105,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1818,6 +1930,36 @@
    "chamada_pelo_front": [
     "src/components/customer-success/SurveyTriggerDialog.tsx"
    ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "csp-report",
+   "entrada": "supabase/functions/csp-report/index.ts",
+   "arquivos": 1,
+   "linhas": 93,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "fn_csp_report_ingest"
+   ],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "csp-report.ts",
+    "request-id.ts"
+   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
@@ -1907,7 +2049,7 @@
    "entrada": "supabase/functions/deal-probability/index.ts",
    "arquivos": 1,
    "linhas": 114,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -1985,7 +2127,7 @@
    "entrada": "supabase/functions/demand-forecast/index.ts",
    "arquivos": 1,
    "linhas": 264,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2023,7 +2165,7 @@
    "entrada": "supabase/functions/detect-at-risk-deals/index.ts",
    "arquivos": 1,
    "linhas": 256,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2103,7 +2245,7 @@
    "entrada": "supabase/functions/detect-coaching-opportunities/index.ts",
    "arquivos": 1,
    "linhas": 335,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2148,7 +2290,7 @@
    "entrada": "supabase/functions/detect-competitor-mentions/index.ts",
    "arquivos": 1,
    "linhas": 180,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2181,7 +2323,7 @@
    "entrada": "supabase/functions/detect-critical-moments/index.ts",
    "arquivos": 1,
    "linhas": 222,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2218,7 +2360,7 @@
    "entrada": "supabase/functions/detect-stuck-deals/index.ts",
    "arquivos": 1,
    "linhas": 151,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2248,7 +2390,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -2256,7 +2398,7 @@
    "entrada": "supabase/functions/detect-winloss-at-risk/index.ts",
    "arquivos": 20,
    "linhas": 4073,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -2294,7 +2436,7 @@
    "entrada": "supabase/functions/dialer-queue-builder/index.ts",
    "arquivos": 1,
    "linhas": 148,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2330,7 +2472,7 @@
    "entrada": "supabase/functions/diarize-call-recording/index.ts",
    "arquivos": 1,
    "linhas": 246,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2365,8 +2507,8 @@
    "nome": "dispatch-webhook",
    "entrada": "supabase/functions/dispatch-webhook/index.ts",
    "arquivos": 2,
-   "linhas": 340,
-   "verify_jwt": true,
+   "linhas": 345,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -2397,6 +2539,40 @@
    "chamada_por_edges": [
     "webhook-outbox-drain"
    ],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "dispatch-webhook-retry",
+   "entrada": "supabase/functions/dispatch-webhook-retry/index.ts",
+   "arquivos": 3,
+   "linhas": 298,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "_internal_secrets",
+    "webhook_deliveries",
+    "webhooks"
+   ],
+   "rpcs": [],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "cron-request-auth.ts",
+    "fetch-with-timeout.ts",
+    "request-id.ts",
+    "webhook-auth.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
@@ -2599,7 +2775,7 @@
    "entrada": "supabase/functions/email-bulk-send/index.ts",
    "arquivos": 1,
    "linhas": 191,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2639,7 +2815,7 @@
    "entrada": "supabase/functions/email-composer-bulk/index.ts",
    "arquivos": 1,
    "linhas": 261,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2679,7 +2855,7 @@
    "entrada": "supabase/functions/email-engagement-scorer/index.ts",
    "arquivos": 1,
    "linhas": 191,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -2752,7 +2928,7 @@
    "entrada": "supabase/functions/engagement-score-recompute/index.ts",
    "arquivos": 1,
    "linhas": 94,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -2787,7 +2963,7 @@
    "entrada": "supabase/functions/enrich-lead/index.ts",
    "arquivos": 2,
    "linhas": 96,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -2812,11 +2988,52 @@
    "testes": 0
   },
   {
+   "nome": "error-log-alerter",
+   "entrada": "supabase/functions/error-log-alerter/index.ts",
+   "arquivos": 1,
+   "linhas": 265,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "_internal_secrets",
+    "notifications",
+    "user_roles"
+   ],
+   "rpcs": [
+    "fn_admin_get_new_error_logs",
+    "fn_admin_mark_error_logs_alerted"
+   ],
+   "env": [
+    "ERROR_LOG_ALERT_THRESHOLD"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "alert-escalation.ts",
+    "auth-client.ts",
+    "cors.ts",
+    "cron-request-auth.ts",
+    "error-log-aggregate.ts",
+    "metrics-exporter.ts",
+    "notification-categories.ts",
+    "request-id.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "execute-workflow",
    "entrada": "supabase/functions/execute-workflow/index.ts",
    "arquivos": 3,
    "linhas": 632,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2855,7 +3072,7 @@
    "entrada": "supabase/functions/expansion-detector/index.ts",
    "arquivos": 1,
    "linhas": 236,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2893,7 +3110,7 @@
    "entrada": "supabase/functions/export-winloss-pdf/index.ts",
    "arquivos": 1,
    "linhas": 177,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2927,7 +3144,7 @@
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 1,
    "linhas": 482,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -2965,7 +3182,7 @@
    "entrada": "supabase/functions/extract-coaching-actions/index.ts",
    "arquivos": 1,
    "linhas": 259,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3004,7 +3221,7 @@
    "entrada": "supabase/functions/extract-committee-from-call/index.ts",
    "arquivos": 1,
    "linhas": 275,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3083,7 +3300,7 @@
    "entrada": "supabase/functions/forecast-narrative/index.ts",
    "arquivos": 1,
    "linhas": 303,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -3162,7 +3379,7 @@
    "entrada": "supabase/functions/generate-executive-briefing/index.ts",
    "arquivos": 1,
    "linhas": 321,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3418,7 +3635,7 @@
    "entrada": "supabase/functions/helpdesk-sync/index.ts",
    "arquivos": 3,
    "linhas": 609,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3507,6 +3724,38 @@
    "testes": 0
   },
   {
+   "nome": "ip-gate",
+   "entrada": "supabase/functions/ip-gate/index.ts",
+   "arquivos": 1,
+   "linhas": 81,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "is_ip_blocked",
+    "is_ip_whitelisted"
+   ],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "request-id.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/lib/security/ipGate.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "lead-scoring",
    "entrada": "supabase/functions/lead-scoring/index.ts",
    "arquivos": 2,
@@ -3582,7 +3831,7 @@
    "entrada": "supabase/functions/mfa-sms-code/index.ts",
    "arquivos": 1,
    "linhas": 137,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -3616,7 +3865,7 @@
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
    "arquivos": 6,
    "linhas": 649,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3697,7 +3946,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 2,
-   "linhas": 360,
+   "linhas": 370,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3740,7 +3989,7 @@
    "entrada": "supabase/functions/next-best-action/index.ts",
    "arquivos": 1,
    "linhas": 555,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3865,7 +4114,7 @@
    "entrada": "supabase/functions/notify-quote-conversion/index.ts",
    "arquivos": 1,
    "linhas": 286,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -3905,7 +4154,7 @@
    "entrada": "supabase/functions/notify-ranking-position/index.ts",
    "arquivos": 1,
    "linhas": 142,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -3980,7 +4229,7 @@
    "entrada": "supabase/functions/onboarding-launcher/index.ts",
    "arquivos": 1,
    "linhas": 179,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -4059,7 +4308,7 @@
    "entrada": "supabase/functions/pipeline-pulse-aggregator/index.ts",
    "arquivos": 2,
    "linhas": 366,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -4097,7 +4346,7 @@
    "entrada": "supabase/functions/predict-deal-velocity/index.ts",
    "arquivos": 1,
    "linhas": 613,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -4193,7 +4442,7 @@
    "entrada": "supabase/functions/predictive-intelligence/index.ts",
    "arquivos": 1,
    "linhas": 362,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -4233,7 +4482,7 @@
    "entrada": "supabase/functions/predictive-scoring-explain/index.ts",
    "arquivos": 1,
    "linhas": 328,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -4312,7 +4561,7 @@
    "entrada": "supabase/functions/process-cadence-tasks/index.ts",
    "arquivos": 5,
    "linhas": 922,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -4395,7 +4644,7 @@
    "entrada": "supabase/functions/process-race-event/index.ts",
    "arquivos": 2,
    "linhas": 527,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -4435,7 +4684,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -4662,7 +4911,7 @@
    "entrada": "supabase/functions/race-commentary/index.ts",
    "arquivos": 2,
    "linhas": 241,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -4887,8 +5136,8 @@
   {
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
-   "arquivos": 3,
-   "linhas": 545,
+   "arquivos": 4,
+   "linhas": 657,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -4898,6 +5147,7 @@
     "external_seller_map",
     "quote_sync_logs",
     "quotes",
+    "quotes_inbound",
     "salespeople",
     "webhook_inbound_dedupe"
    ],
@@ -4915,6 +5165,7 @@
    "usa_shared": [
     "cors.ts",
     "file-signature.ts",
+    "rate-limit.ts",
     "request-id.ts",
     "webhook-validator.ts"
    ],
@@ -4922,7 +5173,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 2
+   "testes": 3
   },
   {
    "nome": "recompute-stage-baselines",
@@ -5073,7 +5324,7 @@
    "entrada": "supabase/functions/revenue-forecast-ai/index.ts",
    "arquivos": 1,
    "linhas": 277,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -5731,7 +5982,7 @@
    "entrada": "supabase/functions/semantic-search-universal/index.ts",
    "arquivos": 1,
    "linhas": 170,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -5761,7 +6012,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -5769,7 +6020,7 @@
    "entrada": "supabase/functions/send-alert-notifications/index.ts",
    "arquivos": 2,
    "linhas": 585,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -6220,7 +6471,7 @@
    "entrada": "supabase/functions/sequence-runner/index.ts",
    "arquivos": 2,
    "linhas": 1011,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -6340,7 +6591,7 @@
    "entrada": "supabase/functions/start-race-season/index.ts",
    "arquivos": 2,
    "linhas": 216,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -6736,7 +6987,7 @@
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
    "linhas": 322,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -6774,7 +7025,7 @@
    "entrada": "supabase/functions/wal-health-alert/index.ts",
    "arquivos": 1,
    "linhas": 332,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -6808,7 +7059,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -6981,7 +7232,7 @@
    "entrada": "supabase/functions/winloss-webhook-dispatcher/index.ts",
    "arquivos": 14,
    "linhas": 5826,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -7033,7 +7284,7 @@
    "entrada": "supabase/functions/winloss-webhook-drain/index.ts",
    "arquivos": 2,
    "linhas": 205,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -7065,7 +7316,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 1
   },
   {
@@ -7073,7 +7324,7 @@
    "entrada": "supabase/functions/winloss-webhook-health-monitor/index.ts",
    "arquivos": 1,
    "linhas": 818,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
@@ -7118,7 +7369,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8dd6552f79cdbdced047080fc0dd89c376b852ee` (2026-12-14T15:41:53-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1d31cba7ee70a30c51323a8b06a4762c2997be70` (2026-12-14T18:24:33-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3195), SQL (925), Markdown (275), JavaScript (88), JSON (37), YAML (32), Shell (7), Python (6)
+- linguagens: TypeScript (3246), SQL (935), Markdown (283), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,134 +34,134 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4619 |
-| arquivos_codigo | 3287 |
-| linhas_codigo | 536117 |
+| arquivos_total | 4698 |
+| arquivos_codigo | 3344 |
+| linhas_codigo | 543312 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 178 |
 | modulos | 202 |
-| componentes | 1410 |
-| hooks | 575 |
-| edge_functions | 182 |
+| componentes | 1413 |
+| hooks | 577 |
+| edge_functions | 187 |
 | tabelas | 431 |
-| migrations | 892 |
+| migrations | 893 |
 | cron_jobs | 70 |
-| testes | 606 |
-| workflows | 30 |
-| scripts | 86 |
-| docs_md | 275 |
+| testes | 646 |
+| workflows | 32 |
+| scripts | 88 |
+| docs_md | 283 |
 
 ## Onde ficam as coisas
 - telas: src/pages (177)
-- componentes: src/components (1216), src/pages (187), src/contexts (5)
-- hooks: src/hooks (554), src/components (13), src/contexts (6)
-- servicos_logica: src/lib (81), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (494), tests/ (59), outro (22)
+- componentes: src/components (1217), src/pages (187), src/contexts (7)
+- hooks: src/hooks (556), src/components (13), src/contexts (6)
+- servicos_logica: src/lib (89), src/services (6), src/config (4)
+- testes: co-localizado (*.test) (522), tests/ (59), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
-- docs: docs (50), (raiz) (12), .github (2)
-- nomenclatura: {"componentes":"PascalCase (97%)","hooks":"use + PascalCase","servicos":"camelCase (96%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (92%)"}
+- docs: docs (52), (raiz) (12), .github (2)
+- nomenclatura: {"componentes":"PascalCase (97%)","hooks":"use + PascalCase","servicos":"camelCase (97%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (92%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
 | components/achievements | 0 | 0 | 5 | 8 | 0 | 5 |
-| components/activities | 0 | 0 | 23 | 23 | 1 | 11 |
-| components/admin | 0 | 0 | 86 | 84 | 8 | 55 |
+| components/activities | 0 | 0 | 23 | 27 | 2 | 14 |
+| components/admin | 0 | 0 | 87 | 89 | 10 | 57 |
 | components/agents | 0 | 0 | 5 | 3 | 0 | 1 |
-| components/analytics | 0 | 0 | 56 | 36 | 2 | 22 |
-| components/assistant | 0 | 0 | 13 | 14 | 4 | 13 |
+| components/analytics | 0 | 0 | 56 | 40 | 3 | 28 |
+| components/assistant | 0 | 0 | 13 | 18 | 5 | 17 |
 | components/atoms | 0 | 0 | 6 | 2 | 0 | 1 |
-| components/auth | 0 | 0 | 7 | 10 | 0 | 5 |
-| components/bi | 0 | 0 | 30 | 11 | 0 | 8 |
-| components/cadences | 0 | 0 | 23 | 58 | 1 | 19 |
-| components/clients | 0 | 0 | 20 | 17 | 2 | 12 |
-| components/closer | 0 | 0 | 8 | 10 | 0 | 7 |
-| components/coaching | 0 | 0 | 26 | 25 | 5 | 11 |
-| components/competitive | 0 | 0 | 40 | 48 | 0 | 43 |
+| components/auth | 0 | 0 | 7 | 14 | 1 | 9 |
+| components/bi | 0 | 0 | 30 | 11 | 0 | 5 |
+| components/cadences | 0 | 0 | 23 | 61 | 2 | 22 |
+| components/clients | 0 | 0 | 20 | 21 | 3 | 16 |
+| components/closer | 0 | 0 | 8 | 14 | 1 | 11 |
+| components/coaching | 0 | 0 | 26 | 25 | 5 | 10 |
+| components/competitive | 0 | 0 | 40 | 52 | 1 | 47 |
 | components/conversation-intelligence | 0 | 0 | 6 | 3 | 1 | 1 |
-| components/conversational | 0 | 0 | 67 | 71 | 16 | 34 |
-| components/customer-success | 0 | 0 | 19 | 27 | 8 | 8 |
-| components/dashboard | 0 | 0 | 59 | 121 | 10 | 79 |
-| components/deal-intelligence | 0 | 0 | 48 | 33 | 8 | 20 |
-| components/deal-workspace | 0 | 0 | 8 | 18 | 0 | 8 |
-| components/dialer | 0 | 0 | 8 | 15 | 2 | 8 |
-| components/email | 0 | 0 | 10 | 16 | 3 | 5 |
-| components/engagement | 0 | 0 | 20 | 28 | 6 | 14 |
-| components/executive-briefing | 0 | 0 | 6 | 7 | 1 | 3 |
+| components/conversational | 0 | 0 | 67 | 75 | 17 | 38 |
+| components/customer-success | 0 | 0 | 19 | 31 | 9 | 12 |
+| components/dashboard | 0 | 0 | 59 | 126 | 11 | 83 |
+| components/deal-intelligence | 0 | 0 | 48 | 37 | 9 | 24 |
+| components/deal-workspace | 0 | 0 | 8 | 22 | 1 | 12 |
+| components/dialer | 0 | 0 | 8 | 19 | 3 | 12 |
+| components/email | 0 | 0 | 10 | 20 | 4 | 9 |
+| components/engagement | 0 | 0 | 20 | 32 | 7 | 18 |
+| components/executive-briefing | 0 | 0 | 6 | 11 | 2 | 7 |
 | components/follow-up | 0 | 0 | 7 | 1 | 0 | 1 |
 | components/forecast | 0 | 0 | 7 | 1 | 1 | 2 |
-| components/gamification | 0 | 0 | 26 | 33 | 1 | 15 |
+| components/gamification | 0 | 0 | 26 | 38 | 2 | 19 |
 | components/goals | 0 | 0 | 6 | 3 | 0 | 3 |
 | components/icp | 0 | 0 | 5 | 6 | 0 | 3 |
 | components/intelligence | 0 | 0 | 10 | 10 | 3 | 6 |
 | components/lead-routing | 0 | 0 | 7 | 7 | 0 | 4 |
 | components/lead-scoring | 0 | 0 | 13 | 5 | 1 | 8 |
-| components/multichannel | 0 | 0 | 11 | 17 | 3 | 5 |
-| components/navigation | 0 | 0 | 9 | 442 | 37 | 193 |
+| components/multichannel | 0 | 0 | 11 | 21 | 4 | 9 |
+| components/navigation | 0 | 0 | 9 | 447 | 39 | 196 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
 | components/orders | 0 | 0 | 5 | 1 | 0 | 3 |
-| components/pipeline | 0 | 0 | 32 | 76 | 4 | 34 |
+| components/pipeline | 0 | 0 | 32 | 80 | 5 | 38 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
 | components/portfolio | 0 | 0 | 11 | 17 | 0 | 7 |
 | components/pricing | 0 | 0 | 13 | 3 | 1 | 1 |
 | components/purchase-intelligence | 0 | 0 | 13 | 7 | 1 | 9 |
-| components/quotes | 0 | 0 | 5 | 38 | 2 | 12 |
-| components/race | 0 | 0 | 106 | 59 | 3 | 20 |
-| components/ranking | 0 | 0 | 5 | 6 | 1 | 2 |
-| components/reporting | 0 | 0 | 19 | 35 | 1 | 12 |
-| components/reports | 0 | 0 | 14 | 7 | 0 | 7 |
-| components/revenue-intelligence | 0 | 0 | 37 | 64 | 17 | 32 |
-| components/sales | 0 | 0 | 19 | 57 | 4 | 27 |
-| components/sdr | 0 | 0 | 26 | 32 | 3 | 21 |
-| components/security | 0 | 0 | 25 | 28 | 4 | 22 |
-| components/semantic | 0 | 0 | 5 | 6 | 0 | 2 |
-| components/sequences | 0 | 0 | 21 | 38 | 8 | 17 |
-| components/settings | 0 | 0 | 26 | 30 | 5 | 25 |
+| components/quotes | 0 | 0 | 5 | 42 | 3 | 16 |
+| components/race | 0 | 0 | 106 | 63 | 4 | 24 |
+| components/ranking | 0 | 0 | 5 | 10 | 2 | 6 |
+| components/reporting | 0 | 0 | 19 | 39 | 2 | 16 |
+| components/reports | 0 | 0 | 14 | 11 | 1 | 11 |
+| components/revenue-intelligence | 0 | 0 | 37 | 68 | 18 | 36 |
+| components/sales | 0 | 0 | 19 | 61 | 5 | 31 |
+| components/sdr | 0 | 0 | 26 | 36 | 4 | 25 |
+| components/security | 0 | 0 | 25 | 28 | 5 | 22 |
+| components/semantic | 0 | 0 | 5 | 10 | 1 | 6 |
+| components/sequences | 0 | 0 | 21 | 42 | 9 | 21 |
+| components/settings | 0 | 0 | 26 | 34 | 6 | 29 |
 | components/shared | 0 | 0 | 8 | 4 | 0 | 2 |
 | components/skeletons | 0 | 0 | 5 | 1 | 0 | 0 |
-| components/tasks | 0 | 0 | 8 | 22 | 3 | 10 |
+| components/tasks | 0 | 0 | 8 | 26 | 4 | 14 |
 | components/ui | 0 | 0 | 45 | 5 | 0 | 0 |
-| components/vendedor | 0 | 0 | 8 | 14 | 0 | 11 |
+| components/vendedor | 0 | 0 | 8 | 18 | 1 | 15 |
 | components/vendedores | 0 | 0 | 13 | 4 | 0 | 2 |
-| components/win-loss | 0 | 0 | 62 | 50 | 6 | 22 |
-| contexts | 0 | 0 | 6 | 7 | 0 | 1 |
-| hooks | 0 | 0 | 159 | 226 | 26 | 122 |
-| hooks/admin | 0 | 0 | 20 | 68 | 3 | 44 |
+| components/win-loss | 0 | 0 | 62 | 54 | 7 | 26 |
+| contexts | 0 | 0 | 7 | 11 | 1 | 5 |
+| hooks | 0 | 0 | 159 | 227 | 27 | 122 |
+| hooks/admin | 0 | 0 | 21 | 73 | 5 | 48 |
 | hooks/admin-tasks | 0 | 0 | 6 | 0 | 0 | 5 |
-| hooks/bi | 0 | 0 | 19 | 14 | 0 | 16 |
-| hooks/cadences | 0 | 0 | 21 | 54 | 0 | 11 |
+| hooks/bi | 0 | 0 | 19 | 18 | 1 | 19 |
+| hooks/cadences | 0 | 0 | 21 | 58 | 1 | 15 |
 | hooks/coaching | 0 | 0 | 5 | 9 | 4 | 8 |
 | hooks/conversational | 0 | 0 | 19 | 53 | 12 | 22 |
 | hooks/crm | 0 | 0 | 8 | 9 | 1 | 5 |
-| hooks/customer-success | 0 | 0 | 10 | 22 | 0 | 8 |
-| hooks/dashboard | 0 | 0 | 11 | 11 | 0 | 13 |
+| hooks/customer-success | 0 | 0 | 10 | 26 | 1 | 12 |
+| hooks/dashboard | 0 | 0 | 11 | 15 | 1 | 17 |
 | hooks/deal-intelligence | 0 | 0 | 10 | 2 | 9 | 17 |
-| hooks/deal-workspace | 0 | 0 | 6 | 16 | 0 | 7 |
+| hooks/deal-workspace | 0 | 0 | 6 | 20 | 1 | 11 |
 | hooks/email | 0 | 0 | 12 | 15 | 3 | 3 |
 | hooks/engagement | 0 | 0 | 7 | 25 | 6 | 12 |
-| hooks/gamification | 0 | 0 | 24 | 43 | 0 | 25 |
+| hooks/gamification | 0 | 0 | 24 | 47 | 1 | 29 |
 | hooks/pipeline | 0 | 0 | 5 | 5 | 0 | 5 |
-| hooks/race | 0 | 0 | 50 | 61 | 3 | 20 |
+| hooks/race | 0 | 0 | 50 | 65 | 4 | 24 |
 | hooks/reporting | 0 | 0 | 12 | 28 | 3 | 10 |
-| hooks/reports | 0 | 0 | 6 | 11 | 0 | 5 |
+| hooks/reports | 0 | 0 | 6 | 15 | 1 | 9 |
 | hooks/revenue | 0 | 0 | 6 | 21 | 4 | 13 |
-| hooks/sales | 0 | 0 | 19 | 39 | 3 | 28 |
+| hooks/sales | 0 | 0 | 20 | 43 | 4 | 33 |
 | hooks/security | 0 | 0 | 5 | 18 | 0 | 12 |
 | hooks/semantic | 0 | 0 | 5 | 5 | 0 | 0 |
-| hooks/sequences | 0 | 0 | 11 | 29 | 5 | 10 |
+| hooks/sequences | 0 | 0 | 11 | 33 | 6 | 14 |
 | hooks/win-loss | 0 | 0 | 56 | 38 | 6 | 16 |
-| lib | 0 | 0 | 35 | 10 | 2 | 9 |
+| lib | 0 | 0 | 41 | 10 | 2 | 9 |
 | lib/pipeline | 0 | 0 | 7 | 0 | 0 | 0 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 135 | 158 | 169 | 981 | 120 | 350 |
-| pages/admin | 19 | 21 | 21 | 160 | 12 | 87 |
+| pages | 135 | 158 | 169 | 983 | 122 | 350 |
+| pages/admin | 19 | 21 | 21 | 164 | 13 | 89 |
 | services | 0 | 0 | 6 | 0 | 1 | 13 |
 
 ## Rotas (url → arquivo)
@@ -368,33 +368,34 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - (nenhum)
 
 ## Edge functions
-- `access-denied-alerts` — tabelas: access_denied_logs, email_logs, notification_preferences, salespeople, security_alert_history, security_alert_settings, user_roles; chamada por 1 arquivo(s) do front
-- `account-engagement-aggregator` — tabelas: account_contacts, accounts, email_engagement_scores; chamada por 1 arquivo(s) do front
+- `access-denied-alerts` (verify_jwt=false) — tabelas: access_denied_logs, email_logs, notification_preferences, salespeople, security_alert_history, security_alert_settings, user_roles; chamada por 1 arquivo(s) do front
+- `account-engagement-aggregator` (verify_jwt=false) — tabelas: account_contacts, accounts, email_engagement_scores; chamada por 1 arquivo(s) do front
 - `activity-goal-alerts` — tabelas: _internal_secrets, activities, activity_goals, email_logs, notification_preferences, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `admin-conversion-trail` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `aggregate-coaching-scorecard` — tabelas: call_coaching_scorecards, call_conversation_metrics, call_critical_moments, call_objection_analysis, call_question_analysis, call_recordings, call_sentiment_timeline, salespeople, salesperson_coaching_aggregates; chamada por 2 arquivo(s) do front
+- `admin-invite-user` — tabelas: user_roles; chamada por 1 arquivo(s) do front
+- `aggregate-coaching-scorecard` (verify_jwt=false) — tabelas: call_coaching_scorecards, call_conversation_metrics, call_critical_moments, call_objection_analysis, call_question_analysis, call_recordings, call_sentiment_timeline, salespeople, salesperson_coaching_aggregates; chamada por 2 arquivo(s) do front
 - `ai-agent-orchestrator` — tabelas: activities, agenda_events, ai_agent_actions, ai_agent_runs, client_portfolio, lead_scores, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-copilot` — tabelas: activities, sales, salespeople, tasks; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `ai-email-composer` — tabelas: account_contacts, clients, sales; chamada por 3 arquivo(s) do front
-- `analyze-call` — tabelas: call_insights, call_recordings, call_transcripts; chamada por 1 arquivo(s) do front
-- `analyze-conversation` — tabelas: conversation_analyses; chamada por 1 arquivo(s) do front
-- `analyze-conversation-metrics` — tabelas: call_conversation_metrics, call_recordings; chamada por 2 arquivo(s) do front
-- `analyze-objection-handling` — tabelas: call_objection_analysis, call_objections, call_recordings, objection_library; chamada por 2 arquivo(s) do front
+- `ai-email-composer` (verify_jwt=false) — tabelas: account_contacts, clients, sales; chamada por 3 arquivo(s) do front
+- `analyze-call` (verify_jwt=false) — tabelas: call_insights, call_recordings, call_transcripts; chamada por 1 arquivo(s) do front
+- `analyze-conversation` (verify_jwt=false) — tabelas: conversation_analyses; chamada por 1 arquivo(s) do front
+- `analyze-conversation-metrics` (verify_jwt=false) — tabelas: call_conversation_metrics, call_recordings; chamada por 2 arquivo(s) do front
+- `analyze-objection-handling` (verify_jwt=false) — tabelas: call_objection_analysis, call_objections, call_recordings, objection_library; chamada por 2 arquivo(s) do front
 - `analyze-pipeline-coverage` — tabelas: _internal_secrets, pipeline_coverage_recommendations, pipeline_coverage_snapshots, sales, sales_goals; chamada por 1 arquivo(s) do front
-- `analyze-question-quality` — tabelas: call_question_analysis, call_questions, call_recordings; chamada por 2 arquivo(s) do front
-- `analyze-sentiment-timeline` — tabelas: call_recordings, call_sentiment_timeline; chamada por 2 arquivo(s) do front
-- `analyze-skill-gaps` — tabelas: coaching_opportunities, salespeople, skill_assessments, skill_development_tracks; chamada por 1 arquivo(s) do front
-- `analyze-stage-conversion` — tabelas: deal_stage_history, sales, stage_bottleneck_insights, stage_conversion_metrics; chamada por 1 arquivo(s) do front
-- `analyze-win-loss` — tabelas: sales, win_loss_analyses; chamada por 3 arquivo(s) do front
-- `auto-enroll-cadence` — tabelas: cadence_enrollment_rules, cadence_steps, cadence_tasks, prospect_cadences, sales; chamada por 1 arquivo(s) do front
+- `analyze-question-quality` (verify_jwt=false) — tabelas: call_question_analysis, call_questions, call_recordings; chamada por 2 arquivo(s) do front
+- `analyze-sentiment-timeline` (verify_jwt=false) — tabelas: call_recordings, call_sentiment_timeline; chamada por 2 arquivo(s) do front
+- `analyze-skill-gaps` (verify_jwt=false) — tabelas: coaching_opportunities, salespeople, skill_assessments, skill_development_tracks; chamada por 1 arquivo(s) do front
+- `analyze-stage-conversion` (verify_jwt=false) — tabelas: deal_stage_history, sales, stage_bottleneck_insights, stage_conversion_metrics; chamada por 1 arquivo(s) do front
+- `analyze-win-loss` (verify_jwt=false) — tabelas: sales, win_loss_analyses; chamada por 3 arquivo(s) do front
+- `auto-enroll-cadence` (verify_jwt=false) — tabelas: cadence_enrollment_rules, cadence_steps, cadence_tasks, prospect_cadences, sales; chamada por 1 arquivo(s) do front
 - `auto-reassign-inactive` — tabelas: client_portfolio, portfolio_settings, sales, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `automation-suggestions` — tabelas: automation_runs, automation_workflows, sales; chamada por 1 arquivo(s) do front
-- `behavioral-analysis` — tabelas: automation_runs; chamada por 1 arquivo(s) do front
+- `automation-suggestions` (verify_jwt=false) — tabelas: automation_runs, automation_workflows, sales; chamada por 1 arquivo(s) do front
+- `behavioral-analysis` (verify_jwt=false) — tabelas: automation_runs; chamada por 1 arquivo(s) do front
 - `bitrix24-oauth` (verify_jwt=false) — tabelas: audit_logs, portfolio_settings; chamada por 1 arquivo(s) do front
-- `bitrix24-sync` — tabelas: _internal_secrets, bitrix24_sync_logs, clients, icp_data, portfolio_settings, sales; chamada por 1 arquivo(s) do front
-- `broadcast-sale-notification` — tabelas: _internal_secrets, sale_notifications_audit, sales, salespeople, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
+- `bitrix24-sync` (verify_jwt=false) — tabelas: _internal_secrets, bitrix24_sync_logs, clients, icp_data, portfolio_settings, sales; chamada por 1 arquivo(s) do front
+- `broadcast-sale-notification` (verify_jwt=false) — tabelas: _internal_secrets, sale_notifications_audit, sales, salespeople, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
 - `calculate-committee-coverage` — tabelas: deal_committee_coverage, deal_stakeholders, sales, salespeople; chamada por 1 arquivo(s) do front
-- `calculate-deal-health` — tabelas: activities, call_critical_moments, call_recordings, coaching_actions, competitor_mentions, deal_health_scores, sales, salespeople; chamada por 1 arquivo(s) do front
+- `calculate-deal-health` (verify_jwt=false) — tabelas: activities, call_critical_moments, call_recordings, coaching_actions, competitor_mentions, deal_health_scores, sales, salespeople; chamada por 1 arquivo(s) do front
 - `calibrate-win-probability` — tabelas: _internal_secrets, deal_probability_scores, sales, win_probability_calibrations; chamada por 1 arquivo(s) do front
 - `campaign-health-alert` (verify_jwt=false) — tabelas: _internal_secrets, campaign_health_alerts, email_bulk_drafts, email_bulk_jobs, email_opt_outs, notifications; chamada por 0 arquivo(s) do front, por SQL/cron
 - `challenge-expiration-alerts` — tabelas: _internal_secrets, achievements, challenge_progress, salespeople, weekly_challenges; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -402,100 +403,104 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `check-quote-expiration` — tabelas: _internal_secrets, notifications, quotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `check-v4-callback-alerts` (verify_jwt=false) — tabelas: _internal_secrets, v4_callback_alert_settings, v4_callback_alerts, v4_callback_dead_letters; chamada por 0 arquivo(s) do front
 - `coaching-impact-summary` — tabelas: coaching_impact_metrics; chamada por 1 arquivo(s) do front
-- `coaching-intelligence` — tabelas: activities, sales, sales_goals, salespeople; chamada por 1 arquivo(s) do front
-- `coaching-session-prep` — tabelas: activities, call_coaching_scorecards, sales, salespeople; chamada por 1 arquivo(s) do front
-- `collect-race-powerup` — tabelas: race_badges, race_events, race_leaderboard_view, race_powerups, salespeople; chamada por 1 arquivo(s) do front
+- `coaching-intelligence` (verify_jwt=false) — tabelas: activities, sales, sales_goals, salespeople; chamada por 1 arquivo(s) do front
+- `coaching-session-prep` (verify_jwt=false) — tabelas: activities, call_coaching_scorecards, sales, salespeople; chamada por 1 arquivo(s) do front
+- `collect-race-powerup` (verify_jwt=false) — tabelas: race_badges, race_events, race_leaderboard_view, race_powerups, salespeople; chamada por 1 arquivo(s) do front
 - `compute-forecast-accuracy` — tabelas: forecast_accuracy, forecast_confidence_scores, forecast_snapshots, sales; chamada por 1 arquivo(s) do front
 - `conversational-intelligence` — tabelas: call_insights, call_recordings; chamada por 1 arquivo(s) do front
-- `create-stagnant-tasks` — tabelas: notification_preferences, sales, tasks; chamada por 1 arquivo(s) do front
+- `create-stagnant-tasks` (verify_jwt=false) — tabelas: notification_preferences, sales, tasks; chamada por 1 arquivo(s) do front
 - `credit-dispatch` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
 - `cron-failure-alerter` (verify_jwt=false) — tabelas: _internal_secrets, bitrix24_sync_logs, notifications, user_roles; chamada por 0 arquivo(s) do front
-- `csat-ces-trigger` — tabelas: accounts, csat_ces_surveys; chamada por 1 arquivo(s) do front
+- `csat-ces-trigger` (verify_jwt=false) — tabelas: accounts, csat_ces_surveys; chamada por 1 arquivo(s) do front
+- `csp-report` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `customer-success-360` — tabelas: accounts, clients, csat_ces_surveys, expansion_opportunities, onboarding_journeys, order_items, orders, product_usage_summary, products, qbr_schedule, quotes, renewals, sales, support_tickets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `customer-success-hub` — tabelas: account_activities, accounts, support_tickets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `deal-probability` — tabelas: deal_outcomes, deal_stage_history, sales; chamada por 1 arquivo(s) do front
+- `deal-probability` (verify_jwt=false) — tabelas: deal_outcomes, deal_stage_history, sales; chamada por 1 arquivo(s) do front
 - `deal-risk-digest` (verify_jwt=false) — tabelas: _internal_secrets, deal_health_scores, notifications, salespeople; chamada por 0 arquivo(s) do front
-- `demand-forecast` — tabelas: demand_forecasts, inventory_levels, products, sales; chamada por 1 arquivo(s) do front
-- `detect-at-risk-deals` — tabelas: activities, deal_stage_history, sales; chamada por 1 arquivo(s) do front
+- `demand-forecast` (verify_jwt=false) — tabelas: demand_forecasts, inventory_levels, products, sales; chamada por 1 arquivo(s) do front
+- `detect-at-risk-deals` (verify_jwt=false) — tabelas: activities, deal_stage_history, sales; chamada por 1 arquivo(s) do front
 - `detect-client-churn-alerts` (verify_jwt=false) — tabelas: _internal_secrets, churn_alert_settings, client_churn_alerts_state, notifications, sales, tasks; chamada por 1 arquivo(s) do front
-- `detect-coaching-opportunities` — tabelas: activities, coaching_opportunities, coaching_skill_benchmarks, sales, salespeople; chamada por 1 arquivo(s) do front
-- `detect-competitor-mentions` — tabelas: call_recordings, competitor_mentions, competitors_registry; chamada por 2 arquivo(s) do front
-- `detect-critical-moments` — tabelas: call_critical_moments, call_recordings, call_sentiment_timeline; chamada por 2 arquivo(s) do front
-- `detect-stuck-deals` — tabelas: deal_stage_transitions, deal_velocity_alerts, stage_velocity_baselines; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `detect-winloss-at-risk` — tabelas: sales, win_loss_patterns; chamada por 1 arquivo(s) do front
-- `dialer-queue-builder` — tabelas: dialer_queue_items, dialer_queues, email_engagement_scores, sales; chamada por 1 arquivo(s) do front
-- `diarize-call-recording` — tabelas: call_recordings; chamada por 1 arquivo(s) do front
-- `dispatch-webhook` — tabelas: webhook_deliveries, webhooks; chamada por 1 arquivo(s) do front
+- `detect-coaching-opportunities` (verify_jwt=false) — tabelas: activities, coaching_opportunities, coaching_skill_benchmarks, sales, salespeople; chamada por 1 arquivo(s) do front
+- `detect-competitor-mentions` (verify_jwt=false) — tabelas: call_recordings, competitor_mentions, competitors_registry; chamada por 2 arquivo(s) do front
+- `detect-critical-moments` (verify_jwt=false) — tabelas: call_critical_moments, call_recordings, call_sentiment_timeline; chamada por 2 arquivo(s) do front
+- `detect-stuck-deals` (verify_jwt=false) — tabelas: deal_stage_transitions, deal_velocity_alerts, stage_velocity_baselines; chamada por 0 arquivo(s) do front
+- `detect-winloss-at-risk` (verify_jwt=false) — tabelas: sales, win_loss_patterns; chamada por 1 arquivo(s) do front
+- `dialer-queue-builder` (verify_jwt=false) — tabelas: dialer_queue_items, dialer_queues, email_engagement_scores, sales; chamada por 1 arquivo(s) do front
+- `diarize-call-recording` (verify_jwt=false) — tabelas: call_recordings; chamada por 1 arquivo(s) do front
+- `dispatch-webhook` (verify_jwt=false) — tabelas: webhook_deliveries, webhooks; chamada por 1 arquivo(s) do front
+- `dispatch-webhook-retry` (verify_jwt=false) — tabelas: _internal_secrets, webhook_deliveries, webhooks; chamada por 0 arquivo(s) do front
 - `edge-retry-threshold-alert` (verify_jwt=false) — tabelas: _internal_secrets, edge_retry_events; chamada por 1 arquivo(s) do front
 - `elevenlabs-stt` — tabelas: -; chamada por 1 arquivo(s) do front
 - `elevenlabs-tts` — tabelas: -; chamada por 1 arquivo(s) do front
 - `elevenlabs-voice` — tabelas: -; chamada por 1 arquivo(s) do front
 - `email-bulk-retry` (verify_jwt=false) — tabelas: _internal_secrets, churn_alert_settings, email_bulk_drafts; chamada por 1 arquivo(s) do front
-- `email-bulk-send` — tabelas: churn_alert_settings, email_bulk_drafts, email_bulk_jobs; chamada por 1 arquivo(s) do front
-- `email-composer-bulk` — tabelas: activities, clients, email_bulk_drafts, email_bulk_jobs, sales; chamada por 1 arquivo(s) do front
-- `email-engagement-scorer` — tabelas: _internal_secrets, email_engagement_scores, email_tracking_events; chamada por 1 arquivo(s) do front
+- `email-bulk-send` (verify_jwt=false) — tabelas: churn_alert_settings, email_bulk_drafts, email_bulk_jobs; chamada por 1 arquivo(s) do front
+- `email-composer-bulk` (verify_jwt=false) — tabelas: activities, clients, email_bulk_drafts, email_bulk_jobs, sales; chamada por 1 arquivo(s) do front
+- `email-engagement-scorer` (verify_jwt=false) — tabelas: _internal_secrets, email_engagement_scores, email_tracking_events; chamada por 1 arquivo(s) do front
 - `email-unsubscribe` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `engagement-score-recompute` — tabelas: _internal_secrets; chamada por 1 arquivo(s) do front
-- `enrich-lead` — tabelas: -; chamada por 1 arquivo(s) do front
-- `execute-workflow` — tabelas: activities, agenda_events, automation_runs, automation_workflows, sales, salespeople; chamada por 1 arquivo(s) do front
-- `expansion-detector` — tabelas: _internal_secrets, accounts, expansion_opportunities, expansion_playbooks, product_usage_summary; chamada por 1 arquivo(s) do front
-- `export-winloss-pdf` — tabelas: win_loss_analyses; chamada por 1 arquivo(s) do front
-- `external-db-bridge` — tabelas: query_telemetry; chamada por 1 arquivo(s) do front
-- `extract-coaching-actions` — tabelas: call_insights, call_recordings, coaching_actions; chamada por 2 arquivo(s) do front
-- `extract-committee-from-call` — tabelas: call_recordings, committee_extraction_runs, deal_stakeholders, sales; chamada por 1 arquivo(s) do front
+- `engagement-score-recompute` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 1 arquivo(s) do front
+- `enrich-lead` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `error-log-alerter` (verify_jwt=false) — tabelas: _internal_secrets, notifications, user_roles; chamada por 0 arquivo(s) do front
+- `execute-workflow` (verify_jwt=false) — tabelas: activities, agenda_events, automation_runs, automation_workflows, sales, salespeople; chamada por 1 arquivo(s) do front
+- `expansion-detector` (verify_jwt=false) — tabelas: _internal_secrets, accounts, expansion_opportunities, expansion_playbooks, product_usage_summary; chamada por 1 arquivo(s) do front
+- `export-winloss-pdf` (verify_jwt=false) — tabelas: win_loss_analyses; chamada por 1 arquivo(s) do front
+- `external-db-bridge` (verify_jwt=false) — tabelas: query_telemetry; chamada por 1 arquivo(s) do front
+- `extract-coaching-actions` (verify_jwt=false) — tabelas: call_insights, call_recordings, coaching_actions; chamada por 2 arquivo(s) do front
+- `extract-committee-from-call` (verify_jwt=false) — tabelas: call_recordings, committee_extraction_runs, deal_stakeholders, sales; chamada por 1 arquivo(s) do front
 - `extract-deal-stakeholders` — tabelas: call_recordings, deal_stakeholders, sales, salespeople; chamada por 1 arquivo(s) do front
-- `forecast-narrative` — tabelas: ai_narrative_cache, forecast_narrative_dead_letters, revenue_forecasts; chamada por 0 arquivo(s) do front
+- `forecast-narrative` (verify_jwt=false) — tabelas: ai_narrative_cache, forecast_narrative_dead_letters, revenue_forecasts; chamada por 0 arquivo(s) do front
 - `generate-coaching-actions` — tabelas: _internal_secrets, call_recordings, coaching_actions; chamada por 0 arquivo(s) do front
-- `generate-executive-briefing` — tabelas: executive_briefings; chamada por 1 arquivo(s) do front
+- `generate-executive-briefing` (verify_jwt=false) — tabelas: executive_briefings; chamada por 1 arquivo(s) do front
 - `generate-loss-coaching` — tabelas: coaching_sessions, win_loss_analyses; chamada por 1 arquivo(s) do front
 - `generate-revenue-forecast` — tabelas: forecast_deal_contributions, revenue_forecasts, sales, sales_goals, stage_probabilities; chamada por 1 arquivo(s) do front
 - `generate-urgent-client-tasks` (verify_jwt=false) — tabelas: _internal_secrets, auto_task_queue_settings, sales, salespeople, tasks; chamada por 1 arquivo(s) do front
 - `geocode-proxy` — tabelas: geocode_cache; chamada por 1 arquivo(s) do front
 - `get-client-ip` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `health` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `helpdesk-sync` — tabelas: _internal_secrets, account_contacts, support_tickets; chamada por 1 arquivo(s) do front
+- `helpdesk-sync` (verify_jwt=false) — tabelas: _internal_secrets, account_contacts, support_tickets; chamada por 1 arquivo(s) do front
 - `inbound-email-webhook` (verify_jwt=false) — tabelas: clients, email_tracking_events, inbound_reply_events, salespeople, sequence_step_executions; chamada por 0 arquivo(s) do front
+- `ip-gate` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `lead-scoring` — tabelas: deal_stage_history, lead_scores, sales, tasks; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `log-web-vitals` (verify_jwt=false) — tabelas: web_vitals_samples; chamada por 1 arquivo(s) do front
-- `mfa-sms-code` — tabelas: -; chamada por 1 arquivo(s) do front
-- `mine-win-loss-patterns` — tabelas: win_loss_analyses; chamada por 2 arquivo(s) do front
+- `mfa-sms-code` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `mine-win-loss-patterns` (verify_jwt=false) — tabelas: win_loss_analyses; chamada por 2 arquivo(s) do front
 - `multichannel-status-webhook` (verify_jwt=false) — tabelas: outbound_messages, sequence_enrollments, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `new-device-alert` — tabelas: email_logs, known_devices, login_alerts, push_subscriptions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `next-best-action` — tabelas: accounts, activities, deal_outcomes, lead_scores, sales, sales_goals, salespeople, sequence_enrollments, tasks; chamada por 1 arquivo(s) do front
+- `next-best-action` (verify_jwt=false) — tabelas: accounts, activities, deal_outcomes, lead_scores, sales, sales_goals, salespeople, sequence_enrollments, tasks; chamada por 1 arquivo(s) do front
 - `nlq-query` — tabelas: activities, sales, salespeople_public; chamada por 1 arquivo(s) do front
 - `notify-critical-pattern` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `notify-quote-conversion` — tabelas: -; chamada por 1 arquivo(s) do front
-- `notify-ranking-position` — tabelas: ranking_notifications, sales, salespeople; chamada por 1 arquivo(s) do front
+- `notify-quote-conversion` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `notify-ranking-position` (verify_jwt=false) — tabelas: ranking_notifications, sales, salespeople; chamada por 1 arquivo(s) do front
 - `notify-v4-quote-status` (verify_jwt=false) — tabelas: _internal_secrets, v4_callback_dead_letters; chamada por 1 arquivo(s) do front
-- `onboarding-launcher` — tabelas: accounts, onboarding_journeys, onboarding_steps; chamada por 1 arquivo(s) do front
+- `onboarding-launcher` (verify_jwt=false) — tabelas: accounts, onboarding_journeys, onboarding_steps; chamada por 1 arquivo(s) do front
 - `personal-assistant-stream` — tabelas: coaching_actions, personal_assistant_briefings, sales, sales_goals, salespeople, tasks; chamada por 1 arquivo(s) do front
-- `pipeline-pulse-aggregator` — tabelas: conversation_analyses, deal_health_scores, lead_routing_log, sales; chamada por 1 arquivo(s) do front
-- `predict-deal-velocity` — tabelas: deal_committee_coverage, deal_health_scores, deal_stage_history, deal_velocity_predictions, sales, salespeople, stage_velocity_baselines; chamada por 1 arquivo(s) do front
+- `pipeline-pulse-aggregator` (verify_jwt=false) — tabelas: conversation_analyses, deal_health_scores, lead_routing_log, sales; chamada por 1 arquivo(s) do front
+- `predict-deal-velocity` (verify_jwt=false) — tabelas: deal_committee_coverage, deal_health_scores, deal_stage_history, deal_velocity_predictions, sales, salespeople, stage_velocity_baselines; chamada por 1 arquivo(s) do front
 - `predict-quota-attainment` — tabelas: deal_probability_scores, quota_attainment_actions, quota_attainment_alerts, quota_attainment_forecasts, quota_attainment_predictions, sales, sales_goals, salespeople; chamada por 1 arquivo(s) do front
-- `predictive-intelligence` — tabelas: clients, lead_scores, sales; chamada por 1 arquivo(s) do front
-- `predictive-scoring-explain` — tabelas: lead_score_explanations, lead_scores, sales, salespeople; chamada por 2 arquivo(s) do front
+- `predictive-intelligence` (verify_jwt=false) — tabelas: clients, lead_scores, sales; chamada por 1 arquivo(s) do front
+- `predictive-scoring-explain` (verify_jwt=false) — tabelas: lead_score_explanations, lead_scores, sales, salespeople; chamada por 2 arquivo(s) do front
 - `pricing-intelligence` — tabelas: competitors_pricing, products, sales, salespeople_public; chamada por 1 arquivo(s) do front
-- `process-cadence-tasks` — tabelas: cadence_tasks, salesperson_preferences; chamada por 1 arquivo(s) do front
+- `process-cadence-tasks` (verify_jwt=false) — tabelas: cadence_tasks, salesperson_preferences; chamada por 1 arquivo(s) do front
 - `process-call-recording-ingest` (verify_jwt=false) — tabelas: _internal_secrets, call_recordings; chamada por 0 arquivo(s) do front
-- `process-race-event` — tabelas: race_badges, race_cars, race_events, race_leaderboard_view, race_powerups, race_scoring_rules, race_seasons, sales, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `process-race-event` (verify_jwt=false) — tabelas: race_badges, race_cars, race_events, race_leaderboard_view, race_powerups, race_scoring_rules, race_seasons, sales, salespeople; chamada por 0 arquivo(s) do front
 - `process-scheduled-sends` — tabelas: scheduled_sends; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `publish-client-to-singu` — tabelas: -; chamada por 1 arquivo(s) do front
 - `purchase-intelligence-forecast` — tabelas: -; chamada por 1 arquivo(s) do front
 - `push-subscribe` — tabelas: push_subscriptions; chamada por 1 arquivo(s) do front
 - `qbr-generator` — tabelas: _internal_secrets, qbr_reports, sales; chamada por 1 arquivo(s) do front
 - `qbr-scheduler` — tabelas: _internal_secrets, accounts, agenda_events, notifications, qbr_schedule, salespeople; chamada por 1 arquivo(s) do front
-- `race-commentary` — tabelas: -; chamada por 1 arquivo(s) do front
+- `race-commentary` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `ranking-api` (verify_jwt=false) — tabelas: salespeople, salesperson_custom_field_values, score_change_logs, team_closers, team_custom_fields, teams; chamada por 2 arquivo(s) do front
 - `receive-catalog-sync` (verify_jwt=false) — tabelas: products; chamada por 0 arquivo(s) do front
 - `receive-credit-decision` (verify_jwt=false) — tabelas: webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-design-sync` (verify_jwt=false) — tabelas: designs_inbound, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-quote-sync` (verify_jwt=false) — tabelas: quote_sync_inbound_log, quotes, quotes_inbound, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
-- `receive-quote-webhook` (verify_jwt=false) — tabelas: external_seller_map, quote_sync_logs, quotes, salespeople, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
+- `receive-quote-webhook` (verify_jwt=false) — tabelas: external_seller_map, quote_sync_logs, quotes, quotes_inbound, salespeople, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `recompute-stage-baselines` — tabelas: _internal_secrets, deal_stage_transitions, sales, stage_velocity_baselines; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `renewal-automation` — tabelas: _internal_secrets, notifications, renewals, tasks; chamada por 1 arquivo(s) do front
 - `report-builder-execute` — tabelas: custom_reports; chamada por 2 arquivo(s) do front
 - `report-embed-public` (verify_jwt=false) — tabelas: report_embed_tokens; chamada por 1 arquivo(s) do front
-- `revenue-forecast-ai` — tabelas: revenue_forecast_view; chamada por 2 arquivo(s) do front
+- `revenue-forecast-ai` (verify_jwt=false) — tabelas: revenue_forecast_view; chamada por 2 arquivo(s) do front
 - `revenue-intelligence` — tabelas: pipeline_inspection_snapshots, sales_goals; chamada por 1 arquivo(s) do front
 - `revops-hub` — tabelas: activities, commissions, sales, sales_goals; chamada por 1 arquivo(s) do front
 - `rotate-daily-challenges` — tabelas: daily_challenge_rotations, daily_challenges; chamada por 2 arquivo(s) do front
@@ -512,8 +517,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `semantic-index-entity` — tabelas: client_portfolio, semantic_index; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `semantic-reindex-batch` — tabelas: _internal_secrets, semantic_index; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `semantic-search` — tabelas: -; chamada por 1 arquivo(s) do front
-- `semantic-search-universal` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `send-alert-notifications` — tabelas: _internal_secrets, email_logs, notification_preferences, sales, sales_goals, salespeople; chamada por 1 arquivo(s) do front
+- `semantic-search-universal` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
+- `send-alert-notifications` (verify_jwt=false) — tabelas: _internal_secrets, email_logs, notification_preferences, sales, sales_goals, salespeople; chamada por 1 arquivo(s) do front
 - `send-churn-alert-email` — tabelas: churn_alert_settings; chamada por 1 arquivo(s) do front
 - `send-multichannel-message` — tabelas: channel_credentials; chamada por 2 arquivo(s) do front
 - `send-password-reset` — tabelas: password_reset_requests; chamada por 1 arquivo(s) do front
@@ -524,10 +529,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `sequence-ab-promote` — tabelas: -; chamada por 1 arquivo(s) do front
 - `sequence-enroll` — tabelas: sequence_enrollments, sequence_steps, sequences; chamada por 1 arquivo(s) do front
 - `sequence-record-reply` — tabelas: sequence_enrollments, sequence_step_executions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `sequence-runner` — tabelas: account_contacts, agenda_events, clients, sales, salespeople, sequence_enrollments, sequence_step_assignments, sequence_step_executions, sequence_step_variants, sequence_steps; chamada por 1 arquivo(s) do front
+- `sequence-runner` (verify_jwt=false) — tabelas: account_contacts, agenda_events, clients, sales, salespeople, sequence_enrollments, sequence_step_assignments, sequence_step_executions, sequence_step_variants, sequence_steps; chamada por 1 arquivo(s) do front
 - `simulate-load` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `snapshot-forecast` — tabelas: _internal_secrets, forecast_snapshots, sales; chamada por 1 arquivo(s) do front
-- `start-race-season` — tabelas: race_cars, race_powerups, race_scoring_rules, race_seasons, salespeople; chamada por 1 arquivo(s) do front
+- `start-race-season` (verify_jwt=false) — tabelas: race_cars, race_powerups, race_scoring_rules, race_seasons, salespeople; chamada por 1 arquivo(s) do front
 - `stress-test-contracts` — tabelas: -; chamada por 1 arquivo(s) do front
 - `summarize-call-recording` — tabelas: call_recordings, clients, sales; chamada por 2 arquivo(s) do front
 - `supply-dispatch` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
@@ -537,15 +542,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `twilio-call-status` (verify_jwt=false) — tabelas: call_logs, channel_credentials, twilio_call_sessions, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `twilio-call-twiml` (verify_jwt=false) — tabelas: channel_credentials; chamada por 0 arquivo(s) do front
 - `twilio-click-to-call` — tabelas: channel_credentials, twilio_call_sessions; chamada por 1 arquivo(s) do front
-- `visual-search` — tabelas: -; chamada por 1 arquivo(s) do front
-- `wal-health-alert` — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `visual-search` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `wal-health-alert` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
 - `webauthn` — tabelas: webauthn_challenges, webauthn_credentials; chamada por 1 arquivo(s) do front
 - `webhook-outbox-drain` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
 - `webvitals-regression-alert` — tabelas: _internal_secrets, v_web_vitals_p75; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `whatsapp-inbound-webhook` (verify_jwt=false) — tabelas: channel_credentials, inbound_reply_events, outbound_messages, sequence_step_executions; chamada por 0 arquivo(s) do front
-- `winloss-webhook-dispatcher` — tabelas: _internal_secrets, winloss_webhook_dead_letters, winloss_webhook_deliveries, winloss_webhook_dispatch_metrics, winloss_webhook_subscriptions; chamada por 0 arquivo(s) do front
-- `winloss-webhook-drain` — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `winloss-webhook-health-monitor` — tabelas: _internal_secrets, winloss_alert_settings, winloss_webhook_alerts, winloss_webhook_deliveries, winloss_webhook_subscriptions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `winloss-webhook-dispatcher` (verify_jwt=false) — tabelas: _internal_secrets, winloss_webhook_dead_letters, winloss_webhook_deliveries, winloss_webhook_dispatch_metrics, winloss_webhook_subscriptions; chamada por 0 arquivo(s) do front
+- `winloss-webhook-drain` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
+- `winloss-webhook-health-monitor` (verify_jwt=false) — tabelas: _internal_secrets, winloss_alert_settings, winloss_webhook_alerts, winloss_webhook_deliveries, winloss_webhook_subscriptions; chamada por 0 arquivo(s) do front
 - `winloss-webhook-replay` — tabelas: user_roles, winloss_webhook_dead_letters, winloss_webhook_deliveries, winloss_webhook_replay_audit, winloss_webhook_replay_invocations; chamada por 3 arquivo(s) do front
 - `winloss-webhook-replay-batch` — tabelas: -; chamada por 1 arquivo(s) do front
 - `winloss-webhook-timeline` — tabelas: user_roles, winloss_webhook_alerts, winloss_webhook_dead_letters, winloss_webhook_deliveries; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -625,12 +630,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: x.test, openrouter.ai, api.resend.com, usyxfpqlsspldubptrdl.supabase.co, example.test, promo-champions-v2-1.vercel.app, a.test, api.elevenlabs.io, exemplo.test, promochampions.com.br, x.supabase.co, api.supabase.com, api.twilio.com, b.test, c.test
-- webhooks recebidos: bitrix24-oauth, campaign-health-alert, check-v4-callback-alerts, credit-dispatch, cron-failure-alerter, deal-risk-digest, detect-client-churn-alerts, edge-retry-threshold-alert, email-bulk-retry, email-unsubscribe, generate-urgent-client-tasks, health, inbound-email-webhook, log-web-vitals, multichannel-status-webhook, notify-v4-quote-status, process-call-recording-ingest, ranking-api, receive-catalog-sync, receive-credit-decision, receive-design-sync, receive-quote-sync, receive-quote-webhook, report-embed-public, supply-dispatch, twilio-call-status, twilio-call-twiml, webhook-outbox-drain, whatsapp-inbound-webhook
+- hosts mais citados: x.test, openrouter.ai, usyxfpqlsspldubptrdl.supabase.co, api.resend.com, example.test, promo-champions-v2-1.vercel.app, promochampions.com.br, a.test, api.elevenlabs.io, exemplo.test, x.supabase.co, api.supabase.com, api.twilio.com, b.test, c.test
+- webhooks recebidos: access-denied-alerts, account-engagement-aggregator, aggregate-coaching-scorecard, ai-email-composer, analyze-call, analyze-conversation, analyze-conversation-metrics, analyze-objection-handling, analyze-question-quality, analyze-sentiment-timeline, analyze-skill-gaps, analyze-stage-conversion, analyze-win-loss, auto-enroll-cadence, automation-suggestions, behavioral-analysis, bitrix24-oauth, bitrix24-sync, broadcast-sale-notification, calculate-deal-health, campaign-health-alert, check-v4-callback-alerts, coaching-intelligence, coaching-session-prep, collect-race-powerup, create-stagnant-tasks, credit-dispatch, cron-failure-alerter, csat-ces-trigger, csp-report, deal-probability, deal-risk-digest, demand-forecast, detect-at-risk-deals, detect-client-churn-alerts, detect-coaching-opportunities, detect-competitor-mentions, detect-critical-moments, detect-stuck-deals, detect-winloss-at-risk, dialer-queue-builder, diarize-call-recording, dispatch-webhook, dispatch-webhook-retry, edge-retry-threshold-alert, email-bulk-retry, email-bulk-send, email-composer-bulk, email-engagement-scorer, email-unsubscribe, engagement-score-recompute, enrich-lead, error-log-alerter, execute-workflow, expansion-detector, export-winloss-pdf, external-db-bridge, extract-coaching-actions, extract-committee-from-call, forecast-narrative, generate-executive-briefing, generate-urgent-client-tasks, health, helpdesk-sync, inbound-email-webhook, ip-gate, log-web-vitals, mfa-sms-code, mine-win-loss-patterns, multichannel-status-webhook, next-best-action, notify-quote-conversion, notify-ranking-position, notify-v4-quote-status, onboarding-launcher, pipeline-pulse-aggregator, predict-deal-velocity, predictive-intelligence, predictive-scoring-explain, process-cadence-tasks, process-call-recording-ingest, process-race-event, race-commentary, ranking-api, receive-catalog-sync, receive-credit-decision, receive-design-sync, receive-quote-sync, receive-quote-webhook, report-embed-public, revenue-forecast-ai, semantic-search-universal, send-alert-notifications, sequence-runner, start-race-season, supply-dispatch, twilio-call-status, twilio-call-twiml, visual-search, wal-health-alert, webhook-outbox-drain, whatsapp-inbound-webhook, winloss-webhook-dispatcher, winloss-webhook-drain, winloss-webhook-health-monitor
 - env de integração (só nomes): BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, CATALOG_SYNC_WEBHOOK_SECRET, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_FINANCE_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SINGU_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZENDESK_API_TOKEN
 
 ## Permissões / papéis
-- papéis no código: user (52), alert (43), system (43), admin (26), sdr (24), closer (23), status (17), hybrid (14), manager (10), region (10), authenticated (9), list (7), img (6), assistant (5), main (5), button (4), group (4), salesperson (4), decision_maker (3), grid (3), influencer (3), tablist (3), alertdialog (2), blocker (2), champion (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), string (2), tab (2), tool (2), Roles (1), SDR (1), account_owner (1), agent (1), anon (1), checkbox (1), columnheader (1), dev (1), economic (1), economic_buyer (1), link (1), listbox (1), navigation (1), progressbar (1), rei (1), rowheader (1), sales_rep (1), service_role (1), slider (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1), vendedor (1)
+- papéis no código: user (52), alert (43), system (43), admin (26), closer (24), sdr (24), status (17), hybrid (14), authenticated (11), manager (11), region (10), list (7), img (6), assistant (5), main (5), salesperson (5), button (4), group (4), decision_maker (3), grid (3), influencer (3), tablist (3), alertdialog (2), blocker (2), champion (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), string (2), tab (2), tool (2), Roles (1), SDR (1), account_owner (1), agent (1), anon (1), checkbox (1), columnheader (1), dev (1), economic (1), economic_buyer (1), link (1), listbox (1), navigation (1), progressbar (1), rei (1), rowheader (1), sales_rep (1), service_role (1), slider (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1), vendedor (1)
 - enums de papel: salesperson_role: sdr|closer|hybrid; app_role: admin|manager|salesperson
 - guards: src/components/auth/ProtectedRoute.tsx, src/components/navigation/NavigationGuard.tsx · rotas protegidas: 46 · públicas: /*, /abm, /acesso-negado, /admin/regras-comissao, /agenda, /agentes, /analytics, /analytics/abc, /analytics/closing-time, /analytics/deal-velocity, /analytics/emails, /analytics/evolution, /analytics/objections, /analytics/win-loss, /aprovacoes, /arena, /assinatura-digital, /atividades, /automacao-inteligente, /automacoes, /benchmarking, /bi-closer, /bi-gestor, /bi-sdr, /bi-vendedor, /bitrix24}
                         <Route path=, /busca, /busca-inteligente, /cadencias, /cadencias-orcamentos, /calendario, /clientes, /coaching-inteligente, /comissoes, /comparador-precos, /competencias, /configuracoes, /contas/:id, /conversational-intelligence, /conversational-intelligence/gravacoes, /conversational-intelligence/insights, /customer-success, /customer-success-360, /deal-intelligence, /deals-esquecidos, /deduplicacao, /desafios, /desafios-diarios, /email-tracking, /embed/report/:token, /engagement/abm, /engagement/abm/:accountId, /engagement/bulk-composer, /engagement/dialer, /engagement/email-scoring, /engagement/send-time, /estoque, /evolucao-precos, /ferramentas/bi, /follow-up, /follow-up/audit, /fonte-leads, /forecast, /fornecedores, /funil, /gamificacao/badges, /gatilhos-inatividade, /health-score, /icp, /importar-exportar, /inteligencia, /inteligencia-compras, /inteligencia-preditiva, /kanban-clientes, /lead-routing, /lead-scoring, /mapa-clientes, /metas, /metas-atividades, /metricas-categoria, /meu-assistente, /minhas-premiacoes, /momentos-criticos, /multichannel, /notificacoes, /nps, /onboarding-tracking, /orcamentos, /perfil-gamer, /perguntar, /pipeline, /playbooks, /portfolio, /previsao-demanda, /pricing-intelligence, /produtos, /race-arena, /race-arena/career, /race-arena/closer, /race-arena/garage, /race-arena/sdr, /race-arena/spectator/:seasonId, /ranking, /relatorio-atividades, /relatorios, /relatorios-agendados, /relatorios-custom, /relatorios-custom/:id, /relatorios-custom/link/:token, /relatorios-email, /relatorios-executivos, /relatorios/cohort, /relatorios/funil, /reset-password, /revenue-forecast, /revenue-forecast-v2, /revenue-intelligence, /revops, /roi, /sales-enablement, /sequences, /sla-tracking, /tarefas, /team-activity, /territorios, /territory-optimization, /times, /top-produtos, /vendedores, /victory-feed, /webhooks, /win-loss-intelligence, /workflow-builder, /workflows
@@ -640,41 +645,41 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 1 — ex.: /contas/:id
 - componentes_ambiguos: 0
 - menu_sem_destino: 24 — ex.: Análises -> /dashboard/analises, Assistente IA -> /assistente, Colete um power-up -> powerup
-- edges_orfas: 31 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
+- edges_orfas: 25 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
 - edges_chamadas_sem_pasta: 4 — ex.: calendario-api, credito-solicitacao, receber-venda-aprovada
 - tabelas_sem_rls: 5 — ex.: ab_tests, experiment_variants, experiments
 - tabelas_usadas_sem_definicao: 1 — ex.: table
 - tabelas_com_drift_migration_vs_types: 28 — ex.: _internal_secrets, app_config, audit_log
-- rpcs_sem_definicao: 0
+- rpcs_sem_definicao: 2 — ex.: bi_vendas_ganhas_por_cliente, bi_vendas_por_status
 - componentes_orfaos: 0
 - componentes_com_nome_duplicado: 21 — ex.: ActivityHeatmap, BIProductCard, BuyingCommitteeCard
 - scripts_orfaos: 0
-- env_usadas_nao_declaradas: 7 — ex.: DEV, MODE, VITE_APP_URL
+- env_usadas_nao_declaradas: 8 — ex.: DEV, MODE, VITE_APP_URL
 - ciclos_de_import: 2
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 32553 nós · 92702 arestas · 1477 comunidades · grafo do commit `8dd6552f`
-- comunidades maiores: schema.sql (544), CardContent (523), Input (510), Badge (510), vitest (497), Parcial (501) (496), react (479), CardDescription (395), @tanstack/react-query (367), lucide-react (361), public (333), getCorsHeaders (330)
+- 33039 nós · 93673 arestas · 1531 comunidades · grafo do commit `1d31cba7`
+- comunidades maiores: Card (613), schema.sql (516), Parcial (501) (495), lucide-react (494), Button (477), Badge (427), Índice (395), getCorsHeaders (362), @tanstack/react-query (343), Parcial (325) (323), public (314), Input (282)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (45)
-- package.json (39)
-- package-lock.json (33)
+- docs/qa/05-PROGRESSO.md (46)
+- package.json (42)
+- package-lock.json (34)
 - src/integrations/supabase/types.ts (23)
-- deno.lock (17)
-- scripts/run-sql-tests.sh (10)
+- deno.lock (18)
+- scripts/run-sql-tests.sh (11)
+- scripts/automation.config.json (10)
 - .github/workflows/pr-checks.yml (9)
-- scripts/automation.config.json (9)
 - .github/workflows/qa-exhaustive.yml (7)
-- CHANGELOG.md (6)
-- scripts/check-migrations.mjs (6)
+- CHANGELOG.md (7)
+- supabase/config.toml (7)
+- .github/workflows/deploy.yml (6)
+- src/integrations/supabase/contracts.test.ts (6)
+- src/services/biService.ts (6)
 - .github/workflows/contexto.yml (5)
-- .github/workflows/deploy.yml (5)
-- .github/workflows/graphify.yml (5)
-- docs/estado/policies-snapshot.json (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -693,6 +698,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `dependency-review.yml` — Dependency Review (pull_request)
 - `deploy.yml` — Deploy Pipeline (push, workflow_dispatch)
 - `edge-functions-guards.yml` — Edge Functions Guards (pull_request, push)
+- `edge-surface-drift.yml` — Edge Surface Drift (pull_request, schedule, workflow_dispatch; cron 17 6 * * *)
 - `graphify.yml` — Graphify Foundation (pull_request, push, workflow_dispatch)
 - `inventario-estado-semanal.yml` — Inventário do estado real (semanal) (schedule, workflow_dispatch; cron 23 10 * * 1)
 - `main.yml` — CI/CD — Post-merge Main (push)
@@ -703,6 +709,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `provisionar-secret-finance-credito.yml` — Provisionar secrets da integracao de credito (Finance) (workflow_dispatch)
 - `provisionar-secret-resend.yml` — Provisionar secret do Resend (workflow_dispatch)
 - `provisionar-secret-supply-webhook.yml` — Provisionar secret do webhook Promo Supply (workflow_dispatch)
+- `public-surface.yml` — Public Surface (pull_request, push, schedule, workflow_dispatch; cron 30 7 * * *)
 - `qa-exhaustive.yml` — QA Exhaustive (Weekly) (schedule, workflow_dispatch; cron 0 3 * * 1)
 - `quote-to-sale-e2e.yml` — Quote-to-Sale Guard Rails (pull_request, workflow_dispatch)
 - `release-please.yml` — Release Please (push, workflow_dispatch)
@@ -744,6 +751,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `deps:check`: `depcruise --config .dependency-cruiser.cjs src supabase/functions/_shared`
 - `check:data-layer`: `node scripts/check-data-layer.mjs`
 - `check:service-role`: `node scripts/check-service-role-usage.mjs`
+- `check:superficie-edge`: `node scripts/check-edge-public-surface.mjs`
+- `check:rotas`: `node scripts/inventario/gerar-rotas.mjs --check`
 - `check:service-role:update`: `node scripts/check-service-role-usage.mjs --update`
 - `check:domain-boundaries`: `node scripts/check-domain-boundaries.mjs`
 - `deps:graph`: `depcruise --config .dependency-cruiser.cjs --output-type dot src supabase/functions/_shared | dot -Tsvg -o dependency-graph.svg`
@@ -759,6 +768,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `security:secrets`: `tsx scripts/security/check-no-committed-service-role.ts`
 - `graphify:test`: `node --test scripts/graphify/*.test.mjs`
 - `check:migrations`: `node scripts/check-migrations.mjs`
+- `check:api-docs`: `node scripts/gen-api-catalog.mjs --check`
 - `graphify:verify`: `node scripts/graphify/verify-output.mjs`
 - `graphify:impact`: `node scripts/graphify/impact-report.mjs`
 - `graphify:contracts`: `node scripts/graphify/static-contracts.mjs`
@@ -767,7 +777,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `graphify:docs`: `node scripts/graphify/docs-index.mjs`
 - `contexto:ia`: `node scripts/ai-context/gerar.mjs --out docs/contexto/codigo`
 - `contexto:ia:test`: `node --test scripts/ai-context/gerar.unit.mjs`
-- `ci`: `npm run lint && npm run typecheck && npm run security:secrets && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs && node -e "console.log('ci OK — NAO inclui test:deno nem test:sql (precisam de Deno e de banco); use npm run ci:full')"`
+- `ci`: `npm run lint && npm run typecheck && npm run security:secrets && npm run check:migrations && npm run check:api-docs && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs && node -e "console.log('ci OK — NAO inclui test:deno nem test:sql (precisam de Deno e de banco); use npm run ci:full')"`
 - `ci:full`: `npm run ci && npm run test:deno && npm run test:sql`
 - `debt:report`: `node scripts/debt-report.mjs`
 - `automation:doctor`: `node scripts/automation.mjs doctor`
@@ -782,9 +792,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Documentos (raiz e docs/)
 - `.github/ENVIRONMENTS.md` — GitHub Environments — Modelo de Segurança (73 linhas)
-- `.github/pull_request_template.md` (84 linhas)
+- `.github/pull_request_template.md` (92 linhas)
 - `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (87 linhas)
-- `CHANGELOG.md` — Changelog (562 linhas)
+- `CHANGELOG.md` — Changelog (576 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
 - `CONTRIBUTING.md` — Contribuindo com Promo Champions v2 (78 linhas)
@@ -794,13 +804,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `RELEASE_NOTES.md` — Release v2.1.0 — Mega-Jornada 10/10 (78 linhas)
 - `SECURITY.md` — 🔒 Política de Segurança (195 linhas)
 - `TEST_QUALITY_REPORT.md` — 📊 Relatório Real de Qualidade e Testes (61 linhas)
-- `docs/API.md` — API — Promo Champions V2.1 (800 linhas)
+- `docs/API.md` — API — Promo Champions V2.1 (997 linhas)
 - `docs/ARCHITECTURE.md` — Arquitetura — Promo Champions V2.1 (145 linhas)
 - `docs/AUTH_CONFIG.md` — Checklist — Configuração server-side do Supabase Auth (56 linhas)
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Promo_Champions_V2.1 (176 linhas)
 - `docs/DATA_DICTIONARY.md` — Dicionário de Dados — Promo Champions V2.1 (7105 linhas)
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (90 linhas)
-- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (218 linhas)
+- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (230 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
 - `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (415 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
@@ -817,12 +827,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/GAPS_CLASSE_MUNDIAL.md` — 🌍 Análise de Gaps — Promo Champions vs CRMs de Classe Mundial (283 linhas)
 - `docs/HOTFIX.md` — Procedimento de hotfix (53 linhas)
 - `docs/LGPD.md` — LGPD — Conformidade no Promo Champions V2.1 (150 linhas)
+- `docs/PAGINACAO_SEM_LIMITE.md` — Consultas sem paginação — auditoria e classificação de risco (162 linhas)
+- `docs/PERFORMANCE_CONSULTAS_SEM_LIMITE.md` — Consultas sem paginação — auditoria e classificação (etapa 163) (138 linhas)
 - `docs/PROCESSOS.md` — Processos — rituais que sobrevivem a uma pessoa (99 linhas)
 - `docs/REPORTING_BI_COMPLETE.md` — Reporting & BI — estado em 2026-10-18 (79 linhas)
 - `docs/RLS_AUDIT_QUERIES.md` — Queries de auditoria RLS / grants — executar no banco real (187 linhas)
-- `docs/RLS_MATRIX.md` — Matriz RLS — tabela × papel (588 linhas)
+- `docs/RLS_MATRIX.md` — Matriz RLS — tabela × papel (620 linhas)
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
-- `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (388 linhas)
+- `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (495 linhas)
 - `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (122 linhas)
 - `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
 - `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (137 linhas)
@@ -835,7 +847,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/TECH_DEBT.md` — Quadro de débito técnico — Promo Champions V2.1 (65 linhas)
 - `docs/TELEMETRY_MODULE_DOCS.md` — 📊 Módulo de Telemetria de Queries — Documentação Completa (909 linhas)
 - `docs/TYPE_DEBT.md` — TYPE_DEBT — débito de tipagem do frontend (104 linhas)
-- `docs/WEBHOOKS_SAIDA.md` — Webhooks de saída — como o receptor valida a assinatura (26 linhas)
+- `docs/WEBHOOKS_SAIDA.md` — Webhooks de saída — como o receptor valida a assinatura (45 linhas)
 - `docs/WINLOSS_WEBHOOK_OBSERVABILITY.md` (38 linhas)
 - `docs/ZERO_DOWNTIME_MIGRATIONS.md` — Migrations sem downtime — disciplina expand-contract (69 linhas)
 - `docs/accessibility-checklist.md` — ♿ Accessibility Checklist — Promo Champions v2 (55 linhas)
@@ -844,11 +856,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
-- `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (467 linhas)
-- subpastas de docs/: docs/auditoria (60), docs/runbooks (20), docs/estado (19), docs/decisions (14), docs/agentes (12), docs/qa (11), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
-- CHANGELOG topo: [1.15.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.1...promo-champions-v2-v1.15.0) (2026-12-14)
+- `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (479 linhas)
+- subpastas de docs/: docs/auditoria (60), docs/runbooks (21), docs/estado (19), docs/decisions (15), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-14 `1d31cba` fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)
+- 2026-12-14 `30d2228` feat(gamification): liga o aviso gamificado de XP e o nivel real do perfil (#1500)
+- 2026-12-14 `200b8d7` chore(main): release 1.16.0 (#1492)
+- 2026-12-14 `bcde262` fix: mapa de vendedor inbound usa o uuid de origem como chave (#1496)
+- 2026-12-14 `60b77be` Portao de IP ativo no login e variante real na tela de experimentos (#1498)
+- 2026-12-14 `cc67390` feat: onda G consolidada sobre a main (212 arquivos, fontes unicas) (#1495)
+- 2026-12-14 `5ec0279` fix(deps): volta typescript para 6.x (o 7 removeu a API JS usada por codemod e eslint) (#1493)
+- 2026-12-14 `9e99579` fix(vendedor): vinculo do vendedor do Gifts pela chave que o CRM usa (#1491)
 - 2026-12-14 `8dd6552` fix(ci): ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina (#1487)
 - 2026-12-14 `2134351` chore(deps): @sentry/react 11 e PII explicito desligado (#1490)
 - 2026-12-14 `2c6d9af` chore(deps): regenera lockfile dos bumps travados (#1488)
@@ -856,14 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `7bbe9a9` chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)
 - 2026-12-14 `13a9d07` chore(deps): bump the radix-ui group across 1 directory with 27 updates (#1436)
 - 2026-12-14 `76b3373` chore(main): release 1.15.0 (#1307)
-- 2026-12-14 `0df7f79` fix(db): CHECK de sales_outbox aceita quarentena e historico (#1485)
-- 2026-12-14 `82bf8e3` fix(db): renumera migrations colidentes e recupera a RN-24 do orçamento (#1484)
-- 2026-12-14 `3b2b435` fix: relatorio de atividades da equipe conta no banco (#1481)
-- 2026-12-14 `d7cf01e` fix(db): callback de status do orcamento sai no contrato do Gifts (#1480)
-- 2026-12-14 `fce7cd7` feat(vendas): excluir venda com restauração pela Lixeira (#1473)
-- 2026-12-14 `d5cd750` perf: cria indices para FKs sem cobertura (#1420)
-- 2026-12-14 `09ab109` fix: revoga grant anon na view competitive_ranking (#1419)
-- 2026-12-14 `af7c560` fix(db): reaplica security_invoker=true em 4 views regredidas (#1418)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

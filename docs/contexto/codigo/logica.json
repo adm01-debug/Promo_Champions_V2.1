@@ -1,12 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 104,
+ "total": 111,
  "por_camada": {
   "config": 4,
-  "contexts": 1,
   "integrations": 4,
-  "lib": 81,
+  "lib": 89,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -327,29 +326,32 @@
     "CANONICAL_URL",
     "CARBON_FIBRE_TEXTURE_URL",
     "DICEBEAR_AVATARS_URL",
+    "HELLO_URL",
     "PRAVATAR_URL",
     "WA_ME_URL"
    ],
    "export_default": null,
-   "linhas": 19,
+   "linhas": 26,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "env": [
     "VITE_APP_URL",
-    "VITE_CANONICAL_URL"
+    "VITE_CANONICAL_URL",
+    "VITE_HELLO_URL"
    ],
    "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "usado_por_modulos": [
     "components/activities",
     "components/cadences",
     "components/goals",
     "components/pipeline",
     "components/vendedor",
+    "lib",
     "pages"
    ],
    "coberto_por_testes": 1,
@@ -374,31 +376,6 @@
    "usado_por": 3,
    "usado_por_modulos": [
     "hooks"
-   ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/contexts/GamificationContext.tsx",
-   "camada": "contexts",
-   "exports": [
-    "useGamificationSafe"
-   ],
-   "export_default": null,
-   "linhas": 28,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [
-    "react"
-   ],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "components/cadences"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -446,7 +423,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 632,
+   "usado_por": 634,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -714,6 +691,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/appVersion.ts",
+   "camada": "lib",
+   "exports": [
+    "APP_VERSION"
+   ],
+   "export_default": null,
+   "linhas": 11,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/auth"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/auth/passwordErrorMessages.ts",
    "camada": "lib",
    "exports": [
@@ -825,7 +825,7 @@
     "buildMarkupSellersCsv"
    ],
    "export_default": null,
-   "linhas": 96,
+   "linhas": 119,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -840,7 +840,7 @@
     "components/pricing",
     "hooks/bi"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -875,6 +875,33 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/clientImport.ts",
+   "camada": "lib",
+   "exports": [
+    "ImportCandidateRow",
+    "ImportTriage",
+    "isValidEmail",
+    "suggestTarget",
+    "triageImportRows"
+   ],
+   "export_default": null,
+   "linhas": 83,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/comissoesTotais.ts",
    "camada": "lib",
    "exports": [
@@ -903,11 +930,15 @@
    "arquivo": "src/lib/csv.ts",
    "camada": "lib",
    "exports": [
+    "CsvDelimiter",
+    "ParsedCsv",
     "buildCsv",
-    "downloadCsv"
+    "detectCsvDelimiter",
+    "downloadCsv",
+    "parseCsvText"
    ],
    "export_default": null,
-   "linhas": 43,
+   "linhas": 182,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -922,7 +953,7 @@
     "lib/bi",
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -963,7 +994,7 @@
     "validateImportRecord"
    ],
    "export_default": null,
-   "linhas": 73,
+   "linhas": 76,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1060,7 +1091,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "usado_por_modulos": [
     "components/activities",
     "components/bi",
@@ -1076,7 +1107,8 @@
     "hooks/gamification",
     "hooks/notifications",
     "hooks/win-loss",
-    "services"
+    "services",
+    "utils"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -1155,13 +1187,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/errors",
     "components/shared",
     "hooks",
     "hooks/dashboard",
-    "hooks/sdr",
     "lib/log"
    ],
    "coberto_por_testes": 0,
@@ -1260,10 +1291,11 @@
     "formatXP",
     "getLevelFromXP",
     "getLevelInfo",
-    "getXPForNextLevel"
+    "getXPForNextLevel",
+    "refreshLevels"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 95,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1276,7 +1308,7 @@
    "usado_por_modulos": [
     "components/gamification"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -1344,6 +1376,30 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/helloWeb.ts",
+   "camada": "lib",
+   "exports": [
+    "buildHelloChamadaUrl",
+    "normalizarTelefoneHello"
+   ],
+   "export_default": null,
+   "linhas": 47,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/vendedor"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/log/logger.ts",
    "camada": "lib",
    "exports": [
@@ -1403,17 +1459,23 @@
    "exports": [
     "COST_SOURCE_LABELS",
     "MARKUP_TIER_LABELS",
+    "MarkupRevenueRow",
     "MarkupSummary",
     "MarkupTier",
+    "MarkupWeightRow",
+    "aggregateMarkupPct",
+    "aggregateMarkupValue",
     "classifyMarkup",
     "computeMarginAmount",
     "computeMarkupPct",
     "formatBRL",
     "formatMarkupPct",
-    "summarizeMarkup"
+    "summarizeMarkup",
+    "summarizeMarkupFromRevenue",
+    "weightedMarkupPct"
    ],
    "export_default": null,
-   "linhas": 172,
+   "linhas": 293,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1422,17 +1484,18 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "usado_por_modulos": [
     "components/bi",
     "components/pricing",
     "components/reports",
     "components/sales",
+    "hooks/reports",
     "lib/bi",
     "pages",
     "services"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -1664,11 +1727,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 11,
+   "usado_por": 10,
    "usado_por_modulos": [
     "components/admin",
-    "hooks/admin",
-    "pages"
+    "hooks/admin"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -2178,6 +2240,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/raceSpectator.ts",
+   "camada": "lib",
+   "exports": [
+    "EntradaEstadoEspectador",
+    "EstadoEspectador",
+    "decidirEstadoEspectador"
+   ],
+   "export_default": null,
+   "linhas": 37,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 1,
+   "orfao": true
+  },
+  {
    "arquivo": "src/lib/recordingMime.ts",
    "camada": "lib",
    "exports": [
@@ -2436,6 +2521,39 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/security/ipGate.ts",
+   "camada": "lib",
+   "exports": [
+    "ClienteDoPortaoIp",
+    "IP_DESCONHECIDO",
+    "MENSAGEM_IP_BLOQUEADO",
+    "ResultadoPortaoIp",
+    "TEMPO_LIMITE_MS",
+    "checarPortaoDeIp",
+    "decidirBloqueioDeIp",
+    "ipUtilizavel"
+   ],
+   "export_default": null,
+   "linhas": 105,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [
+    "ip-gate"
+   ],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "contexts",
+    "hooks"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/security/lockoutPolicy.ts",
    "camada": "lib",
    "exports": [
@@ -2646,11 +2764,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 16,
+   "usado_por": 18,
    "usado_por_modulos": [
     "components/analytics",
     "components/dashboard",
     "hooks",
+    "hooks/bi",
     "hooks/crm",
     "hooks/deal-intelligence",
     "hooks/follow-up",
@@ -3007,6 +3126,53 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/validators/uuid.ts",
+   "camada": "lib",
+   "exports": [
+    "isUuid"
+   ],
+   "export_default": null,
+   "linhas": 17,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/vendedorAcesso.ts",
+   "camada": "lib",
+   "exports": [
+    "AcessoPainelVendedor",
+    "decidirAcessoPainelVendedor"
+   ],
+   "export_default": null,
+   "linhas": 23,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/webVitals.ts",
    "camada": "lib",
    "exports": [
@@ -3277,13 +3443,46 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/xpLevels.ts",
+   "camada": "lib",
+   "exports": [
+    "AppConfigRow",
+    "LEVEL_INFO",
+    "LEVEL_THRESHOLDS",
+    "XPConfigKey",
+    "XP_CONFIG_KEYS",
+    "XP_REWARDS",
+    "applyXpConfig",
+    "calculateLevelFromXP",
+    "getLevelInfo"
+   ],
+   "export_default": null,
+   "linhas": 160,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 3,
+   "usado_por_modulos": [
+    "components/competitive",
+    "hooks/gamification",
+    "lib"
+   ],
+   "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/biService.ts",
    "camada": "services",
    "exports": [
     "biService"
    ],
    "export_default": null,
-   "linhas": 399,
+   "linhas": 412,
    "tabelas": [
     "achievements",
     "activities",
@@ -3293,7 +3492,9 @@
     "sales_goals",
     "salespeople"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_commission_rate_for"
+   ],
    "edges": [],
    "env": [],
    "externos": [
@@ -3430,7 +3631,7 @@
     "salesService"
    ],
    "export_default": null,
-   "linhas": 281,
+   "linhas": 285,
    "tabelas": [
     "sales",
     "sales_with_markup"
@@ -3544,14 +3745,12 @@
     "getLocalISODate"
    ],
    "export_default": null,
-   "linhas": 11,
+   "linhas": 18,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "env": [],
-   "externos": [
-    "date-fns"
-   ],
+   "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8dd6552f79` · branch `main` · 2026-12-14 19:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1d31cba7ee` · branch `main` · 2026-12-14 23:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,16 +320,18 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 417 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 436 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
+- `scripts/check-edge-public-surface.mjs`
 - `scripts/check-service-role-usage.mjs`
 - `scripts/db/generate-schema-sql.py`
 - `scripts/deno-test-suite.mjs`
 - `scripts/gen-api-catalog.mjs`
 - `scripts/inventario/gerar-banco.mjs`
 - `scripts/lib/requireSupabaseAdminEnv.ts`
+- `scripts/qa/inventario-policies.mjs`
 - `scripts/regras_negocio/generate.py`
 - `scripts/run-win-loss-analysis.ts`
 - `scripts/security/check-no-committed-service-role.ts`
@@ -378,6 +380,7 @@
 - `supabase/functions/access-denied-alerts/index.ts`
 - `supabase/functions/account-engagement-aggregator/index.ts`
 - `supabase/functions/activity-goal-alerts/index.ts`
+- `supabase/functions/admin-invite-user/index.ts`
 - `supabase/functions/aggregate-coaching-scorecard/index.ts`
 - `supabase/functions/ai-agent-orchestrator/index.ts`
 - `supabase/functions/ai-copilot/index.ts`
@@ -408,6 +411,7 @@
 - `supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts`
 - `supabase/functions/cron-failure-alerter/index.test.ts`
 - `supabase/functions/cron-failure-alerter/index.ts`
+- `supabase/functions/csp-report/index.ts`
 - `supabase/functions/deal-risk-digest/index.ts`
 - `supabase/functions/demand-forecast/index.ts`
 - `supabase/functions/detect-client-churn-alerts/index.ts`
@@ -421,6 +425,7 @@
 - `supabase/functions/email-bulk-send/index.ts`
 - `supabase/functions/email-composer-bulk/index.ts`
 - `supabase/functions/email-unsubscribe/index.ts`
+- `supabase/functions/error-log-alerter/index.ts`
 - `supabase/functions/external-db-bridge/index.ts`
 - `supabase/functions/extract-committee-from-call/index.ts`
 - `supabase/functions/extract-deal-stakeholders/index.ts`
@@ -431,6 +436,7 @@
 - `supabase/functions/generate-urgent-client-tasks/index.ts`
 - `supabase/functions/helpdesk-sync/index.ts`
 - `supabase/functions/inbound-email-webhook/index.ts`
+- `supabase/functions/ip-gate/index.ts`
 - `supabase/functions/lead-scoring/index.ts`
 - `supabase/functions/log-web-vitals/index.ts`
 - `supabase/functions/mine-win-loss-patterns/index.ts`
@@ -466,13 +472,7 @@
 - `supabase/functions/scheduled-reports-runner/entidade.ts`
 - `supabase/functions/scheduled-reports-runner/index.ts`
 - `supabase/functions/sdr-consecutive-alerts/index.ts`
-- `supabase/functions/semantic-index-entity/index.ts`
-- `supabase/functions/semantic-reindex-batch/index.ts`
-- `supabase/functions/semantic-search/index.ts`
-- `supabase/functions/send-alert-notifications/index.ts`
-- `supabase/functions/send-churn-alert-email/index.ts`
-- `supabase/functions/send-multichannel-message/authz_test.ts`
-- … +267 (lista completa em `context.json`)
+- … +286 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -836,10 +836,13 @@
 ## Edge functions públicas (sem JWT — qualquer um chama)
 
 - `campaign-health-alert`
+- `csp-report`
 - `detect-client-churn-alerts`
+- `error-log-alerter`
 - `generate-coaching-actions`
 - `generate-urgent-client-tasks`
 - `notify-v4-quote-status`
+- `dispatch-webhook-retry`
 - `check-v4-callback-alerts`
 - `cron-failure-alerter`
 - `process-call-recording-ingest`
@@ -862,9 +865,82 @@
 - `multichannel-status-webhook`
 - `twilio-call-status`
 - `twilio-call-twiml`
+- `ip-gate`
 - `health`
 - `ranking-api`
 - `webhook-outbox-drain`
+- `access-denied-alerts`
+- `bitrix24-sync`
+- `broadcast-sale-notification`
+- `email-engagement-scorer`
+- `engagement-score-recompute`
+- `expansion-detector`
+- `helpdesk-sync`
+- `send-alert-notifications`
+- `wal-health-alert`
+- `winloss-webhook-dispatcher`
+- `winloss-webhook-drain`
+- `winloss-webhook-health-monitor`
+- `dispatch-webhook`
+- `account-engagement-aggregator`
+- `aggregate-coaching-scorecard`
+- `ai-email-composer`
+- `analyze-call`
+- `analyze-conversation`
+- `analyze-conversation-metrics`
+- `analyze-objection-handling`
+- `analyze-question-quality`
+- `analyze-sentiment-timeline`
+- `analyze-skill-gaps`
+- `analyze-stage-conversion`
+- `analyze-win-loss`
+- `auto-enroll-cadence`
+- `automation-suggestions`
+- `behavioral-analysis`
+- `calculate-deal-health`
+- `coaching-intelligence`
+- `coaching-session-prep`
+- `collect-race-powerup`
+- `create-stagnant-tasks`
+- `csat-ces-trigger`
+- `deal-probability`
+- `demand-forecast`
+- `detect-at-risk-deals`
+- `detect-coaching-opportunities`
+- `detect-competitor-mentions`
+- `detect-critical-moments`
+- `detect-stuck-deals`
+- `detect-winloss-at-risk`
+- `dialer-queue-builder`
+- `diarize-call-recording`
+- `email-bulk-send`
+- `email-composer-bulk`
+- `enrich-lead`
+- `execute-workflow`
+- `export-winloss-pdf`
+- `external-db-bridge`
+- `extract-coaching-actions`
+- `extract-committee-from-call`
+- `forecast-narrative`
+- `generate-executive-briefing`
+- `mfa-sms-code`
+- `mine-win-loss-patterns`
+- `next-best-action`
+- `notify-quote-conversion`
+- `notify-ranking-position`
+- `onboarding-launcher`
+- `pipeline-pulse-aggregator`
+- `predict-deal-velocity`
+- `predictive-intelligence`
+- `predictive-scoring-explain`
+- `process-cadence-tasks`
+- `process-race-event`
+- `race-commentary`
+- `revenue-forecast-ai`
+- `semantic-search-universal`
+- `sequence-runner`
+- `start-race-season`
+- `visual-search`
 
 ## Rotas protegidas no front
 
@@ -917,7 +993,7 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres | execute | `retry_pending_internal_edge_jobs`, `retry_pending_internal_edge_jobs` |
 | grant | postgres, service_role | execute | `log_audit_event`, `retry_pending_internal_edge_jobs` |
 | grant | service_role | all | `web_vitals_samples`, `password_reset_requests`, `mv_competitive_ranking`, `competitive_ranking`, `password_reset_requests`, `external_seller_map`, `v4_callback_dead_letters`, `v4_callback_metrics`, `v4_callback_alert_settings`, `v4_callback_alerts`, `webhook_inbound_dedupe`, `quote_sync_inbound_log`, `quotes_inbound`, `webhook_inbound_log`, `maintenance_log` … +29 |
-| grant | service_role | execute | `increment_race_car_wins`, `increment_race_car_overtakes`, `public`, `public`, `upsert_client_from_quote`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale` … +564 |
+| grant | service_role | execute | `increment_race_car_wins`, `increment_race_car_overtakes`, `public`, `public`, `upsert_client_from_quote`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale` … +565 |
 | grant | service_role | select | `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health`, `v_platform_slo`, `v_web_vitals_p75`, `sales_with_markup`, `v_deleted_clients`, `sales_with_markup`, `v_quote_to_sale_invariants` |
 | grant | service_role | select, insert, delete | `report_embed_rate` |
 | grant | service_role | select, insert, update | `cron_job_last_run`, `cron_job_last_run_cursor` |
@@ -926,26 +1002,22 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select, update, usage | `migration_log_id_seq`, `orders_conversion_seq`, `plan_rollback_ddl_id_seq` |
 | grant | service_role, authenticated | execute | `is_webhook_host_allowed` |
 | revoke | PUBLIC | all | `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `increment_race_car_wins`, `increment_race_car_overtakes`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `v_platform_slo`, `dequeue_call_recording_ingest_jobs`, `complete_call_recording_ingest_job`, `record_login_attempt`, `fn_cleanup_webhook_dedupe`, `award_bonus_if_eligible`, `notify_salesperson_on_bonus_paid` … +25 |
-| revoke | PUBLIC | execute | `public`, `disable_totp`, `initialize_totp`, `disable_sms`, `has_pending_reset_request`, `get_mfa_status`, `public`, `public`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `detect_stalled_cron_jobs`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `bulk_transition_sale_status` … +47 |
+| revoke | PUBLIC | execute | `public`, `disable_totp`, `initialize_totp`, `disable_sms`, `has_pending_reset_request`, `get_mfa_status`, `public`, `public`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `detect_stalled_cron_jobs`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `bulk_transition_sale_status` … +48 |
 | revoke | PUBLIC, anon | all | `get_dashboard_kpis`, `fn_test_cleanup_dedupe_privileges`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `orders_conversion_seq`, `fn_convert_quote_to_sale`, `fn_admin_platform_slo`, `fn_record_conversion_attempt`, `v_quote_conversion_history`, `v_quote_conversion_metrics_daily`, `fn_admin_conversion_trail`, `fn_admin_cleanup_stale_logs`, `fn_admin_web_vitals_p75`, `fn_admin_reset_circuit`, `admin_get_cron_job_stats` … +83 |
 | revoke | PUBLIC, anon | execute | `fn_list_cron_jobs`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_get_orders_conversion_seq_last`, `fn_backfill_orders_conversion_seq`, `fn_admin_security_definer_exposure`, `fn_admin_wal_health`, `compute_salesperson_retention_cohort`, `compute_salesperson_retention_cohort` |
 | revoke | PUBLIC, anon, authenticated | all | `private.add_salesperson_xp`, `private.refresh_competitive_ranking`, `private.refresh_monthly_sales_summary`, `private.snapshot_race_daily`, `private.award_achievement_if_not_exists`, `private.check_is_first_activation`, `private.update_performance_bet_progress`, `private.update_territory_conquests`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health` … +135 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_battle_achievements`, `compute_scheduled_report_next_run`, `fn_calculate_icp_score`, `increment_asset_view_count`, `maintain_sales_streaks`, `manage_stock_on_sale`, `generate_mfa_backup_codes`, `get_current_user_email`, `record_engagement_signal`, `is_authenticated`, `backfill_orders_conversion_seq`, `fn_slo_burn_rate`, `fn_check_slo_burn_rate`, `increment_race_car_wins`, `increment_race_car_overtakes` … +6 |
 | revoke | PUBLIC, anon, authenticated | insert, update, delete | `maintenance_log` |
-| revoke | anon | all | `salespeople_public`, `salespeople_public`, `salespeople_public`, `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `fn_cleanup_webhook_dedupe`, `edge_call_failures`, `webhook_allowed_domains`, `stage_conversion_metrics`, `v_platform_slo`, `increment_embed_view`, `sales`, `clients`, `client_portfolio`, `commissions` … +25 |
-| revoke | anon | all privileges | `query_telemetry`, `race_overlay_telemetry`, `salesperson_performance_telemetry` |
-| revoke | anon | execute | `public`, `public`, `get_current_salesperson_id`, `handle_sale_commissions`, `set_sdr_id_on_insert`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `log_audit_event`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark` |
-| revoke | anon | insert, update, delete, trigger, references | `competitive_ranking`, `conversation_insights_summary`, `engagement_score_leaderboard`, `follow_up_audit_view`, `race_leaderboard_view`, `race_spectator_view`, `revenue_forecast_view`, `sales_with_markup`, `sequence_variant_performance` |
+| revoke | anon | all | `salespeople_public`, `salespeople_public`, `salespeople_public`, `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `fn_cleanup_webhook_dedupe`, `edge_call_failures`, `webhook_allowed_domains`, `stage_conversion_metrics`, `v_platform_slo`, `increment_embed_view`, `sales`, `clients`, `client_portfolio`, `commissions` … +420 |
+| revoke | anon | execute | `public`, `public`, `get_current_salesperson_id`, `handle_sale_commissions`, `set_sdr_id_on_insert`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `log_audit_event`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `fn_auto_map_inbound_seller` |
 | revoke | anon | select | `monthly_sales_summary`, `territories` |
-| revoke | anon | select, insert, update, delete, trigger, references | `designs_inbound` |
-| revoke | anon | select, update, delete, trigger, references | `error_logs` |
 | revoke | anon, authenticated | all | `mv_competitive_ranking`, `mv_competitive_ranking`, `mv_competitive_ranking`, `geocode_cache`, `webhook_dispatch_rate`, `supply_outbox`, `credit_outbox`, `winloss_webhook_outbox`, `webhook_outbox`, `private.auto_enroll_in_cadence`, `internal_edge_job_allowlist`, `sales_outbox`, `_internal_secrets`, `daily_challenge_rotations` |
 | revoke | anon, authenticated | execute | `detect_stalled_cron_jobs` |
 | revoke | anon, authenticated | insert, update | `quotes_inbound` |
 | revoke | anon, authenticated | insert, update, delete | `available_spins` |
 | revoke | anon, authenticated | truncate | `public` |
 | revoke | authenticated | all | `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `fn_cleanup_webhook_dedupe`, `increment_embed_view`, `_internal_secrets`, `daily_challenge_rotations`, `post_internal_edge_job` |
-| revoke | authenticated | execute | `log_audit_event`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller` |
+| revoke | authenticated | execute | `log_audit_event`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_auto_map_inbound_seller` |
 | revoke | authenticated | insert, update, delete, truncate, references, trigger | `maintenance_log`, `login_attempts` |
 | revoke | authenticated | trigger, references | `webhook_allowed_domains` |
 | revoke | public | all | `fn_admin_list_dead_letter_ingest_jobs`, `fn_admin_replay_dead_letter_ingest_job`, `fn_admin_cron_alert_breakdown`, `fn_gc_call_recording_ingest_jobs`, `increment_embed_view` |

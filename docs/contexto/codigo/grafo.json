@@ -1,20 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2711,
- "arestas": 11086,
+ "nos": 2737,
+ "arestas": 11148,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
    "importado_por": 795
   },
   {
-   "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 635
+   "arquivo": "src/integrations/supabase/client.ts",
+   "importado_por": 637
   },
   {
-   "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 635
+   "arquivo": "src/components/ui/button.tsx",
+   "importado_por": 636
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -30,7 +30,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 232
+   "importado_por": 233
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -38,15 +38,15 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 184
+   "importado_por": 189
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 183
+   "importado_por": 188
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 179
+   "importado_por": 180
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -54,23 +54,23 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 143
+   "importado_por": 144
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 128
+   "importado_por": 133
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
    "importado_por": 127
   },
   {
-   "arquivo": "src/constants/index.ts",
-   "importado_por": 112
+   "arquivo": "src/contexts/AuthContext.tsx",
+   "importado_por": 113
   },
   {
-   "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 112
+   "arquivo": "src/constants/index.ts",
+   "importado_por": 109
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -106,15 +106,15 @@
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",
-   "importado_por": 64
+   "importado_por": 65
   },
   {
    "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
-   "importado_por": 58
+   "importado_por": 59
   },
   {
    "arquivo": "src/hooks/useUserRoles.ts",
-   "importado_por": 54
+   "importado_por": 56
   },
   {
    "arquivo": "src/lib/supabase/realtime.ts",
@@ -133,11 +133,11 @@
    "importado_por": 42
   },
   {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 40
+   "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
+   "importado_por": 42
   },
   {
-   "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
+   "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 40
   },
   {
@@ -145,19 +145,19 @@
    "importado_por": 39
   },
   {
+   "arquivo": "supabase/functions/_shared/validation.ts",
+   "importado_por": 35
+  },
+  {
+   "arquivo": "src/hooks/use-toast.ts",
+   "importado_por": 34
+  },
+  {
    "arquivo": "src/lib/supabase/chunkedIn.ts",
    "importado_por": 34
   },
   {
-   "arquivo": "supabase/functions/_shared/validation.ts",
-   "importado_por": 34
-  },
-  {
    "arquivo": "src/hooks/race/useRaceLeaderboard.ts",
-   "importado_por": 33
-  },
-  {
-   "arquivo": "src/hooks/use-toast.ts",
    "importado_por": 33
   },
   {
@@ -188,6 +188,7 @@
   "docs/graphify/revisao-20260911/reproduzir.mjs",
   "public/register-sw.js",
   "public/sw.js",
+  "src/lib/raceSpectator.ts",
   "supabase/functions/access-denied-alerts/config_guard_test.ts",
   "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",
   "supabase/functions/auto-reassign-inactive/contract_test.ts",
@@ -214,6 +215,7 @@
   "supabase/functions/detect-winloss-at-risk/scenarios_test.ts",
   "supabase/functions/detect-winloss-at-risk/scoring_test.ts",
   "supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts",
+  "supabase/functions/dispatch-webhook-retry/backoff_test.ts",
   "supabase/functions/dispatch-webhook/authz_test.ts",
   "supabase/functions/email-bulk-retry/authz_test.ts",
   "supabase/functions/email-unsubscribe/security_test.ts",
@@ -273,17 +275,17 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 141,
+   "depende_de": 140,
    "importado_por": 3
   },
   {
    "modulo": "hooks",
-   "depende_de": 25,
+   "depende_de": 26,
    "importado_por": 93
   },
   {
    "modulo": "lib",
-   "depende_de": 6,
+   "depende_de": 8,
    "importado_por": 109
   },
   {
@@ -298,7 +300,7 @@
   },
   {
    "modulo": "contexts",
-   "depende_de": 4,
+   "depende_de": 5,
    "importado_por": 41
   },
   {
@@ -313,7 +315,7 @@
   },
   {
    "modulo": "hooks/sales",
-   "depende_de": 14,
+   "depende_de": 15,
    "importado_por": 21
   },
   {

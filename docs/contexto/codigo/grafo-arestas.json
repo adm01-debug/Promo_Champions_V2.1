@@ -80,6 +80,7 @@
    "src/contexts/AudioContext.tsx",
    "src/contexts/AuthContext.tsx",
    "src/contexts/DashboardThemeContext.tsx",
+   "src/contexts/GamificationProvider.tsx",
    "src/contexts/I18nContext.tsx",
    "src/hooks/useQueryPerformance.ts",
    "src/lib/errorTracking.ts",
@@ -395,6 +396,13 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
    "src/hooks/sequences/useAutoPause.ts"
+  ],
+  "src/components/admin/InviteUserDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/admin/useInviteUser.ts"
   ],
   "src/components/admin/JsonbPiiScanPanel.tsx": [
    "src/components/ui/alert-dialog.tsx",
@@ -1501,7 +1509,8 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
-   "src/hooks/useReducedMotion.ts"
+   "src/hooks/useReducedMotion.ts",
+   "src/lib/appVersion.ts"
   ],
   "src/components/auth/DevOnly.tsx": [
    "src/contexts/AuthContext.tsx"
@@ -1942,7 +1951,6 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
-   "src/contexts/GamificationContext.tsx",
    "src/hooks/cadences/useCadenceTaskMutations.ts",
    "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
    "src/hooks/cadences/useQuoteCadenceMutations.ts",
@@ -2499,7 +2507,8 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/gamification/useGamifiedProfile.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/lib/xpLevels.ts"
   ],
   "src/components/competitive/GerenciarLigas.tsx": [
    "src/components/competitive/ligaForm.ts",
@@ -4612,6 +4621,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/contexts/GamificationContext.tsx",
    "src/hooks/gamification/useDailyChallenges.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/haptics.ts",
@@ -8494,6 +8504,7 @@
    "src/components/ui/button.tsx",
    "src/config/external.ts",
    "src/hooks/useClientsNeedingContact.ts",
+   "src/lib/helloWeb.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
@@ -9105,10 +9116,16 @@
   "src/contexts/AuthContext.tsx": [
    "src/hooks/use-toast.ts",
    "src/hooks/useIdleTimeout.ts",
-   "src/integrations/supabase/client.ts"
+   "src/hooks/useSecurityMonitoring.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/security/ipGate.ts"
   ],
   "src/contexts/GamificationContext.tsx": [
    "src/components/ui/gamified-toast.tsx"
+  ],
+  "src/contexts/GamificationProvider.tsx": [
+   "src/components/ui/gamified-toast.tsx",
+   "src/contexts/GamificationContext.tsx"
   ],
   "src/contexts/RaceCalmContext.tsx": [
    "src/hooks/race/useCalmMode.ts"
@@ -9195,6 +9212,10 @@
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/typed-payloads.ts"
   ],
+  "src/hooks/admin/useInviteUser.ts": [
+   "src/hooks/use-toast.ts",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/admin/useJsonbPiiScan.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -9279,7 +9300,6 @@
    "src/lib/supabase/typed-payloads.ts"
   ],
   "src/hooks/bi/useABCAnalysis.ts": [
-   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/bi/useBICloser.ts": [
@@ -9288,7 +9308,8 @@
    "src/hooks/bi/useBICloserTransformers.ts",
    "src/hooks/bi/useBIFilters.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/stageProbabilities.ts"
+   "src/lib/stageProbabilities.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/bi/useBIDossierExport.ts": [
    "src/contexts/AuthContext.tsx",
@@ -9302,14 +9323,14 @@
    "src/contexts/AuthContext.tsx",
    "src/hooks/bi/useBIFilters.ts",
    "src/hooks/bi/useBISDRTransformers.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/bi/useBISDRTransformers.ts": [
    "src/constants/index.ts",
    "src/hooks/bi/useBISDR.ts"
   ],
   "src/hooks/bi/useBITopClients.ts": [
-   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/bi/useBIVendedor.ts": [
@@ -9893,7 +9914,8 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/gamification/useSalespersonXP.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/xpLevels.ts"
   ],
   "src/hooks/gamification/useWeeklyChallenges.ts": [
    "src/integrations/supabase/client.ts",
@@ -10214,6 +10236,7 @@
   ],
   "src/hooks/reports/salesReportHelpers.ts": [
    "src/constants/index.ts",
+   "src/lib/markupHelpers.ts",
    "src/lib/money.ts"
   ],
   "src/hooks/reports/useCohortAnalyses.ts": [
@@ -10271,6 +10294,9 @@
   "src/hooks/sales/useAssetsEfficiency.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/sales/useCommissionRate.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/sales/useContactFrequencyRules.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
@@ -10286,7 +10312,6 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sales/useSalesChartData.ts": [
-   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sales/useSalesData.ts": [
@@ -10299,6 +10324,7 @@
    "src/types/sales.ts"
   ],
   "src/hooks/sales/useSalesEnablement.ts": [
+   "src/hooks/playbooks/usePlaybookQueries.ts",
    "src/hooks/useNotifications.ts",
    "src/integrations/supabase/client.ts"
   ],
@@ -10373,8 +10399,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sdr/useProspectingFunnel.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/lib/errorTracking.ts"
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sdr/useSDRPerformanceSettings.ts": [
    "src/hooks/sdr/sdrPerformanceSettingsHelpers.ts",
@@ -10885,6 +10910,7 @@
    "src/contexts/AudioContext.tsx"
   ],
   "src/hooks/useSDRMetrics.ts": [
+   "src/hooks/sdr/useProspectingFunnel.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorTracking.ts"
   ],
@@ -10914,7 +10940,8 @@
    "src/lib/supabase/realtime.ts"
   ],
   "src/hooks/useSecurityMonitoring.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/security/ipGate.ts"
   ],
   "src/hooks/useSelfBenchmark.ts": [
    "src/constants/index.ts",
@@ -11274,10 +11301,16 @@
   "src/lib/excelExporter.ts": [
    "src/utils/csvExport.ts"
   ],
+  "src/lib/gamification.ts": [
+   "src/lib/xpLevels.ts"
+  ],
   "src/lib/generateMonthlyReport.ts": [
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/salesReportPdf.ts"
+  ],
+  "src/lib/helloWeb.ts": [
+   "src/config/external.ts"
   ],
   "src/lib/log/logger.ts": [
    "src/lib/errorTracking.ts",
@@ -11329,6 +11362,9 @@
   ],
   "src/lib/validators/brSchemas.ts": [
    "src/lib/validators/brDocuments.ts"
+  ],
+  "src/lib/vendedorAcesso.ts": [
+   "src/lib/validators/uuid.ts"
   ],
   "src/lib/webVitals.ts": [
    "src/integrations/supabase/env.ts",
@@ -12387,6 +12423,7 @@
    "src/components/ui/progress.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/gamification/useGamifiedProfile.ts",
+   "src/hooks/gamification/useSalespersonXP.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/HistoricalBenchmark.tsx": [
@@ -12436,6 +12473,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
    "src/hooks/admin/useAuditLogs.ts",
+   "src/lib/clientImport.ts",
    "src/lib/csvImportParser.ts",
    "src/lib/excelExporter.ts",
    "src/services/clientService.ts",
@@ -12889,7 +12927,8 @@
    "src/hooks/race/useRaceEvents.ts",
    "src/hooks/race/useRaceLeaderboard.ts",
    "src/hooks/race/useRaceSeasonByRole.ts",
-   "src/hooks/race/useRaceViewTelemetry.ts"
+   "src/hooks/race/useRaceViewTelemetry.ts",
+   "src/hooks/race/useTrackConditions.ts"
   ],
   "src/pages/RaceArenaView.tsx": [
    "src/components/race/PositionEvolutionCard.tsx",
@@ -13260,13 +13299,17 @@
    "src/components/vendedor/VendedorCharts.tsx",
    "src/components/vendedor/VendedorHeader.tsx",
    "src/constants/index.ts",
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/sales/useCommissionRate.ts",
    "src/hooks/useCountUp.ts",
+   "src/hooks/useUserRoles.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts",
-   "src/lib/ops/saudeOperacional.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/lib/vendedorAcesso.ts"
   ],
   "src/pages/Vendedores.tsx": [
+   "src/components/admin/InviteUserDialog.tsx",
    "src/components/gamification/CelebrationTestButtons.tsx",
    "src/components/gamification/GamificationCard.tsx",
    "src/components/gamification/LeagueCard.tsx",
@@ -13284,7 +13327,8 @@
    "src/components/vendedores/SalespersonForm.tsx",
    "src/components/vendedores/SummaryCards.tsx",
    "src/hooks/gamification/useGamificationData.ts",
-   "src/hooks/sales/useSalespeople.ts"
+   "src/hooks/sales/useSalespeople.ts",
+   "src/hooks/useUserRoles.ts"
   ],
   "src/pages/VictoryFeedPage.tsx": [
    "src/components/competitive/FeedCommentOwnerActions.tsx",
@@ -13955,6 +13999,9 @@
   "src/utils/csvExport.ts": [
    "src/lib/money.ts"
   ],
+  "src/utils/dateHelpers.ts": [
+   "src/lib/date.ts"
+  ],
   "src/utils/reportDownload.ts": [
    "src/integrations/supabase/client.ts",
    "src/utils/csvExport.ts"
@@ -14005,8 +14052,14 @@
   "supabase/functions/_shared/cron-request-auth_test.ts": [
    "supabase/functions/_shared/cron-request-auth.ts"
   ],
+  "supabase/functions/_shared/csp-report_test.ts": [
+   "supabase/functions/_shared/csp-report.ts"
+  ],
   "supabase/functions/_shared/deal-probability-calc_test.ts": [
    "supabase/functions/_shared/deal-probability-calc.ts"
+  ],
+  "supabase/functions/_shared/error-log-aggregate_test.ts": [
+   "supabase/functions/_shared/error-log-aggregate.ts"
   ],
   "supabase/functions/_shared/fetch-with-timeout.ts": [
    "supabase/functions/_shared/request-id.ts",
@@ -14118,6 +14171,11 @@
    "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/admin-conversion-trail/index.ts": [
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/request-id.ts"
+  ],
+  "supabase/functions/admin-invite-user/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -14419,6 +14477,12 @@
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/csp-report/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/csp-report.ts",
+   "supabase/functions/_shared/request-id.ts"
+  ],
   "supabase/functions/customer-success-360/index.ts": [
    "supabase/functions/_shared/auth-client-canary.ts",
    "supabase/functions/_shared/auth-client.ts",
@@ -14599,6 +14663,18 @@
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/dispatch-webhook-retry/backoff_test.ts": [
+   "supabase/functions/dispatch-webhook-retry/backoff.ts"
+  ],
+  "supabase/functions/dispatch-webhook-retry/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/webhook-auth.ts",
+   "supabase/functions/dispatch-webhook-retry/backoff.ts"
+  ],
   "supabase/functions/dispatch-webhook/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
@@ -14690,6 +14766,16 @@
   "supabase/functions/enrich-lead/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/request-id.ts"
+  ],
+  "supabase/functions/error-log-alerter/index.ts": [
+   "supabase/functions/_shared/alert-escalation.ts",
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/error-log-aggregate.ts",
+   "supabase/functions/_shared/metrics-exporter.ts",
+   "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/execute-workflow/contracts_test.ts": [
@@ -14825,6 +14911,12 @@
    "supabase/functions/_shared/webhook-auth.ts",
    "supabase/functions/_shared/webhook-integrity.ts",
    "supabase/functions/_shared/webhook-validator.ts"
+  ],
+  "supabase/functions/ip-gate/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/lead-scoring/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15153,8 +15245,10 @@
   "supabase/functions/receive-quote-webhook/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/file-signature.ts",
+   "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/webhook-validator.ts",
+   "supabase/functions/receive-quote-webhook/mirror-inbound.ts",
    "supabase/functions/receive-quote-webhook/status-mapping.ts",
    "supabase/functions/receive-quote-webhook/vendedor-gifts.ts"
   ],

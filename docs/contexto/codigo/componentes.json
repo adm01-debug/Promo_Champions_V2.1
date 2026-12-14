@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1410,
+ "total": 1413,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -98,7 +98,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 170,
+   "linhas": 173,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -1213,6 +1213,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/InviteUserDialog.tsx",
+   "exports": [
+    "InviteUserDialog"
+   ],
+   "export_default": null,
+   "linhas": 134,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useInviteUser"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/JsonbPiiScanPanel.tsx",
    "exports": [
     "JsonbPiiScanPanel"
@@ -1598,7 +1614,7 @@
     "SellerMapPanel"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 222,
    "dominio": "components/admin",
    "hooks_locais": [
     "useExternalSellerMap",
@@ -2559,7 +2575,7 @@
     "RevenueForecast"
    ],
    "export_default": null,
-   "linhas": 518,
+   "linhas": 520,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useStageProbabilities"
@@ -2837,7 +2853,7 @@
     "DealPreviewCard"
    ],
    "export_default": null,
-   "linhas": 291,
+   "linhas": 299,
    "dominio": "components/assistant",
    "hooks_locais": [],
    "tabelas": [
@@ -3041,7 +3057,7 @@
     "AuthFormCard"
    ],
    "export_default": null,
-   "linhas": 384,
+   "linhas": 385,
    "dominio": "components/auth",
    "hooks_locais": [
     "useReducedMotion"
@@ -3904,12 +3920,11 @@
     "QuoteCadenceDetailDrawer"
    ],
    "export_default": null,
-   "linhas": 346,
+   "linhas": 356,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCadenceTasksByEnrollment",
     "useCompleteCadenceTask",
-    "useGamificationSafe",
     "useRescheduleCadenceTask",
     "useSkipCadenceTask"
    ],
@@ -4337,7 +4352,7 @@
     "CloserRevenueComparison"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 296,
    "dominio": "components/closer",
    "hooks_locais": [],
    "tabelas": [
@@ -4354,7 +4369,7 @@
     "CloserRevenueEvolution"
    ],
    "export_default": null,
-   "linhas": 344,
+   "linhas": 348,
    "dominio": "components/closer",
    "hooks_locais": [],
    "tabelas": [
@@ -4881,7 +4896,7 @@
     "ActivityHeatmap"
    ],
    "export_default": null,
-   "linhas": 187,
+   "linhas": 189,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [
@@ -5112,7 +5127,7 @@
     "GamifiedProfile"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 224,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useGamifiedProfile"
@@ -9491,11 +9506,12 @@
     "DailyChallengesCard"
    ],
    "export_default": null,
-   "linhas": 274,
+   "linhas": 282,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useClaimDailyChallengeReward",
-    "useDailyChallengesWithProgress"
+    "useDailyChallengesWithProgress",
+    "useGamificationSafe"
    ],
    "tabelas": [],
    "edges": [
@@ -9842,7 +9858,7 @@
     "TeamGoalProgress"
    ],
    "export_default": null,
-   "linhas": 401,
+   "linhas": 410,
    "dominio": "components/goals",
    "hooks_locais": [],
    "tabelas": [],
@@ -11106,7 +11122,7 @@
     "ModuleDrillCards"
    ],
    "export_default": null,
-   "linhas": 79,
+   "linhas": 83,
    "dominio": "components/pipeline-pulse",
    "hooks_locais": [],
    "tabelas": [],
@@ -12458,7 +12474,7 @@
     "SeasonsManagerTable"
    ],
    "export_default": null,
-   "linhas": 215,
+   "linhas": 226,
    "dominio": "components/race",
    "hooks_locais": [],
    "tabelas": [
@@ -17483,7 +17499,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 635,
+   "usado_por": 636,
    "orfao": false
   },
   {
@@ -17586,7 +17602,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 143,
+   "usado_por": 144,
    "orfao": false
   },
   {
@@ -17657,7 +17673,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 232,
+   "usado_por": 233,
    "orfao": false
   },
   {
@@ -17671,7 +17687,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 179,
+   "usado_por": 180,
    "orfao": false
   },
   {
@@ -18084,7 +18100,7 @@
     "ClientContactAlertsWidget"
    ],
    "export_default": null,
-   "linhas": 308,
+   "linhas": 320,
    "dominio": "components/vendedor",
    "hooks_locais": [
     "useClientsNeedingContact"
@@ -19428,10 +19444,11 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 201,
+   "linhas": 212,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuth",
+    "useCheckIPStatus",
     "useIdleTimeout",
     "useToast"
    ],
@@ -19439,7 +19456,7 @@
     "salespeople"
    ],
    "edges": [],
-   "usado_por": 110,
+   "usado_por": 111,
    "orfao": false
   },
   {
@@ -19454,6 +19471,37 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 8,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/contexts/GamificationContext.tsx",
+   "exports": [
+    "GamificationContext",
+    "GamificationContextType"
+   ],
+   "export_default": null,
+   "linhas": 45,
+   "dominio": "contexts",
+   "hooks_locais": [
+    "useGamificationSafe"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/contexts/GamificationProvider.tsx",
+   "exports": [
+    "GamificationProvider"
+   ],
+   "export_default": null,
+   "linhas": 64,
+   "dominio": "contexts",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -19653,7 +19701,7 @@
     "AdminComercial"
    ],
    "export_default": "AdminComercial",
-   "linhas": 812,
+   "linhas": 826,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -19720,14 +19768,15 @@
     "AdminExperimentosPage"
    ],
    "export_default": "AdminExperimentosPage",
-   "linhas": 430,
+   "linhas": 448,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlternarExperimento",
     "useCriarExperimento",
     "useDistribuicaoDoExperimento",
     "useExcluirExperimento",
-    "useExperimentos"
+    "useExperimentos",
+    "useVarianteDoExperimento"
    ],
    "tabelas": [],
    "edges": [],
@@ -21311,11 +21360,12 @@
     "GamifiedProfilePage"
    ],
    "export_default": "GamifiedProfilePage",
-   "linhas": 231,
+   "linhas": 244,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
-    "useGamifiedProfile"
+    "useGamifiedProfile",
+    "useSalespersonXP"
    ],
    "tabelas": [],
    "edges": [],
@@ -21384,7 +21434,7 @@
     "ImportExport"
    ],
    "export_default": "ImportExport",
-   "linhas": 530,
+   "linhas": 534,
    "dominio": "pages",
    "hooks_locais": [
     "useLogAuditEvent"
@@ -21644,7 +21694,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 545,
+   "linhas": 547,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateNotificationPreference",
@@ -22018,14 +22068,15 @@
     "RaceArenaTV"
    ],
    "export_default": "RaceArenaTV",
-   "linhas": 149,
+   "linhas": 163,
    "dominio": "pages",
    "hooks_locais": [
     "useRaceCommentary",
     "useRaceEvents",
     "useRaceLeaderboard",
     "useRaceSeasonByRole",
-    "useRaceViewTelemetry"
+    "useRaceViewTelemetry",
+    "useTrackConditions"
    ],
    "tabelas": [],
    "edges": [],
@@ -22038,7 +22089,7 @@
     "RaceArenaView"
    ],
    "export_default": "RaceArenaView",
-   "linhas": 447,
+   "linhas": 451,
    "dominio": "pages",
    "hooks_locais": [
     "useDailyRaceCheckin",
@@ -22072,7 +22123,7 @@
     "RaceSpectator"
    ],
    "export_default": "RaceSpectator",
-   "linhas": 121,
+   "linhas": 153,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -22088,7 +22139,7 @@
     "RankingCompetitivo"
    ],
    "export_default": "RankingCompetitivo",
-   "linhas": 383,
+   "linhas": 385,
    "dominio": "pages",
    "hooks_locais": [
     "useAllSalespeopleXP",
@@ -22569,10 +22620,13 @@
     "VendedorDashboard"
    ],
    "export_default": "VendedorDashboard",
-   "linhas": 441,
+   "linhas": 492,
    "dominio": "pages",
    "hooks_locais": [
-    "useCountUp"
+    "useAuth",
+    "useCommissionRate",
+    "useCountUp",
+    "useUserRoles"
    ],
    "tabelas": [
     "sales",
@@ -22589,11 +22643,12 @@
     "Vendedores"
    ],
    "export_default": "Vendedores",
-   "linhas": 278,
+   "linhas": 282,
    "dominio": "pages",
    "hooks_locais": [
     "useGamificationData",
-    "useSalespeopleRanking"
+    "useSalespeopleRanking",
+    "useUserRoles"
    ],
    "tabelas": [],
    "edges": [],

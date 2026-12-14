@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3195)",
-   "SQL (925)",
-   "Markdown (275)",
-   "JavaScript (88)",
-   "JSON (37)",
-   "YAML (32)",
+   "TypeScript (3246)",
+   "SQL (935)",
+   "Markdown (283)",
+   "JavaScript (94)",
+   "JSON (39)",
+   "YAML (34)",
    "Shell (7)",
    "Python (6)"
   ],
@@ -43,7 +43,7 @@
  "workspaces": [],
  "package": {
   "nome": "promo-champions-v2",
-  "versao": "1.15.0",
+  "versao": "1.16.0",
   "scripts": {
    "a11y:baseline:update": "node scripts/update-a11y-baseline.mjs",
    "a11y:ratchet": "node scripts/check-a11y-ratchet.mjs",
@@ -62,12 +62,15 @@
    "build:bun": "bunx vite build",
    "build:dev": "vite build --mode development",
    "build:node": "vite build",
+   "check:api-docs": "node scripts/gen-api-catalog.mjs --check",
    "check:data-layer": "node scripts/check-data-layer.mjs",
    "check:domain-boundaries": "node scripts/check-domain-boundaries.mjs",
    "check:migrations": "node scripts/check-migrations.mjs",
+   "check:rotas": "node scripts/inventario/gerar-rotas.mjs --check",
    "check:service-role": "node scripts/check-service-role-usage.mjs",
    "check:service-role:update": "node scripts/check-service-role-usage.mjs --update",
-   "ci": "npm run lint && npm run typecheck && npm run security:secrets && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs && node -e \"console.log('ci OK — NAO inclui test:deno nem test:sql (precisam de Deno e de banco); use npm run ci:full')\"",
+   "check:superficie-edge": "node scripts/check-edge-public-surface.mjs",
+   "ci": "npm run lint && npm run typecheck && npm run security:secrets && npm run check:migrations && npm run check:api-docs && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs && node -e \"console.log('ci OK — NAO inclui test:deno nem test:sql (precisam de Deno e de banco); use npm run ci:full')\"",
    "ci:full": "npm run ci && npm run test:deno && npm run test:sql",
    "contexto:ia": "node scripts/ai-context/gerar.mjs --out docs/contexto/codigo",
    "contexto:ia:test": "node --test scripts/ai-context/gerar.unit.mjs",
@@ -658,6 +661,37 @@
    ]
   },
   {
+   "arquivo": ".github/workflows/edge-surface-drift.yml",
+   "nome": "Edge Surface Drift",
+   "gatilhos": [
+    "pull_request",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "17 6 * * *"
+   ],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "drift"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/check-edge-surface.mjs"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_ACCESS_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout"
+   ]
+  },
+  {
    "arquivo": ".github/workflows/graphify.yml",
    "nome": "Graphify Foundation",
    "gatilhos": [
@@ -826,13 +860,16 @@
     "scripts/check-public-surface.mjs",
     "scripts/ci/check-claude-md-integrity.mjs",
     "scripts/ci/check-workflow-pins-resolvem.mjs",
+    "scripts/db/check-schema-sql-fresh.mjs",
     "scripts/deno-test-suite.mjs",
     "scripts/e2e-precheck.mjs",
     "scripts/flaky-report.mjs"
    ],
    "npm_scripts": [
     "build",
+    "check:rotas",
     "check:service-role",
+    "check:superficie-edge",
     "ci",
     "coverage:ladder",
     "coverage:ratchet",
@@ -841,6 +878,7 @@
     "graphify:test",
     "lint",
     "lint:complexity",
+    "schema:regen",
     "security:secrets",
     "test:config",
     "typecheck",
@@ -979,6 +1017,37 @@
    "actions": []
   },
   {
+   "arquivo": ".github/workflows/public-surface.yml",
+   "nome": "Public Surface",
+   "gatilhos": [
+    "pull_request",
+    "push",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "30 7 * * *"
+   ],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "surface"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/check-public-surface.mjs"
+   ],
+   "npm_scripts": [],
+   "secrets": [],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node"
+   ]
+  },
+  {
    "arquivo": ".github/workflows/qa-exhaustive.yml",
    "nome": "QA Exhaustive (Weekly)",
    "gatilhos": [
@@ -1110,6 +1179,7 @@
     "contents: read"
    ],
    "scripts_usados": [
+    "scripts/db/generate-schema-sql.py",
     "scripts/types-sync/validar.mjs"
    ],
    "npm_scripts": [
@@ -1174,7 +1244,7 @@
   {
    "arquivo": ".github/pull_request_template.md",
    "titulo": null,
-   "linhas": 84
+   "linhas": 92
   },
   {
    "arquivo": "AGENTS.md",
@@ -1184,7 +1254,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 562
+   "linhas": 576
   },
   {
    "arquivo": "CLAUDE.md",
@@ -1234,7 +1304,7 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 800
+   "linhas": 997
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
@@ -1264,7 +1334,7 @@
   {
    "arquivo": "docs/DEAD_TABLES.md",
    "titulo": "DEAD TABLES — Tabelas sem referência no código",
-   "linhas": 218
+   "linhas": 230
   },
   {
    "arquivo": "docs/DEAL_RISK_CRITERIA.md",
@@ -1347,6 +1417,16 @@
    "linhas": 150
   },
   {
+   "arquivo": "docs/PAGINACAO_SEM_LIMITE.md",
+   "titulo": "Consultas sem paginação — auditoria e classificação de risco",
+   "linhas": 162
+  },
+  {
+   "arquivo": "docs/PERFORMANCE_CONSULTAS_SEM_LIMITE.md",
+   "titulo": "Consultas sem paginação — auditoria e classificação (etapa 163)",
+   "linhas": 138
+  },
+  {
    "arquivo": "docs/PROCESSOS.md",
    "titulo": "Processos — rituais que sobrevivem a uma pessoa",
    "linhas": 99
@@ -1364,7 +1444,7 @@
   {
    "arquivo": "docs/RLS_MATRIX.md",
    "titulo": "Matriz RLS — tabela × papel",
-   "linhas": 588
+   "linhas": 620
   },
   {
    "arquivo": "docs/ROLLBACK.md",
@@ -1374,7 +1454,7 @@
   {
    "arquivo": "docs/RUNBOOK.md",
    "titulo": "🚀 Runbook Operacional — Promo Champions",
-   "linhas": 388
+   "linhas": 495
   },
   {
    "arquivo": "docs/SCHEMA_CONVENTIONS.md",
@@ -1439,7 +1519,7 @@
   {
    "arquivo": "docs/WEBHOOKS_SAIDA.md",
    "titulo": "Webhooks de saída — como o receptor valida a assinatura",
-   "linhas": 26
+   "linhas": 45
   },
   {
    "arquivo": "docs/WINLOSS_WEBHOOK_OBSERVABILITY.md",
@@ -1484,7 +1564,7 @@
   {
    "arquivo": "sql-coverage-matrix.md",
    "titulo": "Matriz de cobertura — suites SQL × tabelas public",
-   "linhas": 467
+   "linhas": 479
   }
  ],
  "docs_em_subpastas": [
@@ -1494,7 +1574,7 @@
   },
   {
    "pasta": "docs/runbooks",
-   "arquivos_md": 20
+   "arquivos_md": 21
   },
   {
    "pasta": "docs/estado",
@@ -1502,15 +1582,15 @@
   },
   {
    "pasta": "docs/decisions",
-   "arquivos_md": 14
+   "arquivos_md": 15
+  },
+  {
+   "pasta": "docs/qa",
+   "arquivos_md": 15
   },
   {
    "pasta": "docs/agentes",
    "arquivos_md": 12
-  },
-  {
-   "pasta": "docs/qa",
-   "arquivos_md": 11
   },
   {
    "pasta": "docs/reports",
@@ -1553,7 +1633,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.15.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.1...promo-champions-v2-v1.15.0) (2026-12-14)",
+ "changelog_topo": "[1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)",
  "env": {
   "declaradas_no_env_example": [
    "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -1564,6 +1644,7 @@
    "MODE",
    "VITE_APP_URL",
    "VITE_CANONICAL_URL",
+   "VITE_HELLO_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -1596,6 +1677,7 @@
    "EDGE_RETRY_ALERT_WINDOW_HOURS",
    "EDGE_RETRY_EXHAUSTED_THRESHOLD",
    "ELEVENLABS_API_KEY",
+   "ERROR_LOG_ALERT_THRESHOLD",
    "EVOLUTION_API_KEY",
    "EVOLUTION_API_URL",
    "EVOLUTION_INSTANCE",
@@ -1685,6 +1767,7 @@
    "MODE",
    "VITE_APP_URL",
    "VITE_CANONICAL_URL",
+   "VITE_HELLO_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_TEST_MODE"
@@ -1759,12 +1842,12 @@
     "arquivos": 8
    },
    {
-    "host": "api.resend.com",
-    "arquivos": 7
+    "host": "usyxfpqlsspldubptrdl.supabase.co",
+    "arquivos": 8
    },
    {
-    "host": "usyxfpqlsspldubptrdl.supabase.co",
-    "arquivos": 6
+    "host": "api.resend.com",
+    "arquivos": 7
    },
    {
     "host": "example.test",
@@ -1773,6 +1856,10 @@
    {
     "host": "promo-champions-v2-1.vercel.app",
     "arquivos": 5
+   },
+   {
+    "host": "promochampions.com.br",
+    "arquivos": 4
    },
    {
     "host": "a.test",
@@ -1784,10 +1871,6 @@
    },
    {
     "host": "exemplo.test",
-    "arquivos": 3
-   },
-   {
-    "host": "promochampions.com.br",
     "arquivos": 3
    },
    {
@@ -1816,6 +1899,10 @@
    },
    {
     "host": "ex.com",
+    "arquivos": 2
+   },
+   {
+    "host": "hello-v3.vercel.app",
     "arquivos": 2
    },
    {
@@ -1912,6 +1999,10 @@
    },
    {
     "host": "cliente.com",
+    "arquivos": 1
+   },
+   {
+    "host": "docs.deno.com",
     "arquivos": 1
    },
    {
@@ -2088,23 +2179,89 @@
    "ZENDESK_API_TOKEN"
   ],
   "webhooks_recebidos": [
+   "access-denied-alerts",
+   "account-engagement-aggregator",
+   "aggregate-coaching-scorecard",
+   "ai-email-composer",
+   "analyze-call",
+   "analyze-conversation",
+   "analyze-conversation-metrics",
+   "analyze-objection-handling",
+   "analyze-question-quality",
+   "analyze-sentiment-timeline",
+   "analyze-skill-gaps",
+   "analyze-stage-conversion",
+   "analyze-win-loss",
+   "auto-enroll-cadence",
+   "automation-suggestions",
+   "behavioral-analysis",
    "bitrix24-oauth",
+   "bitrix24-sync",
+   "broadcast-sale-notification",
+   "calculate-deal-health",
    "campaign-health-alert",
    "check-v4-callback-alerts",
+   "coaching-intelligence",
+   "coaching-session-prep",
+   "collect-race-powerup",
+   "create-stagnant-tasks",
    "credit-dispatch",
    "cron-failure-alerter",
+   "csat-ces-trigger",
+   "csp-report",
+   "deal-probability",
    "deal-risk-digest",
+   "demand-forecast",
+   "detect-at-risk-deals",
    "detect-client-churn-alerts",
+   "detect-coaching-opportunities",
+   "detect-competitor-mentions",
+   "detect-critical-moments",
+   "detect-stuck-deals",
+   "detect-winloss-at-risk",
+   "dialer-queue-builder",
+   "diarize-call-recording",
+   "dispatch-webhook",
+   "dispatch-webhook-retry",
    "edge-retry-threshold-alert",
    "email-bulk-retry",
+   "email-bulk-send",
+   "email-composer-bulk",
+   "email-engagement-scorer",
    "email-unsubscribe",
+   "engagement-score-recompute",
+   "enrich-lead",
+   "error-log-alerter",
+   "execute-workflow",
+   "expansion-detector",
+   "export-winloss-pdf",
+   "external-db-bridge",
+   "extract-coaching-actions",
+   "extract-committee-from-call",
+   "forecast-narrative",
+   "generate-executive-briefing",
    "generate-urgent-client-tasks",
    "health",
+   "helpdesk-sync",
    "inbound-email-webhook",
+   "ip-gate",
    "log-web-vitals",
+   "mfa-sms-code",
+   "mine-win-loss-patterns",
    "multichannel-status-webhook",
+   "next-best-action",
+   "notify-quote-conversion",
+   "notify-ranking-position",
    "notify-v4-quote-status",
+   "onboarding-launcher",
+   "pipeline-pulse-aggregator",
+   "predict-deal-velocity",
+   "predictive-intelligence",
+   "predictive-scoring-explain",
+   "process-cadence-tasks",
    "process-call-recording-ingest",
+   "process-race-event",
+   "race-commentary",
    "ranking-api",
    "receive-catalog-sync",
    "receive-credit-decision",
@@ -2112,11 +2269,21 @@
    "receive-quote-sync",
    "receive-quote-webhook",
    "report-embed-public",
+   "revenue-forecast-ai",
+   "semantic-search-universal",
+   "send-alert-notifications",
+   "sequence-runner",
+   "start-race-season",
    "supply-dispatch",
    "twilio-call-status",
    "twilio-call-twiml",
+   "visual-search",
+   "wal-health-alert",
    "webhook-outbox-drain",
-   "whatsapp-inbound-webhook"
+   "whatsapp-inbound-webhook",
+   "winloss-webhook-dispatcher",
+   "winloss-webhook-drain",
+   "winloss-webhook-health-monitor"
   ],
   "realtime": [
    "sales-feed"
@@ -2141,12 +2308,12 @@
     "ocorrencias": 26
    },
    {
-    "papel": "sdr",
+    "papel": "closer",
     "ocorrencias": 24
    },
    {
-    "papel": "closer",
-    "ocorrencias": 23
+    "papel": "sdr",
+    "ocorrencias": 24
    },
    {
     "papel": "status",
@@ -2157,16 +2324,16 @@
     "ocorrencias": 14
    },
    {
+    "papel": "authenticated",
+    "ocorrencias": 11
+   },
+   {
     "papel": "manager",
-    "ocorrencias": 10
+    "ocorrencias": 11
    },
    {
     "papel": "region",
     "ocorrencias": 10
-   },
-   {
-    "papel": "authenticated",
-    "ocorrencias": 9
    },
    {
     "papel": "list",
@@ -2185,15 +2352,15 @@
     "ocorrencias": 5
    },
    {
+    "papel": "salesperson",
+    "ocorrencias": 5
+   },
+   {
     "papel": "button",
     "ocorrencias": 4
    },
    {
     "papel": "group",
-    "ocorrencias": 4
-   },
-   {
-    "papel": "salesperson",
     "ocorrencias": 4
    },
    {
@@ -2394,13 +2561,16 @@
    "admin_reset_query_stats",
    "admin_settle_performance_bets",
    "admin_top_queries",
+   "bi_vendas_ganhas_por_cliente",
    "fn_admin_cleanup_stale_logs",
    "fn_admin_conversion_trail",
    "fn_admin_cron_alert_breakdown",
    "fn_admin_cron_alert_metrics",
    "fn_admin_get_new_cron_failures",
+   "fn_admin_get_new_error_logs",
    "fn_admin_list_dead_letter_ingest_jobs",
    "fn_admin_mark_cron_failure_alerted",
+   "fn_admin_mark_error_logs_alerted",
    "fn_admin_platform_slo",
    "fn_admin_replay_dead_letter_ingest_job",
    "fn_admin_reset_circuit",
@@ -2622,6 +2792,7 @@
    "AuthProvider",
    "BrowserRouter",
    "DashboardThemeProvider",
+   "GamificationProvider",
    "GlobalErrorBoundary",
    "HelmetProvider",
    "I18nProvider",
