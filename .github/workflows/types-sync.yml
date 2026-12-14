@@ -49,7 +49,7 @@ jobs:
   ler-banco:
     name: Ler banco oficial e gerar candidato
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       mudou: ${{ steps.validar.outputs.mudou }}
@@ -110,7 +110,7 @@ jobs:
     name: Notificar falha na geração do schema
     needs: ler-banco
     if: failure() && needs.ler-banco.result == 'failure'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
@@ -138,7 +138,7 @@ jobs:
     name: Gates e PR de sincronização (sem credencial do banco)
     needs: ler-banco
     if: needs.ler-banco.outputs.mudou == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:  # zizmor: ignore[excessive-permissions]
       contents: write       # branch do PR
