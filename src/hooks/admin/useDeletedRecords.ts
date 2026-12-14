@@ -16,6 +16,7 @@ export const SOFT_DELETE_TABLES = [
   'products',
   'suppliers',
   'teams',
+  'sales',
 ] as const;
 
 export type SoftDeleteTable = (typeof SOFT_DELETE_TABLES)[number];
@@ -26,6 +27,7 @@ export const TABLE_LABELS: Record<SoftDeleteTable, string> = {
   products: 'Produtos',
   suppliers: 'Fornecedores',
   teams: 'Equipes',
+  sales: 'Vendas',
 };
 
 export interface DeletedRecord {
@@ -83,7 +85,21 @@ export function useDeletedRecords(tableName: SoftDeleteTable, limit = 50) {
                 { label: 'useDeletedRecords.activities' }
               )
             ).map(r => ({ id: r.id, label: r.contact_name }))
-          : (
+          : tableName === 'sales'
+            ? (
+                // `sales` nao tem `name`: o rotulo humano e o cliente. Sem o filtro
+                // `deleted_at` de proposito — aqui queremos justamente a linha apagada.
+                await chunkedIn<{ id: string; client_name: string | null }>(
+                  ids,
+                  chunk =>
+                    supabase
+                      .from('sales')
+                      .select('id, client_name')
+                      .in('id', chunk as string[]),
+                  { label: 'useDeletedRecords.sales' }
+                )
+              ).map(r => ({ id: r.id, label: r.client_name }))
+            : (
               await chunkedIn<{ id: string; name: string | null }>(
                 ids,
                 chunk =>
