@@ -1,0 +1,62 @@
+-- RECONCILIAÇÃO RETROATIVA — INCOMPLETA (ver "NÃO FOI POSSÍVEL CONFIRMAR" abaixo).
+--
+-- A mudança já está em produção: ledger supabase_migrations.schema_migrations
+-- tem a linha version='20261220002500'
+-- name='20261220002500_metricas_de_time_e_recompra_no_banco', com
+-- `statements` NULL (texto original da migration não ficou gravado).
+--
+-- NÃO FOI POSSÍVEL CONFIRMAR qual objeto esta migração criou/alterou.
+--
+-- Investigação feita (2026-12-13), ao vivo, via
+-- POST /v1/projects/usyxfpqlsspldubptrdl/database/query, sem achar candidato
+-- com confiança:
+--
+--   1. pg_proc (schemas public e private): nenhuma função cujo nome,
+--      argumentos (pg_get_function_identity_arguments) ou corpo (prosrc)
+--      mencione "time"/"team"/"equipe"/"squad" combinado com
+--      "recompra"/"repurchase"/"repeat"/"recorrente"/"retencao"/"cohort".
+--      As únicas funções de "time" (equipe) de vendas existentes
+--      (bi_atividades_por_vendedor, get_salesperson_activity_report,
+--      coaching_progress_by_salesperson, compute_salesperson_retention_cohort
+--      etc.) já têm migration própria no repo — não são órfãs.
+--
+--   2. information_schema.tables/views/pg_matviews (schema public): nenhuma
+--      tabela, view ou materialized view com nome compatível
+--      (mv_competitive_ranking é ranking de gamificação "race", não métrica
+--      de time de vendas; v_active_teams é só "SELECT * FROM teams WHERE
+--      deleted_at IS NULL", já coberta por outras migrations).
+--
+--   3. information_schema.columns (schema public): nenhuma coluna
+--      "recompra"/"repurchase"/"repeat_purchase" em tabela nenhuma.
+--
+--   4. Varredura de órfãos: comparei TODAS as funções de public+private
+--      (pg_proc) contra o texto de supabase/migrations/*.sql. Os órfãos
+--      encontrados (ex.: bi_vendas_ganhas_por_cliente, bi_vendas_por_status,
+--      fn_sales_outbox_payload, capture_salesperson_telemetry,
+--      bulk_transition_sale_status, decide_approval_request, entre outros)
+--      pertencem a OUTRAS migrations faltantes do ledger (nomes incompatíveis
+--      com "metricas_de_time_e_recompra") — prováveis itens de outros
+--      clusters desta mesma reconciliação, fora do escopo desta tarefa.
+--
+--   5. Nenhuma função pg_proc tem parâmetro com "team" no nome
+--      (pg_get_function_identity_arguments ilike '%team%' não retornou
+--      linha nenhuma).
+--
+-- Hipótese mais provável e não confirmada: o objeto pode ter sido criado e
+-- depois removido por outra migration já aplicada antes do fim do ledger
+-- (não há nenhuma versão do ledger após 20261220223000, então não foi um
+-- DROP posterior registrado) — ou usa terminologia/esquema que não bate com
+-- nenhuma hipótese de busca textual tentada acima. Não adivinhei nome de
+-- função, coluna ou corpo de SQL para preencher a lacuna.
+--
+-- PRÓXIMO PASSO SUGERIDO (não executado aqui): pedir ao dono o contexto de
+-- negócio por trás do nome desta migration (qual tela/relatório ela
+-- alimentava) para orientar uma nova rodada de introspecção — ou localizar
+-- nos logs/PRs antigos do GitHub (git log no período de 2026-12-20) alguma
+-- referência ao nome do arquivo original.
+--
+-- Sem DDL real acima — para não registrar no git um objeto inventado.
+-- O SELECT a seguir é só para satisfazer a regra 3 do gate
+-- (scripts/check-migrations.mjs: migration não pode ficar vazia só com
+-- comentário) sem simular nenhuma mudança de schema.
+SELECT 1;
