@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88e21c0414` · branch `main` · 2026-12-14 02:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `496478988a` · branch `main` · 2026-12-14 03:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4731,7 +4731,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (3821 testes em 511 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3826 testes em 511 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4751,6 +4751,7 @@ _nenhum item encontrado_
 | `src/lib/validators/brDocuments.test.ts` | 24 | isValidCPF · aceita CPF válido: %s · rejeita CPF com dígito verificador errado: %s · rejeita CPF com tamanho ou conteúdo inválido: %s … |
 | `tests/e2e/pages-gamification.spec.ts` | 23 | Ranking Competitivo — Circuito de Vencedores · carrega heading · title da página correto · mostra tabs de ranking … |
 | `scripts/codemod-typography.test.mjs` | 22 | sem --write: só simula · h1 com tamanho+peso vira o token · classes de layout e cor são mantidas · variantes com prefixo (md:, hover:, !) ficam INTEIRAS — antes sobrava  … |
+| `src/components/gamification/decidirCelebracao.test.ts` | 22 | decidirLevelUp · celebra quando o nivel realmente sobe · NAO celebra quando ganha XP sem trocar de nivel · NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default … |
 | `src/lib/markupHelpers.test.ts` | 22 | markupHelpers · computeMarkupPct · calcula markup positivo · retorna 0 quando amount = custo … |
 | `src/components/pipeline/motivoDePerda.test.ts` | 20 | vocabulario · e exatamente a lista do dono, nesta ordem · todo motivo antigo aponta para um motivo da lista nova · motivoCanonico (dados antigos no relatorio) … |
 | `src/components/reporting/reportSchedulePure.test.ts` | 20 | calcularProximaExecucao · diário: hoje se o horário ainda não passou, senão amanhã (fuso SP) · exatamente na hora já passou: vai para o próximo ciclo · semanal: próximo dia da semana; mesmo dia com hora passada pula 7 dias … |
@@ -4769,7 +4770,6 @@ _nenhum item encontrado_
 | `src/components/conversational/intentHelpers.test.ts` | 18 | derivarIntents — intents a partir do banco, sem instante inventado · sem fonte nenhuma devolve lista vazia · objecao entra sem instante, porque objections_summary nao tem timestamp · categoria diferente de preço vira followup … |
 | `src/lib/workflows/nos.test.ts` | 18 | vocabulário front × edge · oferece exatamente as ações que o executor suporta · oferece estágios de venda reais · tipoDoNo … |
 | `tests/e2e/pages-crm-core.spec.ts` | 18 | Vendas — Deals Pipeline · carrega heading e filtros · title da página correto · Clientes — Client Hub … |
-| `src/components/gamification/decidirCelebracao.test.ts` | 17 | decidirLevelUp · celebra quando o nivel realmente sobe · NAO celebra quando ganha XP sem trocar de nivel · NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default … |
 | `src/hooks/useWeeklyComparison.test.ts` | 17 | primeiroErroDeConsulta · devolve null quando nenhuma consulta falhou · devolve o primeiro erro encontrado · devolve null com a lista vazia … |
 | `src/lib/orderTracking/stages.test.ts` | 17 | stages catálogo · OPERATIONAL_STAGES tem 8 estágios com order 1-8 · FINANCIAL_STAGES tem 4 estágios · POST_SALE_STAGES tem 3 estágios … |
 | `src/components/reporting/funnelReportHelpers.test.ts` | 16 | funnelReportHelpers.computeStageDeltas · calcula delta absoluto, percentual, valor e conversão por estágio · trata previous ausente como zero (novo estágio ganha 100%) · retorna 0% quando previous é 0 e current também … |
@@ -5371,6 +5371,7 @@ _nenhum item encontrado_
 | Generate 7-day mini heatmap data (must be before early returns) | `src/components/gamification/StreakWidget.tsx` |
 | * Quando a tela PODE celebrar — e quando não pode. | `src/components/gamification/decidirCelebracao.ts` |
 | `payload.old` **somente a chave primária** — `total_xp` vem `undefined`. | `src/components/gamification/decidirCelebracao.ts` |
+| * Mesma regra de falha fechada do level-up: sem o valor antigo (REPLICA | `src/components/gamification/decidirCelebracao.ts` |
 | * Criar e editar regra de roteamento de lead. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | Sem regra, `auto_assign_lead` não tem o que aplicar e o roteamento | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | valor fá-la-ia levantar "Estratégia de regra não suportada". | `src/components/lead-routing/RoutingRuleDialog.tsx` |
@@ -5622,5 +5623,4 @@ _nenhum item encontrado_
 | Validação de dígito verificador de CPF e CNPJ (módulo 11), sem dependência externa. | `src/lib/validators/brDocuments.ts` |
 | * Inclusive lower bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * Inclusive upper bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
-| * `breakdown.matched_pattern_type` must equal one of these. */ | `src/lib/winloss/atRiskFixtures.ts` |
-| … +436 linhas — lista completa em `context.json` | |
+| … +437 linhas — lista completa em `context.json` | |

@@ -12,7 +12,7 @@
   ],
   "hooks": [
    "src/hooks (552)",
-   "src/components (12)",
+   "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)",
    "fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)",
    "fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)",
    "fix(ci): webauthn importa a versao do lockfile e registra check-public-surface (#1398)",
-   "feat: mostra a condicao da pista em toda tela que monta a Arena (#1380)",
-   "fix(banco): restricoes de valor em commissions e quote_items (etapa 079) (#1283)"
+   "feat: mostra a condicao da pista em toda tela que monta a Arena (#1380)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

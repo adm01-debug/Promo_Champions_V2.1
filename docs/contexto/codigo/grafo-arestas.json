@@ -4552,6 +4552,7 @@
   "src/components/gamification/CelebrationOverlayProvider.tsx": [
    "src/components/gamification/LevelUpOverlay.tsx",
    "src/components/gamification/VictoryOverlay.tsx",
+   "src/components/gamification/XPToast.tsx",
    "src/components/gamification/decidirCelebracao.ts",
    "src/contexts/AuthContext.tsx",
    "src/hooks/gamification/useLevelUpCelebration.ts",

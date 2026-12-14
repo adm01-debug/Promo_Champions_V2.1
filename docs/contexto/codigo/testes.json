@@ -1131,11 +1131,11 @@
   {
    "arquivo": "src/components/gamification/decidirCelebracao.test.ts",
    "tipo": "unit",
-   "linhas": 156,
+   "linhas": 193,
    "testa": [
     "src/components/gamification/decidirCelebracao.ts"
    ],
-   "casos": 15
+   "casos": 19
   },
   {
    "arquivo": "src/components/gamification/LeagueHistoryCard.test.tsx",
@@ -5491,6 +5491,7 @@
    "src/components/admin/connections/useCredentialsSource.ts",
    "src/components/conversational/RecordingSummaryDrawer.tsx",
    "src/components/customer-success/cs360HubUtils.ts",
+   "src/components/gamification/XPToast.tsx",
    "src/components/pipeline/useBoardDeals.ts",
    "src/components/pipeline/useBoardDrag.ts",
    "src/components/pipeline/useBoardForecast.ts",

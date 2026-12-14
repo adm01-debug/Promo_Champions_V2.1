@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a",
+  "commit": "496478988a1a3bd57ed06c0d08d278b629132502",
   "branch": "main",
-  "data_commit": "2026-12-14T01:38:54Z",
+  "data_commit": "2026-12-14T02:29:57Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4964789",
+    "data": "2026-12-14",
+    "assunto": "feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)"
+   },
    {
     "sha": "88e21c0",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "96bf1eb",
     "data": "2026-12-12",
     "assunto": "test(e2e): mock de sessao supabase-js no dashboard-navigation (#1286)"
-   },
-   {
-    "sha": "8528d88",
-    "data": "2026-12-12",
-    "assunto": "System.Collections.Hashtable[1284]"
    }
   ],
-  "arquivos_mudados_7d": 626,
+  "arquivos_mudados_7d": 630,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,14 +316,14 @@
  "contagens": {
   "arquivos_total": 4496,
   "arquivos_codigo": 3241,
-  "linhas_codigo": 530479,
+  "linhas_codigo": 530565,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 178,
   "modulos": 201,
   "componentes": 1407,
-  "hooks": 572,
+  "hooks": 573,
   "edge_functions": 182,
   "tabelas": 428,
   "migrations": 834,
@@ -628,7 +628,7 @@
   },
   "src/components": {
    "arquivos": 1497,
-   "linhas": 228188
+   "linhas": 228274
   },
   "src/config": {
    "arquivos": 7,

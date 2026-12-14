@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `88e21c0414bd18aec20f6a7fd97ca4bee4c09f4a` (2026-12-14T01:38:54Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `496478988a1a3bd57ed06c0d08d278b629132502` (2026-12-14T02:29:57Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,14 +36,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4496 |
 | arquivos_codigo | 3241 |
-| linhas_codigo | 530479 |
+| linhas_codigo | 530565 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 178 |
 | modulos | 201 |
 | componentes | 1407 |
-| hooks | 572 |
+| hooks | 573 |
 | edge_functions | 182 |
 | tabelas | 428 |
 | migrations | 834 |
@@ -56,7 +56,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Onde ficam as coisas
 - telas: src/pages (177)
 - componentes: src/components (1213), src/pages (187), src/contexts (5)
-- hooks: src/hooks (552), src/components (12), src/contexts (6)
+- hooks: src/hooks (552), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (77), src/services (6), src/config (4)
 - testes: co-localizado (*.test) (461), tests/ (59), outro (22)
 - edge_functions: supabase/functions
@@ -95,7 +95,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/executive-briefing | 0 | 0 | 6 | 7 | 1 | 3 |
 | components/follow-up | 0 | 0 | 7 | 1 | 0 | 1 |
 | components/forecast | 0 | 0 | 7 | 1 | 1 | 2 |
-| components/gamification | 0 | 0 | 26 | 32 | 1 | 15 |
+| components/gamification | 0 | 0 | 26 | 33 | 1 | 15 |
 | components/goals | 0 | 0 | 6 | 3 | 0 | 3 |
 | components/icp | 0 | 0 | 5 | 6 | 0 | 3 |
 | components/intelligence | 0 | 0 | 10 | 10 | 3 | 6 |
@@ -650,8 +650,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31590 nós · 90919 arestas · 1487 comunidades · grafo do commit `88e21c04`
-- comunidades maiores: schema.sql (688), Button (620), CardContent (516), cn (506), Parcial (501) (496), badge.tsx (405), getCorsHeaders (368), @tanstack/react-query (340), Parcial (325) (323), date-fns (308), public (282), MainLayout.tsx (266)
+- 31592 nós · 90928 arestas · 1508 comunidades · grafo do commit `49647898`
+- comunidades maiores: schema.sql (631), Card (597), Parcial (501) (496), lucide-react (477), Badge (432), Button (368), getCorsHeaders (340), public (325), Parcial (325) (324), CardDescription (311), formatBRL (303), Label (294)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -845,6 +845,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.14.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.14.0...promo-champions-v2-v1.14.1) (2026-12-12)
 
 ## Últimos commits
+- 2026-12-14 `4964789` feat(gamification): aviso +XP na tela quando o vendedor ganha XP (#1427)
 - 2026-12-14 `88e21c0` fix: restaura verificacao real nos fluxos centrais (etapa 143 / A-142) (#1423)
 - 2026-12-13 `e0555f4` fix(edge): alinha a versao do simplewebauthn na funcao webauthn com o package.json (#1404)
 - 2026-12-13 `39b1ea7` fix(ci): webauthn importa a versao do lockfile e registra check-public-surface (#1398)
@@ -859,7 +860,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `362acab` fix(ci): deno.lock do Dependabot volta a ser regenerado (etapa 254) (#1333)
 - 2026-12-13 `d6c20dd` perf(painel): coalescer as invalidações em tempo real do KPI (etapa 170) (#1334)
 - 2026-12-13 `890c16d` chore(qa): registra etapas 035, 066 e 067 verificadas (e 045 em PR propria) (#1339)
-- 2026-12-13 `e8b988d` chore(qa): registra etapa 056 cumprida — status de orcamento ja e transacional na main (#1342)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

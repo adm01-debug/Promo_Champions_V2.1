@@ -9375,11 +9375,12 @@
     "CelebrationOverlayProvider"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 298,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useAuth",
-    "useLevelUpCelebration"
+    "useLevelUpCelebration",
+    "useXPToast"
    ],
    "tabelas": [
     "salespeople"
@@ -9752,14 +9753,15 @@
     "XPToastProvider"
    ],
    "export_default": null,
-   "linhas": 157,
+   "linhas": 172,
    "dominio": "components/gamification",
    "hooks_locais": [
-    "usePrefersReducedMotion"
+    "usePrefersReducedMotion",
+    "useXPToast"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {

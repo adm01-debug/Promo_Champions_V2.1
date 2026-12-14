@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 572,
+ "total": 573,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -126,6 +126,30 @@
     "src/components/customer-success/CS360OrdersPanel.tsx",
     "src/components/customer-success/CustomerSuccess360Hub.tsx",
     "src/hooks/customer-success/useFiltroPeriodoCs360.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/gamification/XPToast.tsx",
+   "hooks_exportados": [
+    "useXPToast"
+   ],
+   "linhas": 172,
+   "dominio": "components/gamification",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useContext",
+    "useMemo",
+    "usePrefersReducedMotion"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/App.tsx",
+    "src/components/gamification/CelebrationOverlayProvider.tsx"
    ],
    "coberto_por_testes": 0
   },
