@@ -88,7 +88,7 @@
     "npm:husky@9": "9.1.7",
     "npm:input-otp@^1.5.0": "1.5.0_react@19.3.1_react-dom@19.3.1",
     "npm:jsdom@^31.0.1": "31.0.1",
-    "npm:jspdf-autotable@^5.0.8": "5.0.8_jspdf@4.2.1",
+    "npm:jspdf-autotable@^5.0.9": "5.0.9_jspdf@4.2.1",
     "npm:jspdf@^4.2.1": "4.2.1",
     "npm:leaflet.markercluster@^1.5.3": "1.5.3_leaflet@1.9.4",
     "npm:leaflet@^1.9.4": "1.9.4",
@@ -6088,8 +6088,8 @@
     "jsonpointer@5.0.1": {
       "integrity": "sha512-p/nXbhSEcu3pZRdkW1OfJhpsVtW1gd4Wa1fnQc9YLiTfAjn0312eMKimbdIQzuZl9aa9xUGaRlP9T/CJE/ditQ=="
     },
-    "jspdf-autotable@5.0.8_jspdf@4.2.1": {
-      "integrity": "sha512-Hy05N86yBO7CXBrnSLOge7i1ZYpKH2DjQ94iybaP7vBhSInjvRBgDc99ngKzSbSO8Jc98ZCally8I6n0tj2RJQ==",
+    "jspdf-autotable@5.0.9_jspdf@4.2.1": {
+      "integrity": "sha512-wIOG2ggjG6Y7qvqjgFACZZeu+oHxoxrhwCn1lTMxjPhojLVVvu2U2yS2srVCYl0CXe6pqiG/jQMIIS0CFn1ssw==",
       "dependencies": [
         "jspdf"
       ]
@@ -8975,7 +8975,7 @@
         "npm:husky@9",
         "npm:input-otp@^1.5.0",
         "npm:jsdom@^31.0.1",
-        "npm:jspdf-autotable@^5.0.8",
+        "npm:jspdf-autotable@^5.0.9",
         "npm:jspdf@^4.2.1",
         "npm:leaflet.markercluster@^1.5.3",
         "npm:leaflet@^1.9.4",
