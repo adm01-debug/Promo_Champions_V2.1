@@ -182,7 +182,7 @@
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",
     "postcss": "^8.5.33",
-    "prettier": "^3.9.6",
+    "prettier": "^3.10.2",
     "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
