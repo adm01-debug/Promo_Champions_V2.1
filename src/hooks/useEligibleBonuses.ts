@@ -137,6 +137,8 @@ export function useEligibleBonuses(salespersonId: string | undefined) {
           .from('sales')
           .select('amount')
           .eq('salesperson_id', salespersonId)
+          // Venda excluida logicamente nao conta para meta de premiacao (etapa 070 / A-130).
+          .is('deleted_at', null)
           .gte('created_at', monthStart.toISOString()),
         supabase
           .from('sales_streaks')
@@ -146,7 +148,9 @@ export function useEligibleBonuses(salespersonId: string | undefined) {
         supabase
           .from('sales')
           .select('id', { count: 'exact', head: true })
-          .eq('salesperson_id', salespersonId),
+          .eq('salesperson_id', salespersonId)
+          // "Primeira venda" tambem ignora registro excluido logicamente.
+          .is('deleted_at', null),
         // Mesma fonte do ranking da equipe (view security-invoker sobre a MV
         // mensal) — nunca recalcule o rank aqui, ou ele diverge da tela
         // /ranking que o vendedor vê (ver useCompetitiveRanking.ts).
