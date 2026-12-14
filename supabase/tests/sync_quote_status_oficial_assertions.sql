@@ -54,7 +54,16 @@ BEGIN
   RAISE NOTICE 'OK 4 draft -> sent continua';
 
   -- 5) aprovado no Champions + Gifts manda draft -> continua approved
+  -- Simula orçamento aprovado no Champions. Com a guarda da RN-24
+  -- (20261219640000) aprovar exige prova; aqui o foco é o sync, então a
+  -- guarda sai só para montar o cenário.
+  IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_quotes_guard_client_approval') THEN
+    ALTER TABLE quotes DISABLE TRIGGER trg_quotes_guard_client_approval;
+  END IF;
   UPDATE quotes SET status='approved', approved_at=now() WHERE external_quote_id='T4';
+  IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_quotes_guard_client_approval') THEN
+    ALTER TABLE quotes ENABLE TRIGGER trg_quotes_guard_client_approval;
+  END IF;
   r := pg_temp.sync('T4', 'draft', 999);
   SELECT * INTO q FROM quotes WHERE external_quote_id='T4';
   ASSERT q.status='approved' AND q.approved_at IS NOT NULL, 'T5 '||q.status;

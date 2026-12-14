@@ -3,6 +3,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { escapeHtml } from "../_shared/html-escape.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { extrairCaminhoPdf } from "../_shared/quote-pdf-url.ts";
+import { assuntoDaProposta } from "./assunto.ts";
 
 interface SendQuoteRequest {
   quote_id: string;
@@ -207,7 +208,8 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
     try {
       const emailPayload = {
         to: clientEmail,
-        subject: `Sua proposta ${quote.quote_number}`,
+        // RN-24: o código [ORC-...] no assunto casa a resposta do cliente com o orçamento.
+        subject: assuntoDaProposta(quote.quote_number, quote.id),
         html: `<p>Olá ${escapeHtml(quote.client_name) || "cliente"},</p>
                <p>Segue sua proposta no valor de <strong>R$ ${Number(quote.total_value).toFixed(2)}</strong>.</p>
                ${quote.valid_until ? `<p>Válida até ${new Date(quote.valid_until).toLocaleDateString("pt-BR")}.</p>` : ""}

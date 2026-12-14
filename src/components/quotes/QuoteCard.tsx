@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Send, CheckCircle2, Clock, Trash2, Link2, Eye } from 'lucide-react';
+import { Send, Clock, Trash2, Link2, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { differenceInDays } from 'date-fns';
 import { EnrollQuoteCadenceDialog } from '@/components/cadences/quote/EnrollQuoteCadenceDialog';
 import { RejeitarOrcamentoDialog } from './RejeitarOrcamentoDialog';
+import { RegistrarAprovacaoDialog } from './RegistrarAprovacaoDialog';
 
 import { formatBRL } from '@/lib/money';
 interface QuoteCardProps {
@@ -187,21 +188,11 @@ export const QuoteCard = React.memo(function QuoteCard({
                 quoteId={quote.id}
                 clientName={quote.client_name}
               />
-              <Button
-                size="sm"
-                variant="outline"
-                className="gap-1 text-xs text-status-success border-status-success/30"
-                onClick={() =>
-                  onUpdateStatus({
-                    id: quote.id,
-                    status: 'approved',
-                    version: quote.version,
-                  })
-                }
-              >
-                <CheckCircle2 className="h-3 w-3" />
-                Aprovar
-              </Button>
+              {/* RN-24: aprovação só com prova por e-mail corporativo do cliente.
+                  O antigo "Aprovar" (onUpdateStatus status 'approved') agora é
+                  recusado pela guarda do banco sem prova; o fluxo passa pelo
+                  diálogo, que chama register_quote_client_approval. */}
+              <RegistrarAprovacaoDialog quoteId={quote.id} titulo={quote.title} />
               <RejeitarOrcamentoDialog
                 titulo={quote.title}
                 onRejeitar={motivo =>
