@@ -6,7 +6,16 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePerformanceComparison } from '@/hooks/usePerformanceComparison';
-import { Users, Trophy, TrendingUp, Phone, Target, Crown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Users,
+  Trophy,
+  TrendingUp,
+  Phone,
+  Target,
+  Crown,
+  AlertTriangle,
+} from 'lucide-react';
 import { SalespersonCard } from './performance/SalespersonCard';
 import { PerformanceCharts } from './performance/PerformanceCharts';
 
@@ -27,7 +36,7 @@ function formatCurrency(value: number): string {
 }
 
 export function PerformanceComparison() {
-  const { data: benchmarks, isLoading } = usePerformanceComparison();
+  const { data: benchmarks, isLoading, isError, refetch } = usePerformanceComparison();
   const [selectedRole, setSelectedRole] = useState<string>('all');
 
   if (isLoading) {
@@ -43,6 +52,26 @@ export function PerformanceComparison() {
         </CardHeader>
         <CardContent>
           <Skeleton className="h-[400px] w-full rounded-xl animate-pulse" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className="glass dark:border-glow card-elevated border-dashed border-destructive/40">
+        <CardContent className="p-8 text-center space-y-3">
+          <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
+          <h3 className="font-semibold text-destructive">
+            Não foi possível carregar o comparativo de performance
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            A leitura falhou agora. Não é que a equipe não vendeu — os dados não foram
+            lidos.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
         </CardContent>
       </Card>
     );
