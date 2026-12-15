@@ -53,3 +53,23 @@ Deno.test("exhausted é calculado quando attempts+1 >= MAX_ATTEMPTS", () => {
   const attempts = attemptsBefore + 1;
   assertEquals(attempts >= MAX_ATTEMPTS, true);
 });
+
+// Mesma resolu??o de index.ts: a credencial do parceiro pode estar no nome do
+// barramento (CRM_CALLBACK_API_KEY), que ? o mesmo valor do receptor no Gifts.
+function resolveCallbackApiKey(env: (k: string) => string | undefined): string {
+  return env("V4_CALLBACK_API_KEY") ?? env("CRM_CALLBACK_API_KEY") ?? "";
+}
+
+Deno.test("credencial aceita o nome do barramento quando V4_CALLBACK_API_KEY falta", () => {
+  const env = (k: string) => (k === "CRM_CALLBACK_API_KEY" ? "chave-do-barramento" : undefined);
+  assertEquals(resolveCallbackApiKey(env), "chave-do-barramento");
+});
+
+Deno.test("V4_CALLBACK_API_KEY tem preced?ncia sobre o nome do barramento", () => {
+  const env = (k: string) => ({ V4_CALLBACK_API_KEY: "v4", CRM_CALLBACK_API_KEY: "barramento" })[k];
+  assertEquals(resolveCallbackApiKey(env), "v4");
+});
+
+Deno.test("sem nenhum dos dois nomes a credencial fica vazia (callback desligado)", () => {
+  assertEquals(resolveCallbackApiKey(() => undefined), "");
+});
