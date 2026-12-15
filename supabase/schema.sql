@@ -3136,7 +3136,14 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "quantity" integer default 1 not null,
     "unit_price" numeric(12,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null,
-    "sku" text
+    "sku" text,
+    "color_name" text,
+    "tecnica" text,
+    "local_aplicacao" text,
+    "quantidade_personalizada" integer,
+    "personalizacao" jsonb,
+    "gifts_item_id" uuid,
+    "total_price" numeric
 );
 
 CREATE TABLE IF NOT EXISTS public.order_status_events (
@@ -8090,7 +8097,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (505)
+-- 8. FUNCOES (508)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -8939,6 +8946,47 @@ AS $function$
   SELECT NULL::uuid, cfg.rate FROM cfg
   UNION ALL
   SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_itens_do_orcamento_para_item(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  WITH itens AS (
+    SELECT it.item
+      FROM public.orders o
+      JOIN public.quotes q ON q.id = o.quote_id
+      CROSS JOIN LATERAL jsonb_array_elements(
+        CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]'::jsonb END
+      ) AS it(item)
+     WHERE o.id = p_order_id
+  ),
+  por_gifts AS (
+    SELECT item FROM itens
+     WHERE p_gifts_item_id IS NOT NULL
+       AND (item ->> 'gifts_item_id') ~ '^[0-9a-fA-F-]{36}$'
+       AND (item ->> 'gifts_item_id')::uuid = p_gifts_item_id
+  ),
+  por_igual AS (
+    SELECT item FROM itens
+     WHERE p_product_name IS NOT NULL
+       AND item ->> 'product_name' = p_product_name
+       AND (item ->> 'quantity') ~ '^\s*[0-9]+(\.[0-9]+)?\s*$'
+       AND ROUND((item ->> 'quantity')::numeric)::int = p_quantity
+       AND (
+         p_unit_price IS NULL
+         OR (item ->> 'unit_price') IS NULL
+         OR abs((item ->> 'unit_price')::numeric - p_unit_price) < 0.005
+       )
+  )
+  SELECT jsonb_agg(DISTINCT item)
+    FROM (
+      SELECT item FROM por_gifts
+      UNION ALL
+      SELECT item FROM por_igual WHERE NOT EXISTS (SELECT 1 FROM por_gifts)
+    ) c;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.guard_activity_soft_delete()
@@ -9791,6 +9839,167 @@ BEGIN
         weekly_xp = league_members.weekly_xp + NEW.xp_amount,
         updated_at = now();
     RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_order_items_personalizacao_gifts()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_cand   jsonb;
+  v_snap   jsonb;
+  v_pers   jsonb;
+  v_tec    text;
+  v_loc    text;
+  v_vend   uuid;
+  v_motivo text;
+BEGIN
+  v_cand := public.fn_itens_do_orcamento_para_item(
+    NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id);
+
+  IF jsonb_array_length(v_cand) = 1 THEN
+    v_snap := v_cand -> 0;
+  ELSE
+    v_motivo := CASE
+      WHEN jsonb_array_length(v_cand) = 0 THEN 'sem_correspondencia'
+      ELSE 'ambiguo'
+    END;
+  END IF;
+
+  IF v_snap IS NULL THEN
+    -- Nao chuta e nao passa em silencio: tarefa ao vendedor com os candidatos,
+    -- e o item guarda a prova do que veio do orcamento.
+    IF NEW.personalizacao IS NULL AND jsonb_array_length(v_cand) > 0 THEN
+      NEW.personalizacao := v_cand;
+    END IF;
+
+    SELECT o.salesperson_id INTO v_vend FROM public.orders o WHERE o.id = NEW.order_id;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM public.tasks t
+       WHERE t.status = 'pending'
+         AND t.salesperson_id IS NOT DISTINCT FROM v_vend
+         AND t.description LIKE '%[item:' || NEW.id::text || ']%'
+    ) THEN
+      INSERT INTO public.tasks (title, description, salesperson_id, priority, status, task_type)
+      VALUES (
+        'Completar item do pedido: tecnica, cor e local',
+        format('[item:%s] O item "%s" (%s pecas) do pedido %s nao casou um item do orcamento (%s). '
+               'Preencha tecnica, cor e local antes de mandar ao Supply. Candidatos: %s',
+               NEW.id, COALESCE(NEW.product_name, '?'), NEW.quantity, NEW.order_id,
+               v_motivo, left(v_cand::text, 1800)),
+        v_vend,
+        'high'::public.task_priority,
+        'pending'::public.task_status,
+        'follow_up'::public.task_type
+      );
+    END IF;
+
+    RETURN NEW;
+  END IF;
+
+  IF NULLIF(btrim(NEW.color_name), '') IS NULL THEN
+    NEW.color_name := NULLIF(btrim(v_snap ->> 'color_name'), '');
+  END IF;
+
+  IF NEW.gifts_item_id IS NULL AND (v_snap ->> 'gifts_item_id') ~ '^[0-9a-fA-F-]{36}$' THEN
+    NEW.gifts_item_id := (v_snap ->> 'gifts_item_id')::uuid;
+  END IF;
+
+  IF NEW.total_price IS NULL AND (v_snap ->> 'subtotal') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN
+    NEW.total_price := (v_snap ->> 'subtotal')::numeric;
+  END IF;
+
+  v_pers := CASE WHEN jsonb_typeof(v_snap -> 'personalizations') = 'array'
+                 THEN v_snap -> 'personalizations' ELSE '[]'::jsonb END;
+
+  IF jsonb_array_length(v_pers) = 0 THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.personalizacao IS NULL THEN
+    NEW.personalizacao := v_pers;
+  END IF;
+
+  WITH pares AS (
+    SELECT NULLIF(btrim(p ->> 'technique_name'), '') AS tecnica,
+           NULLIF(btrim(p ->> 'location_name'), '')  AS local
+      FROM jsonb_array_elements(v_pers) AS p
+  )
+  SELECT string_agg(DISTINCT CASE
+                      WHEN tecnica IS NULL THEN local
+                      WHEN local IS NULL THEN tecnica
+                      ELSE tecnica || ' @ ' || local
+                    END, ' + ' ORDER BY CASE
+                      WHEN tecnica IS NULL THEN local
+                      WHEN local IS NULL THEN tecnica
+                      ELSE tecnica || ' @ ' || local
+                    END),
+         string_agg(DISTINCT local, ' + ' ORDER BY local)
+    INTO v_tec, v_loc
+    FROM pares
+   WHERE tecnica IS NOT NULL OR local IS NOT NULL;
+
+  IF NULLIF(btrim(NEW.tecnica), '') IS NULL THEN
+    NEW.tecnica := v_tec;
+  END IF;
+
+  IF NULLIF(btrim(NEW.local_aplicacao), '') IS NULL THEN
+    NEW.local_aplicacao := v_loc;
+  END IF;
+
+  -- Peca personalizada, nao soma de gravacoes.
+  IF NEW.quantidade_personalizada IS NULL AND NEW.quantity IS NOT NULL AND NEW.quantity > 0 THEN
+    NEW.quantidade_personalizada := NEW.quantity;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_supply_outbox_personalizacao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_item public.order_items%ROWTYPE;
+  v_novo jsonb := '{}'::jsonb;
+BEGIN
+  IF NEW.order_item_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT * INTO v_item FROM public.order_items WHERE id = NEW.order_item_id;
+  IF NOT FOUND THEN
+    RETURN NEW;
+  END IF;
+
+  IF NULLIF(btrim(v_item.tecnica), '') IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('tecnica', v_item.tecnica);
+  END IF;
+  IF NULLIF(btrim(v_item.color_name), '') IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('cor', v_item.color_name);
+  END IF;
+  IF NULLIF(btrim(v_item.local_aplicacao), '') IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('local', v_item.local_aplicacao);
+  END IF;
+  IF v_item.quantidade_personalizada IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('quantidade_personalizada', v_item.quantidade_personalizada);
+  END IF;
+  IF v_item.gifts_item_id IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('gifts_item_id', v_item.gifts_item_id);
+  END IF;
+
+  IF v_novo <> '{}'::jsonb THEN
+    NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || v_novo;
+  END IF;
+
+  RETURN NEW;
 END;
 $function$;
 
@@ -28229,7 +28438,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 11. TRIGGERS (326)
+-- 11. TRIGGERS (328)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -28408,6 +28617,7 @@ CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
 CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON public.win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern();
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -28448,6 +28658,7 @@ CREATE TRIGGER trg_squads_updated_at BEFORE UPDATE ON public.squads FOR EACH ROW
 CREATE TRIGGER trg_stage_inactivity_rules_updated BEFORE UPDATE ON public.stage_inactivity_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON public.stage_probabilities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_supply_enqueue_from_order_item AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_supply_enqueue_from_order_item();
+CREATE TRIGGER trg_supply_outbox_personalizacao BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_personalizacao();
 CREATE TRIGGER trg_supply_outbox_produto_sku BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_produto_sku();
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34926,10 +35137,14 @@ COMMENT ON COLUMN public.onboarding_steps.status IS 'Coluna status da tabela pub
 COMMENT ON COLUMN public.onboarding_steps.title IS 'Coluna title da tabela public.onboarding_steps. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.order_items.created_at IS 'Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_items.id IS 'Coluna id da tabela public.order_items. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
+COMMENT ON COLUMN public.order_items.local_aplicacao IS 'Locais distintos do orcamento: "Costas + Peito".';
 COMMENT ON COLUMN public.order_items.order_id IS 'Coluna order_id da tabela public.order_items. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.orders(id).';
+COMMENT ON COLUMN public.order_items.personalizacao IS 'Snapshot do orcamento. Quando o item nao casa, guarda os candidatos (lista).';
 COMMENT ON COLUMN public.order_items.product_name IS 'Coluna product_name da tabela public.order_items. Tipo PostgreSQL: text. Não aceita NULL.';
+COMMENT ON COLUMN public.order_items.quantidade_personalizada IS 'Pecas personalizadas (a quantidade do item), nao a soma das gravacoes.';
 COMMENT ON COLUMN public.order_items.quantity IS 'Coluna quantity da tabela public.order_items. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 1.';
 COMMENT ON COLUMN public.order_items.sku IS 'SKU do Promo Gifts V4 do item vendido, copiado de quote_items.sku. Viaja ao Supply como payload.produto_sku.';
+COMMENT ON COLUMN public.order_items.tecnica IS 'Tecnicas do orcamento em pares com o local: "Laser @ Peito + Silk @ Costas".';
 COMMENT ON COLUMN public.order_items.unit_price IS 'Coluna unit_price da tabela public.order_items. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.order_status_events.created_at IS 'Coluna created_at da tabela public.order_status_events. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_status_events.description IS 'Coluna description da tabela public.order_status_events. Tipo PostgreSQL: text. Aceita NULL.';
