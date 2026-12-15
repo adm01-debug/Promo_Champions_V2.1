@@ -65,7 +65,14 @@ DECLARE
   -- (4) executaveis por anon de proposito
   v_publicas text[] := ARRAY[
     'get_login_lockout_status',
-    'record_failed_login_attempt',
+    'record_failed_login_attempt'
+  ];
+  -- (4b) pos-login: so authenticated/service_role, como em 20260831130000.
+  -- useLoginRateLimiter chama record_successful_login_attempt com
+  -- p_user_agent (sem e-mail) e a funcao deriva o dono do JWT; antes do login
+  -- auth.uid() e NULL e a gravacao nao teria dono. Entra aqui para (5) cobrar
+  -- o search_path sem exigir EXECUTE de anon.
+  v_pos_login text[] := ARRAY[
     'record_successful_login_attempt'
   ];
   -- (6) idempotencia: sem estes unicos, webhook repetido duplica linha
@@ -167,7 +174,7 @@ BEGIN
   END LOOP;
 
   -- (5) search_path em SECURITY DEFINER desta lista
-  FOREACH v_fn IN ARRAY (v_privilegiadas || v_publicas) LOOP
+  FOREACH v_fn IN ARRAY (v_privilegiadas || v_publicas || v_pos_login) LOOP
     FOR v_oid IN SELECT p.oid FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                   WHERE n.nspname = 'public' AND p.proname = v_fn AND p.prosecdef
     LOOP

@@ -161,6 +161,7 @@ DECLARE
   v_req_b     uuid;
   v_req_c     uuid;
   v_req_d     uuid;
+  v_req_e     uuid;
   v_ret       public.approval_requests;
   v_status    text;
   v_decisoes  integer;
@@ -204,6 +205,13 @@ BEGIN
   VALUES
     (v_wf, v_requester, 1000, 'pending', 1, now() - interval '2 hours')
   RETURNING id INTO v_req_d;
+
+  -- Solicitacao intocada, para a rejeicao do caso (9).
+  INSERT INTO public.approval_requests
+    (workflow_id, requester_id, requested_value, status, current_level, expires_at)
+  VALUES
+    (v_wf, v_requester, 1000, 'pending', 1, now() + interval '1 day')
+  RETURNING id INTO v_req_e;
 
   -- (2) Uma aprovacao de duas NAO libera.
   PERFORM pg_temp.assumir(v_gerente1);
@@ -287,7 +295,10 @@ BEGIN
   -- (7) Solicitacao ja resolvida recusa nova decisao.
   v_erro := NULL;
   BEGIN
-    PERFORM pg_temp.assumir(v_gerente1);
+    -- v_gerente1 ja votou em v_req_a (237.9); com ele a funcao sai por
+    -- already_decided antes do request_not_pending. Quem nunca votou prova a
+    -- guarda de status.
+    PERFORM pg_temp.assumir(v_gerente2);
     PERFORM public.decide_approval_request(v_req_a, 'rejected', 'reabrindo');
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_erro = MESSAGE_TEXT;
@@ -327,11 +338,13 @@ BEGIN
 
   -- (9) Rejeicao encerra na hora, sem esperar quorum. Unica propriedade que
   -- vivia em approval_quorum_assertions.sql e que faltava aqui.
+  -- v_req_e nasce limpa: v_req_b ja tem o voto de v_gerente1 (237.13) e
+  -- v_req_d foi resolvida em 237.18.
   PERFORM pg_temp.assumir(v_gerente1);
-  PERFORM public.decide_approval_request(v_req_b, 'rejected', 'sem condicao comercial');
+  PERFORM public.decide_approval_request(v_req_e, 'rejected', 'sem condicao comercial');
   PERFORM pg_temp.voltar();
 
-  SELECT status INTO v_status FROM public.approval_requests WHERE id = v_req_b;
+  SELECT status INTO v_status FROM public.approval_requests WHERE id = v_req_e;
   IF v_status <> 'rejected' THEN
     RAISE EXCEPTION 'FAIL(237.23): rejeicao com um voto deixou a solicitacao como %, esperado rejected', v_status;
   END IF;
