@@ -15,7 +15,9 @@
 // Sem os secrets a funcao responde 503 e NAO grava nada — falha explicita em
 // vez de recriar o cadastro paralelo silenciosamente.
 
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { getServiceClient } from "../_shared/auth-client.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import {
   getUserClient,
@@ -41,9 +43,10 @@ interface PublishResult {
   ok: boolean;
   status: number;
   error?: string;
+  mirrorError?: string;
 }
 
-function normalize(raw: unknown): IncomingClient | null {
+export function normalize(raw: unknown): IncomingClient | null {
   if (raw === null || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const name = typeof r.name === "string" ? r.name.trim() : "";
@@ -55,6 +58,35 @@ function normalize(raw: unknown): IncomingClient | null {
     return t ? t : null;
   };
   return { name, email: pick("email"), phone: pick("phone"), company: pick("company") };
+}
+
+/**
+ * Espelho local do cadastro em `public.clients`.
+ *
+ * O Singu e a fonte da verdade, mas o CRM deste sistema le `public.clients`
+ * (hook `useClients`, Kanban, mapa) e nao existe sincronizacao Singu->clients
+ * no repo: sem isto, o cliente importado nunca aparece na tela. O insert e
+ * best-effort e NUNCA derruba a publicacao no Singu -- a falha volta em
+ * `mirrorError` para o operador saber que o cadastro existe mas nao aparece aqui.
+ *
+ * Nao usa upsert: violar `ux_clients_email`/`ux_clients_phone` (contra
+ * cadastro inativo ou com normalizacao diferente) tem que virar aviso, nao
+ * erro de lote.
+ */
+export async function mirrorToClients(
+  admin: SupabaseClient,
+  c: IncomingClient,
+): Promise<string | undefined> {
+  const { error } = await admin.from("clients").insert({
+    name: c.name,
+    email: c.email,
+    phone: c.phone,
+    company: c.company,
+    lead_source: "importacao",
+  });
+  if (!error) return undefined;
+  if (error.code === "23505") return "cadastro ja existe no CRM local";
+  return error.message ?? "falha ao espelhar no CRM local";
 }
 
 async function publishOne(
@@ -172,17 +204,33 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
     });
   }
 
-  const results = await mapWithConcurrency(clients, CONCURRENCY, (c) =>
-    publishOne(baseUrl, apiKey, c)
-  );
+  // clients tem RLS de leitura/escrita por usuario; o espelho roda como
+  // servico porque a RLS da tabela nao distingue admin de vendedor na escrita.
+  const admin = getServiceClient("espelho do cadastro importado em public.clients");
+  const results = await mapWithConcurrency(clients, CONCURRENCY, async (c) => {
+    const r = await publishOne(baseUrl, apiKey, c);
+    // so espelha o que entrou no Singu: o CRM nao pode ter cliente que o
+    // dono do dado (Singu) recusou.
+    if (r.ok) {
+      const mirrorError = await mirrorToClients(admin, c);
+      if (mirrorError) return { ...r, mirrorError };
+    }
+    return r;
+  });
   const failed = results.filter((r) => !r.ok);
+  const semEspelho = results.filter((r) => r.ok && r.mirrorError);
 
   logWithRequestId(
     "info",
     "publish-client-to-singu",
     ctx.requestId,
     "lote_publicado",
-    { publicados: results.length - failed.length, falhas: failed.length, ignorados: skipped },
+    {
+      publicados: results.length - failed.length,
+      falhas: failed.length,
+      ignorados: skipped,
+      sem_espelho_local: semEspelho.length,
+    },
     auth.userId,
   );
 
@@ -202,7 +250,13 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
       published: results.length - failed.length,
       failed: failed.length,
       skipped,
+      mirrored: results.length - failed.length - semEspelho.length,
+      mirrorFailed: semEspelho.length,
       failures: failed.slice(0, 20),
+      mirrorFailures: semEspelho.slice(0, 20).map((r) => ({
+        name: r.name,
+        error: r.mirrorError,
+      })),
     },
     { status: failed.length === 0 ? 200 : 207, requestId: ctx.requestId },
   );
