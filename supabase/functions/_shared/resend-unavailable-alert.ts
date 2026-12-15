@@ -22,6 +22,21 @@
 import { getServiceClient } from "./auth-client.ts";
 import { escalateCriticalAlert } from "./alert-escalation.ts";
 
+/** Janela em que a repetição vira registro, não novo alerta (D085). */
+export const COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Decide se esta ocorrência abre um alerta novo ou é repetição de uma que já
+ * aconteceu dentro do cooldown. Pura de propósito: sem rede, sem Deno.env,
+ * testável sem subir runtime (D085).
+ */
+export function deveAlertar(ultimaOcorrenciaISO: string | null | undefined, agoraMs: number): boolean {
+  if (!ultimaOcorrenciaISO) return true;
+  const ultima = Date.parse(ultimaOcorrenciaISO);
+  if (Number.isNaN(ultima)) return true;
+  return agoraMs - ultima >= COOLDOWN_MS;
+}
+
 /**
  * Só a gravação em `edge_call_failures`, sem escalar alerta — use quando o
  * chamador já escala o mesmo evento por outro caminho (ex.:
@@ -51,6 +66,47 @@ export async function recordEdgeCallFailure(
 }
 
 /**
+ * Grava a ocorrência em `edge_call_failures` e devolve se ela deve abrir
+ * alerta agora. A repetição continua registrada (o histórico fica completo),
+ * mas não escala de novo dentro do cooldown: sem isso, cada execução de cada
+ * uma das 11 functions virava um alerta crítico no Slack (D085).
+ */
+async function registrarOcorrenciaComCooldown(
+  functionName: string,
+  context: Record<string, unknown>,
+): Promise<boolean> {
+  try {
+    const supabase = getServiceClient(
+      "registra em edge_call_failures a ausencia de RESEND_API_KEY (A-39)",
+    );
+    const { data: ultimas, error } = await supabase
+      .from("edge_call_failures")
+      .select("created_at")
+      .eq("function_name", functionName)
+      .eq("target_function", "resend")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    // Erro na leitura não pode esconder o problema: alerta mesmo assim.
+    const ultima = (ultimas?.[0] as { created_at?: string } | undefined)?.created_at ?? null;
+    const deveEscalar = error ? true : deveAlertar(ultima, Date.now());
+
+    const { error: erroInsert } = await supabase.from("edge_call_failures").insert({
+      function_name: functionName,
+      target_function: "resend",
+      context: deveEscalar ? context : { ...context, alert_suppressed: true },
+      error_message: "RESEND_API_KEY not configured",
+    });
+    if (erroInsert) {
+      console.error(`[${functionName}] falha ao gravar edge_call_failures:`, erroInsert.message);
+    }
+    return deveEscalar;
+  } catch (err) {
+    console.error(`[${functionName}] falha ao gravar edge_call_failures:`, err);
+    return true;
+  }
+}
+
+/**
  * Chame no lugar do "skip" silencioso quando RESEND_API_KEY estiver
  * ausente: grava a ocorrência em `edge_call_failures` e dispara um alerta
  * crítico único (Slack, quando configurado — não depende do Resend).
@@ -60,7 +116,13 @@ export async function recordResendUnavailable(
   requestId: string,
   context: Record<string, unknown> = {},
 ): Promise<void> {
-  await recordEdgeCallFailure(functionName, context);
+  const deveEscalar = await registrarOcorrenciaComCooldown(functionName, context);
+  if (!deveEscalar) {
+    console.info(
+      `[${functionName}] RESEND_API_KEY ausente já alertado nas últimas ${COOLDOWN_MS / 3600000}h`,
+    );
+    return;
+  }
   try {
     await escalateCriticalAlert({
       title: "RESEND_API_KEY ausente — e-mail não enviado",
