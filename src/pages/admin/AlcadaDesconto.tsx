@@ -173,6 +173,110 @@ function LinhaFila({
   );
 }
 
+function FormularioAlcada({
+  escopo,
+  setEscopo,
+  percentual,
+  setPercentual,
+  inicio,
+  setInicio,
+  fim,
+  setFim,
+  motivo,
+  setMotivo,
+  vendedores,
+  salvando,
+  onSalvar,
+}: {
+  escopo: string;
+  setEscopo: (v: string) => void;
+  percentual: string;
+  setPercentual: (v: string) => void;
+  inicio: string;
+  setInicio: (v: string) => void;
+  fim: string;
+  setFim: (v: string) => void;
+  motivo: string;
+  setMotivo: (v: string) => void;
+  vendedores: Array<{ id: string; name: string }> | undefined;
+  salvando: boolean;
+  onSalvar: () => void;
+}) {
+  return (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Definir alcada</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-5">
+            <div>
+              <Label>Vale para</Label>
+              <Select value={escopo} onValueChange={setEscopo}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="geral">Padrao geral</SelectItem>
+                  {(vendedores ?? []).map(v => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="percentual">Percentual maximo</Label>
+              <Input
+                id="percentual"
+                type="number"
+                min={0}
+                max={100}
+                step={0.5}
+                value={percentual}
+                onChange={e => setPercentual(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="inicio">A partir de</Label>
+              <Input
+                id="inicio"
+                type="date"
+                value={inicio}
+                onChange={e => setInicio(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="fim">Ate (opcional)</Label>
+              <Input
+                id="fim"
+                type="date"
+                value={fim}
+                onChange={e => setFim(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="motivo">Motivo</Label>
+              <Input
+                id="motivo"
+                value={motivo}
+                placeholder="Ex.: campanha de fim de ano"
+                onChange={e => setMotivo(e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-5">
+              <Button onClick={onSalvar} disabled={salvando}>
+                Salvar alcada
+              </Button>
+              <p className="mt-2 text-xs text-muted-foreground">
+                A alcada anterior e encerrada no dia anterior, nunca apagada. Duas
+                alcadas do mesmo escopo nao podem valer no mesmo periodo.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+  );
+}
+
 export default function AlcadaDesconto() {
   const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
 
@@ -245,77 +349,21 @@ export default function AlcadaDesconto() {
 
         <TabsContent value="parametros" className="space-y-4">
           {podeDecidir && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Definir alcada</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-3 sm:grid-cols-5">
-                <div>
-                  <Label>Vale para</Label>
-                  <Select value={escopo} onValueChange={setEscopo}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="geral">Padrao geral</SelectItem>
-                      {(vendedores ?? []).map(v => (
-                        <SelectItem key={v.id} value={v.id}>
-                          {v.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="percentual">Percentual maximo</Label>
-                  <Input
-                    id="percentual"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={percentual}
-                    onChange={e => setPercentual(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="inicio">A partir de</Label>
-                  <Input
-                    id="inicio"
-                    type="date"
-                    value={inicio}
-                    onChange={e => setInicio(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="fim">Ate (opcional)</Label>
-                  <Input
-                    id="fim"
-                    type="date"
-                    value={fim}
-                    onChange={e => setFim(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="motivo">Motivo</Label>
-                  <Input
-                    id="motivo"
-                    value={motivo}
-                    placeholder="Ex.: campanha de fim de ano"
-                    onChange={e => setMotivo(e.target.value)}
-                  />
-                </div>
-                <div className="sm:col-span-5">
-                  <Button onClick={salvar} disabled={definir.isPending}>
-                    Salvar alcada
-                  </Button>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    A alcada anterior e encerrada no dia anterior, nunca apagada. Duas
-                    alcadas do mesmo escopo nao podem valer no mesmo periodo.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <FormularioAlcada
+              escopo={escopo}
+              setEscopo={setEscopo}
+              percentual={percentual}
+              setPercentual={setPercentual}
+              inicio={inicio}
+              setInicio={setInicio}
+              fim={fim}
+              setFim={setFim}
+              motivo={motivo}
+              setMotivo={setMotivo}
+              vendedores={vendedores}
+              salvando={definir.isPending}
+              onSalvar={salvar}
+            />
           )}
 
           <Card>
