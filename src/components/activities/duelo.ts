@@ -16,6 +16,27 @@ export type ViradaDoDuelo = {
   quantidade: number;
 };
 
+/** Situacao do desafiante em relacao ao lider, pelo percentual geral do dia. */
+export type SituacaoDoDuelo = 'atras' | 'empatado' | 'a_frente';
+
+/**
+ * Diz se o desafiante esta atras, empatado ou a frente.
+ *
+ * `viradaDoDuelo` devolve null tanto no empate quanto quando nenhuma meta
+ * pendente fecha a diferenca; sem esta funcao o card tratava os dois casos
+ * igual e dizia "precisa bater mais de uma meta" para quem ja estava empatado.
+ */
+export function situacaoDoDuelo(
+  lider: ActivityGoalProgress,
+  desafiante: ActivityGoalProgress
+): SituacaoDoDuelo {
+  const lacuna = lider.progress.overall - desafiante.progress.overall;
+  if (!Number.isFinite(lacuna)) return 'atras';
+  if (lacuna > 0) return 'atras';
+  if (lacuna === 0) return 'empatado';
+  return 'a_frente';
+}
+
 /**
  * Quantas atividades reais faltam ao segundo colocado para empatar o percentual
  * geral do primeiro, usando as metas e os lançamentos do dia. `overall` é a média
