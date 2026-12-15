@@ -1345,6 +1345,15 @@ export type Database = {
           id: string
           justification: string | null
           original_value: number | null
+          quote_id: string | null
+          percentual_pedido: number | null
+          percentual_concedido: number | null
+          alcada_percentual: number | null
+          alcada_origem: string | null
+          custo_total: number | null
+          margem_valor: number | null
+          margem_percentual: number | null
+          abaixo_de_2x_custo: boolean | null
           requested_value: number
           requester_id: string
           resolved_at: string | null
@@ -1363,6 +1372,15 @@ export type Database = {
           id?: string
           justification?: string | null
           original_value?: number | null
+          quote_id?: string | null
+          percentual_pedido?: number | null
+          percentual_concedido?: number | null
+          alcada_percentual?: number | null
+          alcada_origem?: string | null
+          custo_total?: number | null
+          margem_valor?: number | null
+          margem_percentual?: number | null
+          abaixo_de_2x_custo?: boolean | null
           requested_value: number
           requester_id: string
           resolved_at?: string | null
@@ -1380,6 +1398,15 @@ export type Database = {
           id?: string
           justification?: string | null
           original_value?: number | null
+          quote_id?: string | null
+          percentual_pedido?: number | null
+          percentual_concedido?: number | null
+          alcada_percentual?: number | null
+          alcada_origem?: string | null
+          custo_total?: number | null
+          margem_valor?: number | null
+          margem_percentual?: number | null
+          abaixo_de_2x_custo?: boolean | null
           requested_value?: number
           requester_id?: string
           resolved_at?: string | null
@@ -1403,6 +1430,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "approval_requests_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },          {
             foreignKeyName: "approval_requests_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
@@ -25544,6 +25577,15 @@ export type Database = {
           id: string
           justification: string | null
           original_value: number | null
+          quote_id: string | null
+          percentual_pedido: number | null
+          percentual_concedido: number | null
+          alcada_percentual: number | null
+          alcada_origem: string | null
+          custo_total: number | null
+          margem_valor: number | null
+          margem_percentual: number | null
+          abaixo_de_2x_custo: boolean | null
           requested_value: number
           requester_id: string
           resolved_at: string | null
@@ -27115,7 +27157,7 @@ export type Database = {
         | "whatsapp"
         | "other"
         | "note"
-      app_role: "admin" | "manager" | "salesperson"
+      app_role: "admin" | "manager" | "coordenador_comercial" | "salesperson"
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -27321,7 +27363,7 @@ export const Constants = {
         "other",
         "note",
       ],
-      app_role: ["admin", "manager", "salesperson"],
+      app_role: ["admin", "manager", "coordenador_comercial", "salesperson"],
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [
