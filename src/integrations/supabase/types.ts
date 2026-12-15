@@ -26427,7 +26427,6 @@ export type Database = {
           total: number
         }[]
       }
-<<<<<<< HEAD
       arquivar_cadencia: {
         Args: { _cadence_id: string; _motivo?: string }
         Returns: Json
@@ -26480,7 +26479,6 @@ export type Database = {
         Args: { _cadence_id: string; _nome?: string }
         Returns: string
       }
-=======
       comercial_politica_nova_versao: {
         Args: { _politica_id: string }
         Returns: string
@@ -26533,7 +26531,6 @@ export type Database = {
         Args: { _dias?: number }
         Returns: Json
       }
->>>>>>> origin/copilot/feat-politica-frete-prazo-261216-1056
       get_cadence_metrics: {
         Args: { _cadence_id?: string; _days?: number }
         Returns: {
