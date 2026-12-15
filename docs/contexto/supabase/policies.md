@@ -388,6 +388,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.error_logs | Only admins can view error logs | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.error_logs | anon can insert error logs | INSERT | PERMISSIVE | anon |  | `((user_id IS NULL) OR (user_id = auth.uid()))` |
 | public.error_logs | authenticated can insert error logs | INSERT | PERMISSIVE | authenticated |  | `((user_id IS NULL) OR (user_id = auth.uid()))` |
+| public.evento_destinos | evento_destinos_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.evento_inbox | evento_inbox_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.evento_publicacao_falha | evento_publicacao_falha_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.executive_briefings | Admins can delete briefings | DELETE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.executive_briefings | Admins can update briefings | UPDATE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.executive_briefings | Authenticated users can view briefings | SELECT | PERMISSIVE | authenticated | `true` |  |
@@ -560,6 +563,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.outbound_messages | Owners can insert their outbound messages | INSERT | PERMISSIVE | authenticated |  | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |
 | public.outbound_messages | Owners can update their outbound messages | UPDATE | PERMISSIVE | authenticated | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.outbound_messages | Owners can view their outbound messages | SELECT | PERMISSIVE | authenticated | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| public.outbox | outbox_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.outbox_entregas | outbox_entregas_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.page_analytics | Admins can view all analytics | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.page_analytics | Users can insert own analytics | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |
 | public.page_analytics | Users can update own analytics | UPDATE | PERMISSIVE | authenticated | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |

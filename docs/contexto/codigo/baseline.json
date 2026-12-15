@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "75371ba77b8b58b3c0bbed5483b3416c06bb78f1",
+  "commit": "846ed086058cac344a425b225bcc8314825054e4",
   "branch": "main",
-  "data_commit": "2026-12-15T15:03:12-03:00",
+  "data_commit": "2026-12-15T17:09:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "846ed08",
+    "data": "2026-12-15",
+    "assunto": "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)"
+   },
+   {
+    "sha": "4e8c935",
+    "data": "2026-12-15",
+    "assunto": "feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)"
+   },
+   {
+    "sha": "8220d5c",
+    "data": "2026-12-15",
+    "assunto": "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)"
+   },
    {
     "sha": "75371ba",
     "data": "2026-12-15",
@@ -116,24 +131,9 @@
     "sha": "c2f34c4",
     "data": "2026-12-15",
     "assunto": "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)"
-   },
-   {
-    "sha": "3a3bab1",
-    "data": "2026-12-15",
-    "assunto": "fix(webhooks): entrega respeita a lista de dominios liberados (#1518)"
-   },
-   {
-    "sha": "85ed74b",
-    "data": "2026-12-15",
-    "assunto": "fix(multicanal): nao oferece provedor que a edge nao entrega (#1517)"
-   },
-   {
-    "sha": "6a7a200",
-    "data": "2026-12-15",
-    "assunto": "fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)"
    }
   ],
-  "arquivos_mudados_7d": 970,
+  "arquivos_mudados_7d": 984,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 70
+    "mudancas": 68
    },
    {
     "pasta": "src/components/competitive",
@@ -211,18 +211,18 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 23
+    "mudancas": 25
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 18
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 12
    },
    {
-    "arquivo": "supabase/schema.sql",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 9
    },
    {
@@ -238,6 +238,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 6
    },
@@ -250,10 +254,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 6
    },
@@ -263,6 +263,10 @@
    },
    {
     "arquivo": "src/pages/ImportExport.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 6
    },
    {
@@ -292,10 +296,6 @@
    {
     "arquivo": "inventario/estado/rotas.json",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4733,
-  "arquivos_codigo": 3365,
-  "linhas_codigo": 548463,
-  "rotas": 185,
+  "arquivos_total": 4743,
+  "arquivos_codigo": 3371,
+  "linhas_codigo": 549789,
+  "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 180,
+  "itens_menu": 181,
   "modulos": 203,
-  "componentes": 1419,
-  "hooks": 579,
+  "componentes": 1420,
+  "hooks": 580,
   "edge_functions": 188,
-  "tabelas": 440,
-  "migrations": 904,
-  "cron_jobs": 70,
-  "testes": 653,
+  "tabelas": 442,
+  "migrations": 908,
+  "cron_jobs": 71,
+  "testes": 656,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1531,
-   "linhas": 231774
+   "arquivos": 1532,
+   "linhas": 231857
   },
   "src/config": {
    "arquivos": 7,
@@ -663,28 +663,28 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 747,
-   "linhas": 88370
+   "arquivos": 749,
+   "linhas": 88753
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 28236
+   "linhas": 28518
   },
   "src/lib": {
-   "arquivos": 156,
-   "linhas": 16849
+   "arquivos": 158,
+   "linhas": 16924
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 238,
-   "linhas": 55320
+   "arquivos": 239,
+   "linhas": 55806
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2125
+   "linhas": 2142
   },
   "src/services": {
    "arquivos": 10,
@@ -734,7 +734,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 27826
+   "linhas": 28108
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -754,7 +754,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1293
+   "linhas": 1307
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
@@ -839,7 +839,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 87
+  "arquivos_acima_500_linhas": 89
  },
  "todos": [
   {
@@ -980,6 +980,7 @@
   "tabelas_com_drift_migration_vs_types": [
    "_internal_secrets",
    "app_config",
+   "approval_requests",
    "audit_log",
    "audit_logs",
    "cadence_steps",
@@ -987,6 +988,7 @@
    "client_interactions",
    "client_portfolio",
    "comercial_politica",
+   "commissions",
    "daily_challenges",
    "feature_flags",
    "forecast_accuracy",

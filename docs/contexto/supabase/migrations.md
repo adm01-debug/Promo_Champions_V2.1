@@ -911,3 +911,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261230170000 | [alcada_desconto_parametrizada](migrations/20261230170000_alcada_desconto_parametrizada.sql) | 90 |
 | 20261230210000 | [item_do_pedido_completo](migrations/20261230210000_item_do_pedido_completo.sql) | 21 |
 | 20261230220000 | [papel_coordenador_comercial](migrations/20261230220000_papel_coordenador_comercial.sql) | 1 |
+| 20261230230000 | [comissao_provisoria_firme_em_15_dias](migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql) | 44 |
+| 20270101000000 | [promo_eventos_receptor](migrations/20270101000000_promo_eventos_receptor.sql) | 62 |
+| 20270101000100 | [evento_destino_zapp](migrations/20270101000100_evento_destino_zapp.sql) | 2 |

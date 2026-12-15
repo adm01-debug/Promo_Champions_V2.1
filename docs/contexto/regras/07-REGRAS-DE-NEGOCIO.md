@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `75371ba77b` · branch `main` · 2026-12-15 19:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `846ed08605` · branch `main` · 2026-12-15 20:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Admins view all executions | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR triggered_by = auth.uid()` |  |
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
-| … +850 linhas — lista completa em `context.json` | | | | | | |
+| … +853 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `activity_goals` | `calls_goal` | default 30 |
 | `activity_goals` | `emails_goal` | default 20 |
 | `activity_goals` | `meetings_goal` | default 3 |
-| … +4376 linhas — lista completa em `context.json` | | |
+| … +4396 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -659,6 +659,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | bump_version | BEFORE UPDATE | `sales` | `bump_row_version` |  |
 | call_recording_ingest_jobs_updated_at | BEFORE UPDATE | `call_recording_ingest_jobs` | `update_updated_at_column` |  |
 | check_mood_value | BEFORE INSERT OR UPDATE | `mood_entries` | `validate_mood_value` |  |
+| comercial_alcada_desconto_registra | AFTER INSERT OR DELETE OR UPDATE | `comercial_alcada_desconto` | `comercial_alcada_desconto_registra` |  |
+| comercial_alcada_desconto_sobreposicao | BEFORE INSERT OR UPDATE | `comercial_alcada_desconto` | `comercial_alcada_desconto_checa_sobreposicao` |  |
 | ensure_single_default_filter_trigger | BEFORE INSERT OR UPDATE | `saved_filters` | `ensure_single_default_filter` |  |
 | log_clients_access | AFTER INSERT OR DELETE OR UPDATE | `clients` | `log_data_access` |  |
 | on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
@@ -785,6 +787,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `commissions` | `enforce_status_transition` |  |
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
 | trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
+| trg_estorno_comissao_no_cancelamento | AFTER UPDATE OF STATUS | `orders` | `tg_estorno_comissao_no_cancelamento` |  |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
@@ -814,6 +817,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_price_protection_rules_updated_at | BEFORE UPDATE | `price_protection_rules` | `update_updated_at_column` |  |
 | trg_pricing_rules_updated_at | BEFORE UPDATE | `pricing_rules` | `update_updated_at_column` |  |
 | trg_product_stock_log_sync_stock | AFTER INSERT | `product_stock_log` | `sync_product_stock_from_log` |  |
+| trg_provisao_comissao_na_formalizacao | AFTER INSERT OR UPDATE OF STATUS | `orders` | `tg_provisao_comissao_na_formalizacao` |  |
 | trg_qbr_schedule_uat | BEFORE UPDATE | `qbr_schedule` | `update_updated_at_column` |  |
 | trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
 | trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
@@ -843,6 +847,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_stage_inactivity_rules_updated | BEFORE UPDATE | `stage_inactivity_rules` | `update_updated_at_column` |  |
 | trg_stage_probabilities_updated_at | BEFORE UPDATE | `stage_probabilities` | `update_updated_at_column` |  |
 | trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
+| trg_supply_outbox_personalizacao | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_personalizacao` |  |
 | trg_supply_outbox_produto_sku | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_produto_sku` |  |
 | trg_support_tickets_uat | BEFORE UPDATE | `support_tickets` | `update_updated_at_column` |  |
 | trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
@@ -918,12 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_prize_wheel_prizes_updated_at | BEFORE UPDATE | `prize_wheel_prizes` | `update_updated_at_column` |  |
 | update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
 | update_prospect_cadences_updated_at | BEFORE UPDATE | `prospect_cadences` | `update_updated_at_column` |  |
-| update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
-| update_quote_client_approval_evidence_updated_at | BEFORE UPDATE | `quote_client_approval_evidence` | `update_updated_at_column` |  |
-| update_quotes_updated_at | BEFORE UPDATE | `quotes` | `update_updated_at_column` |  |
-| update_race_rivalries_persistent_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `update_updated_at_column` |  |
-| update_race_teams_updated_at | BEFORE UPDATE | `race_teams` | `update_updated_at_column` |  |
-| … +27 linhas — lista completa em `context.json` | | | | |
+| … +32 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -991,7 +991,23 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `claim_weekly_challenge_reward` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
 | `claim_weekly_challenge_reward` | Desafio não encontrado | `supabase/schema.sql` |
 | `claim_weekly_challenge_reward` | Desafio não concluído ou recompensa já resgatada | `supabase/schema.sql` |
+| `comercial_alcada_definir` | not_authenticated | `supabase/schema.sql` |
+| `comercial_alcada_definir` | not_authorized | `supabase/schema.sql` |
+| `comercial_alcada_definir` | percentual_invalido: % | `supabase/schema.sql` |
+| `comercial_alcada_desconto_checa_sobreposicao` | alcada_vigencia_sobreposta | `supabase/schema.sql` |
+| `comercial_alcada_desconto_registra` | alcada_nao_exclui: encerre a vigencia em vez de excluir | `supabase/schema.sql` |
+| `comercial_alcada_historico` | not_authorized | `supabase/schema.sql` |
 | `comercial_condicao_casa` | operador de condicao desconhecido: % | `supabase/schema.sql` |
+| `comercial_desconto_avaliar` | percentual_invalido: % | `supabase/schema.sql` |
+| `comercial_desconto_avaliar` | orcamento_nao_encontrado: % | `supabase/schema.sql` |
+| `comercial_desconto_decidir` | not_authenticated | `supabase/schema.sql` |
+| `comercial_desconto_decidir` | not_authorized | `supabase/schema.sql` |
+| `comercial_desconto_decidir` | request_not_found | `supabase/schema.sql` |
+| `comercial_desconto_decidir` | request_sem_orcamento: % | `supabase/schema.sql` |
+| `comercial_desconto_fila` | not_authorized | `supabase/schema.sql` |
+| `comercial_desconto_solicitar` | not_authenticated | `supabase/schema.sql` |
+| `comercial_desconto_solicitar` | orcamento_nao_encontrado: % | `supabase/schema.sql` |
+| `comercial_desconto_solicitar` | not_authorized | `supabase/schema.sql` |
 | `comercial_politica_nova_versao` | somente_coordenador_comercial_edita | `supabase/schema.sql` |
 | `comercial_politica_nova_versao` | politica_inexistente | `supabase/schema.sql` |
 | `comercial_politica_publicar` | somente_coordenador_comercial_publica | `supabase/schema.sql` |
@@ -1112,6 +1128,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
 | `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
+| `quotes_trava_desconto_acima_da_alcada` | desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao | `supabase/schema.sql` |
 | `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
 | `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
 | `reassign_inactive_client_portfolio` | Esta operação é exclusiva do serviço interno | `supabase/schema.sql` |
@@ -1608,7 +1625,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
 | `status` | `analyzing` | escreve | `supabase/functions/analyze-call/index.ts` |
-| `status` | `approved` | compara, escreve, filtra | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +9 |
+| `status` | `approved` | compara, escreve, filtra | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +10 |
 | `status` | `aprovado` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `archived` | compara, escreve | `src/components/win-loss/ReplayStatusByIdPanel.tsx`<br>`src/hooks/win-loss/useWebhookDeadLetters.ts` |
 | `status` | `at_risk` | compara | `src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
@@ -1621,7 +1638,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `breached` | compara | `src/components/pipeline/SLADashboard.tsx`<br>`src/hooks/useDealSLAs.ts` |
 | `status` | `busy` | compara | `supabase/functions/twilio-call-status/index.ts` |
 | `status` | `canceled` | compara | `supabase/functions/twilio-call-status/index.ts` |
-| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/cs360HubUtils.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +18 |
+| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/cs360HubUtils.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +19 |
 | `status` | `churned` | compara | `supabase/functions/customer-success-360/index.ts` |
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
@@ -2236,6 +2253,9 @@ _nenhum item encontrado_
 | `esc-qtd` | type=number, min=1, step=1, min | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
 | `esc-desc` | type=number, min=0, max=100, step=0.5 | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
 | `prot-margem` | type=number, min=0, max=99.99, step=0.5, min | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
+| `percentual` | type=number, min=0, max=100, step=0.5 | `src/pages/admin/AlcadaDesconto.tsx` |
+| `inicio` | type=date | `src/pages/admin/AlcadaDesconto.tsx` |
+| `fim` | type=date | `src/pages/admin/AlcadaDesconto.tsx` |
 | `f.key` | type=number, min=f.min, max=f.max, step=f.step | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
 
 ## G. Fórmulas e derivações (como valores são calculados)
@@ -2641,6 +2661,10 @@ _nenhum item encontrado_
 - **shouldAlert(queryKey: string)** — `src/hooks/useQueryPerformance.ts`
   ```
   if (!alertConfig.enabled) return false; const lastAlerted = alertedQueries.get(queryKey); if (lastAlerted && Date.now() - lastAlerted < ALERT_COOLDOWN_MS) { return false; } return true;
+  ```
+- **ehDescontoAcimaDaAlcada(err: unknown)** — `src/hooks/useQuotes.ts`
+  ```
+  const e = err as { code?: string; message?: string } | null | undefined; return e?.code === '42501' && (e.message ?? '').includes('desconto_acima_da_alcada');
   ```
 - **calculateBackoffDelay(attemptNumber: number, baseDelay: number, maxDelay: number, multiplier: number, rand: ()** — `src/hooks/useRetryMutation.ts`
   ```
@@ -3478,6 +3502,7 @@ _nenhum item encontrado_
 | `const worstCase = deals.reduce((s, d) => s + d.amount * d.probability * 0.6, 0);` | `src/hooks/useWeightedForecast.ts` |
 | `* de 50% da receita ganha, metade do faturamento depende de poucos clientes e o` | `src/hooks/bi/useABCAnalysis.ts` |
 | `const leadGoal = totalActivityGoal * 0.15;` | `src/hooks/bi/useBISDRTransformers.ts` |
+| `* le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do` | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | `* R$ 4.793.044,40 quando o correto era 505 pedidos e R$ 2.666.269,84 (80% de` | `src/hooks/crm/client360Ganhas.ts` |
 | `confidence: Math.min(dates.length * 0.2, 0.95),` | `src/hooks/crm/useClientPredictions.ts` |
 | `// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,` | `src/hooks/dashboard/useROIDashboard.ts` |
@@ -3494,8 +3519,7 @@ _nenhum item encontrado_
 | `* Vendedores sem nenhuma venda com custo são omitidos (evita 0% enganoso).` | `src/hooks/reports/salesReportHelpers.ts` |
 | `// record_price_history() grava em price_alerts quando a variação passa de 5%.` | `src/hooks/suppliers/useSupplierMutations.ts` |
 | `const forecastWinRate = winRate * 0.4 + recentWinRate * 0.6;` | `src/hooks/win-loss/useWinLossAggregations.ts` |
-| `const score = Math.round(wr * 0.5 + ticketNorm * 0.25 + cycleNorm * 0.25);` | `src/hooks/win-loss/useWinLossSalespersonScore.ts` |
-| … +104 linhas — lista completa em `context.json` | |
+| … +105 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -3711,6 +3735,7 @@ _nenhum item encontrado_
 | `ROTATION_MS` | `30` | `src/pages/RaceArenaTV.tsx` |
 | `DIA` | `24` | `src/pages/objecoesCriticas.ts` |
 | `GLOBAL` | `'__global__'` | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
+| `PADRAO_DO_DONO` | `10` | `src/pages/admin/AlcadaDesconto.tsx` |
 | `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
 | `RECIPIENT_TTL_MS` | `5` | `supabase/functions/_shared/alert-escalation.ts` |
 | `BUSINESS_TZ` | `"America/Sao_Paulo"` | `supabase/functions/_shared/business-date.ts` |
@@ -3802,8 +3827,7 @@ _nenhum item encontrado_
 | `LIMITE_DIAS` | `800` | `supabase/functions/process-cadence-tasks/agendamento.ts` |
 | `ENVIO` | `"2026-12-07T11:00:00-03:00"` | `supabase/functions/process-cadence-tasks/agendamento_test.ts` |
 | `BATCH_SIZE` | `20` | `supabase/functions/process-call-recording-ingest/index.ts` |
-| `SINGU_TIMEOUT_MS` | `15` | `supabase/functions/publish-client-to-singu/index.ts` |
-| … +82 linhas — lista completa em `context.json` | | |
+| … +83 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4109,7 +4133,7 @@ _nenhum item encontrado_
 | `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `(nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
-| … +203 linhas — lista completa em `context.json` | |
+| … +207 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4721,7 +4745,7 @@ _nenhum item encontrado_
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
-| … +894 linhas — lista completa em `context.json` | |
+| … +900 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4838,7 +4862,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4254 testes em 579 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4267 testes em 582 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5142,7 +5166,7 @@ _nenhum item encontrado_
 | `src/components/pricing/CompetitorRadarCard.test.tsx` | 5 | CompetitorRadarCard · sem ameaça: diz que não há preço de concorrente, sem inventar produto · threats undefined também não vira dado inventado · com ameaça real mostra o produto, o delta medido e o concorrente … |
 | `src/components/pricing/PricingIntelligenceHub.test.tsx` | 5 | PricingIntelligenceHub: ligação com curva e simulador · com histórico medido, acende a curva de elasticidade e o simulador · margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio · amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio … |
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
-| … +279 linhas — lista completa em `context.json` | | |
+| … +282 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5465,6 +5489,7 @@ _nenhum item encontrado_
 | chunked-in-safe: leadIds já capados por .limit() upstream | `src/components/analytics/LeadSLAMonitor.tsx` |
 | admin/manager) — o seletor espelha a mesma regra para não oferecer 403. | `src/components/assistant/SalesAssistantChat.tsx` |
 | que o LIMIT 1 sem filtro que rodava antes. | `src/components/atoms/SystemHealthBadge.tsx` |
+| * Admin, gestor ou Coordenador Comercial (decide desconto acima da alcada). */ | `src/components/auth/ProtectedRoute.tsx` |
 | SessionManager, que aparece apenas na tela de Segurança, então quem não | `src/components/auth/SessionIdleGuard.tsx` |
 | Daily Required */} | `src/components/bi/BIProjectionCard.tsx` |
 | Ranking completo para exportação (sem limite) | `src/components/bi/ChurnOverdueRankingCard.tsx` |
@@ -5595,6 +5620,7 @@ _nenhum item encontrado_
 | payload de `send-push-notification` (`data.category`) e por isso não pode | `src/hooks/usePushPreferences.ts` |
 | * Verdadeiro quando o envio deve ser suprimido pelas preferências do usuário. | `src/hooks/usePushPreferences.ts` |
 | sem limite, o teto de 1000 linhas do PostgREST truncava silencioso. | `src/hooks/useQuotes.ts` |
+| Agora o pedido ao Coordenador Comercial (prazo de 2h uteis, calculado no | `src/hooks/useQuotes.ts` |
 | a negócio SEMPRE terminava em erro vermelho na tela — embora a | `src/hooks/useQuotes.ts` |
 | A função no banco cuida de: lock, idempotência, autorização, validação | `src/hooks/useQuotes.ts` |
 | Hook para gerenciar configurações de rate limit | `src/hooks/useRateLimit.ts` |
@@ -5615,7 +5641,7 @@ _nenhum item encontrado_
 | renovacao de token e a cada foco) e nao pode capturar o estado da 1a render. | `src/hooks/useSyncedSetting.ts` |
 | O cache de módulo não expira sozinho: no logout/troca de conta a | `src/hooks/useUnreadNotificationsCount.ts` |
 | A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só | `src/hooks/useUserRoles.ts` |
-| Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin. | `src/hooks/useUserRoles.ts` |
+| Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada. | `src/hooks/useUserRoles.ts` |
 | Falha de listagem não pode parecer "nenhuma passkey" — expõe erro. | `src/hooks/useWebAuthn.ts` |
 | verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
 | * Antes da migration 20261208210000 os nove eventos de negócio oferecidos na | `src/hooks/useWebhookOutbox.ts` |
@@ -5641,6 +5667,9 @@ _nenhum item encontrado_
 | * De onde o passo conta: do envio do orçamento ou do vencimento da proposta. */ | `src/hooks/cadences/useCadenceQueries.ts` |
 | tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas. | `src/hooks/cadences/useCadenceReport.ts` |
 | Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
+| * Alcada de desconto (TAREFA do coordenador 14/12/2026). | `src/hooks/comercial/useAlcadaDesconto.ts` |
+| le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do | `src/hooks/comercial/useAlcadaDesconto.ts` |
+| orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui. | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | útil ali — o que não pode é entrar na conta do dinheiro. | `src/hooks/crm/client360Ganhas.ts` |
 | Próxima ação sugerida: regra estática baseada só nos dados reais do cliente | `src/hooks/crm/useClient360.ts` |
 | lido da chave de persistência do Hub. A regra de intervalo válido fica em | `src/hooks/customer-success/useFiltroPeriodoCs360.ts` |
@@ -5732,9 +5761,4 @@ _nenhum item encontrado_
 | * Re-exporta o contrato compartilhado `supabase/functions/_shared/business-date.ts` | `src/lib/date.ts` |
 | agregações e campos de negócio. | `src/lib/date.ts` |
 | Deve ser instalada uma única vez pelo `NavigationGuardBridge`. | `src/lib/navigationGuard.ts` |
-| * O painel de ROI decide contratacao e comissao, mas o salario base e o fator de | `src/lib/roiPremissas.ts` |
-| * A rota nasceu apenas "autenticada", então qualquer usuário logado abria o | `src/lib/vendedorAcesso.ts` |
-| todos os papéis. Regra: admin/gestor abrem qualquer painel; os demais abrem | `src/lib/vendedorAcesso.ts` |
-| somente o próprio. O id precisa ser UUID antes de virar filtro de API. | `src/lib/vendedorAcesso.ts` |
-| swallow — telemetry must never break UX */ | `src/lib/webVitals.ts` |
-| … +518 linhas — lista completa em `context.json` | |
+| … +524 linhas — lista completa em `context.json` | |

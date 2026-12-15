@@ -79,3 +79,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 294 | csp-reports-purge-diario | `20 4 * * *` | sim | postgres | postgres | `SELECT public.fn_csp_reports_purge(90);` |
 | 302 | sales-dispatch-outbox-5min | `4-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
 | 305 | sales-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
+| 306 | comissao_provisoria_vira_firme | `10 8 * * *` | sim | postgres | postgres | `SELECT private.fn_confirma_comissoes_maduras();` |

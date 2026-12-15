@@ -37,6 +37,11 @@
 | 17 | `is_first_sale` | `boolean` | sim | `false` |  | Coluna is_first_sale da tabela public.commissions. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: false. |
 | 18 | `needs_review` | `boolean` | não | `false` |  | true quando a venda associada mudou (valor, status ou exclusao logica) depois que esta comissao foi criada/recalculada. Sinalizacao apenas — nunca altera status ou valor sozinho. Etapa 068 do plano de QA. |
 | 19 | `review_reason` | `text` | sim |  |  | Motivo da sinalizacao em needs_review, para a tela de aprovacao exibir ao gestor. |
+| 20 | `pedido_id` | `uuid` | sim |  |  | Pedido que formalizou a venda desta comissão (provisão nasce na formalização). |
+| 21 | `fica_firme_em` | `timestamp with time zone` | sim |  |  | Data em que a provisão completa 15 dias e pode virar firme (data do pedido + 15 dias). |
+| 22 | `firme_em` | `timestamp with time zone` | sim |  |  | Quando a comissão deixou de ser provisória. NULL = ainda provisória. |
+| 23 | `confirmada_pelo_sistema` | `boolean` | não | `false` |  | true quando quem tornou a comissão firme foi o processo automático dos 15 dias, não uma pessoa. |
+| 24 | `alerta_financeiro_em` | `timestamp with time zone` | sim |  |  | Último aviso ao Financeiro de pedido sem compra nem NF (máximo 1 por semana). |
 
 
 ## Constraints
@@ -45,6 +50,7 @@
 |---|---|---|---|---|---|
 | commissions_base_amount_non_negative | CHECK | `CHECK (base_amount >= 0::numeric)` |  |  | sim |
 | commissions_commission_amount_non_negative | CHECK | `CHECK (commission_amount >= 0::numeric)` |  |  | sim |
+| commissions_pedido_id_fkey | FOREIGN KEY | `FOREIGN KEY (pedido_id) REFERENCES orders(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | commissions_percentage_range | CHECK | `CHECK (percentage >= 0::numeric AND percentage <= 100::numeric)` |  |  | sim |
 | commissions_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | commissions_rule_id_fkey | FOREIGN KEY | `FOREIGN KEY (rule_id) REFERENCES commission_rules(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
@@ -62,6 +68,8 @@
 | commissions_sale_salesperson_key | btree | sale_id, salesperson_id | sim | sim |  | `CREATE UNIQUE INDEX commissions_sale_salesperson_key ON public.commissions USING btree (sale_id, salesperson_id)` |
 | idx_commissions_created | btree | created_at | não | sim |  | `CREATE INDEX idx_commissions_created ON public.commissions USING btree (created_at DESC)` |
 | idx_commissions_needs_review | btree | needs_review | não | sim | `(needs_review = true)` | `CREATE INDEX idx_commissions_needs_review ON public.commissions USING btree (needs_review) WHERE (needs_review = true)` |
+| idx_commissions_pedido_id | btree | pedido_id | não | sim | `(pedido_id IS NOT NULL)` | `CREATE INDEX idx_commissions_pedido_id ON public.commissions USING btree (pedido_id) WHERE (pedido_id IS NOT NULL)` |
+| idx_commissions_provisorias | btree | fica_firme_em | não | sim | `((status = 'pending'::text) AND (firme_em IS NULL))` | `CREATE INDEX idx_commissions_provisorias ON public.commissions USING btree (fica_firme_em) WHERE ((status = 'pending'::text) AND (firme_em IS NULL))` |
 | idx_commissions_rule_id | btree | rule_id | não | sim |  | `CREATE INDEX idx_commissions_rule_id ON public.commissions USING btree (rule_id)` |
 | idx_commissions_salesperson | btree | salesperson_id | não | sim |  | `CREATE INDEX idx_commissions_salesperson ON public.commissions USING btree (salesperson_id)` |
 | idx_commissions_status | btree | status | não | sim |  | `CREATE INDEX idx_commissions_status ON public.commissions USING btree (status)` |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 579,
+ "total": 580,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -2847,6 +2847,45 @@
     "src/components/coaching/skills/SkillMaturityMatrix.tsx",
     "src/components/coaching/skills/SkillRadarChart.tsx",
     "src/components/coaching/skills/SkillTrackCards.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts",
+   "hooks_exportados": [
+    "useAlcadasVigentes",
+    "useAvaliarDescontoVendedor",
+    "useDecidirDesconto",
+    "useDefinirAlcada",
+    "useEncerrarAlcada",
+    "useFilaDesconto",
+    "useHistoricoAlcada",
+    "useSolicitarDesconto"
+   ],
+   "linhas": 296,
+   "dominio": "hooks/comercial",
+   "tabelas": [
+    "comercial_alcada_desconto"
+   ],
+   "rpcs": [
+    "comercial_alcada_definir",
+    "comercial_alcada_historico",
+    "comercial_desconto_avaliar_vendedor",
+    "comercial_desconto_decidir",
+    "comercial_desconto_fila",
+    "comercial_desconto_solicitar"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/hooks/useQuotes.ts",
+    "src/pages/admin/AlcadaDesconto.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -6197,7 +6236,7 @@
    "hooks_exportados": [
     "useOrder"
    ],
-   "linhas": 93,
+   "linhas": 100,
    "dominio": "hooks/orders",
    "tabelas": [
     "order_items",
@@ -6218,7 +6257,7 @@
     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "src/pages/OrderDetailPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/orders/useOrderNps.ts",
@@ -8723,7 +8762,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 23,
+   "usado_por": 24,
    "usado_por_arquivos": [
     "src/components/activities/ActivityList.tsx",
     "src/components/activities/ActivityLogForm.tsx",
@@ -8747,7 +8786,8 @@
     "src/pages/CommissionRules.tsx",
     "src/pages/MetasAtividades.tsx",
     "src/pages/Portfolio.tsx",
-    "src/pages/Vendedores.tsx"
+    "src/pages/Vendedores.tsx",
+    "src/pages/admin/AlcadaDesconto.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -10376,7 +10416,7 @@
     "useMyCommissions",
     "useUpdateCommissionStatus"
    ],
-   "linhas": 125,
+   "linhas": 130,
    "dominio": "hooks",
    "tabelas": [
     "commissions",
@@ -10393,8 +10433,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/lib/comissaoProvisoria.ts",
     "src/pages/AdminComissoes.tsx",
     "src/pages/Comissoes.tsx"
    ],
@@ -12413,7 +12454,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 464,
+   "linhas": 506,
    "dominio": "hooks",
    "tabelas": [
     "quotes",
@@ -12428,7 +12469,8 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useSolicitarDesconto"
    ],
    "canais_realtime": [],
    "usado_por": 4,
@@ -12438,7 +12480,7 @@
     "src/lib/quotePdfExporter.ts",
     "src/pages/Orcamentos.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useRankingNotifications.ts",
@@ -13531,7 +13573,7 @@
    "hooks_exportados": [
     "useUserRoles"
    ],
-   "linhas": 205,
+   "linhas": 207,
    "dominio": "hooks",
    "tabelas": [
     "salespeople",
@@ -13546,7 +13588,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 55,
+   "usado_por": 56,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/ProtectedRoute.tsx",

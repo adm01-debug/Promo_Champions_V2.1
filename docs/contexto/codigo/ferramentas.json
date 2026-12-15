@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3267)",
-   "SQL (947)",
+   "TypeScript (3273)",
+   "SQL (951)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -2565,6 +2565,7 @@
      "manager",
      "salesperson",
      "coordenador_comercial",
+     "coordenador_comercial",
      "coordenador_comercial"
     ]
    }
@@ -2615,6 +2616,7 @@
    "/*",
    "/abm",
    "/acesso-negado",
+   "/admin/alcada-desconto",
    "/admin/regras-comissao",
    "/agenda",
    "/agentes",

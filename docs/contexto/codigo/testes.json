@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 653,
+ "total": 656,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 546
+  "unit": 549
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 528
+   "arquivos": 531
   },
   {
    "padrao": "tests/",
@@ -1360,6 +1360,16 @@
     "src/components/navigation/BackButton.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/components/orders/OrderItemsCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/components/orders/OrderItemsCard.tsx",
+    "src/hooks/orders/useOrder.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
@@ -3364,6 +3374,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/hooks/useQuotes.alcada.test.ts",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/hooks/useQuotes.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
    "tipo": "unit",
    "linhas": 53,
@@ -3620,6 +3639,15 @@
     "src/lib/csv.ts"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "src/lib/comissaoProvisoria.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/lib/comissaoProvisoria.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/lib/comissoesTotais.test.ts",
@@ -5666,6 +5694,7 @@
   "src/components/layout/sidebar/sidebarMenuData.ts": 1,
   "src/components/multichannel/multichannelHelpers.ts": 1,
   "src/components/navigation/BackButton.tsx": 1,
+  "src/components/orders/OrderItemsCard.tsx": 1,
   "src/components/pipeline-pulse/CriticalAlertsFeed.tsx": 1,
   "src/components/pipeline-pulse/ModuleDrillCards.tsx": 1,
   "src/components/pipeline-pulse/pulseHelpers.ts": 1,
@@ -5824,6 +5853,7 @@
   "src/hooks/gamification/useWeeklyRanking.ts": 1,
   "src/hooks/intelligence/useClientIntelligenceAlerts.ts": 1,
   "src/hooks/multichannel/useChannelCredentials.ts": 1,
+  "src/hooks/orders/useOrder.ts": 1,
   "src/hooks/orders/useOrderTracking.ts": 1,
   "src/hooks/pipeline/moverEmMassaComContingencia.ts": 1,
   "src/hooks/pipeline/useDealCardContext.ts": 1,
@@ -5907,7 +5937,7 @@
   "src/hooks/usePushPreferences.ts": 1,
   "src/hooks/useQueryPerformance.ts": 1,
   "src/hooks/useQuoteApprovalEvidence.ts": 2,
-  "src/hooks/useQuotes.ts": 1,
+  "src/hooks/useQuotes.ts": 2,
   "src/hooks/useRegistrarPerda.ts": 1,
   "src/hooks/useRunRateProjection.ts": 1,
   "src/hooks/useSDRMetrics.ts": 2,
@@ -5939,6 +5969,7 @@
   "src/lib/bi/markupOverviewHelpers.ts": 2,
   "src/lib/cadenciaHorasUteis.ts": 1,
   "src/lib/clientImport.ts": 1,
+  "src/lib/comissaoProvisoria.ts": 1,
   "src/lib/comissoesTotais.ts": 1,
   "src/lib/csv.ts": 2,
   "src/lib/csvImportParser.ts": 1,
@@ -6212,6 +6243,7 @@
    "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
    "src/pages/admin/AdminV4CallbacksPage.tsx",
    "src/pages/admin/AdminWebVitalsPage.tsx",
+   "src/pages/admin/AlcadaDesconto.tsx",
    "src/pages/admin/RaceArenaAdmin.tsx",
    "src/pages/admin/WebhookAlertHistoryPage.tsx",
    "src/pages/admin/WebhookAlertSettingsPage.tsx",
@@ -6295,6 +6327,7 @@
    "src/hooks/coaching/useCoachingOpportunities.ts",
    "src/hooks/coaching/useCoachingSessions.ts",
    "src/hooks/coaching/useSkillGapAnalyzer.ts",
+   "src/hooks/comercial/useAlcadaDesconto.ts",
    "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",
    "src/hooks/conversation-intelligence/useConversationAnalyses.ts",
    "src/hooks/conversation-intelligence/useConversationInsights.ts",
@@ -6385,7 +6418,6 @@
    "src/hooks/multichannel/useOutboundMessages.ts",
    "src/hooks/nlq/useNLQ.ts",
    "src/hooks/notifications/useAlerts.ts",
-   "src/hooks/orders/useOrder.ts",
    "src/hooks/orders/useOrderNps.ts",
    "src/hooks/orders/usePurchaseHistory.ts",
    "src/hooks/pipeline-pulse/usePipelinePulse.ts",

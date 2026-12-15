@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 112,
+ "total": 113,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 90,
+  "lib": 91,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -423,7 +423,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 636,
+   "usado_por": 637,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -585,7 +585,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 27826,
+   "linhas": 28108,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -897,6 +897,29 @@
    "flags": [],
    "papeis": [],
    "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/comissaoProvisoria.ts",
+   "camada": "lib",
+   "exports": [
+    "rotuloProvisao"
+   ],
+   "export_default": null,
+   "linhas": 24,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
    "usado_por_modulos": [
     "pages"
    ],
@@ -1767,9 +1790,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/orders",
+    "lib",
     "lib/orderTracking"
    ],
    "coberto_por_testes": 2,

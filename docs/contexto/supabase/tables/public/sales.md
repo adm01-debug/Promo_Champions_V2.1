@@ -348,6 +348,7 @@
 | trg_broadcast_sale_completed | AFTER | INSERT OR UPDATE | ROW | enabled | public.broadcast_sale_completed |
 | trg_deal_stage_history | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_deal_stage_history |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
+| trg_estorno_comissao_no_cancelamento | AFTER | UPDATE | ROW | enabled | public.tg_estorno_comissao_no_cancelamento |
 | trg_flag_commission_for_review | AFTER | UPDATE | ROW | enabled | private.flag_commission_for_review |
 | trg_process_race_event_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.process_race_event_on_sale |
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |

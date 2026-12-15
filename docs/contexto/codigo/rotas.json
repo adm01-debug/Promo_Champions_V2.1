@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 185,
+  "urls": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 180,
-  "lazy": 248
+  "itens_menu": 181,
+  "lazy": 249
  },
  "urls": [
   {
@@ -690,6 +690,111 @@
    "arquivos_puxados": 75
   },
   {
+   "protegida": false,
+   "wrappers": [
+    "ComercialApprover"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/alcada-desconto",
+   "componente": "AlcadaDesconto",
+   "arquivo": "src/pages/admin/AlcadaDesconto.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAlcadasVigentes",
+    "useAuth",
+    "useAvaliarDescontoVendedor",
+    "useCallback",
+    "useCheckIPStatus",
+    "useContext",
+    "useDecidirDesconto",
+    "useDefinirAlcada",
+    "useEffect",
+    "useEncerrarAlcada",
+    "useFilaDesconto",
+    "useHistoricoAlcada",
+    "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useRef",
+    "useSalespeople",
+    "useSalespeopleRanking",
+    "useSecurityStats",
+    "useSolicitarDesconto",
+    "useState",
+    "useToast",
+    "useUpdateSalesperson",
+    "useUserRoles"
+   ],
+   "hooks_locais": [
+    "useAlcadasVigentes",
+    "useAuth",
+    "useAvaliarDescontoVendedor",
+    "useCheckIPStatus",
+    "useDecidirDesconto",
+    "useDefinirAlcada",
+    "useEncerrarAlcada",
+    "useFilaDesconto",
+    "useHistoricoAlcada",
+    "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useSalespeople",
+    "useSalespeopleRanking",
+    "useSecurityStats",
+    "useSolicitarDesconto",
+    "useToast",
+    "useUpdateSalesperson",
+    "useUserRoles"
+   ],
+   "tabelas": [
+    "blocked_ips",
+    "comercial_alcada_desconto",
+    "ip_whitelist",
+    "login_attempts",
+    "rate_limit_logs",
+    "sales_goals",
+    "salespeople",
+    "user_roles"
+   ],
+   "rpcs": [
+    "bi_vendas_por_status",
+    "comercial_alcada_definir",
+    "comercial_alcada_historico",
+    "comercial_desconto_avaliar_vendedor",
+    "comercial_desconto_decidir",
+    "comercial_desconto_fila",
+    "comercial_desconto_solicitar",
+    "fn_commission_rates_for_salespeople",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "closer",
+    "coordenador_comercial",
+    "hybrid",
+    "manager",
+    "salesperson",
+    "sdr"
+   ],
+   "arquivos_puxados": 24
+  },
+  {
    "protegida": true,
    "wrappers": [
     "Manager"
@@ -1095,7 +1200,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": true,
@@ -5905,7 +6010,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -10631,8 +10736,10 @@
    "redireciona": null,
    "hooks": [
     "useActiveCadencesBySaleIds",
+    "useAlcadasVigentes",
     "useArchiveCadence",
     "useAuth",
+    "useAvaliarDescontoVendedor",
     "useCadenceStats",
     "useCadenceSteps",
     "useCadences",
@@ -10646,17 +10753,22 @@
     "useCreateCadenceStep",
     "useCreateQuote",
     "useDealsForQuotes",
+    "useDecidirDesconto",
+    "useDefinirAlcada",
     "useDeleteCadenceStep",
     "useDeleteQuote",
     "useEffect",
+    "useEncerrarAlcada",
     "useEnrollInCadence",
     "useEnrollQuoteInCadence",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
+    "useFilaDesconto",
     "useFormContext",
     "useFormDraft",
     "useFormField",
     "useFunnelRules",
+    "useHistoricoAlcada",
     "useId",
     "useIdleTimeout",
     "useInvalidarRegras",
@@ -10691,6 +10803,7 @@
     "useSalvarRegraProtecao",
     "useSecurityStats",
     "useSkipCadenceTask",
+    "useSolicitarDesconto",
     "useState",
     "useToast",
     "useTodaysCadenceTasks",
@@ -10702,8 +10815,10 @@
    ],
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
+    "useAlcadasVigentes",
     "useArchiveCadence",
     "useAuth",
+    "useAvaliarDescontoVendedor",
     "useCadenceStats",
     "useCadenceSteps",
     "useCadences",
@@ -10715,14 +10830,19 @@
     "useCreateCadenceStep",
     "useCreateQuote",
     "useDealsForQuotes",
+    "useDecidirDesconto",
+    "useDefinirAlcada",
     "useDeleteCadenceStep",
     "useDeleteQuote",
+    "useEncerrarAlcada",
     "useEnrollInCadence",
     "useEnrollQuoteInCadence",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
+    "useFilaDesconto",
     "useFormDraft",
     "useFunnelRules",
+    "useHistoricoAlcada",
     "useIdleTimeout",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -10747,6 +10867,7 @@
     "useSalvarRegraProtecao",
     "useSecurityStats",
     "useSkipCadenceTask",
+    "useSolicitarDesconto",
     "useToast",
     "useTodaysCadenceTasks",
     "useUpdateCadence",
@@ -10763,6 +10884,7 @@
     "cadence_steps",
     "cadence_tasks",
     "cadences",
+    "comercial_alcada_desconto",
     "ip_whitelist",
     "login_attempts",
     "price_protection_rules",
@@ -10778,6 +10900,12 @@
    ],
    "rpcs": [
     "arquivar_cadencia",
+    "comercial_alcada_definir",
+    "comercial_alcada_historico",
+    "comercial_desconto_avaliar_vendedor",
+    "comercial_desconto_decidir",
+    "comercial_desconto_fila",
+    "comercial_desconto_solicitar",
     "devolver_cadencia_ao_uso",
     "enroll_quote_in_cadence",
     "fn_convert_quote_to_sale",
@@ -10804,7 +10932,7 @@
     "manager",
     "status"
    ],
-   "arquivos_puxados": 75
+   "arquivos_puxados": 76
   },
   {
    "protegida": false,
@@ -15783,6 +15911,15 @@
    "resolve_para": "src/pages/AIAgents.tsx"
   },
   {
+   "rotulo": "Alcada de desconto",
+   "destino": "/admin/alcada-desconto",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AlcadaDesconto.tsx"
+  },
+  {
    "rotulo": "Alertas de Churn",
    "destino": "/admin/alertas-churn",
    "grupo": null,
@@ -17390,6 +17527,7 @@
   "AdminV4CallbacksPage": "src/pages/admin/AdminV4CallbacksPage.tsx",
   "AdminWebVitalsPage": "src/pages/admin/AdminWebVitalsPage.tsx",
   "Agenda": "src/pages/Agenda.tsx",
+  "AlcadaDesconto": "src/pages/admin/AlcadaDesconto.tsx",
   "Analytics": "src/pages/Analytics.tsx",
   "AnalyticsModule": "src/components/dashboard/modules/AnalyticsModule.tsx",
   "ApprovalWorkflows": "src/pages/ApprovalWorkflowsPage.tsx",

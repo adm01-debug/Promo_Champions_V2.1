@@ -356,6 +356,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.error_logs | anon | INSERT |
 | public.error_logs | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.error_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.evento_destinos | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.evento_fila_saude | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.evento_inbox | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.evento_publicacao_falha | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.executive_briefings | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.executive_briefings | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.expansion_opportunities | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -503,6 +507,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.orders | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.outbound_messages | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.outbound_messages | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.outbox | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.outbox_entregas | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.page_analytics | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.page_analytics | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.password_history | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -985,6 +991,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 
 | sequence | role | privilégios |
 |---|---|---|
+| public.evento_publicacao_falha_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.migration_log_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.migration_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.migration_log_id_seq | service_role | USAGE, SELECT, UPDATE |

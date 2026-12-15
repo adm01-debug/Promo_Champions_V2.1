@@ -3,25 +3,25 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (179)"
+   "src/pages (180)"
   ],
   "componentes": [
    "src/components (1221)",
-   "src/pages (189)",
+   "src/pages (190)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (558)",
+   "src/hooks (559)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (90)",
+   "src/lib (91)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (528)",
+   "co-localizado (*.test) (531)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1419)"
+  ".tsx (1420)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)",
+   "feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)",
+   "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)",
    "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)",
-   "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)",
-   "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)",
-   "feat(cadencias): versao, historico append-only e regras de parada (#1504)",
-   "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)"
+   "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

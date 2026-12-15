@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 904,
+ "migrations": 908,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -49,6 +49,7 @@
    "admin",
    "manager",
    "salesperson",
+   "coordenador_comercial",
    "coordenador_comercial",
    "coordenador_comercial"
   ],
@@ -333,8 +334,22 @@
   "cleanup_old_audit_logs",
   "cleanup_old_records",
   "coaching_progress_by_salesperson",
+  "comercial_alcada_definir",
+  "comercial_alcada_desconto_checa_sobreposicao",
+  "comercial_alcada_desconto_registra",
+  "comercial_alcada_historico",
+  "comercial_alcada_listar",
+  "comercial_alcada_vigente",
   "comercial_condicao_casa",
+  "comercial_desconto_avaliar",
+  "comercial_desconto_avaliar_vendedor",
+  "comercial_desconto_decidir",
+  "comercial_desconto_fila",
+  "comercial_desconto_solicitar",
+  "comercial_desconto_workflow_id",
   "comercial_fato_numero",
+  "comercial_horas_uteis_somar",
+  "comercial_orcamento_valor",
   "comercial_politica_escolher_regra",
   "comercial_politica_nova_versao",
   "comercial_politica_publicar",
@@ -420,6 +435,7 @@
   "fn_csp_reports_purge",
   "fn_gc_call_recording_ingest_jobs",
   "fn_get_orders_conversion_seq_last",
+  "fn_itens_do_orcamento_para_item",
   "fn_list_cron_jobs",
   "fn_normalize_quotes_inbound",
   "fn_notify_victory",
@@ -512,6 +528,7 @@
   "internal_edge_job_timeout_ms",
   "is_admin_or_manager",
   "is_authenticated",
+  "is_coordenador_comercial",
   "is_country_blocked",
   "is_email_opted_out",
   "is_free_email_domain",
@@ -556,6 +573,7 @@
   "override_quote_approval_free_email",
   "pedido_prazo_registrar",
   "pick_step_variant",
+  "pode_aprovar_comercial",
   "pode_gerir_cadencias",
   "pode_gerir_politica_comercial",
   "post_internal_edge_job",
@@ -571,6 +589,7 @@
   "protect_pa_nudge_content",
   "purge_old_telemetry",
   "purge_telemetry_retention",
+  "quotes_trava_desconto_acima_da_alcada",
   "race_cars_guard_counters",
   "reassign_inactive_client_portfolio",
   "recompute_engagement_score",
@@ -636,14 +655,18 @@
   "sync_weekly_xp",
   "tg_auto_assign_lead_on_sale",
   "tg_credit_enqueue_from_order",
+  "tg_estorno_comissao_no_cancelamento",
+  "tg_order_items_personalizacao_gifts",
   "tg_order_items_sku_gifts",
   "tg_order_marca_primeira_venda",
+  "tg_provisao_comissao_na_formalizacao",
   "tg_quote_approval_evidence_before_insert",
   "tg_quote_items_sku_gifts",
   "tg_quotes_guard_client_approval",
   "tg_sales_outbox_from_order",
   "tg_sales_outbox_touch_updated_at",
   "tg_supply_enqueue_from_order_item",
+  "tg_supply_outbox_personalizacao",
   "tg_supply_outbox_produto_sku",
   "tg_webhook_outbox_from_approval",
   "tg_webhook_outbox_from_client",
@@ -1195,6 +1218,20 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "comercial_alcada_desconto_registra",
+   "quando": "after",
+   "evento": "insert or update or delete",
+   "tabela": "comercial_alcada_desconto",
+   "funcao": "comercial_alcada_desconto_registra"
+  },
+  {
+   "nome": "comercial_alcada_desconto_sobreposicao",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "comercial_alcada_desconto",
+   "funcao": "comercial_alcada_desconto_checa_sobreposicao"
+  },
+  {
    "nome": "trg_comercial_excecao_historico",
    "quando": "after",
    "evento": "update or delete",
@@ -1692,6 +1729,13 @@
    "funcao": "tg_credit_enqueue_from_order"
   },
   {
+   "nome": "trg_estorno_comissao_no_cancelamento",
+   "quando": "after",
+   "evento": "update of status",
+   "tabela": "orders",
+   "funcao": "tg_estorno_comissao_no_cancelamento"
+  },
+  {
    "nome": "trg_log_order_creation",
    "quando": "after",
    "evento": "insert",
@@ -1711,6 +1755,13 @@
    "evento": "insert",
    "tabela": "orders",
    "funcao": "tg_order_marca_primeira_venda"
+  },
+  {
+   "nome": "trg_provisao_comissao_na_formalizacao",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "orders",
+   "funcao": "tg_provisao_comissao_na_formalizacao"
   },
   {
    "nome": "trg_outbound_messages_updated_at",
@@ -2476,6 +2527,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_supply_outbox_personalizacao",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "supply_outbox",
+   "funcao": "tg_supply_outbox_personalizacao"
+  },
+  {
    "nome": "trg_supply_outbox_produto_sku",
    "quando": "before",
    "evento": "insert",
@@ -2771,6 +2829,11 @@
    "nome": "cleanup-webhook-dedupe",
    "agenda": "0 */6 * * *",
    "migration": "20260707114840_4586855c-9d65-4288-9eee-e06b1b311446.sql"
+  },
+  {
+   "nome": "comissao_provisoria_vira_firme",
+   "agenda": "10 8 * * *",
+   "migration": "20261230230000_comissao_provisoria_firme_em_15_dias.sql"
   },
   {
    "nome": "compute-forecast-accuracy-daily",
@@ -6169,6 +6232,27 @@
   },
   "approval_requests": {
    "colunas": {
+    "abaixo_de_2x_custo": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "alcada_origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "alcada_percentual": {
+     "tipo": "numeric(5,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -6181,6 +6265,13 @@
      "nn": true,
      "pk": false,
      "default": "1",
+     "ref": null
+    },
+    "custo_total": {
+     "tipo": "numeric(15,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "deal_id": {
@@ -6225,12 +6316,47 @@
      "default": null,
      "ref": null
     },
+    "margem_percentual": {
+     "tipo": "numeric(7,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "margem_valor": {
+     "tipo": "numeric(15,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "original_value": {
      "tipo": "numeric(12,2)",
      "nn": false,
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "percentual_concedido": {
+     "tipo": "numeric(5,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "percentual_pedido": {
+     "tipo": "numeric(5,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quote_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "quotes"
     },
     "requested_value": {
      "tipo": "numeric(12,2)",
@@ -6284,6 +6410,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Coordenador comercial ve a fila de aprovacao",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can create requests",
      "comando": "insert",
      "para": "authenticated",
@@ -6296,9 +6428,16 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "approval_requests_quote_idx",
+     "colunas": "quote_id, status",
+     "unico": false
+    }
+   ],
    "fks": [
     "deal_id->sales",
+    "quote_id->quotes",
     "requester_id->auth",
     "workflow_id->approval_workflows"
    ],
@@ -6321,7 +6460,17 @@
     "workflow_id": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "quote_id",
+     "percentual_pedido",
+     "percentual_concedido",
+     "alcada_percentual",
+     "alcada_origem",
+     "custo_total",
+     "margem_valor",
+     "margem_percentual",
+     "abaixo_de_2x_custo"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -15398,6 +15547,235 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "comercial_alcada_desconto": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "percentual": {
+     "tipo": "numeric(5,2)",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "salesperson_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "salespeople"
+    },
+    "vigencia_fim": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vigencia_inicio": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": "CURRENT_DATE",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Alcada vigente e legivel",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "comercial_alcada_desconto_uma_aberta",
+     "colunas": "COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid",
+     "unico": true
+    },
+    {
+     "nome": "comercial_alcada_desconto_vendedor_idx",
+     "colunas": "salesperson_id, vigencia_inicio DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "criado_por->auth",
+    "salesperson_id->salespeople"
+   ],
+   "criada_em": "20261230170000_alcada_desconto_parametrizada.sql",
+   "colunas_types": {
+    "criado_em": "string",
+    "criado_por": "string | null",
+    "id": "string",
+    "motivo": "string | null",
+    "percentual": "number",
+    "salesperson_id": "string | null",
+    "vigencia_fim": "string | null",
+    "vigencia_inicio": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "comercial_alcada_desconto_registra",
+    "comercial_alcada_desconto_sobreposicao"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "comercial_alcada_desconto_historico": {
+   "colunas": {
+    "acao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "alcada_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ator_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "percentual": {
+     "tipo": "numeric(5,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "percentual_anterior": {
+     "tipo": "numeric(5,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "registrado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "salesperson_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vigencia_fim": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vigencia_inicio": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Historico da alcada so para quem aprova",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "comercial_alcada_desconto_hist_alcada_idx",
+     "colunas": "alcada_id, registrado_em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261230170000_alcada_desconto_parametrizada.sql",
+   "colunas_types": {
+    "acao": "string",
+    "alcada_id": "string",
+    "ator_id": "string | null",
+    "id": "string",
+    "motivo": "string | null",
+    "percentual": "number | null",
+    "percentual_anterior": "number | null",
+    "registrado_em": "string",
+    "salesperson_id": "string | null",
+    "vigencia_fim": "string | null",
+    "vigencia_inicio": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "comercial_dia_nao_util": {
    "colunas": {},
    "rls": false,
@@ -16734,6 +17112,13 @@
   },
   "commissions": {
    "colunas": {
+    "alerta_financeiro_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "approved_at": {
      "tipo": "timestamptz",
      "nn": false,
@@ -16762,11 +17147,32 @@
      "default": null,
      "ref": null
     },
+    "confirmada_pelo_sistema": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
      "pk": false,
      "default": "now()",
+     "ref": null
+    },
+    "fica_firme_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "firme_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "id": {
@@ -16806,6 +17212,13 @@
     },
     "payment_notes": {
      "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pedido_id": {
+     "tipo": "uuid",
      "nn": false,
      "pk": false,
      "default": null,
@@ -16895,6 +17308,16 @@
      "unico": false
     },
     {
+     "nome": "idx_commissions_pedido_id",
+     "colunas": "pedido_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_commissions_provisorias",
+     "colunas": "fica_firme_em",
+     "unico": false
+    },
+    {
      "nome": "idx_commissions_salesperson",
      "colunas": "salesperson_id",
      "unico": false
@@ -16906,6 +17329,7 @@
     }
    ],
    "fks": [
+    "pedido_id->orders",
     "rule_id->commission_rules",
     "sale_id->sales",
     "salesperson_id->salespeople"
@@ -16933,7 +17357,13 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "pedido_id",
+     "fica_firme_em",
+     "firme_em",
+     "confirmada_pelo_sistema",
+     "alerta_financeiro_em"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -33230,11 +33660,25 @@
   },
   "order_items": {
    "colunas": {
+    "color_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
      "pk": false,
      "default": "now()",
+     "ref": null
+    },
+    "gifts_item_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "id": {
@@ -33244,6 +33688,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "local_aplicacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "order_id": {
      "tipo": "uuid",
      "nn": true,
@@ -33251,9 +33702,23 @@
      "default": null,
      "ref": "orders"
     },
+    "personalizacao": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "product_name": {
      "tipo": "text",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quantidade_personalizada": {
+     "tipo": "integer",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -33267,6 +33732,20 @@
     },
     "sku": {
      "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tecnica": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "total_price": {
+     "tipo": "numeric",
      "nn": false,
      "pk": false,
      "default": null,
@@ -33313,12 +33792,19 @@
    ],
    "criada_em": "20260422151947_37e13489-51d3-4414-8a2d-9f0b34c481b0.sql",
    "colunas_types": {
+    "color_name": "string | null",
     "created_at": "string",
+    "gifts_item_id": "string | null",
     "id": "string",
+    "local_aplicacao": "string | null",
     "order_id": "string",
+    "personalizacao": "Json | null",
     "product_name": "string",
+    "quantidade_personalizada": "number | null",
     "quantity": "number",
     "sku": "string | null",
+    "tecnica": "string | null",
+    "total_price": "number | null",
     "unit_price": "number"
    },
    "drift": {
@@ -33690,9 +34176,11 @@
    ],
    "triggers": [
     "trg_credit_enqueue_from_order",
+    "trg_estorno_comissao_no_cancelamento",
     "trg_log_order_creation",
     "trg_log_order_status_change",
-    "trg_order_marca_primeira_venda"
+    "trg_order_marca_primeira_venda",
+    "trg_provisao_comissao_na_formalizacao"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -52045,6 +52533,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
+    "trg_supply_outbox_personalizacao",
     "trg_supply_outbox_produto_sku"
    ],
    "sem_rls": false,
@@ -60582,6 +61071,36 @@
   },
   {
    "nome": "coaching_progress_by_salesperson",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_alcada_definir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_alcada_historico",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_desconto_avaliar_vendedor",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_desconto_decidir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_desconto_fila",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_desconto_solicitar",
    "definida": true,
    "usada_em": 1
   },

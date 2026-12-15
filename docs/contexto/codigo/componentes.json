@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1419,
+ "total": 1420,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -3103,7 +3103,7 @@
     "ProtectedRoute"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 109,
    "dominio": "components/auth",
    "hooks_locais": [
     "useAuth",
@@ -10602,7 +10602,7 @@
     "UserRoleBadge"
    ],
    "export_default": null,
-   "linhas": 67,
+   "linhas": 68,
    "dominio": "components/molecules",
    "hooks_locais": [
     "useUserRoles"
@@ -11032,7 +11032,7 @@
     "OrderItemsCard"
    ],
    "export_default": null,
-   "linhas": 35,
+   "linhas": 50,
    "dominio": "components/orders",
    "hooks_locais": [],
    "tabelas": [],
@@ -16708,7 +16708,7 @@
     "PermissionRoleCards"
    ],
    "export_default": null,
-   "linhas": 122,
+   "linhas": 123,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [],
@@ -17526,7 +17526,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 620,
+   "usado_por": 621,
    "orfao": false
   },
   {
@@ -17560,7 +17560,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 639,
+   "usado_por": 640,
    "orfao": false
   },
   {
@@ -17592,7 +17592,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 797,
+   "usado_por": 798,
    "orfao": false
   },
   {
@@ -17734,7 +17734,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 236,
+   "usado_por": 237,
    "orfao": false
   },
   {
@@ -17748,7 +17748,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 183,
+   "usado_por": 184,
    "orfao": false
   },
   {
@@ -17888,7 +17888,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 172,
+   "usado_por": 173,
    "orfao": false
   },
   {
@@ -18043,7 +18043,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 93,
+   "usado_por": 94,
    "orfao": false
   },
   {
@@ -19997,6 +19997,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/admin/AlcadaDesconto.tsx",
+   "exports": [
+    "AlcadaDesconto"
+   ],
+   "export_default": "AlcadaDesconto",
+   "linhas": 453,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "useAlcadasVigentes",
+    "useDecidirDesconto",
+    "useDefinirAlcada",
+    "useEncerrarAlcada",
+    "useFilaDesconto",
+    "useHistoricoAlcada",
+    "useSalespeople",
+    "useUserRoles"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/admin/RaceArenaAdmin.tsx",
    "exports": [
     "RaceArenaAdmin"
@@ -20124,7 +20147,7 @@
     "AdminComissoes"
    ],
    "export_default": "AdminComissoes",
-   "linhas": 500,
+   "linhas": 522,
    "dominio": "pages",
    "hooks_locais": [
     "useAllCommissions",
@@ -20878,7 +20901,7 @@
     "Comissoes"
    ],
    "export_default": "Comissoes",
-   "linhas": 295,
+   "linhas": 306,
    "dominio": "pages",
    "hooks_locais": [
     "useMyCommissions"
@@ -22876,7 +22899,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1293,
+   "linhas": 1307,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

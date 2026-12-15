@@ -338,6 +338,8 @@ Uso e tamanho em `stats.md`.
 | public.commissions | commissions_sale_salesperson_key | btree | sale_id, salesperson_id | sim | sim |  |
 | public.commissions | idx_commissions_created | btree | created_at | não | sim |  |
 | public.commissions | idx_commissions_needs_review | btree | needs_review | não | sim | `(needs_review = true)` |
+| public.commissions | idx_commissions_pedido_id | btree | pedido_id | não | sim | `(pedido_id IS NOT NULL)` |
+| public.commissions | idx_commissions_provisorias | btree | fica_firme_em | não | sim | `((status = 'pending'::text) AND (firme_em IS NULL))` |
 | public.commissions | idx_commissions_rule_id | btree | rule_id | não | sim |  |
 | public.commissions | idx_commissions_salesperson | btree | salesperson_id | não | sim |  |
 | public.commissions | idx_commissions_status | btree | status | não | sim |  |
@@ -557,6 +559,11 @@ Uso e tamanho em `stats.md`.
 | public.error_logs | idx_error_logs_created_at | btree | created_at | não | sim |  |
 | public.error_logs | idx_error_logs_severity_created_at | btree | severity, created_at | não | sim |  |
 | public.error_logs | idx_error_logs_user_created | btree | user_id, created_at | não | sim |  |
+| public.evento_destinos | evento_destinos_pkey | btree | nome | sim | sim |  |
+| public.evento_inbox | evento_inbox_pkey | btree | evento_id | sim | sim |  |
+| public.evento_inbox | evento_inbox_tipo_idx | btree | tipo, recebido_em | não | sim |  |
+| public.evento_publicacao_falha | evento_publicacao_falha_pkey | btree | id | sim | sim |  |
+| public.evento_publicacao_falha | evento_publicacao_falha_vez_idx | btree | criado_em | não | sim |  |
 | public.executive_briefings | executive_briefings_briefing_date_key | btree | briefing_date | sim | sim |  |
 | public.executive_briefings | executive_briefings_pkey | btree | id | sim | sim |  |
 | public.executive_briefings | idx_executive_briefings_date_desc | btree | briefing_date | não | sim |  |
@@ -773,6 +780,12 @@ Uso e tamanho em `stats.md`.
 | public.outbound_messages | idx_outbound_messages_provider_msg | btree | provider_message_id | não | sim | `(provider_message_id IS NOT NULL)` |
 | public.outbound_messages | idx_outbound_messages_step_id | btree | step_id | não | sim |  |
 | public.outbound_messages | outbound_messages_pkey | btree | id | sim | sim |  |
+| public.outbox | outbox_pkey | btree | evento_id | sim | sim |  |
+| public.outbox | outbox_tipo_chave_idx | btree | tipo, chave_unica | sim | sim | `(chave_unica IS NOT NULL)` |
+| public.outbox | outbox_tipo_idx | btree | tipo, ocorrido_em | não | sim |  |
+| public.outbox_entregas | outbox_entregas_evento_idx | btree | evento_id | não | sim |  |
+| public.outbox_entregas | outbox_entregas_pkey | btree | evento_id, destino | sim | sim |  |
+| public.outbox_entregas | outbox_entregas_vez_idx | btree | proxima_tentativa_em | não | sim | `(status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text]))` |
 | public.page_analytics | idx_page_analytics_entered | btree | entered_at | não | sim |  |
 | public.page_analytics | idx_page_analytics_route | btree | route | não | sim |  |
 | public.page_analytics | idx_page_analytics_salesperson | btree | salesperson_id | não | sim |  |

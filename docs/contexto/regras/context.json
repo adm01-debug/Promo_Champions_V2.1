@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "75371ba77b8b58b3c0bbed5483b3416c06bb78f1",
+  "sha": "846ed086058cac344a425b225bcc8314825054e4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 19:38 UTC",
-  "files_total": 4738,
-  "code_files": 4312,
-  "code_lines": 609024
+  "generated_at": "2026-12-15 20:44 UTC",
+  "files_total": 4748,
+  "code_files": 4322,
+  "code_lines": 612159
  },
  "version": "1.3.2",
- "facts_hash": "e0fc0e4e4f5dd136",
+ "facts_hash": "89ea000ea913a2d1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,9 +447,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1725,
-   ".ts": 1541,
-   ".sql": 947,
+   ".tsx": 1727,
+   ".ts": 1545,
+   ".sql": 951,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -12459,6 +12459,41 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "pedido_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "fica_firme_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "firme_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "confirmada_pelo_sistema",
+      "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "alerta_financeiro_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -12806,12 +12841,76 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "quote_id",
+      "type": "uuid",
+      "fk": "quotes.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "percentual_pedido",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "percentual_concedido",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "alcada_percentual",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "alcada_origem",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "custo_total",
+      "type": "numeric(15,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "margem_valor",
+      "type": "numeric(15,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "margem_percentual",
+      "type": "numeric(7,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "abaixo_de_2x_custo",
+      "type": "boolean",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
      "constraint approval_requests_pkey PRIMARY KEY (id)",
      "constraint approval_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'cancelled'::text])))",
      "constraint approval_requests_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL",
+     "constraint approval_requests_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL",
      "constraint approval_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES auth.users(id)",
      "constraint approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE"
     ],
@@ -26391,6 +26490,55 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "color_name",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tecnica",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "local_aplicacao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "quantidade_personalizada",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "personalizacao",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "gifts_item_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "total_price",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -36081,6 +36229,164 @@
     "comment": "",
     "origin": "migration"
    },
+   "comercial_alcada_desconto": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "uuid",
+      "fk": "salespeople.id ON DELETE RESTRICT",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "percentual",
+      "type": "numeric(5,2) not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vigencia_inicio",
+      "type": "date default CURRENT_DATE not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vigencia_fim",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "criado_por",
+      "type": "uuid",
+      "fk": "users.id",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "criado_em",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_alcada_desconto_percentual_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)))",
+     "constraint comercial_alcada_desconto_pkey PRIMARY KEY (id)",
+     "constraint comercial_alcada_desconto_vigencia_valida CHECK (((vigencia_fim IS NULL) OR (vigencia_fim >= vigencia_inicio)))",
+     "constraint comercial_alcada_desconto_criado_por_fkey FOREIGN KEY (criado_por) REFERENCES auth.users(id)",
+     "constraint comercial_alcada_desconto_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "Decisao 14/12/2026: alcada de desconto do vendedor. salesperson_id NULL = padrao geral. Nunca se exclui: encerra-se a vigencia.",
+    "origin": "migration"
+   },
+   "comercial_alcada_desconto_historico": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "alcada_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "acao",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "percentual",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "percentual_anterior",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vigencia_inicio",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vigencia_fim",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "ator_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "registrado_em",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_alcada_desconto_historico_acao_check CHECK ((acao = ANY (ARRAY['criada'::text, 'alterada'::text, 'encerrada'::text, 'exclusao_recusada'::text])))",
+     "constraint comercial_alcada_desconto_historico_pkey PRIMARY KEY (id)"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "Append-only: gatilho registra quem mudou o que na alcada de desconto. Sem UPDATE/DELETE.",
+    "origin": "migration"
+   },
    "ids": {
     "columns": [
      {
@@ -43673,6 +43979,36 @@
     "src": "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql"
    },
    {
+    "name": "Alcada vigente e legivel",
+    "table": "comercial_alcada_desconto",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "Coordenador comercial ve a fila de aprovacao",
+    "table": "approval_requests",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_aprovar_comercial()",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "Historico da alcada so para quem aprova",
+    "table": "comercial_alcada_desconto_historico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_aprovar_comercial()",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "calendario_feriado_select",
     "table": "calendario_feriado",
     "cmd": "SELECT",
@@ -48019,6 +48355,24 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "comercial_alcada_desconto_registra",
+    "when": "AFTER INSERT OR DELETE OR UPDATE",
+    "table": "comercial_alcada_desconto",
+    "function": "comercial_alcada_desconto_registra",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_sobreposicao",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "comercial_alcada_desconto",
+    "function": "comercial_alcada_desconto_checa_sobreposicao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "ensure_single_default_filter_trigger",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "saved_filters",
@@ -49153,6 +49507,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_estorno_comissao_no_cancelamento",
+    "when": "AFTER UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_estorno_comissao_no_cancelamento",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_exp_opps_uat",
     "when": "BEFORE UPDATE",
     "table": "expansion_opportunities",
@@ -49414,6 +49777,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_provisao_comissao_na_formalizacao",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_provisao_comissao_na_formalizacao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_qbr_schedule_uat",
     "when": "BEFORE UPDATE",
     "table": "qbr_schedule",
@@ -49670,6 +50042,15 @@
     "when": "AFTER INSERT",
     "table": "order_items",
     "function": "tg_supply_enqueue_from_order_item",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_supply_outbox_personalizacao",
+    "when": "BEFORE INSERT",
+    "table": "supply_outbox",
+    "function": "tg_supply_outbox_personalizacao",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -57038,7 +57419,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now …",
+    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now() THEN …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -58157,6 +58538,449 @@
      "historico_de_excecao_so_cresce"
     ],
     "tables": []
+   },
+   "is_coordenador_comercial": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT EXISTS ( SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND role = 'coordenador_comercial'::public.app_role )",
+    "raises": [],
+    "tables": [
+     "user_roles"
+    ]
+   },
+   "pode_aprovar_comercial": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.is_admin_or_manager() OR public.is_coordenador_comercial()",
+    "raises": [],
+    "tables": []
+   },
+   "comercial_alcada_desconto_checa_sobreposicao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF EXISTS ( SELECT 1 FROM public.comercial_alcada_desconto a WHERE a.id <> NEW.id AND a.salesperson_id IS NOT DISTINCT FROM NEW.salesperson_id AND daterange(a.vigencia_inicio, COALESCE(a.vigencia_fim, 'infinity'::date), '[]') && daterange(NEW.vigencia_inicio, COALESCE(NEW.vigencia_fim, 'infinity'::date), '[]') ) THEN RAISE EXCEPTION 'alcada_vigencia_sobreposta' USING ERRCODE = '23505'; END IF; RETURN NEW; END;",
+    "raises": [
+     "alcada_vigencia_sobreposta"
+    ],
+    "tables": [
+     "NEW",
+     "comercial_alcada_desconto"
+    ]
+   },
+   "comercial_alcada_desconto_registra": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_acao text; v_anterior numeric; BEGIN IF TG_OP = 'INSERT' THEN v_acao := 'criada'; ELSIF TG_OP = 'UPDATE' THEN IF NEW.vigencia_fim IS NOT NULL AND OLD.vigencia_fim IS NULL THEN v_acao := 'encerrada'; ELSE v_acao := 'alterada'; END IF; v_anterior := OLD.percentual; ELSE RAISE EXCEPTION 'alcada_nao_exclui: encerre a vigencia em vez de excluir' USING ERRCODE = '42501'; END IF; INSERT INTO public.comercial_alcada_desconto_historico ( alcada_id, acao, salesperson_id, percentual, percentual_anterior, vigencia_inicio, vigencia_fim, motivo, ator_id ) VALUES ( NEW.id, v_acao, NEW.salesperson_id, NEW.percentual, v_anterior, NEW.vigencia_inicio, NEW.vigencia_fim, NEW.motivo, COALESCE(auth.uid( …",
+    "raises": [
+     "alcada_nao_exclui: encerre a vigencia em vez de excluir"
+    ],
+    "tables": [
+     "comercial_alcada_desconto_historico"
+    ]
+   },
+   "comercial_alcada_vigente": {
+    "args": "p_salesperson_id uuid DEFAULT NULL::uuid",
+    "returns": "TABLE(percentual numeric, origem text, alcada_id uuid, vigencia_inicio date, vigencia_fim date)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_linha public.comercial_alcada_desconto; BEGIN IF p_salesperson_id IS NOT NULL THEN SELECT * INTO v_linha FROM public.comercial_alcada_desconto a WHERE a.salesperson_id = p_salesperson_id AND a.vigencia_inicio <= CURRENT_DATE AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE) ORDER BY a.vigencia_inicio DESC LIMIT 1; IF v_linha.id IS NOT NULL THEN RETURN QUERY SELECT v_linha.percentual, 'vendedor'::text, v_linha.id, v_linha.vigencia_inicio, v_linha.vigencia_fim; RETURN; END IF; END IF; SELECT * INTO v_linha FROM public.comercial_alcada_desconto a WHERE a.salesperson_id IS NULL AND a.vigencia_inicio <= CURRENT_DATE AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_D …",
+    "raises": [],
+    "tables": [
+     "comercial_alcada_desconto",
+     "v_linha"
+    ]
+   },
+   "comercial_alcada_definir": {
+    "args": "p_percentual numeric, p_salesperson_id uuid DEFAULT NULL::uuid, p_vigencia_inicio date DEFAULT CURRENT_DATE, p_vigencia_fim date DEFAULT NULL::date, p_motivo text DEFAULT NULL::text",
+    "returns": "comercial_alcada_desconto",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_linha public.comercial_alcada_desconto; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation'; END IF; UPDATE public.comercial_alcada_desconto a SET vigencia_fim = GREATEST(p_vigencia_inicio - 1, a.vigencia_inicio) WHERE a.vigencia_fim IS NULL AND a.salesperson_id IS NOT DISTINCT FROM p_salesperson_id AND a.vigencia_inicio < p_vigencia_inicio; INSERT INTO public.comerci …",
+    "raises": [
+     "not_authenticated",
+     "not_authorized",
+     "percentual_invalido: %"
+    ],
+    "tables": [
+     "comercial_alcada_desconto",
+     "p_salesperson_id",
+     "v_linha"
+    ]
+   },
+   "comercial_alcada_listar": {
+    "args": "",
+    "returns": "TABLE(id uuid, salesperson_id uuid, vendedor text, percentual numeric, vigencia_inicio date, vigencia_fim date, motivo text, criado_em timestamp with time zone, vigente boolean)",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT a.id, a.salesperson_id, COALESCE(s.name, 'Padrao geral') AS vendedor, a.percentual, a.vigencia_inicio, a.vigencia_fim, a.motivo, a.criado_em, (a.vigencia_inicio <= CURRENT_DATE AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)) AS vigente FROM public.comercial_alcada_desconto a LEFT JOIN public.salespeople s ON s.id = a.salesperson_id ORDER BY a.salesperson_id NULLS FIRST, a.vigencia_inicio DESC",
+    "raises": [],
+    "tables": [
+     "comercial_alcada_desconto",
+     "salespeople"
+    ]
+   },
+   "comercial_alcada_historico": {
+    "args": "p_limite integer DEFAULT 50",
+    "returns": "TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT h.id, h.alcada_id, h.acao, COALESCE(s.name, 'Padrao geral') AS vendedor, h.percentual, h.percentual_anterior, h.vigencia_inicio, h.vigencia_fim, h.motivo, COALESCE(u.email, h.ator_id::text) AS ator, h.registrado_em FROM public.comercial_alcada_desconto_historico h LEFT JOIN public.salespeople s ON s.id = h.salesperson_id LEFT JOIN auth.users u ON u.id = h.ator_id ORDER BY h.registrado_em DESC LIMIT LEAST(COALESCE(p_limite, 50), 500); END;",
+    "raises": [
+     "not_authorized"
+    ],
+    "tables": [
+     "auth",
+     "comercial_alcada_desconto_historico",
+     "salespeople"
+    ]
+   },
+   "comercial_horas_uteis_somar": {
+    "args": "p_base timestamp with time zone, p_horas numeric",
+    "returns": "timestamp",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_restante numeric := GREATEST(COALESCE(p_horas, 0), 0); v_atual timestamptz := COALESCE(p_base, now()); v_local timestamp; v_dow integer; v_abre time := time '08:00'; v_fecha time := time '18:00'; v_disponivel numeric; BEGIN IF v_restante = 0 THEN RETURN v_atual; END IF; v_local := v_atual AT TIME ZONE 'America/Sao_Paulo'; LOOP v_dow := EXTRACT(ISODOW FROM v_local)::integer; IF v_dow >= 6 THEN v_local := (v_local::date + (8 - v_dow)) + v_abre; CONTINUE; END IF; IF v_local::time >= v_fecha THEN v_local := (v_local::date + 1) + v_abre; CONTINUE; END IF; IF v_local::time < v_abre THEN v_local := v_local::date + v_abre; END IF; v_disponivel := EXTRACT(EPOCH FROM (v_fecha - v_local::time …",
+    "raises": [],
+    "tables": [
+     "v_local"
+    ]
+   },
+   "comercial_desconto_workflow_id": {
+    "args": "",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_id uuid; BEGIN SELECT id INTO v_id FROM public.approval_workflows WHERE workflow_type = 'discount' AND is_active = true ORDER BY created_at LIMIT 1; IF v_id IS NULL THEN INSERT INTO public.approval_workflows ( name, workflow_type, description, required_approvers, is_active, created_by ) VALUES ( 'Desconto acima da alcada do vendedor', 'discount', 'Decisao 14/12/2026: aprovacao do Coordenador Comercial, sem teto e sem segundo nivel, prazo de 2h uteis.', 1, true, auth.uid() ) RETURNING id INTO v_id; END IF; RETURN v_id; END;",
+    "raises": [],
+    "tables": [
+     "approval_workflows",
+     "v_id"
+    ]
+   },
+   "comercial_orcamento_valor": {
+    "args": "p_quote_id uuid",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT COALESCE( NULLIF((SELECT q.subtotal FROM public.quotes q WHERE q.id = p_quote_id), 0), NULLIF((SELECT SUM(qi.total_price) FROM public.quote_items qi WHERE qi.quote_id = p_quote_id), 0), (SELECT q.total_value FROM public.quotes q WHERE q.id = p_quote_id), 0 )",
+    "raises": [],
+    "tables": [
+     "quote_items",
+     "quotes"
+    ]
+   },
+   "comercial_desconto_avaliar": {
+    "args": "p_quote_id uuid, p_percentual numeric, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_quote public.quotes; v_alcada record; v_valor numeric; v_desconto numeric; v_liquido numeric; v_margem_valor numeric; v_margem_pct numeric; v_abaixo boolean; BEGIN IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id; IF v_quote.id IS NULL THEN RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found'; END IF; SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(v_quote.created_by); v_valor := COALESCE(NULLIF(p_valor_original, 0), public.comercial_orcamento_valor(p_qu …",
+    "raises": [
+     "percentual_invalido: %",
+     "orcamento_nao_encontrado: %"
+    ],
+    "tables": [
+     "comercial_alcada_vigente",
+     "quotes",
+     "v_alcada",
+     "v_quote"
+    ]
+   },
+   "comercial_desconto_solicitar": {
+    "args": "p_quote_id uuid, p_percentual numeric, p_justificativa text DEFAULT NULL::text, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_quote public.quotes; v_avaliacao jsonb; v_pendente public.approval_requests; v_request public.approval_requests; v_workflow uuid; v_valor numeric; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id; IF v_quote.id IS NULL THEN RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found'; END IF; IF NOT (public.pode_aprovar_comercial() OR v_quote.created_by = public.get_current_salesperson_id()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; v_avaliacao := public.comercial_desconto_avaliar(p_quote_i …",
+    "raises": [
+     "not_authenticated",
+     "orcamento_nao_encontrado: %",
+     "not_authorized"
+    ],
+    "tables": [
+     "approval_requests",
+     "quotes",
+     "v_pendente",
+     "v_quote",
+     "v_request"
+    ]
+   },
+   "comercial_desconto_decidir": {
+    "args": "p_request_id uuid, p_decisao text, p_comentario text DEFAULT NULL::text, p_margem_exibida numeric DEFAULT NULL::numeric, p_percentual_concedido numeric DEFAULT NULL::numeric",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_req public.approval_requests; v_resolved public.approval_requests; v_concedido numeric; v_valor numeric; v_desconto numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; SELECT * INTO v_req FROM public.approval_requests WHERE id = p_request_id; IF v_req.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_req.quote_id IS NULL THEN RAISE EXCEPTION 'request_sem_orcamento: %', p_request_id USING ERRCODE = 'check_violation'; END IF; v_resolved := public.decide_approval_request(p_request_id, p_decisao, p_comen …",
+    "raises": [
+     "not_authenticated",
+     "not_authorized",
+     "request_not_found",
+     "request_sem_orcamento: %"
+    ],
+    "tables": [
+     "approval_requests",
+     "audit_logs",
+     "quotes",
+     "v_req"
+    ]
+   },
+   "comercial_desconto_fila": {
+    "args": "p_status text DEFAULT 'pending'::text",
+    "returns": "TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT r.id, r.quote_id, COALESCE(q.quote_number, q.title) AS orcamento, COALESCE(q.client_name, r.deal_name) AS cliente, COALESCE(s.name, 'Vendedor nao identificado') AS vendedor, r.status, r.percentual_pedido, r.percentual_concedido, r.alcada_percentual, r.alcada_origem, r.original_value, r.requested_value, r.custo_total, r.margem_valor, r.margem_percentual, r.abaixo_de_2x_custo, r.justification, r.created_at, r.expires_at, ROUND(GREATEST(EXTRACT(EPOCH FROM (r.expires_at - now())) / 3600.0, 0), 2) AS horas_restantes, r.resolved_at FROM public.approval_requests r …",
+    "raises": [
+     "not_authorized"
+    ],
+    "tables": [
+     "approval_requests",
+     "quotes",
+     "salespeople"
+    ]
+   },
+   "quotes_trava_desconto_acima_da_alcada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_alcada record; v_aprovado numeric; BEGIN IF auth.uid() IS NULL THEN RETURN NEW; END IF; IF NEW.status = 'draft' THEN RETURN NEW; END IF; IF NEW.discount_percent IS NULL OR NEW.discount_percent <= 0 THEN RETURN NEW; END IF; SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(NEW.created_by); IF NEW.discount_percent <= v_alcada.percentual THEN RETURN NEW; END IF; SELECT MAX(percentual_concedido) INTO v_aprovado FROM public.approval_requests WHERE quote_id = NEW.id AND status = 'approved' AND percentual_concedido IS NOT NULL; IF v_aprovado IS NOT NULL AND NEW.discount_percent <= v_aprovado THEN RETURN NEW; END IF; RAISE EXCEPTION 'desconto_acima_da_alcada: % > % (%), abra o pe …",
+    "raises": [
+     "desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao"
+    ],
+    "tables": [
+     "approval_requests",
+     "comercial_alcada_vigente",
+     "v_alcada",
+     "v_aprovado"
+    ]
+   },
+   "comercial_desconto_avaliar_vendedor": {
+    "args": "p_quote_id uuid, p_percentual numeric",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.comercial_desconto_avaliar(p_quote_id, p_percentual, NULL, NULL) - 'custo_total' - 'margem_valor' - 'margem_percentual' - 'abaixo_de_2x_custo'",
+    "raises": [],
+    "tables": []
+   },
+   "fn_itens_do_orcamento_para_item": {
+    "args": "p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid DEFAULT NULL::uuid",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH itens AS ( SELECT it.item FROM public.orders o JOIN public.quotes q ON q.id = o.quote_id CROSS JOIN LATERAL jsonb_array_elements( CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]'::jsonb END ) AS it(item) WHERE o.id = p_order_id ), por_gifts AS ( SELECT item FROM itens WHERE p_gifts_item_id IS NOT NULL AND (item ->> 'gifts_item_id') ~ '^[0-9a-fA-F-]{36}$' AND (item ->> 'gifts_item_id')::uuid = p_gifts_item_id ), por_igual AS ( SELECT item FROM itens WHERE p_product_name IS NOT NULL AND item ->> 'product_name' = p_product_name AND (item ->> 'quantity') ~ '^\\s*[0-9]+(\\.[0-9]+)?\\s*$' AND ROUND((item ->> 'quantity')::numeric)::int = p_quantity AND ( p_unit_price IS NULL OR (i …",
+    "raises": [],
+    "tables": [
+     "LATERAL",
+     "itens",
+     "orders",
+     "por_gifts",
+     "por_igual",
+     "quotes"
+    ]
+   },
+   "tg_order_items_personalizacao_gifts": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_cand jsonb; v_snap jsonb; v_pers jsonb; v_tec text; v_loc text; v_vend uuid; v_motivo text; BEGIN v_cand := public.fn_itens_do_orcamento_para_item( NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id); IF jsonb_array_length(v_cand) = 1 THEN v_snap := v_cand -> 0; ELSE v_motivo := CASE WHEN jsonb_array_length(v_cand) = 0 THEN 'sem_correspondencia' ELSE 'ambiguo' END; END IF; IF v_snap IS NULL THEN IF NEW.personalizacao IS NULL AND jsonb_array_length(v_cand) > 0 THEN NEW.personalizacao := v_cand; END IF; SELECT o.salesperson_id INTO v_vend FROM public.orders o WHERE o.id = NEW.order_id; IF NOT EXISTS ( SELECT 1 FROM public.tasks t WHERE t.status = 'pending …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "orders",
+     "pares",
+     "tasks",
+     "v_tec",
+     "v_vend"
+    ]
+   },
+   "tg_supply_outbox_personalizacao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_item public.order_items%ROWTYPE; v_novo jsonb := '{}'::jsonb; BEGIN IF NEW.order_item_id IS NULL THEN RETURN NEW; END IF; SELECT * INTO v_item FROM public.order_items WHERE id = NEW.order_item_id; IF NOT FOUND THEN RETURN NEW; END IF; IF NULLIF(btrim(v_item.tecnica), '') IS NOT NULL THEN v_novo := v_novo || jsonb_build_object('tecnica', v_item.tecnica); END IF; IF NULLIF(btrim(v_item.color_name), '') IS NOT NULL THEN v_novo := v_novo || jsonb_build_object('cor', v_item.color_name); END IF; IF NULLIF(btrim(v_item.local_aplicacao), '') IS NOT NULL THEN v_novo := v_novo || jsonb_build_object('local', v_item.local_aplicacao); END IF; IF v_item.quantidade_personalizada IS NOT NULL THEN …",
+    "raises": [],
+    "tables": [
+     "order_items",
+     "v_item"
+    ]
+   },
+   "fn_email_corporativo": {
+    "args": "p_email text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN p_email IS NULL OR btrim(p_email) = '' THEN FALSE WHEN position('@' IN p_email) <= 1 THEN FALSE ELSE lower(split_part(p_email, '@', 2)) NOT IN ( 'gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.com.br', 'outlook.com', 'live.com', 'msn.com', 'yahoo.com', 'yahoo.com.br', 'ymail.com', 'bol.com.br', 'uol.com.br', 'terra.com.br', 'ig.com.br', 'globomail.com', 'globo.com', 'r7.com', 'zipmail.com.br', 'oi.com.br', 'icloud.com', 'me.com', 'aol.com', 'protonmail.com', 'proton.me', 'gmx.com', 'mail.com' ) END;",
+    "raises": [],
+    "tables": []
+   },
+   "fn_provisiona_comissao_do_pedido": {
+    "args": "p_pedido_id uuid",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_pedido public.orders%ROWTYPE; v_venda public.sales%ROWTYPE; v_closer uuid; v_base numeric; v_data date; v_rule_id uuid; v_percentual numeric; v_taxa numeric; v_reserva boolean := FALSE; v_is_activation boolean; v_motivo text; v_comissao_id uuid; v_sdr uuid; v_sdr_rule uuid; v_sdr_pct numeric; BEGIN SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id; IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN RETURN NULL; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NULL; END IF; SELECT s.* INTO v_venda FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id WHERE q.id = v_pedido.quote_id; IF v_venda.id IS NULL THEN …",
+    "raises": [],
+    "tables": [
+     "commissions",
+     "orders",
+     "private",
+     "quotes",
+     "sales",
+     "salespeople",
+     "v_comissao_id",
+     "v_pedido",
+     "v_rule_id",
+     "v_sdr_rule",
+     "v_taxa",
+     "v_venda"
+    ]
+   },
+   "tg_provisao_comissao_na_formalizacao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN RETURN NEW; END IF; PERFORM private.fn_provisiona_comissao_do_pedido(NEW.id); RETURN NEW; EXCEPTION WHEN OTHERS THEN RAISE WARNING 'provisao de comissao falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW"
+    ]
+   },
+   "fn_comissao_motivo_de_nao_firmar": {
+    "args": "p_comissao_id uuid",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_venda public.sales%ROWTYPE; v_pedido public.orders%ROWTYPE; v_quote public.quotes%ROWTYPE; v_email text; v_tem_compra boolean; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF; IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF; IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF; IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN …",
+    "raises": [],
+    "tables": [
+     "clients",
+     "commissions",
+     "orders",
+     "quotes",
+     "sales",
+     "supply_outbox",
+     "v_c",
+     "v_pedido",
+     "v_quote",
+     "v_venda"
+    ]
+   },
+   "fn_notifica_admins": {
+    "args": "p_tipo text, p_titulo text, p_mensagem text, p_url text, p_metadata jsonb",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_n integer := 0; BEGIN INSERT INTO public.notifications ( user_id, type, category, priority, title, message, icon, action_url, action_label, metadata ) SELECT ur.user_id, p_tipo, 'financeiro', 'high', p_titulo, p_mensagem, 'AlertTriangle', p_url, 'Ver comissões', COALESCE(p_metadata, '{}'::jsonb) FROM public.user_roles ur WHERE ur.role = 'admin'; GET DIAGNOSTICS v_n = ROW_COUNT; RETURN v_n; END;",
+    "raises": [],
+    "tables": [
+     "notifications",
+     "user_roles"
+    ]
+   },
+   "fn_alerta_comissao_sem_compra": {
+    "args": "p_comissao_id uuid",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_pedido public.orders%ROWTYPE; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN FALSE; END IF; IF v_c.alerta_financeiro_em IS NOT NULL AND v_c.alerta_financeiro_em > now() - interval '7 days' THEN RETURN FALSE; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; PERFORM private.fn_notifica_admins( 'comissao_sem_compra_ou_nf', 'Comissão parada: pedido sem compra nem NF', 'A comissão de R$ ' || to_char(v_c.commission_amount, 'FM999G999G990D00') || ' (pedido ' || COALESCE(v_pedido.order_number, v_c.pedido_id::text) || ')' || ' completou 15 dias sem compra nem nota fiscal. Ela …",
+    "raises": [],
+    "tables": [
+     "commissions",
+     "orders",
+     "v_c",
+     "v_pedido"
+    ]
+   },
+   "fn_confirma_comissoes_maduras": {
+    "args": "p_dias integer DEFAULT 15, p_agora timestamp with time zone DEFAULT now(",
+    "returns": "TABLE(firmadas integer, alertadas integer, travadas integer)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c record; v_motivo text; v_firmadas integer := 0; v_alertadas integer := 0; v_travadas integer := 0; BEGIN FOR v_c IN SELECT c.id FROM public.commissions c WHERE c.status = 'pending' AND c.firme_em IS NULL AND c.pedido_id IS NOT NULL AND c.fica_firme_em IS NOT NULL AND c.fica_firme_em <= p_agora ORDER BY c.fica_firme_em LOOP v_motivo := private.fn_comissao_motivo_de_nao_firmar(v_c.id); IF v_motivo IS NULL THEN UPDATE public.commissions SET status = 'approved', approved_at = COALESCE(approved_at, p_agora), firme_em = p_agora, confirmada_pelo_sistema = TRUE WHERE id = v_c.id AND status = 'pending' AND firme_em IS NULL; IF FOUND THEN v_firmadas := v_firmadas + 1; END IF; ELSIF v_motiv …",
+    "raises": [],
+    "tables": [
+     "commissions"
+    ]
+   },
+   "tg_estorno_comissao_no_cancelamento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_total integer := 0; BEGIN IF TG_TABLE_NAME = 'orders' THEN IF NEW.status <> 'cancelled' OR OLD.status = 'cancelled' THEN RETURN NEW; END IF; ELSE IF NOT ( (NEW.status IN ('cancelled', 'lost') OR NEW.deal_status::text IN ('lost', 'cancelled')) AND NOT (OLD.status IN ('cancelled', 'lost') OR OLD.deal_status::text IN ('lost', 'cancelled')) ) THEN RETURN NEW; END IF; END IF; FOR v_c IN SELECT * FROM public.commissions WHERE (TG_TABLE_NAME = 'orders' AND pedido_id = NEW.id) OR (TG_TABLE_NAME = 'sales' AND sale_id = NEW.id) LOOP IF v_c.status IN ('pending', 'approved') THEN UPDATE public.commissions SET status = 'cancelled', payment_notes = COALESCE(paymen …",
+    "raises": [],
+    "tables": [
+     "commissions"
+    ]
    },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
@@ -65861,6 +66685,62 @@
     "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
    },
    {
+    "name": "comercial_alcada_desconto_uma_aberta",
+    "table": "comercial_alcada_desconto",
+    "columns": "COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_vendedor_idx",
+    "table": "comercial_alcada_desconto",
+    "columns": "salesperson_id, vigencia_inicio DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_hist_alcada_idx",
+    "table": "comercial_alcada_desconto_historico",
+    "columns": "alcada_id, registrado_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "name": "approval_requests_quote_idx",
+    "table": "approval_requests",
+    "columns": "quote_id, status",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "name": "idx_commissions_provisorias",
+    "table": "commissions",
+    "columns": "fica_firme_em",
+    "unique": false,
+    "where": "WHERE status = 'pending' AND firme_em IS NULL",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "name": "idx_commissions_pedido_id",
+    "table": "commissions",
+    "columns": "pedido_id",
+    "unique": false,
+    "where": "WHERE pedido_id IS NOT NULL",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "name": "approval_requests_quote_idx",
+    "table": "approval_requests",
+    "columns": "quote_id, status",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "call_recording_ingest_jobs_pending_idx",
     "table": "call_recording_ingest_jobs",
     "columns": "status, next_attempt_at",
@@ -65872,6 +66752,46 @@
     "name": "call_recording_ingest_jobs_salesperson_idx",
     "table": "call_recording_ingest_jobs",
     "columns": "salesperson_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_hist_alcada_idx",
+    "table": "comercial_alcada_desconto_historico",
+    "columns": "alcada_id, registrado_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_historico_pkey",
+    "table": "comercial_alcada_desconto_historico",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_pkey",
+    "table": "comercial_alcada_desconto",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_uma_aberta",
+    "table": "comercial_alcada_desconto",
+    "columns": "COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_vendedor_idx",
+    "table": "comercial_alcada_desconto",
+    "columns": "salesperson_id, vigencia_inicio DESC",
     "unique": false,
     "where": "",
     "src": "supabase/schema.sql"
@@ -67618,6 +68538,22 @@
     "columns": "needs_review",
     "unique": false,
     "where": "WHERE (needs_review = true)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_commissions_pedido_id",
+    "table": "commissions",
+    "columns": "pedido_id",
+    "unique": false,
+    "where": "WHERE (pedido_id IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_commissions_provisorias",
+    "table": "commissions",
+    "columns": "fica_firme_em",
+    "unique": false,
+    "where": "WHERE ((status = 'pending'::text) AND (firme_em IS NULL))",
     "src": "supabase/schema.sql"
    },
    {
@@ -73545,6 +74481,12 @@
     "schedule": "<horario>",
     "body": "<comando>",
     "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
+   },
+   {
+    "job": "comissao_provisoria_vira_firme",
+    "schedule": "10 8 * * *",
+    "body": "SELECT private.fn_confirma_comissoes_maduras();",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
    }
   ],
   "views": {
@@ -74618,6 +75560,10 @@
    "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
    "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
    "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
+   "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
+   "supabase/migrations/20261230210000_item_do_pedido_completo.sql",
+   "supabase/migrations/20261230220000_papel_coordenador_comercial.sql",
+   "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -75093,6 +76039,8 @@
    "comercial_periodo_pico": "enabled",
    "calendario_feriado": "enabled",
    "comercial_excecao_historico": "enabled",
+   "comercial_alcada_desconto": "enabled",
+   "comercial_alcada_desconto_historico": "enabled",
    "ab_tests": "enabled",
    "experiment_variants": "enabled",
    "experiments": "enabled",
@@ -86262,6 +87210,462 @@
     "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto_checa_sobreposicao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto_registra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quotes_trava_desconto_acima_da_alcada",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_itens_do_orcamento_para_item",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_itens_do_orcamento_para_item",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_order_items_personalizacao_gifts",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_supply_outbox_personalizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_email_corporativo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_provisiona_comissao_do_pedido",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_provisao_comissao_na_formalizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_comissao_motivo_de_nao_firmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_notifica_admins",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_alerta_comissao_sem_compra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_confirma_comissoes_maduras",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_estorno_comissao_no_cancelamento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_provisiona_comissao_do_pedido",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_comissao_motivo_de_nao_firmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_confirma_comissoes_maduras",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_alerta_comissao_sem_compra",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_notifica_admins",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_email_corporativo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -87707,6 +89111,38 @@
     "object": "combo_tracking",
     "objkind": "table",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -94016,6 +95452,246 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_alerta_comissao_sem_compra",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_comissao_motivo_de_nao_firmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_confirma_comissoes_maduras",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_email_corporativo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_notifica_admins",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_provisiona_comissao_do_pedido",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.compute_cohort_retention",
     "objkind": "function",
     "roles": "authenticated",
@@ -94043,6 +95719,22 @@
     "object": "private.compute_customer_health_v2",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -94176,6 +95868,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.log_lead_stage_transition",
     "objkind": "function",
     "roles": "authenticated",
@@ -94267,6 +95975,22 @@
     "object": "private.notify_critical_winloss_pattern",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -101046,8 +102770,88 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "comercial_alcada_definir",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_definir",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_definir",
+    "msg": "percentual_invalido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_desconto_checa_sobreposicao",
+    "msg": "alcada_vigencia_sobreposta",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_desconto_registra",
+    "msg": "alcada_nao_exclui: encerre a vigencia em vez de excluir",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_historico",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "comercial_condicao_casa",
     "msg": "operador de condicao desconhecido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_avaliar",
+    "msg": "percentual_invalido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_avaliar",
+    "msg": "orcamento_nao_encontrado: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "request_not_found",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "request_sem_orcamento: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_fila",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_solicitar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_solicitar",
+    "msg": "orcamento_nao_encontrado: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_solicitar",
+    "msg": "not_authorized",
     "src": "supabase/schema.sql"
    },
    {
@@ -101648,6 +103452,11 @@
    {
     "function": "purge_old_telemetry",
     "msg": "refusing to purge with retention < 7 days (got %)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "quotes_trava_desconto_acima_da_alcada",
+    "msg": "desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao",
     "src": "supabase/schema.sql"
    },
    {
@@ -102274,6 +104083,20 @@
    "column:cadence_steps.ancora": "De onde o passo conta: depois do envio do orçamento ou antes do vencimento da proposta.",
    "column:cadence_steps.dias_uteis": "Dias úteis entre a âncora e o toque. Com âncora antes do vencimento, 0 significa o último dia útil dentro da validade.",
    "column:cadence_steps.horas_uteis": "Com âncora depois do envio: horas úteis (janela 8h-18h) até o toque. Tem precedência sobre dias_uteis.",
+   "table:comercial_alcada_desconto": "Decisao 14/12/2026: alcada de desconto do vendedor. salesperson_id NULL = padrao geral. Nunca se exclui: encerra-se a vigencia.",
+   "column:comercial_alcada_desconto.percentual": "Percentual maximo que o vendedor concede sozinho. Acima disso o orcamento trava e pede aprovacao ao Coordenador Comercial.",
+   "table:comercial_alcada_desconto_historico": "Append-only: gatilho registra quem mudou o que na alcada de desconto. Sem UPDATE/DELETE.",
+   "column:approval_requests.alcada_percentual": "Alcada do vendedor no momento do pedido - congela o parametro usado na decisao.",
+   "column:approval_requests.abaixo_de_2x_custo": "Aviso (nao bloqueio) exibido ao Coordenador Comercial: venda abaixo de 2x o custo informado pelo Gifts.",
+   "column:order_items.tecnica": "Tecnicas do orcamento em pares com o local: \"Laser @ Peito + Silk @ Costas\".",
+   "column:order_items.local_aplicacao": "Locais distintos do orcamento: \"Costas + Peito\".",
+   "column:order_items.quantidade_personalizada": "Pecas personalizadas (a quantidade do item), nao a soma das gravacoes.",
+   "column:order_items.personalizacao": "Snapshot do orcamento. Quando o item nao casa, guarda os candidatos (lista).",
+   "column:commissions.pedido_id": "Pedido que formalizou a venda desta comissão (provisão nasce na formalização).",
+   "column:commissions.fica_firme_em": "Data em que a provisão completa 15 dias e pode virar firme (data do pedido + 15 dias).",
+   "column:commissions.firme_em": "Quando a comissão deixou de ser provisória. NULL = ainda provisória.",
+   "column:commissions.confirmada_pelo_sistema": "true quando quem tornou a comissão firme foi o processo automático dos 15 dias, não uma pessoa.",
+   "column:commissions.alerta_financeiro_em": "Último aviso ao Financeiro de pedido sem compra nem NF (máximo 1 por semana).",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -106814,7 +108637,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 24
+    "deps_count": 26
    },
    {
     "path": "",
@@ -106838,7 +108661,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 23
+    "deps_count": 25
    },
    {
     "path": "",
@@ -109571,7 +111394,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 23
+    "deps_count": 25
    },
    {
     "path": "/competencias",
@@ -110595,6 +112418,7 @@
      "cadence_steps",
      "cadence_tasks",
      "cadences",
+     "comercial_alcada_desconto",
      "ip_whitelist",
      "login_attempts",
      "price_protection_rules",
@@ -110616,6 +112440,12 @@
      "send-quote-to-client"
     ],
     "rpc_transitive": [
+     "comercial_alcada_definir",
+     "comercial_alcada_historico",
+     "comercial_desconto_avaliar_vendedor",
+     "comercial_desconto_decidir",
+     "comercial_desconto_fila",
+     "comercial_desconto_solicitar",
      "enroll_quote_in_cadence",
      "fn_convert_quote_to_sale",
      "get_auto_paused_count",
@@ -110627,7 +112457,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 60
+    "deps_count": 61
    },
    {
     "path": "/perfil-gamer",
@@ -116338,6 +118168,13 @@
     "file": "src/routes/AppRoutes.tsx"
    },
    {
+    "path": "/admin/alcada-desconto",
+    "component": "ComercialApprover",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
     "path": "/admin/alertas-churn",
     "component": "Manager",
     "guard": "",
@@ -118002,7 +119839,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1531,
+  "components_count": 1532,
   "hooks": [
    {
     "name": "useContacts",
@@ -118951,6 +120788,38 @@
    {
     "name": "useAnalyzeSkillGaps",
     "file": "src/hooks/coaching/useSkillGapAnalyzer.ts"
+   },
+   {
+    "name": "useAlcadasVigentes",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useHistoricoAlcada",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useDefinirAlcada",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useEncerrarAlcada",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useFilaDesconto",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useSolicitarDesconto",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useDecidirDesconto",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
+   },
+   {
+    "name": "useAvaliarDescontoVendedor",
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts"
    },
    {
     "name": "usePoliticas",
@@ -122593,6 +124462,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
    }
   ]
@@ -122934,8 +124807,8 @@
   },
   {
    "module": "src/components",
-   "files": 1531,
-   "lines": 231773,
+   "files": 1532,
+   "lines": 231856,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -123279,8 +125152,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 747,
-   "lines": 88370,
+   "files": 749,
+   "lines": 88753,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -123352,6 +125225,7 @@
     "coaching_sessions",
     "cohort_analyses",
     "collectible_badges",
+    "comercial_alcada_desconto",
     "comercial_excecao",
     "comercial_periodo_pico",
     "comercial_politica",
@@ -123832,8 +125706,8 @@
   },
   {
    "module": "src/lib",
-   "files": 156,
-   "lines": 16849,
+   "files": 158,
+   "lines": 16924,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -123849,6 +125723,7 @@
     "awardTotals.ts: AwardAmountRow, isLegacyPercentageAward, sumAwardsInBrl, countLegacyPercentageAwards",
     "cadenciaHorasUteis.ts: PrioridadeFollowUp, PRIORIDADES_FOLLOW_UP, prioridadeOuPadrao, rotuloDoPrazo, quandoVence, inicioDoExpediente",
     "clientImport.ts: ImportCandidateRow, ImportTriage, isValidEmail, triageImportRows, suggestTarget",
+    "comissaoProvisoria.ts: rotuloProvisao",
     "comissoesTotais.ts: TotaisComissao, ComissaoParaTotal, totalizarComissoes",
     "csv.ts: buildCsv, downloadCsv, CsvDelimiter, ParsedCsv, detectCsvDelimiter, parseCsvText",
     "csvExporter.ts: exportToCSV",
@@ -123882,8 +125757,7 @@
     "usageAnalytics.ts: AnalyticsEvent, PageView, UserActivity, aggregatePageViews, aggregateUserActivity",
     "utils.ts: cn",
     "vendedorAcesso.ts: AcessoPainelVendedor, decidirAcessoPainelVendedor",
-    "webVitals.ts: reportWebVitals",
-    "winRate.ts: winRate"
+    "webVitals.ts: reportWebVitals"
    ],
    "docs": [
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
@@ -123931,6 +125805,8 @@
     "src/lib/cadenciaHorasUteis.ts",
     "src/lib/clientImport.test.ts",
     "src/lib/clientImport.ts",
+    "src/lib/comissaoProvisoria.test.ts",
+    "src/lib/comissaoProvisoria.ts",
     "src/lib/comissoesTotais.test.ts",
     "src/lib/comissoesTotais.ts",
     "src/lib/csv.test.ts",
@@ -124000,15 +125876,13 @@
     "src/lib/bi/industryRecommendations.ts",
     "src/lib/bi/markupOverviewHelpers.test.ts",
     "src/lib/bi/markupOverviewHelpers.ts",
-    "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
-    "src/lib/customerSuccess/saudeDoClienteV2.ts",
-    "src/lib/experiments/atribuicao.test.ts"
+    "src/lib/customerSuccess/saudeDoClienteV2.test.ts"
    ]
   },
   {
    "module": "src/pages",
-   "files": 238,
-   "lines": 55320,
+   "files": 239,
+   "lines": 55806,
    "tables": [
     "achievements",
     "activities",
@@ -124209,7 +126083,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2125,
+   "lines": 2142,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -124805,8 +126679,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 904,
-   "lines": 83041,
+   "files": 908,
+   "lines": 85132,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -126197,6 +128071,14 @@
     ],
     "update": [
      "src/services/comboService.ts"
+    ]
+   },
+   "comercial_alcada_desconto": {
+    "select": [
+     "src/hooks/comercial/useAlcadaDesconto.ts"
+    ],
+    "update": [
+     "src/hooks/comercial/useAlcadaDesconto.ts"
     ]
    },
    "comercial_excecao": {
@@ -130757,6 +132639,16 @@
     "id",
     "salesperson_id"
    ],
+   "comercial_alcada_desconto": [
+    "criado_em",
+    "criado_por",
+    "id",
+    "motivo",
+    "percentual",
+    "salesperson_id",
+    "vigencia_fim",
+    "vigencia_inicio"
+   ],
    "comercial_excecao": [
     "created_at",
     "decidido_em",
@@ -131765,6 +133657,7 @@
     "created_at",
     "created_by",
     "deleted_at",
+    "discount_percent",
     "external_quote_id",
     "id",
     "notes",
@@ -133891,6 +135784,24 @@
    "coaching_progress_by_salesperson": [
     "src/hooks/conversational/useCoachingProgress.ts"
    ],
+   "comercial_alcada_definir": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
+   "comercial_alcada_historico": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
+   "comercial_desconto_avaliar_vendedor": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
+   "comercial_desconto_decidir": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
+   "comercial_desconto_fila": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
+   "comercial_desconto_solicitar": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
    "comercial_politica_nova_versao": [
     "src/hooks/comercial/useComercialPoliticas.ts"
    ],
@@ -135700,6 +137611,7 @@
    "buying_signals",
    "calendario_feriado",
    "call_tracking",
+   "comercial_alcada_desconto_historico",
    "comercial_dia_nao_util",
    "comercial_excecao_historico",
    "consent_records",
@@ -136528,6 +138440,21 @@
     "file": "src/pages/admin/AdminRegrasDePrecoPage.tsx",
     "field": "prot-margem",
     "rules": "type=number, min=0, max=99.99, step=0.5, min"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.tsx",
+    "field": "percentual",
+    "rules": "type=number, min=0, max=100, step=0.5"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.tsx",
+    "field": "inicio",
+    "rules": "type=date"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.tsx",
+    "field": "fim",
+    "rules": "type=date"
    },
    {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
@@ -139814,6 +141741,10 @@
    },
    {
     "file": "src/hooks/useQuotes.ts",
+    "msg": "Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto."
+   },
+   {
+    "file": "src/hooks/useQuotes.ts",
     "msg": "Erro ao atualizar status"
    },
    {
@@ -139827,6 +141758,10 @@
    {
     "file": "src/hooks/useQuotes.ts",
     "msg": "Escolha o motivo da rejeição"
+   },
+   {
+    "file": "src/hooks/useQuotes.ts",
+    "msg": "Orcamento acima da sua alcada: aguarde o Coordenador Comercial"
    },
    {
     "file": "src/hooks/useQuotes.ts",
@@ -140427,6 +142362,22 @@
    {
     "file": "src/hooks/coaching/useSkillGapAnalyzer.ts",
     "msg": "Falha na análise: ${e.message}"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "msg": "Decisao nao registrada: ${error instanceof Error ? error.message : String(error)}"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "msg": "Nao foi possivel encerrar: ${error instanceof Error ? error.message : String(error)}"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "msg": "Nao foi possivel pedir aprovacao: ${error instanceof Error ? error.message : String(error)}"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "msg": "Resposta inesperada do servidor"
    },
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
@@ -143381,6 +145332,10 @@
     "text": "que o LIMIT 1 sem filtro que rodava antes."
    },
    {
+    "file": "src/components/auth/ProtectedRoute.tsx",
+    "text": "* Admin, gestor ou Coordenador Comercial (decide desconto acima da alcada). */"
+   },
+   {
     "file": "src/components/auth/SessionIdleGuard.tsx",
     "text": "SessionManager, que aparece apenas na tela de Segurança, então quem não"
    },
@@ -143902,6 +145857,10 @@
    },
    {
     "file": "src/hooks/useQuotes.ts",
+    "text": "Agora o pedido ao Coordenador Comercial (prazo de 2h uteis, calculado no"
+   },
+   {
+    "file": "src/hooks/useQuotes.ts",
     "text": "a negócio SEMPRE terminava em erro vermelho na tela — embora a"
    },
    {
@@ -143982,7 +145941,7 @@
    },
    {
     "file": "src/hooks/useUserRoles.ts",
-    "text": "Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin."
+    "text": "Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada."
    },
    {
     "file": "src/hooks/useWebAuthn.ts",
@@ -144083,6 +146042,18 @@
    {
     "file": "src/hooks/cadences/useCadenceReport.ts",
     "text": "Usa contagem exata (head) para não truncar no limite de linhas do PostgREST."
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "text": "* Alcada de desconto (TAREFA do coordenador 14/12/2026)."
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "text": "le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "text": "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui."
    },
    {
     "file": "src/hooks/crm/client360Ganhas.ts",
@@ -144855,6 +146826,10 @@
    {
     "file": "src/routes/AppRoutes.tsx",
     "text": "Regra comercial (frete, prazo): gestor e Coordenador Comercial."
+   },
+   {
+    "file": "src/routes/AppRoutes.tsx",
+    "text": "Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto)."
    },
    {
     "file": "src/services/biService.ts",
@@ -154364,6 +156339,11 @@
    },
    {
     "table": "commissions",
+    "column": "confirmada_pelo_sistema",
+    "rule": "default false"
+   },
+   {
+    "table": "commissions",
     "column": "(tabela)",
     "rule": "constraint commissions_base_amount_non_negative CHECK ((base_amount >= (0)::numeric))"
    },
@@ -154604,6 +156584,11 @@
    },
    {
     "table": "approval_requests",
+    "column": "quote_id",
+    "rule": "FK → quotes.id ON DELETE SET NULL"
+   },
+   {
+    "table": "approval_requests",
     "column": "(tabela)",
     "rule": "constraint approval_requests_pkey PRIMARY KEY (id)"
    },
@@ -154616,6 +156601,11 @@
     "table": "approval_requests",
     "column": "(tabela)",
     "rule": "constraint approval_requests_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "approval_requests",
+    "column": "(tabela)",
+    "rule": "constraint approval_requests_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL"
    },
    {
     "table": "approval_requests",
@@ -169888,6 +171878,91 @@
     "rule": "constraint comercial_excecao_historico_por_fkey FOREIGN KEY (por) REFERENCES auth.users(id) ON DELETE SET NULL"
    },
    {
+    "table": "comercial_alcada_desconto",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "salesperson_id",
+    "rule": "FK → salespeople.id ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "percentual",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "vigencia_inicio",
+    "rule": "default CURRENT_DATE"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "criado_por",
+    "rule": "FK → users.id"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "criado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_percentual_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)))"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_vigencia_valida CHECK (((vigencia_fim IS NULL) OR (vigencia_fim >= vigencia_inicio)))"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_criado_por_fkey FOREIGN KEY (criado_por) REFERENCES auth.users(id)"
+   },
+   {
+    "table": "comercial_alcada_desconto",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_alcada_desconto_historico",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_alcada_desconto_historico",
+    "column": "alcada_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_alcada_desconto_historico",
+    "column": "acao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_alcada_desconto_historico",
+    "column": "registrado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_alcada_desconto_historico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_historico_acao_check CHECK ((acao = ANY (ARRAY['criada'::text, 'alterada'::text, 'encerrada'::text, 'exclusao_recusada'::text])))"
+   },
+   {
+    "table": "comercial_alcada_desconto_historico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_alcada_desconto_historico_pkey PRIMARY KEY (id)"
+   },
+   {
     "table": "ids",
     "column": "k",
     "rule": "PK"
@@ -170963,6 +173038,11 @@
     "file": "src/pages/admin/AdminRegrasDePrecoPage.tsx",
     "name": "GLOBAL",
     "value": "'__global__'"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.tsx",
+    "name": "PADRAO_DO_DONO",
+    "value": "10"
    },
    {
     "file": "supabase/functions/_shared/ai-gateway.ts",
@@ -177550,6 +179630,24 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "field": "status",
+    "value": "pendente",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "field": "status",
+    "value": "approved",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "field": "status",
+    "value": "rejected",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
     "field": "situacao",
     "value": "rascunho",
@@ -178624,6 +180722,18 @@
     "kind": "escreve"
    },
    {
+    "file": "src/lib/comissaoProvisoria.ts",
+    "field": "status",
+    "value": "paid",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/comissaoProvisoria.ts",
+    "field": "status",
+    "value": "cancelled",
+    "kind": "compara"
+   },
+   {
     "file": "src/lib/comissoesTotais.ts",
     "field": "status",
     "value": "cancelled",
@@ -179350,6 +181460,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/pages/AdminComissoes.tsx",
+    "field": "status",
+    "value": "paid",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/AdminHistoricoAlertasChurn.tsx",
     "field": "type",
     "value": "churn_alert",
@@ -179539,6 +181655,12 @@
     "file": "src/pages/Comissoes.tsx",
     "field": "status",
     "value": "pending",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Comissoes.tsx",
+    "field": "status",
+    "value": "paid",
     "kind": "compara"
    },
    {
@@ -180271,6 +182393,12 @@
     "file": "src/pages/admin/AdminPlatformSLOPage.tsx",
     "field": "status",
     "value": "abaixo",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.tsx",
+    "field": "status",
+    "value": "pending",
     "kind": "compara"
    },
    {
@@ -187020,6 +189148,12 @@
     "body": "if (!alertConfig.enabled) return false; const lastAlerted = alertedQueries.get(queryKey); if (lastAlerted && Date.now() - lastAlerted < ALERT_COOLDOWN_MS) { return false; } return true;"
    },
    {
+    "file": "src/hooks/useQuotes.ts",
+    "name": "ehDescontoAcimaDaAlcada",
+    "params": "err: unknown",
+    "body": "const e = err as { code?: string; message?: string } | null | undefined; return e?.code === '42501' && (e.message ?? '').includes('desconto_acima_da_alcada');"
+   },
+   {
     "file": "src/hooks/useRetryMutation.ts",
     "name": "calculateBackoffDelay",
     "params": "attemptNumber: number, baseDelay: number, maxDelay: number, multiplier: number, rand: (",
@@ -189854,6 +191988,22 @@
    {
     "file": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
     "line": "-- purge-quote-sync-inbound-log-30d 15 3 * * * DELETE FROM public.quote_sync_inbound_log WHERE received_at < now() - interval '30 days';"
+   },
+   {
+    "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
+    "line": "IF v_c.alerta_financeiro_em IS NOT NULL AND v_c.alerta_financeiro_em > now() - interval '7 days' THEN"
+   },
+   {
+    "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
+    "line": "fica_firme_em = o.created_at + interval '15 days'"
+   },
+   {
+    "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
+    "line": "fica_firme_em = v_pedido.created_at + interval '15 days'"
+   },
+   {
+    "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
+    "line": "v_pedido.id, v_pedido.created_at + interval '15 days'"
    }
   ],
   "percents": [
@@ -190988,6 +193138,10 @@
    {
     "file": "src/hooks/bi/useBISDRTransformers.ts",
     "line": "const leadGoal = totalActivityGoal * 0.15;"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "line": "* le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do"
    },
    {
     "file": "src/hooks/crm/client360Ganhas.ts",
@@ -194868,6 +197022,22 @@
     "name": "renderiza o botão numa rota interna"
    },
    {
+    "file": "src/components/orders/OrderItemsCard.test.tsx",
+    "name": "OrderItemsCard"
+   },
+   {
+    "file": "src/components/orders/OrderItemsCard.test.tsx",
+    "name": "mostra cor, técnica, local e quantidade personalizada do item"
+   },
+   {
+    "file": "src/components/orders/OrderItemsCard.test.tsx",
+    "name": "não inventa personalização quando o orçamento não trouxe"
+   },
+   {
+    "file": "src/components/orders/OrderItemsCard.test.tsx",
+    "name": "mostra o estado vazio"
+   },
+   {
     "file": "src/components/pipeline/BulkSelectionBar.probabilidade.test.tsx",
     "name": "BulkSelectionBar — probabilidade da etapa (get_stage_probability)"
    },
@@ -197558,6 +199728,22 @@
    {
     "file": "src/hooks/useQuoteApprovalEvidence.test.tsx",
     "name": "vendedor que tenta liberar recebe "
+   },
+   {
+    "file": "src/hooks/useQuotes.alcada.test.ts",
+    "name": "ehDescontoAcimaDaAlcada"
+   },
+   {
+    "file": "src/hooks/useQuotes.alcada.test.ts",
+    "name": "reconhece a recusa do gatilho de alcada"
+   },
+   {
+    "file": "src/hooks/useQuotes.alcada.test.ts",
+    "name": "nao confunde outra negacao de permissao com a alcada"
+   },
+   {
+    "file": "src/hooks/useQuotes.alcada.test.ts",
+    "name": "aguenta erro sem codigo, string solta e nulo"
    },
    {
     "file": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
@@ -201394,6 +203580,26 @@
    {
     "file": "src/lib/clientImport.test.ts",
     "name": "exporta o e-mail como veio quando a coluna não foi mapeada"
+   },
+   {
+    "file": "src/lib/comissaoProvisoria.test.ts",
+    "name": "rotuloProvisao"
+   },
+   {
+    "file": "src/lib/comissaoProvisoria.test.ts",
+    "name": "marca como provisória enquanto nao virou firme"
+   },
+   {
+    "file": "src/lib/comissaoProvisoria.test.ts",
+    "name": "marca como firme quando o servidor carimbou firme_em"
+   },
+   {
+    "file": "src/lib/comissaoProvisoria.test.ts",
+    "name": "nao rotula provisao em comissao paga ou cancelada"
+   },
+   {
+    "file": "src/lib/comissaoProvisoria.test.ts",
+    "name": "comissao antiga sem as datas novas continua neutra"
    },
    {
     "file": "src/lib/comissoesTotais.test.ts",
@@ -217094,6 +219300,36 @@
     "src": "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql"
    },
    {
+    "name": "Alcada vigente e legivel",
+    "table": "comercial_alcada_desconto",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "Coordenador comercial ve a fila de aprovacao",
+    "table": "approval_requests",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_aprovar_comercial()",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "Historico da alcada so para quem aprova",
+    "table": "comercial_alcada_desconto_historico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_aprovar_comercial()",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "calendario_feriado_select",
     "table": "calendario_feriado",
     "cmd": "SELECT",
@@ -221440,6 +223676,24 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "comercial_alcada_desconto_registra",
+    "when": "AFTER INSERT OR DELETE OR UPDATE",
+    "table": "comercial_alcada_desconto",
+    "function": "comercial_alcada_desconto_registra",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_alcada_desconto_sobreposicao",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "comercial_alcada_desconto",
+    "function": "comercial_alcada_desconto_checa_sobreposicao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "ensure_single_default_filter_trigger",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "saved_filters",
@@ -222574,6 +224828,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_estorno_comissao_no_cancelamento",
+    "when": "AFTER UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_estorno_comissao_no_cancelamento",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_exp_opps_uat",
     "when": "BEFORE UPDATE",
     "table": "expansion_opportunities",
@@ -222835,6 +225098,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_provisao_comissao_na_formalizacao",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_provisao_comissao_na_formalizacao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_qbr_schedule_uat",
     "when": "BEFORE UPDATE",
     "table": "qbr_schedule",
@@ -223091,6 +225363,15 @@
     "when": "AFTER INSERT",
     "table": "order_items",
     "function": "tg_supply_enqueue_from_order_item",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_supply_outbox_personalizacao",
+    "when": "BEFORE INSERT",
+    "table": "supply_outbox",
+    "function": "tg_supply_outbox_personalizacao",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -230459,7 +232740,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now …",
+    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now() THEN …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -231579,6 +233860,449 @@
     ],
     "tables": []
    },
+   "is_coordenador_comercial": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT EXISTS ( SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND role = 'coordenador_comercial'::public.app_role )",
+    "raises": [],
+    "tables": [
+     "user_roles"
+    ]
+   },
+   "pode_aprovar_comercial": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.is_admin_or_manager() OR public.is_coordenador_comercial()",
+    "raises": [],
+    "tables": []
+   },
+   "comercial_alcada_desconto_checa_sobreposicao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF EXISTS ( SELECT 1 FROM public.comercial_alcada_desconto a WHERE a.id <> NEW.id AND a.salesperson_id IS NOT DISTINCT FROM NEW.salesperson_id AND daterange(a.vigencia_inicio, COALESCE(a.vigencia_fim, 'infinity'::date), '[]') && daterange(NEW.vigencia_inicio, COALESCE(NEW.vigencia_fim, 'infinity'::date), '[]') ) THEN RAISE EXCEPTION 'alcada_vigencia_sobreposta' USING ERRCODE = '23505'; END IF; RETURN NEW; END;",
+    "raises": [
+     "alcada_vigencia_sobreposta"
+    ],
+    "tables": [
+     "NEW",
+     "comercial_alcada_desconto"
+    ]
+   },
+   "comercial_alcada_desconto_registra": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_acao text; v_anterior numeric; BEGIN IF TG_OP = 'INSERT' THEN v_acao := 'criada'; ELSIF TG_OP = 'UPDATE' THEN IF NEW.vigencia_fim IS NOT NULL AND OLD.vigencia_fim IS NULL THEN v_acao := 'encerrada'; ELSE v_acao := 'alterada'; END IF; v_anterior := OLD.percentual; ELSE RAISE EXCEPTION 'alcada_nao_exclui: encerre a vigencia em vez de excluir' USING ERRCODE = '42501'; END IF; INSERT INTO public.comercial_alcada_desconto_historico ( alcada_id, acao, salesperson_id, percentual, percentual_anterior, vigencia_inicio, vigencia_fim, motivo, ator_id ) VALUES ( NEW.id, v_acao, NEW.salesperson_id, NEW.percentual, v_anterior, NEW.vigencia_inicio, NEW.vigencia_fim, NEW.motivo, COALESCE(auth.uid( …",
+    "raises": [
+     "alcada_nao_exclui: encerre a vigencia em vez de excluir"
+    ],
+    "tables": [
+     "comercial_alcada_desconto_historico"
+    ]
+   },
+   "comercial_alcada_vigente": {
+    "args": "p_salesperson_id uuid DEFAULT NULL::uuid",
+    "returns": "TABLE(percentual numeric, origem text, alcada_id uuid, vigencia_inicio date, vigencia_fim date)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_linha public.comercial_alcada_desconto; BEGIN IF p_salesperson_id IS NOT NULL THEN SELECT * INTO v_linha FROM public.comercial_alcada_desconto a WHERE a.salesperson_id = p_salesperson_id AND a.vigencia_inicio <= CURRENT_DATE AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE) ORDER BY a.vigencia_inicio DESC LIMIT 1; IF v_linha.id IS NOT NULL THEN RETURN QUERY SELECT v_linha.percentual, 'vendedor'::text, v_linha.id, v_linha.vigencia_inicio, v_linha.vigencia_fim; RETURN; END IF; END IF; SELECT * INTO v_linha FROM public.comercial_alcada_desconto a WHERE a.salesperson_id IS NULL AND a.vigencia_inicio <= CURRENT_DATE AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_D …",
+    "raises": [],
+    "tables": [
+     "comercial_alcada_desconto",
+     "v_linha"
+    ]
+   },
+   "comercial_alcada_definir": {
+    "args": "p_percentual numeric, p_salesperson_id uuid DEFAULT NULL::uuid, p_vigencia_inicio date DEFAULT CURRENT_DATE, p_vigencia_fim date DEFAULT NULL::date, p_motivo text DEFAULT NULL::text",
+    "returns": "comercial_alcada_desconto",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_linha public.comercial_alcada_desconto; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation'; END IF; UPDATE public.comercial_alcada_desconto a SET vigencia_fim = GREATEST(p_vigencia_inicio - 1, a.vigencia_inicio) WHERE a.vigencia_fim IS NULL AND a.salesperson_id IS NOT DISTINCT FROM p_salesperson_id AND a.vigencia_inicio < p_vigencia_inicio; INSERT INTO public.comerci …",
+    "raises": [
+     "not_authenticated",
+     "not_authorized",
+     "percentual_invalido: %"
+    ],
+    "tables": [
+     "comercial_alcada_desconto",
+     "p_salesperson_id",
+     "v_linha"
+    ]
+   },
+   "comercial_alcada_listar": {
+    "args": "",
+    "returns": "TABLE(id uuid, salesperson_id uuid, vendedor text, percentual numeric, vigencia_inicio date, vigencia_fim date, motivo text, criado_em timestamp with time zone, vigente boolean)",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT a.id, a.salesperson_id, COALESCE(s.name, 'Padrao geral') AS vendedor, a.percentual, a.vigencia_inicio, a.vigencia_fim, a.motivo, a.criado_em, (a.vigencia_inicio <= CURRENT_DATE AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)) AS vigente FROM public.comercial_alcada_desconto a LEFT JOIN public.salespeople s ON s.id = a.salesperson_id ORDER BY a.salesperson_id NULLS FIRST, a.vigencia_inicio DESC",
+    "raises": [],
+    "tables": [
+     "comercial_alcada_desconto",
+     "salespeople"
+    ]
+   },
+   "comercial_alcada_historico": {
+    "args": "p_limite integer DEFAULT 50",
+    "returns": "TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT h.id, h.alcada_id, h.acao, COALESCE(s.name, 'Padrao geral') AS vendedor, h.percentual, h.percentual_anterior, h.vigencia_inicio, h.vigencia_fim, h.motivo, COALESCE(u.email, h.ator_id::text) AS ator, h.registrado_em FROM public.comercial_alcada_desconto_historico h LEFT JOIN public.salespeople s ON s.id = h.salesperson_id LEFT JOIN auth.users u ON u.id = h.ator_id ORDER BY h.registrado_em DESC LIMIT LEAST(COALESCE(p_limite, 50), 500); END;",
+    "raises": [
+     "not_authorized"
+    ],
+    "tables": [
+     "auth",
+     "comercial_alcada_desconto_historico",
+     "salespeople"
+    ]
+   },
+   "comercial_horas_uteis_somar": {
+    "args": "p_base timestamp with time zone, p_horas numeric",
+    "returns": "timestamp",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_restante numeric := GREATEST(COALESCE(p_horas, 0), 0); v_atual timestamptz := COALESCE(p_base, now()); v_local timestamp; v_dow integer; v_abre time := time '08:00'; v_fecha time := time '18:00'; v_disponivel numeric; BEGIN IF v_restante = 0 THEN RETURN v_atual; END IF; v_local := v_atual AT TIME ZONE 'America/Sao_Paulo'; LOOP v_dow := EXTRACT(ISODOW FROM v_local)::integer; IF v_dow >= 6 THEN v_local := (v_local::date + (8 - v_dow)) + v_abre; CONTINUE; END IF; IF v_local::time >= v_fecha THEN v_local := (v_local::date + 1) + v_abre; CONTINUE; END IF; IF v_local::time < v_abre THEN v_local := v_local::date + v_abre; END IF; v_disponivel := EXTRACT(EPOCH FROM (v_fecha - v_local::time …",
+    "raises": [],
+    "tables": [
+     "v_local"
+    ]
+   },
+   "comercial_desconto_workflow_id": {
+    "args": "",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_id uuid; BEGIN SELECT id INTO v_id FROM public.approval_workflows WHERE workflow_type = 'discount' AND is_active = true ORDER BY created_at LIMIT 1; IF v_id IS NULL THEN INSERT INTO public.approval_workflows ( name, workflow_type, description, required_approvers, is_active, created_by ) VALUES ( 'Desconto acima da alcada do vendedor', 'discount', 'Decisao 14/12/2026: aprovacao do Coordenador Comercial, sem teto e sem segundo nivel, prazo de 2h uteis.', 1, true, auth.uid() ) RETURNING id INTO v_id; END IF; RETURN v_id; END;",
+    "raises": [],
+    "tables": [
+     "approval_workflows",
+     "v_id"
+    ]
+   },
+   "comercial_orcamento_valor": {
+    "args": "p_quote_id uuid",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT COALESCE( NULLIF((SELECT q.subtotal FROM public.quotes q WHERE q.id = p_quote_id), 0), NULLIF((SELECT SUM(qi.total_price) FROM public.quote_items qi WHERE qi.quote_id = p_quote_id), 0), (SELECT q.total_value FROM public.quotes q WHERE q.id = p_quote_id), 0 )",
+    "raises": [],
+    "tables": [
+     "quote_items",
+     "quotes"
+    ]
+   },
+   "comercial_desconto_avaliar": {
+    "args": "p_quote_id uuid, p_percentual numeric, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_quote public.quotes; v_alcada record; v_valor numeric; v_desconto numeric; v_liquido numeric; v_margem_valor numeric; v_margem_pct numeric; v_abaixo boolean; BEGIN IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id; IF v_quote.id IS NULL THEN RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found'; END IF; SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(v_quote.created_by); v_valor := COALESCE(NULLIF(p_valor_original, 0), public.comercial_orcamento_valor(p_qu …",
+    "raises": [
+     "percentual_invalido: %",
+     "orcamento_nao_encontrado: %"
+    ],
+    "tables": [
+     "comercial_alcada_vigente",
+     "quotes",
+     "v_alcada",
+     "v_quote"
+    ]
+   },
+   "comercial_desconto_solicitar": {
+    "args": "p_quote_id uuid, p_percentual numeric, p_justificativa text DEFAULT NULL::text, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_quote public.quotes; v_avaliacao jsonb; v_pendente public.approval_requests; v_request public.approval_requests; v_workflow uuid; v_valor numeric; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id; IF v_quote.id IS NULL THEN RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found'; END IF; IF NOT (public.pode_aprovar_comercial() OR v_quote.created_by = public.get_current_salesperson_id()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; v_avaliacao := public.comercial_desconto_avaliar(p_quote_i …",
+    "raises": [
+     "not_authenticated",
+     "orcamento_nao_encontrado: %",
+     "not_authorized"
+    ],
+    "tables": [
+     "approval_requests",
+     "quotes",
+     "v_pendente",
+     "v_quote",
+     "v_request"
+    ]
+   },
+   "comercial_desconto_decidir": {
+    "args": "p_request_id uuid, p_decisao text, p_comentario text DEFAULT NULL::text, p_margem_exibida numeric DEFAULT NULL::numeric, p_percentual_concedido numeric DEFAULT NULL::numeric",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_req public.approval_requests; v_resolved public.approval_requests; v_concedido numeric; v_valor numeric; v_desconto numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; SELECT * INTO v_req FROM public.approval_requests WHERE id = p_request_id; IF v_req.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_req.quote_id IS NULL THEN RAISE EXCEPTION 'request_sem_orcamento: %', p_request_id USING ERRCODE = 'check_violation'; END IF; v_resolved := public.decide_approval_request(p_request_id, p_decisao, p_comen …",
+    "raises": [
+     "not_authenticated",
+     "not_authorized",
+     "request_not_found",
+     "request_sem_orcamento: %"
+    ],
+    "tables": [
+     "approval_requests",
+     "audit_logs",
+     "quotes",
+     "v_req"
+    ]
+   },
+   "comercial_desconto_fila": {
+    "args": "p_status text DEFAULT 'pending'::text",
+    "returns": "TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT r.id, r.quote_id, COALESCE(q.quote_number, q.title) AS orcamento, COALESCE(q.client_name, r.deal_name) AS cliente, COALESCE(s.name, 'Vendedor nao identificado') AS vendedor, r.status, r.percentual_pedido, r.percentual_concedido, r.alcada_percentual, r.alcada_origem, r.original_value, r.requested_value, r.custo_total, r.margem_valor, r.margem_percentual, r.abaixo_de_2x_custo, r.justification, r.created_at, r.expires_at, ROUND(GREATEST(EXTRACT(EPOCH FROM (r.expires_at - now())) / 3600.0, 0), 2) AS horas_restantes, r.resolved_at FROM public.approval_requests r …",
+    "raises": [
+     "not_authorized"
+    ],
+    "tables": [
+     "approval_requests",
+     "quotes",
+     "salespeople"
+    ]
+   },
+   "quotes_trava_desconto_acima_da_alcada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_alcada record; v_aprovado numeric; BEGIN IF auth.uid() IS NULL THEN RETURN NEW; END IF; IF NEW.status = 'draft' THEN RETURN NEW; END IF; IF NEW.discount_percent IS NULL OR NEW.discount_percent <= 0 THEN RETURN NEW; END IF; SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(NEW.created_by); IF NEW.discount_percent <= v_alcada.percentual THEN RETURN NEW; END IF; SELECT MAX(percentual_concedido) INTO v_aprovado FROM public.approval_requests WHERE quote_id = NEW.id AND status = 'approved' AND percentual_concedido IS NOT NULL; IF v_aprovado IS NOT NULL AND NEW.discount_percent <= v_aprovado THEN RETURN NEW; END IF; RAISE EXCEPTION 'desconto_acima_da_alcada: % > % (%), abra o pe …",
+    "raises": [
+     "desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao"
+    ],
+    "tables": [
+     "approval_requests",
+     "comercial_alcada_vigente",
+     "v_alcada",
+     "v_aprovado"
+    ]
+   },
+   "comercial_desconto_avaliar_vendedor": {
+    "args": "p_quote_id uuid, p_percentual numeric",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.comercial_desconto_avaliar(p_quote_id, p_percentual, NULL, NULL) - 'custo_total' - 'margem_valor' - 'margem_percentual' - 'abaixo_de_2x_custo'",
+    "raises": [],
+    "tables": []
+   },
+   "fn_itens_do_orcamento_para_item": {
+    "args": "p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid DEFAULT NULL::uuid",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH itens AS ( SELECT it.item FROM public.orders o JOIN public.quotes q ON q.id = o.quote_id CROSS JOIN LATERAL jsonb_array_elements( CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]'::jsonb END ) AS it(item) WHERE o.id = p_order_id ), por_gifts AS ( SELECT item FROM itens WHERE p_gifts_item_id IS NOT NULL AND (item ->> 'gifts_item_id') ~ '^[0-9a-fA-F-]{36}$' AND (item ->> 'gifts_item_id')::uuid = p_gifts_item_id ), por_igual AS ( SELECT item FROM itens WHERE p_product_name IS NOT NULL AND item ->> 'product_name' = p_product_name AND (item ->> 'quantity') ~ '^\\s*[0-9]+(\\.[0-9]+)?\\s*$' AND ROUND((item ->> 'quantity')::numeric)::int = p_quantity AND ( p_unit_price IS NULL OR (i …",
+    "raises": [],
+    "tables": [
+     "LATERAL",
+     "itens",
+     "orders",
+     "por_gifts",
+     "por_igual",
+     "quotes"
+    ]
+   },
+   "tg_order_items_personalizacao_gifts": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_cand jsonb; v_snap jsonb; v_pers jsonb; v_tec text; v_loc text; v_vend uuid; v_motivo text; BEGIN v_cand := public.fn_itens_do_orcamento_para_item( NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id); IF jsonb_array_length(v_cand) = 1 THEN v_snap := v_cand -> 0; ELSE v_motivo := CASE WHEN jsonb_array_length(v_cand) = 0 THEN 'sem_correspondencia' ELSE 'ambiguo' END; END IF; IF v_snap IS NULL THEN IF NEW.personalizacao IS NULL AND jsonb_array_length(v_cand) > 0 THEN NEW.personalizacao := v_cand; END IF; SELECT o.salesperson_id INTO v_vend FROM public.orders o WHERE o.id = NEW.order_id; IF NOT EXISTS ( SELECT 1 FROM public.tasks t WHERE t.status = 'pending …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "orders",
+     "pares",
+     "tasks",
+     "v_tec",
+     "v_vend"
+    ]
+   },
+   "tg_supply_outbox_personalizacao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_item public.order_items%ROWTYPE; v_novo jsonb := '{}'::jsonb; BEGIN IF NEW.order_item_id IS NULL THEN RETURN NEW; END IF; SELECT * INTO v_item FROM public.order_items WHERE id = NEW.order_item_id; IF NOT FOUND THEN RETURN NEW; END IF; IF NULLIF(btrim(v_item.tecnica), '') IS NOT NULL THEN v_novo := v_novo || jsonb_build_object('tecnica', v_item.tecnica); END IF; IF NULLIF(btrim(v_item.color_name), '') IS NOT NULL THEN v_novo := v_novo || jsonb_build_object('cor', v_item.color_name); END IF; IF NULLIF(btrim(v_item.local_aplicacao), '') IS NOT NULL THEN v_novo := v_novo || jsonb_build_object('local', v_item.local_aplicacao); END IF; IF v_item.quantidade_personalizada IS NOT NULL THEN …",
+    "raises": [],
+    "tables": [
+     "order_items",
+     "v_item"
+    ]
+   },
+   "fn_email_corporativo": {
+    "args": "p_email text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN p_email IS NULL OR btrim(p_email) = '' THEN FALSE WHEN position('@' IN p_email) <= 1 THEN FALSE ELSE lower(split_part(p_email, '@', 2)) NOT IN ( 'gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.com.br', 'outlook.com', 'live.com', 'msn.com', 'yahoo.com', 'yahoo.com.br', 'ymail.com', 'bol.com.br', 'uol.com.br', 'terra.com.br', 'ig.com.br', 'globomail.com', 'globo.com', 'r7.com', 'zipmail.com.br', 'oi.com.br', 'icloud.com', 'me.com', 'aol.com', 'protonmail.com', 'proton.me', 'gmx.com', 'mail.com' ) END;",
+    "raises": [],
+    "tables": []
+   },
+   "fn_provisiona_comissao_do_pedido": {
+    "args": "p_pedido_id uuid",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_pedido public.orders%ROWTYPE; v_venda public.sales%ROWTYPE; v_closer uuid; v_base numeric; v_data date; v_rule_id uuid; v_percentual numeric; v_taxa numeric; v_reserva boolean := FALSE; v_is_activation boolean; v_motivo text; v_comissao_id uuid; v_sdr uuid; v_sdr_rule uuid; v_sdr_pct numeric; BEGIN SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id; IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN RETURN NULL; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NULL; END IF; SELECT s.* INTO v_venda FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id WHERE q.id = v_pedido.quote_id; IF v_venda.id IS NULL THEN …",
+    "raises": [],
+    "tables": [
+     "commissions",
+     "orders",
+     "private",
+     "quotes",
+     "sales",
+     "salespeople",
+     "v_comissao_id",
+     "v_pedido",
+     "v_rule_id",
+     "v_sdr_rule",
+     "v_taxa",
+     "v_venda"
+    ]
+   },
+   "tg_provisao_comissao_na_formalizacao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN RETURN NEW; END IF; PERFORM private.fn_provisiona_comissao_do_pedido(NEW.id); RETURN NEW; EXCEPTION WHEN OTHERS THEN RAISE WARNING 'provisao de comissao falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW"
+    ]
+   },
+   "fn_comissao_motivo_de_nao_firmar": {
+    "args": "p_comissao_id uuid",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_venda public.sales%ROWTYPE; v_pedido public.orders%ROWTYPE; v_quote public.quotes%ROWTYPE; v_email text; v_tem_compra boolean; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF; IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF; IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF; IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN …",
+    "raises": [],
+    "tables": [
+     "clients",
+     "commissions",
+     "orders",
+     "quotes",
+     "sales",
+     "supply_outbox",
+     "v_c",
+     "v_pedido",
+     "v_quote",
+     "v_venda"
+    ]
+   },
+   "fn_notifica_admins": {
+    "args": "p_tipo text, p_titulo text, p_mensagem text, p_url text, p_metadata jsonb",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_n integer := 0; BEGIN INSERT INTO public.notifications ( user_id, type, category, priority, title, message, icon, action_url, action_label, metadata ) SELECT ur.user_id, p_tipo, 'financeiro', 'high', p_titulo, p_mensagem, 'AlertTriangle', p_url, 'Ver comissões', COALESCE(p_metadata, '{}'::jsonb) FROM public.user_roles ur WHERE ur.role = 'admin'; GET DIAGNOSTICS v_n = ROW_COUNT; RETURN v_n; END;",
+    "raises": [],
+    "tables": [
+     "notifications",
+     "user_roles"
+    ]
+   },
+   "fn_alerta_comissao_sem_compra": {
+    "args": "p_comissao_id uuid",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_pedido public.orders%ROWTYPE; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN FALSE; END IF; IF v_c.alerta_financeiro_em IS NOT NULL AND v_c.alerta_financeiro_em > now() - interval '7 days' THEN RETURN FALSE; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; PERFORM private.fn_notifica_admins( 'comissao_sem_compra_ou_nf', 'Comissão parada: pedido sem compra nem NF', 'A comissão de R$ ' || to_char(v_c.commission_amount, 'FM999G999G990D00') || ' (pedido ' || COALESCE(v_pedido.order_number, v_c.pedido_id::text) || ')' || ' completou 15 dias sem compra nem nota fiscal. Ela …",
+    "raises": [],
+    "tables": [
+     "commissions",
+     "orders",
+     "v_c",
+     "v_pedido"
+    ]
+   },
+   "fn_confirma_comissoes_maduras": {
+    "args": "p_dias integer DEFAULT 15, p_agora timestamp with time zone DEFAULT now(",
+    "returns": "TABLE(firmadas integer, alertadas integer, travadas integer)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c record; v_motivo text; v_firmadas integer := 0; v_alertadas integer := 0; v_travadas integer := 0; BEGIN FOR v_c IN SELECT c.id FROM public.commissions c WHERE c.status = 'pending' AND c.firme_em IS NULL AND c.pedido_id IS NOT NULL AND c.fica_firme_em IS NOT NULL AND c.fica_firme_em <= p_agora ORDER BY c.fica_firme_em LOOP v_motivo := private.fn_comissao_motivo_de_nao_firmar(v_c.id); IF v_motivo IS NULL THEN UPDATE public.commissions SET status = 'approved', approved_at = COALESCE(approved_at, p_agora), firme_em = p_agora, confirmada_pelo_sistema = TRUE WHERE id = v_c.id AND status = 'pending' AND firme_em IS NULL; IF FOUND THEN v_firmadas := v_firmadas + 1; END IF; ELSIF v_motiv …",
+    "raises": [],
+    "tables": [
+     "commissions"
+    ]
+   },
+   "tg_estorno_comissao_no_cancelamento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_total integer := 0; BEGIN IF TG_TABLE_NAME = 'orders' THEN IF NEW.status <> 'cancelled' OR OLD.status = 'cancelled' THEN RETURN NEW; END IF; ELSE IF NOT ( (NEW.status IN ('cancelled', 'lost') OR NEW.deal_status::text IN ('lost', 'cancelled')) AND NOT (OLD.status IN ('cancelled', 'lost') OR OLD.deal_status::text IN ('lost', 'cancelled')) ) THEN RETURN NEW; END IF; END IF; FOR v_c IN SELECT * FROM public.commissions WHERE (TG_TABLE_NAME = 'orders' AND pedido_id = NEW.id) OR (TG_TABLE_NAME = 'sales' AND sale_id = NEW.id) LOOP IF v_c.status IN ('pending', 'approved') THEN UPDATE public.commissions SET status = 'cancelled', payment_notes = COALESCE(paymen …",
+    "raises": [],
+    "tables": [
+     "commissions"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -232320,8 +235044,88 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "comercial_alcada_definir",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_definir",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_definir",
+    "msg": "percentual_invalido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_desconto_checa_sobreposicao",
+    "msg": "alcada_vigencia_sobreposta",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_desconto_registra",
+    "msg": "alcada_nao_exclui: encerre a vigencia em vez de excluir",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_historico",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "comercial_condicao_casa",
     "msg": "operador de condicao desconhecido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_avaliar",
+    "msg": "percentual_invalido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_avaliar",
+    "msg": "orcamento_nao_encontrado: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "request_not_found",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_decidir",
+    "msg": "request_sem_orcamento: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_fila",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_solicitar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_solicitar",
+    "msg": "orcamento_nao_encontrado: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_desconto_solicitar",
+    "msg": "not_authorized",
     "src": "supabase/schema.sql"
    },
    {
@@ -232922,6 +235726,11 @@
    {
     "function": "purge_old_telemetry",
     "msg": "refusing to purge with retention < 7 days (got %)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "quotes_trava_desconto_acima_da_alcada",
+    "msg": "desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao",
     "src": "supabase/schema.sql"
    },
    {
@@ -237670,7 +240479,8 @@
       "compara:src/components/admin/AdminSystemStatus.tsx"
      ],
      "pendente": [
-      "compara:src/components/admin/AdminSystemStatus.tsx"
+      "compara:src/components/admin/AdminSystemStatus.tsx",
+      "compara:src/hooks/comercial/useAlcadaDesconto.ts"
      ],
      "inativo": [
       "compara:src/components/admin/AdminSystemStatus.tsx"
@@ -237766,6 +240576,7 @@
       "compara:src/pages/MinhasPremiacoes.tsx",
       "compara:src/pages/VendedorDashboard.tsx",
       "compara:src/pages/admin/AdminComercial.tsx",
+      "compara:src/pages/admin/AlcadaDesconto.tsx",
       "compara:supabase/functions/customer-success-360/index.ts",
       "compara:supabase/functions/revops-hub/index.ts",
       "escreve:src/components/sales/CreateSaleDialog.tsx",
@@ -238068,6 +240879,7 @@
       "compara:src/components/vendedor/VendedorBottomRow.tsx",
       "compara:src/hooks/cadences/useQuoteCadenceComparison.ts",
       "compara:src/hooks/useCommissions.ts",
+      "compara:src/lib/comissaoProvisoria.ts",
       "compara:src/lib/comissoesTotais.ts",
       "compara:src/lib/orderTracking/trackingState.ts",
       "compara:src/pages/AcompanhamentoPedidos.tsx",
@@ -238226,8 +241038,10 @@
       "compara:src/components/customer-success/cs360HubUtils.ts",
       "compara:src/hooks/useCommissionBonusAwards.ts",
       "compara:src/hooks/useCommissions.ts",
+      "compara:src/lib/comissaoProvisoria.ts",
       "compara:src/lib/comissoesTotais.ts",
       "compara:src/pages/AdminAuditoriaPremiacoes.tsx",
+      "compara:src/pages/AdminComissoes.tsx",
       "compara:src/pages/Comissoes.tsx",
       "compara:src/pages/MinhasPremiacoes.tsx",
       "compara:supabase/functions/revops-hub/index.ts",
@@ -238354,6 +241168,7 @@
      "rejected": [
       "compara:src/components/quotes/rejeicaoDeOrcamento.ts",
       "compara:src/components/security/PasswordResetApproval.tsx",
+      "compara:src/hooks/comercial/useAlcadaDesconto.ts",
       "compara:src/hooks/useQuotes.ts",
       "compara:src/pages/AdminSolicitacoesTitular.tsx",
       "compara:src/pages/ApprovalWorkflowsPage.tsx",
@@ -238410,6 +241225,7 @@
       "compara:src/hooks/cadences/useQuoteCadenceComparison.ts",
       "compara:src/hooks/cadences/useQuoteCadenceConversion.ts",
       "compara:src/hooks/cadences/useQuoteCadences.ts",
+      "compara:src/hooks/comercial/useAlcadaDesconto.ts",
       "compara:src/hooks/useCommissions.ts",
       "compara:src/hooks/useQuotes.ts",
       "compara:src/lib/comissoesTotais.ts",
@@ -239506,6 +242322,7 @@
    "has_role",
    "is_admin_or_manager",
    "is_authenticated",
+   "pode_aprovar_comercial",
    "pode_gerir_cadencias",
    "pode_gerir_politica_comercial",
    "user_owns_engagement_contact",
@@ -239802,7 +242619,8 @@
    "approval_requests": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())"
+     "authenticated: requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())",
+     "authenticated: pode_aprovar_comercial()"
     ],
     "INSERT": [
      "authenticated: requester_id = auth.uid()"
@@ -240724,6 +243542,24 @@
      "authenticated: is_admin_or_manager(auth.uid())",
      "authenticated: salesperson_id = ( SELECT s.id FROM public.salespeople s WHERE s.auth_user_id = auth.uid() LIMIT 1 )"
     ],
+    "DELETE": []
+   },
+   "comercial_alcada_desconto": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: true"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "comercial_alcada_desconto_historico": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: pode_aprovar_comercial()"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
     "DELETE": []
    },
    "comercial_dia_nao_util": {
@@ -245496,6 +248332,13 @@
     ]
    },
    {
+    "table": "comercial_alcada_desconto",
+    "issue": "front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
+    "files": [
+     "src/hooks/comercial/useAlcadaDesconto.ts"
+    ]
+   },
+   {
     "table": "status_transitions",
     "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
@@ -245936,6 +248779,9 @@
    "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
    "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
    "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
+   "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
+   "supabase/migrations/20261230210000_item_do_pedido_completo.sql",
+   "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -246021,6 +248867,20 @@
    "claim_winloss_outbox",
    "cleanup_expired_narrative_cache",
    "coaching_progress_by_salesperson",
+   "comercial_alcada_definir",
+   "comercial_alcada_desconto_checa_sobreposicao",
+   "comercial_alcada_desconto_registra",
+   "comercial_alcada_historico",
+   "comercial_alcada_listar",
+   "comercial_alcada_vigente",
+   "comercial_desconto_avaliar",
+   "comercial_desconto_avaliar_vendedor",
+   "comercial_desconto_decidir",
+   "comercial_desconto_fila",
+   "comercial_desconto_solicitar",
+   "comercial_desconto_workflow_id",
+   "comercial_horas_uteis_somar",
+   "comercial_orcamento_valor",
    "comercial_politica_nova_versao",
    "comercial_politica_publicar",
    "complete_agent_run",
@@ -246081,6 +248941,7 @@
    "fn_admin_security_definer_exposure",
    "fn_admin_wal_health",
    "fn_admin_web_vitals_p75",
+   "fn_alerta_comissao_sem_compra",
    "fn_apply_data_retention",
    "fn_auto_map_inbound_seller",
    "fn_backfill_orders_conversion_seq",
@@ -246088,14 +248949,19 @@
    "fn_check_slo_burn_rate",
    "fn_cleanup_stale_logs",
    "fn_cleanup_webhook_dedupe",
+   "fn_comissao_motivo_de_nao_firmar",
    "fn_commission_rate_for",
    "fn_commission_rates_for_salespeople",
+   "fn_confirma_comissoes_maduras",
    "fn_convert_quote_to_sale",
    "fn_csp_report_ingest",
    "fn_csp_reports_purge",
    "fn_gc_call_recording_ingest_jobs",
    "fn_get_orders_conversion_seq_last",
+   "fn_itens_do_orcamento_para_item",
    "fn_list_cron_jobs",
+   "fn_notifica_admins",
+   "fn_provisiona_comissao_do_pedido",
    "fn_purge_rollback_snapshots",
    "fn_quotes_inbound_ordering_guard",
    "fn_record_conversion_attempt",
@@ -246168,6 +249034,7 @@
    "initialize_totp",
    "is_admin_or_manager",
    "is_authenticated",
+   "is_coordenador_comercial",
    "is_country_blocked",
    "is_email_opted_out",
    "is_ip_blocked",
@@ -246201,6 +249068,7 @@
    "override_quote_approval_free_email",
    "pedido_prazo_registrar",
    "pick_step_variant",
+   "pode_aprovar_comercial",
    "pode_gerir_cadencias",
    "pode_gerir_politica_comercial",
    "post_internal_edge_job",
@@ -246214,6 +249082,7 @@
    "protect_pa_nudge_content",
    "purge_old_telemetry",
    "purge_telemetry_retention",
+   "quotes_trava_desconto_acima_da_alcada",
    "reassign_inactive_client_portfolio",
    "recompute_engagement_score",
    "record_email_opt_out",
@@ -246271,11 +249140,15 @@
    "sync_weekly_xp",
    "tg_auto_assign_lead_on_sale",
    "tg_credit_enqueue_from_order",
+   "tg_estorno_comissao_no_cancelamento",
+   "tg_order_items_personalizacao_gifts",
    "tg_order_items_sku_gifts",
    "tg_order_marca_primeira_venda",
+   "tg_provisao_comissao_na_formalizacao",
    "tg_quote_items_sku_gifts",
    "tg_sales_outbox_from_order",
    "tg_supply_enqueue_from_order_item",
+   "tg_supply_outbox_personalizacao",
    "tg_supply_outbox_produto_sku",
    "tg_webhook_outbox_from_approval",
    "tg_webhook_outbox_from_client",
@@ -257599,6 +260472,462 @@
     "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto_checa_sobreposicao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_alcada_desconto_registra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quotes_trava_desconto_acima_da_alcada",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_itens_do_orcamento_para_item",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_itens_do_orcamento_para_item",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_order_items_personalizacao_gifts",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_supply_outbox_personalizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230210000_item_do_pedido_completo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_email_corporativo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_provisiona_comissao_do_pedido",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_provisao_comissao_na_formalizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_comissao_motivo_de_nao_firmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_notifica_admins",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_alerta_comissao_sem_compra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.fn_confirma_comissoes_maduras",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_estorno_comissao_no_cancelamento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_provisiona_comissao_do_pedido",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_comissao_motivo_de_nao_firmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_confirma_comissoes_maduras",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_alerta_comissao_sem_compra",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_notifica_admins",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_email_corporativo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -259044,6 +262373,38 @@
     "object": "combo_tracking",
     "objkind": "table",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_alcada_desconto_historico",
+    "objkind": "table",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -265353,6 +268714,246 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_definir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_alerta_comissao_sem_compra",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_comissao_motivo_de_nao_firmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_confirma_comissoes_maduras",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_email_corporativo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_notifica_admins",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.fn_provisiona_comissao_do_pedido",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_historico",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_vigente",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_avaliar_vendedor",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_decidir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_fila",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_solicitar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_desconto_workflow_id",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_horas_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_orcamento_valor",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.compute_cohort_retention",
     "objkind": "function",
     "roles": "authenticated",
@@ -265380,6 +268981,22 @@
     "object": "private.compute_customer_health_v2",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_approval_request",
+    "objkind": "function",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -265513,6 +269130,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_coordenador_comercial",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.log_lead_stage_transition",
     "objkind": "function",
     "roles": "authenticated",
@@ -265604,6 +269237,22 @@
     "object": "private.notify_critical_winloss_pattern",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -272198,6 +275847,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
    }
   ],
@@ -273850,6 +277503,11 @@
     "created_at"
    ],
    "comercial_excecao_historico": [],
+   "comercial_alcada_desconto": [
+    "criado_em",
+    "criado_por"
+   ],
+   "comercial_alcada_desconto_historico": [],
    "ids": [],
    "pii_probe_leads": [],
    "pii_probe_events": [],
@@ -274120,6 +277778,11 @@
     "numeric(5,2)"
    ],
    [
+    "approval_requests",
+    "custo_total",
+    "numeric(15,2)"
+   ],
+   [
     "onboarding_journeys",
     "total_steps",
     "integer"
@@ -274228,6 +277891,11 @@
     "orders",
     "total",
     "numeric(12,2)"
+   ],
+   [
+    "order_items",
+    "total_price",
+    "numeric"
    ],
    [
     "integration_autotest_jobs",
@@ -275316,6 +278984,13 @@
    },
    {
     "kind": "rls",
+    "msg": "`comercial_alcada_desconto`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
+    "where": [
+     "src/hooks/comercial/useAlcadaDesconto.ts"
+    ]
+   },
+   {
+    "kind": "rls",
     "msg": "`status_transitions`: RLS ligado sem nenhuma política → só service_role acessa",
     "where": [
      "src/hooks/pipeline/moverEmMassaComContingencia.ts"
@@ -275838,7 +279513,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "17/436 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "17/438 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -283177,7 +286852,7 @@
   },
   "src/components/auth/ProtectedRoute.tsx": {
    "path": "src/components/auth/ProtectedRoute.tsx",
-   "lines": 95,
+   "lines": 109,
    "exports": [
     "function ProtectedRoute"
    ],
@@ -283192,6 +286867,9 @@
    ],
    "role_checks": [
     "role"
+   ],
+   "rule_comments": [
+    "* Admin, gestor ou Coordenador Comercial (decide desconto acima da alcada). */"
    ]
   },
   "src/components/auth/SessionIdleGuard.tsx": {
@@ -291359,7 +295037,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 513,
+   "lines": 514,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -291787,7 +295465,7 @@
   },
   "src/components/molecules/UserRoleBadge.tsx": {
    "path": "src/components/molecules/UserRoleBadge.tsx",
-   "lines": 67,
+   "lines": 68,
    "exports": [
     "const UserRoleBadge"
    ]
@@ -292122,9 +295800,20 @@
     "transition={{ delay: index * 0.04 }}"
    ]
   },
+  "src/components/orders/OrderItemsCard.test.tsx": {
+   "path": "src/components/orders/OrderItemsCard.test.tsx",
+   "lines": 51,
+   "is_test": true,
+   "tests": [
+    "OrderItemsCard",
+    "mostra cor, técnica, local e quantidade personalizada do item",
+    "não inventa personalização quando o orçamento não trouxe",
+    "mostra o estado vazio"
+   ]
+  },
   "src/components/orders/OrderItemsCard.tsx": {
    "path": "src/components/orders/OrderItemsCard.tsx",
-   "lines": 35,
+   "lines": 50,
    "exports": [
     "function OrderItemsCard"
    ]
@@ -299610,7 +303299,7 @@
   },
   "src/components/settings/PermissionRoleCards.tsx": {
    "path": "src/components/settings/PermissionRoleCards.tsx",
-   "lines": 122,
+   "lines": 123,
    "exports": [
     "const roleConfig",
     "const resourceLabels",
@@ -303111,7 +306800,7 @@
   },
   "src/hooks/useCommissions.ts": {
    "path": "src/hooks/useCommissions.ts",
-   "lines": 125,
+   "lines": 130,
    "exports": [
     "type CommissionStatus",
     "interface Commission",
@@ -307046,6 +310735,20 @@
     "50"
    ]
   },
+  "src/hooks/useQuotes.alcada.test.ts": {
+   "path": "src/hooks/useQuotes.alcada.test.ts",
+   "lines": 31,
+   "is_test": true,
+   "rule_comments": [
+    "* A trava de desconto do banco responde 42501 com `desconto_acima_da_alcada`."
+   ],
+   "tests": [
+    "ehDescontoAcimaDaAlcada",
+    "reconhece a recusa do gatilho de alcada",
+    "nao confunde outra negacao de permissao com a alcada",
+    "aguenta erro sem codigo, string solta e nulo"
+   ]
+  },
   "src/hooks/useQuotes.sincronizacao.guard.test.ts": {
    "path": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
    "lines": 53,
@@ -307062,7 +310765,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 464,
+   "lines": 506,
    "exports": [
     "interface Quote",
     "interface QuoteItem",
@@ -307071,6 +310774,7 @@
     "function useQuotes",
     "function useQuoteSummary",
     "function useCreateQuote",
+    "function ehDescontoAcimaDaAlcada",
     "function useUpdateQuoteStatus",
     "function useDeleteQuote",
     "function useDealsForQuotes",
@@ -307088,6 +310792,10 @@
     {
      "table": "quotes",
      "op": "insert,select"
+    },
+    {
+     "table": "quotes",
+     "op": "select"
     },
     {
      "table": "quotes",
@@ -307109,6 +310817,7 @@
    "table_cols": {
     "quotes": [
      "deleted_at",
+     "discount_percent",
      "id",
      "status",
      "total_value",
@@ -307129,10 +310838,12 @@
     "notify-quote-conversion"
    ],
    "errors": [
+    "Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto.",
     "Erro ao atualizar status",
     "Erro ao criar orçamento",
     "Erro ao excluir orçamento",
     "Escolha o motivo da rejeição",
+    "Orcamento acima da sua alcada: aguarde o Coordenador Comercial",
     "Registro alterado por outro usuário — dados atualizados"
    ],
    "status_values": [
@@ -307199,6 +310910,7 @@
    ],
    "rule_comments": [
     "sem limite, o teto de 1000 linhas do PostgREST truncava silencioso.",
+    "Agora o pedido ao Coordenador Comercial (prazo de 2h uteis, calculado no",
     "a negócio SEMPRE terminava em erro vermelho na tela — embora a",
     "A função no banco cuida de: lock, idempotência, autorização, validação"
    ],
@@ -307210,6 +310922,13 @@
     "useDeleteQuote",
     "useDealsForQuotes",
     "useConvertQuoteToSale"
+   ],
+   "calc_fns": [
+    {
+     "name": "ehDescontoAcimaDaAlcada",
+     "params": "err: unknown",
+     "body": "const e = err as { code?: string; message?: string } | null | undefined; return e?.code === '42501' && (e.message ?? '').includes('desconto_acima_da_alcada');"
+    }
    ],
    "temporal": [
     "return diff <= 3 * 24 * 60 * 60 * 1000; // ≤ 3 days (including expired)"
@@ -308973,7 +312692,7 @@
   },
   "src/hooks/useUserRoles.ts": {
    "path": "src/hooks/useUserRoles.ts",
-   "lines": 205,
+   "lines": 207,
    "exports": [
     "type AppRole",
     "interface UserRole",
@@ -309072,7 +312791,7 @@
    ],
    "rule_comments": [
     "A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só",
-    "Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin."
+    "Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada."
    ],
    "hooks": [
     "useUserRoles"
@@ -314591,6 +318310,96 @@
    "pagination": [
     "1000",
     "500"
+   ]
+  },
+  "src/hooks/comercial/useAlcadaDesconto.ts": {
+   "path": "src/hooks/comercial/useAlcadaDesconto.ts",
+   "lines": 296,
+   "exports": [
+    "interface AlcadaVigente",
+    "interface AlcadaLinha",
+    "interface AlcadaHistoricoLinha",
+    "interface FilaDescontoLinha",
+    "interface AvaliacaoDesconto",
+    "function useAlcadasVigentes",
+    "function useHistoricoAlcada",
+    "function useDefinirAlcada",
+    "function useEncerrarAlcada",
+    "function useFilaDesconto",
+    "function useSolicitarDesconto",
+    "function useDecidirDesconto",
+    "function useAvaliarDescontoVendedor"
+   ],
+   "tables": [
+    {
+     "table": "comercial_alcada_desconto",
+     "op": "select"
+    },
+    {
+     "table": "comercial_alcada_desconto",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "comercial_alcada_desconto": [
+     "criado_em",
+     "criado_por",
+     "id",
+     "motivo",
+     "percentual",
+     "salesperson_id",
+     "vigencia_fim",
+     "vigencia_inicio"
+    ]
+   },
+   "rpc": [
+    "comercial_alcada_definir",
+    "comercial_alcada_historico",
+    "comercial_desconto_avaliar_vendedor",
+    "comercial_desconto_decidir",
+    "comercial_desconto_fila",
+    "comercial_desconto_solicitar"
+   ],
+   "errors": [
+    "Decisao nao registrada: ${error instanceof Error ? error.message : String(error)}",
+    "Nao foi possivel encerrar: ${error instanceof Error ? error.message : String(error)}",
+    "Nao foi possivel pedir aprovacao: ${error instanceof Error ? error.message : String(error)}",
+    "Resposta inesperada do servidor"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "approved",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "rejected",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* Alcada de desconto (TAREFA do coordenador 14/12/2026).",
+    "le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do",
+    "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui."
+   ],
+   "hooks": [
+    "useAlcadasVigentes",
+    "useHistoricoAlcada",
+    "useDefinirAlcada",
+    "useEncerrarAlcada",
+    "useFilaDesconto",
+    "useSolicitarDesconto",
+    "useDecidirDesconto",
+    "useAvaliarDescontoVendedor"
+   ],
+   "percents": [
+    "* le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do"
    ]
   },
   "src/hooks/comercial/useComercialPoliticas.test.ts": {
@@ -320621,7 +324430,7 @@
   },
   "src/hooks/orders/useOrder.ts": {
    "path": "src/hooks/orders/useOrder.ts",
-   "lines": 93,
+   "lines": 100,
    "exports": [
     "interface OrderRow",
     "interface OrderItemRow",
@@ -328868,6 +332677,37 @@
    ],
    "doc": "Triagem das linhas lidas antes de gravar cadastro (etapas 129 e 130). O leitor de CSV garante que a coluna certa foi para o campo certo; esta triagem garante que o conteúdo faz sentido. Nada valida e-mail no caminho de gravação — a ponte `publish-client-to-singu` repassa o valor como veio (index.ts: …"
   },
+  "src/lib/comissaoProvisoria.test.ts": {
+   "path": "src/lib/comissaoProvisoria.test.ts",
+   "lines": 51,
+   "is_test": true,
+   "tests": [
+    "rotuloProvisao",
+    "marca como provisória enquanto nao virou firme",
+    "marca como firme quando o servidor carimbou firme_em",
+    "nao rotula provisao em comissao paga ou cancelada",
+    "comissao antiga sem as datas novas continua neutra"
+   ]
+  },
+  "src/lib/comissaoProvisoria.ts": {
+   "path": "src/lib/comissaoProvisoria.ts",
+   "lines": 24,
+   "exports": [
+    "const rotuloProvisao"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "paid",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "cancelled",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/lib/comissoesTotais.test.ts": {
    "path": "src/lib/comissoesTotais.test.ts",
    "lines": 34,
@@ -332926,7 +336766,7 @@
   },
   "src/pages/AdminComissoes.tsx": {
    "path": "src/pages/AdminComissoes.tsx",
-   "lines": 500,
+   "lines": 522,
    "exports": [
     "function AdminComissoes"
    ],
@@ -332949,6 +336789,11 @@
     {
      "field": "status",
      "value": "approved",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "paid",
      "kind": "compara"
     }
    ]
@@ -333850,7 +337695,7 @@
   },
   "src/pages/Comissoes.tsx": {
    "path": "src/pages/Comissoes.tsx",
-   "lines": 295,
+   "lines": 306,
    "exports": [
     "function Comissoes"
    ],
@@ -333868,6 +337713,11 @@
     {
      "field": "status",
      "value": "pending",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "paid",
      "kind": "compara"
     }
    ],
@@ -336842,6 +340692,40 @@
    ],
    "doc": "AdminWebVitalsPage — QUAL-01 Consome fn_admin_web_vitals_p75() e destaca métricas P75 acima do budget (LCP > 2.5s, CLS > 0.1, INP > 200ms). Agrupa por rota + device."
   },
+  "src/pages/admin/AlcadaDesconto.tsx": {
+   "path": "src/pages/admin/AlcadaDesconto.tsx",
+   "lines": 453,
+   "exports": [
+    "function AlcadaDesconto"
+   ],
+   "html_constraints": [
+    {
+     "field": "percentual",
+     "rules": "type=number, min=0, max=100, step=0.5"
+    },
+    {
+     "field": "inicio",
+     "rules": "type=date"
+    },
+    {
+     "field": "fim",
+     "rules": "type=date"
+    }
+   ],
+   "params": [
+    {
+     "name": "PADRAO_DO_DONO",
+     "value": "10"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/pages/admin/RaceArenaAdmin.tsx": {
    "path": "src/pages/admin/RaceArenaAdmin.tsx",
    "lines": 95,
@@ -336909,7 +340793,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1293,
+   "lines": 1307,
    "exports": [
     "function AppRoutes"
    ],
@@ -337989,6 +341873,12 @@
      "roles": []
     },
     {
+     "path": "/admin/alcada-desconto",
+     "component": "ComercialApprover",
+     "guard": "",
+     "roles": []
+    },
+    {
      "path": "/usage-analytics",
      "component": "Admin",
      "guard": "",
@@ -338094,15 +341984,17 @@
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
+    "ProtectedRoute",
     "ProtectedRoute"
    ],
    "rule_comments": [
-    "Regra comercial (frete, prazo): gestor e Coordenador Comercial."
+    "Regra comercial (frete, prazo): gestor e Coordenador Comercial.",
+    "Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto)."
    ]
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 400,
+   "lines": 403,
    "exports": [
     "const Index",
     "const Auth",
@@ -364350,6 +368242,31 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql": {
+   "path": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
+   "lines": 1067,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261230210000_item_do_pedido_completo.sql": {
+   "path": "supabase/migrations/20261230210000_item_do_pedido_completo.sql",
+   "lines": 367,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261230220000_papel_coordenador_comercial.sql": {
+   "path": "supabase/migrations/20261230220000_papel_coordenador_comercial.sql",
+   "lines": 10
+  },
+  "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql": {
+   "path": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
+   "lines": 647,
+   "temporal": [
+    "IF v_c.alerta_financeiro_em IS NOT NULL AND v_c.alerta_financeiro_em > now() - interval '7 days' THEN",
+    "fica_firme_em = o.created_at + interval '15 days'",
+    "fica_firme_em = v_pedido.created_at + interval '15 days'",
+    "v_pedido.id, v_pedido.created_at + interval '15 days'"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -366720,10 +370637,67 @@
   }
  },
  "git": {
-  "sha": "75371ba77b8b58b3c0bbed5483b3416c06bb78f1",
+  "sha": "846ed086058cac344a425b225bcc8314825054e4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "846ed08",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "src/hooks/useCommissions.ts",
+     "src/lib/comissaoProvisoria.test.ts",
+     "src/lib/comissaoProvisoria.ts",
+     "src/pages/AdminComissoes.tsx",
+     "src/pages/Comissoes.tsx",
+     "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "4e8c935",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)",
+    "files": [
+     "docs/integracoes/outbox-kit-champions.md",
+     "src/components/orders/OrderItemsCard.test.tsx",
+     "src/components/orders/OrderItemsCard.tsx",
+     "src/hooks/orders/useOrder.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261230210000_item_do_pedido_completo.sql",
+     "supabase/migrations/20261230220000_papel_coordenador_comercial.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "8220d5c",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)",
+    "files": [
+     "src/components/auth/ProtectedRoute.tsx",
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/components/molecules/UserRoleBadge.tsx",
+     "src/components/settings/PermissionRoleCards.tsx",
+     "src/components/settings/RoleManagement.tsx",
+     "src/hooks/comercial/useAlcadaDesconto.ts",
+     "src/hooks/useQuotes.alcada.test.ts",
+     "src/hooks/useQuotes.ts",
+     "src/hooks/useUserRoles.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/admin/AlcadaDesconto.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "supabase/migrations/20261230160000_papel_coordenador_comercial.sql",
+     "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "75371ba",
     "date": "2026-12-15",
@@ -367115,56 +371089,56 @@
      "src/hooks/voice/transcricaoNoServidor.test.ts",
      "src/hooks/voice/transcricaoNoServidor.ts"
     ]
-   },
-   {
-    "sha": "22e5719",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(relatorios): comparativo com o periodo anterior sem crescimento inventado (#1513)",
-    "files": [
-     "src/components/analytics/ComparativoPeriodoCard.tsx",
-     "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
-     "src/hooks/analytics/useHistoricalBenchmark.ts"
-    ]
-   },
-   {
-    "sha": "51d9111",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "chore(lint): baixa o ratchet de warnings de 135 para 131",
-    "files": [
-     "src/components/activities/EmojiParticles.tsx",
-     "src/components/signature/statusBadge.tsx",
-     "src/lib/sdrExport.ts",
-     "src/pages/AssinaturaDigital.tsx",
-     "src/pages/MetasAtividades.tsx",
-     "src/pages/SDRDashboard.tsx",
-     "tests/e2e/helpers/quote-to-sale-helpers.ts"
-    ]
-   },
-   {
-    "sha": "ae36fea",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)",
-    "files": [
-     "scripts/input-validation-lint-allowlist.txt",
-     "supabase/functions/webauthn/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    6
+    9
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    5
+   ],
+   [
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    3
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    3
    ],
    [
     "supabase/functions/analyze-win-loss/index.ts",
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
+    2
+   ],
+   [
+    "src/components/molecules/UserRoleBadge.tsx",
+    2
+   ],
+   [
+    "src/components/settings/PermissionRoleCards.tsx",
+    2
+   ],
+   [
+    "src/components/settings/RoleManagement.tsx",
+    2
+   ],
+   [
+    "src/hooks/useUserRoles.ts",
+    2
+   ],
+   [
+    "src/routes/lazyPages.ts",
+    2
    ],
    [
     "inventario/estado/rotas.json",
@@ -367187,14 +371161,6 @@
     2
    ],
    [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    2
-   ],
-   [
-    "src/routes/AppRoutes.tsx",
-    2
-   ],
-   [
     "supabase/functions/analyze-win-loss/decide-caller.test.ts",
     2
    ],
@@ -367204,34 +371170,6 @@
    ],
    [
     "supabase/functions/mine-win-loss-patterns/index.ts",
-    2
-   ],
-   [
-    "src/components/activities/EmojiParticles.tsx",
-    2
-   ],
-   [
-    "src/components/analytics/ComparativoPeriodoCard.tsx",
-    2
-   ],
-   [
-    "src/components/multichannel/ProviderConnectionDialog.tsx",
-    2
-   ],
-   [
-    "src/components/pipeline/PipelineBoard.tsx",
-    2
-   ],
-   [
-    "src/hooks/useBulkTransitionSales.ts",
-    2
-   ],
-   [
-    "src/hooks/voice/transcricaoNoServidor.test.ts",
-    2
-   ],
-   [
-    "src/pages/AssinaturaDigital.tsx",
     2
    ]
   ]

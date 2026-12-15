@@ -120,6 +120,7 @@
 | public.commission_bonus_awards | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.commission_bonuses | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.commission_rules | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
+| public.commissions | pedido_id | public.orders | id | SET NULL | NO ACTION |
 | public.commissions | rule_id | public.commission_rules | id | SET NULL | NO ACTION |
 | public.commissions | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.commissions | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
@@ -247,6 +248,8 @@
 | public.orders | salesperson_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.outbound_messages | enrollment_id | public.sequence_enrollments | id | SET NULL | NO ACTION |
 | public.outbound_messages | step_id | public.sequence_steps | id | SET NULL | NO ACTION |
+| public.outbox_entregas | destino | public.evento_destinos | nome | NO ACTION | NO ACTION |
+| public.outbox_entregas | evento_id | public.outbox | evento_id | NO ACTION | NO ACTION |
 | public.page_analytics | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.password_history | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.password_reset_requests | user_id | auth.users | id | SET NULL | NO ACTION |
