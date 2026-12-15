@@ -30,6 +30,10 @@ interface TransactionalEmailPayload {
   html?: string;
   text?: string;
   purpose: EmailPurpose;
+  /** Resposta vai para o vendedor. O envio continua no domínio verificado. */
+  replyTo?: string;
+  /** Nome do vendedor no cabeçalho De:, para o cliente saber quem escreveu. */
+  fromName?: string;
 }
 
 interface PreparedEmail {
@@ -71,6 +75,15 @@ function parsePayload(value: unknown): TransactionalEmailPayload | null {
   const html = readBody(raw.html);
   const text = readBody(raw.text);
   const purpose = raw.purpose ?? "transactional";
+  const replyTo = raw.replyTo === undefined
+    ? undefined
+    : (isValidEmail(raw.replyTo) ? raw.replyTo.trim().toLowerCase() : null);
+  const fromName = raw.fromName === undefined
+    ? undefined
+    : (typeof raw.fromName === "string" && raw.fromName.trim().length > 0 &&
+        raw.fromName.trim().length <= 80 && !/[<>\r\n]/.test(raw.fromName)
+      ? raw.fromName.trim()
+      : null);
 
   if (
     !to || !subject || subject.length > MAX_SUBJECT_LENGTH ||
@@ -78,12 +91,13 @@ function parsePayload(value: unknown): TransactionalEmailPayload | null {
     (!html && !text) ||
     (raw.html !== undefined && !html) ||
     (raw.text !== undefined && !text) ||
+    replyTo === null || fromName === null ||
     (purpose !== "transactional" && purpose !== "outreach")
   ) {
     return null;
   }
 
-  return { to, subject, html, text, purpose };
+  return { to, subject, html, text, purpose, replyTo, fromName };
 }
 
 async function isAuthorizedDirectSender(
@@ -232,6 +246,13 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
     return json({ ok: false, error: "direct_transactional_send_forbidden" }, 403, cors);
   }
 
+  // `reply_to` e `from` com nome só no fluxo comercial: usuário autenticado só
+  // alcança o fluxo comercial (ver acima), então nenhum deles sai daqui para o
+  // caminho transacional interno.
+  if (payload.purpose === "transactional" && (payload.replyTo || payload.fromName)) {
+    return json({ ok: false, error: "invalid_payload" }, 400, cors);
+  }
+
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("BULK_EMAIL_FROM");
   if (!resendApiKey || !from || /[\r\n]/.test(from)) {
@@ -273,6 +294,13 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
     return json({ ok: false, error: "recipient_opted_out" }, 409, cors);
   }
 
+  // O domínio verificado continua sendo o remetente (Resend não envia por
+  // caixa arbitrária); o nome e a resposta são do vendedor, então o cliente
+  // responde para quem escreveu.
+  const fromHeader = payload.fromName && !/[<>\r\n]/.test(payload.fromName)
+    ? `${payload.fromName} <${from}>`
+    : from;
+
   let providerResponse: Response;
   try {
     providerResponse = await fetchWithTrace(
@@ -285,9 +313,10 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
           ...(prepared.headers ?? {}),
         },
         body: JSON.stringify({
-          from,
+          from: fromHeader,
           to: [payload.to],
           subject: payload.subject,
+          ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
           ...(prepared.html ? { html: prepared.html } : {}),
           ...(prepared.text ? { text: prepared.text } : {}),
         }),
