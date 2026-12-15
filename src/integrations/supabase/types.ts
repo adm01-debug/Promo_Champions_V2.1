@@ -5243,7 +5243,6 @@ export type Database = {
           data: string
           motivo: string
           origem: string
-=======
       comercial_alcada_desconto: {
         Row: {
           criado_em: string
@@ -5254,7 +5253,7 @@ export type Database = {
           salesperson_id: string | null
           vigencia_fim: string | null
           vigencia_inicio: string
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
+
         }
         ComputedFields: never
         Insert: {
@@ -5271,7 +5270,6 @@ export type Database = {
           origem?: string
         }
         Relationships: []
-=======
           criado_por?: string | null
           id?: string
           motivo?: string | null
@@ -5343,7 +5341,7 @@ export type Database = {
         }
         Relationships: []
 
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
+
       }
       commercial_approval_requests: {
         Row: {
@@ -27826,9 +27824,8 @@ export type Database = {
         | "note"
 <<<<<<< HEAD
       app_role: "admin" | "coordenador_comercial" | "manager" | "salesperson"
-=======
       app_role: "admin" | "manager" | "coordenador_comercial" | "salesperson"
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
+
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -28036,9 +28033,8 @@ export const Constants = {
       ],
 <<<<<<< HEAD
       app_role: ["admin", "coordenador_comercial", "manager", "salesperson"],
-=======
       app_role: ["admin", "manager", "coordenador_comercial", "salesperson"],
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
+
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [

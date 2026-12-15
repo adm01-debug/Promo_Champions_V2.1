@@ -29393,7 +29393,7 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
--- 14. GRANTS (1812)
+-- 14. GRANTS (1746)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;

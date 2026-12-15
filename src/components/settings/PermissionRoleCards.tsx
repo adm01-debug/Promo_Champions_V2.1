@@ -1,11 +1,7 @@
+import { Crown, Target, UserCheck, Users } from 'lucide-react';
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { AppRole } from '@/hooks/useUserRoles';
-<<<<<<< HEAD
-import { Crown, Target, UserCheck, Users } from 'lucide-react';
-=======
-import { BadgePercent, Crown, UserCheck, Users } from 'lucide-react';
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
 
 interface RoleConfig {
   label: string;
@@ -29,15 +25,9 @@ export const roleConfig: Record<AppRole, RoleConfig> = {
   },
   coordenador_comercial: {
     label: 'Coordenador Comercial',
-<<<<<<< HEAD
     icon: <Target className="h-4 w-4" />,
     color: 'bg-accent text-accent-foreground',
-    description: 'Gere a regra comercial de frete e prazo',
-=======
-    icon: <BadgePercent className="h-4 w-4" />,
-    color: 'bg-success text-success-foreground',
-    description: 'Decide desconto acima da alcada do vendedor',
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
+    description: 'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
   salesperson: {
     label: 'Vendedor',

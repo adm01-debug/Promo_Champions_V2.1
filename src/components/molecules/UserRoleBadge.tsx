@@ -1,11 +1,7 @@
+import { Crown, ShieldCheck, User, Loader2, Target } from 'lucide-react';
 import React, { memo } from 'react';
 import { useUserRoles, AppRole } from '@/hooks/useUserRoles';
 import { Badge } from '@/components/ui/badge';
-<<<<<<< HEAD
-import { Crown, ShieldCheck, User, Loader2, Target } from 'lucide-react';
-=======
-import { Crown, ShieldCheck, User, BadgePercent, Loader2 } from 'lucide-react';
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const roleConfig: Record<
@@ -26,15 +22,9 @@ const roleConfig: Record<
   },
   coordenador_comercial: {
     label: 'Coordenador Comercial',
-<<<<<<< HEAD
     icon: Target,
     color: 'bg-success/20 text-success border-success/30',
-    description: 'Gere a regra comercial de frete e prazo',
-=======
-    icon: BadgePercent,
-    color: 'bg-success/20 text-success border-success/30',
-    description: 'Decide desconto acima da alcada do vendedor',
->>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
+    description: 'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
   salesperson: {
     label: 'Vendedor',
