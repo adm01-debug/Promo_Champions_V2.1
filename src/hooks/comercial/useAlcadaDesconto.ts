@@ -3,6 +3,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 /**
+ * `supabase.rpc` devolve `Json` e as RPCs de alcada respondem objeto. Falha de forma
+ * explicita em vez de `as unknown as T`, que o lint do repo barra.
+ */
+function lerRespostaRpc<T extends object>(data: unknown): T {
+  if (data === null || typeof data !== 'object') {
+    throw new Error('Resposta inesperada do servidor');
+  }
+  return data as T;
+}
+
+/**
  * Alcada de desconto (TAREFA do coordenador 14/12/2026).
  *
  * Quem manda e o banco: `comercial_alcada_*` e `comercial_desconto_*`. O front so
@@ -203,10 +214,10 @@ export function useSolicitarDesconto() {
         p_valor_original: input.valorOriginal ?? undefined,
       });
       if (error) throw error;
-      return data as unknown as {
+      return lerRespostaRpc<{
         status: string;
         request_id?: string;
-      } & AvaliacaoDesconto;
+      } & AvaliacaoDesconto>(data);
     },
     onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['alcada-desconto'] });
@@ -242,13 +253,13 @@ export function useDecidirDesconto() {
         p_percentual_concedido: input.percentualConcedido ?? undefined,
       });
       if (error) throw error;
-      return data as unknown as {
+      return lerRespostaRpc<{
         request_id: string;
         status: string;
         quote_id: string | null;
         percentual_concedido: number | null;
         abaixo_de_2x_custo: boolean | null;
-      };
+      }>(data);
     },
     onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['alcada-desconto'] });
@@ -278,7 +289,7 @@ export function useAvaliarDescontoVendedor() {
         p_percentual: input.percentual,
       });
       if (error) throw error;
-      return data as unknown as AvaliacaoDesconto;
+      return lerRespostaRpc<AvaliacaoDesconto>(data);
     },
   });
 }
