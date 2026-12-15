@@ -16,6 +16,7 @@
 // vez de recriar o cadastro paralelo silenciosamente.
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import {
   getUserClient,
   requireAdmin,
@@ -40,13 +41,6 @@ interface PublishResult {
   ok: boolean;
   status: number;
   error?: string;
-}
-
-function json(req: Request, status: number, payload: unknown): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-  });
 }
 
 function normalize(raw: unknown): IncomingClient | null {
@@ -123,50 +117,59 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
     return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   }
   if (req.method !== "POST") {
-    return json(req, 405, { success: false, error: "method_not_allowed" });
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
+      status: 405,
+      requestId: ctx.requestId,
+    });
   }
 
   let auth: AuthenticatedContext;
   try {
     auth = await getUserClient(req);
   } catch {
-    return json(req, 401, { success: false, error: "unauthorized" });
+    return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
   }
   try {
     await requireAdmin(auth);
   } catch {
-    return json(req, 403, { success: false, error: "forbidden" });
+    return errorEnvelope("FORBIDDEN", "forbidden", { requestId: ctx.requestId });
   }
 
   const baseUrl = (Deno.env.get("SINGU_API_URL") ?? "").replace(/\/+$/, "");
   const apiKey = Deno.env.get("SINGU_API_KEY") ?? "";
   if (!baseUrl || !apiKey) {
     logWithRequestId("warn", "publish-client-to-singu", ctx.requestId, "singu_not_configured");
-    return json(req, 503, {
-      success: false,
-      error: "singu_not_configured",
-      message: "Cadastro oficial de clientes e o Singu. Configure SINGU_API_URL e SINGU_API_KEY.",
-    });
+    return errorEnvelope(
+      "INTERNAL_ERROR",
+      "Cadastro oficial de clientes e o Singu. Configure SINGU_API_URL e SINGU_API_KEY.",
+      { status: 503, requestId: ctx.requestId, details: { error: "singu_not_configured" } },
+    );
   }
 
   let rawBody: unknown;
   try {
     rawBody = await req.json();
   } catch {
-    return json(req, 400, { success: false, error: "invalid_json" });
+    return errorEnvelope("BAD_REQUEST", "invalid_json", { requestId: ctx.requestId });
   }
   const rawList = (rawBody as { records?: unknown })?.records;
   if (!Array.isArray(rawList) || rawList.length === 0) {
-    return json(req, 400, { success: false, error: "records_required" });
+    return errorEnvelope("BAD_REQUEST", "records_required", { requestId: ctx.requestId });
   }
   if (rawList.length > MAX_RECORDS) {
-    return json(req, 400, { success: false, error: "too_many_records", max: MAX_RECORDS });
+    return errorEnvelope("BAD_REQUEST", "too_many_records", {
+      requestId: ctx.requestId,
+      details: { max: MAX_RECORDS },
+    });
   }
 
   const clients = rawList.map(normalize).filter((c): c is IncomingClient => c !== null);
   const skipped = rawList.length - clients.length;
   if (clients.length === 0) {
-    return json(req, 400, { success: false, error: "no_valid_records", skipped });
+    return errorEnvelope("BAD_REQUEST", "no_valid_records", {
+      requestId: ctx.requestId,
+      details: { skipped },
+    });
   }
 
   const results = await mapWithConcurrency(clients, CONCURRENCY, (c) =>
@@ -183,13 +186,24 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
     auth.userId,
   );
 
-  const status = failed.length === 0 ? 200 : failed.length === results.length ? 502 : 207;
-  return json(req, status, {
-    success: failed.length === 0,
-    total: results.length,
-    published: results.length - failed.length,
-    failed: failed.length,
-    skipped,
-    failures: failed.slice(0, 20),
-  });
+  if (results.length > 0 && failed.length === results.length) {
+    return errorEnvelope("UPSTREAM_ERROR", "singu_rejected_all", {
+      requestId: ctx.requestId,
+      details: { total: results.length, failures: failed.slice(0, 20) },
+    });
+  }
+
+  // 207 (Partial Content) nao tem codigo de erro no envelope: o sucesso
+  // parcial vai em `data`, com a lista de falhas.
+  return jsonResponse(
+    {
+      success: failed.length === 0,
+      total: results.length,
+      published: results.length - failed.length,
+      failed: failed.length,
+      skipped,
+      failures: failed.slice(0, 20),
+    },
+    { status: failed.length === 0 ? 200 : 207, requestId: ctx.requestId },
+  );
 }));
