@@ -12300,31 +12300,52 @@ export type Database = {
       }
       order_items: {
         Row: {
+          color_name: string | null
           created_at: string
+          gifts_item_id: string | null
           id: string
+          local_aplicacao: string | null
           order_id: string
+          personalizacao: Json | null
           product_name: string
+          quantidade_personalizada: number | null
           quantity: number
           sku: string | null
+          tecnica: string | null
+          total_price: number | null
           unit_price: number
         }
         ComputedFields: never
         Insert: {
+          color_name?: string | null
           created_at?: string
+          gifts_item_id?: string | null
           id?: string
+          local_aplicacao?: string | null
           order_id: string
+          personalizacao?: Json | null
           product_name: string
+          quantidade_personalizada?: number | null
           quantity?: number
           sku?: string | null
+          tecnica?: string | null
+          total_price?: number | null
           unit_price?: number
         }
         Update: {
+          color_name?: string | null
           created_at?: string
+          gifts_item_id?: string | null
           id?: string
+          local_aplicacao?: string | null
           order_id?: string
+          personalizacao?: Json | null
           product_name?: string
+          quantidade_personalizada?: number | null
           quantity?: number
           sku?: string | null
+          tecnica?: string | null
+          total_price?: number | null
           unit_price?: number
         }
         Relationships: [

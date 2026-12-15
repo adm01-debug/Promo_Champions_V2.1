@@ -155,7 +155,11 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 4. TABELAS (429)
+=======
+-- 4. TABELAS (422)
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null,
@@ -2873,7 +2877,18 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "quantity" integer default 1 not null,
     "unit_price" numeric(12,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null,
+<<<<<<< HEAD
     "sku" text
+=======
+    "sku" text,
+    "color_name" text,
+    "tecnica" text,
+    "local_aplicacao" text,
+    "quantidade_personalizada" integer,
+    "personalizacao" jsonb,
+    "gifts_item_id" uuid,
+    "total_price" numeric
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 );
 CREATE TABLE IF NOT EXISTS public.order_status_events (
     "id" uuid default gen_random_uuid() not null,
@@ -6696,7 +6711,11 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 7. INDICES (914)
+=======
+-- 7. INDICES (911)
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 -- ==========================================================
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
@@ -7614,7 +7633,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 8. FUNCOES (488)
+=======
+-- 8. FUNCOES (466)
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -20795,6 +20818,7 @@ BEGIN
 END;
 $function$;
 
+<<<<<<< HEAD
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -20828,6 +20852,8 @@ BEGIN
     'prioridade', COALESCE(v_aval.resultado->>'prioridade', 'normal'));
 END;
 $function$;
+=======
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 CREATE OR REPLACE FUNCTION public.pick_step_variant(_step_id uuid)
  RETURNS TABLE(variant_id uuid, label text, subject text, body text)
  LANGUAGE plpgsql
@@ -27159,7 +27185,11 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 11. TRIGGERS (323)
+=======
+-- 11. TRIGGERS (316)
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -27912,7 +27942,11 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 13. POLICIES (1076)
+=======
+-- 13. POLICIES (1055)
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 -- ==========================================================
 CREATE POLICY "calendario_feriado_select" ON public.calendario_feriado AS PERMISSIVE FOR SELECT TO authenticated USING (true);
 CREATE POLICY "calendario_feriado_write" ON public.calendario_feriado AS PERMISSIVE FOR ALL TO authenticated USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
@@ -29393,7 +29427,11 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 14. GRANTS (1746)
+=======
+-- 14. GRANTS (1718)
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -29497,8 +29535,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_tasks TO 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_tasks TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO service_role;
+<<<<<<< HEAD
 GRANT SELECT ON TABLE public.calendario_feriado TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.calendario_feriado TO service_role;
+=======
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_coaching_scorecards TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_coaching_scorecards TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_conversation_metrics TO authenticated;
@@ -29581,6 +29622,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.collectible_badge
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO service_role;
+<<<<<<< HEAD
 GRANT SELECT, INSERT, UPDATE ON TABLE public.comercial_excecao TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao TO service_role;
 GRANT SELECT ON TABLE public.comercial_excecao_historico TO authenticated;
@@ -29593,6 +29635,8 @@ GRANT SELECT, INSERT ON TABLE public.comercial_politica_avaliacao TO authenticat
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_avaliacao TO service_role;
 GRANT SELECT ON TABLE public.comercial_politica_versao TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_versao TO service_role;
+=======
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commercial_approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commercial_approval_requests TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_bonus_awards TO authenticated;
@@ -30920,7 +30964,10 @@ GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
+<<<<<<< HEAD
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(uuid, uuid) TO authenticated, service_role;
+=======
+>>>>>>> origin/copilot/feat-item-do-pedido-completo-261217-0030
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pode_gerir_politica_comercial(uuid) TO authenticated, service_role;
