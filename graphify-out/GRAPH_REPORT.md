@@ -1,4 +1,4 @@
-# Graph Report - receptor-barramento  (2026-12-15)
+# Graph Report - frete5  (2026-12-15)
 
 ## Corpus Check
 - 4663 files · ~3,929,726 words
