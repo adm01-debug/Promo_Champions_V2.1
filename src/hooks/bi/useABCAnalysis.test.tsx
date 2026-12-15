@@ -5,7 +5,11 @@ import { waitFor } from '@testing-library/dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Linhas de public.bi_abc_vendas: { eixo, rotulo, receita }.
-let agregadoRows: Array<{ eixo: 'produto' | 'cliente'; rotulo: string; receita: number }> = [];
+let agregadoRows: Array<{
+  eixo: 'produto' | 'cliente';
+  rotulo: string;
+  receita: number;
+}> = [];
 // Linhas de public.bi_abc_janelas: { janela, rotulo, receita, ancora }.
 let janelaRows: Array<{
   janela: 'recente' | 'anterior';
@@ -171,7 +175,9 @@ describe('useABCAnalysis', () => {
 
   it('as janelas só ganham rótulo quando as duas têm dado', async () => {
     agregadoRows = clientes(['c1', 400]);
-    janelaRows = [{ janela: 'recente', rotulo: 'c1', receita: 400, ancora: '2026-03-10T12:00:00Z' }];
+    janelaRows = [
+      { janela: 'recente', rotulo: 'c1', receita: 400, ancora: '2026-03-10T12:00:00Z' },
+    ];
 
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -192,7 +198,9 @@ describe('useABCAnalysis', () => {
     const { result } = renderHook(() => useABCAnalysis(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    const esperado = new Date(Date.parse('2026-03-10T12:00:00Z') - 1).toLocaleDateString('pt-BR');
+    const esperado = new Date(Date.parse('2026-03-10T12:00:00Z') - 1).toLocaleDateString(
+      'pt-BR'
+    );
     expect(result.current.data?.windowLabel).toBe(`365 dias até ${esperado}`);
     expect(result.current.data?.clientsPreviousWindow[0]?.revenue).toBe(250);
   });

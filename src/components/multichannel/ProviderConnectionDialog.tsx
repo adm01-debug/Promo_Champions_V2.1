@@ -21,7 +21,12 @@ import {
   type ProviderKind,
   useCreateChannelCredential,
 } from '@/hooks/multichannel/useChannelCredentials';
-import { CHANNEL_LABEL, PROVIDER_LABEL, PROVIDER_FIELDS, SELECTABLE_PROVIDERS } from './multichannelHelpers';
+import {
+  CHANNEL_LABEL,
+  PROVIDER_LABEL,
+  PROVIDER_FIELDS,
+  SELECTABLE_PROVIDERS,
+} from './multichannelHelpers';
 
 interface Props {
   open: boolean;

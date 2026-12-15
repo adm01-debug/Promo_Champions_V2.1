@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { subDays, format, startOfWeek, startOfMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-type Linha = { dia: string; semana: string; mes: string; receita: number; vendas: number };
+type Linha = {
+  dia: string;
+  semana: string;
+  mes: string;
+  receita: number;
+  vendas: number;
+};
 
 let linhas: Linha[] = [];
 const rpc = vi.fn(async (_fn: string, _args: { p_desde: string }) => ({
@@ -39,17 +45,32 @@ describe('useSalesChartData', () => {
     const { result } = renderHook(() => useSalesChartData('30d'), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(rpc).toHaveBeenCalledWith('bi_vendas_por_periodo', expect.objectContaining({
-      p_desde: expect.any(String),
-    }));
+    expect(rpc).toHaveBeenCalledWith(
+      'bi_vendas_por_periodo',
+      expect.objectContaining({
+        p_desde: expect.any(String),
+      })
+    );
     expect(result.current.data).toEqual([]);
   });
 
   it('soma por dia e preenche os 7 dias da semana com zero', async () => {
     const hoje = new Date();
     linhas = [
-      { dia: iso(hoje), semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })), mes: iso(startOfMonth(hoje)), receita: 300, vendas: 2 },
-      { dia: iso(subDays(hoje, 1)), semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })), mes: iso(startOfMonth(hoje)), receita: 200, vendas: 1 },
+      {
+        dia: iso(hoje),
+        semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })),
+        mes: iso(startOfMonth(hoje)),
+        receita: 300,
+        vendas: 2,
+      },
+      {
+        dia: iso(subDays(hoje, 1)),
+        semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })),
+        mes: iso(startOfMonth(hoje)),
+        receita: 200,
+        vendas: 1,
+      },
     ];
 
     const { result } = renderHook(() => useSalesChartData('7d'), { wrapper });
@@ -67,9 +88,27 @@ describe('useSalesChartData', () => {
     const hoje = new Date();
     const semanaAtual = startOfWeek(hoje, { weekStartsOn: 1 });
     linhas = [
-      { dia: iso(hoje), semana: iso(semanaAtual), mes: iso(startOfMonth(hoje)), receita: 100, vendas: 1 },
-      { dia: iso(subDays(hoje, 1)), semana: iso(semanaAtual), mes: iso(startOfMonth(hoje)), receita: 150, vendas: 1 },
-      { dia: iso(subDays(hoje, 7)), semana: iso(subDays(semanaAtual, 7)), mes: iso(startOfMonth(hoje)), receita: 400, vendas: 1 },
+      {
+        dia: iso(hoje),
+        semana: iso(semanaAtual),
+        mes: iso(startOfMonth(hoje)),
+        receita: 100,
+        vendas: 1,
+      },
+      {
+        dia: iso(subDays(hoje, 1)),
+        semana: iso(semanaAtual),
+        mes: iso(startOfMonth(hoje)),
+        receita: 150,
+        vendas: 1,
+      },
+      {
+        dia: iso(subDays(hoje, 7)),
+        semana: iso(subDays(semanaAtual, 7)),
+        mes: iso(startOfMonth(hoje)),
+        receita: 400,
+        vendas: 1,
+      },
     ];
 
     const { result } = renderHook(() => useSalesChartData('30d'), { wrapper });
@@ -84,7 +123,13 @@ describe('useSalesChartData', () => {
   it('soma por mês a partir do mês que o banco devolve', async () => {
     const hoje = new Date();
     linhas = [
-      { dia: iso(hoje), semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })), mes: iso(startOfMonth(hoje)), receita: 700, vendas: 3 },
+      {
+        dia: iso(hoje),
+        semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })),
+        mes: iso(startOfMonth(hoje)),
+        receita: 700,
+        vendas: 3,
+      },
     ];
 
     const { result } = renderHook(() => useSalesChartData('90d'), { wrapper });

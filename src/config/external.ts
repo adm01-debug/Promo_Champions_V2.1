@@ -17,8 +17,7 @@ export const WA_ME_URL = 'https://wa.me';
  * softphone da central em vez do discador do aparelho de quem clicou.
  * Sobrescrever com VITE_HELLO_URL em homologacao ou dominio proprio.
  */
-export const HELLO_URL =
-  import.meta.env.VITE_HELLO_URL ?? 'https://hello-v3.vercel.app';
+export const HELLO_URL = import.meta.env.VITE_HELLO_URL ?? 'https://hello-v3.vercel.app';
 export const DICEBEAR_AVATARS_URL = 'https://api.dicebear.com/7.x/avataaars/svg';
 export const PRAVATAR_URL = 'https://i.pravatar.cc/150';
 export const CARBON_FIBRE_TEXTURE_URL =

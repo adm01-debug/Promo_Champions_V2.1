@@ -54,12 +54,12 @@ const Variacao: FC<{ pct: number | null }> = ({ pct }) => {
   );
 };
 
-const Linha: FC<{ rotulo: string; atual: string; anterior: string; pct: number | null }> = ({
-  rotulo,
-  atual,
-  anterior,
-  pct,
-}) => (
+const Linha: FC<{
+  rotulo: string;
+  atual: string;
+  anterior: string;
+  pct: number | null;
+}> = ({ rotulo, atual, anterior, pct }) => (
   <div className="flex items-baseline justify-between gap-4 border-b py-3 last:border-b-0">
     <div>
       <p className="text-sm text-muted-foreground">{rotulo}</p>

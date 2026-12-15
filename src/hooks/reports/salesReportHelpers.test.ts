@@ -432,8 +432,7 @@ describe('buildMarkupRanking', () => {
       product_name: 'P',
       salesperson_id,
       markup_pct,
-      total_cost:
-        markup_pct === null ? null : amount / (1 + markup_pct / 100),
+      total_cost: markup_pct === null ? null : amount / (1 + markup_pct / 100),
     });
 
   it('ordena por markup sobre a receita decrescente e calcula amostra/receita', () => {

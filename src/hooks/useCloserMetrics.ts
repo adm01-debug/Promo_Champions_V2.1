@@ -95,11 +95,14 @@ export function useCloserMetrics(period: PeriodFilter = 'month') {
 
         // O banco agrega por status (etapa 165, A-24): aqui somamos ~10 linhas.
         const buildAgregadoQuery = (range: { start: Date; end: Date }) =>
-          supabase.rpc('bi_vendas_por_status' as never, {
-            p_salesperson_ids: closerIds,
-            p_desde: range.start.toISOString(),
-            p_ate: range.end.toISOString(),
-          } as never);
+          supabase.rpc(
+            'bi_vendas_por_status' as never,
+            {
+              p_salesperson_ids: closerIds,
+              p_desde: range.start.toISOString(),
+              p_ate: range.end.toISOString(),
+            } as never
+          );
 
         const [currentAggRes, prevAggRes] = await Promise.all([
           buildAgregadoQuery(currentRange),
@@ -110,7 +113,8 @@ export function useCloserMetrics(period: PeriodFilter = 'month') {
         if (prevAggRes.error) throw prevAggRes.error;
 
         const calculateMetrics = (rows: AgregadoStatus[]): RoleMetrics => {
-          const soma = (r: AgregadoStatus[]) => r.reduce((acc, x) => acc + Number(x.deals), 0);
+          const soma = (r: AgregadoStatus[]) =>
+            r.reduce((acc, x) => acc + Number(x.deals), 0);
           const somaValor = (r: AgregadoStatus[]) =>
             r.reduce((acc, x) => acc + Number(x.valor), 0);
           const ganhas = rows.filter(r => isWonSaleStatus(r.status));
@@ -120,7 +124,9 @@ export function useCloserMetrics(period: PeriodFilter = 'month') {
           const closedValue = somaValor(ganhas);
           const conversionRate = totalDeals > 0 ? (closedDeals / totalDeals) * 100 : 0;
           const avgDealSize = closedDeals > 0 ? closedValue / closedDeals : 0;
-          const inNegotiation = Number(rows.find(r => r.status === 'negotiation')?.deals ?? 0);
+          const inNegotiation = Number(
+            rows.find(r => r.status === 'negotiation')?.deals ?? 0
+          );
           const inProposal = Number(rows.find(r => r.status === 'proposal')?.deals ?? 0);
 
           return {
