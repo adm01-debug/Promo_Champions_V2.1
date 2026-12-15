@@ -10266,6 +10266,8 @@ CREATE OR REPLACE FUNCTION public.admin_reset_query_stats()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+DECLARE
+  v_erro text;
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied' USING ERRCODE = '42501';
@@ -10277,10 +10279,16 @@ BEGIN
     VALUES ('pg_stat_statements_reset', 'completed', now(),
             jsonb_build_object('reset_by', auth.uid()));
   EXCEPTION WHEN OTHERS THEN
+    v_erro := SQLERRM;
     INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
-    VALUES ('pg_stat_statements_reset', 'failed', now(), SQLERRM,
+    VALUES ('pg_stat_statements_reset', 'failed', now(), v_erro,
             jsonb_build_object('reset_by', auth.uid()));
   END;
+
+  -- Fora do bloco: o chamador precisa saber que o reset nao aconteceu.
+  IF v_erro IS NOT NULL THEN
+    RAISE EXCEPTION 'falha ao reiniciar as estatisticas de queries: %', v_erro;
+  END IF;
 END;
 $function$;
 
@@ -26898,6 +26906,7 @@ CREATE POLICY "Owners view own coverage" ON public.deal_committee_coverage AS PE
 CREATE POLICY "Service can upsert coverage" ON public.deal_committee_coverage AS PERMISSIVE FOR ALL TO public USING (((auth.uid() = owner_id) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK (((auth.uid() = owner_id) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Authenticated users can insert health history" ON public.deal_health_history AS PERMISSIVE FOR INSERT TO public WITH CHECK ((auth.uid() = owner_id));
 CREATE POLICY "deal_health_history_select_owner_or_manager" ON public.deal_health_history AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "Users see own deal health history" ON public.deal_health_history AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Insert health scores for accessible sales" ON public.deal_health_scores AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (EXISTS ( SELECT 1
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND (s.salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))))));
@@ -26912,6 +26921,7 @@ CREATE POLICY "Users can read own outcomes or admins all" ON public.deal_outcome
 CREATE POLICY "Users can update own outcomes" ON public.deal_outcomes AS PERMISSIVE FOR UPDATE TO public USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Admin/manager write deal scores" ON public.deal_probability_scores AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "deal_probability_scores_select_owner_or_manager" ON public.deal_probability_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id
+CREATE POLICY "Authenticated read deal scores" ON public.deal_probability_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
    FROM sales s
   WHERE (s.salesperson_id = get_current_salesperson_id())))));
 CREATE POLICY "Insert risk signals for accessible sales" ON public.deal_risk_signals AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (EXISTS ( SELECT 1
@@ -26934,6 +26944,7 @@ CREATE POLICY "Users can update own deal_stage_history" ON public.deal_stage_his
   WHERE (sales.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "admin manager write stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "deal_stage_transitions_select_owner_or_manager" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id
+CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
    FROM sales s
   WHERE (s.salesperson_id = get_current_salesperson_id())))));
 CREATE POLICY "Owners delete own stakeholders" ON public.deal_stakeholders AS PERMISSIVE FOR DELETE TO public USING (((auth.uid() = owner_id) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
@@ -27368,6 +27379,7 @@ CREATE POLICY "Authenticated users can read playbooks" ON public.playbooks AS PE
 CREATE POLICY "Admins can manage portfolio_settings" ON public.portfolio_settings AS PERMISSIVE FOR ALL TO public USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Admins can read all portfolio settings including credentials" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Authenticated users can read public portfolio settings" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_public = true));
+CREATE POLICY "Authenticated users can read non-sensitive portfolio settings" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING (((setting_key !~~* '%token%'::text) AND (setting_key !~~* '%secret%'::text) AND (setting_key !~~* '%webhook%'::text) AND (setting_key !~~* '%api_key%'::text) AND (setting_key !~~* '%password%'::text) AND (setting_key !~~* '%credential%'::text) AND (setting_key !~~* '%private%'::text)));
 CREATE POLICY "Admin and managers can update price_alerts" ON public.price_alerts AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can insert price_alerts" ON public.price_alerts AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can view price_alerts" ON public.price_alerts AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
@@ -27690,6 +27702,7 @@ CREATE POLICY "Admin/manager delete skill_assessments" ON public.skill_assessmen
 CREATE POLICY "Admin/manager insert skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin/manager update skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR UPDATE TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Dono ou gestor veem avaliacao de skill" ON public.skill_assessments AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "Authenticated read skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "Admin/manager delete skill_tracks" ON public.skill_development_tracks AS PERMISSIVE FOR DELETE TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin/manager insert skill_tracks" ON public.skill_development_tracks AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin/manager update skill_tracks" ON public.skill_development_tracks AS PERMISSIVE FOR UPDATE TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
