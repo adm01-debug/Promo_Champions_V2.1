@@ -269,9 +269,22 @@ async function generateInsights(
  * mine-win-loss-patterns-daily (service_role/anon + X-Cron-Secret).
  * Exportado para teste sem subir Deno.serve (D028).
  */
+/** Client service_role: só o encadeamento de leitura usado na checagem do cron. */
+export interface AdminSecretReader {
+  from(t: string): {
+    select(cols: string): {
+      eq(col: string, val: string): {
+        maybeSingle(): PromiseLike<{
+          data: { value: string } | null;
+          error: { message: string } | null;
+        }>;
+      };
+    };
+  };
+}
 export async function decideCaller(
   req: Request,
-  admin: { from: (t: string) => any },
+  admin: AdminSecretReader,
 ): Promise<{ caller: Awaited<ReturnType<typeof getUserClient>> | null; erro?: "unauthorized" }> {
   try {
     return { caller: await getUserClient(req) };
