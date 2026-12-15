@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)",
+   "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)",
    "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)",
    "feat(gamification): liga o aviso gamificado de XP e o nivel real do perfil (#1500)",
-   "chore(main): release 1.16.0 (#1492)",
-   "fix: mapa de vendedor inbound usa o uuid de origem como chave (#1496)",
-   "Portao de IP ativo no login e variante real na tela de experimentos (#1498)"
+   "chore(main): release 1.16.0 (#1492)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

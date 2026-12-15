@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "1d31cba7ee70a30c51323a8b06a4762c2997be70",
+  "sha": "6062272013ae24afe379c135e27c904188405f09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-14 23:28 UTC",
-  "files_total": 4703,
+  "generated_at": "2026-12-15 00:56 UTC",
+  "files_total": 4705,
   "code_files": 4279,
   "code_lines": 601426
  },
@@ -358889,10 +358889,28 @@
   }
  },
  "git": {
-  "sha": "1d31cba7ee70a30c51323a8b06a4762c2997be70",
+  "sha": "6062272013ae24afe379c135e27c904188405f09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6062272",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)",
+    "files": [
+     "docs/auditoria/atualizacao-2026-12-14/descartes-auditados.md"
+    ]
+   },
+   {
+    "sha": "ecc36c9",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)",
+    "files": [
+     "docs/integracoes/outbox-kit-champions.md"
+    ]
+   },
    {
     "sha": "1d31cba",
     "date": "2026-12-14",
@@ -359456,29 +359474,6 @@
     "files": [
      "supabase/migrations/20261219720000_supply_outbox_ids_pedido_e_item.sql"
     ]
-   },
-   {
-    "sha": "d617cc6",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): cron das vendas para o Finance ganha versão livre (nunca rodou) (#1386)",
-    "files": [
-     "supabase/migrations/20261214130000_registro_da_roleta_no_ledger.sql",
-     "supabase/migrations/20261219650000_cron_sales_dispatch_fila_finance.sql"
-    ]
-   },
-   {
-    "sha": "243167f",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): status oficial do orçamento só no Champions (#1383)",
-    "files": [
-     "supabase/functions/receive-quote-sync/index.ts",
-     "supabase/functions/receive-quote-sync/status-oficial.test.ts",
-     "supabase/functions/receive-quote-sync/status-oficial.ts",
-     "supabase/migrations/20261219630000_status_oficial_orcamento_so_no_champions.sql",
-     "supabase/tests/sync_quote_status_oficial_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -359551,15 +359546,15 @@
     2
    ],
    [
-    "supabase/tests/sync_quote_status_oficial_assertions.sql",
-    2
-   ],
-   [
-    "supabase/migrations/20261220000900_revoke_anon_lote_191.sql",
+    "docs/auditoria/atualizacao-2026-12-14/descartes-auditados.md",
     1
    ],
    [
-    "supabase/migrations/20261220001000_revoke_anon_lote_192.sql",
+    "docs/integracoes/outbox-kit-champions.md",
+    1
+   ],
+   [
+    "supabase/migrations/20261220000900_revoke_anon_lote_191.sql",
     1
    ]
   ]

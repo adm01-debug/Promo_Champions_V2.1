@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1d31cba7ee70a30c51323a8b06a4762c2997be70",
+  "commit": "6062272013ae24afe379c135e27c904188405f09",
   "branch": "main",
-  "data_commit": "2026-12-14T18:24:33-03:00",
+  "data_commit": "2026-12-14T20:55:16-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6062272",
+    "data": "2026-12-14",
+    "assunto": "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)"
+   },
+   {
+    "sha": "ecc36c9",
+    "data": "2026-12-14",
+    "assunto": "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)"
+   },
    {
     "sha": "1d31cba",
     "data": "2026-12-14",
@@ -121,19 +131,9 @@
     "sha": "af7c560",
     "data": "2026-12-14",
     "assunto": "fix(db): reaplica security_invoker=true em 4 views regredidas (#1418)"
-   },
-   {
-    "sha": "53e51de",
-    "data": "2026-12-14",
-    "assunto": "fix(db): restaura gatilho de updated_at em sequences (#1411)"
-   },
-   {
-    "sha": "03b26c9",
-    "data": "2026-12-14",
-    "assunto": "feat(db): vendas antigas da fila do Finance ficam como histórico, sem envio (#1396)"
    }
   ],
-  "arquivos_mudados_7d": 932,
+  "arquivos_mudados_7d": 934,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4698,
+  "arquivos_total": 4700,
   "arquivos_codigo": 3344,
   "linhas_codigo": 543312,
   "rotas": 183,
@@ -331,7 +331,7 @@
   "testes": 646,
   "workflows": 32,
   "scripts": 88,
-  "docs_md": 283
+  "docs_md": 285
  },
  "por_pasta": {
   "commitlint.config.js": {
