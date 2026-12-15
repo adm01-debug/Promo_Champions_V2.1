@@ -11,6 +11,7 @@ import {
   MOTIVO_OBRIGATORIO,
   rejeicaoValida,
 } from '@/components/quotes/rejeicaoDeOrcamento';
+import { useSolicitarDesconto } from '@/hooks/comercial/useAlcadaDesconto';
 
 export interface Quote {
   id: string;
@@ -187,8 +188,45 @@ export function useCreateQuote() {
   });
 }
 
+/**
+ * DD-158: acima da alcada o pedido nasce sozinho.
+ *
+ * O gatilho `quotes_trava_desconto_acima_da_alcada` recusa a saida do rascunho
+ * acima da alcada do vendedor com `42501` + `desconto_acima_da_alcada`. Antes
+ * disto a tela so mostrava "Erro ao atualizar status" e o vendedor nao tinha
+ * caminho: a RPC `comercial_desconto_solicitar` existia e nenhuma tela chamava.
+ * Agora o pedido ao Coordenador Comercial (prazo de 2h uteis, calculado no
+ * banco) e aberto na propria tentativa de envio.
+ */
+export function ehDescontoAcimaDaAlcada(err: unknown): boolean {
+  const e = err as { code?: string; message?: string } | null | undefined;
+  return e?.code === '42501' && (e.message ?? '').includes('desconto_acima_da_alcada');
+}
+
+async function abrirPedidoDeDescontoAutomatico(
+  solicitar: ReturnType<typeof useSolicitarDesconto>,
+  quoteId: string
+): Promise<void> {
+  const { data } = await supabase
+    .from('quotes')
+    .select('discount_percent')
+    .eq('id', quoteId)
+    .maybeSingle();
+  const percentual = Number((data as { discount_percent?: number } | null)?.discount_percent ?? 0);
+  if (!(percentual > 0)) {
+    toast.error('Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto.');
+    return;
+  }
+  solicitar.mutate({
+    quoteId,
+    percentual,
+    justificativa: 'Pedido aberto automaticamente ao enviar orcamento acima da alcada.',
+  });
+}
+
 export function useUpdateQuoteStatus() {
   const qc = useQueryClient();
+  const solicitarDesconto = useSolicitarDesconto();
   return useMutation({
     mutationFn: async ({
       id,
@@ -268,8 +306,12 @@ export function useUpdateQuoteStatus() {
       qc.invalidateQueries({ queryKey: ['sales'] });
       toast.success('Status atualizado e pipeline sincronizado');
     },
-    onError: err => {
-      if (isOptimisticLockConflict(err)) {
+    onError: (err, variables) => {
+      if (ehDescontoAcimaDaAlcada(err)) {
+        qc.invalidateQueries({ queryKey: ['quotes'] });
+        toast.warning('Orcamento acima da sua alcada: aguarde o Coordenador Comercial');
+        void abrirPedidoDeDescontoAutomatico(solicitarDesconto, variables.id);
+      } else if (isOptimisticLockConflict(err)) {
         qc.invalidateQueries({ queryKey: ['quotes'] });
         toast.warning('Registro alterado por outro usuário — dados atualizados');
       } else if ((err as Error)?.message === MOTIVO_OBRIGATORIO) {

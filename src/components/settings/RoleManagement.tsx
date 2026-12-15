@@ -1,3 +1,4 @@
+import { Shield, ShieldCheck, User, Crown, Loader2, Target } from 'lucide-react';
 import { useState } from 'react';
 import { useUserRoles, AppRole } from '@/hooks/useUserRoles';
 import { useSalespeople } from '@/hooks/sales/useSalespeople';
@@ -19,7 +20,6 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Shield, ShieldCheck, User, Crown, Loader2, Target } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const roleConfig: Record<
