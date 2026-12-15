@@ -96,7 +96,10 @@ describe('fetchCadenceChannelStats', () => {
       email: { total: 1500, completed: 300 },
       whatsapp: { total: 200, completed: 150 },
     };
-    const stats = await fetchCadenceChannelStats(30, new Date('2026-11-12T00:00:00-03:00'));
+    const stats = await fetchCadenceChannelStats(
+      30,
+      new Date('2026-11-12T00:00:00-03:00')
+    );
 
     expect(stats.totalTasks).toBe(1700);
     expect(stats.completedTasks).toBe(450);
@@ -106,7 +109,10 @@ describe('fetchCadenceChannelStats', () => {
   });
 
   it('retorna vazio honesto quando não há tarefas no período', async () => {
-    const stats = await fetchCadenceChannelStats(30, new Date('2026-11-12T00:00:00-03:00'));
+    const stats = await fetchCadenceChannelStats(
+      30,
+      new Date('2026-11-12T00:00:00-03:00')
+    );
     expect(stats).toMatchObject({
       totalTasks: 0,
       completedTasks: 0,
