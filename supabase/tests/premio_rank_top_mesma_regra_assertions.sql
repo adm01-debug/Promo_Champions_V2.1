@@ -50,7 +50,7 @@ DECLARE
   u_c uuid := gen_random_uuid(); sp_c uuid := gen_random_uuid();
   u_d uuid := gen_random_uuid(); sp_d uuid := gen_random_uuid();
   sp_e uuid := gen_random_uuid();
-  v_bonus uuid := gen_random_uuid();
+  v_bonus_id uuid := gen_random_uuid();
   v_awards int;
 BEGIN
   -- ---------------------------------------------------------------- (1) catalogo
@@ -94,57 +94,57 @@ BEGIN
   INSERT INTO public.commission_bonuses
     (id, name, bonus_type, bonus_kind, bonus_amount, trigger_condition, is_active)
   VALUES
-    (v_bonus, 'D084 Top 2 do mes', 'ranking', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
+    (v_bonus_id, 'D084 Top 2 do mes', 'ranking', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
 
   PERFORM pg_temp.assumir(u_a);
-  PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
+  PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
   PERFORM pg_temp.voltar();
 
   PERFORM pg_temp.assumir(u_b);
-  PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
+  PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
   PERFORM pg_temp.voltar();
 
   PERFORM pg_temp.assumir(u_c);
-  PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
+  PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
   PERFORM pg_temp.voltar();
 
   PERFORM pg_temp.assumir(u_d);
-  PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
+  PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
   PERFORM pg_temp.voltar();
 
-  SELECT count(*) INTO v_awards FROM public.commission_bonus_awards WHERE bonus_id = v_bonus;
+  SELECT count(*) INTO v_awards FROM public.commission_bonus_awards WHERE bonus_id = v_bonus_id;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus AND salesperson_id = sp_a
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_a
   ) THEN
     RAISE EXCEPTION 'FAIL(D084.2): venda ganha no mes (A, R$ 900) nao conquistou o Top 2';
   END IF;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus AND salesperson_id = sp_d
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_d
   ) THEN
     RAISE EXCEPTION 'FAIL(D084.2): venda de mes anterior fechada agora (D, R$ 700) nao entrou no ranking do mes';
   END IF;
 
   IF EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus AND salesperson_id = sp_c
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_c
   ) THEN
     RAISE EXCEPTION 'FAIL(D084.2): venda nao fechada (C, R$ 800 pending) contou para o ranking';
   END IF;
 
   IF EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus AND salesperson_id = sp_e
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_e
   ) THEN
     RAISE EXCEPTION 'FAIL(D084.2): vendedor inativo (E) entrou no ranking';
   END IF;
 
   IF EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus AND salesperson_id = sp_b
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_b
   ) THEN
     RAISE EXCEPTION 'FAIL(D084.2): B (R$ 600) nao e Top 2 e ganhou premio';
   END IF;
