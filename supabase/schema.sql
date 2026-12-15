@@ -20,18 +20,12 @@
 --   psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
 -- Ordem das secoes e de dependencia; nao reordene.
 --
--- O SET search_path do inicio e obrigatorio: as extensoes ficam em
--- extensions, e sem ele uuid_generate_v4(), vector(n) e as opclasses
--- gin_trgm_ops/vector_cosine_ops nao resolvem numa base vazia.
---
--- A guarda do CI (.github/workflows/pr-checks.yml, job que roda
--- scripts/db/check-schema-sql-fresh.mjs) reprova quando entra
+-- A guarda de CI (scripts/check-schema-sql-fresh.mjs) reprova quando entra
 -- migration nova e este arquivo nao foi regenerado no mesmo intervalo.
 -- Regenerar: SUPABASE_ACCESS_TOKEN=... npm run schema:regen
 
 SET check_function_bodies = false;
 SET client_min_messages = warning;
-SET search_path = public, extensions, private, pg_catalog, pg_temp;
 
 -- ==========================================================
 -- 1. SCHEMAS E EXTENSOES
@@ -2119,7 +2113,8 @@ CREATE TABLE IF NOT EXISTS public.experiment_assignments (
     "user_id" uuid not null,
     "experiment_id" uuid not null,
     "variant_id" uuid not null,
-    "assigned_at" timestamp with time zone default now()
+    "assigned_at" timestamp with time zone default now(),
+    PRIMARY KEY ("user_id", "experiment_id")
 );
 CREATE TABLE IF NOT EXISTS public.experiment_variants (
     "id" uuid default uuid_generate_v4() not null,
@@ -3938,7 +3933,8 @@ CREATE TABLE IF NOT EXISTS public.salesperson_commission_configs (
     "month" date not null,
     "rate" numeric not null,
     "created_at" timestamp with time zone default now(),
-    "updated_at" timestamp with time zone default now()
+    "updated_at" timestamp with time zone default now(),
+    PRIMARY KEY ("salesperson_id", "month")
 );
 CREATE TABLE IF NOT EXISTS public.salesperson_custom_field_values (
     "id" uuid default gen_random_uuid() not null,
@@ -4301,7 +4297,8 @@ CREATE TABLE IF NOT EXISTS public.sms_verification_codes (
 CREATE TABLE IF NOT EXISTS public.squad_members (
     "squad_id" uuid not null,
     "user_id" uuid not null,
-    "added_at" timestamp with time zone default now() not null
+    "added_at" timestamp with time zone default now() not null,
+    PRIMARY KEY ("squad_id", "user_id")
 );
 CREATE TABLE IF NOT EXISTS public.squads (
     "id" uuid default gen_random_uuid() not null,
@@ -4378,7 +4375,8 @@ CREATE TABLE IF NOT EXISTS public.status_transitions (
     "entity" text not null,
     "status_origem" text not null,
     "status_destino" text not null,
-    "created_at" timestamp with time zone default now() not null
+    "created_at" timestamp with time zone default now() not null,
+    PRIMARY KEY ("entity", "status_origem", "status_destino")
 );
 CREATE TABLE IF NOT EXISTS public.stock_movements (
     "id" uuid default gen_random_uuid() not null,
@@ -4678,7 +4676,8 @@ CREATE TABLE IF NOT EXISTS public.user_app_settings (
     "key" text not null,
     "value" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null,
-    "updated_at" timestamp with time zone default now() not null
+    "updated_at" timestamp with time zone default now() not null,
+    PRIMARY KEY ("user_id", "key")
 );
 CREATE TABLE IF NOT EXISTS public.user_mfa_settings (
     "id" uuid default gen_random_uuid() not null,
@@ -5228,7 +5227,6 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 -- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
 -- ==========================================================
-ALTER TABLE ONLY public._internal_secrets ADD CONSTRAINT _internal_secrets_pkey PRIMARY KEY (key);
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_pkey PRIMARY KEY (id);
@@ -5574,7 +5572,6 @@ ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_p
 ALTER TABLE ONLY public.expansion_opportunities ADD CONSTRAINT expansion_opportunities_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.expansion_playbooks ADD CONSTRAINT expansion_playbooks_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.experiment_assignments ADD CONSTRAINT experiment_assignments_pkey PRIMARY KEY (user_id, experiment_id);
-ALTER TABLE ONLY public.experiment_variants ADD CONSTRAINT experiment_variants_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.experiments ADD CONSTRAINT experiments_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_email_format CHECK (((external_email IS NULL) OR (external_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)));
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_external_id_len CHECK (((char_length(external_id) >= 1) AND (char_length(external_id) <= 128)));
@@ -5886,7 +5883,6 @@ ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salespers
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_salesperson_id_key UNIQUE (salesperson_id);
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_trend_direction_check CHECK ((trend_direction = ANY (ARRAY['up'::text, 'flat'::text, 'down'::text])));
 ALTER TABLE ONLY public.salesperson_commission_configs ADD CONSTRAINT salesperson_commission_configs_pkey PRIMARY KEY (salesperson_id, month);
-ALTER TABLE ONLY public.salesperson_custom_field_values ADD CONSTRAINT salesperson_custom_field_values_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_custom_field_values ADD CONSTRAINT salesperson_custom_field_values_salesperson_id_field_id_key UNIQUE (salesperson_id, field_id);
 ALTER TABLE ONLY public.salesperson_leagues ADD CONSTRAINT salesperson_leagues_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_leagues ADD CONSTRAINT salesperson_leagues_salesperson_id_season_number_key UNIQUE (salesperson_id, season_number);
@@ -5959,7 +5955,6 @@ ALTER TABLE ONLY public.sla_violations ADD CONSTRAINT sla_violations_pkey PRIMAR
 ALTER TABLE ONLY public.slow_query_alerts ADD CONSTRAINT slow_query_alerts_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.sms_verification_codes ADD CONSTRAINT sms_verification_codes_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.squad_members ADD CONSTRAINT squad_members_pkey PRIMARY KEY (squad_id, user_id);
-ALTER TABLE ONLY public.squads ADD CONSTRAINT squads_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_bottleneck_insights ADD CONSTRAINT stage_bottleneck_insights_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_bottleneck_insights ADD CONSTRAINT stage_bottleneck_insights_severity_check CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text])));
 ALTER TABLE ONLY public.stage_conversion_metrics ADD CONSTRAINT stage_conversion_metrics_pkey PRIMARY KEY (id);
@@ -5974,7 +5969,6 @@ ALTER TABLE ONLY public.stage_velocity_baselines ADD CONSTRAINT stage_velocity_b
 ALTER TABLE ONLY public.stage_velocity_baselines ADD CONSTRAINT stage_velocity_baselines_stage_segment_key UNIQUE (stage, segment);
 ALTER TABLE ONLY public.status_transitions ADD CONSTRAINT status_transitions_pkey PRIMARY KEY (entity, status_origem, status_destino);
 ALTER TABLE ONLY public.stock_movements ADD CONSTRAINT stock_movements_movement_type_check CHECK ((movement_type = ANY (ARRAY['entry'::text, 'exit'::text, 'adjustment'::text])));
-ALTER TABLE ONLY public.stock_movements ADD CONSTRAINT stock_movements_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_order_items ADD CONSTRAINT supplier_order_items_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_orders ADD CONSTRAINT supplier_orders_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_orders ADD CONSTRAINT supplier_orders_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text])));
