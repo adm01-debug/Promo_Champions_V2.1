@@ -2,7 +2,7 @@
 // (public.clients), a tabela lida por useClients/Kanban/mapa. Sem isto o
 // cadastro existia no Singu e ficava invisivel na tela.
 import { assertEquals } from "jsr:@std/assert@1";
-import { mirrorToClients } from "./index.ts";
+import { collectFieldErrors, mirrorToClients } from "./index.ts";
 
 type Insert = Record<string, unknown>;
 
@@ -57,4 +57,26 @@ Deno.test("outro erro de escrita e reportado ao operador", async () => {
     company: null,
   });
   assertEquals(erro, "permission denied");
+});
+
+// A edge grava direto no Singu (fonte do cadastro), entao o payload da planilha
+// precisa ser barrado aqui: nome vazio ou campo gigante nao chega ao outro
+// sistema.
+Deno.test("payload invalido e barrado antes de publicar", () => {
+  const erros = collectFieldErrors([
+    { name: "ACME", email: "a@b.com", phone: "11 99999-0000", company: null },
+    { name: "" },
+    null,
+  ]);
+  assertEquals(erros.map((e) => e.field), ["records[1].name", "records[2]"]);
+});
+
+Deno.test("campo acima do limite e barrado com o caminho do registro", () => {
+  const erros = collectFieldErrors([{ name: "x".repeat(201) }]);
+  assertEquals(erros.length, 1);
+  assertEquals(erros[0].field, "records[0].name");
+});
+
+Deno.test("registro valido nao gera erro", () => {
+  assertEquals(collectFieldErrors([{ name: "ACME" }]), []);
 });

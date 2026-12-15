@@ -26,6 +26,7 @@ import {
 } from "../_shared/auth-client.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { withRequestId, logWithRequestId } from "../_shared/request-id.ts";
+import { validateString } from "../_shared/validation.ts";
 
 const SINGU_TIMEOUT_MS = 15_000;
 const MAX_RECORDS = 2_000;
@@ -44,6 +45,26 @@ interface PublishResult {
   status: number;
   error?: string;
   mirrorError?: string;
+}
+
+// Limite de tamanho antes de publicar: nome/fantasia vem de planilha do
+// usuario e vai direto para o Singu. Formato (e-mail, telefone) e tolerado
+// por normalize(), que ja devolve null nos invalidos.
+export function collectFieldErrors(
+  rawList: unknown[],
+): Array<{ field: string; message: string }> {
+  return rawList.flatMap((raw, i) => {
+    if (raw === null || typeof raw !== "object") {
+      return [{ field: `records[${i}]`, message: "registro deve ser um objeto" }];
+    }
+    const r = raw as Record<string, unknown>;
+    return [
+      validateString(r.name, `records[${i}].name`, { required: true, maxLength: 200 }),
+      validateString(r.email, `records[${i}].email`, { maxLength: 320 }),
+      validateString(r.phone, `records[${i}].phone`, { maxLength: 40 }),
+      validateString(r.company, `records[${i}].company`, { maxLength: 200 }),
+    ];
+  }).filter((e): e is NonNullable<typeof e> => e !== null);
 }
 
 export function normalize(raw: unknown): IncomingClient | null {
@@ -192,6 +213,15 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
     return errorEnvelope("BAD_REQUEST", "too_many_records", {
       requestId: ctx.requestId,
       details: { max: MAX_RECORDS },
+    });
+  }
+
+  const fieldErrors = collectFieldErrors(rawList);
+
+  if (fieldErrors.length > 0) {
+    return errorEnvelope("BAD_REQUEST", "invalid_records", {
+      requestId: ctx.requestId,
+      details: { errors: fieldErrors.slice(0, 50), total: fieldErrors.length },
     });
   }
 
