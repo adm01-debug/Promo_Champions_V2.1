@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3252)",
+   "TypeScript (3255)",
    "SQL (935)",
    "Markdown (285)",
    "JavaScript (94)",
@@ -1858,6 +1858,10 @@
     "arquivos": 5
    },
    {
+    "host": "exemplo.test",
+    "arquivos": 5
+   },
+   {
     "host": "promo-champions-v2-1.vercel.app",
     "arquivos": 5
    },
@@ -1871,10 +1875,6 @@
    },
    {
     "host": "api.elevenlabs.io",
-    "arquivos": 3
-   },
-   {
-    "host": "exemplo.test",
     "arquivos": 3
    },
    {

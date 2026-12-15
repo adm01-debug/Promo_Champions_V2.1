@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 648,
+ "total": 650,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 542
+  "unit": 544
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 524
+   "arquivos": 526
   },
   {
    "padrao": "tests/",
@@ -72,20 +72,20 @@
   {
    "arquivo": "scripts/check-migrations.test.mjs",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 81,
    "testa": [
     "scripts/check-migrations.mjs"
    ],
-   "casos": 11
+   "casos": 13
   },
   {
    "arquivo": "scripts/check-public-surface.test.mjs",
    "tipo": "unit",
-   "linhas": 146,
+   "linhas": 159,
    "testa": [
     "scripts/check-public-surface.mjs"
    ],
-   "casos": 11
+   "casos": 12
   },
   {
    "arquivo": "scripts/check-rls-policies-diff.test.mjs",
@@ -4877,6 +4877,16 @@
    "casos": 6
   },
   {
+   "arquivo": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+   "tipo": "unit",
+   "linhas": 71,
+   "testa": [
+    "supabase/functions/_shared/auth-client.ts",
+    "supabase/functions/analyze-win-loss/index.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "supabase/functions/check-v4-callback-alerts/index.test.ts",
    "tipo": "unit",
    "linhas": 41,
@@ -4912,6 +4922,16 @@
    "linhas": 210,
    "testa": [],
    "casos": 12
+  },
+  {
+   "arquivo": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+   "tipo": "unit",
+   "linhas": 71,
+   "testa": [
+    "supabase/functions/_shared/auth-client.ts",
+    "supabase/functions/mine-win-loss-patterns/index.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "supabase/functions/notify-v4-quote-status/contrato-gifts.test.ts",
@@ -6010,14 +6030,17 @@
   "src/utils/csvExport.ts": 3,
   "src/utils/dateHelpers.ts": 4,
   "src/utils/reportDownload.ts": 1,
+  "supabase/functions/_shared/auth-client.ts": 2,
   "supabase/functions/_shared/campaign-health.ts": 1,
   "supabase/functions/_shared/retry-policy.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
   "supabase/functions/_shared/webhook-validator.ts": 1,
   "supabase/functions/_shared/winloss-contract.ts": 1,
+  "supabase/functions/analyze-win-loss/index.ts": 1,
   "supabase/functions/check-v4-callback-alerts/alerts.ts": 1,
   "supabase/functions/detect-winloss-at-risk/scoring.ts": 1,
   "supabase/functions/execute-workflow/actions.ts": 1,
+  "supabase/functions/mine-win-loss-patterns/index.ts": 1,
   "supabase/functions/notify-v4-quote-status/contrato-gifts.ts": 1,
   "supabase/functions/qbr-scheduler/agenda-event.ts": 1,
   "supabase/functions/receive-credit-decision/contract.ts": 1,
@@ -6609,7 +6632,6 @@
    "analyze-sentiment-timeline",
    "analyze-skill-gaps",
    "analyze-stage-conversion",
-   "analyze-win-loss",
    "auto-enroll-cadence",
    "auto-reassign-inactive",
    "automation-suggestions",
@@ -6681,7 +6703,6 @@
    "lead-scoring",
    "log-web-vitals",
    "mfa-sms-code",
-   "mine-win-loss-patterns",
    "multichannel-status-webhook",
    "new-device-alert",
    "next-best-action",

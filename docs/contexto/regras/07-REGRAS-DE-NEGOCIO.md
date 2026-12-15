@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `918bb608d0` · branch `main` · 2026-12-15 08:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `96b93a00b8` · branch `main` · 2026-12-15 08:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3694,6 +3694,7 @@ _nenhum item encontrado_
 | `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/http-envelope.ts` |
 | `PROJETO` | `"https://usyxfpqlsspldubptrdl.supabase.co"` | `supabase/functions/_shared/quote-pdf-url_test.ts` |
 | `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/request-id.ts` |
+| `COOLDOWN_MS` | `6` | `supabase/functions/_shared/resend-unavailable-alert.ts` |
 | `MAX_RETRIES` | `4` | `supabase/functions/_shared/retry-policy.ts` |
 | `BASE_DELAY_MIN` | `5` | `supabase/functions/_shared/retry-policy.ts` |
 | `BACKOFF_FACTOR` | `3` | `supabase/functions/_shared/retry-policy.ts` |
@@ -3767,8 +3768,7 @@ _nenhum item encontrado_
 | `BATCH_SIZE` | `20` | `supabase/functions/process-call-recording-ingest/index.ts` |
 | `SINGU_TIMEOUT_MS` | `15` | `supabase/functions/publish-client-to-singu/index.ts` |
 | `MAX_RECORDS` | `2` | `supabase/functions/publish-client-to-singu/index.ts` |
-| `CONCURRENCY` | `5` | `supabase/functions/publish-client-to-singu/index.ts` |
-| … +75 linhas — lista completa em `context.json` | | |
+| … +76 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4055,6 +4055,9 @@ _nenhum item encontrado_
 | `const RECIPIENT_TTL_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/alert-escalation.ts` |
 | `const MS_PER_DAY = 1000 * 60 * 60 * 24;` | `supabase/functions/_shared/deal-probability-calc.ts` |
 | `const DAY_MS = 1000 * 60 * 60 * 24;` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
+| `export const COOLDOWN_MS = 6 * 60 * 60 * 1000;` | `supabase/functions/_shared/resend-unavailable-alert.ts` |
+| `const cincoMinAtras = new Date(AGORA - 5 * 60 * 1000).toISOString();` | `supabase/functions/_shared/resend-unavailable-alert_test.ts` |
+| `const ontem = new Date(AGORA - 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/_shared/resend-unavailable-alert_test.ts` |
 | `const CACHE_TTL_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/stage-probabilities.ts` |
 | `const MAX_SIGNATURE_AGE_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/webhook-auth.ts` |
 | `Date.now() + 6 * 60 * 1000,` | `supabase/functions/_shared/webhook-auth_test.ts` |
@@ -4071,10 +4074,7 @@ _nenhum item encontrado_
 | `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `(nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
-| `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
-| `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
-| … +195 linhas — lista completa em `context.json` | |
+| … +198 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4274,6 +4274,7 @@ _nenhum item encontrado_
 | 10 | `src/services/clientService.ts` |
 | 1000 | `src/services/clientService.ts` |
 | 100 | `src/services/salesService.ts` |
+| 1 | `supabase/functions/_shared/resend-unavailable-alert.ts` |
 | 1 | `supabase/functions/access-denied-alerts/index.ts` |
 | 100 | `supabase/functions/access-denied-alerts/index.ts` |
 | 10000 | `supabase/functions/access-denied-alerts/index.ts` |
@@ -4379,8 +4380,7 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/next-best-action/index.ts` |
 | 10 | `supabase/functions/next-best-action/index.ts` |
 | 15 | `supabase/functions/next-best-action/index.ts` |
-| 20 | `supabase/functions/next-best-action/index.ts` |
-| … +80 linhas — lista completa em `context.json` | |
+| … +81 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4686,7 +4686,7 @@ _nenhum item encontrado_
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
-| … +887 linhas — lista completa em `context.json` | |
+| … +889 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4802,7 +4802,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4225 testes em 575 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4238 testes em 577 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4871,6 +4871,7 @@ _nenhum item encontrado_
 | `src/lib/winloss/winlossContract.test.ts` | 14 | contrato front/edge — severity · deriveSeverity (front) === severityFromScore (edge) para toda a grade · adapter score-only do front (conf=1) === edge com conf plena · SEVERITY_RULES (tabela UI) bate com o contrato em toda a grade … |
 | `src/test/regressions.test.ts` | 14 | Regression: ABC Analysis · handles empty performance array · handles zero total revenue · classifies by Pareto 80/15/5 … |
 | `src/test/smoke-target-helpers.test.ts` | 14 | isAccessDenied · detecta códigos de negação do PostgREST · detecta mensagens de RLS/JWT · ignora erros não relacionados a acesso … |
+| `scripts/check-migrations.test.mjs` | 13 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `scripts/graphify/graphify-utils.test.mjs` | 13 | aceita caminho dentro da raiz e recusa travessia · valida inteiro positivo · exige a versão completa e exata do Graphify · recusa arestas órfãs e ids repetidos … |
 | `src/components/purchase-intelligence/desempenhoDoPedido.test.ts` | 13 | variacaoContraMediaDosOutros · compara o total do pedido com a media dos demais pedidos do cliente · nao devolve o 12.4 da maquete quando o dado e outro · devolve null com um pedido so, em vez de inventar comparacao … |
 | `src/hooks/email/campaignDeliveryHelpers.test.ts` | 13 | campaignDeliveryHelpers · toFiniteNumber trata nulos, strings e NaN · normalizeDeliveryRow preenche defaults seguros · failureRate calcula sobre o total processado … |
@@ -4883,6 +4884,7 @@ _nenhum item encontrado_
 | `src/lib/validators/brSchemas.test.ts` | 13 | brPhoneField · aceita campo vazio (opcional):  · brCpfOrCnpjField · aceita documento válido: %s … |
 | `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
 | `tests/e2e/pages-sales-commerce.spec.ts` | 13 | Orçamentos — CPQ Engine · carrega heading  · title da página correto · mostra filtros de status … |
+| `scripts/check-public-surface.test.mjs` | 12 | parseConfigFunctions lê blocos e respeita o default do CLI (verify_jwt=true) · classifyGateway só chama de fechada o 401 do gateway · diffSurface acusa aberta não declarada e declarada que está fechada · diffSurface não acusa nada quando declaração bate com a realidade … |
 | `src/components/dashboard/salesForecast.test.ts` | 12 | projecaoPonderada · pondera cada negócio aberto pela probabilidade do estágio · ignora won, closed e cancelled, que a consulta antiga deixava passar · não soma 15% da receita ganha histórica … |
 | `src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts` | 12 | diasDesdeInteracao · conta os dias cheios desde a ultima interacao · devolve null sem registro de interacao, em vez de supor 12 dias · devolve null com data no futuro, em vez de dias negativos … |
 | `src/components/race/admin/EscuderiasAdmin.test.tsx` | 12 | EscuderiasAdmin · seleciona a temporada ativa e lista as escuderias dela · sem escuderias mostra o estado vazio · sem temporada cadastrada orienta e não deixa criar … |
@@ -4899,8 +4901,6 @@ _nenhum item encontrado_
 | `src/test/bi-helpers.test.ts` | 12 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · buildConversionByMonth devolve a taxa real, nao zero … |
 | `supabase/functions/_shared/campaign-health.test.ts` | 12 | percent protege contra divisão por zero · campanha saudável não gera alertas · snapshot inválido não gera alertas · opt-out acima do limiar gera warning e crítico … |
 | `supabase/functions/receive-design-sync/mapping.test.ts` | 12 | isUuid aceita uuid v4 minusculo · isUuid rejeita string vazia, null e uuid truncado · schema aceita o payload completo que o Promo Design emite · toDesignRow traduz todos os campos do payload … |
-| `scripts/check-migrations.test.mjs` | 11 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
-| `scripts/check-public-surface.test.mjs` | 11 | parseConfigFunctions lê blocos e respeita o default do CLI (verify_jwt=true) · classifyGateway só chama de fechada o 401 do gateway · diffSurface acusa aberta não declarada e declarada que está fechada · diffSurface não acusa nada quando declaração bate com a realidade … |
 | `scripts/lib/seguranca-processo.test.mjs` | 11 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
 | `src/components/activities/duelo.test.ts` | 11 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/analytics/emailEngagementFunnel.test.ts` | 11 | etapasDeEngajamento · usa as taxas reais nas tres etapas, na ordem do funil · nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro · zera tudo quando nenhum e-mail foi enviado … |
@@ -5106,7 +5106,7 @@ _nenhum item encontrado_
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
 | `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/components/quotes/rejeicaoDeOrcamento.test.ts` | 5 | rejeicaoValida · rejeitar sem motivo falha · rejeitar com texto fora da lista do dono falha · rejeitar com motivo da lista passa … |
-| … +275 linhas — lista completa em `context.json` | | |
+| … +277 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5701,4 +5701,4 @@ _nenhum item encontrado_
 | * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
 | // Único ponto de saída para logs de aplicação (a regra eslint `no-console` | `src/lib/log/logger.ts` |
 | * Regras de negócio da tela /admin/saude-operacional (módulo puro, sem I/O). | `src/lib/ops/saudeOperacional.ts` |
-| … +501 linhas — lista completa em `context.json` | |
+| … +503 linhas — lista completa em `context.json` | |

@@ -14128,6 +14128,9 @@
    "supabase/functions/_shared/alert-escalation.ts",
    "supabase/functions/_shared/auth-client.ts"
   ],
+  "supabase/functions/_shared/resend-unavailable-alert_test.ts": [
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
+  ],
   "supabase/functions/_shared/retry_test.ts": [
    "supabase/functions/_shared/retry.ts"
   ],
@@ -14295,6 +14298,7 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/motivos-de-perda.ts",
    "supabase/functions/_shared/rate-limit.ts",
@@ -14961,6 +14965,7 @@
   "supabase/functions/mine-win-loss-patterns/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",

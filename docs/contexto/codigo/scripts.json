@@ -186,7 +186,7 @@
   {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
-   "linhas": 298,
+   "linhas": 311,
    "env": [],
    "npm_scripts": [
     "check:migrations"
@@ -200,7 +200,7 @@
   {
    "arquivo": "scripts/check-public-surface.mjs",
    "descricao": "Gate de superfície pública das edge functions (etapa QA-161, achado A-114). Compara o que `supabase/config.toml` declara com o que o gateway realmente",
-   "linhas": 238,
+   "linhas": 249,
    "env": [
     "SUPABASE_URL"
    ],

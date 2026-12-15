@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "918bb608d073bdad30bc2216dfde08aa8f7db63f",
+  "sha": "96b93a00b800fe53bb126e320a65664704775aef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 08:16 UTC",
-  "files_total": 4711,
-  "code_files": 4285,
-  "code_lines": 601978
+  "generated_at": "2026-12-15 08:52 UTC",
+  "files_total": 4714,
+  "code_files": 4288,
+  "code_lines": 602333
  },
  "version": "1.3.2",
- "facts_hash": "5dea7a595e15a93f",
+ "facts_hash": "50fa8e8919752e87",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -448,7 +448,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1720,
-   ".ts": 1531,
+   ".ts": 1534,
    ".sql": 935,
    ".mjs": 88,
    ".js": 6,
@@ -108554,6 +108554,7 @@
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
+     "_internal_secrets",
      "edge_retry_events",
      "sales",
      "win_loss_analyses"
@@ -108568,7 +108569,8 @@
     "doc": "",
     "errors": [
      "AI ${r.status}",
-     "AI ${resp.status}"
+     "AI ${resp.status}",
+     "invalid_or_expired_token"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -110524,6 +110526,7 @@
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
+     "_internal_secrets",
      "win_loss_analyses"
     ],
     "env": [
@@ -110535,7 +110538,8 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "AI ${resp.status}"
+     "AI ${resp.status}",
+     "invalid_or_expired_token"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -119418,7 +119422,7 @@
   {
    "module": "scripts",
    "files": 114,
-   "lines": 27541,
+   "lines": 27595,
    "tables": [
     "a",
     "achievements",
@@ -121177,8 +121181,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 425,
-   "lines": 79923,
+   "files": 428,
+   "lines": 80224,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -121421,7 +121425,7 @@
     "rate-limit.ts: RateLimitConfig, rateLimitUserKey, RateLimitResult, checkRateLimit, rateLimitHeaders, enforceRateLimit",
     "request-body.ts: readUtf8BodyWithinLimit",
     "request-id.ts: extractOrMintRequestId, extractUserIdFromJwt, withRequestIdHeader, attachRequestId, logWithRequestId, RequestIdContext",
-    "resend-unavailable-alert.ts: recordEdgeCallFailure, recordResendUnavailable",
+    "resend-unavailable-alert.ts: COOLDOWN_MS, deveAlertar, recordEdgeCallFailure, recordResendUnavailable",
     "retry-policy.ts: MAX_RETRIES, isPermanentError, backoffMs, RetryableDraft, RetryDecision, decideRetry",
     "retry.ts: RetryConfig, RetryError, withRetry",
     "sale-statuses.ts: WON_SALE_STATUSES, LOST_SALE_STATUSES, OPEN_SALE_STATUSES, isWonSaleStatus, isLostSaleStatus, isOpenSaleStatus",
@@ -121515,6 +121519,7 @@
     "supabase/functions/_shared/request-id-fuzz_test.ts",
     "supabase/functions/_shared/request-id.ts",
     "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "supabase/functions/_shared/resend-unavailable-alert_test.ts",
     "supabase/functions/_shared/retry-policy.test.ts",
     "supabase/functions/_shared/retry-policy.ts",
     "supabase/functions/_shared/retry.test.ts",
@@ -121529,8 +121534,7 @@
     "supabase/functions/_shared/send-pacer_test.ts",
     "supabase/functions/_shared/stage-probabilities.ts",
     "supabase/functions/_shared/test-utils.ts",
-    "supabase/functions/_shared/trace.ts",
-    "supabase/functions/_shared/transactional-email-sender.ts"
+    "supabase/functions/_shared/trace.ts"
    ]
   },
   {
@@ -121803,6 +121807,7 @@
      "supabase/functions/_shared/secret-refs.ts",
      "supabase/functions/activity-goal-alerts/index.ts",
      "supabase/functions/analyze-pipeline-coverage/index.ts",
+     "supabase/functions/analyze-win-loss/index.ts",
      "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/broadcast-sale-notification/index.ts",
      "supabase/functions/calibrate-win-probability/index.ts",
@@ -121825,6 +121830,7 @@
      "supabase/functions/generate-coaching-actions/index.ts",
      "supabase/functions/generate-urgent-client-tasks/index.ts",
      "supabase/functions/helpdesk-sync/index.ts",
+     "supabase/functions/mine-win-loss-patterns/index.ts",
      "supabase/functions/notify-v4-quote-status/index.ts",
      "supabase/functions/process-call-recording-ingest/index.ts",
      "supabase/functions/qbr-generator/index.ts",
@@ -123446,7 +123452,8 @@
    },
    "edge_call_failures": {
     "select": [
-     "src/hooks/admin/useFilasTravadas.ts"
+     "src/hooks/admin/useFilasTravadas.ts",
+     "supabase/functions/_shared/resend-unavailable-alert.ts"
     ],
     "insert": [
      "supabase/functions/_shared/resend-unavailable-alert.ts"
@@ -138294,6 +138301,10 @@
     "msg": "AI ${resp.status}"
    },
    {
+    "file": "supabase/functions/analyze-win-loss/index.ts",
+    "msg": "invalid_or_expired_token"
+   },
+   {
     "file": "supabase/functions/auto-reassign-inactive/index.ts",
     "msg": "Configuração inválida para ${name}"
    },
@@ -138600,6 +138611,10 @@
    {
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "msg": "AI ${resp.status}"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/index.ts",
+    "msg": "invalid_or_expired_token"
    },
    {
     "file": "supabase/functions/multichannel-status-webhook/index.ts",
@@ -141600,6 +141615,14 @@
    {
     "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
     "text": "// Nunca lança: é sempre best-effort e não pode atrasar nem derrubar a"
+   },
+   {
+    "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "text": "* Grava a ocorrência em `edge_call_failures` e devolve se ela deve abrir"
+   },
+   {
+    "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "text": "Erro na leitura não pode esconder o problema: alerta mesmo assim."
    },
    {
     "file": "supabase/functions/_shared/retry-policy.ts",
@@ -166972,6 +166995,11 @@
     "value": "\"X-Request-Id\""
    },
    {
+    "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "name": "COOLDOWN_MS",
+    "value": "6"
+   },
+   {
     "file": "supabase/functions/_shared/retry-policy.ts",
     "name": "MAX_RETRIES",
     "value": "4"
@@ -184718,6 +184746,18 @@
     "line": "const DAY_MS = 1000 * 60 * 60 * 24;"
    },
    {
+    "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "line": "export const COOLDOWN_MS = 6 * 60 * 60 * 1000;"
+   },
+   {
+    "file": "supabase/functions/_shared/resend-unavailable-alert_test.ts",
+    "line": "const cincoMinAtras = new Date(AGORA - 5 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "supabase/functions/_shared/resend-unavailable-alert_test.ts",
+    "line": "const ontem = new Date(AGORA - 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
     "file": "supabase/functions/_shared/stage-probabilities.ts",
     "line": "const CACHE_TTL_MS = 5 * 60 * 1000;"
    },
@@ -187271,6 +187311,14 @@
    },
    {
     "file": "scripts/check-migrations.test.mjs",
+    "name": "não acusa hardening: REVOKE TRUNCATE e trigger ON TRUNCATE"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "acusa TRUNCATE mesmo com REVOKE na mesma migration"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
     "name": "não acusa DROP TABLE nem DROP FUNCTION"
    },
    {
@@ -187335,7 +187383,11 @@
    },
    {
     "file": "scripts/check-public-surface.test.mjs",
-    "name": "compareSurface acusa funcao publicada sem bloco no config.toml"
+    "name": "compareSurface acusa funcao publicada aberta sem bloco no config.toml"
+   },
+   {
+    "file": "scripts/check-public-surface.test.mjs",
+    "name": "funcao publicada fechada sem bloco nao e erro (verify_jwt ausente = true, o default)"
    },
    {
     "file": "scripts/check-public-surface.test.mjs",
@@ -201922,6 +201974,26 @@
     "name": "withRetry — AbortSignal externo interrompe antes de próxima tentativa"
    },
    {
+    "file": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+    "name": "cron com o segredo certo entra sem usuário"
+   },
+   {
+    "file": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+    "name": "segredo errado não entra"
+   },
+   {
+    "file": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+    "name": "sem bearer e sem segredo não entra"
+   },
+   {
+    "file": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+    "name": "segredo não cadastrado no banco recusa o cron"
+   },
+   {
+    "file": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+    "name": "bearer inválido (expirado/forjado) não cai no caminho do cron"
+   },
+   {
     "file": "supabase/functions/check-v4-callback-alerts/index.test.ts",
     "name": "no alerts when under thresholds"
    },
@@ -202052,6 +202124,26 @@
    {
     "file": "supabase/functions/forecast-narrative/index.test.ts",
     "name": "Bearer inválido → 401 Invalid or expired token"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+    "name": "cron com o segredo certo entra sem usuário"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+    "name": "segredo errado não entra"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+    "name": "sem bearer e sem segredo não entra"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+    "name": "segredo não cadastrado no banco recusa o cron"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+    "name": "bearer inválido (expirado/forjado) não cai no caminho do cron"
    },
    {
     "file": "supabase/functions/notify-v4-quote-status/contrato-gifts.test.ts",
@@ -228906,6 +228998,10 @@
    {
     "file": "src/services/salesService.ts",
     "limit": "100"
+   },
+   {
+    "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "limit": "1"
    },
    {
     "file": "supabase/functions/access-denied-alerts/index.ts",
@@ -269409,7 +269505,7 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 298,
+   "lines": 311,
    "exports": [
     "function hasUtf8Bom",
     "function findDestructiveWithoutScope"
@@ -269428,7 +269524,7 @@
   },
   "scripts/check-migrations.test.mjs": {
    "path": "scripts/check-migrations.test.mjs",
-   "lines": 64,
+   "lines": 81,
    "is_test": true,
    "rule_comments": [
     "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs"
@@ -269439,6 +269535,8 @@
     "acusa DELETE FROM sem WHERE",
     "acusa TRUNCATE",
     "acusa TRUNCATE ... CASCADE",
+    "não acusa hardening: REVOKE TRUNCATE e trigger ON TRUNCATE",
+    "acusa TRUNCATE mesmo com REVOKE na mesma migration",
     "não acusa DROP TABLE nem DROP FUNCTION",
     "acusa cada statement destrutivo separadamente no mesmo arquivo",
     "não acusa DELETE dentro de bloco DO $$ ... $$ com WHERE",
@@ -269450,7 +269548,7 @@
   },
   "scripts/check-public-surface.mjs": {
    "path": "scripts/check-public-surface.mjs",
-   "lines": 238,
+   "lines": 249,
    "exports": [
     "function parseConfigFunctions",
     "function listRepoFunctions",
@@ -269469,11 +269567,14 @@
      "value": "\"UNAUTHORIZED_NO_AUTH_HEADER\""
     }
    ],
-   "doc": "!/usr/bin/env node Gate de superfície pública das edge functions (etapa QA-161, achado A-114). Compara o que `supabase/config.toml` declara com o que o gateway realmente faz, para que a diferença não volte a aparecer em silêncio depois de um deploy (foi assim que 72 funções ficaram abertas sem decla …"
+   "doc": "!/usr/bin/env node Gate de superfície pública das edge functions (etapa QA-161, achado A-114). Compara o que `supabase/config.toml` declara com o que o gateway realmente faz, para que a diferença não volte a aparecer em silêncio depois de um deploy (foi assim que 72 funções ficaram abertas sem decla …",
+   "percents": [
+    "// ::error:: numa superfície 100% coerente e escondia o caso real (D094)."
+   ]
   },
   "scripts/check-public-surface.test.mjs": {
    "path": "scripts/check-public-surface.test.mjs",
-   "lines": 146,
+   "lines": 159,
    "is_test": true,
    "tests": [
     "parseConfigFunctions lê blocos e respeita o default do CLI (verify_jwt=true)",
@@ -269485,7 +269586,8 @@
     "toDeployedMap usa slug e trata verify_jwt ausente como true",
     "compareSurface nao acusa nada quando config e projeto concordam",
     "compareSurface acusa verify_jwt divergente — o caso que a etapa existe para pegar",
-    "compareSurface acusa funcao publicada sem bloco no config.toml",
+    "compareSurface acusa funcao publicada aberta sem bloco no config.toml",
+    "funcao publicada fechada sem bloco nao e erro (verify_jwt ausente = true, o default)",
     "funcao declarada e nao publicada e aviso, nao divergencia"
    ]
   },
@@ -333416,8 +333518,10 @@
   },
   "supabase/functions/_shared/resend-unavailable-alert.ts": {
    "path": "supabase/functions/_shared/resend-unavailable-alert.ts",
-   "lines": 79,
+   "lines": 141,
    "exports": [
+    "const COOLDOWN_MS",
+    "function deveAlertar",
     "function recordEdgeCallFailure",
     "function recordResendUnavailable"
    ],
@@ -333425,12 +333529,50 @@
     {
      "table": "edge_call_failures",
      "op": "insert"
+    },
+    {
+     "table": "edge_call_failures",
+     "op": "select"
+    },
+    {
+     "table": "edge_call_failures",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "edge_call_failures": [
+     "created_at",
+     "function_name",
+     "target_function"
+    ]
+   },
+   "params": [
+    {
+     "name": "COOLDOWN_MS",
+     "value": "6"
     }
    ],
    "rule_comments": [
-    "// Nunca lança: é sempre best-effort e não pode atrasar nem derrubar a"
+    "// Nunca lança: é sempre best-effort e não pode atrasar nem derrubar a",
+    "* Grava a ocorrência em `edge_call_failures` e devolve se ela deve abrir",
+    "Erro na leitura não pode esconder o problema: alerta mesmo assim."
    ],
-   "doc": "RESEND-UNAVAILABLE (A-39 / Etapa 034 do plano de QA) — torna visível a ausência de RESEND_API_KEY. Onze functions leem RESEND_API_KEY e, sem o secret configurado, \"pulavam\" o envio em silêncio (200 skipped ou 503 sem ninguém olhar a resposta, já que a maioria é chamada por cron/trigger): alerta de S …"
+   "doc": "RESEND-UNAVAILABLE (A-39 / Etapa 034 do plano de QA) — torna visível a ausência de RESEND_API_KEY. Onze functions leem RESEND_API_KEY e, sem o secret configurado, \"pulavam\" o envio em silêncio (200 skipped ou 503 sem ninguém olhar a resposta, já que a maioria é chamada por cron/trigger): alerta de S …",
+   "temporal": [
+    "export const COOLDOWN_MS = 6 * 60 * 60 * 1000;"
+   ],
+   "pagination": [
+    "1"
+   ]
+  },
+  "supabase/functions/_shared/resend-unavailable-alert_test.ts": {
+   "path": "supabase/functions/_shared/resend-unavailable-alert_test.ts",
+   "lines": 31,
+   "doc": "D085: com RESEND_API_KEY ausente, cada execucao de cada uma das 11 functions virava um alerta critico no Slack. A repeticao passa a ser registrada sem reabrir o alerta dentro do cooldown.",
+   "temporal": [
+    "const cincoMinAtras = new Date(AGORA - 5 * 60 * 1000).toISOString();",
+    "const ontem = new Date(AGORA - 24 * 60 * 60 * 1000).toISOString();"
+   ]
   },
   "supabase/functions/_shared/retry-policy.test.ts": {
    "path": "supabase/functions/_shared/retry-policy.test.ts",
@@ -335807,10 +335949,36 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/analyze-win-loss/decide-caller.test.ts": {
+   "path": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+   "lines": 71,
+   "is_test": true,
+   "params": [
+    {
+     "name": "SEGREDO",
+     "value": "\"segredo-de-teste-do-coaching\""
+    }
+   ],
+   "doc": "D028: o cron analyze-win-loss-daily chamava a edge com o bearer anon do pg_cron, que getUserClient rejeita — todo disparo dava 401 e o pipeline de win/loss ficava congelado sem ninguém perceber. O decideCaller aceita o cron pelo segredo compartilhado e mantém admin/manager para o botão da tela.",
+   "tests": [
+    "cron com o segredo certo entra sem usuário",
+    "segredo errado não entra",
+    "sem bearer e sem segredo não entra",
+    "segredo não cadastrado no banco recusa o cron",
+    "bearer inválido (expirado/forjado) não cai no caminho do cron"
+   ]
+  },
   "supabase/functions/analyze-win-loss/index.ts": {
    "path": "supabase/functions/analyze-win-loss/index.ts",
-   "lines": 296,
+   "lines": 328,
+   "exports": [
+    "function decideCaller"
+   ],
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "sales",
      "op": "select"
@@ -335821,6 +335989,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "sales": [
      "amount",
      "closed_at",
@@ -335845,7 +336017,8 @@
    ],
    "errors": [
     "AI ${r.status}",
-    "AI ${resp.status}"
+    "AI ${resp.status}",
+    "invalid_or_expired_token"
    ],
    "status_values": [
     {
@@ -342532,6 +342705,25 @@
    ],
    "doc": "Tipos de entrada da mineracao de padroes win/loss."
   },
+  "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts": {
+   "path": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+   "lines": 71,
+   "is_test": true,
+   "params": [
+    {
+     "name": "SEGREDO",
+     "value": "\"segredo-de-teste-do-coaching\""
+    }
+   ],
+   "doc": "D028: o cron analyze-win-loss-daily chamava a edge com o bearer anon do pg_cron, que getUserClient rejeita — todo disparo dava 401 e o pipeline de win/loss ficava congelado sem ninguém perceber. O decideCaller aceita o cron pelo segredo compartilhado e mantém admin/manager para o botão da tela.",
+   "tests": [
+    "cron com o segredo certo entra sem usuário",
+    "segredo errado não entra",
+    "sem bearer e sem segredo não entra",
+    "segredo não cadastrado no banco recusa o cron",
+    "bearer inválido (expirado/forjado) não cai no caminho do cron"
+   ]
+  },
   "supabase/functions/mine-win-loss-patterns/dimensoes.ts": {
    "path": "supabase/functions/mine-win-loss-patterns/dimensoes.ts",
    "lines": 95,
@@ -342552,14 +342744,25 @@
   },
   "supabase/functions/mine-win-loss-patterns/index.ts": {
    "path": "supabase/functions/mine-win-loss-patterns/index.ts",
-   "lines": 386,
+   "lines": 420,
+   "exports": [
+    "function decideCaller"
+   ],
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "win_loss_analyses",
      "op": "select"
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "win_loss_analyses": [
      "amount",
      "competitor",
@@ -342580,7 +342783,8 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    "AI ${resp.status}"
+    "AI ${resp.status}",
+    "invalid_or_expired_token"
    ],
    "status_values": [
     {
@@ -359096,10 +359300,52 @@
   }
  },
  "git": {
-  "sha": "918bb608d073bdad30bc2216dfde08aa8f7db63f",
+  "sha": "96b93a00b800fe53bb126e320a65664704775aef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "96b93a0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)",
+    "files": [
+     "scripts/check-migrations.mjs",
+     "scripts/check-migrations.test.mjs"
+    ]
+   },
+   {
+    "sha": "5315861",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)",
+    "files": [
+     "scripts/check-public-surface.mjs",
+     "scripts/check-public-surface.test.mjs"
+    ]
+   },
+   {
+    "sha": "21c33fe",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)",
+    "files": [
+     "supabase/functions/_shared/resend-unavailable-alert.ts",
+     "supabase/functions/_shared/resend-unavailable-alert_test.ts"
+    ]
+   },
+   {
+    "sha": "6e34a06",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(winloss): cron diario de win/loss deixa de levar 401 e passa a rodar (#1525)",
+    "files": [
+     "supabase/functions/analyze-win-loss/decide-caller.test.ts",
+     "supabase/functions/analyze-win-loss/index.ts",
+     "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
+     "supabase/functions/mine-win-loss-patterns/index.ts"
+    ]
+   },
    {
     "sha": "918bb60",
     "date": "2026-12-15",
@@ -359633,57 +359879,24 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "7bbe9a9",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "13a9d07",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump the radix-ui group across 1 directory with 27 updates (#1436)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "76b3373",
-    "date": "2026-12-14",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.15.0 (#1307)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "0df7f79",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): CHECK de sales_outbox aceita quarentena e historico (#1485)",
-    "files": [
-     "supabase/migrations/20261221010000_sales_outbox_vendas_antigas_historico.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    9
+    6
    ],
    [
     "package-lock.json",
-    8
+    5
+   ],
+   [
+    "scripts/check-public-surface.mjs",
+    2
+   ],
+   [
+    "scripts/check-public-surface.test.mjs",
+    2
    ],
    [
     "supabase/functions/receive-catalog-sync/index.ts",
@@ -359699,14 +359912,6 @@
    ],
    [
     "src/contexts/GamificationContext.tsx",
-    2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
     2
    ],
    [
@@ -359746,15 +359951,15 @@
     2
    ],
    [
-    "supabase/functions/_shared/webhook-validator.ts",
+    "scripts/check-migrations.mjs",
     1
    ],
    [
-    "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts",
+    "scripts/check-migrations.test.mjs",
     1
    ],
    [
-    "src/components/pipeline/BulkSelectionControls.tsx",
+    "supabase/functions/_shared/resend-unavailable-alert.ts",
     1
    ]
   ]

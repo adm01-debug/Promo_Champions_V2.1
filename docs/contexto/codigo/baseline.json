@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "918bb608d073bdad30bc2216dfde08aa8f7db63f",
+  "commit": "96b93a00b800fe53bb126e320a65664704775aef",
   "branch": "main",
-  "data_commit": "2026-12-15T04:43:19-03:00",
+  "data_commit": "2026-12-15T05:16:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "96b93a0",
+    "data": "2026-12-15",
+    "assunto": "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)"
+   },
+   {
+    "sha": "5315861",
+    "data": "2026-12-15",
+    "assunto": "fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)"
+   },
+   {
+    "sha": "21c33fe",
+    "data": "2026-12-15",
+    "assunto": "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)"
+   },
+   {
+    "sha": "6e34a06",
+    "data": "2026-12-15",
+    "assunto": "fix(winloss): cron diario de win/loss deixa de levar 401 e passa a rodar (#1525)"
+   },
    {
     "sha": "918bb60",
     "data": "2026-12-15",
@@ -111,29 +131,9 @@
     "sha": "5ec0279",
     "data": "2026-12-14",
     "assunto": "fix(deps): volta typescript para 6.x (o 7 removeu a API JS usada por codemod e eslint) (#1493)"
-   },
-   {
-    "sha": "9e99579",
-    "data": "2026-12-14",
-    "assunto": "fix(vendedor): vinculo do vendedor do Gifts pela chave que o CRM usa (#1491)"
-   },
-   {
-    "sha": "8dd6552",
-    "data": "2026-12-14",
-    "assunto": "fix(ci): ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina (#1487)"
-   },
-   {
-    "sha": "2134351",
-    "data": "2026-12-14",
-    "assunto": "chore(deps): @sentry/react 11 e PII explicito desligado (#1490)"
-   },
-   {
-    "sha": "2c6d9af",
-    "data": "2026-12-14",
-    "assunto": "chore(deps): regenera lockfile dos bumps travados (#1488)"
    }
   ],
-  "arquivos_mudados_7d": 956,
+  "arquivos_mudados_7d": 961,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 100
+    "mudancas": 102
    },
    {
     "pasta": "src/components/conversational",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
@@ -222,11 +222,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 9
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
+    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 8
    },
    {
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 6
    },
    {
@@ -259,14 +263,6 @@
    },
    {
     "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 5
    },
    {
@@ -296,12 +292,16 @@
    {
     "arquivo": ".github/workflows/apply-migration.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/dependabot-fix-lockfile.yml",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 263
+    "commits": 264
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 9
+    "commits": 8
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4706,
-  "arquivos_codigo": 3350,
-  "linhas_codigo": 543864,
+  "arquivos_total": 4709,
+  "arquivos_codigo": 3353,
+  "linhas_codigo": 544219,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 431,
   "migrations": 893,
   "cron_jobs": 70,
-  "testes": 648,
+  "testes": 650,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -428,19 +428,19 @@
   },
   "scripts/check-migrations.mjs": {
    "arquivos": 1,
-   "linhas": 298
+   "linhas": 311
   },
   "scripts/check-migrations.test.mjs": {
    "arquivos": 1,
-   "linhas": 64
+   "linhas": 81
   },
   "scripts/check-public-surface.mjs": {
    "arquivos": 1,
-   "linhas": 238
+   "linhas": 249
   },
   "scripts/check-public-surface.test.mjs": {
    "arquivos": 1,
-   "linhas": 146
+   "linhas": 159
   },
   "scripts/check-rls-policies-diff.mjs": {
    "arquivos": 1,
@@ -703,8 +703,8 @@
    "linhas": 863
   },
   "supabase/functions": {
-   "arquivos": 425,
-   "linhas": 79923
+   "arquivos": 428,
+   "linhas": 80224
   },
   "tailwind.config.ts": {
    "arquivos": 1,

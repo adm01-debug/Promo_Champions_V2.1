@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (524)",
+   "co-localizado (*.test) (526)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(quotes): item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao (#1523)",
-   "fix(pipeline): mover em massa para Perdido exige motivo da perda (#1522)",
-   "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)",
-   "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)",
-   "fix(webhooks): entrega respeita a lista de dominios liberados (#1518)"
+   "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)",
+   "fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)",
+   "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)",
+   "fix(winloss): cron diario de win/loss deixa de levar 401 e passa a rodar (#1525)",
+   "fix(quotes): item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao (#1523)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

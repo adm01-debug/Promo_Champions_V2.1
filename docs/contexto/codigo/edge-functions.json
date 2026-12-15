@@ -175,6 +175,7 @@
   "supabase/functions/_shared/request-id-fuzz_test.ts",
   "supabase/functions/_shared/request-id.ts",
   "supabase/functions/_shared/resend-unavailable-alert.ts",
+  "supabase/functions/_shared/resend-unavailable-alert_test.ts",
   "supabase/functions/_shared/retry-policy.test.ts",
   "supabase/functions/_shared/retry-policy.ts",
   "supabase/functions/_shared/retry.test.ts",
@@ -921,12 +922,13 @@
    "nome": "analyze-win-loss",
    "entrada": "supabase/functions/analyze-win-loss/index.ts",
    "arquivos": 1,
-   "linhas": 296,
+   "linhas": 328,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "sales",
     "win_loss_analyses"
    ],
@@ -945,6 +947,7 @@
     "ai-gateway.ts",
     "auth-client.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "fetch-with-timeout.ts",
     "motivos-de-perda.ts",
     "rate-limit.ts",
@@ -959,7 +962,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "auto-enroll-cadence",
@@ -3865,12 +3868,13 @@
    "nome": "mine-win-loss-patterns",
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
    "arquivos": 6,
-   "linhas": 649,
+   "linhas": 683,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "win_loss_analyses"
    ],
    "rpcs": [
@@ -3889,6 +3893,7 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "fetch-with-timeout.ts",
     "http-envelope.ts",
     "rate-limit.ts",
@@ -3901,7 +3906,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "multichannel-status-webhook",
