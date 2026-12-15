@@ -76,14 +76,14 @@ for s in seqs: A("CREATE SEQUENCE IF NOT EXISTS %s.%s AS bigint INCREMENT BY %s 
 cols=q("""select n.nspname as sch, c.relname as tbl, a.attname as col,
   format_type(a.atttypid, a.atttypmod) as tipo,
   pg_get_expr(ad.adbin, ad.adrelid) as dflt,
-  a.attnotnull as nn, a.attidentity as ident, a.attgenerated as gen,
-  exists (select 1 from pg_constraint k where k.conrelid=c.oid and k.contype='p' and a.attnum = any(k.conkey)) as pk
+  a.attnum, a.attnotnull as nn, a.attidentity as ident, a.attgenerated as gen,
+  exists (select 1 from pg_constraint k where k.conrelid=c.oid and k.contype='p' and a.attnum = any(k.conkey) and array_length(k.conkey,1) = 1) as pk1
 from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
 left join pg_attrdef ad on ad.adrelid=a.attrelid and ad.adnum=a.attnum
 where n.nspname in ('public','private') and c.relkind='r' and a.attnum>0 and not a.attisdropped
 order by n.nspname, c.relname, a.attnum""")
 from collections import OrderedDict
-tab=OrderedDict()
+tab=OrderedDict(); tab_att={}
 for c in cols:
     t=c['tipo']
     if c['ident']=='a': t+=' generated always as identity'
@@ -91,8 +91,9 @@ for c in cols:
     if c['gen']=='s': t+=' generated always as (%s) stored'%c['dflt']
     elif c['dflt'] is not None: t+=' default '+c['dflt']
     if c['nn']: t+=' not null'
-    if c['pk']: t+=' primary key'  # PK embutida na coluna sai da seção 5 (senao duplica)
+    if c['pk1']: t+=' primary key'  # PK de 1 coluna vai inline; a composta sai no bloco PRIMARY KEY
     tab.setdefault((c['sch'],c['tbl']),[]).append('"%s" %s'%(c['col'],t))
+    tab_att.setdefault((c['sch'],c['tbl']),[]).append(c)
 cons=q("""select n.nspname as sch, c.relname as tbl, con.conname as nome, con.contype as tp,
   pg_get_constraintdef(con.oid) as def,
   exists (select 1 from pg_attribute a
@@ -103,14 +104,14 @@ cons=q("""select n.nspname as sch, c.relname as tbl, con.conname as nome, con.co
 from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace
 where n.nspname in ('public','private') and con.contype in ('c','f','p','u','x') order by 1,2,3""")
 pk_composta = {(c['sch'],c['tbl']): c['keys_pk'] for c in cons if c['tp']=='p' and len(c['keys_pk'].split(','))>1}
-for (sch,tbl),cc in tab.items():
-    if (sch,tbl) in pk_composta: cc.append('PRIMARY KEY (%s)'%', '.join('"%s"'%c['col'] for c in cc if str(c.get('attnum')) in pk_composta[(sch,tbl)].split(',')))
-    elif len([c for c in cc if 'primary key' in c])>1: cc[:] = [c for c in cc if 'primary key' not in c]
 ct={}; cfk=[]
 for c in cons:
     if c['tp']=='f': cfk.append(c)
-    elif c['tp']=='p' and c['pk_na_coluna']: pass  # PK ja emitida como constraint de coluna na secao 4
+    # PK de 1 coluna sai inline (secao 4); PK composta sai inline do bloco PRIMARY KEY abaixo
+    elif c['tp']=='p': pass
     else: ct.setdefault((c['sch'],c['tbl']),[]).append(c)
+for (sch,tbl),cc in tab.items():
+    if (sch,tbl) in pk_composta: cc.append('PRIMARY KEY (%s)'%', '.join('"%s"'%c['col'] for c in tab_att[(sch,tbl)] if str(c['attnum']) in pk_composta[(sch,tbl)].split(',')))
 A("\n-- ==========================================================\n-- 4. TABELAS (%d)\n-- ==========================================================\n"%len(tab))
 for (sch,tbl),cc in tab.items(): A('CREATE TABLE IF NOT EXISTS %s.%s (\n    %s\n);\n'%(sch,tbl,',\n    '.join(cc)))
 A("\n-- ==========================================================\n-- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)\n-- ==========================================================\n")
