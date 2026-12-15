@@ -18,7 +18,9 @@ describe('parseCsvText', () => {
   });
 
   it('linha com colunas a menos não desloca as seguintes', () => {
-    const { rows } = parseCsvText('nome,email,empresa\nAna,ana@exemplo.com\nBia,bia@exemplo.com,Promo');
+    const { rows } = parseCsvText(
+      'nome,email,empresa\nAna,ana@exemplo.com\nBia,bia@exemplo.com,Promo'
+    );
 
     expect(rows[0]).toEqual({ nome: 'Ana', email: 'ana@exemplo.com', empresa: '' });
     expect(rows[1]).toEqual({ nome: 'Bia', email: 'bia@exemplo.com', empresa: 'Promo' });
@@ -31,7 +33,9 @@ describe('parseCsvText', () => {
   });
 
   it('respeita cabeçalho com nomes e ordem diferentes', () => {
-    const { headers, rows } = parseCsvText('E-mail;Nome Completo;Fone\nana@exemplo.com;Ana Souza;1199999');
+    const { headers, rows } = parseCsvText(
+      'E-mail;Nome Completo;Fone\nana@exemplo.com;Ana Souza;1199999'
+    );
 
     expect(headers).toEqual(['E-mail', 'Nome Completo', 'Fone']);
     expect(rows[0]).toEqual({
@@ -109,10 +113,13 @@ describe('detectCsvDelimiter', () => {
 
 describe('buildCsv + parseCsvText', () => {
   it('ida e volta preserva campo com separador e acento', () => {
-    const csv = buildCsv([{ nome: 'Ana; Souza', empresa: 'Promoção' }], [
-      { header: 'nome', value: r => r.nome },
-      { header: 'empresa', value: r => r.empresa },
-    ]);
+    const csv = buildCsv(
+      [{ nome: 'Ana; Souza', empresa: 'Promoção' }],
+      [
+        { header: 'nome', value: r => r.nome },
+        { header: 'empresa', value: r => r.empresa },
+      ]
+    );
 
     const { headers, rows } = parseCsvText(csv);
     expect(headers).toEqual(['nome', 'empresa']);

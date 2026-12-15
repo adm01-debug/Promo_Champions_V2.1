@@ -126,14 +126,27 @@ test('compareSurface acusa verify_jwt divergente — o caso que a etapa existe p
   assert.deepEqual(r.divergentes, [{ slug: 'sem-jwt', declarado: false, real: true }]);
 });
 
-test('compareSurface acusa funcao publicada sem bloco no config.toml', () => {
+test('compareSurface acusa funcao publicada aberta sem bloco no config.toml', () => {
   const declared = parseConfigToml('[functions.conhecida]\nverify_jwt = true\n');
   const deployed = toDeployedMap([
     { slug: 'conhecida', verify_jwt: true },
-    { slug: 'fantasma', verify_jwt: true },
+    { slug: 'fantasma', verify_jwt: false },
   ]);
   const r = compareSurface(declared, deployed);
   assert.deepEqual(r.naoDeclaradas, ['fantasma']);
+  assert.deepEqual(r.naoPublicadasAbertas, ['fantasma']);
+});
+
+test('funcao publicada fechada sem bloco nao e erro (verify_jwt ausente = true, o default)', () => {
+  const declared = parseConfigToml('[functions.conhecida]\nverify_jwt = true\n');
+  const deployed = toDeployedMap([
+    { slug: 'conhecida', verify_jwt: true },
+    // 150 funcoes assim existem hoje: publicadas e nao declaradas.
+    { slug: 'implicita', verify_jwt: true },
+  ]);
+  const r = compareSurface(declared, deployed);
+  assert.deepEqual(r.naoDeclaradas, []);
+  assert.deepEqual(r.divergentes, []);
 });
 
 test('funcao declarada e nao publicada e aviso, nao divergencia', () => {

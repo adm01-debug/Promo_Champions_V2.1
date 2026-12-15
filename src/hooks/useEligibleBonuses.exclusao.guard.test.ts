@@ -15,14 +15,25 @@ const filtros: string[] = [];
 function makeChain(tabela: string): Record<string, unknown> {
   const chain: Record<string, unknown> = {};
   const passa = () => chain;
-  for (const m of ['select', 'eq', 'gte', 'lte', 'or', 'order', 'head', 'returns', 'maybeSingle']) {
+  for (const m of [
+    'select',
+    'eq',
+    'gte',
+    'lte',
+    'or',
+    'order',
+    'head',
+    'returns',
+    'maybeSingle',
+  ]) {
     chain[m] = passa;
   }
   chain.is = (coluna: string, valor: unknown) => {
     filtros.push(`${tabela}:${coluna}=${String(valor)}`);
     return chain;
   };
-  chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null, count: 0 });
+  chain.then = (resolve: (v: unknown) => unknown) =>
+    resolve({ data: [], error: null, count: 0 });
   return chain;
 }
 

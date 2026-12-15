@@ -14659,8 +14659,8 @@ export type Database = {
         Insert: {
           actor_user_id?: string | null
           created_at?: string
-          error_code?: string | null
-          error_message?: string | null
+          error_code: string | null
+          error_message: string | null
           id?: string
           idempotent?: boolean
           latency_ms?: number | null
@@ -14677,8 +14677,8 @@ export type Database = {
         Update: {
           actor_user_id?: string | null
           created_at?: string
-          error_code?: string | null
-          error_message?: string | null
+          error_code: string | null
+          error_message: string | null
           id?: string
           idempotent?: boolean
           latency_ms?: number | null

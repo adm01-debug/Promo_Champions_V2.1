@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Swords, TrendingUp, TrendingDown } from 'lucide-react';
 import { ActivityGoalProgress } from '@/hooks/activities/useActivityGoals';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { viradaDoDuelo } from './duelo';
+import { situacaoDoDuelo, viradaDoDuelo } from './duelo';
 
 interface ActivityVersusDuelProps {
   data: ActivityGoalProgress[];
@@ -22,6 +22,7 @@ export const ActivityVersusDuel: React.FC<ActivityVersusDuelProps> = ({ data }) 
   const [d1, d2] = duelists;
   if (!d1 || !d2) return null;
   const virada = viradaDoDuelo(d1, d2);
+  const situacao = situacaoDoDuelo(d1, d2);
 
   return (
     <Card
@@ -148,6 +149,10 @@ export const ActivityVersusDuel: React.FC<ActivityVersusDuelProps> = ({ data }) 
                     </span>{' '}
                     para empatar o percentual de hoje.
                   </>
+                ) : situacao === 'empatado' ? (
+                  <>já está empatado com o líder no percentual de hoje.</>
+                ) : situacao === 'a_frente' ? (
+                  <>já está à frente no percentual de hoje.</>
                 ) : (
                   <>
                     precisa bater mais de uma meta pendente para empatar o percentual de

@@ -49,7 +49,7 @@ describe('salesService.softDeleteSale', () => {
 
     expect(id).toBe('sale-1');
     expect(fromMock).toHaveBeenCalledWith('sales');
-    const patch = updateMock.mock.calls[0][0] as Record<string, unknown>;
+    const patch = (updateMock.mock.calls[0]?.[0] ?? {}) as Record<string, unknown>;
     expect(patch.deleted_by).toBe('user-1');
     expect(patch.delete_reason).toBe('duplicidade');
     expect(typeof patch.deleted_at).toBe('string');
@@ -63,7 +63,9 @@ describe('salesService.softDeleteSale', () => {
 
     await salesService.softDeleteSale('sale-1', '   ');
 
-    expect((updateMock.mock.calls[0][0] as Record<string, unknown>).delete_reason).toBeNull();
+    expect(
+      (updateMock.mock.calls[0]?.[0] as Record<string, unknown>).delete_reason
+    ).toBeNull();
   });
 
   it('lança quando nenhuma linha foi alterada (sem permissão ou já apagada)', async () => {

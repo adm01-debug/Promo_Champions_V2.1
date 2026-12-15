@@ -9901,6 +9901,8 @@ CREATE OR REPLACE FUNCTION public.admin_reset_query_stats()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+DECLARE
+  v_erro text;
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied' USING ERRCODE = '42501';
@@ -9912,10 +9914,16 @@ BEGIN
     VALUES ('pg_stat_statements_reset', 'completed', now(),
             jsonb_build_object('reset_by', auth.uid()));
   EXCEPTION WHEN OTHERS THEN
+    v_erro := SQLERRM;
     INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
-    VALUES ('pg_stat_statements_reset', 'failed', now(), SQLERRM,
+    VALUES ('pg_stat_statements_reset', 'failed', now(), v_erro,
             jsonb_build_object('reset_by', auth.uid()));
   END;
+
+  -- Fora do bloco: o chamador precisa saber que o reset nao aconteceu.
+  IF v_erro IS NOT NULL THEN
+    RAISE EXCEPTION 'falha ao reiniciar as estatisticas de queries: %', v_erro;
+  END IF;
 END;
 $function$;
 
@@ -28584,6 +28592,11 @@ CREATE POLICY "Users can update their own avatar" ON storage.objects AS PERMISSI
 CREATE POLICY "owner can read own report snapshots" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text))));
 CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid()))));
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+CREATE POLICY "Authenticated read deal scores" ON public.deal_probability_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "Authenticated read skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "Authenticated users can read non-sensitive portfolio settings" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING (((setting_key !~~* '%token%'::text) AND (setting_key !~~* '%secret%'::text) AND (setting_key !~~* '%webhook%'::text) AND (setting_key !~~* '%api_key%'::text) AND (setting_key !~~* '%password%'::text) AND (setting_key !~~* '%credential%'::text) AND (setting_key !~~* '%private%'::text)));
+CREATE POLICY "Users see own deal health history" ON public.deal_health_history AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
+CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
 -- 14. GRANTS (1718)
