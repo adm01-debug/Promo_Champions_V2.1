@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8ff51e6e985d62f5575ef715790714aa9346c8be",
+  "commit": "183d9c48b6da785170a5daca704de1d609ce021e",
   "branch": "main",
-  "data_commit": "2026-12-15T12:46:45-03:00",
+  "data_commit": "2026-12-15T13:21:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "183d9c4",
+    "data": "2026-12-15",
+    "assunto": "feat(cadencias): versao, historico append-only e regras de parada (#1504)"
+   },
+   {
+    "sha": "64d6a43",
+    "data": "2026-12-15",
+    "assunto": "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)"
+   },
+   {
+    "sha": "26d2f4e",
+    "data": "2026-12-15",
+    "assunto": "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)"
+   },
+   {
+    "sha": "7f21a3f",
+    "data": "2026-12-15",
+    "assunto": "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)"
+   },
    {
     "sha": "8ff51e6",
     "data": "2026-12-15",
@@ -111,29 +131,9 @@
     "sha": "22e5719",
     "data": "2026-12-15",
     "assunto": "fix(relatorios): comparativo com o periodo anterior sem crescimento inventado (#1513)"
-   },
-   {
-    "sha": "51d9111",
-    "data": "2026-12-15",
-    "assunto": "chore(lint): baixa o ratchet de warnings de 135 para 131"
-   },
-   {
-    "sha": "ae36fea",
-    "data": "2026-12-15",
-    "assunto": "fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)"
-   },
-   {
-    "sha": "6062272",
-    "data": "2026-12-14",
-    "assunto": "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)"
-   },
-   {
-    "sha": "ecc36c9",
-    "data": "2026-12-14",
-    "assunto": "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)"
    }
   ],
-  "arquivos_mudados_7d": 928,
+  "arquivos_mudados_7d": 955,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 68
+    "mudancas": 67
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "deno.lock",
@@ -262,6 +262,14 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 5
    },
@@ -288,14 +296,6 @@
    {
     "arquivo": "src/pages/admin/AdminComercial.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4711,
-  "arquivos_codigo": 3354,
-  "linhas_codigo": 544682,
+  "arquivos_total": 4725,
+  "arquivos_codigo": 3361,
+  "linhas_codigo": 546716,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 178,
   "modulos": 202,
-  "componentes": 1415,
-  "hooks": 577,
-  "edge_functions": 187,
-  "tabelas": 431,
-  "migrations": 894,
+  "componentes": 1417,
+  "hooks": 578,
+  "edge_functions": 188,
+  "tabelas": 433,
+  "migrations": 900,
   "cron_jobs": 70,
-  "testes": 650,
+  "testes": 652,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1528,
-   "linhas": 231172
+   "arquivos": 1531,
+   "linhas": 231748
   },
   "src/config": {
    "arquivos": 7,
@@ -663,16 +663,16 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 744,
-   "linhas": 87739
+   "arquivos": 745,
+   "linhas": 87937
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27800
+   "linhas": 27965
   },
   "src/lib": {
    "arquivos": 156,
-   "linhas": 16832
+   "linhas": 16847
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 236,
-   "linhas": 54276
+   "linhas": 54333
   },
   "src/routes": {
    "arquivos": 5,
@@ -703,8 +703,8 @@
    "linhas": 863
   },
   "supabase/functions": {
-   "arquivos": 429,
-   "linhas": 80413
+   "arquivos": 432,
+   "linhas": 81436
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -734,7 +734,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 27390
+   "linhas": 27555
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -838,8 +838,8 @@
   "console_log": 216,
   "ts_ignore": 0,
   "eslint_disable": 9,
-  "todos": 9,
-  "arquivos_acima_500_linhas": 85
+  "todos": 10,
+  "arquivos_acima_500_linhas": 86
  },
  "todos": [
   {
@@ -889,6 +889,12 @@
    "linha": 203,
    "tipo": "TODO",
    "texto": "ticket para a primeira conta do"
+  },
+  {
+   "arquivo": "supabase/functions/process-cadence-tasks/agendamento.ts",
+   "linha": 4,
+   "tipo": "TODO",
+   "texto": "passo com `scheduled_at` NULL e só uma data"
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

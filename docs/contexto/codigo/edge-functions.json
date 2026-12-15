@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 187,
+ "total": 188,
  "verify_jwt_false": [
   "access-denied-alerts",
   "account-engagement-aggregator",
@@ -91,6 +91,7 @@
   "receive-catalog-sync",
   "receive-credit-decision",
   "receive-design-sync",
+  "receive-pode-fechar",
   "receive-quote-sync",
   "receive-quote-webhook",
   "report-embed-public",
@@ -4567,7 +4568,7 @@
    "nome": "process-cadence-tasks",
    "entrada": "supabase/functions/process-cadence-tasks/index.ts",
    "arquivos": 5,
-   "linhas": 922,
+   "linhas": 1376,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -4575,9 +4576,13 @@
    ],
    "tabelas": [
     "cadence_tasks",
-    "salesperson_preferences"
+    "salespeople",
+    "salesperson_preferences",
+    "tasks"
    ],
    "rpcs": [
+    "cadencia_motivo_de_parada",
+    "cadencia_parar_por_motivo",
     "claim_pending_cadence_tasks",
     "encerrar_cadencias_no_prazo",
     "is_admin_or_manager"
@@ -5104,6 +5109,48 @@
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 1
+  },
+  {
+   "nome": "receive-pode-fechar",
+   "entrada": "supabase/functions/receive-pode-fechar/index.ts",
+   "arquivos": 3,
+   "linhas": 521,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "activities",
+    "clients",
+    "notifications",
+    "quotes",
+    "sales",
+    "salespeople",
+    "tasks"
+   ],
+   "rpcs": [],
+   "env": [
+    "ZAPP_PODE_FECHAR_SECRET"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "business-date.ts",
+    "cors.ts",
+    "notification-categories.ts",
+    "request-body.ts",
+    "request-id.ts",
+    "validation.ts",
+    "webhook-auth.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
   },
   {
    "nome": "receive-quote-sync",
@@ -6330,7 +6377,7 @@
    "nome": "send-transactional-email",
    "entrada": "supabase/functions/send-transactional-email/index.ts",
    "arquivos": 3,
-   "linhas": 541,
+   "linhas": 589,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

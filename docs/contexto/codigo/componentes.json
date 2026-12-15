@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1415,
+ "total": 1417,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -3634,6 +3634,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/cadences/ArchiveCadenceDialog.tsx",
+   "exports": [
+    "ArchiveCadenceDialog"
+   ],
+   "export_default": null,
+   "linhas": 83,
+   "dominio": "components/cadences",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/cadences/CadenceAbAssignmentsPanel.tsx",
    "exports": [
     "CadenceAbAssignmentsPanel"
@@ -3656,7 +3670,7 @@
     "CadenceCard"
    ],
    "export_default": null,
-   "linhas": 289,
+   "linhas": 383,
    "dominio": "components/cadences",
    "hooks_locais": [],
    "tabelas": [],
@@ -3690,9 +3704,42 @@
     "CadenceStepRow"
    ],
    "export_default": null,
-   "linhas": 289,
+   "linhas": 344,
    "dominio": "components/cadences",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/cadences/CadenceStopRulesDialog.tsx",
+   "exports": [
+    "CadenceComRegras",
+    "CadenceStopRulesDialog"
+   ],
+   "export_default": null,
+   "linhas": 208,
+   "dominio": "components/cadences",
+   "hooks_locais": [
+    "useUpdateCadenceRegras"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/cadences/CadenceVersionHistoryDialog.tsx",
+   "exports": [
+    "CadenceVersionHistoryDialog"
+   ],
+   "export_default": null,
+   "linhas": 151,
+   "dominio": "components/cadences",
+   "hooks_locais": [
+    "useCadenceVersions"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3727,20 +3774,6 @@
     "useCreateCadence",
     "useCreateCadenceStep"
    ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/cadences/DeleteCadenceDialog.tsx",
-   "exports": [
-    "DeleteCadenceDialog"
-   ],
-   "export_default": null,
-   "linhas": 58,
-   "dominio": "components/cadences",
-   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -16896,7 +16929,7 @@
     "DeleteConfirmDialog"
    ],
    "export_default": null,
-   "linhas": 60,
+   "linhas": 74,
    "dominio": "components/shared",
    "hooks_locais": [],
    "tabelas": [],
@@ -17493,7 +17526,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 617,
+   "usado_por": 618,
    "orfao": false
   },
   {
@@ -17527,7 +17560,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 636,
+   "usado_por": 637,
    "orfao": false
   },
   {
@@ -17630,7 +17663,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 144,
+   "usado_por": 146,
    "orfao": false
   },
   {
@@ -17701,7 +17734,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 233,
+   "usado_por": 234,
    "orfao": false
   },
   {
@@ -17715,7 +17748,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 180,
+   "usado_por": 181,
    "orfao": false
   },
   {
@@ -17946,7 +17979,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 373,
+   "usado_por": 374,
    "orfao": false
   },
   {
@@ -17974,7 +18007,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 74,
+   "usado_por": 75,
    "orfao": false
   },
   {
@@ -20661,14 +20694,16 @@
     "Cadencias"
    ],
    "export_default": "Cadencias",
-   "linhas": 565,
+   "linhas": 621,
    "dominio": "pages",
    "hooks_locais": [
+    "useArchiveCadence",
     "useCadenceStats",
     "useCadenceSteps",
     "useCadences",
-    "useDeleteCadence",
-    "useProspectCadences"
+    "useDuplicateCadence",
+    "useProspectCadences",
+    "useRestoreCadence"
    ],
    "tabelas": [],
    "edges": [

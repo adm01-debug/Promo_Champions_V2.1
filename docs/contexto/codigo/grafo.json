@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2743,
- "arestas": 11162,
+ "nos": 2749,
+ "arestas": 11187,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,15 +10,15 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 637
+   "importado_por": 638
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 636
+   "importado_por": 637
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 617
+   "importado_por": 618
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,11 +26,11 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 373
+   "importado_por": 374
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 233
+   "importado_por": 234
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -38,15 +38,15 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 189
+   "importado_por": 190
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 188
+   "importado_por": 189
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 180
+   "importado_por": 181
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -54,11 +54,11 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 144
+   "importado_por": 146
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 135
+   "importado_por": 136
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 74
+   "importado_por": 75
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",
@@ -142,11 +142,11 @@
   },
   {
    "arquivo": "supabase/functions/_shared/business-date.ts",
-   "importado_por": 39
+   "importado_por": 40
   },
   {
    "arquivo": "supabase/functions/_shared/validation.ts",
-   "importado_por": 36
+   "importado_por": 37
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
@@ -240,6 +240,7 @@
   "supabase/functions/ranking-api/time_test.ts",
   "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
   "supabase/functions/receive-design-sync/contract_test.ts",
+  "supabase/functions/receive-pode-fechar/logica_test.ts",
   "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
   "supabase/functions/receive-quote-sync/security_test.ts",
   "supabase/functions/recompute-stage-baselines/janela_test.ts",

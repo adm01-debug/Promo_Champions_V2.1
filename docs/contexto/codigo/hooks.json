@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 577,
+ "total": 578,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -2242,20 +2242,24 @@
   {
    "arquivo": "src/hooks/cadences/useCadenceMutations.ts",
    "hooks_exportados": [
+    "useArchiveCadence",
     "useCreateCadence",
     "useCreateCadenceStep",
-    "useDeleteCadence",
     "useDeleteCadenceStep",
+    "useRestoreCadence",
     "useUpdateCadence",
     "useUpdateCadenceStep"
    ],
-   "linhas": 195,
+   "linhas": 234,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_steps",
     "cadences"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "arquivar_cadencia",
+    "devolver_cadencia_ao_uso"
+   ],
    "edges": [],
    "hooks_internos": [
     "useMutation",
@@ -2279,7 +2283,7 @@
     "useProspectCadences",
     "useTodaysCadenceTasks"
    ],
-   "linhas": 280,
+   "linhas": 306,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_funnel_rules",
@@ -2378,6 +2382,37 @@
     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
+   "hooks_exportados": [
+    "useCadenceVersions",
+    "useDuplicateCadence",
+    "useUpdateCadenceRegras"
+   ],
+   "linhas": 133,
+   "dominio": "hooks/cadences",
+   "tabelas": [
+    "cadence_versions",
+    "cadences"
+   ],
+   "rpcs": [
+    "duplicar_cadencia"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/cadences/CadenceStopRulesDialog.tsx",
+    "src/components/cadences/CadenceVersionHistoryDialog.tsx",
+    "src/pages/Cadencias.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/cadences/useEnrollmentRules.ts",

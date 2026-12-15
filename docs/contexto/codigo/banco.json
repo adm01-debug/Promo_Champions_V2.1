@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 894,
+ "migrations": 900,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -48,7 +48,8 @@
   "app_role": [
    "admin",
    "manager",
-   "salesperson"
+   "salesperson",
+   "coordenador_comercial"
   ],
   "cadence_type": [
    "prospecting",
@@ -246,6 +247,7 @@
   "append_agent_step",
   "approve_agent_run",
   "archive_old_activities",
+  "arquivar_cadencia",
   "assign_cadence_variant",
   "assign_task_to_squad",
   "audit_activity_changes",
@@ -282,12 +284,16 @@
   "bi_top_clientes_do_periodo",
   "bi_top_produtos_do_ramo",
   "bi_vendas_por_periodo",
+  "bloquear_mudanca_historico_cadencia",
   "broadcast_sale_completed",
   "bulk_approve_assignments",
   "bulk_recompute_engagement",
   "bulk_transition_sale_status",
   "bulk_update_deal_stages",
   "bump_row_version",
+  "cadencia_motivo_de_parada",
+  "cadencia_parar_por_motivo",
+  "cadencias_ativas_para_gifts",
   "calculate_account_score",
   "calculate_asset_efficiency",
   "calculate_daily_challenge_streak",
@@ -348,8 +354,10 @@
   "detect_renewal_risks",
   "detect_slow_queries",
   "detect_stalled_cron_jobs",
+  "devolver_cadencia_ao_uso",
   "disable_sms",
   "disable_totp",
+  "duplicar_cadencia",
   "encerrar_cadencias_no_prazo",
   "enforce_status_transition",
   "enforce_telemetry_retention",
@@ -483,6 +491,8 @@
   "increment_race_car_wins",
   "increment_sales_streak",
   "increment_v4_callback_metric",
+  "incrementar_versao_cadencia",
+  "incrementar_versao_cadencia_por_passo",
   "initialize_totp",
   "internal_edge_job_timeout_ms",
   "is_admin_or_manager",
@@ -530,6 +540,7 @@
   "notify_salesperson_on_bonus_paid",
   "override_quote_approval_free_email",
   "pick_step_variant",
+  "pode_gerir_cadencias",
   "post_internal_edge_job",
   "private",
   "process_audit_log",
@@ -552,6 +563,7 @@
   "record_price_history",
   "record_sale_stage_transition",
   "record_successful_login_attempt",
+  "recusar_exclusao_cadencia",
   "refresh_cadence_advanced_stats",
   "refresh_competitive_ranking",
   "refresh_cron_job_last_run",
@@ -561,6 +573,7 @@
   "register_quote_client_approval",
   "register_race_daily_checkin",
   "register_voice_recording_consent",
+  "registrar_versao_cadencia",
   "release_edge_job_lock",
   "reset_pg_stat_statements_weekly",
   "resolve_weekly_matchups",
@@ -907,6 +920,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_cadence_steps_nova_versao",
+   "quando": "after",
+   "evento": "insert or update or delete",
+   "tabela": "cadence_steps",
+   "funcao": "incrementar_versao_cadencia_por_passo"
+  },
+  {
    "nome": "trg_award_xp_on_quote_cadence_task_complete",
    "quando": "after",
    "evento": "update",
@@ -919,6 +939,34 @@
    "evento": "update",
    "tabela": "cadence_tasks",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_cadence_versions_append_only",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "cadence_versions",
+   "funcao": "bloquear_mudanca_historico_cadencia"
+  },
+  {
+   "nome": "trg_cadences_incrementa_versao",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "cadences",
+   "funcao": "incrementar_versao_cadencia"
+  },
+  {
+   "nome": "trg_cadences_registra_versao",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "cadences",
+   "funcao": "registrar_versao_cadencia"
+  },
+  {
+   "nome": "trg_cadences_sem_exclusao",
+   "quando": "before",
+   "evento": "delete",
+   "tabela": "cadences",
+   "funcao": "recusar_exclusao_cadencia"
   },
   {
    "nome": "update_cadences_updated_at",
@@ -4817,6 +4865,7 @@
     "execute-workflow",
     "next-best-action",
     "nlq-query",
+    "receive-pode-fechar",
     "revops-hub",
     "sales-assistant-chat",
     "sdr-consecutive-alerts"
@@ -8946,6 +8995,13 @@
      "default": null,
      "ref": null
     },
+    "ancora": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'depois_do_envio'",
+     "ref": null
+    },
     "cadence_id": {
      "tipo": "uuid",
      "nn": true,
@@ -8981,11 +9037,25 @@
      "default": null,
      "ref": null
     },
+    "dias_uteis": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "encerra_cadencia": {
      "tipo": "boolean",
      "nn": true,
      "pk": false,
      "default": "false",
+     "ref": null
+    },
+    "horas_uteis": {
+     "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "id": {
@@ -9069,26 +9139,20 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Admins and managers can delete cadence_steps",
-     "comando": "delete",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Admins and managers can insert cadence_steps",
-     "comando": "insert",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Admins and managers can update cadence_steps",
-     "comando": "update",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can read cadence_steps",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Quem gere cadencias atualiza passos",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Quem gere cadencias insere passos",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -9106,11 +9170,14 @@
    "criada_em": "20251213122333_bd6a3540-97c2-4bbf-98a8-1e4fc57436ee.sql",
    "colunas_types": {
     "action_type": "string",
+    "ancora": "string",
     "cadence_id": "string",
     "created_at": "string",
     "day_number": "number",
     "description": "string | null",
+    "dias_uteis": "number | null",
     "encerra_cadencia": "boolean",
+    "horas_uteis": "number | null",
     "id": "string",
     "needs_approval": "boolean | null",
     "offset_hours": "number | null",
@@ -9133,7 +9200,9 @@
    "usada_em_edges": [
     "auto-enroll-cadence"
    ],
-   "triggers": [],
+   "triggers": [
+    "trg_cadence_steps_nova_versao"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -9234,12 +9303,6 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Users can delete own cadence_tasks",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Users can insert own cadence_tasks",
      "comando": "insert",
      "para": "authenticated",
@@ -9316,8 +9379,151 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "cadence_versions": {
+   "colunas": {
+    "cadence_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "cadences"
+    },
+    "change_kind": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "changed_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "changed_by_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "snapshot": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "version": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Admins e gestores leem o historico de cadencias",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_cadence_versions_cadence",
+     "colunas": "cadence_id, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "cadence_id->cadences"
+   ],
+   "criada_em": "20261230120000_cadencias_versao_historico_e_api_gifts.sql",
+   "colunas_types": {
+    "cadence_id": "string",
+    "change_kind": "string",
+    "changed_by": "string | null",
+    "changed_by_name": "string | null",
+    "created_at": "string",
+    "id": "string",
+    "snapshot": "Json",
+    "version": "number"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_cadence_versions_append_only"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "cadences": {
    "colunas": {
+    "allowed_end": {
+     "tipo": "time",
+     "nn": true,
+     "pk": false,
+     "default": "'18:00'",
+     "ref": null
+    },
+    "allowed_start": {
+     "tipo": "time",
+     "nn": true,
+     "pk": false,
+     "default": "'08:00'",
+     "ref": null
+    },
+    "allowed_weekdays": {
+     "tipo": "smallint[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{1",
+     "ref": null
+    },
+    "arquivada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "arquivada_motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "arquivada_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "cadence_type": {
      "tipo": "public",
      "nn": true,
@@ -9367,37 +9573,80 @@
      "default": null,
      "ref": null
     },
+    "origem_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "cadences"
+    },
+    "stop_on_lost": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "stop_on_reply": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "stop_on_unsubscribe": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "stop_on_won": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "timezone": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'America/Sao_Paulo'",
+     "ref": null
+    },
     "updated_at": {
      "tipo": "timestamp with time zone",
      "nn": true,
      "pk": false,
      "default": "now()",
      "ref": null
+    },
+    "version": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
     }
    },
    "rls": true,
    "policies": [
     {
-     "nome": "Admins and managers can delete cadences",
-     "comando": "delete",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Admins and managers can insert cadences",
-     "comando": "insert",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Admins and managers can update cadences",
-     "comando": "update",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can read cadences",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Quem gere cadencias atualiza cadences",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Quem gere cadencias insere cadences",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -9410,17 +9659,31 @@
     }
    ],
    "fks": [
-    "created_by->auth"
+    "created_by->auth",
+    "origem_id->cadences"
    ],
    "criada_em": "20251213122333_bd6a3540-97c2-4bbf-98a8-1e4fc57436ee.sql",
    "colunas_types": {
+    "allowed_end": "string",
+    "allowed_start": "string",
+    "allowed_weekdays": "number[]",
+    "arquivada_em": "string | null",
+    "arquivada_motivo": "string | null",
+    "arquivada_por": "string | null",
     "cadence_type": "Database[\"public\"][\"Enums\"][\"cadence_type\"]",
     "created_at": "string",
     "description": "string | null",
     "id": "string",
     "is_active": "boolean",
     "name": "string",
-    "updated_at": "string"
+    "origem_id": "string | null",
+    "stop_on_lost": "boolean",
+    "stop_on_reply": "boolean",
+    "stop_on_unsubscribe": "boolean",
+    "stop_on_won": "boolean",
+    "timezone": "string",
+    "updated_at": "string",
+    "version": "number"
    },
    "drift": {
     "so_na_migration": [
@@ -9428,9 +9691,12 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
+    "trg_cadences_incrementa_versao",
+    "trg_cadences_registra_versao",
+    "trg_cadences_sem_exclusao",
     "update_cadences_updated_at"
    ],
    "sem_rls": false,
@@ -13924,6 +14190,7 @@
     "inbound-email-webhook",
     "predictive-intelligence",
     "publish-client-to-singu",
+    "receive-pode-fechar",
     "scheduled-reports-runner",
     "send-quote-to-client",
     "sequence-runner",
@@ -14971,6 +15238,25 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "comercial_dia_nao_util": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
+   "colunas_types": {
+    "criado_em": "string",
+    "data": "string",
+    "motivo": "string",
+    "origem": "string"
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "commercial_approval_requests": {
    "colunas": {
@@ -31426,6 +31712,7 @@
     "detect-client-churn-alerts",
     "error-log-alerter",
     "qbr-scheduler",
+    "receive-pode-fechar",
     "renewal-automation"
    ],
    "triggers": [],
@@ -38994,6 +39281,13 @@
      "default": "'pending'",
      "ref": null
     },
+    "cadencia_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "cadences"
+    },
     "client_email": {
      "tipo": "text",
      "nn": false,
@@ -39352,6 +39646,7 @@
    ],
    "fks": [
     "approval_evidence_id->quote_client_approval_evidence",
+    "cadencia_id->cadences",
     "client_id->clients",
     "created_by->salespeople",
     "sale_id->sales"
@@ -39363,6 +39658,7 @@
     "approved_at": "string | null",
     "approved_by": "string | null",
     "billing_status": "string | null",
+    "cadencia_id": "string | null",
     "client_email": "string | null",
     "client_id": "string | null",
     "client_name": "string",
@@ -39419,6 +39715,7 @@
    "usada_em_edges": [
     "check-quote-expiration",
     "customer-success-360",
+    "receive-pode-fechar",
     "receive-quote-sync",
     "receive-quote-webhook",
     "send-quote-to-client"
@@ -43541,6 +43838,7 @@
     "pricing-intelligence",
     "process-race-event",
     "qbr-generator",
+    "receive-pode-fechar",
     "recompute-stage-baselines",
     "revops-hub",
     "sales-assistant-chat",
@@ -44549,9 +44847,11 @@
     "predict-deal-velocity",
     "predict-quota-attainment",
     "predictive-scoring-explain",
+    "process-cadence-tasks",
     "process-race-event",
     "qbr-scheduler",
     "ranking-api",
+    "receive-pode-fechar",
     "receive-quote-webhook",
     "sales-assistant-chat",
     "salesperson-coaching",
@@ -51682,6 +51982,8 @@
     "lead-scoring",
     "next-best-action",
     "personal-assistant-stream",
+    "process-cadence-tasks",
+    "receive-pode-fechar",
     "renewal-automation"
    ],
    "triggers": [
@@ -59204,6 +59506,11 @@
    "usada_em": 1
   },
   {
+   "nome": "arquivar_cadencia",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "assign_task_to_squad",
    "definida": true,
    "usada_em": 1
@@ -59290,6 +59597,16 @@
   },
   {
    "nome": "bulk_update_deal_stages",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "cadencia_motivo_de_parada",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "cadencia_parar_por_motivo",
    "definida": true,
    "usada_em": 1
   },
@@ -59489,12 +59806,22 @@
    "usada_em": 1
   },
   {
+   "nome": "devolver_cadencia_ao_uso",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "disable_sms",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "disable_totp",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "duplicar_cadencia",
    "definida": true,
    "usada_em": 1
   },

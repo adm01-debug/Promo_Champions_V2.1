@@ -6,12 +6,12 @@
    "src/pages (177)"
   ],
   "componentes": [
-   "src/components (1219)",
+   "src/components (1221)",
    "src/pages (187)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (556)",
+   "src/hooks (557)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (526)",
+   "co-localizado (*.test) (527)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1415)"
+  ".tsx (1417)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)",
-   "fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)",
-   "fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)",
-   "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)",
-   "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)"
+   "feat(cadencias): versao, historico append-only e regras de parada (#1504)",
+   "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)",
+   "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)",
+   "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)",
+   "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

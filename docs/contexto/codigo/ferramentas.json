@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3256)",
-   "SQL (936)",
+   "TypeScript (3263)",
+   "SQL (943)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -1741,6 +1741,7 @@
    "WEBVITALS_MIN_DAY_SAMPLES",
    "WEBVITALS_REGRESSION_FACTOR",
    "WHATSAPP_INBOUND_WEBHOOK_SECRET",
+   "ZAPP_PODE_FECHAR_SECRET",
    "ZENDESK_API_TOKEN",
    "ZENDESK_DOMAIN",
    "ZENDESK_EMAIL"
@@ -2182,6 +2183,7 @@
    "V4_CALLBACK_API_KEY",
    "VITE_SENTRY_DSN",
    "WHATSAPP_INBOUND_WEBHOOK_SECRET",
+   "ZAPP_PODE_FECHAR_SECRET",
    "ZENDESK_API_TOKEN"
   ],
   "webhooks_recebidos": [
@@ -2272,6 +2274,7 @@
    "receive-catalog-sync",
    "receive-credit-decision",
    "receive-design-sync",
+   "receive-pode-fechar",
    "receive-quote-sync",
    "receive-quote-webhook",
    "report-embed-public",
@@ -2556,7 +2559,8 @@
     "valores": [
      "admin",
      "manager",
-     "salesperson"
+     "salesperson",
+     "coordenador_comercial"
     ]
    }
   ],

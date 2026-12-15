@@ -423,7 +423,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 634,
+   "usado_por": 635,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -584,7 +584,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 27390,
+   "linhas": 27555,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -593,7 +593,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 30,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/cadences",
     "components/customer-success",
@@ -855,7 +855,7 @@
     "rotuloDoPrazo"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 91,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

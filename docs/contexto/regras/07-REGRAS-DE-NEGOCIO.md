@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ff51e6e98` · branch `main` · 2026-12-15 16:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `183d9c48b6` · branch `main` · 2026-12-15 17:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -136,7 +136,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deal_stage_history` | Users can update own deal_stage_history | UPDATE | authenticated | permissive | `sale_id IN ( SELECT id FROM public.sales WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
 | `cadence_tasks` | Users can insert own cadence_tasks | INSERT | authenticated | permissive |  | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |
 | `cadence_tasks` | Users can update own cadence_tasks | UPDATE | authenticated | permissive | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
-| `cadence_tasks` | Users can delete own cadence_tasks | DELETE | authenticated | permissive | `prospect_cadence_id IN ( SELECT id FROM public.prospect_cadences WHERE salesperson_id = public.get_current_salesperson_id() ) OR public.is_admin_or_manager(auth.uid())` |  |
 | `icp_data` | Admins can insert icp_data | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid())` |
 | `icp_data` | Admins can update icp_data | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `playbook_progress` | Users can insert own playbook_progress | INSERT | authenticated | permissive |  | `completed_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
@@ -311,7 +310,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflows` | Authenticated can view active workflows | SELECT | authenticated | permissive | `is_active = true OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Admins view all executions | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR triggered_by = auth.uid()` |  |
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
-| … +830 linhas — lista completa em `context.json` | | | | | | |
+| `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
+| … +834 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -548,6 +548,15 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadences` | `created_at` | default now() |
 | `cadences` | `updated_at` | default now() |
 | `cadences` | `cadence_type` | default 'prospecting'::cadence_type |
+| `cadences` | `allowed_end` | obrigatório |
+| `cadences` | `allowed_start` | obrigatório |
+| `cadences` | `allowed_weekdays` | obrigatório |
+| `cadences` | `stop_on_lost` | obrigatório |
+| `cadences` | `stop_on_reply` | obrigatório |
+| `cadences` | `stop_on_unsubscribe` | obrigatório |
+| `cadences` | `stop_on_won` | obrigatório |
+| `cadences` | `timezone` | obrigatório |
+| `cadences` | `version` | obrigatório |
 | `cadences` | `(tabela)` | constraint cadences_pkey PRIMARY KEY (id) |
 | `cadence_steps` | `id` | default gen_random_uuid() |
 | `cadence_steps` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE CASCADE |
@@ -560,6 +569,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_steps` | `singu_variables` | default '[]'::jsonb |
 | `cadence_steps` | `task_type` | default 'manual'::text |
 | `cadence_steps` | `encerra_cadencia` | default false |
+| `cadence_steps` | `ancora` | obrigatório |
 | `cadence_steps` | `(tabela)` | constraint cadence_steps_action_type_check CHECK ((action_type = ANY (ARRAY['email'::text, 'call'::text, 'linkedin'::text, 'whatsapp'::text, 'meeting'::text, 'other'::text]))) |
 | `cadence_steps` | `(tabela)` | constraint cadence_steps_offset_hours_check CHECK (((offset_hours IS NULL) OR ((offset_hours > (0)::numeric) AND (offset_hours <= (2000)::numeric)))) |
 | `cadence_steps` | `(tabela)` | constraint cadence_steps_pkey PRIMARY KEY (id) |
@@ -607,17 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `activity_goals` | `calls_goal` | default 30 |
 | `activity_goals` | `emails_goal` | default 20 |
 | `activity_goals` | `meetings_goal` | default 3 |
-| `activity_goals` | `linkedin_goal` | default 10 |
-| `activity_goals` | `whatsapp_goal` | default 15 |
-| `activity_goals` | `created_at` | default now() |
-| `activity_goals` | `updated_at` | default now() |
-| `activity_goals` | `(tabela)` | constraint activity_goals_pkey PRIMARY KEY (id) |
-| `activity_goals` | `(tabela)` | constraint activity_goals_salesperson_id_key UNIQUE (salesperson_id) |
-| `activity_goals` | `(tabela)` | constraint activity_goals_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
-| `achievements` | `id` | default gen_random_uuid() |
-| `achievements` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
-| `achievements` | `achievement_type` | default 'daily_goal'::text |
-| … +4272 linhas — lista completa em `context.json` | | |
+| … +4299 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,15 +634,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
-| trg_order_items_sku_gifts | BEFORE INSERT | `order_items` | `tg_order_items_sku_gifts` |  |
-| trg_supply_outbox_produto_sku | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_produto_sku` |  |
-| trg_sequences_updated | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
-| trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
-| update_quote_client_approval_evidence_updated_at | BEFORE UPDATE | `quote_client_approval_evidence` | `update_updated_at_column` |  |
-| audit_business_changes | AFTER DELETE OR UPDATE | `quote_client_approval_evidence` | `audit_log_row_change` |  |
-| trg_quotes_guard_client_approval | BEFORE INSERT OR UPDATE OF STATUS | `quotes` | `tg_quotes_guard_client_approval` |  |
-| trg_webhook_outbox_from_quote_approval | AFTER UPDATE OF STATUS | `quotes` | `tg_webhook_outbox_from_quote_approval` |  |
+| trg_cadence_versions_append_only | BEFORE UPDATE OR DELETE | `cadence_versions` | `bloquear_mudanca_historico_cadencia` |  |
+| trg_cadences_incrementa_versao | BEFORE UPDATE | `cadences` | `incrementar_versao_cadencia` |  |
+| trg_cadences_registra_versao | AFTER INSERT OR UPDATE | `cadences` | `registrar_versao_cadencia` |  |
+| trg_cadence_steps_nova_versao | AFTER INSERT OR UPDATE OR DELETE | `cadence_steps` | `incrementar_versao_cadencia_por_passo` |  |
+| trg_cadences_sem_exclusao | BEFORE DELETE | `cadences` | `recusar_exclusao_cadencia` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -650,6 +646,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | audit_business_changes | AFTER DELETE OR UPDATE | `commissions` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `orders` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `products` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `quote_client_approval_evidence` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `suppliers` | `audit_log_row_change` |  |
@@ -749,7 +746,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_auto_enroll_quote_cadence | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `auto_enroll_quote_cadence` |  |
 | trg_auto_forecast_category | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `auto_set_forecast_category` |  |
 | trg_auto_link_sale_to_account | BEFORE INSERT OR UPDATE OF CLIENT_NAME | `sales` | `auto_link_sale_to_account` |  |
-| trg_auto_map_inbound_seller | AFTER INSERT OR UPDATE OF SELLER_EMAIL | `quotes_inbound` | `fn_auto_map_inbound_seller` |  |
 | trg_auto_pause_cadence_on_response | AFTER INSERT | `channel_interactions` | `auto_pause_cadence_on_response` |  |
 | trg_auto_task_queue_settings_updated_at | BEFORE UPDATE | `auto_task_queue_settings` | `update_updated_at_column` |  |
 | trg_automation_workflows_updated_at | BEFORE UPDATE | `automation_workflows` | `update_updated_at_column` |  |
@@ -802,6 +798,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_notify_critical_moment | AFTER INSERT | `call_critical_moments` | `notify_critical_moment_created` |  |
 | trg_notify_critical_winloss | AFTER INSERT | `win_loss_patterns` | `notify_critical_winloss_pattern` |  |
 | trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
+| trg_order_items_sku_gifts | BEFORE INSERT | `order_items` | `tg_order_items_sku_gifts` |  |
 | trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
 | trg_outbound_messages_updated_at | BEFORE UPDATE | `outbound_messages` | `update_updated_at_column` |  |
 | trg_pa_nudges_protect | BEFORE UPDATE | `personal_assistant_nudges` | `protect_pa_nudge_content` |  |
@@ -811,6 +808,9 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_pricing_rules_updated_at | BEFORE UPDATE | `pricing_rules` | `update_updated_at_column` |  |
 | trg_product_stock_log_sync_stock | AFTER INSERT | `product_stock_log` | `sync_product_stock_from_log` |  |
 | trg_qbr_schedule_uat | BEFORE UPDATE | `qbr_schedule` | `update_updated_at_column` |  |
+| trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
+| trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
+| trg_quotes_guard_client_approval | BEFORE INSERT OR UPDATE OF STATUS | `quotes` | `tg_quotes_guard_client_approval` |  |
 | trg_quotes_inbound_ordering_guard | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_quotes_inbound_ordering_guard` |  |
 | trg_quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_quotes_inbound_updated_at` |  |
 | trg_race_cars_guard_counters | BEFORE INSERT OR UPDATE | `race_cars` | `race_cars_guard_counters` |  |
@@ -827,6 +827,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
 | trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
 | trg_seq_enrollments_updated_at | BEFORE UPDATE | `sequence_enrollments` | `update_updated_at_column` |  |
+| trg_sequences_updated | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_sla_policies_updated | BEFORE UPDATE | `sla_policies` | `update_updated_at_column` |  |
 | trg_sla_violations_updated | BEFORE UPDATE | `sla_violations` | `update_updated_at_column` |  |
 | trg_snapshot_committee_coverage | AFTER INSERT OR UPDATE | `deal_committee_coverage` | `snapshot_committee_coverage` |  |
@@ -835,6 +836,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_stage_inactivity_rules_updated | BEFORE UPDATE | `stage_inactivity_rules` | `update_updated_at_column` |  |
 | trg_stage_probabilities_updated_at | BEFORE UPDATE | `stage_probabilities` | `update_updated_at_column` |  |
 | trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
+| trg_supply_outbox_produto_sku | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_produto_sku` |  |
 | trg_support_tickets_uat | BEFORE UPDATE | `support_tickets` | `update_updated_at_column` |  |
 | trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
 | trg_task_assignments_updated | BEFORE UPDATE | `task_assignments` | `update_updated_at_column` |  |
@@ -842,6 +844,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_v4_callback_alert_settings_updated_at | BEFORE UPDATE | `v4_callback_alert_settings` | `update_updated_at_column` |  |
 | trg_webhook_outbox_from_approval | AFTER INSERT OR UPDATE OF STATUS | `approval_requests` | `tg_webhook_outbox_from_approval` |  |
 | trg_webhook_outbox_from_client | AFTER INSERT | `clients` | `tg_webhook_outbox_from_client` |  |
+| trg_webhook_outbox_from_quote_approval | AFTER UPDATE OF STATUS | `quotes` | `tg_webhook_outbox_from_quote_approval` |  |
 | trg_webhook_outbox_from_sale | AFTER INSERT OR UPDATE | `sales` | `tg_webhook_outbox_from_sale` |  |
 | trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
 | trg_webhook_outbox_updated_at | BEFORE UPDATE | `webhook_outbox` | `tg_webhook_outbox_touch_updated_at` |  |
@@ -909,6 +912,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
 | update_prospect_cadences_updated_at | BEFORE UPDATE | `prospect_cadences` | `update_updated_at_column` |  |
 | update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
+| update_quote_client_approval_evidence_updated_at | BEFORE UPDATE | `quote_client_approval_evidence` | `update_updated_at_column` |  |
 | update_quotes_updated_at | BEFORE UPDATE | `quotes` | `update_updated_at_column` |  |
 | update_race_rivalries_persistent_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `update_updated_at_column` |  |
 | update_race_teams_updated_at | BEFORE UPDATE | `race_teams` | `update_updated_at_column` |  |
@@ -919,43 +923,25 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_salespeople_updated_at | BEFORE UPDATE | `salespeople` | `update_updated_at_column` |  |
 | update_salesperson_preferences_updated_at | BEFORE UPDATE | `salesperson_preferences` | `update_updated_at_column` |  |
 | update_salesperson_xp_updated_at | BEFORE UPDATE | `salesperson_xp` | `update_updated_at_column` |  |
-| update_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_updated_at_column` |  |
-| update_security_alert_settings_updated_at | BEFORE UPDATE | `security_alert_settings` | `update_updated_at_column` |  |
-| update_skill_assessments_updated_at | BEFORE UPDATE | `skill_assessments` | `update_updated_at_column` |  |
-| update_skill_tracks_updated_at | BEFORE UPDATE | `skill_development_tracks` | `update_updated_at_column` |  |
-| … +16 linhas — lista completa em `context.json` | | | | |
+| … +20 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_REQUIRED] Aprovação do cliente só vale com o e-mail corporativo dele anexado como prova (RN-24). | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `tg_quotes_guard_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `register_quote_client_approval` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `register_quote_client_approval` | [QUOTE_NOT_FOUND] Orçamento não encontrado | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `register_quote_client_approval` | [FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `register_quote_client_approval` | [ALREADY_APPROVED] Orçamento já está % | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `register_quote_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `register_quote_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `override_quote_approval_free_email` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `override_quote_approval_free_email` | [FORBIDDEN] Só o coordenador libera e-mail gratuito | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `override_quote_approval_free_email` | [JUSTIFICATIVA_OBRIGATORIA] Escreva a justificativa (mínimo 10 caracteres) | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `override_quote_approval_free_email` | [EVIDENCE_NOT_FOUND] Prova não encontrada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `override_quote_approval_free_email` | [NOT_FREE_EMAIL] Esta prova já é de e-mail corporativo; não precisa liberação | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
-| `declare_step_winner` | Not authorized | `supabase/schema.sql` |
-| `declare_step_winner` | Variant not found | `supabase/schema.sql` |
+| `bloquear_mudanca_historico_cadencia` | historico_de_cadencia_so_aceita_acrescimo | `supabase/migrations/20261230120000_cadencias_versao_historico_e_api_gifts.sql` |
+| `duplicar_cadencia` | sem_permissao_para_duplicar_cadencia | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
+| `duplicar_cadencia` | cadencia_inexistente | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
+| `arquivar_cadencia` | sem_permissao_para_arquivar_cadencia | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
+| `arquivar_cadencia` | cadencia_inexistente | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
+| `devolver_cadencia_ao_uso` | sem_permissao_para_devolver_cadencia | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
+| `devolver_cadencia_ao_uso` | cadencia_inexistente | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
+| `recusar_exclusao_cadencia` | cadencia_nao_se_exclui_arquive | `supabase/migrations/20261230120500_cadencias_reexame_duro.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
 | `add_salesperson_xp` | Not authorized | `supabase/schema.sql` |
 | `add_salesperson_xp` | Invalid XP amount (must be 1-10000) | `supabase/schema.sql` |
-| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
-| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
-| `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
 | `admin_edge_cron_status` | forbidden | `supabase/schema.sql` |
 | `admin_get_cron_job_stats` | FORBIDDEN | `supabase/schema.sql` |
 | `admin_reset_query_stats` | access denied | `supabase/schema.sql` |
@@ -986,13 +972,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `award_sale_xp` | Autenticação obrigatória | `supabase/schema.sql` |
 | `award_sale_xp` | Venda não encontrada | `supabase/schema.sql` |
 | `award_salesperson_xp` | forbidden: award_salesperson_xp é interno (service_role) | `supabase/schema.sql` |
-| `grant_task_xp` | Only admins can grant XP | `supabase/schema.sql` |
-| `grant_task_xp` | Assignment not found | `supabase/schema.sql` |
 | `bulk_approve_assignments` | Only admins can bulk approve | `supabase/schema.sql` |
-| `transition_sale_status` | Venda não encontrada: % | `supabase/schema.sql` |
-| `transition_sale_status` | not_authorized | `supabase/schema.sql` |
-| `transition_sale_status` | optimistic_lock_conflict: versão esperada %, versão atual % | `supabase/schema.sql` |
-| `transition_sale_status` | Transição de status inválida em sales: % → % | `supabase/schema.sql` |
 | `bulk_transition_sale_status` | p_new_status obrigatorio | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | not_authenticated | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | sale_not_found | `supabase/schema.sql` |
@@ -1040,8 +1020,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decide_commercial_approval` | not_authorized | `supabase/schema.sql` |
 | `decide_commercial_approval` | solicitacao_ja_decidida: % | `supabase/schema.sql` |
 | `decide_commercial_approval` | tipo_desconhecido: % | `supabase/schema.sql` |
+| `declare_step_winner` | Not authorized | `supabase/schema.sql` |
+| `declare_step_winner` | Variant not found | `supabase/schema.sql` |
 | `detect_slow_queries` | thresholds_must_be_positive | `supabase/schema.sql` |
 | `enforce_status_transition` | Transição de status inválida em %: % → % | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -1085,6 +1070,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_semantic_coverage` | forbidden | `supabase/schema.sql` |
+| `grant_task_xp` | Only admins can grant XP | `supabase/schema.sql` |
+| `grant_task_xp` | Assignment not found | `supabase/schema.sql` |
 | `hard_delete_record` | forbidden | `supabase/schema.sql` |
 | `hard_delete_record` | unsupported_hard_delete_table | `supabase/schema.sql` |
 | `increment_combo` | Not authorized | `supabase/schema.sql` |
@@ -1102,6 +1089,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `mark_entity_for_reindex` | forbidden | `supabase/schema.sql` |
 | `mfa_sms_status` | unauthorized | `supabase/schema.sql` |
 | `next_dialer_item` | Not authorized for queue % | `supabase/schema.sql` |
+| `override_quote_approval_free_email` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
+| `override_quote_approval_free_email` | [FORBIDDEN] Só o coordenador libera e-mail gratuito | `supabase/schema.sql` |
+| `override_quote_approval_free_email` | [JUSTIFICATIVA_OBRIGATORIA] Escreva a justificativa (mínimo 10 caracteres) | `supabase/schema.sql` |
+| `override_quote_approval_free_email` | [EVIDENCE_NOT_FOUND] Prova não encontrada | `supabase/schema.sql` |
+| `override_quote_approval_free_email` | [NOT_FREE_EMAIL] Esta prova já é de e-mail corporativo; não precisa liberação | `supabase/schema.sql` |
+| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
+| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
 | `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
@@ -1119,6 +1113,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_failed_login_attempt` | rate_limit_exceeded | `supabase/schema.sql` |
 | `record_successful_login_attempt` | not_authenticated | `supabase/schema.sql` |
 | `refresh_cadence_advanced_stats` | Sem permissão para atualizar estatísticas de cadência | `supabase/schema.sql` |
+| `register_quote_client_approval` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
+| `register_quote_client_approval` | [QUOTE_NOT_FOUND] Orçamento não encontrado | `supabase/schema.sql` |
+| `register_quote_client_approval` | [FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação | `supabase/schema.sql` |
+| `register_quote_client_approval` | [ALREADY_APPROVED] Orçamento já está % | `supabase/schema.sql` |
+| `register_quote_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/schema.sql` |
+| `register_quote_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/schema.sql` |
 | `register_voice_recording_consent` | nao_autenticado | `supabase/schema.sql` |
 | `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/schema.sql` |
 | `register_voice_recording_consent` | telefone_invalido | `supabase/schema.sql` |
@@ -1140,6 +1140,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `route_unassigned_client_portfolio` | Vendedor de destino inválido ou inativo | `supabase/schema.sql` |
 | `sales_status_no_vocabulario` | status "%" fora dos estágios de pipeline e do vocabulário de vendas | `supabase/schema.sql` |
 | `send_notification` | Not authorized to send notification to other users | `supabase/schema.sql` |
+| `setup_sms_mfa` | setup_sms_mfa exige usuario autenticado | `supabase/schema.sql` |
+| `setup_sms_mfa` | setup_sms_mfa exige telefone | `supabase/schema.sql` |
 | `soft_delete_record` | forbidden | `supabase/schema.sql` |
 | `soft_delete_record` | actor_mismatch | `supabase/schema.sql` |
 | `soft_delete_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
@@ -1151,14 +1153,22 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `spin_prize_wheel` | Roleta sem premios ativos | `supabase/schema.sql` |
 | `sync_challenge_progress` | Perfil comercial não encontrado | `supabase/schema.sql` |
 | `sync_challenge_progress` | forbidden: só o próprio progresso pode ser sincronizado | `supabase/schema.sql` |
+| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_REQUIRED] Aprovação do cliente só vale com o e-mail corporativo dele anexado como prova (RN-24). | `supabase/schema.sql` |
+| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/schema.sql` |
+| `tg_quotes_guard_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/schema.sql` |
 | `toggle_workflow_active` | Not authorized | `supabase/schema.sql` |
 | `transition_commission_status` | Comissão não encontrada: % | `supabase/schema.sql` |
 | `transition_commission_status` | not_authorized | `supabase/schema.sql` |
 | `transition_commission_status` | Transição de status inválida em commissions: % → % | `supabase/schema.sql` |
+| `transition_sale_status` | Venda não encontrada: % | `supabase/schema.sql` |
+| `transition_sale_status` | not_authorized | `supabase/schema.sql` |
+| `transition_sale_status` | optimistic_lock_conflict: versão esperada %, versão atual % | `supabase/schema.sql` |
+| `transition_sale_status` | Transição de status inválida em sales: % → % | `supabase/schema.sql` |
 | `trigger_detect_client_churn_alerts` | detect_client_churn_cron_secrets_missing | `supabase/schema.sql` |
 | `trigger_detect_client_churn_alerts` | detect_client_churn_cron_base_url_must_be_https | `supabase/schema.sql` |
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_secrets_missing | `supabase/schema.sql` |
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
+| `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Not authorized | `supabase/schema.sql` |
 | `update_call_recording_summary` | Recording not found | `supabase/schema.sql` |
@@ -1341,7 +1351,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `credit_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `winloss_webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
-| `sales_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+| `sales_outbox` | `status` | `dead`, `delivered`, `historico`, `pending`, `processing`, `quarentena` | `pending` |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -1579,7 +1589,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
 | `status` | `analyzing` | escreve | `supabase/functions/analyze-call/index.ts` |
-| `status` | `approved` | compara, escreve, filtra | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +8 |
+| `status` | `approved` | compara, escreve, filtra | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +9 |
 | `status` | `aprovado` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `archived` | compara, escreve | `src/components/win-loss/ReplayStatusByIdPanel.tsx`<br>`src/hooks/win-loss/useWebhookDeadLetters.ts` |
 | `status` | `at_risk` | compara | `src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
@@ -1608,7 +1618,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `delivered` | compara, escreve, filtra | `src/components/customer-success/cs360HubUtils.ts`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/admin/useFilasTravadas.ts`<br>… +6 |
 | `status` | `dismissed` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
 | `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
-| `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
+| `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +4 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
 | `status` | `enviado` | compara, escreve | `src/hooks/useMFA.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
@@ -1666,7 +1676,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | activity_type | `call`, `email`, `meeting`, `linkedin`, `whatsapp`, `other`, `note` | banco |
 | activity_outcome | `connected`, `no_answer`, `scheduled`, `voicemail`, `busy`, `callback`, `not_interested`, `qualified` | banco |
 | salesperson_role | `sdr`, `closer`, `hybrid` | banco |
-| app_role | `admin`, `manager`, `salesperson` | banco |
+| app_role | `admin`, `manager`, `salesperson`, `coordenador_comercial` | banco |
 | sales_league | `bronze`, `silver`, `gold`, `diamond` | banco |
 | task_difficulty | `easy`, `medium`, `hard`, `epic` | banco |
 | task_assignment_status | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | banco |
@@ -1833,6 +1843,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CadenceTaskStatus | pending \| completed \| skipped | `src/hooks/cadences/useCadenceQueries.ts` |
 | CadenceReportPeriod | weekly \| monthly \| quarterly | `src/hooks/cadences/useCadenceReport.ts` |
 | CADENCE_CHANNELS | 'whatsapp', 'call', 'email', 'linkedin', 'meeting', 'other', | `src/hooks/cadences/useCadenceReport.ts` |
+| CadenceChangeKind | criacao \| edicao \| duplicacao \| ativacao \| desativacao | `src/hooks/cadences/useCadenceVersions.ts` |
 | AgendaEventType | reminder \| follow_up \| meeting \| call \| task | `src/hooks/calendar/useAgendaEvents.ts` |
 | AgendaEventStatus | pending \| in_progress \| completed \| cancelled | `src/hooks/calendar/useAgendaEvents.ts` |
 | AgendaEventPriority | low \| medium \| high \| urgent | `src/hooks/calendar/useAgendaEvents.ts` |
@@ -1959,8 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | OPEN_SALE_STATUSES | "lead", "prospecting", "qualified", "proposal", "negotiation", "pending", | `supabase/functions/_shared/sale-statuses.ts` |
 | SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
 | SuppressionReason | hard_bounce \| complaint \| unsubscribe | `supabase/functions/_shared/unsubscribe.ts` |
-| NormalizedMessageStatus | sent \| delivered \| read \| failed | `supabase/functions/_shared/webhook-integrity.ts` |
-| … +24 linhas — lista completa em `context.json` | | |
+| … +25 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3124,9 +3134,13 @@ _nenhum item encontrado_
   ```
   const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …
   ```
+- **horaValida(hora: string | null | undefined)** — `supabase/functions/process-cadence-tasks/agendamento.ts`
+  ```
+  const m = /^(\d{2}):(\d{2})/.exec(String(hora ?? "").trim()); if (!m) return "10:00"; const h = Math.min(Math.max(Number(m[1]), 0), 23); const mi = Math.min(Math.max(Number(m[2]), 0), 59); return `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`;
+  ```
 - **calcularAgenda(passos: PassoSemAgenda[], calendario: Calendario)** — `supabase/functions/process-cadence-tasks/agendamento.ts`
   ```
-  const agenda: Agenda[] = []; for (const passo of passos) { const inicio = new Date(passo.inicio); if (!Number.isFinite(inicio.getTime()) || !(passo.offsetHoras > 0)) continue; const prazo = somarHorasUteis(inicio, passo.offsetHoras, calendario); agenda.push({ id: passo.id, scheduled_at: prazo.toISOString(), scheduled_date: toBusinessDate(prazo) }); } return agenda;
+  const agenda: Agenda[] = []; const ocupados = new Set<string>(); const fecho = new Map<string, string | null>(); const chave = (dia: string, lote: string) => `${lote}|${dia}`; const push = (passo: PassoSemAgenda, dia: string, hora: string) => { ocupados.add(chave(dia, passo.lote)); agenda.push({ id: passo.id, scheduled_at: instanteDoToque(dia, hora).toISOString(), scheduled_date: dia, }); }; const ordenados = [...passos].sort((a, b) => { if (a.lote !== b.lote) return a.lote < b.lote ? -1 : 1; re …
   ```
 - **scoreFor(rules: ScoringRule[] | null, m: ScoreMetrics)** — `supabase/functions/process-race-event/index.ts`
   ```
@@ -3765,11 +3779,11 @@ _nenhum item encontrado_
 | `BATCH_SIZE` | `20` | `supabase/functions/notify-v4-quote-status/index.ts` |
 | `MODEL` | `"google/gemini-2.5-flash"` | `supabase/functions/personal-assistant-stream/index.ts` |
 | `BUCKETS` | `8` | `supabase/functions/pricing-intelligence/index.ts` |
-| `MATRICULA` | `"2026-12-07T13:00:00.000Z"` | `supabase/functions/process-cadence-tasks/agendamento_test.ts` |
+| `LIMITE_DIAS` | `800` | `supabase/functions/process-cadence-tasks/agendamento.ts` |
+| `ENVIO` | `"2026-12-07T11:00:00-03:00"` | `supabase/functions/process-cadence-tasks/agendamento_test.ts` |
 | `BATCH_SIZE` | `20` | `supabase/functions/process-call-recording-ingest/index.ts` |
 | `SINGU_TIMEOUT_MS` | `15` | `supabase/functions/publish-client-to-singu/index.ts` |
-| `MAX_RECORDS` | `2` | `supabase/functions/publish-client-to-singu/index.ts` |
-| … +76 linhas — lista completa em `context.json` | | |
+| … +82 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4075,7 +4089,7 @@ _nenhum item encontrado_
 | `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `(nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
-| … +198 linhas — lista completa em `context.json` | |
+| … +201 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4184,6 +4198,7 @@ _nenhum item encontrado_
 | 1 | `src/hooks/cadences/abVariante.ts` |
 | 1000 | `src/hooks/cadences/useCadenceAbAssignments.ts` |
 | 200 | `src/hooks/cadences/useCadenceAbAssignments.ts` |
+| 100 | `src/hooks/cadences/useCadenceVersions.ts` |
 | 500 | `src/hooks/coaching/useCoachingOpportunities.ts` |
 | 100 | `src/hooks/coaching/useCoachingSessions.ts` |
 | 1000 | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
@@ -4380,8 +4395,7 @@ _nenhum item encontrado_
 | 100 | `supabase/functions/new-device-alert/index.ts` |
 | 1 | `supabase/functions/next-best-action/index.ts` |
 | 10 | `supabase/functions/next-best-action/index.ts` |
-| 15 | `supabase/functions/next-best-action/index.ts` |
-| … +81 linhas — lista completa em `context.json` | |
+| … +85 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4687,7 +4701,7 @@ _nenhum item encontrado_
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
-| … +890 linhas — lista completa em `context.json` | |
+| … +893 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4803,7 +4817,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4241 testes em 577 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4247 testes em 578 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5040,6 +5054,7 @@ _nenhum item encontrado_
 | `src/components/admin/seguranca/FalhasDeLoginPanel.test.tsx` | 6 | FalhasDeLoginPanel · lista e-mails com falhas e a situação pela política · avisa quando não há falha na janela · mostra erro de leitura … |
 | `src/components/admin/seguranca/SimuladorRateLimitCard.test.tsx` | 6 | SimuladorRateLimitCard · exige ação e identificador · simula com a ação escolhida · mostra o resultado da simulação … |
 | `src/components/analytics/cohortChurnFalhaDeLeitura.test.tsx` | 6 | CohortAnalysis · ignora venda apagada ao medir retenção · falha de leitura avisa em vez de  · ChurnPredictionPanelConectado … |
+| `src/components/cadences/CadenceVersionHistoryDialog.test.tsx` | 6 | resumirVersao · conta as etapas e a janela de envio do retrato gravado · aguenta retrato incompleto sem quebrar · horaParaInput … |
 | `src/components/competitive/PrizeWheel.test.tsx` | 6 | PrizeWheel · com prêmios configurados libera o giro ao vendedor com saldo · sem prêmios configurados bloqueia o giro e explica · enquanto carrega os prêmios não deixa girar nem acusa erro … |
 | `src/components/dashboard/IntegrationStatusPanel.test.tsx` | 6 | IntegrationStatusPanel · nao consulta o banco nem renderiza para quem nao le os logs de email · le os logs reais de email em vez da tabela sem produtor · mostra o evento de email gravado pelo servidor … |
 | `src/components/deal-workspace/InspecoesDePipelineCard.test.tsx` | 6 | InspecoesDePipelineCard · lista o histórico com snapshot, variação e próximos passos · mostra o estado vazio · mostra o erro da consulta … |
@@ -5106,8 +5121,7 @@ _nenhum item encontrado_
 | `src/components/pricing/PricingIntelligenceHub.test.tsx` | 5 | PricingIntelligenceHub: ligação com curva e simulador · com histórico medido, acende a curva de elasticidade e o simulador · margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio · amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio … |
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
 | `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
-| `src/components/quotes/rejeicaoDeOrcamento.test.ts` | 5 | rejeicaoValida · rejeitar sem motivo falha · rejeitar com texto fora da lista do dono falha · rejeitar com motivo da lista passa … |
-| … +277 linhas — lista completa em `context.json` | | |
+| … +278 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5434,6 +5448,7 @@ _nenhum item encontrado_
 | Daily Required */} | `src/components/bi/BIProjectionCard.tsx` |
 | Ranking completo para exportação (sem limite) | `src/components/bi/ChurnOverdueRankingCard.tsx` |
 | Validation before save | `src/components/cadences/CadenceStepRow.tsx` |
+| Ancora do prazo: do envio do orcamento ou do vencimento da proposta | `src/components/cadences/CadenceStepRow.tsx` |
 | Filtra apenas cadências de quote_followup ativas | `src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx` |
 | Extracted to keep the main component below the 400-LoC limit. | `src/components/clients/Client360ViewHelpers.ts` |
 | O bloco de totais mostrava "Subtotal Bruto", "Desconto de | `src/components/clients/OrderDetailsDialog.tsx` |
@@ -5601,6 +5616,7 @@ _nenhum item encontrado_
 | Fonte: view `sales_with_markup` (mascara custos absolutos conforme permissão). | `src/hooks/bi/useMarkupOverview.ts` |
 | Janela de N dias corridos incluindo hoje (data local), mesma regra do | `src/hooks/cadences/useCadenceChannelStats.ts` |
 | * RB-043: prazo em horas úteis desde a matrícula (null = passo em dia). */ | `src/hooks/cadences/useCadenceQueries.ts` |
+| * De onde o passo conta: do envio do orçamento ou do vencimento da proposta. */ | `src/hooks/cadences/useCadenceQueries.ts` |
 | tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas. | `src/hooks/cadences/useCadenceReport.ts` |
 | Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
 | útil ali — o que não pode é entrar na conta do dinheiro. | `src/hooks/crm/client360Ganhas.ts` |
@@ -5683,6 +5699,7 @@ _nenhum item encontrado_
 | * Soma apenas grandezas em reais, ignorando percentuais legados. */ | `src/lib/awardTotals.ts` |
 | O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo | `src/lib/cadenciaHorasUteis.ts` |
 | * Sem prioridade vale Média (mesma regra do BizProc 4852). */ | `src/lib/cadenciaHorasUteis.ts` |
+| * Passo preso ao vencimento da proposta (revisao 2026-12-14). */ | `src/lib/cadenciaHorasUteis.ts` |
 | * Campo de destino provável a partir do cabeçalho. Antes a regra era | `src/lib/clientImport.ts` |
 | `private.handle_sale_commissions()` gravou com a regra que casou ou com o | `src/lib/comissoesTotais.ts` |
 | `"Silva, João"` não pode fazer o leitor achar que o arquivo é por vírgula | `src/lib/csv.ts` |
@@ -5699,7 +5716,4 @@ _nenhum item encontrado_
 | somente o próprio. O id precisa ser UUID antes de virar filtro de API. | `src/lib/vendedorAcesso.ts` |
 | swallow — telemetry must never break UX */ | `src/lib/webVitals.ts` |
 | notificação, escolher negócio na tabela de cobertura. | `src/lib/a11y/clicavel.ts` |
-| * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
-| // Único ponto de saída para logs de aplicação (a regra eslint `no-console` | `src/lib/log/logger.ts` |
-| * Regras de negócio da tela /admin/saude-operacional (módulo puro, sem I/O). | `src/lib/ops/saudeOperacional.ts` |
-| … +504 linhas — lista completa em `context.json` | |
+| … +514 linhas — lista completa em `context.json` | |
