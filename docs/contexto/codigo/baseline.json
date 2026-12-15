@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "846ed086058cac344a425b225bcc8314825054e4",
+  "commit": "bc2650463ec1fba66622153abda6a7074bec6f4a",
   "branch": "main",
-  "data_commit": "2026-12-15T17:09:59-03:00",
+  "data_commit": "2026-12-15T17:42:17-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "bc26504",
+    "data": "2026-12-15",
+    "assunto": "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)"
+   },
    {
     "sha": "846ed08",
     "data": "2026-12-15",
@@ -126,26 +131,21 @@
     "sha": "eb7d7c2",
     "data": "2026-12-15",
     "assunto": "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)"
-   },
-   {
-    "sha": "c2f34c4",
-    "data": "2026-12-15",
-    "assunto": "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)"
    }
   ],
-  "arquivos_mudados_7d": 984,
+  "arquivos_mudados_7d": 1003,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
     "mudancas": 119
    },
    {
-    "pasta": "src/components/admin",
-    "mudancas": 114
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 118
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 102
+    "pasta": "src/components/admin",
+    "mudancas": 114
    },
    {
     "pasta": "src/components/analytics",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/config.toml",
     "mudancas": 7
    },
    {
@@ -271,10 +275,6 @@
    },
    {
     "arquivo": "src/services/biService.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/config.toml",
     "mudancas": 6
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4743,
-  "arquivos_codigo": 3371,
-  "linhas_codigo": 549789,
+  "arquivos_total": 4762,
+  "arquivos_codigo": 3388,
+  "linhas_codigo": 553109,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,11 +324,11 @@
   "modulos": 203,
   "componentes": 1420,
   "hooks": 580,
-  "edge_functions": 188,
-  "tabelas": 442,
-  "migrations": 908,
+  "edge_functions": 189,
+  "tabelas": 447,
+  "migrations": 910,
   "cron_jobs": 71,
-  "testes": 656,
+  "testes": 662,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -703,8 +703,8 @@
    "linhas": 863
   },
   "supabase/functions": {
-   "arquivos": 432,
-   "linhas": 81436
+   "arquivos": 449,
+   "linhas": 84756
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -834,12 +834,12 @@
   }
  ],
  "qualidade": {
-  "any": 9,
+  "any": 11,
   "console_log": 216,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 89
+  "arquivos_acima_500_linhas": 90
  },
  "todos": [
   {

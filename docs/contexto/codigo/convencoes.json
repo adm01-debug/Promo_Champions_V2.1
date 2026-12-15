@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (531)",
+   "co-localizado (*.test) (537)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)",
    "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)",
    "feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)",
    "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)",
-   "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)",
-   "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)"
+   "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

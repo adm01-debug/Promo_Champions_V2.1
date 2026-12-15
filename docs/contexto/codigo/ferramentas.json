@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3273)",
-   "SQL (951)",
+   "TypeScript (3290)",
+   "SQL (953)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -1702,6 +1702,10 @@
    "OPENROUTER_BASE_URL",
    "OPENROUTER_EMBEDDINGS_BASE_URL",
    "PROMOGIFTS_WEBHOOK_SECRET",
+   "PROMO_EVENTOS_ASSINATURA",
+   "PROMO_EVENTOS_CONTRATO",
+   "PROMO_EVENTOS_ENVELOPE",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "PROMO_FINANCE_CREDITO_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_URL",
    "PROMO_FINANCE_VENDA_URL",
@@ -2032,6 +2036,10 @@
     "arquivos": 1
    },
    {
+    "host": "exemplo.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "externo.com",
     "arquivos": 1
    },
@@ -2161,6 +2169,7 @@
    "METRICS_INGEST_TOKEN",
    "OPENROUTER_API_KEY",
    "PROMOGIFTS_WEBHOOK_SECRET",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "PROMO_FINANCE_CREDITO_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_URL",
    "PROMO_FINANCE_WEBHOOK_SECRET",
@@ -2240,6 +2249,7 @@
    "engagement-score-recompute",
    "enrich-lead",
    "error-log-alerter",
+   "eventos-inbox",
    "execute-workflow",
    "expansion-detector",
    "export-winloss-pdf",

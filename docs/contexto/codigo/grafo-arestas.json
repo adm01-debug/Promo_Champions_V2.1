@@ -14174,6 +14174,34 @@
   "supabase/functions/_shared/pg-size_test.ts": [
    "supabase/functions/_shared/pg-size.ts"
   ],
+  "supabase/functions/_shared/promo-tarefas/api.ts": [
+   "supabase/functions/_shared/promo-tarefas/banco.ts",
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts": [
+   "supabase/functions/_shared/promo-tarefas/contrato.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/contrato.ts": [
+   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/envelope.ts": [
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/eventos.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/contrato.ts",
+   "supabase/functions/_shared/promo-tarefas/envelope.ts",
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/http.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/inbox.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/banco.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts",
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
   "supabase/functions/_shared/push-preferences_test.ts": [
    "supabase/functions/_shared/push-preferences.ts"
   ],
@@ -14861,6 +14889,12 @@
    "supabase/functions/_shared/error-log-aggregate.ts",
    "supabase/functions/_shared/metrics-exporter.ts",
    "supabase/functions/_shared/notification-categories.ts",
+   "supabase/functions/_shared/request-id.ts"
+  ],
+  "supabase/functions/eventos-inbox/index.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/envelope.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/execute-workflow/contracts_test.ts": [
