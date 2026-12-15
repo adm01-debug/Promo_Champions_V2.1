@@ -146,24 +146,13 @@ export async function seedQuote(
  * teste órfãs em produção (invariante orphan_sales do CI).
  * Se `strict=true`, verifica ao final que não sobraram linhas.
  */
-export async function cleanupQuote(
+async function addSalesByClientName(
   client: SupabaseClient,
-  quoteId: string | null | undefined,
-  opts: { strict?: boolean; clientNames?: string[]; since?: string } = {}
+  saleIds: Set<string>,
+  names: string[],
+  since: string
 ): Promise<void> {
-  if (!quoteId) return;
-
-  const { data: q } = await client
-    .from('quotes')
-    .select('sale_id')
-    .eq('id', quoteId)
-    .maybeSingle();
-
-  const saleIds = new Set<string>();
-  if (q?.sale_id) saleIds.add(q.sale_id);
-
-  const since = opts.since ?? new Date(Date.now() - 3 * 3600_000).toISOString();
-  for (const prefix of opts.clientNames ?? []) {
+for (const prefix of names) {
     const { data: extra, error } = await client
       .from('sales')
       .select('id')
@@ -176,37 +165,21 @@ export async function cleanupQuote(
       );
     for (const s of extra ?? []) saleIds.add(s.id as string);
   }
+}
 
-  if (saleIds.size > 0) {
-    const ids = [...saleIds];
-    if (q?.sale_id) {
-      const { error } = await client
-        .from('quotes')
-        .update({ sale_id: null })
-        .eq('id', quoteId);
-      if (error)
-        throw new Error(`cleanupQuote: falha ao nullificar sale_id: ${error.message}`);
-    }
-    // Filhos de sales sem CASCADE — precisam ser removidos antes do DELETE em sales.
-    for (const t of [
-      'sale_notifications_audit',
-      'follow_up_notifications',
-      'follow_up_audit_logs',
-    ] as const) {
-      const { error } = await client.from(t).delete().in('sale_id', ids);
-      if (error) throw new Error(`cleanupQuote: falha ao limpar ${t}: ${error.message}`);
-    }
-    const { error } = await client.from('sales').delete().in('id', ids);
-    if (error) throw new Error(`cleanupQuote: falha ao deletar sales: ${error.message}`);
-  }
-
+async function deleteOrphanAccounts(
+  client: SupabaseClient,
+  names: string[],
+  since: string,
+  strict: boolean
+): Promise<void> {
   // 8. Contas criadas pelo trigger `trg_auto_link_sale_to_account`, que insere
   //    em `accounts` (name = trim(client_name)) a cada sale nova. A sale morre
   //    no passo 5 e a conta ficava: medido em produção em 02/12, 124 de 124
   //    contas eram sobra de E2E ("E2E SDR Test Lead", "E2E Won Multi 1"...).
   //    Só apaga conta que casa o prefixo semeado, está na janela `since` e NÃO
   //    tem mais nenhuma sale apontando para ela.
-  for (const prefix of opts.clientNames ?? []) {
+  for (const prefix of names) {
     const { data: contas, error: cErr } = await client
       .from('accounts')
       .select('id, name')
@@ -237,11 +210,66 @@ export async function cleanupQuote(
         const aviso =
           `cleanupQuote: account '${conta.name}' não foi apagada (RLS exige admin/gestor: ` +
           `policy "Managers can delete accounts")`;
-        if (opts.strict) throw new Error(aviso);
+        if (strict) throw new Error(aviso);
         console.warn(aviso);
       }
     }
   }
+}
+
+async function deleteSalesAndChildren(
+  client: SupabaseClient,
+  saleIds: Set<string>,
+  quoteId: string,
+  quoteSaleId: string | null | undefined
+): Promise<void> {
+  if (saleIds.size > 0) {
+    const ids = [...saleIds];
+    if (quoteSaleId) {
+      const { error } = await client
+        .from('quotes')
+        .update({ sale_id: null })
+        .eq('id', quoteId);
+      if (error)
+        throw new Error(`cleanupQuote: falha ao nullificar sale_id: ${error.message}`);
+    }
+    // Filhos de sales sem CASCADE — precisam ser removidos antes do DELETE em sales.
+    for (const t of [
+      'sale_notifications_audit',
+      'follow_up_notifications',
+      'follow_up_audit_logs',
+    ] as const) {
+      const { error } = await client.from(t).delete().in('sale_id', ids);
+      if (error) throw new Error(`cleanupQuote: falha ao limpar ${t}: ${error.message}`);
+    }
+    const { error } = await client.from('sales').delete().in('id', ids);
+    if (error) throw new Error(`cleanupQuote: falha ao deletar sales: ${error.message}`);
+  }
+}
+
+export async function cleanupQuote(
+  client: SupabaseClient,
+  quoteId: string | null | undefined,
+  opts: { strict?: boolean; clientNames?: string[]; since?: string } = {}
+): Promise<void> {
+  if (!quoteId) return;
+
+  const { data: q } = await client
+    .from('quotes')
+    .select('sale_id')
+    .eq('id', quoteId)
+    .maybeSingle();
+
+  const saleIds = new Set<string>();
+  if (q?.sale_id) saleIds.add(q.sale_id);
+
+  const since = opts.since ?? new Date(Date.now() - 3 * 3600_000).toISOString();
+  const names = opts.clientNames ?? [];
+  await addSalesByClientName(client, saleIds, names, since);
+
+  await deleteSalesAndChildren(client, saleIds, quoteId, q?.sale_id);
+
+  await deleteOrphanAccounts(client, names, since, opts.strict ?? false);
 
   const { error: oErr } = await client.from('orders').delete().eq('quote_id', quoteId);
   if (oErr) throw new Error(`cleanupQuote: falha ao deletar orders: ${oErr.message}`);
