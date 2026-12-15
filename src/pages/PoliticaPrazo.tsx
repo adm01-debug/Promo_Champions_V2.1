@@ -16,6 +16,7 @@ import {
   useSalvarPeriodoPico,
   useExcecoes,
   useDecidirExcecao,
+  type PontualidadeResumo,
 } from '@/hooks/comercial/useComercialPoliticas';
 import { CalendarClock, Copy, Save, Rocket, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -33,24 +34,245 @@ const VIABILIDADE_LABEL: Record<string, string> = {
   sem_data: 'Sem data de evento',
 };
 
-export default function PoliticaPrazo() {
-  const { data: politicas, isLoading } = usePoliticas('prazo');
-  const { data: avaliacoes } = useAvaliacoesRecentes('prazo');
-  const novaVersao = useNovaVersao();
-  const publicar = usePublicarVersao();
-  const salvar = useSalvarRegras();
-  const simular = useSimularPrazo();
-  const { data: painel } = usePainelPontualidade(180);
+function ResultadoPrazo({ resultado }: { resultado: Record<string, unknown> }) {
+  return (
+    <div className="space-y-1 rounded-md bg-muted/50 p-3 text-sm">
+      <p>
+        Total: <strong>{String(resultado.total_dias ?? resultado.dias_uteis)}</strong>{' '}
+        dias úteis · folga {String(resultado.folga ?? 0)}
+      </p>
+      {resultado.data_limite ? <p>Data-limite: {String(resultado.data_limite)}</p> : null}
+      {resultado.viabilidade ? (
+        <p>
+          Viabilidade:{' '}
+          <strong>
+            {VIABILIDADE_LABEL[String(resultado.viabilidade)] ??
+              String(resultado.viabilidade)}
+          </strong>
+        </p>
+      ) : null}
+      <p className="italic">“{String(resultado.texto ?? '')}”</p>
+      {resultado.exige_aprovacao ? (
+        <p className="text-destructive">Exige autorização do Coordenador Comercial.</p>
+      ) : null}
+    </div>
+  );
+}
+
+function ResumoPontualidade({ painel }: { painel: PontualidadeResumo }) {
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="rounded-md bg-muted/50 p-2">
+          <p className="text-xs text-muted-foreground">No prazo</p>
+          <p className="text-lg font-semibold">
+            {painel.pct_no_prazo === null ? '—' : `${painel.pct_no_prazo}%`}
+          </p>
+        </div>
+        <div className="rounded-md bg-muted/50 p-2">
+          <p className="text-xs text-muted-foreground">Atrasados</p>
+          <p className="text-lg font-semibold">{painel.atrasados}</p>
+        </div>
+        <div className="rounded-md bg-muted/50 p-2">
+          <p className="text-xs text-muted-foreground">Atraso médio</p>
+          <p className="text-lg font-semibold">
+            {painel.atraso_medio_uteis === null
+              ? '—'
+              : `${painel.atraso_medio_uteis} d.ú.`}
+          </p>
+        </div>
+        <div className="rounded-md bg-muted/50 p-2">
+          <p className="text-xs text-muted-foreground">A confirmar</p>
+          <p className="text-lg font-semibold">{painel.a_confirmar}</p>
+        </div>
+      </div>
+      <div className="space-y-1">
+        <p className="text-xs font-medium text-muted-foreground">
+          Fornecedores (prometido × entregue)
+        </p>
+        {painel.fornecedores.length === 0 && (
+          <p className="text-muted-foreground">
+            Nenhum pedido de fornecedor com entrega registrada.
+          </p>
+        )}
+        {painel.fornecedores.map(f => (
+          <div
+            key={f.fornecedor}
+            className="flex items-center justify-between border-b py-1"
+          >
+            <span>{f.fornecedor}</span>
+            <span className="text-muted-foreground">
+              {f.no_prazo}/{f.pedidos} · atraso{' '}
+              {f.atraso_medio === null ? '—' : `${f.atraso_medio}d`}
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function PeriodosDePico() {
   const { data: picos } = usePeriodosPico();
-  const { data: excecoes } = useExcecoes('prazo');
   const salvarPico = useSalvarPeriodoPico();
-  const decidir = useDecidirExcecao();
   const [novoPico, setNovoPico] = useState({
     nome: '',
     inicio: '',
     fim: '',
     folga_dias: '0',
   });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Períodos de pico</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        {(picos ?? []).map(p => (
+          <div key={p.id} className="flex items-center justify-between border-b py-1">
+            <span>
+              {p.nome} · {new Date(p.inicio).toLocaleDateString('pt-BR')} a{' '}
+              {new Date(p.fim).toLocaleDateString('pt-BR')}
+            </span>
+            <Badge variant={p.ativo ? 'default' : 'secondary'}>
+              {p.ativo ? `+${p.folga_dias} d.ú.` : 'inativo'}
+            </Badge>
+          </div>
+        ))}
+        <div className="grid gap-2 pt-2 sm:grid-cols-4">
+          <Input
+            placeholder="Nome (ex.: Natal)"
+            value={novoPico.nome}
+            onChange={e => setNovoPico(v => ({ ...v, nome: e.target.value }))}
+          />
+          <Input
+            type="date"
+            value={novoPico.inicio}
+            onChange={e => setNovoPico(v => ({ ...v, inicio: e.target.value }))}
+          />
+          <Input
+            type="date"
+            value={novoPico.fim}
+            onChange={e => setNovoPico(v => ({ ...v, fim: e.target.value }))}
+          />
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              min={0}
+              placeholder="Folga"
+              value={novoPico.folga_dias}
+              onChange={e => setNovoPico(v => ({ ...v, folga_dias: e.target.value }))}
+            />
+            <Button
+              size="sm"
+              disabled={
+                !novoPico.nome ||
+                !novoPico.inicio ||
+                !novoPico.fim ||
+                salvarPico.isPending
+              }
+              onClick={() =>
+                salvarPico.mutate({
+                  nome: novoPico.nome,
+                  inicio: novoPico.inicio,
+                  fim: novoPico.fim,
+                  folga_dias: Number(novoPico.folga_dias) || 0,
+                  ativo: true,
+                })
+              }
+            >
+              Adicionar
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function FilaDeExcecoes() {
+  const { data: excecoes } = useExcecoes('prazo');
+  const decidir = useDecidirExcecao();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Fila de exceções de prazo</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        {(excecoes ?? []).length === 0 && (
+          <p className="text-muted-foreground">Nenhuma exceção pedida.</p>
+        )}
+        {(excecoes ?? []).map(x => (
+          <div
+            key={x.id}
+            className="flex items-start justify-between gap-2 border-b py-2"
+          >
+            <div>
+              <p>{x.motivo}</p>
+              <p className="text-xs text-muted-foreground">
+                {new Date(x.created_at).toLocaleString('pt-BR')} ·{' '}
+                {x.decisao ?? 'pendente'}
+              </p>
+            </div>
+            {(x.decisao ?? 'pendente') === 'pendente' && (
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => decidir.mutate({ id: x.id, decisao: 'aprovada' })}
+                >
+                  <Check className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => decidir.mutate({ id: x.id, decisao: 'recusada' })}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function UltimasAvaliacoes() {
+  const { data: avaliacoes } = useAvaliacoesRecentes('prazo');
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Últimas avaliações</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-1 text-sm">
+        {(avaliacoes ?? []).map(a => (
+          <div key={a.id} className="flex items-center justify-between border-b py-1">
+            <span>{new Date(a.created_at).toLocaleString('pt-BR')}</span>
+            <span className="text-muted-foreground">
+              {String(a.resultado?.total_dias ?? '—')} dias ·{' '}
+              {String(a.resultado?.viabilidade ?? a.resultado?.situacao ?? '—')}
+            </span>
+          </div>
+        ))}
+        {(avaliacoes ?? []).length === 0 && (
+          <p className="text-muted-foreground">Nenhuma avaliação registrada.</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function PoliticaPrazo() {
+  const { data: politicas, isLoading } = usePoliticas('prazo');
+  const novaVersao = useNovaVersao();
+  const publicar = usePublicarVersao();
+  const salvar = useSalvarRegras();
+  const simular = useSimularPrazo();
+  const { data: painel } = usePainelPontualidade(180);
 
   const [versaoId, setVersaoId] = useState<string | null>(null);
   const [dataEvento, setDataEvento] = useState('');
@@ -250,35 +472,7 @@ export default function PoliticaPrazo() {
               <Button onClick={rodar} disabled={simular.isPending}>
                 Calcular prazo
               </Button>
-              {resultado && (
-                <div className="space-y-1 rounded-md bg-muted/50 p-3 text-sm">
-                  <p>
-                    Total:{' '}
-                    <strong>
-                      {String(resultado.total_dias ?? resultado.dias_uteis)}
-                    </strong>{' '}
-                    dias úteis · folga {String(resultado.folga ?? 0)}
-                  </p>
-                  {resultado.data_limite ? (
-                    <p>Data-limite: {String(resultado.data_limite)}</p>
-                  ) : null}
-                  {resultado.viabilidade ? (
-                    <p>
-                      Viabilidade:{' '}
-                      <strong>
-                        {VIABILIDADE_LABEL[String(resultado.viabilidade)] ??
-                          String(resultado.viabilidade)}
-                      </strong>
-                    </p>
-                  ) : null}
-                  <p className="italic">“{String(resultado.texto ?? '')}”</p>
-                  {resultado.exige_aprovacao ? (
-                    <p className="text-destructive">
-                      Exige autorização do Coordenador Comercial.
-                    </p>
-                  ) : null}
-                </div>
-              )}
+              {resultado && <ResultadoPrazo resultado={resultado} />}
             </CardContent>
           </Card>
 
@@ -290,195 +484,18 @@ export default function PoliticaPrazo() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               {painel ? (
-                <>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <div className="rounded-md bg-muted/50 p-2">
-                      <p className="text-xs text-muted-foreground">No prazo</p>
-                      <p className="text-lg font-semibold">
-                        {painel.pct_no_prazo === null ? '—' : `${painel.pct_no_prazo}%`}
-                      </p>
-                    </div>
-                    <div className="rounded-md bg-muted/50 p-2">
-                      <p className="text-xs text-muted-foreground">Atrasados</p>
-                      <p className="text-lg font-semibold">{painel.atrasados}</p>
-                    </div>
-                    <div className="rounded-md bg-muted/50 p-2">
-                      <p className="text-xs text-muted-foreground">Atraso médio</p>
-                      <p className="text-lg font-semibold">
-                        {painel.atraso_medio_uteis === null
-                          ? '—'
-                          : `${painel.atraso_medio_uteis} d.ú.`}
-                      </p>
-                    </div>
-                    <div className="rounded-md bg-muted/50 p-2">
-                      <p className="text-xs text-muted-foreground">A confirmar</p>
-                      <p className="text-lg font-semibold">{painel.a_confirmar}</p>
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Fornecedores (prometido × entregue)
-                    </p>
-                    {painel.fornecedores.length === 0 && (
-                      <p className="text-muted-foreground">
-                        Nenhum pedido de fornecedor com entrega registrada.
-                      </p>
-                    )}
-                    {painel.fornecedores.map(f => (
-                      <div
-                        key={f.fornecedor}
-                        className="flex items-center justify-between border-b py-1"
-                      >
-                        <span>{f.fornecedor}</span>
-                        <span className="text-muted-foreground">
-                          {f.no_prazo}/{f.pedidos} · atraso{' '}
-                          {f.atraso_medio === null ? '—' : `${f.atraso_medio}d`}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </>
+                <ResumoPontualidade painel={painel} />
               ) : (
                 <p className="text-muted-foreground">Calculando…</p>
               )}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Períodos de pico</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {(picos ?? []).map(p => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between border-b py-1"
-                >
-                  <span>
-                    {p.nome} · {new Date(p.inicio).toLocaleDateString('pt-BR')} a{' '}
-                    {new Date(p.fim).toLocaleDateString('pt-BR')}
-                  </span>
-                  <Badge variant={p.ativo ? 'default' : 'secondary'}>
-                    {p.ativo ? `+${p.folga_dias} d.ú.` : 'inativo'}
-                  </Badge>
-                </div>
-              ))}
-              <div className="grid gap-2 pt-2 sm:grid-cols-4">
-                <Input
-                  placeholder="Nome (ex.: Natal)"
-                  value={novoPico.nome}
-                  onChange={e => setNovoPico(v => ({ ...v, nome: e.target.value }))}
-                />
-                <Input
-                  type="date"
-                  value={novoPico.inicio}
-                  onChange={e => setNovoPico(v => ({ ...v, inicio: e.target.value }))}
-                />
-                <Input
-                  type="date"
-                  value={novoPico.fim}
-                  onChange={e => setNovoPico(v => ({ ...v, fim: e.target.value }))}
-                />
-                <div className="flex gap-2">
-                  <Input
-                    type="number"
-                    min={0}
-                    placeholder="Folga"
-                    value={novoPico.folga_dias}
-                    onChange={e =>
-                      setNovoPico(v => ({ ...v, folga_dias: e.target.value }))
-                    }
-                  />
-                  <Button
-                    size="sm"
-                    disabled={
-                      !novoPico.nome ||
-                      !novoPico.inicio ||
-                      !novoPico.fim ||
-                      salvarPico.isPending
-                    }
-                    onClick={() =>
-                      salvarPico.mutate({
-                        nome: novoPico.nome,
-                        inicio: novoPico.inicio,
-                        fim: novoPico.fim,
-                        folga_dias: Number(novoPico.folga_dias) || 0,
-                        ativo: true,
-                      })
-                    }
-                  >
-                    Adicionar
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PeriodosDePico />
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Fila de exceções de prazo</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {(excecoes ?? []).length === 0 && (
-                <p className="text-muted-foreground">Nenhuma exceção pedida.</p>
-              )}
-              {(excecoes ?? []).map(x => (
-                <div
-                  key={x.id}
-                  className="flex items-start justify-between gap-2 border-b py-2"
-                >
-                  <div>
-                    <p>{x.motivo}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(x.created_at).toLocaleString('pt-BR')} ·{' '}
-                      {x.decisao ?? 'pendente'}
-                    </p>
-                  </div>
-                  {(x.decisao ?? 'pendente') === 'pendente' && (
-                    <div className="flex gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => decidir.mutate({ id: x.id, decisao: 'aprovada' })}
-                      >
-                        <Check className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => decidir.mutate({ id: x.id, decisao: 'recusada' })}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <FilaDeExcecoes />
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Últimas avaliações</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1 text-sm">
-              {(avaliacoes ?? []).map(a => (
-                <div
-                  key={a.id}
-                  className="flex items-center justify-between border-b py-1"
-                >
-                  <span>{new Date(a.created_at).toLocaleString('pt-BR')}</span>
-                  <span className="text-muted-foreground">
-                    {String(a.resultado?.total_dias ?? '—')} dias ·{' '}
-                    {String(a.resultado?.viabilidade ?? a.resultado?.situacao ?? '—')}
-                  </span>
-                </div>
-              ))}
-              {(avaliacoes ?? []).length === 0 && (
-                <p className="text-muted-foreground">Nenhuma avaliação registrada.</p>
-              )}
-            </CardContent>
-          </Card>
+          <UltimasAvaliacoes />
         </div>
       </div>
     </div>
