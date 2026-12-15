@@ -613,13 +613,17 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
          WHERE n.nspname IN ('public','private')
-           AND p.proname IN ('fn_email_corporativo','fn_provisiona_comissao_do_pedido',
+           AND p.proname IN ('fn_provisiona_comissao_do_pedido',
                              'fn_comissao_motivo_de_nao_firmar','fn_notifica_admins',
                              'fn_alerta_comissao_sem_compra','fn_confirma_comissoes_maduras',
                              'tg_provisao_comissao_na_formalizacao','tg_estorno_comissao_no_cancelamento')
            AND (p.prosecdef IS FALSE OR p.proconfig IS NULL)
     ) THEN
         v_faltando := v_faltando || ' funcao_sem_security_definer_ou_search_path';
+    END IF;
+
+    IF (SELECT proconfig FROM pg_proc WHERE proname = 'fn_email_corporativo') IS NULL THEN
+        v_faltando := v_faltando || ' email_corporativo_sem_search_path';
     END IF;
 
     IF EXISTS (
