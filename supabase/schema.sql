@@ -439,7 +439,16 @@ CREATE TABLE IF NOT EXISTS public.approval_requests (
     "expires_at" timestamp with time zone,
     "resolved_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null,
-    "updated_at" timestamp with time zone default now() not null
+    "updated_at" timestamp with time zone default now() not null,
+    "quote_id" uuid,
+    "percentual_pedido" numeric(5,2),
+    "percentual_concedido" numeric(5,2),
+    "alcada_percentual" numeric(5,2),
+    "alcada_origem" text,
+    "custo_total" numeric(15,2),
+    "margem_valor" numeric(15,2),
+    "margem_percentual" numeric(7,2),
+    "abaixo_de_2x_custo" boolean
 );
 CREATE TABLE IF NOT EXISTS public.approval_workflows (
     "id" uuid default gen_random_uuid() not null,
@@ -30306,6 +30315,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.collectible_badge
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_alcada_desconto TO service_role;
+GRANT SELECT ON TABLE public.comercial_alcada_desconto TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_alcada_desconto_historico TO service_role;
+GRANT SELECT ON TABLE public.comercial_alcada_desconto_historico TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.comercial_excecao TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao TO service_role;
 GRANT SELECT ON TABLE public.comercial_excecao_historico TO authenticated;
@@ -31094,10 +31107,36 @@ GRANT EXECUTE ON FUNCTION private.check_is_first_sale(p_client_id uuid) TO authe
 GRANT EXECUTE ON FUNCTION private.check_is_first_sale(p_client_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.check_quote_expirations() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.check_quote_expirations() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_definir(numeric, uuid, date, date, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_definir(numeric, uuid, date, date, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_historico(integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_historico(integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_listar() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_listar() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_vigente(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_vigente(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar(uuid, numeric, numeric, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar(uuid, numeric, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar_vendedor(uuid, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar_vendedor(uuid, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_decidir(uuid, text, text, numeric, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_decidir(uuid, text, text, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_fila(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_fila(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_solicitar(uuid, numeric, text, numeric, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_solicitar(uuid, numeric, text, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_workflow_id() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_workflow_id() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_horas_uteis_somar(timestamptz, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_horas_uteis_somar(timestamptz, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_orcamento_valor(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_orcamento_valor(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO service_role;
 GRANT EXECUTE ON FUNCTION private.compute_customer_health_v2(_account_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_customer_health_v2(_account_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.decide_approval_request(uuid, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.decide_approval_request(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION private.ensure_single_default_filter() TO authenticated;
@@ -31114,6 +31153,8 @@ GRANT EXECUTE ON FUNCTION private.handle_template_versioning() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_template_versioning() TO service_role;
 GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_coordenador_comercial() TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_coordenador_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.log_lead_stage_transition() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.log_lead_stage_transition() TO service_role;
 GRANT EXECUTE ON FUNCTION private.log_order_creation() TO authenticated;
@@ -31126,6 +31167,8 @@ GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO authentica
 GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO service_role;
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO service_role;
+GRANT EXECUTE ON FUNCTION public.pode_aprovar_comercial() TO service_role;
+GRANT EXECUTE ON FUNCTION public.pode_aprovar_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.refresh_competitive_ranking() TO service_role;
 GRANT EXECUTE ON FUNCTION private.refresh_monthly_sales_summary(p_month text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.settle_performance_bets() TO authenticated;
