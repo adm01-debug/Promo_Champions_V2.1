@@ -185,8 +185,7 @@ function LinhaFila({
 }
 
 export default function AlcadaDesconto() {
-  const { isAdminOrManager, isCoordenadorComercial } = useUserRoles();
-  const podeDecidir = isAdminOrManager || isCoordenadorComercial;
+  const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
 
   const { data: vendedores } = useVendedores();
   const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
