@@ -1250,6 +1250,29 @@ CREATE TABLE IF NOT EXISTS public.combo_tracking (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.comercial_alcada_desconto (
+    "id" uuid default gen_random_uuid() not null,
+    "salesperson_id" uuid,
+    "percentual" numeric(5,2) not null,
+    "vigencia_inicio" date default CURRENT_DATE not null,
+    "vigencia_fim" date,
+    "motivo" text,
+    "criado_por" uuid,
+    "criado_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.comercial_alcada_desconto_historico (
+    "id" uuid default gen_random_uuid() not null,
+    "alcada_id" uuid not null,
+    "acao" text not null,
+    "salesperson_id" uuid,
+    "percentual" numeric(5,2),
+    "percentual_anterior" numeric(5,2),
+    "vigencia_inicio" date,
+    "vigencia_fim" date,
+    "motivo" text,
+    "ator_id" uuid,
+    "registrado_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.comercial_excecao (
     "id" uuid default gen_random_uuid() not null,
     "tipo" text not null,
@@ -5527,6 +5550,11 @@ ALTER TABLE ONLY public.cohort_analyses ADD CONSTRAINT cohort_analyses_pkey PRIM
 ALTER TABLE ONLY public.collectible_badges ADD CONSTRAINT collectible_badges_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_salesperson_id_combo_date_key UNIQUE (salesperson_id, combo_date);
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_percentual_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_vigencia_valida CHECK (((vigencia_fim IS NULL) OR (vigencia_fim >= vigencia_inicio)));
+ALTER TABLE ONLY public.comercial_alcada_desconto_historico ADD CONSTRAINT comercial_alcada_desconto_historico_acao_check CHECK ((acao = ANY (ARRAY['criada'::text, 'alterada'::text, 'encerrada'::text, 'exclusao_recusada'::text])));
+ALTER TABLE ONLY public.comercial_alcada_desconto_historico ADD CONSTRAINT comercial_alcada_desconto_historico_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decisao_check CHECK ((decisao = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'recusada'::text])));
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text])));
@@ -6280,6 +6308,7 @@ ALTER TABLE ONLY public.api_tokens ADD CONSTRAINT api_tokens_team_id_fkey FOREIG
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_approver_id_fkey FOREIGN KEY (approver_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_request_id_fkey FOREIGN KEY (request_id) REFERENCES approval_requests(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES auth.users(id);
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.approval_workflows ADD CONSTRAINT approval_workflows_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -6345,6 +6374,8 @@ ALTER TABLE ONLY public.coaching_actions ADD CONSTRAINT coaching_actions_salespe
 ALTER TABLE ONLY public.coaching_opportunities ADD CONSTRAINT coaching_opportunities_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.coaching_sessions ADD CONSTRAINT coaching_sessions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_criado_por_fkey FOREIGN KEY (criado_por) REFERENCES auth.users(id);
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_excecao_id_fkey FOREIGN KEY (excecao_id) REFERENCES comercial_excecao(id) ON DELETE RESTRICT;
@@ -6698,8 +6729,14 @@ ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey
 -- ==========================================================
 -- 7. INDICES (914)
 -- ==========================================================
+CREATE INDEX IF NOT EXISTS approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcada_desconto_historico USING btree (alcada_id, registrado_em DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_historico_pkey ON public.comercial_alcada_desconto_historico USING btree (id);
+CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_pkey ON public.comercial_alcada_desconto USING btree (id);
+CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_uma_aberta ON public.comercial_alcada_desconto USING btree (COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (vigencia_fim IS NULL);
+CREATE INDEX IF NOT EXISTS comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
 CREATE INDEX IF NOT EXISTS geocode_cache_created_at_idx ON public.geocode_cache USING btree (created_at);
 CREATE INDEX IF NOT EXISTS idx_2fa_log_created ON public.user_2fa_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_2fa_log_user ON public.user_2fa_log USING btree (user_id, created_at DESC);
@@ -13821,6 +13858,187 @@ AS $function$
   GROUP BY category, severity, status
 $function$;
 
+CREATE OR REPLACE FUNCTION public.comercial_alcada_definir(p_percentual numeric, p_salesperson_id uuid DEFAULT NULL::uuid, p_vigencia_inicio date DEFAULT CURRENT_DATE, p_vigencia_fim date DEFAULT NULL::date, p_motivo text DEFAULT NULL::text)
+ RETURNS comercial_alcada_desconto
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.comercial_alcada_desconto;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN
+    RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation';
+  END IF;
+  -- Encerra a linha aberta do mesmo escopo no dia anterior ao inicio da nova,
+  -- para nao criar sobreposicao. Historico guarda a troca.
+  UPDATE public.comercial_alcada_desconto a
+  SET vigencia_fim = GREATEST(p_vigencia_inicio - 1, a.vigencia_inicio)
+  WHERE a.vigencia_fim IS NULL
+    AND a.salesperson_id IS NOT DISTINCT FROM p_salesperson_id
+    AND a.vigencia_inicio < p_vigencia_inicio;
+  INSERT INTO public.comercial_alcada_desconto (
+    salesperson_id, percentual, vigencia_inicio, vigencia_fim, motivo, criado_por
+  ) VALUES (
+    p_salesperson_id, p_percentual, p_vigencia_inicio, p_vigencia_fim, p_motivo, auth.uid()
+  )
+  RETURNING * INTO v_linha;
+  RETURN v_linha;
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_desconto_checa_sobreposicao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.comercial_alcada_desconto a
+    WHERE a.id <> NEW.id
+      AND a.salesperson_id IS NOT DISTINCT FROM NEW.salesperson_id
+      AND daterange(a.vigencia_inicio, COALESCE(a.vigencia_fim, 'infinity'::date), '[]')
+          && daterange(NEW.vigencia_inicio, COALESCE(NEW.vigencia_fim, 'infinity'::date), '[]')
+  ) THEN
+    RAISE EXCEPTION 'alcada_vigencia_sobreposta' USING ERRCODE = '23505';
+  END IF;
+  RETURN NEW;
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_desconto_registra()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_acao text;
+  v_anterior numeric;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    v_acao := 'criada';
+  ELSIF TG_OP = 'UPDATE' THEN
+    IF NEW.vigencia_fim IS NOT NULL AND OLD.vigencia_fim IS NULL THEN
+      v_acao := 'encerrada';
+    ELSE
+      v_acao := 'alterada';
+    END IF;
+    v_anterior := OLD.percentual;
+  ELSE
+    RAISE EXCEPTION 'alcada_nao_exclui: encerre a vigencia em vez de excluir' USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.comercial_alcada_desconto_historico (
+    alcada_id, acao, salesperson_id, percentual, percentual_anterior,
+    vigencia_inicio, vigencia_fim, motivo, ator_id
+  ) VALUES (
+    NEW.id, v_acao, NEW.salesperson_id, NEW.percentual, v_anterior,
+    NEW.vigencia_inicio, NEW.vigencia_fim, NEW.motivo,
+    COALESCE(auth.uid(), NEW.criado_por)
+  );
+  RETURN NEW;
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_historico(p_limite integer DEFAULT 50)
+ RETURNS TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT h.id,
+         h.alcada_id,
+         h.acao,
+         COALESCE(s.name, 'Padrao geral') AS vendedor,
+         h.percentual,
+         h.percentual_anterior,
+         h.vigencia_inicio,
+         h.vigencia_fim,
+         h.motivo,
+         COALESCE(u.email, h.ator_id::text) AS ator,
+         h.registrado_em
+  FROM public.comercial_alcada_desconto_historico h
+  LEFT JOIN public.salespeople s ON s.id = h.salesperson_id
+  LEFT JOIN auth.users u ON u.id = h.ator_id
+  ORDER BY h.registrado_em DESC
+  LIMIT LEAST(COALESCE(p_limite, 50), 500);
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_listar()
+ RETURNS TABLE(id uuid, salesperson_id uuid, vendedor text, percentual numeric, vigencia_inicio date, vigencia_fim date, motivo text, criado_em timestamp with time zone, vigente boolean)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT a.id,
+         a.salesperson_id,
+         COALESCE(s.name, 'Padrao geral') AS vendedor,
+         a.percentual,
+         a.vigencia_inicio,
+         a.vigencia_fim,
+         a.motivo,
+         a.criado_em,
+         (a.vigencia_inicio <= CURRENT_DATE
+          AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)) AS vigente
+  FROM public.comercial_alcada_desconto a
+  LEFT JOIN public.salespeople s ON s.id = a.salesperson_id
+  ORDER BY a.salesperson_id NULLS FIRST, a.vigencia_inicio DESC
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_vigente(p_salesperson_id uuid DEFAULT NULL::uuid)
+ RETURNS TABLE(percentual numeric, origem text, alcada_id uuid, vigencia_inicio date, vigencia_fim date)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.comercial_alcada_desconto;
+BEGIN
+  IF p_salesperson_id IS NOT NULL THEN
+    SELECT * INTO v_linha
+    FROM public.comercial_alcada_desconto a
+    WHERE a.salesperson_id = p_salesperson_id
+      AND a.vigencia_inicio <= CURRENT_DATE
+      AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)
+    ORDER BY a.vigencia_inicio DESC
+    LIMIT 1;
+    IF v_linha.id IS NOT NULL THEN
+      RETURN QUERY SELECT v_linha.percentual, 'vendedor'::text, v_linha.id,
+                          v_linha.vigencia_inicio, v_linha.vigencia_fim;
+      RETURN;
+    END IF;
+  END IF;
+  SELECT * INTO v_linha
+  FROM public.comercial_alcada_desconto a
+  WHERE a.salesperson_id IS NULL
+    AND a.vigencia_inicio <= CURRENT_DATE
+    AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)
+  ORDER BY a.vigencia_inicio DESC
+  LIMIT 1;
+  IF v_linha.id IS NOT NULL THEN
+    RETURN QUERY SELECT v_linha.percentual, 'geral'::text, v_linha.id,
+                        v_linha.vigencia_inicio, v_linha.vigencia_fim;
+    RETURN;
+  END IF;
+  -- Padrao do dono (14/12/2026) enquanto o Coordenador Comercial nao gravar nada.
+  RETURN QUERY SELECT 10.00::numeric, 'padrao'::text, NULL::uuid, NULL::date, NULL::date;
+END;
+$function$
+
 CREATE OR REPLACE FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -13860,6 +14078,301 @@ BEGIN
   END CASE;
 END;
 $function$;
+CREATE OR REPLACE FUNCTION public.comercial_desconto_avaliar(p_quote_id uuid, p_percentual numeric, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_quote public.quotes;
+  v_alcada record;
+  v_valor numeric;
+  v_desconto numeric;
+  v_liquido numeric;
+  v_margem_valor numeric;
+  v_margem_pct numeric;
+  v_abaixo boolean;
+BEGIN
+  IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN
+    RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id;
+  IF v_quote.id IS NULL THEN
+    RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found';
+  END IF;
+  SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(v_quote.created_by);
+  v_valor := COALESCE(NULLIF(p_valor_original, 0), public.comercial_orcamento_valor(p_quote_id));
+  v_desconto := ROUND(v_valor * p_percentual / 100.0, 2);
+  v_liquido := GREATEST(v_valor - v_desconto, 0);
+  IF p_custo_total IS NOT NULL AND p_custo_total > 0 THEN
+    v_margem_valor := ROUND(v_liquido - p_custo_total, 2);
+    v_margem_pct := ROUND(v_margem_valor / NULLIF(v_liquido, 0) * 100.0, 2);
+    v_abaixo := v_liquido < (2 * p_custo_total);
+  END IF;
+  RETURN jsonb_build_object(
+    'quote_id', p_quote_id,
+    'vendedor_id', v_quote.created_by,
+    'alcada_percentual', v_alcada.percentual,
+    'alcada_origem', v_alcada.origem,
+    'alcada_id', v_alcada.alcada_id,
+    'percentual', p_percentual,
+    'valor_original', v_valor,
+    'valor_desconto', v_desconto,
+    'valor_liquido', v_liquido,
+    'dentro_da_alcada', p_percentual <= v_alcada.percentual,
+    'precisa_aprovacao', p_percentual > v_alcada.percentual,
+    'excede_em', GREATEST(p_percentual - v_alcada.percentual, 0),
+    'custo_total', p_custo_total,
+    'margem_valor', v_margem_valor,
+    'margem_percentual', v_margem_pct,
+    'abaixo_de_2x_custo', COALESCE(v_abaixo, false),
+    'custo_disponivel', p_custo_total IS NOT NULL AND p_custo_total > 0
+  );
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_avaliar_vendedor(p_quote_id uuid, p_percentual numeric)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.comercial_desconto_avaliar(p_quote_id, p_percentual, NULL, NULL)
+         - 'custo_total' - 'margem_valor' - 'margem_percentual' - 'abaixo_de_2x_custo'
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_decidir(p_request_id uuid, p_decisao text, p_comentario text DEFAULT NULL::text, p_margem_exibida numeric DEFAULT NULL::numeric, p_percentual_concedido numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_req public.approval_requests;
+  v_resolved public.approval_requests;
+  v_concedido numeric;
+  v_valor numeric;
+  v_desconto numeric;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v_req FROM public.approval_requests WHERE id = p_request_id;
+  IF v_req.id IS NULL THEN
+    RAISE EXCEPTION 'request_not_found';
+  END IF;
+  IF v_req.quote_id IS NULL THEN
+    RAISE EXCEPTION 'request_sem_orcamento: %', p_request_id USING ERRCODE = 'check_violation';
+  END IF;
+  -- Quorum, prazo vencido e dupla decisao do mesmo aprovador ficam na funcao
+  -- existente: a alcada nao reimplementa a fila.
+  v_resolved := public.decide_approval_request(p_request_id, p_decisao, p_comentario);
+  IF v_resolved.status = 'approved' THEN
+    v_concedido := LEAST(GREATEST(COALESCE(p_percentual_concedido, v_req.percentual_pedido), 0), 100);
+  ELSE
+    v_concedido := NULL;
+  END IF;
+  -- Grava o concedido ANTES de tocar no orcamento: a trava le esse valor para
+  -- saber que existe aprovacao para o percentual.
+  UPDATE public.approval_requests
+  SET percentual_concedido = v_concedido,
+      margem_valor = COALESCE(p_margem_exibida, margem_valor),
+      resolved_at = COALESCE(resolved_at, now())
+  WHERE id = p_request_id
+  RETURNING * INTO v_req;
+  IF v_req.status = 'approved' THEN
+    v_valor := COALESCE(v_req.original_value, public.comercial_orcamento_valor(v_req.quote_id));
+    v_desconto := ROUND(v_valor * v_concedido / 100.0, 2);
+    UPDATE public.quotes
+    SET discount_percent = v_concedido,
+        discount_amount = v_desconto,
+        updated_at = now()
+    WHERE id = v_req.quote_id;
+  END IF;
+  INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes, metadata)
+  VALUES (
+    auth.uid(),
+    'desconto_' || v_req.status,
+    'quotes',
+    v_req.quote_id::text,
+    jsonb_build_object(
+      'alcada_percentual', v_req.alcada_percentual,
+      'alcada_origem', v_req.alcada_origem,
+      'percentual_pedido', v_req.percentual_pedido,
+      'percentual_concedido', v_concedido,
+      'margem_exibida', COALESCE(p_margem_exibida, v_req.margem_valor),
+      'abaixo_de_2x_custo', v_req.abaixo_de_2x_custo
+    ),
+    jsonb_build_object(
+      'approval_request_id', v_req.id,
+      'comentario', p_comentario,
+      'decidido_em', now()
+    )
+  );
+  RETURN jsonb_build_object(
+    'request_id', v_req.id,
+    'status', v_req.status,
+    'quote_id', v_req.quote_id,
+    'percentual_concedido', v_concedido,
+    'margem_exibida', COALESCE(p_margem_exibida, v_req.margem_valor),
+    'abaixo_de_2x_custo', v_req.abaixo_de_2x_custo
+  );
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_fila(p_status text DEFAULT 'pending'::text)
+ RETURNS TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT r.id,
+         r.quote_id,
+         COALESCE(q.quote_number, q.title) AS orcamento,
+         COALESCE(q.client_name, r.deal_name) AS cliente,
+         COALESCE(s.name, 'Vendedor nao identificado') AS vendedor,
+         r.status,
+         r.percentual_pedido,
+         r.percentual_concedido,
+         r.alcada_percentual,
+         r.alcada_origem,
+         r.original_value,
+         r.requested_value,
+         r.custo_total,
+         r.margem_valor,
+         r.margem_percentual,
+         r.abaixo_de_2x_custo,
+         r.justification,
+         r.created_at,
+         r.expires_at,
+         ROUND(GREATEST(EXTRACT(EPOCH FROM (r.expires_at - now())) / 3600.0, 0), 2) AS horas_restantes,
+         r.resolved_at
+  FROM public.approval_requests r
+  LEFT JOIN public.quotes q ON q.id = r.quote_id
+  LEFT JOIN public.salespeople s ON s.id = q.created_by
+  WHERE r.quote_id IS NOT NULL
+    AND (p_status IS NULL OR p_status = 'all' OR r.status = p_status)
+  ORDER BY (r.status = 'pending') DESC, r.created_at DESC
+  LIMIT 200;
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_solicitar(p_quote_id uuid, p_percentual numeric, p_justificativa text DEFAULT NULL::text, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_quote public.quotes;
+  v_avaliacao jsonb;
+  v_pendente public.approval_requests;
+  v_request public.approval_requests;
+  v_workflow uuid;
+  v_valor numeric;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id;
+  IF v_quote.id IS NULL THEN
+    RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT (public.pode_aprovar_comercial()
+          OR v_quote.created_by = public.get_current_salesperson_id()) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  v_avaliacao := public.comercial_desconto_avaliar(p_quote_id, p_percentual, p_custo_total, p_valor_original);
+  IF (v_avaliacao ->> 'dentro_da_alcada')::boolean THEN
+    RETURN jsonb_build_object('status', 'dentro_da_alcada') || v_avaliacao;
+  END IF;
+  SELECT * INTO v_pendente
+  FROM public.approval_requests
+  WHERE quote_id = p_quote_id AND status = 'pending'
+  ORDER BY created_at DESC
+  LIMIT 1;
+  IF v_pendente.id IS NOT NULL THEN
+    RETURN jsonb_build_object(
+      'status', 'pendente',
+      'request_id', v_pendente.id,
+      'expires_at', v_pendente.expires_at
+    ) || v_avaliacao;
+  END IF;
+  v_valor := (v_avaliacao ->> 'valor_original')::numeric;
+  v_workflow := public.comercial_desconto_workflow_id();
+  INSERT INTO public.approval_requests (
+    workflow_id, requester_id, deal_id, deal_name,
+    requested_value, original_value, discount_percentage, justification,
+    status, expires_at,
+    quote_id, percentual_pedido, alcada_percentual, alcada_origem,
+    custo_total, margem_valor, margem_percentual, abaixo_de_2x_custo
+  ) VALUES (
+    v_workflow, v_uid, v_quote.sale_id, v_quote.title,
+    (v_avaliacao ->> 'valor_liquido')::numeric,
+    v_valor,
+    p_percentual,
+    p_justificativa,
+    'pending',
+    public.comercial_horas_uteis_somar(now(), 2),
+    p_quote_id,
+    p_percentual,
+    (v_avaliacao ->> 'alcada_percentual')::numeric,
+    v_avaliacao ->> 'alcada_origem',
+    p_custo_total,
+    (v_avaliacao ->> 'margem_valor')::numeric,
+    (v_avaliacao ->> 'margem_percentual')::numeric,
+    (v_avaliacao ->> 'abaixo_de_2x_custo')::boolean
+  )
+  RETURNING * INTO v_request;
+  RETURN jsonb_build_object(
+    'status', 'pendente',
+    'request_id', v_request.id,
+    'expires_at', v_request.expires_at
+  ) || v_avaliacao;
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_workflow_id()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_id uuid;
+BEGIN
+  SELECT id INTO v_id
+  FROM public.approval_workflows
+  WHERE workflow_type = 'discount' AND is_active = true
+  ORDER BY created_at
+  LIMIT 1;
+  IF v_id IS NULL THEN
+    INSERT INTO public.approval_workflows (
+      name, workflow_type, description, required_approvers, is_active, created_by
+    ) VALUES (
+      'Desconto acima da alcada do vendedor',
+      'discount',
+      'Decisao 14/12/2026: aprovacao do Coordenador Comercial, sem teto e sem segundo nivel, prazo de 2h uteis.',
+      1,
+      true,
+      auth.uid()
+    )
+    RETURNING id INTO v_id;
+  END IF;
+  RETURN v_id;
+END;
+$function$
+
 CREATE OR REPLACE FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text)
  RETURNS numeric
  LANGUAGE sql
@@ -13872,6 +14385,63 @@ AS $function$
     ELSE NULL
   END;
 $function$;
+CREATE OR REPLACE FUNCTION public.comercial_horas_uteis_somar(p_base timestamp with time zone, p_horas numeric)
+ RETURNS timestamp with time zone
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_restante numeric := GREATEST(COALESCE(p_horas, 0), 0);
+  v_atual timestamptz := COALESCE(p_base, now());
+  v_local timestamp;
+  v_dow integer;
+  v_abre time := time '08:00';
+  v_fecha time := time '18:00';
+  v_disponivel numeric;
+BEGIN
+  IF v_restante = 0 THEN
+    RETURN v_atual;
+  END IF;
+  v_local := v_atual AT TIME ZONE 'America/Sao_Paulo';
+  LOOP
+    v_dow := EXTRACT(ISODOW FROM v_local)::integer;
+    IF v_dow >= 6 THEN
+      v_local := (v_local::date + (8 - v_dow)) + v_abre;
+      CONTINUE;
+    END IF;
+    IF v_local::time >= v_fecha THEN
+      v_local := (v_local::date + 1) + v_abre;
+      CONTINUE;
+    END IF;
+    IF v_local::time < v_abre THEN
+      v_local := v_local::date + v_abre;
+    END IF;
+    v_disponivel := EXTRACT(EPOCH FROM (v_fecha - v_local::time)) / 3600.0;
+    IF v_restante <= v_disponivel THEN
+      v_local := v_local + make_interval(secs => (v_restante * 3600)::double precision);
+      RETURN v_local AT TIME ZONE 'America/Sao_Paulo';
+    END IF;
+    v_restante := v_restante - v_disponivel;
+    v_local := (v_local::date + 1) + v_abre;
+  END LOOP;
+END;
+$function$
+
+CREATE OR REPLACE FUNCTION public.comercial_orcamento_valor(p_quote_id uuid)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT COALESCE(
+    NULLIF((SELECT q.subtotal FROM public.quotes q WHERE q.id = p_quote_id), 0),
+    NULLIF((SELECT SUM(qi.total_price) FROM public.quote_items qi WHERE qi.quote_id = p_quote_id), 0),
+    (SELECT q.total_value FROM public.quotes q WHERE q.id = p_quote_id),
+    0
+  )
+$function$
+
 CREATE OR REPLACE FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb)
  RETURNS TABLE(regra_indice integer, saidas jsonb)
  LANGUAGE plpgsql
@@ -14846,6 +15416,81 @@ BEGIN
   RETURN v_request;
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.decide_approval_request(p_request_id uuid, p_decision text, p_comments text DEFAULT NULL::text)
+ RETURNS approval_requests
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_request public.approval_requests;
+  v_workflow public.approval_workflows;
+  v_approved_count integer;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_decision NOT IN ('approved', 'rejected') THEN
+    RAISE EXCEPTION 'invalid_decision: %', p_decision;
+  END IF;
+  SELECT * INTO v_request
+  FROM public.approval_requests
+  WHERE id = p_request_id
+  FOR UPDATE;
+  IF v_request.id IS NULL THEN
+    RAISE EXCEPTION 'request_not_found';
+  END IF;
+  IF v_request.status = 'pending'
+     AND v_request.expires_at IS NOT NULL
+     AND v_request.expires_at < now() THEN
+    UPDATE public.approval_requests
+    SET status = 'expired', resolved_at = now()
+    WHERE id = p_request_id
+    RETURNING * INTO v_request;
+    RETURN v_request;
+  END IF;
+  IF v_request.status <> 'pending' THEN
+    RAISE EXCEPTION 'request_not_pending: %', v_request.status;
+  END IF;
+  SELECT * INTO v_workflow
+  FROM public.approval_workflows
+  WHERE id = v_request.workflow_id;
+  IF v_workflow.id IS NULL THEN
+    RAISE EXCEPTION 'workflow_not_found';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.approval_decisions
+    WHERE request_id = p_request_id AND approver_id = auth.uid()
+  ) THEN
+    RAISE EXCEPTION 'already_decided';
+  END IF;
+  INSERT INTO public.approval_decisions (request_id, approver_id, decision, comments, level)
+  VALUES (p_request_id, auth.uid(), p_decision, p_comments, v_request.current_level);
+  IF p_decision = 'rejected' THEN
+    UPDATE public.approval_requests
+    SET status = 'rejected', resolved_at = now()
+    WHERE id = p_request_id
+    RETURNING * INTO v_request;
+    RETURN v_request;
+  END IF;
+  SELECT count(*) INTO v_approved_count
+  FROM public.approval_decisions
+  WHERE request_id = p_request_id
+    AND decision = 'approved'
+    AND level = v_request.current_level;
+  IF v_approved_count >= v_workflow.required_approvers THEN
+    UPDATE public.approval_requests
+    SET status = 'approved', resolved_at = now()
+    WHERE id = p_request_id
+    RETURNING * INTO v_request;
+  END IF;
+  RETURN v_request;
+END;
+$function$
 
 CREATE OR REPLACE FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text DEFAULT NULL::text)
  RETURNS commercial_approval_requests
@@ -19555,6 +20200,19 @@ AS $function$
   SELECT auth.uid() IS NOT NULL
 $function$;
 
+CREATE OR REPLACE FUNCTION public.is_coordenador_comercial()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = auth.uid()
+      AND role = 'coordenador_comercial'::public.app_role
+  )
+$function$
+
 CREATE OR REPLACE FUNCTION public.is_country_blocked(check_country_code text)
  RETURNS boolean
  LANGUAGE sql
@@ -20852,6 +21510,15 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pode_aprovar_comercial()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.is_admin_or_manager() OR public.is_coordenador_comercial()
+$function$
+
 CREATE OR REPLACE FUNCTION public.pode_gerir_politica_comercial(_user_id uuid)
  RETURNS boolean
  LANGUAGE sql
@@ -21527,6 +22194,46 @@ BEGIN
     ('page_analytics'::text, v_pa);
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.quotes_trava_desconto_acima_da_alcada()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_alcada record;
+  v_aprovado numeric;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN NEW;
+  END IF;
+  -- Rascunho pode ter qualquer desconto: e onde o vendedor monta a proposta e
+  -- pede a aprovacao. So a saida do rascunho (envio/fechamento) trava.
+  IF NEW.status = 'draft' THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.discount_percent IS NULL OR NEW.discount_percent <= 0 THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(NEW.created_by);
+  IF NEW.discount_percent <= v_alcada.percentual THEN
+    RETURN NEW;
+  END IF;
+  SELECT MAX(percentual_concedido) INTO v_aprovado
+  FROM public.approval_requests
+  WHERE quote_id = NEW.id
+    AND status = 'approved'
+    AND percentual_concedido IS NOT NULL;
+  IF v_aprovado IS NOT NULL AND NEW.discount_percent <= v_aprovado THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao',
+    NEW.discount_percent, v_alcada.percentual, v_alcada.origem
+    USING ERRCODE = '42501',
+          HINT = 'Use comercial_desconto_solicitar(quote_id, percentual) e aguarde o Coordenador Comercial.';
+END;
+$function$
 
 CREATE OR REPLACE FUNCTION public.race_cars_guard_counters()
  RETURNS trigger
@@ -27181,12 +27888,15 @@ CREATE TRIGGER bump_version BEFORE UPDATE ON public.quotes FOR EACH ROW EXECUTE 
 CREATE TRIGGER bump_version BEFORE UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION bump_row_version();
 CREATE TRIGGER call_recording_ingest_jobs_updated_at BEFORE UPDATE ON public.call_recording_ingest_jobs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER check_mood_value BEFORE INSERT OR UPDATE ON public.mood_entries FOR EACH ROW EXECUTE FUNCTION validate_mood_value();
+CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_registra();
+CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao();
 CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
 CREATE TRIGGER guard_activity_soft_delete BEFORE UPDATE OF deleted_at, deleted_by ON public.activities FOR EACH ROW EXECUTE FUNCTION private.guard_activity_soft_delete();
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
 CREATE TRIGGER on_asset_influence_boost AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION notify_asset_influence_boost();
 CREATE TRIGGER on_competitor_price_update AFTER INSERT ON public.competitors_pricing FOR EACH ROW EXECUTE FUNCTION check_price_threats();
+CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF discount_percent, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION quotes_trava_desconto_acima_da_alcada();
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
@@ -27914,6 +28624,21 @@ ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 -- ==========================================================
 -- 13. POLICIES (1076)
 -- ==========================================================
+CREATE POLICY "Alcada vigente e legivel" ON public.comercial_alcada_desconto
+    AS PERMISSIVE
+    FOR select
+    TO authenticated
+    USING (true);
+CREATE POLICY "Coordenador comercial ve a fila de aprovacao" ON public.approval_requests
+    AS PERMISSIVE
+    FOR select
+    TO authenticated
+    USING (pode_aprovar_comercial());
+CREATE POLICY "Historico da alcada so para quem aprova" ON public.comercial_alcada_desconto_historico
+    AS PERMISSIVE
+    FOR select
+    TO authenticated
+    USING (pode_aprovar_comercial());
 CREATE POLICY "calendario_feriado_select" ON public.calendario_feriado AS PERMISSIVE FOR SELECT TO authenticated USING (true);
 CREATE POLICY "calendario_feriado_write" ON public.calendario_feriado AS PERMISSIVE FOR ALL TO authenticated USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "comercial_avaliacao_select" ON public.comercial_politica_avaliacao AS PERMISSIVE FOR SELECT TO authenticated USING (((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid())));
