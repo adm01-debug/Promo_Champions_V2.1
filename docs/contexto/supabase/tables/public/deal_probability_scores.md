@@ -57,14 +57,14 @@
 | USING | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | WITH CHECK | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 
-### `Authenticated read deal scores`
+### `deal_probability_scores_select_owner_or_manager`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `(is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id    FROM sales s   WHERE (s.salesperson_id = get_current_salesperson_id()))))` |
 | WITH CHECK |  |
 
 
@@ -77,6 +77,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

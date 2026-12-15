@@ -92,13 +92,11 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
-| trg_touch_winloss_alert_settings | BEFORE | UPDATE | ROW | enabled | public.touch_winloss_alert_settings |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

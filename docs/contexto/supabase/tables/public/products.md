@@ -22,7 +22,7 @@
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | Identificador único do produto. |
 | 2 | `name` | `text` | não |  |  | Nome do produto. |
 | 3 | `category` | `text` | não | `'subscription'::text` |  | Categoria do produto. |
-| 4 | `price` | `numeric` | não | `0` |  | Preço do produto, em BRL. |
+| 4 | `price` | `numeric(12,2)` | não | `0` |  | Preço do produto, em BRL. |
 | 5 | `sales_count` | `integer` | não | `0` |  | Quantidade de vendas contabilizada para o produto. |
 | 6 | `rating` | `numeric` | não | `0` |  | Avaliação numérica do produto; a escala é definida pela aplicação. |
 | 7 | `status` | `text` | não | `'ativo'::text` |  | Estado operacional do produto. |
@@ -139,6 +139,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

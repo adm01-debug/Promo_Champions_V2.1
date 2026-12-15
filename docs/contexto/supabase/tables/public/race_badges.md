@@ -33,7 +33,6 @@
 | race_badges_salesperson_id_badge_code_season_id_key | UNIQUE | `UNIQUE (salesperson_id, badge_code, season_id)` |  |  | sim |
 | race_badges_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | race_badges_season_id_fkey | FOREIGN KEY | `FOREIGN KEY (season_id) REFERENCES race_seasons(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
-| race_badges_unique_per_season | UNIQUE | `UNIQUE (salesperson_id, badge_code, season_id)` |  |  | sim |
 
 
 ## Índices
@@ -44,7 +43,6 @@
 | idx_race_badges_sp | btree | salesperson_id | não | sim |  | `CREATE INDEX idx_race_badges_sp ON public.race_badges USING btree (salesperson_id)` |
 | race_badges_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX race_badges_pkey ON public.race_badges USING btree (id)` |
 | race_badges_salesperson_id_badge_code_season_id_key | btree | salesperson_id, badge_code, season_id | sim | sim |  | `CREATE UNIQUE INDEX race_badges_salesperson_id_badge_code_season_id_key ON public.race_badges USING btree (salesperson_id, badge_code, season_id)` |
-| race_badges_unique_per_season | btree | salesperson_id, badge_code, season_id | sim | sim |  | `CREATE UNIQUE INDEX race_badges_unique_per_season ON public.race_badges USING btree (salesperson_id, badge_code, season_id)` |
 
 
 ## Policies (RLS)
@@ -69,6 +67,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -12,6 +12,19 @@ DECLARE
   v_quote_inserted    boolean := false;
   v_now               timestamptz := now();
   v_items_sem_produto int := 0;
+  -- Status que só o Champions decide (decisão do dono 13/12/2026): o Gifts
+  -- guarda uma cópia do orçamento, mas aprovação, recusa e conversão em
+  -- pedido são do CRM. 'accepted'/'won' entram por serem sinônimos de
+  -- aprovado aceitos pelo quotes_status_check.
+  v_status_oficiais   constant text[] := ARRAY['approved','accepted','won','rejected','converted'];
+  -- Orçamento que já está num destes status não tem o status mexido pelo
+  -- Gifts (os demais campos continuam sincronizando). 'rejected' fica de
+  -- fora de propósito: o vendedor pode revisar no Gifts e reenviar
+  -- (rejected -> sent/draft), como já acontecia.
+  v_status_travados   constant text[] := ARRAY['approved','accepted','won','converted'];
+  v_status_atual      text;
+  v_status_efetivo    text;
+  v_status_bloqueado  boolean := p_status = ANY (v_status_oficiais);
 BEGIN
   -- 1) Upsert de cliente — mesmo helper que a edge function chamava via RPC
   IF p_client_email IS NOT NULL OR p_client_phone IS NOT NULL THEN
@@ -30,13 +43,17 @@ BEGIN
 
   -- 3) Quote existente — FOR UPDATE serializa retries concorrentes do mesmo
   --    external_quote_id dentro da transação
-  SELECT id, sale_id INTO v_quote_id, v_sale_id
+  SELECT id, sale_id, status INTO v_quote_id, v_sale_id, v_status_atual
   FROM public.quotes
   WHERE external_quote_id = p_external_quote_id
   LIMIT 1
   FOR UPDATE;
 
   IF v_quote_id IS NULL THEN
+    -- Orçamento novo vindo do Gifts já com status oficial: entra como
+    -- 'sent' (esteve na mão do cliente), sem approved_at/rejected_at. A
+    -- aprovação só vale registrada no Champions.
+    v_status_efetivo := CASE WHEN v_status_bloqueado THEN 'sent' ELSE p_status END;
     BEGIN
       INSERT INTO public.quotes (
         client_name, client_email, client_phone, seller_name,
@@ -49,11 +66,12 @@ BEGIN
       ) VALUES (
         p_client_name, p_client_email, p_client_phone, p_seller_name,
         p_external_seller_id, v_client_id, v_salesperson_id, p_title,
-        p_description, p_total_value, p_status, p_quote_number,
+        p_description, p_total_value, v_status_efetivo, p_quote_number,
         p_external_quote_id, p_quote_number, p_subtotal,
         p_discount_percent, p_discount_amount, p_items, p_valid_until,
         p_notes, 'gift_store', true, 'synced', v_now,
-        p_sent_at, p_approved_at, p_rejected_at,
+        COALESCE(p_sent_at, CASE WHEN v_status_bloqueado THEN v_now END),
+        NULL, NULL,
         COALESCE(p_quote_created_at, v_now), v_now
       )
       RETURNING id INTO v_quote_id;
@@ -61,7 +79,7 @@ BEGIN
     EXCEPTION WHEN unique_violation THEN
       -- Dois webhooks concorrentes criando o mesmo external_quote_id:
       -- cai no caminho de update em vez de estourar 23505.
-      SELECT id, sale_id INTO v_quote_id, v_sale_id
+      SELECT id, sale_id, status INTO v_quote_id, v_sale_id, v_status_atual
       FROM public.quotes
       WHERE external_quote_id = p_external_quote_id
       LIMIT 1
@@ -70,6 +88,13 @@ BEGIN
   END IF;
 
   IF NOT v_quote_inserted THEN
+    -- Status oficial vindo do Gifts é ignorado; orçamento já aprovado ou
+    -- convertido no Champions não volta atrás por sincronização.
+    v_status_efetivo := CASE
+      WHEN v_status_bloqueado OR v_status_atual = ANY (v_status_travados)
+        THEN v_status_atual
+      ELSE p_status
+    END;
     UPDATE public.quotes SET
       client_name          = p_client_name,
       client_email         = p_client_email,
@@ -81,7 +106,7 @@ BEGIN
       title                = p_title,
       description          = p_description,
       total_value          = p_total_value,
-      status               = p_status,
+      status               = v_status_efetivo,
       external_reference   = p_quote_number,
       quote_number         = p_quote_number,
       subtotal             = p_subtotal,
@@ -95,8 +120,6 @@ BEGIN
       sync_status          = 'synced',
       last_synced_at       = v_now,
       sent_at              = COALESCE(p_sent_at, sent_at),
-      approved_at          = COALESCE(p_approved_at, approved_at),
-      rejected_at          = COALESCE(p_rejected_at, rejected_at),
       updated_at           = v_now
     WHERE id = v_quote_id;
   END IF;
@@ -161,7 +184,8 @@ BEGIN
       client_name, product_name, amount, status, category,
       client_id, salesperson_id, source, created_at
     ) VALUES (
-      p_client_name, p_sale_product_name, p_total_value, p_pipeline_status,
+      p_client_name, p_sale_product_name, p_total_value,
+      CASE WHEN v_status_bloqueado THEN 'proposal' ELSE p_pipeline_status END,
       'brindes', v_client_id, v_salesperson_id, 'gift_store',
       COALESCE(p_quote_created_at, v_now)
     )
@@ -175,7 +199,9 @@ BEGIN
     'sale_id',           v_sale_id,
     'client_id',         v_client_id,
     'salesperson_id',    v_salesperson_id,
-    'itens_sem_produto', v_items_sem_produto
+    'itens_sem_produto', v_items_sem_produto,
+    'status_recebido',   p_status,
+    'status_aplicado',   v_status_efetivo
   );
 END;
 $function$

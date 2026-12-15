@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 2 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -50,26 +50,6 @@
 
 ## Policies (RLS)
 
-### `Allow read for all authenticated users`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING | `(auth.role() = 'authenticated'::text)` |
-| WITH CHECK |  |
-
-### `fa_read_auth`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `true` |
-| WITH CHECK |  |
-
 ### `fa_write_admin_manager`
 
 | campo | valor |
@@ -79,6 +59,16 @@
 | roles | authenticated |
 | USING | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | WITH CHECK | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+
+### `forecast_accuracy_select_owner_manager_or_aggregate`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_or_manager(auth.uid()) OR (snapshot_id IN ( SELECT fs.id    FROM forecast_snapshots fs   WHERE ((fs.owner_id IS NULL) OR (fs.owner_id = get_current_salesperson_id())))))` |
+| WITH CHECK |  |
 
 
 ## Triggers
@@ -90,6 +80,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

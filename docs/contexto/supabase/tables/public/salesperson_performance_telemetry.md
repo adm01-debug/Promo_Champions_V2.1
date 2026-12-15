@@ -36,6 +36,8 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_sp_perf_telemetry_captured_at | btree | captured_at | não | sim |  | `CREATE INDEX idx_sp_perf_telemetry_captured_at ON public.salesperson_performance_telemetry USING btree (captured_at)` |
+| idx_sp_perf_telemetry_salesperson_captured | btree | salesperson_id, captured_at | não | sim |  | `CREATE INDEX idx_sp_perf_telemetry_salesperson_captured ON public.salesperson_performance_telemetry USING btree (salesperson_id, captured_at DESC)` |
 | salesperson_performance_telemetry_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX salesperson_performance_telemetry_pkey ON public.salesperson_performance_telemetry USING btree (id)` |
 
 
@@ -61,6 +63,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -39,11 +39,19 @@
 | error_logs_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 
+## Referenciada por (FKs de outras tabelas)
+
+| tabela | constraint | colunas | on delete |
+|---|---|---|---|
+| public.error_log_alerts | error_log_alerts_error_log_id_fkey | error_log_id | CASCADE |
+
+
 ## Índices
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | error_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX error_logs_pkey ON public.error_logs USING btree (id)` |
+| idx_error_logs_created_at | btree | created_at | não | sim |  | `CREATE INDEX idx_error_logs_created_at ON public.error_logs USING btree (created_at DESC)` |
 | idx_error_logs_severity_created_at | btree | severity, created_at | não | sim |  | `CREATE INDEX idx_error_logs_severity_created_at ON public.error_logs USING btree (severity, created_at DESC)` |
 | idx_error_logs_user_created | btree | user_id, created_at | não | sim |  | `CREATE INDEX idx_error_logs_user_created ON public.error_logs USING btree (user_id, created_at DESC)` |
 
@@ -100,6 +108,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | INSERT |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

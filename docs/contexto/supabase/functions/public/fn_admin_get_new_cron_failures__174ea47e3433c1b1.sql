@@ -2,18 +2,21 @@ CREATE OR REPLACE FUNCTION public.fn_admin_get_new_cron_failures(_since_minutes 
  RETURNS TABLE(jobid bigint, jobname text, status text, return_message text, start_time timestamp with time zone, end_time timestamp with time zone)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'cron'
 AS $function$
 BEGIN
-  -- Permite chamadas via service_role (auth.uid IS NULL). Chamadas de usuário
-  -- só passam se forem admin. EXECUTE está restrito a service_role via GRANT,
-  -- então este check é defesa em profundidade.
-  IF auth.uid() IS NOT NULL AND NOT public.has_role(auth.uid(), 'admin') THEN
+  IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role'
+     AND NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied';
   END IF;
 
   RETURN QUERY
-  SELECT jrd.jobid, j.jobname, jrd.status, jrd.return_message, jrd.start_time, jrd.end_time
+  SELECT jrd.jobid,
+         j.jobname,
+         jrd.status,
+         jrd.return_message,
+         jrd.start_time,
+         jrd.end_time
   FROM cron.job_run_details jrd
   LEFT JOIN cron.job j ON j.jobid = jrd.jobid
   WHERE jrd.status <> 'succeeded'

@@ -55,14 +55,14 @@
 | USING |  |
 | WITH CHECK | `(auth.uid() = owner_id)` |
 
-### `Users see own deal health history`
+### `deal_health_history_select_owner_or_manager`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| roles | authenticated |
+| USING | `((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
 | WITH CHECK |  |
 
 
@@ -75,6 +75,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

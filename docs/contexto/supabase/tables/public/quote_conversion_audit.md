@@ -51,6 +51,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_quote_conversion_audit_created | btree | created_at | não | sim |  | `CREATE INDEX idx_quote_conversion_audit_created ON public.quote_conversion_audit USING btree (created_at DESC)` |
+| idx_quote_conversion_audit_order_id | btree | order_id | não | sim |  | `CREATE INDEX idx_quote_conversion_audit_order_id ON public.quote_conversion_audit USING btree (order_id)` |
 | idx_quote_conversion_audit_quote | btree | quote_id | não | sim |  | `CREATE INDEX idx_quote_conversion_audit_quote ON public.quote_conversion_audit USING btree (quote_id)` |
 | idx_quote_conversion_audit_request | btree | request_id | não | sim |  | `CREATE INDEX idx_quote_conversion_audit_request ON public.quote_conversion_audit USING btree (request_id)` |
 | idx_quote_conversion_audit_sale | btree | sale_id | não | sim |  | `CREATE INDEX idx_quote_conversion_audit_sale ON public.quote_conversion_audit USING btree (sale_id)` |
@@ -79,5 +80,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

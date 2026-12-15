@@ -30,6 +30,8 @@
 | 10 | `admin_notes` | `text` | sim |  |  | Coluna admin_notes da tabela public.commission_bonus_awards. Tipo PostgreSQL: text. Aceita NULL. |
 | 11 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.commission_bonus_awards. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 12 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Coluna updated_at da tabela public.commission_bonus_awards. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
+| 13 | `bonus_percentage` | `numeric(6,2)` | sim |  |  | Percentual da regra no momento da concessão; NULL para bônus de valor fixo e para registros anteriores à etapa 074. |
+| 14 | `base_amount` | `numeric(14,2)` | sim |  |  | Base usada no cálculo do percentual (receita do mês do vendedor); NULL para bônus fixo e para registros anteriores à etapa 074. |
 
 
 ## Constraints
@@ -109,5 +111,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.claim_pending_cadence_tasks(p_today date, p_li
  RETURNS TABLE(task_id uuid)
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
   RETURN QUERY
@@ -10,17 +10,14 @@ BEGIN
     SELECT ct.id
     FROM public.cadence_tasks ct
     JOIN public.prospect_cadences pc ON pc.id = ct.prospect_cadence_id
-    JOIN public.cadence_steps cs ON cs.id = ct.cadence_step_id
     WHERE ct.status     = 'pending'
       AND ct.task_type  = 'automatic'
-      AND pc.status     = 'active'   -- never fire for paused/cancelled cadences
-      AND (
-            (ct.scheduled_at IS NOT NULL AND ct.scheduled_at <= now())
-         OR (ct.scheduled_at IS NULL AND cs.offset_hours IS NULL AND ct.scheduled_date <= p_today)
-      )
-    ORDER BY ct.scheduled_date ASC
+      AND pc.status     = 'active'
+      AND ct.scheduled_at IS NOT NULL
+      AND ct.scheduled_at <= now()
+    ORDER BY ct.scheduled_at ASC
     LIMIT p_limit
-    FOR UPDATE OF ct SKIP LOCKED    -- atomic; concurrent runners skip locked rows
+    FOR UPDATE OF ct SKIP LOCKED
   )
   UPDATE public.cadence_tasks
   SET    status = 'processing',

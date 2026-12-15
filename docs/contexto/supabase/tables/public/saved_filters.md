@@ -106,7 +106,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | ensure_single_default_filter_trigger | BEFORE | INSERT OR UPDATE | ROW | enabled | public.ensure_single_default_filter |
-| trigger_saved_filters_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_saved_filters_updated_at |
 | trigger_single_default_filter | BEFORE | INSERT OR UPDATE | ROW | enabled | public.ensure_single_default_filter |
 | update_saved_filters_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
@@ -115,6 +114,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

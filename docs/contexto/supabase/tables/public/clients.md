@@ -24,7 +24,7 @@
 | 3 | `email` | `text` | sim |  |  | Endereço de e-mail do cliente, quando informado. |
 | 4 | `phone` | `text` | sim |  |  | Telefone do cliente, quando informado. |
 | 5 | `company` | `text` | sim |  |  | Empresa associada ao cliente, quando informada. |
-| 6 | `total_value` | `numeric` | não | `0` |  | Valor total associado ao cliente, em BRL. |
+| 6 | `total_value` | `numeric(12,2)` | não | `0` |  | Valor total associado ao cliente, em BRL. |
 | 7 | `created_at` | `timestamp with time zone` | não | `now()` |  | Data e hora de criação do cadastro do cliente. |
 | 8 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última atualização do cadastro do cliente. |
 | 9 | `deleted_at` | `timestamp with time zone` | sim |  |  | Soft delete: preenchido marca o registro como excluído sem remoção física. |
@@ -187,5 +187,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

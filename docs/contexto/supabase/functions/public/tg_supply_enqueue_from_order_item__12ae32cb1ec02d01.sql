@@ -31,6 +31,8 @@ BEGIN
     'pedido.criado',
     jsonb_build_object(
       'os_id', NEW.id,
+      'champions_pedido_id', v_order.id,
+      'champions_item_id', NEW.id,
       'os_number', v_order.order_number,
       'produto', NEW.product_name,
       'quantidade', GREATEST(COALESCE(NEW.quantity, 1), 1),

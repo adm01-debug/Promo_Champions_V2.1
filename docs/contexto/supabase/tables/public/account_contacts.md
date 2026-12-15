@@ -56,6 +56,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | public.account_activities | account_activities_contact_id_fkey | contact_id | SET NULL |
+| public.quote_client_approval_evidence | quote_client_approval_evidence_crm_contact_id_fkey | crm_contact_id | SET NULL |
 
 
 ## Índices
@@ -102,6 +103,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

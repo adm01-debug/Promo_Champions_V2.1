@@ -44,6 +44,7 @@
 | cron_failure_alerts_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX cron_failure_alerts_pkey ON public.cron_failure_alerts USING btree (id)` |
 | cron_failure_alerts_unique | btree | jobid, start_time | sim | sim |  | `CREATE UNIQUE INDEX cron_failure_alerts_unique ON public.cron_failure_alerts USING btree (jobid, start_time)` |
 | idx_cron_failure_alerts_alerted_at | btree | alerted_at | não | sim |  | `CREATE INDEX idx_cron_failure_alerts_alerted_at ON public.cron_failure_alerts USING btree (alerted_at DESC)` |
+| idx_cron_failure_alerts_created_at | btree | created_at | não | sim |  | `CREATE INDEX idx_cron_failure_alerts_created_at ON public.cron_failure_alerts USING btree (created_at)` |
 | idx_cron_failure_alerts_jobname_alerted | btree | jobname, alerted_at | não | sim | `(jobname IS NOT NULL)` | `CREATE INDEX idx_cron_failure_alerts_jobname_alerted ON public.cron_failure_alerts USING btree (jobname, alerted_at DESC) WHERE (jobname IS NOT NULL)` |
 
 
@@ -69,6 +70,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

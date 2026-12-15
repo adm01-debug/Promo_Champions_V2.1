@@ -7,6 +7,7 @@ Uso e tamanho em `stats.md`.
 | public._internal_secrets | _internal_secrets_pkey | btree | key | sim | sim |  |
 | public.ab_tests | ab_tests_pkey | btree | id | sim | sim |  |
 | public.ab_tests | idx_ab_tests_cadence_ab_test | btree | cadence_ab_test_id | não | sim | `(cadence_ab_test_id IS NOT NULL)` |
+| public.ab_tests | idx_ab_tests_decided_by | btree | decided_by | não | sim |  |
 | public.ab_tests | idx_ab_tests_experiment | btree | experiment_id | não | sim | `(experiment_id IS NOT NULL)` |
 | public.access_denied_logs | access_denied_logs_pkey | btree | id | sim | sim |  |
 | public.access_denied_logs | idx_access_denied_created_at | btree | created_at | não | sim |  |
@@ -164,6 +165,8 @@ Uso e tamanho em `stats.md`.
 | public.cadence_tasks | idx_cadence_tasks_prospect_cadence_id | btree | prospect_cadence_id | não | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_status | btree | status | não | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_status_date | btree | status, scheduled_date | não | sim |  |
+| public.cadence_versions | cadence_versions_pkey | btree | id | sim | sim |  |
+| public.cadence_versions | idx_cadence_versions_cadence | btree | cadence_id, created_at | não | sim |  |
 | public.cadences | cadences_pkey | btree | id | sim | sim |  |
 | public.cadences | idx_cadences_type | btree | cadence_type | não | sim |  |
 | public.call_coaching_scorecards | call_coaching_scorecards_pkey | btree | id | sim | sim |  |
@@ -366,6 +369,7 @@ Uso e tamanho em `stats.md`.
 | public.cron_failure_alerts | cron_failure_alerts_pkey | btree | id | sim | sim |  |
 | public.cron_failure_alerts | cron_failure_alerts_unique | btree | jobid, start_time | sim | sim |  |
 | public.cron_failure_alerts | idx_cron_failure_alerts_alerted_at | btree | alerted_at | não | sim |  |
+| public.cron_failure_alerts | idx_cron_failure_alerts_created_at | btree | created_at | não | sim |  |
 | public.cron_failure_alerts | idx_cron_failure_alerts_jobname_alerted | btree | jobname, alerted_at | não | sim | `(jobname IS NOT NULL)` |
 | public.cron_job_last_run | cron_job_last_run_pkey | btree | jobid | sim | sim |  |
 | public.cron_job_last_run_cursor | cron_job_last_run_cursor_pkey | btree | id | sim | sim |  |
@@ -375,6 +379,10 @@ Uso e tamanho em `stats.md`.
 | public.csat_ces_surveys | csat_ces_surveys_pkey | btree | id | sim | sim |  |
 | public.csat_ces_surveys | idx_csatces_account | btree | account_id | não | sim |  |
 | public.csat_ces_surveys | idx_csatces_type | btree | survey_type | não | sim |  |
+| public.csp_violation_reports | csp_violation_reports_fingerprint_key | btree | fingerprint | sim | sim |  |
+| public.csp_violation_reports | csp_violation_reports_pkey | btree | id | sim | sim |  |
+| public.csp_violation_reports | idx_csp_violation_reports_directive | btree | effective_directive | não | sim |  |
+| public.csp_violation_reports | idx_csp_violation_reports_last_seen | btree | last_seen_at | não | sim |  |
 | public.custom_reports | custom_reports_pkey | btree | id | sim | sim |  |
 | public.custom_reports | idx_custom_reports_owner | btree | owner_id | não | sim |  |
 | public.custom_reports | idx_custom_reports_shared | btree | is_shared | não | sim | `(is_shared = true)` |
@@ -524,7 +532,11 @@ Uso e tamanho em `stats.md`.
 | public.entity_versions | idx_versions_date | btree | changed_at | não | sim |  |
 | public.entity_versions | idx_versions_entity | btree | entity_type, entity_id | não | sim |  |
 | public.entity_versions | unique_entity_version | btree | entity_type, entity_id, version_number | sim | sim |  |
+| public.error_log_alerts | error_log_alerts_error_log_id_key | btree | error_log_id | sim | sim |  |
+| public.error_log_alerts | error_log_alerts_pkey | btree | id | sim | sim |  |
+| public.error_log_alerts | idx_error_log_alerts_alerted_at | btree | alerted_at | não | sim |  |
 | public.error_logs | error_logs_pkey | btree | id | sim | sim |  |
+| public.error_logs | idx_error_logs_created_at | btree | created_at | não | sim |  |
 | public.error_logs | idx_error_logs_severity_created_at | btree | severity, created_at | não | sim |  |
 | public.error_logs | idx_error_logs_user_created | btree | user_id, created_at | não | sim |  |
 | public.executive_briefings | executive_briefings_briefing_date_key | btree | briefing_date | sim | sim |  |
@@ -873,7 +885,12 @@ Uso e tamanho em `stats.md`.
 | public.quota_attainment_predictions | idx_qap_calculated | btree | calculated_at | não | sim |  |
 | public.quota_attainment_predictions | idx_qap_salesperson_period | btree | salesperson_id, period_start | não | sim |  |
 | public.quota_attainment_predictions | quota_attainment_predictions_pkey | btree | id | sim | sim |  |
+| public.quote_client_approval_evidence | idx_quote_approval_evidence_quote | btree | quote_id, created_at | não | sim |  |
+| public.quote_client_approval_evidence | quote_client_approval_evidence_pkey | btree | id | sim | sim |  |
+| public.quote_client_approval_evidence | uniq_quote_approval_evidence_message | btree | quote_id, message_id | sim | sim | `(message_id IS NOT NULL)` |
+| public.quote_client_approval_evidence | uniq_quote_approval_evidence_sha | btree | quote_id, file_sha256 | sim | sim | `(file_sha256 IS NOT NULL)` |
 | public.quote_conversion_audit | idx_quote_conversion_audit_created | btree | created_at | não | sim |  |
+| public.quote_conversion_audit | idx_quote_conversion_audit_order_id | btree | order_id | não | sim |  |
 | public.quote_conversion_audit | idx_quote_conversion_audit_quote | btree | quote_id | não | sim |  |
 | public.quote_conversion_audit | idx_quote_conversion_audit_request | btree | request_id | não | sim |  |
 | public.quote_conversion_audit | idx_quote_conversion_audit_sale | btree | sale_id | não | sim |  |
@@ -890,6 +907,7 @@ Uso e tamanho em `stats.md`.
 | public.quote_sync_logs | idx_quote_sync_logs_external_id | btree | external_quote_id | não | sim |  |
 | public.quote_sync_logs | idx_quote_sync_logs_source | btree | source | não | sim |  |
 | public.quote_sync_logs | quote_sync_logs_pkey | btree | id | sim | sim |  |
+| public.quotes | idx_quotes_approval_evidence_id | btree | approval_evidence_id | não | sim | `(approval_evidence_id IS NOT NULL)` |
 | public.quotes | idx_quotes_client_id | btree | client_id | não | sim |  |
 | public.quotes | idx_quotes_created_by | btree | created_by | não | sim |  |
 | public.quotes | idx_quotes_deleted_at | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
@@ -917,7 +935,6 @@ Uso e tamanho em `stats.md`.
 | public.race_badges | idx_race_badges_sp | btree | salesperson_id | não | sim |  |
 | public.race_badges | race_badges_pkey | btree | id | sim | sim |  |
 | public.race_badges | race_badges_salesperson_id_badge_code_season_id_key | btree | salesperson_id, badge_code, season_id | sim | sim |  |
-| public.race_badges | race_badges_unique_per_season | btree | salesperson_id, badge_code, season_id | sim | sim |  |
 | public.race_cars | race_cars_pkey | btree | id | sim | sim |  |
 | public.race_cars | race_cars_salesperson_id_key | btree | salesperson_id | sim | sim |  |
 | public.race_daily_snapshots | idx_race_daily_snapshots_lookup | btree | salesperson_id, season_id, snapshot_date | não | sim |  |
@@ -1082,6 +1099,8 @@ Uso e tamanho em `stats.md`.
 | public.salesperson_leagues | idx_salesperson_leagues_salesperson_id | btree | salesperson_id | não | sim |  |
 | public.salesperson_leagues | salesperson_leagues_pkey | btree | id | sim | sim |  |
 | public.salesperson_leagues | salesperson_leagues_salesperson_id_season_number_key | btree | salesperson_id, season_number | sim | sim |  |
+| public.salesperson_performance_telemetry | idx_sp_perf_telemetry_captured_at | btree | captured_at | não | sim |  |
+| public.salesperson_performance_telemetry | idx_sp_perf_telemetry_salesperson_captured | btree | salesperson_id, captured_at | não | sim |  |
 | public.salesperson_performance_telemetry | salesperson_performance_telemetry_pkey | btree | id | sim | sim |  |
 | public.salesperson_preferences | salesperson_preferences_pkey | btree | id | sim | sim |  |
 | public.salesperson_preferences | salesperson_preferences_salesperson_id_key | btree | salesperson_id | sim | sim |  |
@@ -1331,6 +1350,7 @@ Uso e tamanho em `stats.md`.
 | public.webhook_allowed_domains | ux_webhook_allowed_domains_pattern | btree | pattern | sim | sim |  |
 | public.webhook_allowed_domains | webhook_allowed_domains_pkey | btree | id | sim | sim |  |
 | public.webhook_deliveries | idx_webhook_deliveries_created_at | btree | created_at | não | sim |  |
+| public.webhook_deliveries | idx_webhook_deliveries_reenvio_pendente | btree | next_retry_at | não | sim | `((success = false) AND (retry_exhausted = false) AND (next_retry_at IS NOT NULL))` |
 | public.webhook_deliveries | idx_webhook_deliveries_webhook_id | btree | webhook_id | não | sim |  |
 | public.webhook_deliveries | webhook_deliveries_pkey | btree | id | sim | sim |  |
 | public.webhook_dispatch_rate | idx_webhook_dispatch_rate_sub_ts | btree | subscription_id, dispatched_at | não | sim |  |

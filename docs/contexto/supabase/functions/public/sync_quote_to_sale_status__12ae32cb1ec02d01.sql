@@ -12,16 +12,11 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- Read the current sale status to decide whether to allow sync
   SELECT status INTO v_current_sale_status
   FROM public.sales
   WHERE id = NEW.sale_id;
 
-  -- Terminal states must never be overwritten by a quote status change.
-  -- 'closed' entrou aqui porque é exatamente o que o CASE abaixo produz
-  -- para 'approved', e é ganho canônico (WON_SALE_STATUSES em
-  -- src/constants/index.ts) — sem ele, essa mesma trigger rebaixava uma
-  -- cotação aprovada que voltasse a rascunho.
+  -- Estados terminais de ganho/perda não são rebaixados por cotação.
   IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
     RETURN NEW;
   END IF;
@@ -32,25 +27,29 @@ BEGIN
     WHEN NEW.status = 'approved' THEN 'closed'
     WHEN NEW.status = 'rejected' THEN 'cancelled'
     WHEN NEW.status = 'expired'  THEN 'cancelled'
-    ELSE v_current_sale_status  -- unknown quote status → leave sale status unchanged
+    ELSE v_current_sale_status  -- status de cotação desconhecido: não mexe na venda
   END;
 
-  -- Only write when the status actually needs to change
-  IF v_pipeline_status IS DISTINCT FROM v_current_sale_status THEN
-    UPDATE public.sales
-    SET
-      status     = v_pipeline_status,
-      amount     = NEW.total_value,
-      updated_at = now()
-    WHERE id = NEW.sale_id;
-  ELSE
-    -- Status unchanged — still sync the amount
+  IF v_pipeline_status IS DISTINCT FROM v_current_sale_status
+     AND NOT public.is_valid_status_transition('sales', v_current_sale_status, v_pipeline_status) THEN
+    RAISE WARNING 'sync_quote_to_sale_status: transicao recusada pela maquina de estados (% -> %), sale %',
+      v_current_sale_status, v_pipeline_status, NEW.sale_id;
+
     UPDATE public.sales
     SET
       amount     = NEW.total_value,
       updated_at = now()
     WHERE id = NEW.sale_id;
+
+    RETURN NEW;
   END IF;
+
+  UPDATE public.sales
+  SET
+    status     = v_pipeline_status,
+    amount     = NEW.total_value,
+    updated_at = now()
+  WHERE id = NEW.sale_id;
 
   RETURN NEW;
 END;

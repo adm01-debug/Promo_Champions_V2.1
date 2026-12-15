@@ -49,17 +49,19 @@
 | public.buying_committee_members | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.buying_signals | company_id | public.enriched_company_intelligence | id | CASCADE | NO ACTION |
 | public.cadence_ab_assignments | ab_test_id | public.cadence_ab_tests | id | CASCADE | NO ACTION |
-| public.cadence_ab_assignments | prospect_cadence_id | public.prospect_cadences | id | CASCADE | NO ACTION |
+| public.cadence_ab_assignments | prospect_cadence_id | public.prospect_cadences | id | RESTRICT | NO ACTION |
 | public.cadence_ab_tests | variant_a_id | public.cadences | id | CASCADE | NO ACTION |
 | public.cadence_ab_tests | variant_b_id | public.cadences | id | CASCADE | NO ACTION |
-| public.cadence_advanced_stats | cadence_id | public.cadences | id | CASCADE | NO ACTION |
-| public.cadence_enrollment_rules | cadence_id | public.cadences | id | CASCADE | NO ACTION |
-| public.cadence_funnel_rules | cadence_id | public.cadences | id | CASCADE | NO ACTION |
+| public.cadence_advanced_stats | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
+| public.cadence_enrollment_rules | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
+| public.cadence_funnel_rules | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
 | public.cadence_outcome_rules | email_template_id | public.cadence_alert_templates | id | SET NULL | NO ACTION |
 | public.cadence_outcome_rules | push_template_id | public.cadence_alert_templates | id | SET NULL | NO ACTION |
-| public.cadence_steps | cadence_id | public.cadences | id | CASCADE | NO ACTION |
-| public.cadence_tasks | cadence_step_id | public.cadence_steps | id | CASCADE | NO ACTION |
-| public.cadence_tasks | prospect_cadence_id | public.prospect_cadences | id | CASCADE | NO ACTION |
+| public.cadence_steps | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
+| public.cadence_tasks | cadence_step_id | public.cadence_steps | id | RESTRICT | NO ACTION |
+| public.cadence_tasks | prospect_cadence_id | public.prospect_cadences | id | RESTRICT | NO ACTION |
+| public.cadence_versions | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
+| public.cadences | origem_id | public.cadences | id | SET NULL | NO ACTION |
 | public.call_coaching_scorecards | recording_id | public.call_recordings | id | CASCADE | NO ACTION |
 | public.call_conversation_metrics | recording_id | public.call_recordings | id | CASCADE | NO ACTION |
 | public.call_critical_moments | recording_id | public.call_recordings | id | CASCADE | NO ACTION |
@@ -160,6 +162,7 @@
 | public.email_tracking_events | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.embedded_report_tokens | report_id | public.custom_reports | id | CASCADE | NO ACTION |
 | public.entity_versions | changed_by | auth.users | id | SET NULL | NO ACTION |
+| public.error_log_alerts | error_log_id | public.error_logs | id | CASCADE | NO ACTION |
 | public.expansion_opportunities | account_id | public.accounts | id | CASCADE | NO ACTION |
 | public.expansion_opportunities | owner_salesperson_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.expansion_opportunities | playbook_id | public.expansion_playbooks | id | SET NULL | NO ACTION |
@@ -259,7 +262,7 @@
 | public.product_usage_summary | account_id | public.accounts | id | CASCADE | NO ACTION |
 | public.products | deleted_by | auth.users | id | NO ACTION | NO ACTION |
 | public.progressive_goals | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
-| public.prospect_cadences | cadence_id | public.cadences | id | CASCADE | NO ACTION |
+| public.prospect_cadences | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
 | public.prospect_cadences | enrolled_via_rule_id | public.cadence_enrollment_rules | id | SET NULL | NO ACTION |
 | public.prospect_cadences | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.prospect_cadences | sale_id | public.sales | id | CASCADE | NO ACTION |
@@ -273,10 +276,14 @@
 | public.quota_attainment_alerts | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.quota_attainment_forecasts | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.quota_attainment_predictions | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
+| public.quote_client_approval_evidence | crm_contact_id | public.account_contacts | id | SET NULL | NO ACTION |
+| public.quote_client_approval_evidence | quote_id | public.quotes | id | RESTRICT | NO ACTION |
 | public.quote_conversion_audit | order_id | public.orders | id | SET NULL | NO ACTION |
 | public.quote_conversion_audit | sale_id | public.sales | id | SET NULL | NO ACTION |
 | public.quote_items | product_id | public.products | id | SET NULL | NO ACTION |
 | public.quote_items | quote_id | public.quotes | id | CASCADE | NO ACTION |
+| public.quotes | approval_evidence_id | public.quote_client_approval_evidence | id | RESTRICT | NO ACTION |
+| public.quotes | cadencia_id | public.cadences | id | SET NULL | NO ACTION |
 | public.quotes | client_id | public.clients | id | SET NULL | NO ACTION |
 | public.quotes | created_by | public.salespeople | id | SET NULL | NO ACTION |
 | public.quotes | sale_id | public.sales | id | SET NULL | NO ACTION |

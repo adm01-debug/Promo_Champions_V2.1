@@ -24,6 +24,7 @@
 | 4 | `quantity` | `integer` | não | `1` |  | Coluna quantity da tabela public.order_items. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 1. |
 | 5 | `unit_price` | `numeric(12,2)` | não | `0` |  | Coluna unit_price da tabela public.order_items. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0. |
 | 6 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
+| 7 | `sku` | `text` | sim |  |  | SKU do Promo Gifts V4 do item vendido, copiado de quote_items.sku. Viaja ao Supply como payload.produto_sku. |
 
 
 ## Constraints
@@ -79,6 +80,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_order_items_sku_gifts | BEFORE | INSERT | ROW | enabled | public.tg_order_items_sku_gifts |
 | trg_supply_enqueue_from_order_item | AFTER | INSERT | ROW | enabled | public.tg_supply_enqueue_from_order_item |
 
 
@@ -86,5 +88,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

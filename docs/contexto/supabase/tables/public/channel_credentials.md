@@ -102,6 +102,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_channel_credentials_limpa_segredos | AFTER | DELETE | ROW | enabled | public.channel_credentials_limpa_segredos |
 | trg_channel_credentials_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
@@ -109,6 +110,21 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| channel | authenticated | SELECT |
+| created_at | authenticated | SELECT |
+| enabled | authenticated | SELECT |
+| from_number | authenticated | SELECT |
+| id | authenticated | SELECT |
+| label | authenticated | SELECT |
+| owner_id | authenticated | SELECT |
+| provider | authenticated | SELECT |
+| updated_at | authenticated | SELECT |
+| verified_at | authenticated | SELECT |

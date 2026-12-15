@@ -23,6 +23,7 @@
 | 3 | `setting_value` | `text` | não |  |  | Coluna setting_value da tabela public.portfolio_settings. Tipo PostgreSQL: text. Não aceita NULL. |
 | 4 | `description` | `text` | sim |  |  | Coluna description da tabela public.portfolio_settings. Tipo PostgreSQL: text. Aceita NULL. |
 | 5 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Coluna updated_at da tabela public.portfolio_settings. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
+| 6 | `is_public` | `boolean` | não | `false` |  | Lista de permitidos da RLS de leitura: apenas chaves marcadas aqui sao legiveis por usuario autenticado comum. Default false (falha fechada). |
 
 
 ## Constraints
@@ -63,14 +64,14 @@
 | USING | `has_role(auth.uid(), 'admin'::app_role)` |
 | WITH CHECK |  |
 
-### `Authenticated users can read non-sensitive portfolio settings`
+### `Authenticated users can read public portfolio settings`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((setting_key !~~* '%token%'::text) AND (setting_key !~~* '%secret%'::text) AND (setting_key !~~* '%webhook%'::text) AND (setting_key !~~* '%api_key%'::text) AND (setting_key !~~* '%password%'::text) AND (setting_key !~~* '%credential%'::text) AND (setting_key !~~* '%private%'::text))` |
+| USING | `(is_public = true)` |
 | WITH CHECK |  |
 
 
@@ -85,6 +86,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

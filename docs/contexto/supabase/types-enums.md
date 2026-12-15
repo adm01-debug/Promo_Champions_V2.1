@@ -4,7 +4,7 @@
 |---|---|---|---|
 | public.activity_outcome | enum | connected, no_answer, scheduled, voicemail, busy, callback, not_interested, qualified, bad_timing, wrong_person, unsubscribed | public.activities.outcome, public.activities_active.outcome, public.v_active_activities.outcome |
 | public.activity_type | enum | call, email, meeting, linkedin, whatsapp, other, note | public.activities.activity_type, public.activities_active.activity_type, public.v_active_activities.activity_type |
-| public.app_role | enum | admin, manager, salesperson | public.role_permissions.role, public.user_roles.role |
+| public.app_role | enum | admin, manager, salesperson, coordenador_comercial | public.role_permissions.role, public.user_roles.role |
 | public.cadence_type | enum | prospecting, quote_followup | public.cadences.cadence_type |
 | public.cs_survey_type | enum | csat, ces | public.csat_ces_surveys.survey_type |
 | public.deal_status | enum | pending, qualified, proposal, negotiation, completed, lost | public.sales.deal_status |

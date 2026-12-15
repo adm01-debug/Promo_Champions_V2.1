@@ -42,7 +42,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| prospect_cadences_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| prospect_cadences_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | prospect_cadences_enrolled_via_rule_id_fkey | FOREIGN KEY | `FOREIGN KEY (enrolled_via_rule_id) REFERENCES cadence_enrollment_rules(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | prospect_cadences_funnel_stage_check | CHECK | `CHECK (funnel_stage = ANY (ARRAY['new'::text, 'high_interest'::text, 'waiting_approval'::text, 'scheduled'::text]))` |  |  | sim |
 | prospect_cadences_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
@@ -59,8 +59,8 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.cadence_ab_assignments | cadence_ab_assignments_prospect_cadence_id_fkey | prospect_cadence_id | CASCADE |
-| public.cadence_tasks | cadence_tasks_prospect_cadence_id_fkey | prospect_cadence_id | CASCADE |
+| public.cadence_ab_assignments | cadence_ab_assignments_prospect_cadence_id_fkey | prospect_cadence_id | RESTRICT |
+| public.cadence_tasks | cadence_tasks_prospect_cadence_id_fkey | prospect_cadence_id | RESTRICT |
 
 
 ## Índices
@@ -143,6 +143,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

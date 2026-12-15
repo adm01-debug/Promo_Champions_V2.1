@@ -11,7 +11,7 @@ BEGIN
      AND (auth.uid() IS NULL OR NOT public.is_admin_or_manager(auth.uid())) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
-  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams') THEN
+  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams', 'sales') THEN
     RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023';
   END IF;
   IF p_limit IS NULL OR p_limit < 1 OR p_limit > 200 THEN

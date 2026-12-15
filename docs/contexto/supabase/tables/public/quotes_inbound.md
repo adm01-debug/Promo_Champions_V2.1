@@ -103,5 +103,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

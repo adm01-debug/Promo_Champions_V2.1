@@ -29,6 +29,9 @@
 | 9 | `success` | `boolean` | não | `false` |  | Coluna success da tabela public.webhook_deliveries. Tipo PostgreSQL: boolean. Não aceita NULL. Valor padrão: false. |
 | 10 | `duration_ms` | `integer` | sim |  |  | Coluna duration_ms da tabela public.webhook_deliveries. Tipo PostgreSQL: integer. Aceita NULL. |
 | 11 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.webhook_deliveries. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
+| 12 | `next_retry_at` | `timestamp with time zone` | sim |  |  | Proxima tentativa da fila de reenvio (dispatch-webhook-retry). NULL = nao agendada. |
+| 13 | `retry_exhausted` | `boolean` | não | `false` |  | true = esgotou MAX_ATTEMPTS e nao sera mais reenviada. |
+| 14 | `last_retry_at` | `timestamp with time zone` | sim |  |  |  |
 
 
 ## Constraints
@@ -44,6 +47,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_webhook_deliveries_created_at | btree | created_at | não | sim |  | `CREATE INDEX idx_webhook_deliveries_created_at ON public.webhook_deliveries USING btree (created_at DESC)` |
+| idx_webhook_deliveries_reenvio_pendente | btree | next_retry_at | não | sim | `((success = false) AND (retry_exhausted = false) AND (next_retry_at IS NOT NULL))` | `CREATE INDEX idx_webhook_deliveries_reenvio_pendente ON public.webhook_deliveries USING btree (next_retry_at) WHERE ((success = false) AND (retry_exhausted = false) AND (next_retry_at IS NOT NULL))` |
 | idx_webhook_deliveries_webhook_id | btree | webhook_id | não | sim |  | `CREATE INDEX idx_webhook_deliveries_webhook_id ON public.webhook_deliveries USING btree (webhook_id)` |
 | webhook_deliveries_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX webhook_deliveries_pkey ON public.webhook_deliveries USING btree (id)` |
 
@@ -70,6 +74,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

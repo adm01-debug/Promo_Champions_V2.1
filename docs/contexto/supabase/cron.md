@@ -55,9 +55,7 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 254 | qbr-generator-daily | `30 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('qbr-generator');` |
 | 255 | compute-forecast-accuracy-daily | `45 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('compute-forecast-accuracy');` |
 | 256 | generate-executive-briefing-daily | `0 7 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('generate-executive-briefing');` |
-| 257 | snapshot-forecast-monthly | `0 3 1 * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('snapshot-forecast');` |
 | 258 | calibrate-win-probability-weekly | `0 4 * * 1` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('calibrate-win-probability');` |
-| 259 | recompute-stage-baselines-weekly | `20 4 * * 1` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('recompute-stage-baselines');` |
 | 260 | detect-stuck-deals-hourly | `10 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('detect-stuck-deals');` |
 | 261 | engagement-score-recompute-daily | `40 2 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('engagement-score-recompute');` |
 | 262 | email-engagement-scorer-daily | `50 2 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('email-engagement-scorer');` |
@@ -74,10 +72,13 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 276 | mine-win-loss-patterns-daily | `40 5 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('mine-win-loss-patterns');` |
 | 283 | capture-salesperson-telemetry-daily | `50 2 * * *` | sim | postgres | postgres | `SELECT public.capture_salesperson_telemetry();` |
 | 284 | refresh-cadence-advanced-stats-daily | `55 2 * * *` | sim | postgres | postgres | `SELECT public.refresh_cadence_advanced_stats();` |
-| 285 | qbr-generator-monthly | `0 9 1 * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('qbr-generator');` |
 | 286 | recompute-stage-baselines-daily | `0 4 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('recompute-stage-baselines');` |
-| 287 | send-time-optimizer-weekly | `30 5 * * 1` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('send-time-optimizer');` |
 | 288 | snapshot-forecast-hourly | `15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('snapshot-forecast');` |
 | 289 | winloss-webhook-dispatcher-5min | `2,7,12,17,22,27,32,37,42,47,52,57 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');` |
 | 290 | expire-pending-approval-requests | `*/15 * * * *` | sim | postgres | postgres | `SELECT public.expire_pending_approval_requests();` |
 | 291 | retry-pending-internal-edge-jobs-2min | `*/2 * * * *` | sim | postgres | postgres | `SELECT public.retry_pending_internal_edge_jobs();` |
+| 292 | webhook-deliveries-reenvio | `*/5 * * * *` | sim | postgres | postgres | `   SELECT net.http_post(     url := (SELECT value FROM public._internal_secrets WHERE key = 'functions_base_url') \|\| '/dispatch-webhook-retry',     headers := jsonb_build_object(       'Content-Type', 'application/json',       'apikey', (SELECT value FROM public._internal_secrets WHERE key = 'anon_key'),       'Authorization', 'Bearer ' \|\| (SELECT value FROM public._internal_secrets WHERE key = 'anon_key'),       'X-Cron-Secret', (SELECT value FROM public._internal_secrets WHERE key = 'coaching_cron_secret')     ),     body := jsonb_build_object('trigger', 'cron')   );   ` |
+| 293 | error-log-alerter-10min | `*/10 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('error-log-alerter');` |
+| 294 | csp-reports-purge-diario | `20 4 * * *` | sim | postgres | postgres | `SELECT public.fn_csp_reports_purge(90);` |
+| 302 | sales-dispatch-outbox-5min | `4-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
+| 305 | sales-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |

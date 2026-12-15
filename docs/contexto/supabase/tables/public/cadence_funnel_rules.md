@@ -37,7 +37,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| cadence_funnel_rules_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| cadence_funnel_rules_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | cadence_funnel_rules_condition_type_check | CHECK | `CHECK (condition_type = ANY (ARRAY['email_open'::text, 'quote_open'::text, 'price_click'::text, 'reply'::text, 'manual'::text]))` |  |  | sim |
 | cadence_funnel_rules_from_stage_check | CHECK | `CHECK (from_stage = ANY (ARRAY['new'::text, 'high_interest'::text, 'waiting_approval'::text, 'scheduled'::text]))` |  |  | sim |
 | cadence_funnel_rules_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
@@ -86,6 +86,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

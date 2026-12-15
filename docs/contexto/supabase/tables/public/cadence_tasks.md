@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 3 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -37,9 +37,9 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| cadence_tasks_cadence_step_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| cadence_tasks_cadence_step_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | cadence_tasks_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| cadence_tasks_prospect_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| cadence_tasks_prospect_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | cadence_tasks_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text]))` |  |  | sim |
 
 
@@ -57,16 +57,6 @@
 
 
 ## Policies (RLS)
-
-### `Users can delete own cadence_tasks`
-
-| campo | valor |
-|---|---|
-| comando | DELETE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `((prospect_cadence_id IN ( SELECT prospect_cadences.id    FROM prospect_cadences   WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |
-| WITH CHECK |  |
 
 ### `Users can insert own cadence_tasks`
 
@@ -111,6 +101,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

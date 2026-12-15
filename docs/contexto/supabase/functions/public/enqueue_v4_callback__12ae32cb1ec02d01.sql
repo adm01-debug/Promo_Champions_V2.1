@@ -4,6 +4,9 @@ CREATE OR REPLACE FUNCTION public.enqueue_v4_callback()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+DECLARE
+  v_agora  timestamptz := clock_timestamp();
+  v_evento jsonb;
 BEGIN
   IF NEW.external_quote_id IS NULL THEN
     RETURN NEW;
@@ -13,26 +16,23 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF NEW.status NOT IN ('approved', 'rejected', 'expired', 'sent') THEN
+  v_evento := private.v4_callback_evento(NEW, v_agora);
+  IF v_evento IS NULL THEN
     RETURN NEW;
   END IF;
 
   INSERT INTO public.v4_callback_dead_letters (
-    external_quote_id, quote_id, event_type, payload, next_retry_at
+    external_quote_id, quote_id, event_type, payload, next_retry_at, created_at
   )
   VALUES (
     NEW.external_quote_id,
     NEW.id,
-    'quote_status_changed',
-    jsonb_build_object(
-      'external_quote_id', NEW.external_quote_id,
-      'quote_id', NEW.id,
-      'new_status', NEW.status,
-      'quote_number', NEW.quote_number,
-      'total', NEW.total_value,
-      'updated_at', NEW.updated_at
-    ),
-    now()
+    v_evento->>'event_type',
+    v_evento,
+    v_agora,
+    -- o dispatcher ordena por created_at: duas mudancas na mesma transacao
+    -- (ex.: approved -> converted) precisam sair na ordem em que aconteceram.
+    v_agora
   );
 
   RETURN NEW;

@@ -12,7 +12,7 @@
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.client_purchase_seasonality, public.coaching_impact_metrics, public.engagement_score_leaderboard, public.follow_up_audit_view, public.mv_competitive_ranking, public.race_leaderboard_view, public.revenue_forecast_view, public.sales_with_markup, public.v_quote_to_sale_invariants |
+| usada por views | public.bi_abc_janelas, public.bi_abc_vendas, public.client_purchase_seasonality, public.coaching_impact_metrics, public.engagement_score_leaderboard, public.follow_up_audit_view, public.mv_competitive_ranking, public.race_leaderboard_view, public.revenue_forecast_view, public.sales_with_markup, public.v_quote_to_sale_invariants |
 
 
 ## Colunas
@@ -86,7 +86,6 @@
 | sales_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | sales_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | sales_sdr_id_fkey | FOREIGN KEY | `FOREIGN KEY (sdr_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
-| sales_status_check | CHECK | `CHECK (status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text]))` |  |  | sim |
 | sales_territory_id_fkey | FOREIGN KEY | `FOREIGN KEY (territory_id) REFERENCES territories(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
@@ -324,6 +323,7 @@
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
 | refresh_monthly_summary_on_sale | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | private.trigger_refresh_monthly_summary |
+| sales_status_no_vocabulario_trg | BEFORE | INSERT OR UPDATE | ROW | enabled | public.sales_status_no_vocabulario |
 | tr_auto_followup_on_sale | AFTER | UPDATE | ROW | enabled | public.auto_create_sale_followup |
 | tr_handle_sale_commissions | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_sale_commissions |
 | tr_handle_stock_on_sale | AFTER | UPDATE | ROW | enabled | public.handle_stock_management |
@@ -363,5 +363,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

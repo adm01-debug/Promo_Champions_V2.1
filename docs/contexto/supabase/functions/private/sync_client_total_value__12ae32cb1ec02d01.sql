@@ -9,8 +9,7 @@ DECLARE
   v_fechada_agora boolean;
 BEGIN
   IF TG_OP IN ('UPDATE', 'DELETE') THEN
-    v_fechada_antes := (TG_OP = 'DELETE' OR NEW.client_id IS DISTINCT FROM OLD.client_id)
-      AND (OLD.status IN ('won', 'closed') OR OLD.deal_status = 'completed');
+    v_fechada_antes := OLD.status IN ('won', 'closed') OR OLD.deal_status = 'completed';
   END IF;
 
   IF TG_OP IN ('INSERT', 'UPDATE') THEN

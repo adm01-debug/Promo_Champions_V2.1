@@ -29,6 +29,7 @@
 | 9 | `is_recurring` | `boolean` | sim | `false` |  | Indica se o item representa uma cobrança recorrente. |
 | 10 | `billing_period` | `text` | sim |  |  | Período de cobrança do item recorrente, quando informado. |
 | 11 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Data e hora de criação do item. |
+| 12 | `sku` | `text` | sim |  |  | SKU do Promo Gifts V4 (produto ou variante), vindo de quotes.items[].product_sku ou de products.sku. Null = nao se sabe. |
 
 
 ## Constraints
@@ -37,7 +38,10 @@
 |---|---|---|---|---|---|
 | quote_items_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quote_items_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quote_items_quantity_positive | CHECK | `CHECK (quantity > 0)` |  |  | sim |
 | quote_items_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| quote_items_total_price_non_negative | CHECK | `CHECK (total_price >= 0::numeric)` |  |  | sim |
+| quote_items_unit_price_non_negative | CHECK | `CHECK (unit_price >= 0::numeric)` |  |  | sim |
 
 
 ## Índices
@@ -94,12 +98,14 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_quote_items_sku_gifts | BEFORE | INSERT | ROW | enabled | public.tg_quote_items_sku_gifts |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -48,16 +48,6 @@
 
 ## Policies (RLS)
 
-### `fcs_read_auth`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `true` |
-| WITH CHECK |  |
-
 ### `fcs_write_admin_manager`
 
 | campo | valor |
@@ -67,6 +57,16 @@
 | roles | authenticated |
 | USING | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | WITH CHECK | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+
+### `forecast_confidence_scores_select_owner_manager_or_aggregate`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((owner_id IS NULL) OR (owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
+| WITH CHECK |  |
 
 
 ## Triggers
@@ -78,6 +78,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

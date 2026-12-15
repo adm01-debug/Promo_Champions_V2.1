@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-15 17:22 UTC · HEAD `183d9c48b6` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-15 17:41 UTC · HEAD `183d9c48b6` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 20 min atrás (coleta 2026-12-15 17:02 UTC) |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | desatualizado · 66h atrás (coleta 2026-12-12 22:30 UTC) · ⚠️ desatualizado há 66h52 |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 21 min atrás (coleta 2026-12-15 17:01 UTC) |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 39 min atrás (coleta 2026-12-15 17:02 UTC) |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 1 min atrás (coleta 2026-12-15 17:39 UTC) |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 40 min atrás (coleta 2026-12-15 17:01 UTC) |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -101,14 +101,14 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/cadence_outcome_rules.md`
 - `docs/contexto/supabase/tables/public/cadence_steps.md`
 - `docs/contexto/supabase/tables/public/cadence_tasks.md`
+- `docs/contexto/supabase/tables/public/cadence_versions.md`
 - `docs/contexto/supabase/tables/public/cadences.md`
 - `docs/contexto/supabase/tables/public/call_coaching_scorecards.md`
 - `docs/contexto/supabase/tables/public/call_conversation_metrics.md`
 - `docs/contexto/supabase/tables/public/call_critical_moments.md`
 - `docs/contexto/supabase/tables/public/call_insights.md`
 - `docs/contexto/supabase/tables/public/call_intelligence_triggers.md`
-- `docs/contexto/supabase/tables/public/call_logs.md`
-- … +373
+- … +377
 
 </details>
 

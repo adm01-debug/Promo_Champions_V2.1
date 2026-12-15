@@ -13,6 +13,7 @@ AS $function$
     WHEN 'access-denied-alerts' THEN 60000
     WHEN 'supply-dispatch' THEN 60000
     WHEN 'credit-dispatch' THEN 60000
+    WHEN 'sales-dispatch' THEN 60000
     WHEN 'winloss-webhook-drain' THEN 60000
     WHEN 'webhook-outbox-drain' THEN 60000
     ELSE 5000

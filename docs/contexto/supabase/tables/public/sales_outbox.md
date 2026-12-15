@@ -22,7 +22,7 @@
 | 2 | `event` | `text` | não | `'venda.aprovada'::text` |  |  |
 | 3 | `order_id` | `uuid` | não |  |  |  |
 | 4 | `payload` | `jsonb` | não |  |  |  |
-| 5 | `status` | `text` | não | `'pending'::text` |  |  |
+| 5 | `status` | `text` | não | `'pending'::text` |  | pending \| processing \| delivered \| dead \| historico (venda anterior a 13/12/2026, guardada sem enviar ao Finance; ver 20261219640000). |
 | 6 | `attempts` | `integer` | não | `0` |  |  |
 | 7 | `last_error` | `text` | sim |  |  |  |
 | 8 | `next_attempt_at` | `timestamp with time zone` | não | `now()` |  |  |
@@ -38,7 +38,7 @@
 | sales_outbox_order_event_key | UNIQUE | `UNIQUE (order_id, event)` |  |  | sim |
 | sales_outbox_order_id_fkey | FOREIGN KEY | `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | sales_outbox_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| sales_outbox_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text]))` |  |  | sim |
+| sales_outbox_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text, 'quarentena'::text, 'historico'::text]))` |  |  | sim |
 
 
 ## Índices

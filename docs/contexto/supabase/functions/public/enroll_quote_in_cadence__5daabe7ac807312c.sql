@@ -20,8 +20,6 @@ BEGIN
       USING ERRCODE = 'P0002';
   END IF;
 
-  -- Do navegador (auth.uid() presente): mesma regra da policy de UPDATE de
-  -- quotes. Gatilho de serviço (sem usuário) passa.
   IF auth.uid() IS NOT NULL
      AND NOT public.is_admin_or_manager(auth.uid())
      AND NOT EXISTS (
@@ -52,12 +50,13 @@ BEGIN
   )
   RETURNING id INTO v_enrollment_id;
 
-  -- Passo em dia: dia 1 = hoje (convenção de sempre). Passo em horas úteis:
-  -- data provisória de hoje e scheduled_at NULL até a edge agendar.
-  INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date)
+  -- Data provisoria de hoje (a tela mostra algo) e scheduled_at NULL: o motor
+  -- calcula o instante real em horas/dias uteis antes do primeiro toque.
+  INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date, scheduled_at)
   SELECT v_enrollment_id,
          cs.id,
-         CASE WHEN cs.offset_hours IS NULL THEN v_hoje + (cs.day_number - 1) ELSE v_hoje END
+         v_hoje,
+         NULL
   FROM public.cadence_steps cs
   WHERE cs.cadence_id = _cadence_id
     AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))

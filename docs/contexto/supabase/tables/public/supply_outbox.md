@@ -67,7 +67,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_supply_outbox_produto_sku | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_produto_sku |
 
 
 ## Grants

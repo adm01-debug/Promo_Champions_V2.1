@@ -15,7 +15,7 @@ BEGIN
   IF auth.role() <> 'service_role' AND p_user_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'actor_mismatch' USING ERRCODE = '42501';
   END IF;
-  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams') THEN
+  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams', 'sales') THEN
     RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023';
   END IF;
 

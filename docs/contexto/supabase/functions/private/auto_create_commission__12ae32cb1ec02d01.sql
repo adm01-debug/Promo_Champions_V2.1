@@ -19,31 +19,26 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- Find best matching rule (priority: salesperson + category > salesperson > category > global)
-  SELECT id, percentage INTO v_rule_id, v_rule_percentage
-  FROM public.commission_rules
-  WHERE is_active = true
-    AND (min_amount IS NULL OR NEW.amount >= min_amount)
-    AND (max_amount IS NULL OR NEW.amount <= max_amount)
-    AND (
-      (salesperson_id = NEW.salesperson_id AND category = NEW.category)
-      OR (salesperson_id = NEW.salesperson_id AND category IS NULL)
-      OR (salesperson_id IS NULL AND category = NEW.category)
-      OR (salesperson_id IS NULL AND category IS NULL)
-    )
-  ORDER BY
-    CASE
-      WHEN salesperson_id = NEW.salesperson_id AND category = NEW.category THEN 1
-      WHEN salesperson_id = NEW.salesperson_id THEN 2
-      WHEN category = NEW.category THEN 3
-      ELSE 4
-    END ASC,
-    priority DESC,
-    created_at DESC
-  LIMIT 1;
+  -- Fonte unica de regra: override do mes > regra do vendedor > categoria > valor.
+  SELECT r.rule_id, r.percentage
+    INTO v_rule_id, v_rule_percentage
+    FROM private.fn_commission_rule_for(
+      NEW.salesperson_id, NEW.category, NEW.amount,
+      COALESCE(NEW.closed_at, NEW.created_at)::date
+    ) AS r;
 
-  -- Default to 5% if no rule found
-  IF v_rule_id IS NULL THEN
+  IF v_rule_percentage IS NULL THEN
+    -- Sem regra configurada: vale a taxa cadastrada no vendedor.
+    SELECT s.commission_rate INTO v_rule_percentage
+      FROM public.salespeople s
+     WHERE s.id = NEW.salesperson_id
+       AND s.commission_rate IS NOT NULL
+       AND s.commission_rate > 0;
+    v_rule_id := NULL;
+  END IF;
+
+  -- Ultimo recurso: vendedor sem taxa cadastrada.
+  IF v_rule_percentage IS NULL THEN
     v_rule_percentage := 5.00;
   END IF;
 

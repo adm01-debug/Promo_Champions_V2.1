@@ -50,6 +50,7 @@
 |---|---|---|---|---|---|---|
 | ab_tests_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ab_tests_pkey ON public.ab_tests USING btree (id)` |
 | idx_ab_tests_cadence_ab_test | btree | cadence_ab_test_id | não | sim | `(cadence_ab_test_id IS NOT NULL)` | `CREATE INDEX idx_ab_tests_cadence_ab_test ON public.ab_tests USING btree (cadence_ab_test_id) WHERE (cadence_ab_test_id IS NOT NULL)` |
+| idx_ab_tests_decided_by | btree | decided_by | não | sim |  | `CREATE INDEX idx_ab_tests_decided_by ON public.ab_tests USING btree (decided_by)` |
 | idx_ab_tests_experiment | btree | experiment_id | não | sim | `(experiment_id IS NOT NULL)` | `CREATE INDEX idx_ab_tests_experiment ON public.ab_tests USING btree (experiment_id) WHERE (experiment_id IS NOT NULL)` |
 
 
@@ -77,6 +78,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

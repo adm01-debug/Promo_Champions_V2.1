@@ -24,7 +24,7 @@
 | 3 | `client_name` | `text` | não |  |  | Nome do cliente registrado no orçamento. |
 | 4 | `title` | `text` | não |  |  | Título do orçamento. |
 | 5 | `description` | `text` | sim |  |  | Descrição do orçamento. |
-| 6 | `total_value` | `numeric` | não | `0` |  | Valor total do orçamento, em BRL. |
+| 6 | `total_value` | `numeric(15,2)` | não | `0` |  | Valor total do orçamento, em BRL. |
 | 7 | `status` | `text` | não | `'draft'::text` |  | Estado atual do orçamento, conforme utilizado pela aplicação. |
 | 8 | `external_reference` | `text` | sim |  |  | Referência do orçamento em sistema externo, quando disponível. |
 | 9 | `valid_until` | `date` | sim |  |  | Data até a qual o orçamento é válido. |
@@ -37,9 +37,9 @@
 | 16 | `created_at` | `timestamp with time zone` | não | `now()` |  | Data e hora de criação do orçamento. |
 | 17 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última atualização do orçamento. |
 | 18 | `quote_number` | `text` | sim |  |  | Número ou código legível do orçamento, quando atribuído. |
-| 19 | `subtotal` | `numeric` | sim | `0` |  | Subtotal dos itens antes dos ajustes finais, em BRL. |
+| 19 | `subtotal` | `numeric(15,2)` | sim | `0` |  | Subtotal dos itens antes dos ajustes finais, em BRL. |
 | 20 | `discount_percent` | `numeric` | sim | `0` |  | Percentual de desconto informado no orçamento; a escala não é fixada por constraint. |
-| 21 | `discount_amount` | `numeric` | sim | `0` |  | Valor monetário do desconto, em BRL. |
+| 21 | `discount_amount` | `numeric(15,2)` | sim | `0` |  | Valor monetário do desconto, em BRL. |
 | 22 | `client_email` | `text` | sim |  |  | E-mail do cliente registrado no orçamento. |
 | 23 | `client_phone` | `text` | sim |  |  | Telefone do cliente registrado no orçamento. |
 | 24 | `seller_name` | `text` | sim |  |  | Nome do vendedor exibido no orçamento. |
@@ -63,18 +63,25 @@
 | 42 | `delete_reason` | `text` | sim |  |  | Motivo informado para marcar o orçamento como excluído. |
 | 43 | `version` | `integer` | não | `1` |  | Número da versão do registro usado para controle de concorrência otimista. |
 | 44 | `prioridade` | `text` | sim |  |  | RB-043/RB-035: prioridade do pedido de orçamento (alta, media, baixa). NULL = media. |
+| 45 | `approved_by` | `uuid` | sim |  |  | RN-24: auth.uid() de quem registrou a aprovação do cliente. |
+| 46 | `approval_channel` | `text` | sim |  |  | RN-24: canal que formalizou a aprovação (só 'email'). |
+| 47 | `approval_evidence_id` | `uuid` | sim |  |  | RN-24: prova (quote_client_approval_evidence) que sustenta a aprovação. |
+| 48 | `cadencia_id` | `uuid` | sim |  |  | Cadência de follow-up escolhida para este orçamento. Vazio = aplica a cadência padrão e abre tarefa ao vendedor. |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| quotes_approval_channel_check | CHECK | `CHECK (approval_channel IS NULL OR approval_channel = 'email'::text)` |  |  | sim |
+| quotes_approval_evidence_id_fkey | FOREIGN KEY | `FOREIGN KEY (approval_evidence_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
+| quotes_cadencia_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadencia_id) REFERENCES cadences(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_client_id_fkey | FOREIGN KEY | `FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quotes_prioridade_check | CHECK | `CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))` |  |  | sim |
 | quotes_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
-| quotes_status_check | CHECK | `CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text])) NOT VALID` |  |  | não |
+| quotes_status_check | CHECK | `CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])) NOT VALID` |  |  | não |
 | quotes_subtotal_non_negative | CHECK | `CHECK (subtotal IS NULL OR subtotal >= 0::numeric)` |  |  | sim |
 | quotes_total_value_non_negative | CHECK | `CHECK (total_value IS NULL OR total_value >= 0::numeric)` |  |  | sim |
 
@@ -85,6 +92,7 @@
 |---|---|---|---|
 | public.orders | orders_quote_id_fkey | quote_id | SET NULL |
 | public.prospect_cadences | prospect_cadences_quote_id_fkey | quote_id | CASCADE |
+| public.quote_client_approval_evidence | quote_client_approval_evidence_quote_id_fkey | quote_id | RESTRICT |
 | public.quote_items | quote_items_quote_id_fkey | quote_id | CASCADE |
 | public.v4_callback_dead_letters | v4_callback_dead_letters_quote_id_fkey | quote_id | SET NULL |
 
@@ -93,6 +101,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_quotes_approval_evidence_id | btree | approval_evidence_id | não | sim | `(approval_evidence_id IS NOT NULL)` | `CREATE INDEX idx_quotes_approval_evidence_id ON public.quotes USING btree (approval_evidence_id) WHERE (approval_evidence_id IS NOT NULL)` |
 | idx_quotes_client_id | btree | client_id | não | sim |  | `CREATE INDEX idx_quotes_client_id ON public.quotes USING btree (client_id)` |
 | idx_quotes_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_quotes_created_by ON public.quotes USING btree (created_by)` |
 | idx_quotes_deleted_at | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` | `CREATE INDEX idx_quotes_deleted_at ON public.quotes USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)` |
@@ -179,10 +188,12 @@
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
 | tr_sync_quote_to_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_quote_to_sale_status |
-| trg_auto_enroll_quote_cadence | AFTER | INSERT OR UPDATE | ROW | enabled | private.auto_enroll_quote_cadence |
+| trg_auto_enroll_quote_cadence | AFTER | INSERT OR UPDATE | ROW | enabled | public.auto_enroll_quote_cadence |
 | trg_award_xp_on_quote_approved_via_cadence | AFTER | UPDATE | ROW | enabled | private.award_xp_on_quote_approved_via_cadence |
 | trg_convert_quote_to_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.convert_quote_to_order |
 | trg_enqueue_v4_callback | AFTER | UPDATE | ROW | enabled | public.enqueue_v4_callback |
+| trg_quotes_guard_client_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_guard_client_approval |
+| trg_webhook_outbox_from_quote_approval | AFTER | UPDATE | ROW | enabled | public.tg_webhook_outbox_from_quote_approval |
 | update_quotes_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
@@ -190,5 +201,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

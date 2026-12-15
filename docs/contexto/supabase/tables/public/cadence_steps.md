@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -33,6 +33,9 @@
 | 13 | `offset_hours` | `numeric(7,2)` | sim |  |  | RB-043: prazo do passo em horas úteis desde a matrícula (calendário do DP V3; padrão seg–sex 08–18 America/Sao_Paulo). NULL = passo em dia (day_number). |
 | 14 | `prioridades` | `text[]` | sim |  |  | RB-043: prioridades do orçamento em que o passo existe (alta, media, baixa). NULL = todas. |
 | 15 | `encerra_cadencia` | `boolean` | não | `false` |  | RB-043/RN-05: ao vencer, as demais tarefas pendentes viram skipped (a cadência para); este passo fica para o vendedor. |
+| 16 | `ancora` | `text` | não | `'depois_do_envio'::text` |  | De onde o passo conta: depois do envio do orçamento ou antes do vencimento da proposta. |
+| 17 | `dias_uteis` | `integer` | sim |  |  | Dias úteis entre a âncora e o toque. Com âncora antes do vencimento, 0 significa o último dia útil dentro da validade. |
+| 18 | `horas_uteis` | `numeric` | sim |  |  | Com âncora depois do envio: horas úteis (janela 8h-18h) até o toque. Tem precedência sobre dias_uteis. |
 
 
 ## Constraints
@@ -40,7 +43,8 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | cadence_steps_action_type_check | CHECK | `CHECK (action_type = ANY (ARRAY['email'::text, 'call'::text, 'linkedin'::text, 'whatsapp'::text, 'meeting'::text, 'other'::text]))` |  |  | sim |
-| cadence_steps_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| cadence_steps_ancora_check | CHECK | `CHECK (ancora = ANY (ARRAY['depois_do_envio'::text, 'antes_do_vencimento'::text]))` |  |  | sim |
+| cadence_steps_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | cadence_steps_offset_hours_check | CHECK | `CHECK (offset_hours IS NULL OR offset_hours > 0::numeric AND offset_hours <= 2000::numeric)` |  |  | sim |
 | cadence_steps_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | cadence_steps_prioridades_check | CHECK | `CHECK (prioridades IS NULL OR prioridades <@ ARRAY['alta'::text, 'media'::text, 'baixa'::text])` |  |  | sim |
@@ -50,7 +54,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.cadence_tasks | cadence_tasks_cadence_step_id_fkey | cadence_step_id | CASCADE |
+| public.cadence_tasks | cadence_tasks_cadence_step_id_fkey | cadence_step_id | RESTRICT |
 
 
 ## Índices
@@ -63,36 +67,6 @@
 
 ## Policies (RLS)
 
-### `Admins and managers can delete cadence_steps`
-
-| campo | valor |
-|---|---|
-| comando | DELETE |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING | `is_admin_or_manager(auth.uid())` |
-| WITH CHECK |  |
-
-### `Admins and managers can insert cadence_steps`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING |  |
-| WITH CHECK | `is_admin_or_manager(auth.uid())` |
-
-### `Admins and managers can update cadence_steps`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING | `is_admin_or_manager(auth.uid())` |
-| WITH CHECK |  |
-
 ### `Authenticated users can read cadence_steps`
 
 | campo | valor |
@@ -103,16 +77,37 @@
 | USING | `true` |
 | WITH CHECK |  |
 
+### `Quem gere cadencias atualiza passos`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `pode_gerir_cadencias(auth.uid())` |
+| WITH CHECK | `pode_gerir_cadencias(auth.uid())` |
+
+### `Quem gere cadencias insere passos`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `pode_gerir_cadencias(auth.uid())` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_cadence_steps_nova_versao | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.incrementar_versao_cadencia_por_passo |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

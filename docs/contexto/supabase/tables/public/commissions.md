@@ -33,7 +33,7 @@
 | 13 | `payment_notes` | `text` | sim |  |  | Coluna payment_notes da tabela public.commissions. Tipo PostgreSQL: text. Aceita NULL. |
 | 14 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.commissions. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 15 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Coluna updated_at da tabela public.commissions. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
-| 16 | `sdr_commission_amount` | `numeric` | sim | `0` |  | Coluna sdr_commission_amount da tabela public.commissions. Tipo PostgreSQL: numeric. Aceita NULL. Valor padrão: 0. |
+| 16 | `sdr_commission_amount` | `numeric(12,2)` | sim | `0` |  | Coluna sdr_commission_amount da tabela public.commissions. Tipo PostgreSQL: numeric. Aceita NULL. Valor padrão: 0. |
 | 17 | `is_first_sale` | `boolean` | sim | `false` |  | Coluna is_first_sale da tabela public.commissions. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: false. |
 | 18 | `needs_review` | `boolean` | não | `false` |  | true quando a venda associada mudou (valor, status ou exclusao logica) depois que esta comissao foi criada/recalculada. Sinalizacao apenas — nunca altera status ou valor sozinho. Etapa 068 do plano de QA. |
 | 19 | `review_reason` | `text` | sim |  |  | Motivo da sinalizacao em needs_review, para a tela de aprovacao exibir ao gestor. |
@@ -43,6 +43,9 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| commissions_base_amount_non_negative | CHECK | `CHECK (base_amount >= 0::numeric)` |  |  | sim |
+| commissions_commission_amount_non_negative | CHECK | `CHECK (commission_amount >= 0::numeric)` |  |  | sim |
+| commissions_percentage_range | CHECK | `CHECK (percentage >= 0::numeric AND percentage <= 100::numeric)` |  |  | sim |
 | commissions_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | commissions_rule_id_fkey | FOREIGN KEY | `FOREIGN KEY (rule_id) REFERENCES commission_rules(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | commissions_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
@@ -100,5 +103,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
