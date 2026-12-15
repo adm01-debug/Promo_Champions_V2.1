@@ -173,16 +173,57 @@ function LinhaFila({
   );
 }
 
+function FilaDeAprovacao({ podeDecidir }: { podeDecidir: boolean }) {
+  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
+  const decidir = useDecidirDesconto();
+
+  return (
+    <>
+      {!podeDecidir && (
+        <p className="text-sm text-muted-foreground">
+          Somente admin, gestor ou Coordenador Comercial veem a fila.
+        </p>
+      )}
+      {podeDecidir && carregandoFila && (
+        <p className="text-sm text-muted-foreground">Carregando…</p>
+      )}
+      {podeDecidir && !carregandoFila && (fila ?? []).length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Nenhum pedido pendente — nenhum vendedor passou da alcada.
+        </p>
+      )}
+      {podeDecidir &&
+        (fila ?? []).map(linha => (
+          <LinhaFila
+            key={linha.request_id}
+            linha={linha}
+            salvando={decidir.isPending}
+            onDecidir={(decisao, percentualConcedido, comentario) =>
+              decidir.mutate({
+                requestId: linha.request_id,
+                decisao,
+                comentario: comentario || null,
+                percentualConcedido: Number.isNaN(percentualConcedido)
+                  ? null
+                  : percentualConcedido,
+                margemExibida: linha.margem_valor,
+              })
+            }
+          />
+        ))}
+    </>
+  );
+}
+
 export default function AlcadaDesconto() {
   const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
 
   const { data: vendedores } = useSalespeople();
   const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
   const { data: historico } = useHistoricoAlcada(100);
-  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
+  const { data: fila } = useFilaDesconto('pending');
   const definir = useDefinirAlcada();
   const encerrar = useEncerrarAlcada();
-  const decidir = useDecidirDesconto();
 
   const [escopo, setEscopo] = useState<string>('geral');
   const [percentual, setPercentual] = useState(String(PADRAO_DO_DONO));
@@ -381,38 +422,7 @@ export default function AlcadaDesconto() {
         </TabsContent>
 
         <TabsContent value="fila" className="space-y-3">
-          {!podeDecidir && (
-            <p className="text-sm text-muted-foreground">
-              Somente admin, gestor ou Coordenador Comercial veem a fila.
-            </p>
-          )}
-          {podeDecidir && carregandoFila && (
-            <p className="text-sm text-muted-foreground">Carregando…</p>
-          )}
-          {podeDecidir && !carregandoFila && (fila ?? []).length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nenhum pedido pendente — nenhum vendedor passou da alcada.
-            </p>
-          )}
-          {podeDecidir &&
-            (fila ?? []).map(linha => (
-              <LinhaFila
-                key={linha.request_id}
-                linha={linha}
-                salvando={decidir.isPending}
-                onDecidir={(decisao, percentualConcedido, comentario) =>
-                  decidir.mutate({
-                    requestId: linha.request_id,
-                    decisao,
-                    comentario: comentario || null,
-                    percentualConcedido: Number.isNaN(percentualConcedido)
-                      ? null
-                      : percentualConcedido,
-                    margemExibida: linha.margem_valor,
-                  })
-                }
-              />
-            ))}
+          <FilaDeAprovacao podeDecidir={podeDecidir} />
         </TabsContent>
 
         <TabsContent value="historico">
