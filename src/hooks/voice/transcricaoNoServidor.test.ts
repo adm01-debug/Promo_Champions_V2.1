@@ -71,6 +71,44 @@ describe('transcreverNoServidor', () => {
     await expect(transcreverNoServidor(blobFalso([1]))).rejects.toBeTruthy();
   });
 
+  it('lê o motivo real do corpo quando a resposta vem não-2xx', async () => {
+    // Formato real do functions-js: FunctionsHttpError com a mensagem fixa em
+    // inglês e a Response original em `context`.
+    mocks.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        name: 'FunctionsHttpError',
+        message: 'Edge Function returned a non-2xx status code',
+        context: new Response(JSON.stringify({ error: 'audio_too_large' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      },
+    });
+    const { transcreverNoServidor, mensagemDeErroStt } = await import(
+      './transcricaoNoServidor'
+    );
+    const erro = await transcreverNoServidor(blobFalso([1])).catch((e: unknown) => e);
+    expect(mensagemDeErroStt(erro)).toContain('longa demais');
+  });
+
+  it('usa a mensagem de transporte quando o corpo não é JSON', async () => {
+    mocks.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        message: 'Edge Function returned a non-2xx status code',
+        context: new Response('bad gateway', { status: 502 }),
+      },
+    });
+    const { transcreverNoServidor, mensagemDeErroStt } = await import(
+      './transcricaoNoServidor'
+    );
+    const erro = await transcreverNoServidor(blobFalso([1])).catch((e: unknown) => e);
+    expect(mensagemDeErroStt(erro)).toBe(
+      'Edge Function returned a non-2xx status code'
+    );
+  });
+
   it('propaga erro devolvido no corpo com status 200', async () => {
     mocks.invoke.mockResolvedValue({
       data: { error: 'api_key_not_configured' },
