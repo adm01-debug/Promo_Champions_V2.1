@@ -169,9 +169,15 @@ export function useUserRoles() {
   const isCloser = salesperson?.role === 'closer';
   const isHybrid = salesperson?.role === 'hybrid';
   const isAdminOrManager = isAdmin || isManager;
+<<<<<<< HEAD
   // Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin.
   const isCoordenadorComercial = currentUserRole?.role === 'coordenador_comercial';
   const canManageCommercialPolicy = isAdminOrManager || isCoordenadorComercial;
+=======
+  // Decisao 14/12/2026: o Coordenador Comercial aprova desconto acima da alcada.
+  const isCoordenadorComercial = currentUserRole?.role === 'coordenador_comercial';
+  const canApproveCommercialDiscount = isAdminOrManager || isCoordenadorComercial;
+>>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
 
   const hasRole = (role: AppRole) => currentUserRole?.role === role;
 
@@ -194,7 +200,11 @@ export function useUserRoles() {
     isHybrid,
     isAdminOrManager,
     isCoordenadorComercial,
+<<<<<<< HEAD
     canManageCommercialPolicy,
+=======
+    canApproveCommercialDiscount,
+>>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
     hasRole,
     canManageRoles,
     canViewReports,

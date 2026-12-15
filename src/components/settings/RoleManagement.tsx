@@ -19,7 +19,11 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+<<<<<<< HEAD
 import { Shield, ShieldCheck, User, Crown, Loader2, Target } from 'lucide-react';
+=======
+import { BadgePercent, Shield, ShieldCheck, User, Crown, Loader2 } from 'lucide-react';
+>>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
 import { Skeleton } from '@/components/ui/skeleton';
 
 const roleConfig: Record<
@@ -38,7 +42,11 @@ const roleConfig: Record<
   },
   coordenador_comercial: {
     label: 'Coordenador Comercial',
+<<<<<<< HEAD
     icon: Target,
+=======
+    icon: BadgePercent,
+>>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
     color: 'bg-success/20 text-success border-success/30',
   },
   salesperson: {

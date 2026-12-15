@@ -190,6 +190,7 @@ import {
   AdminWebVitalsPage,
   AdminRankingApiPlaygroundPage,
   AdminComercial,
+  AlcadaDesconto,
   UsageAnalytics,
   Competencias,
   CustomerSuccessHubPage,
@@ -218,6 +219,7 @@ const Manager = React.memo(({ children }: { children: React.ReactNode }) => (
 ));
 Manager.displayName = 'ManagerWrapper';
 
+<<<<<<< HEAD
 // Regra comercial (frete, prazo): gestor e Coordenador Comercial.
 const GestorComercial = React.memo(({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute requiredRole={['admin', 'manager', 'coordenador_comercial']}>
@@ -225,6 +227,13 @@ const GestorComercial = React.memo(({ children }: { children: React.ReactNode })
   </ProtectedRoute>
 ));
 GestorComercial.displayName = 'GestorComercialWrapper';
+=======
+// Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto).
+const ComercialApprover = React.memo(({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute requireCommercialApproval>{children}</ProtectedRoute>
+));
+ComercialApprover.displayName = 'ComercialApproverWrapper';
+>>>>>>> origin/copilot/feat-alcada-desconto-261214-2140
 
 // Redireciona links legados /contas/:id para o detalhe de conta canônico.
 const LegacyAccountRedirect = () => {
@@ -1168,6 +1177,14 @@ export function AppRoutes() {
                             <Manager>
                               <AdminComercial />
                             </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/alcada-desconto"
+                          element={
+                            <ComercialApprover>
+                              <AlcadaDesconto />
+                            </ComercialApprover>
                           }
                         />
                         <Route
