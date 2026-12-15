@@ -2113,8 +2113,7 @@ CREATE TABLE IF NOT EXISTS public.experiment_assignments (
     "user_id" uuid not null,
     "experiment_id" uuid not null,
     "variant_id" uuid not null,
-    "assigned_at" timestamp with time zone default now(),
-    PRIMARY KEY ("user_id", "experiment_id")
+    "assigned_at" timestamp with time zone default now()
 );
 CREATE TABLE IF NOT EXISTS public.experiment_variants (
     "id" uuid default uuid_generate_v4() not null,
@@ -3933,8 +3932,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_commission_configs (
     "month" date not null,
     "rate" numeric not null,
     "created_at" timestamp with time zone default now(),
-    "updated_at" timestamp with time zone default now(),
-    PRIMARY KEY ("salesperson_id", "month")
+    "updated_at" timestamp with time zone default now()
 );
 CREATE TABLE IF NOT EXISTS public.salesperson_custom_field_values (
     "id" uuid default gen_random_uuid() not null,
@@ -4297,8 +4295,7 @@ CREATE TABLE IF NOT EXISTS public.sms_verification_codes (
 CREATE TABLE IF NOT EXISTS public.squad_members (
     "squad_id" uuid not null,
     "user_id" uuid not null,
-    "added_at" timestamp with time zone default now() not null,
-    PRIMARY KEY ("squad_id", "user_id")
+    "added_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.squads (
     "id" uuid default gen_random_uuid() not null,
@@ -4375,8 +4372,7 @@ CREATE TABLE IF NOT EXISTS public.status_transitions (
     "entity" text not null,
     "status_origem" text not null,
     "status_destino" text not null,
-    "created_at" timestamp with time zone default now() not null,
-    PRIMARY KEY ("entity", "status_origem", "status_destino")
+    "created_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.stock_movements (
     "id" uuid default gen_random_uuid() not null,
@@ -4676,8 +4672,7 @@ CREATE TABLE IF NOT EXISTS public.user_app_settings (
     "key" text not null,
     "value" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null,
-    "updated_at" timestamp with time zone default now() not null,
-    PRIMARY KEY ("user_id", "key")
+    "updated_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.user_mfa_settings (
     "id" uuid default gen_random_uuid() not null,
@@ -5572,6 +5567,7 @@ ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_g
 ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.expansion_opportunities ADD CONSTRAINT expansion_opportunities_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.expansion_playbooks ADD CONSTRAINT expansion_playbooks_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.experiment_assignments ADD CONSTRAINT experiment_assignments_pkey PRIMARY KEY (user_id, experiment_id);
 ALTER TABLE ONLY public.experiment_variants ADD CONSTRAINT experiment_variants_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.experiments ADD CONSTRAINT experiments_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_email_format CHECK (((external_email IS NULL) OR (external_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)));
@@ -5883,6 +5879,7 @@ ALTER TABLE ONLY public.salesperson_badges ADD CONSTRAINT salesperson_badges_sal
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_salesperson_id_key UNIQUE (salesperson_id);
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_trend_direction_check CHECK ((trend_direction = ANY (ARRAY['up'::text, 'flat'::text, 'down'::text])));
+ALTER TABLE ONLY public.salesperson_commission_configs ADD CONSTRAINT salesperson_commission_configs_pkey PRIMARY KEY (salesperson_id, month);
 ALTER TABLE ONLY public.salesperson_custom_field_values ADD CONSTRAINT salesperson_custom_field_values_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_custom_field_values ADD CONSTRAINT salesperson_custom_field_values_salesperson_id_field_id_key UNIQUE (salesperson_id, field_id);
 ALTER TABLE ONLY public.salesperson_leagues ADD CONSTRAINT salesperson_leagues_pkey PRIMARY KEY (id);
@@ -5955,6 +5952,7 @@ ALTER TABLE ONLY public.sla_policies ADD CONSTRAINT sla_policies_stage_key UNIQU
 ALTER TABLE ONLY public.sla_violations ADD CONSTRAINT sla_violations_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.slow_query_alerts ADD CONSTRAINT slow_query_alerts_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.sms_verification_codes ADD CONSTRAINT sms_verification_codes_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.squad_members ADD CONSTRAINT squad_members_pkey PRIMARY KEY (squad_id, user_id);
 ALTER TABLE ONLY public.squads ADD CONSTRAINT squads_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_bottleneck_insights ADD CONSTRAINT stage_bottleneck_insights_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_bottleneck_insights ADD CONSTRAINT stage_bottleneck_insights_severity_check CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text])));
@@ -5968,6 +5966,7 @@ ALTER TABLE ONLY public.stage_probabilities ADD CONSTRAINT stage_probabilities_p
 ALTER TABLE ONLY public.stage_probabilities ADD CONSTRAINT stage_probabilities_probability_check CHECK (((probability >= (0)::numeric) AND (probability <= (1)::numeric)));
 ALTER TABLE ONLY public.stage_velocity_baselines ADD CONSTRAINT stage_velocity_baselines_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_velocity_baselines ADD CONSTRAINT stage_velocity_baselines_stage_segment_key UNIQUE (stage, segment);
+ALTER TABLE ONLY public.status_transitions ADD CONSTRAINT status_transitions_pkey PRIMARY KEY (entity, status_origem, status_destino);
 ALTER TABLE ONLY public.stock_movements ADD CONSTRAINT stock_movements_movement_type_check CHECK ((movement_type = ANY (ARRAY['entry'::text, 'exit'::text, 'adjustment'::text])));
 ALTER TABLE ONLY public.stock_movements ADD CONSTRAINT stock_movements_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_order_items ADD CONSTRAINT supplier_order_items_pkey PRIMARY KEY (id);
@@ -6010,6 +6009,7 @@ ALTER TABLE ONLY public.user_2fa ADD CONSTRAINT user_2fa_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.user_2fa ADD CONSTRAINT user_2fa_user_id_key UNIQUE (user_id);
 ALTER TABLE ONLY public.user_2fa_backup_codes ADD CONSTRAINT user_2fa_backup_codes_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.user_2fa_log ADD CONSTRAINT user_2fa_log_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.user_app_settings ADD CONSTRAINT user_app_settings_pkey PRIMARY KEY (user_id, key);
 ALTER TABLE ONLY public.user_mfa_settings ADD CONSTRAINT user_mfa_settings_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.user_mfa_settings ADD CONSTRAINT user_mfa_settings_preferred_method_check CHECK ((preferred_method = ANY (ARRAY['totp'::text, 'sms'::text])));
 ALTER TABLE ONLY public.user_mfa_settings ADD CONSTRAINT user_mfa_settings_user_id_key UNIQUE (user_id);
@@ -7413,6 +7413,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS coaching_opportunities_unique_per_day ON publi
 CREATE UNIQUE INDEX IF NOT EXISTS idx_call_insights_recording ON public.call_insights USING btree (recording_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_deal_stakeholders_unique_name ON public.deal_stakeholders USING btree (sale_id, lower(name));
 CREATE UNIQUE INDEX IF NOT EXISTS idx_race_team_members_car_per_season ON public.race_team_members USING btree (car_id, team_id);
+CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
 CREATE UNIQUE INDEX IF NOT EXISTS prize_wheel_spins_salesperson_request_id_key ON public.prize_wheel_spins USING btree (salesperson_id, request_id) WHERE (request_id IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS race_events_sale_dedup_idx ON public.race_events USING btree (season_id, salesperson_id, event_type, ((metadata ->> 'sale_id'::text)), COALESCE((metadata ->> 'dedup_key'::text), ''::text)) WHERE ((metadata ->> 'sale_id'::text) IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS race_powerups_source_sale_dedup_idx ON public.race_powerups USING btree (season_id, salesperson_id, powerup_type, ((effect_data ->> 'source_sale_id'::text))) WHERE ((effect_data ->> 'source_sale_id'::text) IS NOT NULL);
@@ -7443,78 +7444,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_teams_name_ativo ON public.teams USING btre
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.webhook_allowed_domains USING btree (pattern);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
--- ==========================================================
--- 7.5 VIEWS USADAS POR FUNCOES (precisam existir antes da secao 8)
--- ==========================================================
-CREATE OR REPLACE VIEW public.v_platform_slo AS
- WITH days AS (
-         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
-        ), dispatch AS (
-         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
-            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
-            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
-           FROM winloss_webhook_deliveries wd
-          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
-        ), v4 AS (
-         SELECT v.day,
-            COALESCE(v.sent_ok, 0) AS ok,
-            COALESCE(v.failed, 0) AS ko,
-            COALESCE(v.exhausted, 0) AS exhausted
-           FROM v4_callback_metrics v
-          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
-        ), circuits AS (
-         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
-            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
-            count(*) AS total_events
-           FROM circuit_breaker_events cb
-          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
-        ), errors AS (
-         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
-            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
-            count(*) AS total_logs
-           FROM error_logs el
-          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
-        )
- SELECT d.day,
-        CASE
-            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
-        END AS webhook_success_ratio,
-    0.99 AS webhook_success_target,
-    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
-    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
-        CASE
-            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
-            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
-        END AS v4_callback_success_ratio,
-    0.99 AS v4_callback_success_target,
-    COALESCE(v4.ok, 0) AS v4_callback_ok,
-    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
-        CASE
-            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
-        END AS circuit_stability_ratio,
-    0.95 AS circuit_stability_target,
-    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
-    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
-        CASE
-            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
-        END AS error_free_ratio,
-    0.99 AS error_free_target,
-    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
-    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
-   FROM ((((days d
-     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
-     LEFT JOIN v4 ON ((v4.day = d.day)))
-     LEFT JOIN circuits c ON ((c.day = d.day)))
-     LEFT JOIN errors e ON ((e.day = d.day)))
-  ORDER BY d.day DESC;;
-
--- ==========================================================
 -- ==========================================================
 -- 8. FUNCOES (451)
 -- ==========================================================
@@ -25525,6 +25454,73 @@ CREATE OR REPLACE VIEW public.v_pipeline_coverage_summary AS
    FROM pipeline_coverage_snapshots
   ORDER BY COALESCE((owner_id)::text, 'global'::text), calculated_at DESC;;
 
+CREATE OR REPLACE VIEW public.v_platform_slo AS
+ WITH days AS (
+         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
+        ), dispatch AS (
+         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
+            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
+            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
+           FROM winloss_webhook_deliveries wd
+          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
+        ), v4 AS (
+         SELECT v.day,
+            COALESCE(v.sent_ok, 0) AS ok,
+            COALESCE(v.failed, 0) AS ko,
+            COALESCE(v.exhausted, 0) AS exhausted
+           FROM v4_callback_metrics v
+          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
+        ), circuits AS (
+         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
+            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
+            count(*) AS total_events
+           FROM circuit_breaker_events cb
+          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
+        ), errors AS (
+         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
+            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
+            count(*) AS total_logs
+           FROM error_logs el
+          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
+        )
+ SELECT d.day,
+        CASE
+            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
+        END AS webhook_success_ratio,
+    0.99 AS webhook_success_target,
+    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
+    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
+        CASE
+            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
+            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
+        END AS v4_callback_success_ratio,
+    0.99 AS v4_callback_success_target,
+    COALESCE(v4.ok, 0) AS v4_callback_ok,
+    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
+        CASE
+            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
+        END AS circuit_stability_ratio,
+    0.95 AS circuit_stability_target,
+    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
+    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
+        CASE
+            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
+        END AS error_free_ratio,
+    0.99 AS error_free_target,
+    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
+    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
+   FROM ((((days d
+     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
+     LEFT JOIN v4 ON ((v4.day = d.day)))
+     LEFT JOIN circuits c ON ((c.day = d.day)))
+     LEFT JOIN errors e ON ((e.day = d.day)))
+  ORDER BY d.day DESC;;
 
 CREATE OR REPLACE VIEW public.v_platform_wal_health AS
  SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty
@@ -25709,6 +25705,9 @@ CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
   GROUP BY route, metric;;
 
 
+-- ==========================================================
+-- 10. MATERIALIZED VIEWS (1)
+-- ==========================================================
 CREATE MATERIALIZED VIEW IF NOT EXISTS public.mv_competitive_ranking AS
 WITH monthly_sales AS (
          SELECT sales.salesperson_id,
@@ -25739,11 +25738,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
-
-
--- ==========================================================
--- 10. MATERIALIZED VIEWS (1)
--- ==========================================================
+-- 11. TRIGGERS (307)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -26052,9 +26047,7 @@ CREATE TRIGGER user_app_settings_touch_updated_at BEFORE UPDATE ON public.user_a
 CREATE TRIGGER v4_callback_metrics_updated_at BEFORE UPDATE ON public.v4_callback_metrics FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events FOR EACH ROW EXECUTE FUNCTION validate_race_event();
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
--- ==========================================================
 
--- 11. TRIGGERS (307)
 -- ==========================================================
 -- 12. ROW LEVEL SECURITY
 -- ==========================================================

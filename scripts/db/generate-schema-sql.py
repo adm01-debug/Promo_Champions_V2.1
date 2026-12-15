@@ -119,33 +119,33 @@ for (sch,tbl),itens in ct.items():
     for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
 A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
 for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
-idx=q("select pg_get_indexdef(i.oid) as def from pg_index x join pg_class i on i.oid=x.indexrelid join pg_class t on t.oid=x.indrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not exists (select 1 from pg_constraint c where c.conindid=i.oid) order by 1")
-A("\n-- ==========================================================\n-- 7. INDICES (%d)\n-- ==========================================================\n"%len(idx))
-for i in idx:
-    d=i['def'].replace('CREATE UNIQUE INDEX ','CREATE UNIQUE INDEX IF NOT EXISTS ').replace('CREATE INDEX ','CREATE INDEX IF NOT EXISTS ')
-    A('%s;\n'%d)
-# funcoes PRIMEIRO, depois views (funcoes de view dependem das tabelas)
-fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
-A("\n-- ==========================================================\n-- 8. FUNCOES (%d)\n-- ==========================================================\n"%len(fns))
-for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
+# Views e MVs ANTES das funcoes e ANTES dos indices:
+#  - ha indice sobre MV (mv_competitive_ranking_id_idx) e ha view que le a MV
+#    (competitive_ranking), entao a MV precisa existir antes de ambos;
+#  - ha funcao com RETURNS SETOF de view, entao a view precisa existir antes dela.
+# Views e MVs ANTES das funcoes e ANTES dos indices:
+#  - ha indice sobre MV (mv_competitive_ranking_id_idx) e view que le a MV
+#    (competitive_ranking), entao a MV precisa existir antes de ambos;
+#  - ha funcao com RETURNS SETOF de view, entao a view precisa existir antes dela.
 views=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='v' order by 1,2")
-A("\n-- ==========================================================\n-- 9. VIEWS (%d)\n-- ==========================================================\n"%len(views))
-for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
-
-
-trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
 mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
-# MVs antes dos indices nao funciona: indice sobre MV e emitido na secao 7. Aqui, apos as funcoes
-# (que podem retornar SETOF a view) e antes dos triggers (que podem morar na MV).
-A("\n-- ==========================================================\n-- 10. MATERIALIZED VIEWS (%d)\n-- ==========================================================\n"%len(mvs))
+L1="\n-- ==========================================================\n-- %s\n-- ==========================================================\n"
+A(L1 % ('7. VIEWS (%d)' % len(views)))
+for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
+A(L1 % ('7.1 MATERIALIZED VIEWS (%d)' % len(mvs)))
 for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
-A("\n-- ==========================================================\n-- 11. TRIGGERS (%d)\n-- ==========================================================\n"%len(trg))
+fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
+A(L1 % ('8. FUNCOES (%d)' % len(fns)))
+for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
+trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
+A(L1 % ('9. TRIGGERS (%d)' % len(trg)))
 for t in trg: A('%s;\n'%t['def'])
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
-A("\n-- ==========================================================\n-- 12. ROW LEVEL SECURITY\n-- ==========================================================\n")
+rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
+A("\n-- ==========================================================\n-- 10. ROW LEVEL SECURITY\n-- ==========================================================\n")
 for r in rls: A('ALTER TABLE IF EXISTS %s.%s ENABLE ROW LEVEL SECURITY;\n'%(r['sch'],r['tbl']))
 pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private','storage','realtime','cron') order by 1,2,3")
-A("\n-- ==========================================================\n-- 13. POLICIES (%d)\n-- ==========================================================\n"%len(pol))
+A("\n-- ==========================================================\n-- 11. POLICIES (%d)\n-- ==========================================================\n"%len(pol))
 for p in pol:
     r=p['roles'].strip('{}')
     roles='public' if r in ('public','') else '"%s"'%'" , "'.join(x.strip().strip('"') for x in r.split(','))
@@ -160,13 +160,13 @@ gr_t=q("select n.nspname as sch, c.relname as nome, c.relkind::text as k, pg_get
 gr_f=q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args, pg_get_userbyid(a.grantee) as grantee, string_agg(a.privilege_type, ', ' order by %s) as privs from pg_proc p join pg_namespace n on n.oid=p.pronamespace cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where n.nspname in ('public','private') and a.grantee <> 0 and pg_get_userbyid(a.grantee) in %s group by 1,2,3,4 order by 1,2,3,4"%(ord,ROLES))
 gr_s=q("select n.nspname as sch, case when a.grantee=0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end as grantee, string_agg(a.privilege_type, ', ' order by %s) as privs from pg_namespace n cross join lateral aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) a where n.nspname in ('public','private') and (a.grantee=0 or pg_get_userbyid(a.grantee) in %s) group by 1,2 order by 1,2"%(ord,ROLES))
 grants=gr_t+gr_f+gr_s
-A("\n-- ==========================================================\n-- 14. GRANTS (%d)\n-- ==========================================================\n"%len(grants))
+A("\n-- ==========================================================\n-- 12. GRANTS (%d)\n-- ==========================================================\n"%len(grants))
 for g in gr_s: A('GRANT %s ON SCHEMA %s TO %s;\n'%(g['privs'],g['sch'],g['grantee']))
 for g in gr_t: A('GRANT %s ON %s %s.%s TO %s;\n'%(g['privs'],'SEQUENCE' if g['k']=='S' else 'TABLE',g['sch'],g['nome'],g['grantee']))
 for g in gr_f: A('GRANT %s ON FUNCTION %s.%s(%s) TO %s;\n'%(g['privs'],g['sch'],g['nome'],g['args'],g['grantee']))
 # 15. REVOKE EXECUTE de PUBLIC (seguranca de funcoes expostas via PostgREST)
 rl=q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) a where a.grantee=0 and a.privilege_type='EXECUTE') order by 1,2,3")
-A("\n-- ==========================================================\n-- 15. REVOKE EXECUTE DE PUBLIC (%d)\n-- ==========================================================\n"%len(rl))
+A("\n-- ==========================================================\n-- 13. REVOKE EXECUTE DE PUBLIC (%d)\n-- ==========================================================\n"%len(rl))
 for r in rl: A('REVOKE EXECUTE ON FUNCTION %s.%s(%s) FROM PUBLIC;\n'%(r['sch'],r['nome'],r['args']))
 
 # 16. COMMENT ON (dicionario de dados do schema real)
@@ -181,7 +181,7 @@ for c in q("select n.nspname as sch, c.relname as tbl, a.attname as col, col_des
     cm.append('COMMENT ON COLUMN %s.%s.%s IS %s;'%(c['sch'],c['tbl'],c['col'],esc(c['txt'])))
 for c in q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args, obj_description(p.oid,'pg_proc') as txt from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and obj_description(p.oid,'pg_proc') is not null order by 1,2,3"):
     cm.append('COMMENT ON FUNCTION %s.%s(%s) IS %s;'%(c['sch'],c['nome'],c['args'],esc(c['txt'])))
-A("\n-- ==========================================================\n-- 16. COMENTARIOS (%d)\n-- ==========================================================\n"%len(cm))
+A("\n-- ==========================================================\n-- 14. COMENTARIOS (%d)\n-- ==========================================================\n"%len(cm))
 for c in cm: A(c+'\n')
 
 # 17. ALTER DEFAULT PRIVILEGES (privilegios herdados por objetos futuros)
@@ -199,7 +199,7 @@ for d in q("select n.nspname as sch, pg_get_userbyid(d.defaclrole) as dono, d.de
         if not kws: continue
         if grantee=='': grantee='PUBLIC'
         dm.append('ALTER DEFAULT PRIVILEGES FOR ROLE %s IN SCHEMA %s GRANT %s ON %s TO %s;'%(d['dono'],d['sch'],', '.join(kws),OM[d['ot']],grantee))
-A("\n-- ==========================================================\n-- 17. ALTER DEFAULT PRIVILEGES (%d)\n-- ==========================================================\n"%len(dm))
+A("\n-- ==========================================================\n-- 15. ALTER DEFAULT PRIVILEGES (%d)\n-- ==========================================================\n"%len(dm))
 for d in dm: A(d+'\n')
 
 texto=''.join(L)
