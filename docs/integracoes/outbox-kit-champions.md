@@ -124,3 +124,13 @@ Rollback: cada fase é reversível — desligar `eventos_publicar` do trigger e 
 - Ausência das tabelas do kit no Champions: consulta a `information_schema.tables` retornou vazio para `outbox`, `outbox_entregas`, `evento_inbox`, `evento_destinos`, `evento_publicacao_falha`.
 - Eventos emitidos: `git grep` em `origin/main` em `supabase/`.
 - Objetos e assinatura do kit: `sql/promo_eventos_modelo.sql`, `edge/_shared/promo-tarefas/assinatura.ts`, `README.md` (main).
+## 9. Item do pedido completo (TAREFA 179 [2], 2026-12-17)
+
+A migration `20261230160000_item_do_pedido_com_tecnica_cor_e_local.sql` faz o item do pedido levar consigo o que foi vendido, não só nome, quantidade e preço:
+
+| Onde | O que ganha | De onde vem |
+| --- | --- | --- |
+| `order_items` | `color_name`, `tecnica`, `local_aplicacao`, `quantidade_personalizada`, `personalizacao` (snapshot jsonb), `gifts_item_id`, `total_price` | `quotes.items[]` do orçamento do pedido, item igual por nome + quantidade + preço |
+| `supply_outbox.payload` (`pedido.criado`) | `tecnica`, `cor`, `local`, `quantidade_personalizada` | `order_items` do item da OS |
+
+Regras: técnica e local com mais de uma aplicação viram `A + B` em ordem alfabética; quantidade personalizada é a soma; item igual com dados divergentes **não chuta** (fica null, o snapshot completo vai em `personalizacao`); chave só entra no payload quando o dado existe (quem não tem personalização continua com o payload de antes). O consumidor (Supply) ignora chave desconhecida até passar a lê-la.
