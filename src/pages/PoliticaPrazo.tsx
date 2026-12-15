@@ -220,6 +220,7 @@ function FilaDeExcecoes() {
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={decidir.isPending}
                   onClick={() => decidir.mutate({ id: x.id, decisao: 'aprovada' })}
                 >
                   <Check className="h-4 w-4" />
@@ -227,6 +228,7 @@ function FilaDeExcecoes() {
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={decidir.isPending}
                   onClick={() => decidir.mutate({ id: x.id, decisao: 'recusada' })}
                 >
                   <X className="h-4 w-4" />
