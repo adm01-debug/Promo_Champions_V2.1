@@ -59,6 +59,7 @@ DECLARE
   v_dup_count  INT;
   v_externo    INT;
   v_quote_id   UUID;
+  v_evidence_id UUID;
   v_uid        UUID := (current_setting('request.jwt.claims', true)::jsonb ->> 'sub')::uuid;
   v_sp         UUID := current_setting('app.stress_sp_id', true)::uuid;
   i INT;
@@ -74,8 +75,19 @@ BEGIN
   -- 50 conversões won → ORC-*
   FOR i IN 1..50 LOOP
     INSERT INTO public.quotes (client_name, title, total_value, subtotal, status, source, created_by)
-    VALUES ('stress-won-' || i, 'stress-won-' || i, 100, 100, 'won', 'manual', v_sp)
+    VALUES ('stress-won-' || i, 'stress-won-' || i, 100, 100, 'draft', 'manual', v_sp)
     RETURNING id INTO v_quote_id;
+    -- RN-24 (20261221050000): nascer 'won' exige a prova do e-mail do cliente.
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, subject, received_at, storage_path,
+       file_sha256, file_name, mime_type, suggested_classification)
+    VALUES (v_quote_id, 'manual_upload', 'compras@stress-won-' || i || '.com.br',
+            'RE: stress-won-' || i, now(), v_quote_id::text || '/stress.eml',
+            encode(digest(v_quote_id::text,'sha256'),'hex'), 'resposta.eml', 'message/rfc822', 'aprovacao')
+    RETURNING id INTO v_evidence_id;
+    UPDATE public.quotes
+       SET status = 'won', approval_evidence_id = v_evidence_id
+     WHERE id = v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 100, 100);
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
@@ -90,7 +102,18 @@ BEGIN
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 200, 200);
-    UPDATE public.quotes SET status = 'approved' WHERE id = v_quote_id;
+    -- RN-24 (20261221050000): aprovar exige prova do e-mail corporativo do
+    -- cliente. O stress monta a prova minima antes de transicionar o status.
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, subject, received_at, storage_path,
+       file_sha256, file_name, mime_type, suggested_classification)
+    VALUES (v_quote_id, 'manual_upload', 'compras@stress-' || i || '.com.br',
+            'RE: stress-app-' || i, now(), v_quote_id::text || '/stress.eml',
+            encode(digest(v_quote_id::text,'sha256'),'hex'), 'resposta.eml', 'message/rfc822', 'aprovacao')
+    RETURNING id INTO v_evidence_id;
+    UPDATE public.quotes
+       SET status = 'approved', approval_evidence_id = v_evidence_id
+     WHERE id = v_quote_id;
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;
 
