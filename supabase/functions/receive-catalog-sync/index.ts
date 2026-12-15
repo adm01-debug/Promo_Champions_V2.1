@@ -16,6 +16,7 @@
 // vendas ligado ao produto.
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import { getServiceClient } from "../_shared/auth-client.ts";
 import { withRequestId, logWithRequestId } from "../_shared/request-id.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
@@ -51,13 +52,6 @@ export interface UpsertRow {
   sales_count: number;
   deleted_at: string | null;
 }
-function json(req: Request, status: number, payload: unknown): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-  });
-}
-
 async function hmacSha256Hex(secret: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -113,27 +107,35 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
     return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   }
   if (req.method !== "POST") {
-    return json(req, 405, { ok: false, error: "method_not_allowed" });
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
+      status: 405,
+      requestId: ctx.requestId,
+    });
   }
 
   const rawBody = await readUtf8BodyWithinLimit(req, MAX_BODY_BYTES);
   if (rawBody === null) {
-    return json(req, 413, { ok: false, error: "payload_too_large" });
+    return errorEnvelope("BAD_REQUEST", "payload_too_large", {
+      status: 413,
+      requestId: ctx.requestId,
+    });
   }
 
   const secret = Deno.env.get("CATALOG_SYNC_WEBHOOK_SECRET") ?? "";
   if (!secret) {
     logWithRequestId("error", "receive-catalog-sync", ctx.requestId, "secret_not_configured");
-    return json(req, 503, {
-      ok: false,
-      error: "secret_not_configured",
-      hint: "Configure CATALOG_SYNC_WEBHOOK_SECRET no Promo Champions",
+    return errorEnvelope("INTERNAL_ERROR", "secret_not_configured", {
+      status: 503,
+      requestId: ctx.requestId,
+      details: {
+        hint: "Configure CATALOG_SYNC_WEBHOOK_SECRET no Promo Champions",
+      },
     });
   }
 
   const signatureHeader = req.headers.get("x-webhook-signature") ?? "";
   if (!signatureHeader) {
-    return json(req, 401, { ok: false, error: "hmac_missing" });
+    return errorEnvelope("UNAUTHORIZED", "hmac_missing", { requestId: ctx.requestId });
   }
   const expected = await hmacSha256Hex(secret, rawBody);
   const provided = (signatureHeader.startsWith("sha256=")
@@ -141,14 +143,14 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
     : signatureHeader).toLowerCase();
   if (!timingSafeEqual(expected, provided)) {
     logWithRequestId("warn", "receive-catalog-sync", ctx.requestId, "hmac_mismatch");
-    return json(req, 401, { ok: false, error: "hmac_mismatch" });
+    return errorEnvelope("UNAUTHORIZED", "hmac_mismatch", { requestId: ctx.requestId });
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawBody);
   } catch {
-    return json(req, 400, { ok: false, error: "invalid_json" });
+    return errorEnvelope("BAD_REQUEST", "invalid_json", { requestId: ctx.requestId });
   }
 
   const envelope = (parsed ?? {}) as { event?: unknown; payload?: { products?: unknown } };
@@ -176,13 +178,19 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
     errors.push(...itemErrors);
   });
   if (errors.length > 0) {
-    return json(req, 400, { ok: false, error: "validation_failed", details: errors });
+    return errorEnvelope("BAD_REQUEST", "validation_failed", {
+      requestId: ctx.requestId,
+      details: errors,
+    });
   }
 
   const rows = list.map(toRow).filter((r): r is UpsertRow => r !== null);
   const skipped = list.length - rows.length;
   if (rows.length === 0) {
-    return json(req, 400, { ok: false, error: "no_valid_products", skipped });
+    return errorEnvelope("BAD_REQUEST", "no_valid_products", {
+      requestId: ctx.requestId,
+      details: { skipped },
+    });
   }
 
   // Job de sistema, sem usuario chamador: precisa bypassar RLS para gravar o
@@ -195,7 +203,10 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
     logWithRequestId("error", "receive-catalog-sync", ctx.requestId, "upsert_failed", {
       details: error.message,
     });
-    return json(req, 500, { ok: false, error: "upsert_failed", details: error.message });
+    return errorEnvelope("INTERNAL_ERROR", "upsert_failed", {
+      requestId: ctx.requestId,
+      details: { message: error.message },
+    });
   }
 
   logWithRequestId("info", "receive-catalog-sync", ctx.requestId, "catalogo_espelhado", {
@@ -203,10 +214,8 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
     ignorados: skipped,
     evento: typeof envelope.event === "string" ? envelope.event : null,
   });
-  return json(req, 200, {
-    ok: true,
-    status: "processed",
-    received: rows.length,
-    skipped,
-  });
+  return jsonResponse(
+    { status: "processed", received: rows.length, skipped },
+    { requestId: ctx.requestId },
+  );
 }));
