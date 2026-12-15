@@ -1,7 +1,7 @@
+import { Crown, ShieldCheck, User, Loader2, Target } from 'lucide-react';
 import React, { memo } from 'react';
 import { useUserRoles, AppRole } from '@/hooks/useUserRoles';
 import { Badge } from '@/components/ui/badge';
-import { Crown, ShieldCheck, User, Loader2, Target } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const roleConfig: Record<
@@ -24,7 +24,8 @@ const roleConfig: Record<
     label: 'Coordenador Comercial',
     icon: Target,
     color: 'bg-success/20 text-success border-success/30',
-    description: 'Gere a regra comercial de frete e prazo',
+    description:
+      'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
   salesperson: {
     label: 'Vendedor',
