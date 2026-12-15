@@ -7,7 +7,9 @@ import { montarCallbackGifts } from "./contrato-gifts.ts";
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const callbackUrl = Deno.env.get("V4_CALLBACK_URL") ?? "";
-const callbackApiKey = Deno.env.get("V4_CALLBACK_API_KEY") ?? "";
+// Aceita os dois nomes: o barramento do ecossistema cadastra a credencial
+// do parceiro como CRM_CALLBACK_API_KEY (mesma chave do receptor no Gifts).
+const callbackApiKey = Deno.env.get("V4_CALLBACK_API_KEY") ?? Deno.env.get("CRM_CALLBACK_API_KEY") ?? "";
 
 const MAX_ATTEMPTS = 5;
 const BASE_BACKOFF_MS = 30_000;
