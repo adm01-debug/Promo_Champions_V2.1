@@ -11,6 +11,8 @@ interface ProtectedRouteProps {
   children: ReactNode;
   requiredRole?: AppRole | AppRole[];
   requireAdminOrManager?: boolean;
+  /** Admin, gestor ou Coordenador Comercial (decide desconto acima da alcada). */
+  requireCommercialApproval?: boolean;
   fallbackPath?: string;
 }
 
@@ -18,17 +20,24 @@ export function ProtectedRoute({
   children,
   requiredRole,
   requireAdminOrManager = false,
+  requireCommercialApproval = false,
   fallbackPath = '/acesso-negado',
 }: ProtectedRouteProps) {
   const { user, isLoading: isAuthLoading } = useAuth();
-  const { currentUserRole, isLoadingCurrentRole, isAdminOrManager } = useUserRoles();
+  const {
+    currentUserRole,
+    isLoadingCurrentRole,
+    isAdminOrManager,
+    canApproveCommercialDiscount,
+  } = useUserRoles();
   const location = useLocation();
   // 2FA obrigatorio por organizacao (docs/SECURITY.md:17). Com a flag
   // `security.mfa_enforced` desligada — o estado de hoje — este hook nao faz
   // nenhuma consulta e `precisaCadastrar` e sempre false.
   const { precisaCadastrar } = useMfaEnforcement(location.pathname);
   const hasLoggedRef = useRef(false);
-  const needsRoleCheck = requireAdminOrManager || Boolean(requiredRole);
+  const needsRoleCheck =
+    requireAdminOrManager || requireCommercialApproval || Boolean(requiredRole);
 
   // Log access denied attempt
   const logAccessDenied = async (requiredRoleLabel: string) => {
@@ -71,6 +80,11 @@ export function ProtectedRoute({
   // Check for admin or manager requirement
   if (requireAdminOrManager && !isAdminOrManager) {
     logAccessDenied('admin ou manager');
+    return <Navigate to={fallbackPath} replace />;
+  }
+
+  if (requireCommercialApproval && !canApproveCommercialDiscount) {
+    logAccessDenied('admin, manager ou coordenador comercial');
     return <Navigate to={fallbackPath} replace />;
   }
 
