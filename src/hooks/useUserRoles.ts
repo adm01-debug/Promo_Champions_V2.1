@@ -193,6 +193,8 @@ export function useUserRoles() {
     isCloser,
     isHybrid,
     isAdminOrManager,
+    isCoordenadorComercial,
+    canApproveCommercialDiscount,
     hasRole,
     canManageRoles,
     canViewReports,
