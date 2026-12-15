@@ -9,7 +9,8 @@ import {
   MessageCircle,
   Users,
   MoreHorizontal,
-  Trash2,
+  Archive,
+  Undo2,
   ChevronDown,
   ChevronUp,
   ListTodo,
@@ -23,7 +24,7 @@ import {
 import { Linkedin } from '@/components/icons/Linkedin';
 import { useState } from 'react';
 import { EditCadenceDialog } from './EditCadenceDialog';
-import { DeleteCadenceDialog } from './DeleteCadenceDialog';
+import { ArchiveCadenceDialog } from './ArchiveCadenceDialog';
 import { rotuloDoPrazo } from '@/lib/cadenciaHorasUteis';
 
 const actionIcons: Record<ActionType, typeof Phone> = {
@@ -62,10 +63,12 @@ const actionColors: Record<ActionType, string> = {
 interface CadenceCardProps {
   cadence: Cadence;
   steps: CadenceStep[];
-  onDelete?: () => void;
+  onArchive?: () => void;
+  onRestore?: () => void;
   onSelect?: () => void;
   isSelected?: boolean;
-  isDeleting?: boolean;
+  isArchiving?: boolean;
+  isRestoring?: boolean;
   onDuplicate?: () => void;
   onHistory?: () => void;
   onRules?: () => void;
@@ -75,10 +78,12 @@ interface CadenceCardProps {
 function CadenceCardImpl({
   cadence,
   steps,
-  onDelete,
+  onArchive,
+  onRestore,
   onSelect,
   isSelected,
-  isDeleting,
+  isArchiving,
+  isRestoring,
   onDuplicate,
   onHistory,
   onRules,
@@ -86,7 +91,7 @@ function CadenceCardImpl({
 }: CadenceCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   return (
     <>
@@ -219,24 +224,49 @@ function CadenceCardImpl({
                   <Copy className="h-3.5 w-3.5" />
                 </Button>
               )}
-              {onDelete && (
+              {/* Arquivar no lugar de excluir: nada e apagado, o historico do
+                  lead e as versoes da cadencia continuam disponiveis. */}
+              {onArchive && !cadence.arquivada_em && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Expandir"
-                  className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10 transition-all duration-200 hover:scale-110"
+                  aria-label="Arquivar cadência"
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all duration-200 hover:scale-110"
                   onClick={e => {
                     e.stopPropagation();
-                    setDeleteOpen(true);
+                    setArchiveOpen(true);
                   }}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Archive className="h-4 w-4" />
+                </Button>
+              )}
+              {onRestore && cadence.arquivada_em && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Devolver ao uso"
+                  className="h-7 w-7 text-primary hover:bg-primary/10 transition-all duration-200 hover:scale-110"
+                  onClick={e => {
+                    e.stopPropagation();
+                    onRestore();
+                  }}
+                  disabled={isRestoring}
+                >
+                  <Undo2 className="h-4 w-4" />
                 </Button>
               )}
             </div>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
+          {cadence.arquivada_em && (
+            <Badge
+              variant="outline"
+              className="text-[9px] h-4 mb-2 bg-muted/40 text-muted-foreground border-border/50"
+            >
+              Arquivada — fora da lista ativa
+            </Badge>
+          )}
           {/* Step summary */}
           <div className="flex flex-wrap gap-1.5 mb-2">
             {steps.slice(0, 5).map((step, index) => {
@@ -335,15 +365,15 @@ function CadenceCardImpl({
       </Card>
 
       <EditCadenceDialog cadence={cadence} open={editOpen} onOpenChange={setEditOpen} />
-      <DeleteCadenceDialog
+      <ArchiveCadenceDialog
         cadenceName={cadence.name}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        open={archiveOpen}
+        onOpenChange={setArchiveOpen}
         onConfirm={() => {
-          onDelete?.();
-          setDeleteOpen(false);
+          onArchive?.();
+          setArchiveOpen(false);
         }}
-        isPending={isDeleting}
+        isPending={isArchiving}
       />
     </>
   );

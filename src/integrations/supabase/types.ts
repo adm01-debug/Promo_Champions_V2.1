@@ -2456,6 +2456,9 @@ export type Database = {
       }
       cadence_steps: {
         Row: {
+          ancora: string
+          dias_uteis: number | null
+          horas_uteis: number | null
           action_type: string
           cadence_id: string
           created_at: string
@@ -2474,6 +2477,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ancora?: string
+          dias_uteis?: number | null
+          horas_uteis?: number | null
           action_type: string
           cadence_id: string
           created_at?: string
@@ -2491,6 +2497,9 @@ export type Database = {
           title: string
         }
         Update: {
+          ancora?: string
+          dias_uteis?: number | null
+          horas_uteis?: number | null
           action_type?: string
           cadence_id?: string
           created_at?: string
@@ -2625,6 +2634,9 @@ export type Database = {
       }
       cadences: {
         Row: {
+          arquivada_em: string | null
+          arquivada_motivo: string | null
+          arquivada_por: string | null
           allowed_end: string
           allowed_start: string
           allowed_weekdays: number[]
@@ -2645,6 +2657,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          arquivada_em?: string | null
+          arquivada_motivo?: string | null
+          arquivada_por?: string | null
           allowed_end?: string
           allowed_start?: string
           allowed_weekdays?: number[]
@@ -2664,6 +2679,9 @@ export type Database = {
           version?: number
         }
         Update: {
+          arquivada_em?: string | null
+          arquivada_motivo?: string | null
+          arquivada_por?: string | null
           allowed_end?: string
           allowed_start?: string
           allowed_weekdays?: number[]
@@ -4977,6 +4995,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      comercial_dia_nao_util: {
+        Row: {
+          criado_em: string
+          data: string
+          motivo: string
+          origem: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          data: string
+          motivo?: string
+          origem?: string
+        }
+        Update: {
+          criado_em?: string
+          data?: string
+          motivo?: string
+          origem?: string
+        }
+        Relationships: []
       }
       commercial_approval_requests: {
         Row: {
@@ -26167,6 +26207,50 @@ export type Database = {
           sent: number
           total: number
         }[]
+      }
+      arquivar_cadencia: {
+        Args: { _cadence_id: string; _motivo?: string }
+        Returns: Json
+      }
+      cadencia_toques_agendados: {
+        Args: { _passos: Json; _validade?: string; _envio?: string }
+        Returns: Json
+      }
+      cadencia_toques_do_orcamento: {
+        Args: { _quote_id: string }
+        Returns: Json
+      }
+      comercial_dia_nao_util_importar: {
+        Args: { _dias: Json }
+        Returns: Json
+      }
+      comercial_dia_util_anterior: {
+        Args: { _data: string; _inclui?: boolean }
+        Returns: string
+      }
+      comercial_e_dia_util: {
+        Args: { _data: string }
+        Returns: boolean
+      }
+      comercial_proximo_dia_util: {
+        Args: { _data: string; _inclui?: boolean }
+        Returns: string
+      }
+      comercial_somar_dias_uteis: {
+        Args: { _data: string; _dias: number }
+        Returns: string
+      }
+      comercial_somar_horas_uteis: {
+        Args: { _abre?: string; _fecha?: string; _horas: number; _inicio: string }
+        Returns: string
+      }
+      devolver_cadencia_ao_uso: {
+        Args: { _cadence_id: string }
+        Returns: Json
+      }
+      pode_gerir_cadencias: {
+        Args: { _user_id: string }
+        Returns: boolean
       }
       cadencias_ativas_para_gifts: {
         Args: Record<PropertyKey, never>
