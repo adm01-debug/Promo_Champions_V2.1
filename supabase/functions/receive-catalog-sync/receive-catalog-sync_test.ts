@@ -1,5 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { toRow } from "./index.ts";
+import { validateNumber } from "../_shared/validation.ts";
+
 
 Deno.test("toRow converte produto do V4 para a linha do espelho", () => {
   const row = toRow({
@@ -51,4 +53,22 @@ Deno.test("toRow sobrevive a valores não numéricos sem gravar NaN", () => {
   assertEquals(row?.price, 0);
   assertEquals(row?.stock_quantity, 0);
   assertEquals(row?.sales_count, 0);
+});
+Deno.test("toRow nunca grava estoque negativo (CHECK products_stock_positive)", () => {
+  const row = toRow({ sku: "X5", stock_quantity: -3 });
+  assertEquals(row?.stock_quantity, 0);
+});
+
+Deno.test("validateNumber recusa estoque negativo com min 0 (D063)", () => {
+  assertEquals(
+    validateNumber(-1, "payload.products[0].stock_quantity", { integer: true, min: 0 }),
+    {
+      field: "payload.products[0].stock_quantity",
+      message: "payload.products[0].stock_quantity deve ser no mínimo 0",
+    },
+  );
+  assertEquals(
+    validateNumber(0, "payload.products[0].stock_quantity", { integer: true, min: 0 }),
+    null,
+  );
 });

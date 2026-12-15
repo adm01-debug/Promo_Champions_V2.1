@@ -21,7 +21,12 @@ import {
   type ProviderKind,
   useCreateChannelCredential,
 } from '@/hooks/multichannel/useChannelCredentials';
-import { CHANNEL_LABEL, PROVIDER_LABEL, PROVIDER_FIELDS } from './multichannelHelpers';
+import {
+  CHANNEL_LABEL,
+  PROVIDER_LABEL,
+  PROVIDER_FIELDS,
+  SELECTABLE_PROVIDERS,
+} from './multichannelHelpers';
 
 interface Props {
   open: boolean;
@@ -102,9 +107,9 @@ export function ProviderConnectionDialog({ open, onOpenChange }: Props) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(PROVIDER_LABEL).map(([k, v]) => (
+                  {SELECTABLE_PROVIDERS.map(k => (
                     <SelectItem key={k} value={k}>
-                      {v}
+                      {PROVIDER_LABEL[k]}
                     </SelectItem>
                   ))}
                 </SelectContent>

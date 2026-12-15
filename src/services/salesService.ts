@@ -279,6 +279,8 @@ export const salesService = {
     if (!data || data.length === 0) {
       throw new Error('Sem permissão para excluir esta venda.');
     }
-    return data[0].id as string;
+    const criada = data[0];
+    if (!criada) throw new Error('Sem permissão para excluir esta venda.');
+    return criada.id as string;
   },
 };

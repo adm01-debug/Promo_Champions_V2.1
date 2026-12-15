@@ -38,6 +38,10 @@ export interface ClientImportReport {
   failed: number;
   skipped: number;
   failures: { name: string; ok: boolean; status: number; error?: string }[];
+  /** Cadastros que entraram no Singu mas nao puderam ser espelhados no CRM local. */
+  mirrored: number;
+  mirrorFailed: number;
+  mirrorFailures: { name: string; error?: string }[];
 }
 
 export const clientService = {
@@ -151,7 +155,16 @@ export const clientService = {
     }[]
   ): Promise<ClientImportReport> {
     if (records.length === 0) {
-      return { total: 0, published: 0, failed: 0, skipped: 0, failures: [] };
+      return {
+        total: 0,
+        published: 0,
+        failed: 0,
+        skipped: 0,
+        failures: [],
+        mirrored: 0,
+        mirrorFailed: 0,
+        mirrorFailures: [],
+      };
     }
 
     const { data, error } = await supabase.functions.invoke('publish-client-to-singu', {
@@ -169,6 +182,9 @@ export const clientService = {
       failed: report.failed ?? 0,
       skipped: report.skipped ?? 0,
       failures: report.failures ?? [],
+      mirrored: report.mirrored ?? report.published,
+      mirrorFailed: report.mirrorFailed ?? 0,
+      mirrorFailures: report.mirrorFailures ?? [],
     };
   },
 

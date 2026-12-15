@@ -45,7 +45,7 @@ export const BulkSelectionBar = ({
       selectedCount={bulk.selectedDealIds.size}
       stages={currentStages}
       isPending={bulk.isPending}
-      onApply={bulk.aplicarTransferencia}
+      onApply={stageId => bulk.aplicarTransferencia(stageId)}
       onClear={bulk.clearSelection}
       onTargetChange={setEtapaEscolhida}
       targetProbability={probabilidade}

@@ -8,7 +8,9 @@ describe('ModuleDrillCards', () => {
     const onNavigate = vi.fn();
     render(<ModuleDrillCards onNavigate={onNavigate} />);
 
-    await userEvent.click(screen.getAllByRole('button', { name: /Abrir hub completo/i })[0]);
+    await userEvent.click(
+      screen.getAllByRole('button', { name: /Abrir hub completo/i })[0]
+    );
 
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith('deal-health');

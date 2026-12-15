@@ -4,10 +4,10 @@
   "resumo": {
     "urls": 193,
     "paginas_distintas": 184,
-    "itens_de_menu": 228,
+    "itens_de_menu": 227,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1029,
+    "hooks_distintos": 1045,
     "problemas": 0
   },
   "urls": [
@@ -72,7 +72,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 7,
+      "arquivos_lidos": 9,
       "hooks": [
         {
           "nome": "useAccountContacts",
@@ -89,6 +89,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateAccount",
@@ -136,15 +140,25 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
         "calculate_account_score",
-        "get_current_salesperson_id"
+        "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "account_contacts",
         "account_plans",
         "accounts",
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "teams",
         "user_roles"
@@ -160,7 +174,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
@@ -169,6 +183,10 @@
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -184,10 +202,21 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "page_analytics",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -275,7 +304,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAdminStats",
@@ -292,6 +321,10 @@
         {
           "nome": "useAutomationRules",
           "arquivo": "src/hooks/automation/useAutomationRules.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCircuitBreakerHistory",
@@ -361,6 +394,7 @@
       "buckets": [],
       "edges": [
         "external-db-bridge",
+        "ip-gate",
         "sdr-consecutive-alerts",
         "semantic-coverage",
         "semantic-reindex-batch"
@@ -368,6 +402,10 @@
       "rpcs": [
         "admin_edge_cron_status",
         "fn_admin_reset_circuit",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "toggle_workflow_active",
         "validate_session"
@@ -378,6 +416,7 @@
         "automation_runs",
         "automation_workflows",
         "bitrix24_sync_logs",
+        "blocked_ips",
         "circuit_breaker_events",
         "commercial_approval_requests",
         "edge_call_failures",
@@ -386,7 +425,10 @@
         "error_logs",
         "feature_flags",
         "inbound_reply_events",
+        "ip_whitelist",
+        "login_attempts",
         "quote_sync_logs",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "sdr_alert_history",
@@ -474,11 +516,15 @@
           "rotulo": "Análise de Crédito"
         }
       ],
-      "arquivos_lidos": 18,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreditAnalysis",
@@ -510,17 +556,27 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "credit_outbox",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "orders",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -644,7 +700,9 @@
       "hooks": [],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "decide_commercial_approval"
+      ],
       "tabelas": [
         "audit_logs",
         "commercial_approval_requests",
@@ -675,7 +733,7 @@
           "rotulo": "Comissões"
         }
       ],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAllCommissions",
@@ -684,6 +742,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -699,12 +761,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "transition_commission_status"
       ],
       "tabelas": [
+        "blocked_ips",
         "commissions",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -728,7 +800,7 @@
           "rotulo": "Conexões"
         }
       ],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 58,
       "hooks": [
         {
           "nome": "useAuth",
@@ -737,6 +809,10 @@
         {
           "nome": "useBitrix24",
           "arquivo": "src/hooks/useBitrix24.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateConnection",
@@ -826,6 +902,7 @@
         "dispatch-webhook",
         "edge-retry-threshold-alert",
         "external-db-bridge",
+        "ip-gate",
         "test-integration-connection"
       ],
       "rpcs": [
@@ -837,6 +914,10 @@
         "fn_admin_cron_alert_metrics",
         "fn_admin_list_dead_letter_ingest_jobs",
         "fn_admin_replay_dead_letter_ingest_job",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
@@ -844,6 +925,7 @@
         "access_denied_logs",
         "active_sessions",
         "bitrix24_sync_logs",
+        "blocked_ips",
         "call_recording_ingest_jobs",
         "edge_retry_events",
         "feature_flags",
@@ -852,6 +934,9 @@
         "integration_autotest_settings",
         "integration_connections",
         "integration_health_checks",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "slow_query_alerts",
         "teams",
@@ -880,11 +965,15 @@
           "rotulo": "Designs Recebidos"
         }
       ],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useDesignsInbound",
@@ -916,16 +1005,26 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "designs_inbound",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -946,7 +1045,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAlternarExperimento",
@@ -955,6 +1054,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCriarExperimento",
@@ -991,16 +1094,31 @@
         {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useVarianteDoExperimento",
+          "arquivo": "src/hooks/experiments/useExperiments.ts"
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "ab_tests",
+        "blocked_ips",
         "experiment_assignments",
         "experiment_variants",
         "experiments",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -1144,7 +1262,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 6,
+      "arquivos_lidos": 7,
       "hooks": [
         {
           "nome": "useCommissionBonusAwards",
@@ -1216,11 +1334,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useExternalSellerMap",
@@ -1268,16 +1390,25 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "external_seller_map",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "quote_sync_inbound_log",
         "quotes_inbound",
         "rate_limit_logs",
@@ -1302,7 +1433,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 142,
+      "arquivos_lidos": 146,
       "hooks": [
         {
           "nome": "useAddRaceTeamMember",
@@ -1319,6 +1450,10 @@
         {
           "nome": "useChampionsHistory",
           "arquivo": "src/hooks/race/useChampionsHistory.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCountUp",
@@ -1383,6 +1518,10 @@
         {
           "nome": "useRaceDisplayEvents",
           "arquivo": "src/hooks/race/useRaceDisplayEvents.ts"
+        },
+        {
+          "nome": "useRaceEvents",
+          "arquivo": "src/hooks/race/useRaceEvents.ts"
         },
         {
           "nome": "useRacePredictions",
@@ -1457,6 +1596,10 @@
           "arquivo": "src/hooks/use-toast.ts"
         },
         {
+          "nome": "useTrackConditions",
+          "arquivo": "src/hooks/race/useTrackConditions.ts"
+        },
+        {
           "nome": "useUpdateRaceTeam",
           "arquivo": "src/hooks/race/useManageRaceTeams.ts"
         },
@@ -1467,13 +1610,21 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "start-race-season"
       ],
       "rpcs": [
-        "finalize_race_season"
+        "finalize_race_season",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "page_analytics",
         "race_badges",
         "race_cars",
@@ -1489,6 +1640,7 @@
         "race_teams",
         "race_user_daily_checkins",
         "race_user_preferences",
+        "rate_limit_logs",
         "sales",
         "salespeople"
       ],
@@ -1509,11 +1661,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 19,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -1542,16 +1698,25 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "ranking-api"
       ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -1591,10 +1756,12 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople"
+      ],
       "tabelas": [
         "commission_rules",
-        "sales",
         "sales_goals",
         "salespeople"
       ],
@@ -1700,7 +1867,7 @@
           "rotulo": "Saúde operacional"
         }
       ],
-      "arquivos_lidos": 24,
+      "arquivos_lidos": 26,
       "hooks": [
         {
           "nome": "useAllowlistJobs",
@@ -1713,6 +1880,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCronSaude",
@@ -1804,12 +1975,18 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
         "archive_old_activities",
         "cleanup_old_records",
         "fn_admin_cleanup_stale_logs",
         "fn_list_cron_jobs",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "restore_record",
         "validate_session"
@@ -1818,6 +1995,7 @@
         "access_denied_logs",
         "active_sessions",
         "activities",
+        "blocked_ips",
         "cron_failure_alerts",
         "cron_job_last_run",
         "cron_job_last_run_cursor",
@@ -1826,8 +2004,11 @@
         "entity_versions",
         "feature_flags",
         "internal_edge_job_allowlist",
+        "ip_whitelist",
+        "login_attempts",
         "migration_log",
         "plan_rollback_ddl",
+        "rate_limit_logs",
         "salespeople",
         "user_roles",
         "webhook_dispatch_rate",
@@ -2102,7 +2283,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 30,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2111,6 +2292,10 @@
         {
           "nome": "useBulkApprovals",
           "arquivo": "src/hooks/admin-tasks/useBulkApprovals.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -2166,19 +2351,29 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
         "assign_task_to_squad",
         "bulk_approve_assignments",
         "grant_task_xp",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "manual_xp_adjustment",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salespeople_public",
@@ -2239,11 +2434,15 @@
           "rotulo": "Callbacks V4"
         }
       ],
-      "arquivos_lidos": 19,
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -2292,16 +2491,25 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "notify-v4-quote-status"
       ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "tabela",
@@ -2442,7 +2650,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 34,
       "hooks": [
         {
           "nome": "useAsyncReplayQueue",
@@ -2451,6 +2659,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useDeadLetterErrorGroups",
@@ -2507,18 +2719,27 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "winloss-webhook-replay",
         "winloss-webhook-replay-batch"
       ],
       "rpcs": [
         "create_winloss_webhook_subscription",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "teams",
@@ -2714,7 +2935,7 @@
           "rotulo": "Analytics Vendas"
         }
       ],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useABCAnalysis",
@@ -2727,6 +2948,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useChurnPrediction",
@@ -2815,21 +3040,34 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "process-race-event",
         "salesperson-coaching",
         "semantic-index-entity"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
         "compute_salesperson_retention_cohort",
-        "get_current_salesperson_id"
+        "fn_commission_rates_for_salespeople",
+        "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
+        "bi_abc_janelas",
+        "bi_abc_vendas",
+        "blocked_ips",
         "circuit_breaker_events",
         "clients",
         "deal_outcomes",
         "deal_stage_history",
+        "ip_whitelist",
+        "login_attempts",
         "objections_library",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_with_markup",
@@ -2858,8 +3096,9 @@
       "edges": [],
       "rpcs": [],
       "tabelas": [
-        "clients",
-        "sales"
+        "bi_abc_janelas",
+        "bi_abc_vendas",
+        "clients"
       ],
       "imports_quebrados": []
     },
@@ -3037,7 +3276,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 27,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3046,6 +3285,10 @@
         {
           "nome": "useCalibracoesDosDeals",
           "arquivo": "src/hooks/revenue/useCalibracaoPorEtapa.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useFaixasDeCalibracao",
@@ -3082,12 +3325,22 @@
       ],
       "buckets": [],
       "edges": [
-        "generate-loss-coaching"
+        "generate-loss-coaching",
+        "ip-gate"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "deal_outcomes",
         "deal_stage_history",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salespeople_public",
@@ -3114,7 +3367,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useApprovalRequests",
@@ -3127,6 +3380,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateApprovalRequest",
@@ -3166,13 +3423,23 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
-        "decide_approval_request"
+        "decide_approval_request",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "approval_requests",
         "approval_workflows",
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -3213,11 +3480,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 81,
+      "arquivos_lidos": 84,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCollectibleBadges",
@@ -3385,11 +3656,19 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "bi_vendas_por_status",
         "claim_daily_challenge_reward",
+        "fn_commission_rates_for_salespeople",
         "get_active_salespeople",
         "increment_goal_progress",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "spin_prize_wheel",
         "sync_challenge_progress"
       ],
@@ -3399,6 +3678,7 @@
         "app_config",
         "available_spins",
         "battle_participants",
+        "blocked_ips",
         "collectible_badges",
         "combo_tracking",
         "competitive_chat_messages",
@@ -3410,9 +3690,11 @@
         "daily_challenges",
         "feed_comments",
         "feed_reactions",
+        "ip_whitelist",
         "kudos",
         "league_members",
         "leagues",
+        "login_attempts",
         "performance_bets",
         "prize_wheel_prizes",
         "prize_wheel_spins",
@@ -3422,6 +3704,7 @@
         "race_leaderboard_view",
         "race_seasons",
         "rank_change_notifications",
+        "rate_limit_logs",
         "sales",
         "sales_battles",
         "sales_enablement_assets",
@@ -3456,11 +3739,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useDigitalSignatures",
@@ -3480,11 +3767,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "digital_signatures",
         "document_signers",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -3510,11 +3808,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 27,
+      "arquivos_lidos": 29,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useDealChatHistory",
@@ -3553,15 +3855,27 @@
       "edges": [
         "elevenlabs-stt",
         "elevenlabs-voice",
+        "ip-gate",
         "sales-assistant-chat"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "chat_conversations",
         "chat_messages",
         "deal_chat_history",
         "deal_stage_history",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
@@ -3590,7 +3904,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 40,
       "hooks": [
         {
           "nome": "useActivities",
@@ -3607,6 +3921,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClients",
@@ -3659,18 +3977,28 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
-        "merge_clients"
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "merge_clients",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
         "activity_audit_logs",
         "activity_goals",
+        "blocked_ips",
         "clients",
-        "sales",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales_goals",
         "salespeople",
         "sdr_alert_configs"
@@ -3734,7 +4062,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3743,6 +4071,10 @@
         {
           "nome": "useAuthForm",
           "arquivo": "src/hooks/auth/useAuthForm.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -3767,14 +4099,21 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "webauthn"
       ],
       "rpcs": [
         "get_login_lockout_status",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "record_failed_login_attempt",
         "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -3794,7 +4133,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 19,
       "hooks": [
         {
           "nome": "useApplyAutomationTemplate",
@@ -3807,6 +4146,10 @@
         {
           "nome": "useAutomationIntelligence",
           "arquivo": "src/hooks/automation/useAutomationIntelligence.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -3835,9 +4178,14 @@
       ],
       "buckets": [],
       "edges": [
-        "automation-suggestions"
+        "automation-suggestions",
+        "ip-gate"
       ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
@@ -3845,7 +4193,11 @@
         "access_denied_logs",
         "active_sessions",
         "automation_workflows",
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -3876,11 +4228,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 10,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateWorkflowRule",
@@ -3908,9 +4264,20 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "teams",
         "workflow_rules"
@@ -3962,7 +4329,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 34,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3979,6 +4346,10 @@
         {
           "nome": "useBITopClients",
           "arquivo": "src/hooks/bi/useBITopClients.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -3998,19 +4369,31 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "bi_compras_por_fornecedor",
+        "bi_top_clientes_do_periodo",
+        "bi_vendas_ganhas_por_cliente",
+        "fn_commission_rate_for",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "clients",
         "deal_outcomes",
         "deal_stage_history",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
-        "stage_probabilities",
-        "supplier_order_items",
-        "supplier_orders",
-        "suppliers"
+        "stage_probabilities"
       ],
       "imports_quebrados": []
     },
@@ -4077,7 +4460,11 @@
         "detect-critical-moments"
       ],
       "rpcs": [
-        "compute_salesperson_retention_cohort"
+        "bi_compras_por_fornecedor",
+        "bi_top_clientes_do_periodo",
+        "bi_vendas_ganhas_por_cliente",
+        "compute_salesperson_retention_cohort",
+        "fn_commission_rate_for"
       ],
       "tabelas": [
         "achievements",
@@ -4091,9 +4478,6 @@
         "sales_with_markup",
         "salespeople",
         "stage_probabilities",
-        "supplier_order_items",
-        "supplier_orders",
-        "suppliers",
         "tasks"
       ],
       "imports_quebrados": []
@@ -4113,7 +4497,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 34,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4130,6 +4514,10 @@
         {
           "nome": "useBITopClients",
           "arquivo": "src/hooks/bi/useBITopClients.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -4149,17 +4537,28 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "bi_compras_por_fornecedor",
+        "bi_top_clientes_do_periodo",
+        "bi_vendas_ganhas_por_cliente",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "activities",
         "activity_goals",
+        "blocked_ips",
         "clients",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
-        "salespeople",
-        "supplier_order_items",
-        "supplier_orders",
-        "suppliers"
+        "salespeople"
       ],
       "imports_quebrados": []
     },
@@ -4183,7 +4582,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4192,6 +4591,10 @@
         {
           "nome": "useBIVendedor",
           "arquivo": "src/hooks/bi/useBIVendedor.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useEligibleBonuses",
@@ -4211,15 +4614,27 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "fn_commission_rate_for",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "achievements",
         "activities",
         "activity_goals",
+        "blocked_ips",
         "commission_bonuses",
         "competitive_ranking",
         "conversation_analyses",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_streaks",
@@ -4348,7 +4763,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -4357,6 +4772,10 @@
         {
           "nome": "useABTests",
           "arquivo": "src/hooks/cadences/useABTests.ts"
+        },
+        {
+          "nome": "useArchiveCadence",
+          "arquivo": "src/hooks/useCadences.ts"
         },
         {
           "nome": "useAtualizarStatsDeCadencia",
@@ -4399,8 +4818,16 @@
           "arquivo": "src/hooks/useCadences.ts"
         },
         {
+          "nome": "useCadenceVersions",
+          "arquivo": "src/hooks/cadences/useCadenceVersions.ts"
+        },
+        {
           "nome": "useCancelCadence",
           "arquivo": "src/hooks/useCadences.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCompleteCadenceTask",
@@ -4435,10 +4862,6 @@
           "arquivo": "src/hooks/cadences/useABTests.ts"
         },
         {
-          "nome": "useDeleteCadence",
-          "arquivo": "src/hooks/useCadences.ts"
-        },
-        {
           "nome": "useDeleteCadenceStep",
           "arquivo": "src/hooks/useCadences.ts"
         },
@@ -4449,6 +4872,10 @@
         {
           "nome": "useDeleteTemplate",
           "arquivo": "src/hooks/useMultichannel.ts"
+        },
+        {
+          "nome": "useDuplicateCadence",
+          "arquivo": "src/hooks/cadences/useCadenceVersions.ts"
         },
         {
           "nome": "useEnrollmentRules",
@@ -4479,6 +4906,10 @@
           "arquivo": "src/hooks/cadences/useCadenceQueries.ts"
         },
         {
+          "nome": "useRestoreCadence",
+          "arquivo": "src/hooks/useCadences.ts"
+        },
+        {
           "nome": "useResumeCadence",
           "arquivo": "src/hooks/useCadences.ts"
         },
@@ -4501,6 +4932,10 @@
         {
           "nome": "useUpdateCadence",
           "arquivo": "src/hooks/useCadences.ts"
+        },
+        {
+          "nome": "useUpdateCadenceRegras",
+          "arquivo": "src/hooks/cadences/useCadenceVersions.ts"
         },
         {
           "nome": "useUpdateCadenceStep",
@@ -4526,16 +4961,25 @@
       "buckets": [],
       "edges": [
         "auto-enroll-cadence",
+        "ip-gate",
         "process-cadence-tasks"
       ],
       "rpcs": [
+        "arquivar_cadencia",
+        "devolver_cadencia_ao_uso",
+        "duplicar_cadencia",
         "enroll_quote_in_cadence",
         "get_ab_test_results",
         "get_auto_paused_count",
         "get_cadence_metrics",
-        "process_lead_intent_event"
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "process_lead_intent_event",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "cadence_ab_assignments",
         "cadence_ab_tests",
         "cadence_advanced_stats",
@@ -4545,13 +4989,17 @@
         "cadence_outcome_rules",
         "cadence_steps",
         "cadence_tasks",
+        "cadence_versions",
         "cadences",
         "channel_interactions",
         "error_logs",
         "intent_audit_logs",
+        "ip_whitelist",
         "lead_detailed_logs",
+        "login_attempts",
         "message_templates",
         "prospect_cadences",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salesperson_preferences",
@@ -4575,7 +5023,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4602,6 +5050,10 @@
           "arquivo": "src/hooks/cadences/useQuoteCadenceMutations.ts"
         },
         {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
           "nome": "useCompleteCadenceTask",
           "arquivo": "src/hooks/cadences/useCadenceTaskMutations.ts"
         },
@@ -4616,10 +5068,6 @@
         {
           "nome": "useDeleteTemplate",
           "arquivo": "src/hooks/useMultichannel.ts"
-        },
-        {
-          "nome": "useGamificationSafe",
-          "arquivo": "src/contexts/GamificationContext.tsx"
         },
         {
           "nome": "useIdleTimeout",
@@ -4691,13 +5139,20 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
         "enroll_quote_in_cadence",
         "get_auto_paused_count",
-        "process_lead_intent_event"
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "process_lead_intent_event",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "cadence_alert_templates",
         "cadence_funnel_rules",
         "cadence_outcome_rules",
@@ -4706,8 +5161,11 @@
         "cadences",
         "channel_interactions",
         "intent_audit_logs",
+        "ip_whitelist",
+        "login_attempts",
         "message_templates",
         "prospect_cadences",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salesperson_preferences",
@@ -4741,11 +5199,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -4765,11 +5227,21 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
-        "get_current_salesperson_id"
+        "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "tasks"
       ],
@@ -4795,7 +5267,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 61,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4804,6 +5276,10 @@
         {
           "nome": "useBehavioralAnalysis",
           "arquivo": "src/hooks/useBehavioralAnalysis.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClient360",
@@ -4895,6 +5371,7 @@
         "ai-email-composer",
         "behavioral-analysis",
         "detect-stuck-deals",
+        "ip-gate",
         "publish-client-to-singu",
         "recompute-stage-baselines",
         "semantic-index-entity",
@@ -4902,18 +5379,26 @@
       ],
       "rpcs": [
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "mark_entity_for_reindex",
         "merge_clients",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "update_lead_score"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "client_churn_alerts_state",
         "client_interactions",
         "clients",
         "deal_stage_transitions",
         "deal_velocity_alerts",
         "icp_data",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "stage_velocity_baselines",
@@ -4938,7 +5423,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 28,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -4947,6 +5432,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCloserMetrics",
@@ -4974,14 +5463,26 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "bi_vendas_ganhas_por_cliente",
+        "bi_vendas_por_status",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "transition_sale_status"
       ],
       "tabelas": [
         "activities",
         "app_config",
+        "blocked_ips",
         "error_logs",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salesperson_xp",
@@ -5004,7 +5505,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAnalyzeSkillGaps",
@@ -5013,6 +5514,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCoachingImpact",
@@ -5097,19 +5602,29 @@
         "coaching-impact-summary",
         "coaching-intelligence",
         "coaching-session-prep",
-        "detect-coaching-opportunities"
+        "detect-coaching-opportunities",
+        "ip-gate"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "coaching_opportunities",
         "coaching_sessions",
         "feature_flags",
-        "sales",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales_goals",
         "salespeople",
         "skill_assessments",
@@ -5133,11 +5648,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -5153,12 +5672,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "transition_commission_status"
       ],
       "tabelas": [
+        "blocked_ips",
         "commissions",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -5255,11 +5784,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCompetencyData",
@@ -5275,11 +5808,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "deal_outcomes",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople"
       ],
@@ -5331,7 +5875,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 87,
+      "arquivos_lidos": 89,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -5348,6 +5892,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCircuitBreakerHistory",
@@ -5488,20 +6036,27 @@
         "elevenlabs-stt",
         "elevenlabs-tts",
         "elevenlabs-voice",
+        "ip-gate",
         "mfa-sms-code",
         "push-subscribe",
         "send-password-reset",
         "webauthn"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
         "check_2fa_failed_attempts",
         "disable_sms",
         "disable_totp",
+        "fn_commission_rates_for_salespeople",
         "generate_api_token",
         "generate_device_fingerprint",
         "get_mfa_status",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "is_known_device",
         "mfa_sms_status",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "regenerate_backup_codes",
         "set_mfa_preferred_method",
         "setup_sms_mfa",
@@ -5513,6 +6068,7 @@
         "access_denied_logs",
         "activities",
         "api_tokens",
+        "blocked_ips",
         "circuit_breaker_events",
         "data_access_log",
         "error_logs",
@@ -5525,11 +6081,13 @@
         "geo_blocked_regions",
         "ip_whitelist",
         "known_devices",
+        "login_attempts",
         "mfa_verification_attempts",
         "password_history",
         "password_reset_requests",
         "permissions",
         "portfolio_settings",
+        "rate_limit_logs",
         "reauthentication_requests",
         "role_permissions",
         "sales",
@@ -5593,7 +6151,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -5646,6 +6204,10 @@
         {
           "nome": "useCallTriggerSuggestions",
           "arquivo": "src/hooks/conversational/useCallTriggerSuggestions.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCoachingActions",
@@ -5794,14 +6356,22 @@
         "detect-critical-moments",
         "extract-coaching-actions",
         "extract-committee-from-call",
+        "ip-gate",
         "summarize-call-recording"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
         "create_activities_from_action_items",
+        "fn_commission_rates_for_salespeople",
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "search_call_library"
       ],
       "tabelas": [
+        "blocked_ips",
         "call_coaching_scorecards",
         "call_conversation_metrics",
         "call_critical_moments",
@@ -5823,8 +6393,11 @@
         "competitors_registry",
         "conversation_insights_summary",
         "deal_committee_coverage",
+        "ip_whitelist",
         "lead_detailed_logs",
+        "login_attempts",
         "objection_library",
+        "rate_limit_logs",
         "sales",
         "sales_enablement_assets",
         "sales_goals",
@@ -5933,7 +6506,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -5986,6 +6559,10 @@
         {
           "nome": "useCallTriggerSuggestions",
           "arquivo": "src/hooks/conversational/useCallTriggerSuggestions.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCoachingActions",
@@ -6134,14 +6711,22 @@
         "detect-critical-moments",
         "extract-coaching-actions",
         "extract-committee-from-call",
+        "ip-gate",
         "summarize-call-recording"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
         "create_activities_from_action_items",
+        "fn_commission_rates_for_salespeople",
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "search_call_library"
       ],
       "tabelas": [
+        "blocked_ips",
         "call_coaching_scorecards",
         "call_conversation_metrics",
         "call_critical_moments",
@@ -6163,8 +6748,11 @@
         "competitors_registry",
         "conversation_insights_summary",
         "deal_committee_coverage",
+        "ip_whitelist",
         "lead_detailed_logs",
+        "login_attempts",
         "objection_library",
+        "rate_limit_logs",
         "sales",
         "sales_enablement_assets",
         "sales_goals",
@@ -6190,7 +6778,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAgendarRetencao",
@@ -6199,6 +6787,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCustomerSuccess",
@@ -6236,22 +6828,31 @@
       "buckets": [],
       "edges": [
         "customer-success-hub",
+        "ip-gate",
         "qbr-generator",
         "revenue-intelligence"
       ],
       "rpcs": [
         "compute_pipeline_inspection",
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "buying_committee_members",
         "clients",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "qbr_reports",
+        "rate_limit_logs",
         "salespeople",
         "tasks",
         "user_roles"
@@ -6273,7 +6874,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAccountTiers",
@@ -6282,6 +6883,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCustomerHealthV2",
@@ -6366,12 +6971,17 @@
         "customer-success-360",
         "expansion-detector",
         "helpdesk-sync",
+        "ip-gate",
         "onboarding-launcher",
         "qbr-scheduler",
         "renewal-automation"
       ],
       "rpcs": [
         "compute_customer_health_v2",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
@@ -6379,9 +6989,13 @@
         "access_denied_logs",
         "accounts",
         "active_sessions",
+        "blocked_ips",
         "expansion_playbooks",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "product_usage_events",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -6396,7 +7010,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 218,
+      "arquivos_lidos": 222,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -6433,6 +7047,10 @@
         {
           "nome": "useChallengesWithProgress",
           "arquivo": "src/hooks/gamification/useWeeklyChallenges.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClaimChallengeReward",
@@ -6533,6 +7151,10 @@
         {
           "nome": "useFuturisticRanking",
           "arquivo": "src/hooks/gamification/useFuturisticRanking.ts"
+        },
+        {
+          "nome": "useGamificationSafe",
+          "arquivo": "src/contexts/GamificationContext.tsx"
         },
         {
           "nome": "useGamifiedProfile",
@@ -6748,6 +7370,7 @@
         "engagement-score-recompute",
         "enrich-lead",
         "generate-executive-briefing",
+        "ip-gate",
         "nlq-query",
         "notify-ranking-position",
         "revenue-forecast-ai",
@@ -6756,10 +7379,13 @@
       ],
       "rpcs": [
         "award_sale_xp",
+        "bi_vendas_por_periodo",
+        "bi_vendas_por_status",
         "calculate_daily_challenge_streak",
         "claim_daily_challenge_reward",
         "claim_streak_achievements",
         "claim_weekly_challenge_reward",
+        "fn_commission_rates_for_salespeople",
         "get_active_salespeople",
         "get_client_seasonality",
         "get_client_top_products",
@@ -6767,7 +7393,11 @@
         "get_industry_benchmark_stats",
         "get_industry_seasonality",
         "get_industry_top_products",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "log_audit_event",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "spin_prize_wheel",
         "sync_challenge_progress"
       ],
@@ -6780,6 +7410,7 @@
         "audit_logs",
         "available_spins",
         "battle_participants",
+        "blocked_ips",
         "challenge_progress",
         "client_portfolio",
         "clients",
@@ -6805,10 +7436,12 @@
         "feed_comments",
         "feed_reactions",
         "forecast_accuracy",
+        "ip_whitelist",
         "kudos",
         "lead_scores",
         "league_members",
         "leagues",
+        "login_attempts",
         "mood_entries",
         "notification_preferences",
         "notifications",
@@ -6819,6 +7452,7 @@
         "quota_attainment_predictions",
         "rank_change_notifications",
         "ranking_notifications",
+        "rate_limit_logs",
         "sales",
         "sales_battles",
         "sales_enablement_assets",
@@ -6872,11 +7506,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 37,
+      "arquivos_lidos": 39,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCustomReport",
@@ -6921,18 +7559,28 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "next-best-action",
         "report-builder-execute"
       ],
       "rpcs": [
-        "get_dashboard_kpis"
+        "fn_commission_rates_for_salespeople",
+        "get_dashboard_kpis",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "custom_reports",
         "dashboard_layouts",
         "error_logs",
+        "ip_whitelist",
+        "login_attempts",
         "quota_attainment_predictions",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
@@ -6981,7 +7629,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 218,
+      "arquivos_lidos": 222,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7018,6 +7666,10 @@
         {
           "nome": "useChallengesWithProgress",
           "arquivo": "src/hooks/gamification/useWeeklyChallenges.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClaimChallengeReward",
@@ -7118,6 +7770,10 @@
         {
           "nome": "useFuturisticRanking",
           "arquivo": "src/hooks/gamification/useFuturisticRanking.ts"
+        },
+        {
+          "nome": "useGamificationSafe",
+          "arquivo": "src/contexts/GamificationContext.tsx"
         },
         {
           "nome": "useGamifiedProfile",
@@ -7333,6 +7989,7 @@
         "engagement-score-recompute",
         "enrich-lead",
         "generate-executive-briefing",
+        "ip-gate",
         "nlq-query",
         "notify-ranking-position",
         "revenue-forecast-ai",
@@ -7341,10 +7998,13 @@
       ],
       "rpcs": [
         "award_sale_xp",
+        "bi_vendas_por_periodo",
+        "bi_vendas_por_status",
         "calculate_daily_challenge_streak",
         "claim_daily_challenge_reward",
         "claim_streak_achievements",
         "claim_weekly_challenge_reward",
+        "fn_commission_rates_for_salespeople",
         "get_active_salespeople",
         "get_client_seasonality",
         "get_client_top_products",
@@ -7352,7 +8012,11 @@
         "get_industry_benchmark_stats",
         "get_industry_seasonality",
         "get_industry_top_products",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "log_audit_event",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "spin_prize_wheel",
         "sync_challenge_progress"
       ],
@@ -7365,6 +8029,7 @@
         "audit_logs",
         "available_spins",
         "battle_participants",
+        "blocked_ips",
         "challenge_progress",
         "client_portfolio",
         "clients",
@@ -7390,10 +8055,12 @@
         "feed_comments",
         "feed_reactions",
         "forecast_accuracy",
+        "ip_whitelist",
         "kudos",
         "lead_scores",
         "league_members",
         "leagues",
+        "login_attempts",
         "mood_entries",
         "notification_preferences",
         "notifications",
@@ -7404,6 +8071,7 @@
         "quota_attainment_predictions",
         "rank_change_notifications",
         "ranking_notifications",
+        "rate_limit_logs",
         "sales",
         "sales_battles",
         "sales_enablement_assets",
@@ -7502,7 +8170,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 186,
+      "arquivos_lidos": 188,
       "hooks": [
         {
           "nome": "useActiveSalespeople",
@@ -7539,6 +8207,10 @@
         {
           "nome": "useCalculateDealRisk",
           "arquivo": "src/hooks/deal-workspace/useDealRiskSignals.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCommitteeInsights",
@@ -7876,6 +8548,7 @@
         "export-winloss-pdf",
         "extract-committee-from-call",
         "extract-deal-stakeholders",
+        "ip-gate",
         "mine-win-loss-patterns",
         "recompute-stage-baselines",
         "semantic-index-entity",
@@ -7885,11 +8558,16 @@
       "rpcs": [
         "calculate_deal_risk_score",
         "create_winloss_webhook_subscription",
-        "mark_entity_for_reindex"
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "mark_entity_for_reindex",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
         "ai_sales_insights",
+        "blocked_ips",
         "buying_committee",
         "call_insights",
         "committee_coverage_history",
@@ -7903,8 +8581,11 @@
         "deal_stage_transitions",
         "deal_stakeholders",
         "deal_velocity_alerts",
+        "ip_whitelist",
+        "login_attempts",
         "mql_qualifications",
         "pipeline_inspections",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salespeople_public",
@@ -7935,17 +8616,12 @@
       "componente": "DealsEsquecidos",
       "arquivo": "src/pages/DealsEsquecidos.tsx",
       "protegida": true,
-      "acesso": "autenticado",
+      "acesso": "admin_ou_gestor",
       "redireciona": null,
       "menu": [
         {
           "rotulo": "Deals Esquecidos",
-          "perfil": "closer",
-          "grupo": "CRM"
-        },
-        {
-          "rotulo": "Deals Esquecidos",
-          "perfil": "sdr",
+          "perfil": "gestao",
           "grupo": "CRM"
         }
       ],
@@ -8033,7 +8709,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8042,6 +8718,10 @@
         {
           "nome": "useChallengesWithProgress",
           "arquivo": "src/hooks/gamification/useWeeklyChallenges.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClaimChallengeReward",
@@ -8077,15 +8757,25 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
         "claim_weekly_challenge_reward",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "sync_challenge_progress"
       ],
       "tabelas": [
         "achievements",
         "app_config",
+        "blocked_ips",
         "challenge_progress",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "salesperson_xp",
         "user_roles",
@@ -8119,7 +8809,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 10,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8128,6 +8818,10 @@
         {
           "nome": "useCheckAndAwardStreakMilestone",
           "arquivo": "src/hooks/gamification/useDailyStreakAchievements.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCurrentStreak",
@@ -8148,18 +8842,27 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "rotate-daily-challenges"
       ],
       "rpcs": [
         "calculate_daily_challenge_streak",
         "claim_daily_challenge_reward",
         "claim_streak_achievements",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "sync_challenge_progress"
       ],
       "tabelas": [
+        "blocked_ips",
         "daily_challenge_progress",
         "daily_challenges",
         "daily_streak_achievements",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -8210,11 +8913,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useEmailTracking",
@@ -8234,10 +8941,21 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "email_tracking_events",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -8286,11 +9004,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 11,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -8315,15 +9037,24 @@
       ],
       "buckets": [],
       "edges": [
-        "account-engagement-aggregator"
+        "account-engagement-aggregator",
+        "ip-gate"
       ],
       "rpcs": [
         "get_account_engagement_summary",
-        "get_top_accounts"
+        "get_top_accounts",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "account_contacts",
         "accounts",
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -8338,7 +9069,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 11,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAccount",
@@ -8357,6 +9088,10 @@
           "arquivo": "src/contexts/AuthContext.tsx"
         },
         {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
@@ -8371,16 +9106,25 @@
       ],
       "buckets": [],
       "edges": [
-        "account-engagement-aggregator"
+        "account-engagement-aggregator",
+        "ip-gate"
       ],
       "rpcs": [
         "get_account_engagement_summary",
-        "get_top_accounts"
+        "get_top_accounts",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "account_contacts",
         "accounts",
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "product_usage_events",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -8473,7 +9217,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 18,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8486,6 +9230,10 @@
         {
           "nome": "useCallSession",
           "arquivo": "src/hooks/dialer/useClickToCall.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateQueue",
@@ -8559,21 +9307,30 @@
       "buckets": [],
       "edges": [
         "dialer-queue-builder",
+        "ip-gate",
         "twilio-click-to-call"
       ],
       "rpcs": [
         "get_dialer_queue_stats",
         "has_phone_consent",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "next_dialer_item",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "register_voice_recording_consent",
         "revoke_voice_recording_consent"
       ],
       "tabelas": [
         "account_contacts",
+        "blocked_ips",
         "call_logs",
         "channel_credentials",
         "dialer_queue_items",
         "dialer_queues",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "twilio_call_sessions",
@@ -8644,7 +9401,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 15,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8653,6 +9410,10 @@
         {
           "nome": "useCancelScheduledSend",
           "arquivo": "src/hooks/sequences/useSendTimeOptimization.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useGlobalSendTimeStats",
@@ -8685,14 +9446,23 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "schedule-optimal-send",
         "send-time-optimizer"
       ],
       "rpcs": [
-        "get_global_send_time_stats"
+        "get_global_send_time_stats",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "contact_best_send_window",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "scheduled_sends",
         "send_time_profiles",
@@ -8800,11 +9570,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateFeatureFlag",
@@ -8836,10 +9610,21 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -8859,7 +9644,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 24,
+      "arquivos_lidos": 26,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8868,6 +9653,10 @@
         {
           "nome": "useBIDossierExport",
           "arquivo": "src/hooks/bi/useBIDossierExport.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClientBI",
@@ -8903,16 +9692,27 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "bi_benchmark_do_ramo",
+        "bi_empresas_do_ramo",
+        "bi_sazonalidade_do_ramo",
+        "bi_top_produtos_do_ramo",
         "get_client_seasonality",
         "get_client_top_products",
-        "get_industry_benchmark_stats",
-        "get_industry_seasonality",
-        "get_industry_top_products"
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "clients",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -8942,11 +9742,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 22,
+      "arquivos_lidos": 24,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useFollowUpAuditLogs",
@@ -8978,13 +9782,24 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "follow_up_audit_logs",
         "follow_up_audit_view",
         "follow_up_settings",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "stage_probabilities",
@@ -9186,11 +10001,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCollectibleBadges",
@@ -9206,10 +10025,21 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "collectible_badges",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "salesperson_badges"
       ],
@@ -9230,11 +10060,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 10,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -9254,14 +10088,24 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "mark_all_notifications_read",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "send_notification"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "notifications",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "stage_inactivity_rules"
@@ -9374,7 +10218,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 7,
+      "arquivos_lidos": 9,
       "hooks": [
         {
           "nome": "useLogAuditEvent",
@@ -9580,11 +10424,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 31,
+      "arquivos_lidos": 33,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClientKanban",
@@ -9641,19 +10489,30 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "process-race-event",
         "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "merge_clients",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "update_client_portfolio_status"
       ],
       "tabelas": [
+        "blocked_ips",
         "circuit_breaker_events",
         "client_portfolio",
         "clients",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_with_markup",
@@ -9678,11 +10537,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 11,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateRoutingRule",
@@ -9722,11 +10585,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
         "lead_assignments",
         "lead_routing_rules",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "user_roles"
       ],
@@ -9855,7 +10729,7 @@
           "rotulo": "Metas Atuais"
         }
       ],
-      "arquivos_lidos": 19,
+      "arquivos_lidos": 22,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -9864,6 +10738,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useGoalsDashboard",
@@ -9879,11 +10757,23 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "app_config",
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "quota_attainment_predictions",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
@@ -9907,7 +10797,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -9940,6 +10830,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClients",
@@ -9980,18 +10874,29 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
-        "merge_clients"
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "merge_clients",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "achievements",
         "activities",
         "activity_goals",
         "app_config",
+        "blocked_ips",
         "clients",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
@@ -10045,7 +10950,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 24,
+      "arquivos_lidos": 26,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10054,6 +10959,10 @@
         {
           "nome": "useBriefingHistory",
           "arquivo": "src/hooks/assistant/useBriefingHistory.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useEligibleBonuses",
@@ -10094,20 +11003,29 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "personal-assistant-stream"
       ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "refresh_session",
         "validate_session"
       ],
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
+        "blocked_ips",
         "commission_bonuses",
         "competitive_ranking",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "personal_assistant_briefings",
         "personal_assistant_nudges",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_streaks",
@@ -10271,7 +11189,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 26,
+      "arquivos_lidos": 28,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10288,6 +11206,10 @@
         {
           "nome": "useChannelStats",
           "arquivo": "src/hooks/useMultichannel.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useComposeEmail",
@@ -10341,15 +11263,25 @@
       "buckets": [],
       "edges": [
         "ai-email-composer",
+        "ip-gate",
         "send-multichannel-message",
         "send-transactional-email"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "channel_credentials",
         "channel_interactions",
+        "ip_whitelist",
+        "login_attempts",
         "message_templates",
         "outbound_messages",
+        "rate_limit_logs",
         "salespeople",
         "tabela"
       ],
@@ -10374,7 +11306,7 @@
           "rotulo": "Notificações"
         }
       ],
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 40,
       "hooks": [
         {
           "nome": "useArchiveNotification",
@@ -10391,6 +11323,10 @@
         {
           "nome": "useCelebrationEffects",
           "arquivo": "src/hooks/useCelebrationEffects.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateNotificationPreference",
@@ -10467,20 +11403,30 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "push-subscribe",
         "sdr-consecutive-alerts",
         "send-alert-notifications"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "mark_all_notifications_read",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "send_notification"
       ],
       "tabelas": [
+        "blocked_ips",
         "error_logs",
+        "ip_whitelist",
+        "login_attempts",
         "notification_preferences",
         "notifications",
+        "rate_limit_logs",
         "sale_notifications_audit",
-        "sales",
         "sales_goals",
         "salespeople",
         "sdr_alert_history",
@@ -10603,7 +11549,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 34,
+      "arquivos_lidos": 40,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10616,6 +11562,10 @@
         {
           "nome": "useCadenceSteps",
           "arquivo": "src/hooks/cadences/useCadenceQueries.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useConvertQuoteToSale",
@@ -10646,12 +11596,28 @@
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
         {
+          "nome": "useOverrideQuoteApprovalFreeEmail",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "useQuoteApprovalEvidences",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
           "nome": "useQuotes",
           "arquivo": "src/hooks/useQuotes.ts"
         },
         {
           "nome": "useQuoteSummary",
           "arquivo": "src/hooks/useQuotes.ts"
+        },
+        {
+          "nome": "useRegisterQuoteClientApproval",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
         {
           "nome": "useRegrasDoOrcamento",
@@ -10664,36 +11630,56 @@
         {
           "nome": "useUpdateQuoteStatus",
           "arquivo": "src/hooks/useQuotes.ts"
+        },
+        {
+          "nome": "useUploadQuoteApprovalEvidence",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         }
       ],
       "buckets": [
         "quote-pdfs"
       ],
       "edges": [
+        "ip-gate",
         "notify-quote-conversion",
         "send-quote-to-client"
       ],
       "rpcs": [
+        "arquivar_cadencia",
+        "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "fn_convert_quote_to_sale",
-        "get_auto_paused_count"
+        "get_auto_paused_count",
+        "get_user_permissions",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "override_quote_approval_free_email",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
+        "register_quote_client_approval"
       ],
       "tabelas": [
+        "blocked_ips",
         "cadence_ab_assignments",
         "cadence_ab_tests",
         "cadence_funnel_rules",
         "cadence_steps",
         "cadence_tasks",
         "cadences",
+        "ip_whitelist",
+        "login_attempts",
         "price_protection_rules",
         "pricing_rules",
         "products",
         "prospect_cadences",
+        "quote_client_approval_evidence",
         "quotes",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "tabela",
-        "teams"
+        "teams",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -10722,11 +11708,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 14,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCollectibleBadges",
@@ -10745,6 +11735,10 @@
           "arquivo": "src/hooks/gamification/useMeuHistoricoDeLiga.ts"
         },
         {
+          "nome": "useSalespersonXP",
+          "arquivo": "src/hooks/gamification/useSalespersonXP.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -10754,20 +11748,33 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "update_own_profile"
       ],
       "tabelas": [
+        "app_config",
+        "blocked_ips",
         "collectible_badges",
+        "ip_whitelist",
         "kudos",
         "league_history",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_streaks",
         "salespeople",
         "salesperson_badges",
         "salesperson_leagues",
-        "weekly_matchups"
+        "salesperson_xp",
+        "weekly_matchups",
+        "xp_history"
       ],
       "imports_quebrados": []
     },
@@ -10826,7 +11833,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 76,
       "hooks": [
         {
           "nome": "useActiveCadencesBySaleIds",
@@ -10980,8 +11987,10 @@
         "predictive-scoring-explain"
       ],
       "rpcs": [
+        "arquivar_cadencia",
         "bulk_transition_sale_status",
         "bulk_update_deal_stages",
+        "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "get_auto_paused_count",
         "get_current_salesperson_id",
@@ -11166,6 +12175,8 @@
       "buckets": [],
       "edges": [],
       "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
         "route_unassigned_client_portfolio",
         "update_client_portfolio_status"
       ],
@@ -11279,11 +12290,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 25,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateProduct",
@@ -11327,11 +12342,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "product_stock_log",
         "products",
+        "rate_limit_logs",
         "salespeople",
         "stock_movements",
         "user_roles"
@@ -11363,7 +12389,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 34,
+      "arquivos_lidos": 36,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11376,6 +12402,10 @@
         {
           "nome": "useChampionsHistory",
           "arquivo": "src/hooks/race/useChampionsHistory.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCurrentStreak",
@@ -11444,21 +12474,30 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "next-best-action"
       ],
       "rpcs": [
         "calculate_daily_challenge_streak",
-        "claim_streak_achievements"
+        "claim_streak_achievements",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "daily_streak_achievements",
         "error_logs",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "page_analytics",
         "race_cars",
         "race_leaderboard_view",
         "race_seasons",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "user_roles"
@@ -11480,11 +12519,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -11504,12 +12547,23 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "race_cars",
         "race_leaderboard_view",
         "race_seasons",
+        "rate_limit_logs",
         "sales",
         "salespeople"
       ],
@@ -11524,7 +12578,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 151,
+      "arquivos_lidos": 153,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11541,6 +12595,10 @@
         {
           "nome": "useChampionsHistory",
           "arquivo": "src/hooks/race/useChampionsHistory.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCountUp",
@@ -11718,14 +12776,22 @@
       "buckets": [],
       "edges": [
         "collect-race-powerup",
+        "ip-gate",
         "race-commentary",
         "start-race-season"
       ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "register_race_daily_checkin"
       ],
       "tabelas": [
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "page_analytics",
         "race_badges",
         "race_cars",
@@ -11742,6 +12808,7 @@
         "race_teams",
         "race_user_daily_checkins",
         "race_user_preferences",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "user_roles"
@@ -11757,11 +12824,15 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -11785,13 +12856,23 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "unlock_race_item"
       ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "race_cars",
         "race_unlocks",
+        "rate_limit_logs",
         "salespeople"
       ],
       "imports_quebrados": []
@@ -11805,7 +12886,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 151,
+      "arquivos_lidos": 153,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11822,6 +12903,10 @@
         {
           "nome": "useChampionsHistory",
           "arquivo": "src/hooks/race/useChampionsHistory.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCountUp",
@@ -11999,14 +13084,22 @@
       "buckets": [],
       "edges": [
         "collect-race-powerup",
+        "ip-gate",
         "race-commentary",
         "start-race-season"
       ],
       "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "register_race_daily_checkin"
       ],
       "tabelas": [
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "page_analytics",
         "race_badges",
         "race_cars",
@@ -12023,6 +13116,7 @@
         "race_teams",
         "race_user_daily_checkins",
         "race_user_preferences",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "user_roles"
@@ -12038,7 +13132,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 3,
+      "arquivos_lidos": 4,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -12063,7 +13157,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 138,
+      "arquivos_lidos": 141,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12076,6 +13170,10 @@
         {
           "nome": "useChampionsHistory",
           "arquivo": "src/hooks/race/useChampionsHistory.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCountUp",
@@ -12204,16 +13302,29 @@
         {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTrackConditions",
+          "arquivo": "src/hooks/race/useTrackConditions.ts"
         }
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "race-commentary",
         "start-race-season"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "feature_flags",
+        "ip_whitelist",
+        "login_attempts",
         "page_analytics",
         "race_badges",
         "race_cars",
@@ -12228,6 +13339,7 @@
         "race_teams",
         "race_user_daily_checkins",
         "race_user_preferences",
+        "rate_limit_logs",
         "sales",
         "salespeople"
       ],
@@ -12258,7 +13370,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 20,
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -12310,7 +13422,9 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "fn_activity_counts_by_salesperson"
+      ],
       "tabelas": [
         "activities",
         "salespeople"
@@ -12706,11 +13820,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 10,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -12722,13 +13840,23 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
-        "get_active_salespeople"
+        "get_active_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "daily_metrics",
+        "ip_whitelist",
+        "login_attempts",
         "notification_preferences",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople"
@@ -12778,11 +13906,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCohortAnalyses",
@@ -12814,13 +13946,23 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "ip-gate"
+      ],
       "rpcs": [
-        "compute_cohort_retention"
+        "compute_cohort_retention",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "clients",
         "cohort_analyses",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople"
       ],
@@ -12872,7 +14014,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 30,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12881,6 +14023,10 @@
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCountUp",
@@ -12912,11 +14058,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "monthly_sales_summary",
         "page_analytics",
+        "rate_limit_logs",
         "sales_with_markup",
         "salespeople",
         "salespeople_public",
@@ -13013,7 +14170,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 98,
       "hooks": [
         {
           "nome": "useAcknowledgeQuotaAlert",
@@ -13038,6 +14195,10 @@
         {
           "nome": "useBuyingCommittee",
           "arquivo": "src/hooks/revenue/useRevenueIntelligenceHub.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useComputeAccuracy",
@@ -13222,6 +14383,7 @@
         "forecast-narrative",
         "generate-executive-briefing",
         "generate-revenue-forecast",
+        "ip-gate",
         "mine-win-loss-patterns",
         "pipeline-pulse-aggregator",
         "predict-quota-attainment",
@@ -13231,9 +14393,14 @@
       ],
       "rpcs": [
         "compute_pipeline_inspection",
-        "get_user_permissions"
+        "get_user_permissions",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
         "buying_committee_members",
         "conversation_analyses",
         "deal_health_history",
@@ -13244,13 +14411,16 @@
         "forecast_accuracy",
         "forecast_confidence_scores",
         "forecast_deal_contributions",
+        "ip_whitelist",
         "lead_assignments",
         "lead_routing_rules",
+        "login_attempts",
         "qbr_reports",
         "quota_attainment_actions",
         "quota_attainment_alerts",
         "quota_attainment_forecasts",
         "quota_attainment_predictions",
+        "rate_limit_logs",
         "revenue_forecasts",
         "sales",
         "salespeople",
@@ -13277,11 +14447,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 11,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -13315,12 +14489,22 @@
       "buckets": [],
       "edges": [
         "analyze-pipeline-coverage",
+        "ip-gate",
         "revops-hub"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
         "pipeline_coverage_recommendations",
         "pipeline_coverage_snapshots",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salespeople_public",
@@ -13343,7 +14527,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 7,
+      "arquivos_lidos": 8,
       "hooks": [
         {
           "nome": "useCountUp",
@@ -13359,6 +14543,7 @@
       "rpcs": [],
       "tabelas": [
         "activities",
+        "app_config",
         "sales",
         "salespeople"
       ],
@@ -13384,7 +14569,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 29,
       "hooks": [
         {
           "nome": "useAllPlaybookProgress",
@@ -13405,6 +14590,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateAsset",
@@ -13469,21 +14658,31 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "process-race-event",
         "semantic-index-entity"
       ],
       "rpcs": [
         "calculate_asset_efficiency",
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "mark_all_notifications_read",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "send_notification"
       ],
       "tabelas": [
         "asset_usage_logs",
+        "blocked_ips",
         "circuit_breaker_events",
+        "ip_whitelist",
+        "login_attempts",
         "notifications",
+        "playbook_items",
         "playbook_progress",
         "playbooks",
+        "rate_limit_logs",
         "sales",
         "sales_enablement_assets",
         "sales_with_markup",
@@ -13507,7 +14706,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 81,
+      "arquivos_lidos": 85,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -13528,6 +14727,10 @@
         {
           "nome": "useCallSession",
           "arquivo": "src/hooks/dialer/useClickToCall.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClients",
@@ -13650,16 +14853,23 @@
       "edges": [
         "dialer-queue-builder",
         "enrich-lead",
+        "ip-gate",
         "publish-client-to-singu",
         "semantic-index-entity",
         "twilio-click-to-call"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
         "get_dialer_queue_stats",
         "has_phone_consent",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "log_audit_event",
         "merge_clients",
         "next_dialer_item",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "register_voice_recording_consent",
         "revoke_voice_recording_consent"
       ],
@@ -13670,6 +14880,7 @@
         "activity_goals",
         "app_config",
         "audit_logs",
+        "blocked_ips",
         "call_logs",
         "channel_credentials",
         "clients",
@@ -13677,9 +14888,12 @@
         "dialer_queue_items",
         "dialer_queues",
         "error_logs",
+        "ip_whitelist",
         "lead_scores",
+        "login_attempts",
         "notification_preferences",
         "notifications",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
@@ -13709,7 +14923,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 24,
+      "arquivos_lidos": 25,
       "hooks": [
         {
           "nome": "useAuth",
@@ -13718,6 +14932,10 @@
         {
           "nome": "useBlockedIPs",
           "arquivo": "src/hooks/useIPBlocking.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCircuitBreakerHistory",
@@ -13774,6 +14992,7 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "mfa-sms-code"
       ],
       "rpcs": [
@@ -13828,11 +15047,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useContactSendProfile",
@@ -13841,6 +15064,10 @@
         {
           "nome": "useCreateSequence",
           "arquivo": "src/hooks/sequences/useSequences.ts"
+        },
+        {
+          "nome": "useDebouncedValue",
+          "arquivo": "src/hooks/useDebouncedValue.ts"
         },
         {
           "nome": "useDeclareStepWinner",
@@ -13857,6 +15084,14 @@
         {
           "nome": "useEngagementScore",
           "arquivo": "src/hooks/engagement/useEngagementScore.ts"
+        },
+        {
+          "nome": "useEnrollableContacts",
+          "arquivo": "src/hooks/sequences/useEnrollableContacts.ts"
+        },
+        {
+          "nome": "useEnrollContacts",
+          "arquivo": "src/hooks/sequences/useEnrollContacts.ts"
         },
         {
           "nome": "useGenerateEmail",
@@ -13939,6 +15174,7 @@
       "edges": [
         "ai-email-composer",
         "engagement-score-recompute",
+        "ip-gate",
         "schedule-optimal-send",
         "send-time-optimizer",
         "sequence-ab-promote",
@@ -13947,15 +15183,24 @@
       ],
       "rpcs": [
         "declare_step_winner",
-        "get_global_send_time_stats"
+        "get_global_send_time_stats",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
+        "clients",
         "contact_best_send_window",
         "contact_engagement_score",
         "engagement_score_history",
         "engagement_score_leaderboard",
         "inbound_reply_events",
+        "ip_whitelist",
+        "login_attempts",
         "outbound_messages",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "scheduled_sends",
@@ -14045,11 +15290,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useClients",
@@ -14115,20 +15364,31 @@
       "buckets": [],
       "edges": [
         "create-stagnant-tasks",
+        "ip-gate",
         "next-best-action",
         "process-race-event",
         "publish-client-to-singu",
         "semantic-index-entity"
       ],
       "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
         "get_current_salesperson_id",
-        "merge_clients"
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "merge_clients",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "circuit_breaker_events",
         "clients",
         "error_logs",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_with_markup",
@@ -14291,9 +15551,11 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople"
+      ],
       "tabelas": [
-        "sales",
         "sales_goals",
         "salespeople",
         "team_closers",
@@ -14381,7 +15643,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 67,
       "hooks": [
         {
           "nome": "useAudio",
@@ -14404,6 +15666,10 @@
           "arquivo": "src/hooks/useCelebration.ts"
         },
         {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
           "nome": "useClients",
           "arquivo": "src/hooks/crm/useClients.ts"
         },
@@ -14418,6 +15684,10 @@
         {
           "nome": "useDebouncedValue",
           "arquivo": "src/hooks/useDebouncedValue.ts"
+        },
+        {
+          "nome": "useDeleteSale",
+          "arquivo": "src/hooks/sales/useSalesData.ts"
         },
         {
           "nome": "useEnrollInCadence",
@@ -14499,6 +15769,7 @@
       "buckets": [],
       "edges": [
         "ai-email-composer",
+        "ip-gate",
         "process-race-event",
         "publish-client-to-singu",
         "semantic-index-entity",
@@ -14506,16 +15777,25 @@
         "send-transactional-email"
       ],
       "rpcs": [
+        "arquivar_cadencia",
+        "bi_vendas_por_status",
+        "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
+        "fn_commission_rates_for_salespeople",
         "get_auto_paused_count",
         "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
         "merge_clients",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
         "update_own_sale"
       ],
       "tabelas": [
         "achievements",
         "activities",
         "activity_goals",
+        "blocked_ips",
         "cadence_ab_assignments",
         "cadence_ab_tests",
         "cadence_funnel_rules",
@@ -14524,8 +15804,11 @@
         "cadences",
         "circuit_breaker_events",
         "clients",
+        "ip_whitelist",
+        "login_attempts",
         "products",
         "prospect_cadences",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_with_markup",
@@ -14563,7 +15846,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14578,12 +15861,20 @@
           "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts"
         },
         {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
           "nome": "useClientsNeedingContact",
           "arquivo": "src/hooks/useClientsNeedingContact.ts"
         },
         {
           "nome": "useCoachingProgress",
           "arquivo": "src/hooks/conversational/useCoachingProgress.ts"
+        },
+        {
+          "nome": "useCommissionRate",
+          "arquivo": "src/hooks/sales/useCommissionRate.ts"
         },
         {
           "nome": "useCompleteTask",
@@ -14644,21 +15935,32 @@
       ],
       "buckets": [],
       "edges": [
+        "ip-gate",
         "next-best-action",
         "personal-assistant-stream"
       ],
       "rpcs": [
         "award_bonus_if_eligible",
         "coaching_progress_by_salesperson",
-        "get_current_salesperson_id"
+        "fn_commission_rate_for",
+        "fn_commission_rates_for_salespeople",
+        "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "clients",
         "commission_bonuses",
         "competitive_ranking",
         "error_logs",
+        "ip_whitelist",
+        "login_attempts",
         "personal_assistant_nudges",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "sales_streaks",
@@ -14687,7 +15989,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAudio",
@@ -14702,6 +16004,10 @@
           "arquivo": "src/hooks/useCelebration.ts"
         },
         {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
           "nome": "useCountUp",
           "arquivo": "src/hooks/useCountUp.ts"
         },
@@ -14712,6 +16018,10 @@
         {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useInviteUser",
+          "arquivo": "src/hooks/admin/useInviteUser.ts"
         },
         {
           "nome": "useLeagues",
@@ -14744,23 +16054,41 @@
         {
           "nome": "useUnsavedDialogGuard",
           "arquivo": "src/hooks/useUnsavedDialogGuard.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
       "edges": [
+        "admin-invite-user",
+        "ip-gate",
         "notify-ranking-position"
       ],
-      "rpcs": [],
+      "rpcs": [
+        "bi_vendas_por_status",
+        "fn_commission_rates_for_salespeople",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
         "achievements",
         "app_config",
+        "blocked_ips",
+        "ip_whitelist",
         "league_members",
         "leagues",
+        "login_attempts",
         "ranking_notifications",
+        "rate_limit_logs",
         "sales",
         "sales_goals",
         "salespeople",
         "salesperson_xp",
+        "user_roles",
         "xp_history"
       ],
       "imports_quebrados": []
@@ -14790,11 +16118,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -14810,11 +16142,22 @@
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "blocked_ips",
         "feed_comments",
         "feed_reactions",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "victory_feed"
       ],
@@ -14835,11 +16178,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useCreateWebhook",
@@ -14897,12 +16244,21 @@
       "buckets": [],
       "edges": [
         "dispatch-webhook",
+        "ip-gate",
         "stress-test-contracts"
       ],
       "rpcs": [
-        "get_user_permissions"
+        "get_user_permissions",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "salespeople",
         "teams",
         "user_roles",
@@ -14928,7 +16284,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 138,
+      "arquivos_lidos": 140,
       "hooks": [
         {
           "nome": "useActiveSalespeople",
@@ -14949,6 +16305,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
           "nome": "useDealTimeline",
@@ -15184,19 +16544,28 @@
         "analyze-win-loss",
         "detect-winloss-at-risk",
         "export-winloss-pdf",
+        "ip-gate",
         "mine-win-loss-patterns",
         "winloss-webhook-replay",
         "winloss-webhook-replay-batch"
       ],
       "rpcs": [
-        "create_winloss_webhook_subscription"
+        "create_winloss_webhook_subscription",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "activities",
+        "blocked_ips",
         "call_insights",
         "deal_chat_history",
         "deal_outcomes",
         "deal_stage_history",
+        "ip_whitelist",
+        "login_attempts",
+        "rate_limit_logs",
         "sales",
         "salespeople",
         "salespeople_public",
@@ -15745,6 +17114,12 @@
         "/sales-enablement"
       ]
     },
+    "useArchiveCadence": {
+      "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
     "useArchiveNotification": {
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
@@ -16205,6 +17580,12 @@
         "/cadencias-orcamentos"
       ]
     },
+    "useCadenceVersions": {
+      "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
     "useCadences": {
       "arquivo": "src/hooks/useCadences.ts",
       "urls": [
@@ -16422,6 +17803,100 @@
       "arquivo": "src/hooks/gamification/useDailyStreakAchievements.ts",
       "urls": [
         "/desafios-diarios"
+      ]
+    },
+    "useCheckIPStatus": {
+      "arquivo": "src/hooks/useSecurityMonitoring.ts",
+      "urls": [
+        "/abm",
+        "/acesso-negado",
+        "/admin",
+        "/admin/analise-credito",
+        "/admin/comissoes",
+        "/admin/conexoes",
+        "/admin/design-inbound",
+        "/admin/experimentos",
+        "/admin/quote-sync-inbound",
+        "/admin/race-arena",
+        "/admin/ranking-api",
+        "/admin/saude-operacional",
+        "/admin/tarefas",
+        "/admin/v4-callbacks",
+        "/admin/webhooks-dead-letters",
+        "/analytics",
+        "/analytics/win-loss",
+        "/aprovacoes",
+        "/arena",
+        "/assinatura-digital",
+        "/assistente",
+        "/atividades",
+        "/auth",
+        "/automacao-inteligente",
+        "/automacoes",
+        "/bi-closer",
+        "/bi-sdr",
+        "/bi-vendedor",
+        "/cadencias",
+        "/cadencias-orcamentos",
+        "/calendario",
+        "/clientes",
+        "/closer",
+        "/coaching-inteligente",
+        "/comissoes",
+        "/competencias",
+        "/configuracoes",
+        "/conversational-intelligence",
+        "/conversational-intelligence/insights",
+        "/customer-success",
+        "/customer-success-360",
+        "/dashboard",
+        "/dashboard-custom",
+        "/dashboard/:section",
+        "/deal-intelligence",
+        "/desafios",
+        "/desafios-diarios",
+        "/email-tracking",
+        "/engagement/abm",
+        "/engagement/abm/:accountId",
+        "/engagement/dialer",
+        "/engagement/send-time",
+        "/feature-flags",
+        "/ferramentas/bi",
+        "/follow-up",
+        "/gamificacao/badges",
+        "/gatilhos-inatividade",
+        "/kanban-clientes",
+        "/lead-routing",
+        "/metas",
+        "/metas-atividades",
+        "/meu-assistente",
+        "/multichannel",
+        "/notificacoes",
+        "/orcamentos",
+        "/perfil-gamer",
+        "/produtos",
+        "/race-arena",
+        "/race-arena/career",
+        "/race-arena/closer",
+        "/race-arena/garage",
+        "/race-arena/sdr",
+        "/race-arena/tv",
+        "/relatorios-email",
+        "/relatorios/cohort",
+        "/relatorios/vendas",
+        "/revenue-intelligence",
+        "/revops",
+        "/sales-enablement",
+        "/sdr",
+        "/seguranca",
+        "/sequences",
+        "/tarefas",
+        "/vendas",
+        "/vendedor/:id",
+        "/vendedores",
+        "/victory-feed",
+        "/webhooks",
+        "/win-loss-intelligence"
       ]
     },
     "useChurnOverdueBySeller": {
@@ -16691,6 +18166,12 @@
       "arquivo": "src/hooks/useCommissionBonuses.ts",
       "urls": [
         "/admin/premiacoes"
+      ]
+    },
+    "useCommissionRate": {
+      "arquivo": "src/hooks/sales/useCommissionRate.ts",
+      "urls": [
+        "/vendedor/:id"
       ]
     },
     "useCommissionRules": {
@@ -17507,6 +18988,7 @@
         "/conversational-intelligence/insights",
         "/deal-intelligence",
         "/ferramentas/bi",
+        "/sequences",
         "/vendas",
         "/win-loss-intelligence"
       ]
@@ -17563,12 +19045,6 @@
       "arquivo": "src/hooks/useCommissionBonusAwards.ts",
       "urls": [
         "/admin/premiacoes/auditoria"
-      ]
-    },
-    "useDeleteCadence": {
-      "arquivo": "src/hooks/useCadences.ts",
-      "urls": [
-        "/cadencias"
       ]
     },
     "useDeleteCadenceStep": {
@@ -17746,6 +19222,12 @@
         "/sla-tracking"
       ]
     },
+    "useDeleteSale": {
+      "arquivo": "src/hooks/sales/useSalesData.ts",
+      "urls": [
+        "/vendas"
+      ]
+    },
     "useDeleteScheduledReport": {
       "arquivo": "src/hooks/reporting/useScheduledReports.ts",
       "urls": [
@@ -17911,6 +19393,12 @@
         "/admin/experimentos"
       ]
     },
+    "useDuplicateCadence": {
+      "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
     "useDuplicatePlaybook": {
       "arquivo": "src/hooks/usePlaybooks.ts",
       "urls": [
@@ -17999,6 +19487,12 @@
         "/sequences"
       ]
     },
+    "useEnrollContacts": {
+      "arquivo": "src/hooks/sequences/useEnrollContacts.ts",
+      "urls": [
+        "/sequences"
+      ]
+    },
     "useEnrollInCadence": {
       "arquivo": "src/hooks/useCadences.ts",
       "urls": [
@@ -18009,6 +19503,12 @@
       "arquivo": "src/hooks/cadences/useQuoteCadences.ts",
       "urls": [
         "/orcamentos"
+      ]
+    },
+    "useEnrollableContacts": {
+      "arquivo": "src/hooks/sequences/useEnrollableContacts.ts",
+      "urls": [
+        "/sequences"
       ]
     },
     "useEnrollmentRules": {
@@ -18295,7 +19795,8 @@
     "useGamificationSafe": {
       "arquivo": "src/contexts/GamificationContext.tsx",
       "urls": [
-        "/cadencias-orcamentos"
+        "/dashboard",
+        "/dashboard/:section"
       ]
     },
     "useGamifiedProfile": {
@@ -18635,6 +20136,12 @@
       "arquivo": "src/hooks/useInventory.ts",
       "urls": [
         "/estoque"
+      ]
+    },
+    "useInviteUser": {
+      "arquivo": "src/hooks/admin/useInviteUser.ts",
+      "urls": [
+        "/vendedores"
       ]
     },
     "useJoinLeague": {
@@ -19293,6 +20800,12 @@
         "/multichannel"
       ]
     },
+    "useOverrideQuoteApprovalFreeEmail": {
+      "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
+      "urls": [
+        "/orcamentos"
+      ]
+    },
     "useOvertakeDetector": {
       "arquivo": "src/hooks/race/useOvertakeDetector.ts",
       "urls": [
@@ -19342,6 +20855,7 @@
     "usePermissions": {
       "arquivo": "src/hooks/usePermissions.ts",
       "urls": [
+        "/orcamentos",
         "/revenue-intelligence",
         "/webhooks"
       ]
@@ -19681,6 +21195,12 @@
         "/revenue-intelligence"
       ]
     },
+    "useQuoteApprovalEvidences": {
+      "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
+      "urls": [
+        "/orcamentos"
+      ]
+    },
     "useQuoteCadenceComparison": {
       "arquivo": "src/hooks/cadences/useQuoteCadenceComparison.ts",
       "urls": [
@@ -19811,6 +21331,7 @@
     "useRaceEvents": {
       "arquivo": "src/hooks/race/useRaceEvents.ts",
       "urls": [
+        "/admin/race-arena",
         "/race-arena/closer",
         "/race-arena/sdr",
         "/race-arena/tv"
@@ -20125,6 +21646,12 @@
         "/deal-intelligence"
       ]
     },
+    "useRegisterQuoteClientApproval": {
+      "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
+      "urls": [
+        "/orcamentos"
+      ]
+    },
     "useRegisterVoiceConsent": {
       "arquivo": "src/hooks/dialer/useVoiceConsent.ts",
       "urls": [
@@ -20312,6 +21839,12 @@
       "arquivo": "src/hooks/sales/useSalesEnablement.ts",
       "urls": [
         "/sales-enablement"
+      ]
+    },
+    "useRestoreCadence": {
+      "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
       ]
     },
     "useRestoreDeletedRecord": {
@@ -20711,6 +22244,12 @@
       "urls": [
         "/deal-intelligence",
         "/win-loss-intelligence"
+      ]
+    },
+    "useSalespersonXP": {
+      "arquivo": "src/hooks/gamification/useSalespersonXP.ts",
+      "urls": [
+        "/perfil-gamer"
       ]
     },
     "useSalvarBenchmark": {
@@ -21611,8 +23150,10 @@
     "useTrackConditions": {
       "arquivo": "src/hooks/race/useTrackConditions.ts",
       "urls": [
+        "/admin/race-arena",
         "/race-arena/closer",
-        "/race-arena/sdr"
+        "/race-arena/sdr",
+        "/race-arena/tv"
       ]
     },
     "useTrackProductUsage": {
@@ -21740,6 +23281,12 @@
     },
     "useUpdateCadence": {
       "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
+    "useUpdateCadenceRegras": {
+      "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
       "urls": [
         "/cadencias"
       ]
@@ -21992,6 +23539,12 @@
         "/conversational-intelligence/gravacoes"
       ]
     },
+    "useUploadQuoteApprovalEvidence": {
+      "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
+      "urls": [
+        "/orcamentos"
+      ]
+    },
     "useUpsellSuggestions": {
       "arquivo": "src/hooks/win-loss/useUpsellSuggestions.ts",
       "urls": [
@@ -22112,6 +23665,7 @@
         "/tarefas",
         "/vendas",
         "/vendedor/:id",
+        "/vendedores",
         "/win-loss-intelligence"
       ]
     },
@@ -22149,6 +23703,12 @@
       "arquivo": "src/hooks/admin/useV4Callbacks.ts",
       "urls": [
         "/admin/v4-callbacks"
+      ]
+    },
+    "useVarianteDoExperimento": {
+      "arquivo": "src/hooks/experiments/useExperiments.ts",
+      "urls": [
+        "/admin/experimentos"
       ]
     },
     "useVendasMacro": {

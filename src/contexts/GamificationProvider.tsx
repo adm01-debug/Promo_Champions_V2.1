@@ -48,7 +48,7 @@ export function GamificationProvider({ children }: { children: ReactNode }) {
       completeQuest: (title, description) => {
         gamifiedToast.quest(title, description);
       },
-      updateStreak: (days) => {
+      updateStreak: days => {
         if (!Number.isFinite(days) || days <= 0) return;
         gamifiedToast.streak(days);
         invalidarProgresso();

@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   LineChart,
+  Truck,
   Building2,
   Sparkles,
   FileText,
@@ -110,8 +111,11 @@ const closerMainItems: MenuItem[] = [
 const gestaoMainItems: MenuItem[] = [
   { title: 'Vendedores', url: '/vendedores', icon: Users },
   { title: 'Metas', url: '/metas', icon: Target },
+  { title: 'Alcada de desconto', url: '/admin/alcada-desconto', icon: Percent },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Relatórios', url: '/relatorios', icon: LineChart },
+  { title: 'Política de frete', url: '/politica-frete', icon: Truck },
+  { title: 'Política de prazo', url: '/politica-prazo', icon: CalendarClock },
   { title: 'Race Circuito 🏎️', url: '/race-arena', icon: Flag },
 ];
 
@@ -139,7 +143,6 @@ const sdrGroupedItems: MenuGroup[] = [
       { title: 'Kanban Clientes', url: '/kanban-clientes', icon: Columns },
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
-      { title: 'Deals Esquecidos', url: '/deals-esquecidos', icon: AlertTriangle },
       { title: 'Tarefas', url: '/tarefas', icon: Target },
       { title: 'Produtos', url: '/produtos', icon: Package },
       { title: 'Follow-up Inteligente', url: '/follow-up', icon: CalendarCheck },
@@ -236,7 +239,6 @@ const closerGroupedItems: MenuGroup[] = [
       { title: 'Kanban Clientes', url: '/kanban-clientes', icon: Columns },
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
-      { title: 'Deals Esquecidos', url: '/deals-esquecidos', icon: AlertTriangle },
       { title: 'Tarefas', url: '/tarefas', icon: Target },
       { title: 'Produtos', url: '/produtos', icon: Package },
       { title: 'Follow-up Inteligente', url: '/follow-up', icon: CalendarCheck },
@@ -343,6 +345,7 @@ const gestaoGroupedItems: MenuGroup[] = [
       { title: 'Kanban Clientes', url: '/kanban-clientes', icon: Columns },
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
+      { title: 'Deals Esquecidos', url: '/deals-esquecidos', icon: AlertTriangle },
       { title: 'Portfólio', url: '/portfolio', icon: Target },
       { title: 'Estoque', url: '/estoque', icon: Package },
       { title: 'NPS', url: '/nps', icon: MessageSquare },

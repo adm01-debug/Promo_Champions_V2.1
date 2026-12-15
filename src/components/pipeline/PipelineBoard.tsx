@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useBoardDeals } from './useBoardDeals';
 import { cn } from '@/lib/utils';
-import { MotivoDePerdaDialog } from './MotivoDePerdaDialog';
 
 import { DndContext, DragOverlay, closestCorners } from '@dnd-kit/core';
 import { useBoardInteractions } from './useBoardInteractions';
@@ -23,6 +22,7 @@ import { DealCard } from './DealCard';
 import { BulkSelectionBar, SelectionToggleButton } from './BulkSelectionControls';
 import { useBulkSelection } from '@/hooks/useBulkTransitionSales';
 import { useMotivoDePerda } from '@/hooks/useMotivoDePerda';
+import { MotivoDePerdaUnico } from './MotivoDePerdaUnico';
 import { BoardShortcut } from './BoardShortcut';
 import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -399,9 +399,10 @@ export const PipelineBoard = () => {
         </DndContext>
 
         {/* Única entrada de sales.loss_reason / competitor_name no sistema.
-            Abre depois da transição, então fechar sem responder não trava nada. */}
-        <MotivoDePerdaDialog
-          negocio={perdaPendente}
+            Abre depois da transição, então fechar sem responder não trava nada.
+            O lote do kanban usa o mesmo diálogo antes de mover (D026). */}
+        <MotivoDePerdaUnico
+          perda={perdaPendente}
           onFechar={() => setPerdaPendente(null)}
         />
       </div>

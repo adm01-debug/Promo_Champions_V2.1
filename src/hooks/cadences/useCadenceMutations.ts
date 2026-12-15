@@ -65,21 +65,54 @@ export function useUpdateCadence() {
   });
 }
 
-export function useDeleteCadence() {
+export function useArchiveCadence() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ cadenceId, motivo }: { cadenceId: string; motivo?: string }) => {
+      // Arquivar e nao excluir: o historico do lead (prospect_cadences, tasks e
+      // cadence_versions) depende da cadencia viva — excluir apagava o passado.
+      const { data, error } = await supabase.rpc('arquivar_cadencia', {
+        _cadence_id: cadenceId,
+        _motivo: motivo ?? undefined,
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cadences'] });
+      queryClient.invalidateQueries({ queryKey: ['cadence-steps'] });
+      toast.success('Cadência arquivada. O histórico continua intacto.');
+    },
+    onError: error => {
+      toast.error('Erro ao arquivar cadência');
+      if (import.meta.env.DEV) {
+        console.error(error);
+      }
+    },
+  });
+}
+
+export function useRestoreCadence() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (cadenceId: string) => {
-      const { error } = await supabase.from('cadences').delete().eq('id', cadenceId);
+      const { data, error } = await supabase.rpc('devolver_cadencia_ao_uso', {
+        _cadence_id: cadenceId,
+      });
 
       if (error) throw error;
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cadences'] });
-      toast.success('Cadência excluída!');
+      queryClient.invalidateQueries({ queryKey: ['cadence-steps'] });
+      toast.success('Cadência devolvida ao catálogo.');
     },
     onError: error => {
-      toast.error('Erro ao excluir cadência');
+      toast.error('Erro ao devolver a cadência');
       if (import.meta.env.DEV) {
         console.error(error);
       }
@@ -102,6 +135,9 @@ export function useCreateCadenceStep() {
       needs_approval?: boolean;
       task_type?: 'manual' | 'automatic';
       singu_variables?: Json;
+      ancora?: 'depois_do_envio' | 'antes_do_vencimento';
+      dias_uteis?: number | null;
+      horas_uteis?: number | null;
     }) => {
       const { data, error } = await supabase
         .from('cadence_steps')
@@ -143,6 +179,9 @@ export function useUpdateCadenceStep() {
       needs_approval?: boolean;
       task_type?: 'manual' | 'automatic';
       singu_variables?: Json;
+      ancora?: 'depois_do_envio' | 'antes_do_vencimento';
+      dias_uteis?: number | null;
+      horas_uteis?: number | null;
     }) => {
       const { id, cadence_id: _cadence_id, ...updates } = input;
       const { data, error } = await supabase
