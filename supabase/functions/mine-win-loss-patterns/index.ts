@@ -328,7 +328,9 @@ Deno.serve(
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       );
 
-      const { caller, erro } = await decideCaller(req, admin);
+      // O SupabaseClient genérico estoura a profundidade de instanciação do TS
+      // ao casar com AdminSecretReader; o encadeamento usado é o mesmo.
+      const { caller, erro } = await decideCaller(req, admin as unknown as AdminSecretReader);
       if (erro === "unauthorized") throw new UnauthorizedError("invalid_or_expired_token");
 
       if (caller) {
