@@ -25,6 +25,16 @@ SET LOCAL session_replication_role = replica;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 
+-- A base de teste pode ja ter venda de outro vendedor no mes, o que desloca o
+-- rank. A visao do teste e public + uma camada onde sales/salespeople mostram
+-- so os 5 sinteticos desta prova (ROLLBACK desfaz tudo ao final).
+CREATE SCHEMA IF NOT EXISTS d084;
+GRANT USAGE ON SCHEMA d084 TO authenticated;
+CREATE VIEW d084.sales AS SELECT * FROM public.sales WHERE client_name LIKE 'D084 %';
+CREATE VIEW d084.salespeople AS SELECT * FROM public.salespeople WHERE email LIKE 'd084-%@exemplo.test';
+GRANT SELECT, INSERT, UPDATE, DELETE ON d084.sales, d084.salespeople TO authenticated;
+SET LOCAL search_path = d084, public, extensions;
+
 CREATE OR REPLACE FUNCTION pg_temp.assumir(p_user uuid) RETURNS void AS $f$
 BEGIN
   PERFORM set_config('request.jwt.claims',
