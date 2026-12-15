@@ -46,7 +46,7 @@ interface PublishResult {
   mirrorError?: string;
 }
 
-function normalize(raw: unknown): IncomingClient | null {
+export function normalize(raw: unknown): IncomingClient | null {
   if (raw === null || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const name = typeof r.name === "string" ? r.name.trim() : "";
@@ -73,7 +73,7 @@ function normalize(raw: unknown): IncomingClient | null {
  * cadastro inativo ou com normalizacao diferente) tem que virar aviso, nao
  * erro de lote.
  */
-async function mirrorToClients(
+export async function mirrorToClients(
   admin: SupabaseClient,
   c: IncomingClient,
 ): Promise<string | undefined> {
