@@ -49,7 +49,11 @@ const BICloser = () => {
     isLoading,
     refetch,
   } = useBICloser({ dateRange: filters.dateRange });
-  const data: Partial<BICloserData> = dadosCloser ?? {};
+  const data = dadosCloser ?? ({} as Partial<BICloserData>);
+  const previousPeriod =
+    data.previousPeriod ?? ({} as NonNullable<BICloserData['previousPeriod']>);
+  const sameLastYear =
+    data.sameLastYear ?? ({} as NonNullable<BICloserData['sameLastYear']>);
 
   return (
     <>
@@ -94,11 +98,11 @@ const BICloser = () => {
                     format="currency"
                     comparison={{
                       previousPeriod: {
-                        value: data?.previousPeriod.revenue || 0,
+                        value: previousPeriod.revenue || 0,
                         label: 'Período Anterior',
                       },
                       lastYear: {
-                        value: data?.sameLastYear.revenue || 0,
+                        value: sameLastYear.revenue || 0,
                         label: 'Mesmo Período Ano Anterior',
                       },
                       goal: { value: data?.revenueGoal || 0, label: 'Meta' },
@@ -127,7 +131,7 @@ const BICloser = () => {
                     format="currency"
                     comparison={{
                       previousPeriod: {
-                        value: data?.previousPeriod.avgTicket || 0,
+                        value: previousPeriod.avgTicket || 0,
                         label: 'Período Anterior',
                       },
                     }}
@@ -140,7 +144,7 @@ const BICloser = () => {
                     format="percent"
                     comparison={{
                       previousPeriod: {
-                        value: data?.previousPeriod.conversionRate || 0,
+                        value: previousPeriod.conversionRate || 0,
                         label: 'Período Anterior',
                       },
                     }}
@@ -150,7 +154,7 @@ const BICloser = () => {
                     title="Ranking"
                     value={`#${data?.currentRank || '-'}`}
                     icon={Trophy}
-                    variant={data && data.currentRank <= 3 ? 'success' : 'default'}
+                    variant={data && (data.currentRank ?? 999) <= 3 ? 'success' : 'default'}
                     subtitle={`de ${data?.totalClosers || 0} Closers`}
                     delay={5}
                   />
@@ -265,22 +269,22 @@ const BICloser = () => {
                 <BIComparisonCard
                   title="Faturamento"
                   currentValue={data?.totalRevenue || 0}
-                  previousValue={data?.previousPeriod.revenue || 0}
-                  lastYearValue={data?.sameLastYear.revenue || 0}
+                  previousValue={previousPeriod.revenue || 0}
+                  lastYearValue={sameLastYear.revenue || 0}
                   format="currency"
                 />
                 <BIComparisonCard
                   title="Deals Fechados"
                   currentValue={data?.completedDeals || 0}
-                  previousValue={data?.previousPeriod.deals || 0}
-                  lastYearValue={data?.sameLastYear.deals || 0}
+                  previousValue={previousPeriod.deals || 0}
+                  lastYearValue={sameLastYear.deals || 0}
                   format="number"
                 />
                 <BIComparisonCard
                   title="Taxa de Conversão"
                   currentValue={data?.conversionRate || 0}
-                  previousValue={data?.previousPeriod.conversionRate || 0}
-                  lastYearValue={data?.sameLastYear.conversionRate || 0}
+                  previousValue={previousPeriod.conversionRate || 0}
+                  lastYearValue={sameLastYear.conversionRate || 0}
                   format="percent"
                 />
               </div>
