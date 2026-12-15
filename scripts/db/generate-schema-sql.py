@@ -95,17 +95,21 @@ for c in cols:
     tab.setdefault((c['sch'],c['tbl']),[]).append('"%s" %s'%(c['col'],t))
 cons=q("""select n.nspname as sch, c.relname as tbl, con.conname as nome, con.contype as tp,
   pg_get_constraintdef(con.oid) as def,
-  (select count(*) from pg_attribute a where a.attrelid=con.conrelid and a.attnum=any(con.conkey) and a.attnum>0) > 0
-    and (select count(*) from pg_attribute a where a.attrelid=con.conrelid and a.attnum=any(con.conkey)) = 1
-    and exists (select 1 from pg_attribute a where a.attrelid=con.conrelid and a.attnum=any(con.conkey) and a.attnotnull
-                and exists (select 1 from pg_constraint k where k.conrelid=con.conrelid and k.contype='p' and k.conname=con.conname))
-    and false as _unused
+  exists (select 1 from pg_attribute a
+          where a.attrelid=con.conrelid and a.attnum=any(con.conkey)
+            and exists (select 1 from pg_constraint k where k.conrelid=con.conrelid
+                        and k.contype='p' and k.conname=con.conname)) as pk_na_coluna,
+  case when con.contype='p' then array_to_string(con.conkey, ',') else '' end as keys_pk
 from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace
 where n.nspname in ('public','private') and con.contype in ('c','f','p','u','x') order by 1,2,3""")
+pk_composta = {(c['sch'],c['tbl']): c['keys_pk'] for c in cons if c['tp']=='p' and len(c['keys_pk'].split(','))>1}
+for (sch,tbl),cc in tab.items():
+    if (sch,tbl) in pk_composta: cc.append('PRIMARY KEY (%s)'%', '.join('"%s"'%c['col'] for c in cc if str(c.get('attnum')) in pk_composta[(sch,tbl)].split(',')))
+    elif len([c for c in cc if 'primary key' in c])>1: cc[:] = [c for c in cc if 'primary key' not in c]
 ct={}; cfk=[]
 for c in cons:
     if c['tp']=='f': cfk.append(c)
-    elif c['tp']=='p' and c['embutida']: pass  # PK ja emitida como constraint de coluna na secao 4
+    elif c['tp']=='p' and c['pk_na_coluna']: pass  # PK ja emitida como constraint de coluna na secao 4
     else: ct.setdefault((c['sch'],c['tbl']),[]).append(c)
 A("\n-- ==========================================================\n-- 4. TABELAS (%d)\n-- ==========================================================\n"%len(tab))
 for (sch,tbl),cc in tab.items(): A('CREATE TABLE IF NOT EXISTS %s.%s (\n    %s\n);\n'%(sch,tbl,',\n    '.join(cc)))
