@@ -69,6 +69,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_supply_outbox_personalizacao | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_personalizacao |
 | trg_supply_outbox_produto_sku | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_produto_sku |
 
 

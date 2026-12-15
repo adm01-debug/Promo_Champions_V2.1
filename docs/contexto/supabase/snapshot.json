@@ -3334,6 +3334,123 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quote_id",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "percentual_pedido",
+        "nullable": true,
+        "position": 17,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "percentual_concedido",
+        "nullable": true,
+        "position": 18,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": "Alcada do vendedor no momento do pedido - congela o parametro usado na decisao.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alcada_percentual",
+        "nullable": true,
+        "position": 19,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alcada_origem",
+        "nullable": true,
+        "position": 20,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "custo_total",
+        "nullable": true,
+        "position": 21,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "numeric(15,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "margem_valor",
+        "nullable": true,
+        "position": 22,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "numeric(15,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "margem_percentual",
+        "nullable": true,
+        "position": 23,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "numeric(7,2)"
+      },
+      {
+        "comment": "Aviso (nao bloqueio) exibido ao Coordenador Comercial: venda abaixo de 2x o custo informado pelo Gifts.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "abaixo_de_2x_custo",
+        "nullable": true,
+        "position": 24,
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "boolean"
+      },
+      {
         "comment": "Coluna id da tabela public.approval_workflows. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -13302,6 +13419,253 @@
         "position": 9,
         "schema": "public",
         "table": "combo_tracking",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "uuid"
+      },
+      {
+        "comment": "Percentual maximo que o vendedor concede sozinho. Acima disso o orcamento trava e pede aprovacao ao Coordenador Comercial.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "percentual",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": "CURRENT_DATE",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vigencia_inicio",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vigencia_fim",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_por",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alcada_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "acao",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "percentual",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "percentual_anterior",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vigencia_inicio",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vigencia_fim",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ator_id",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "registrado_em",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
         "type": "timestamp with time zone"
       },
       {
@@ -31464,6 +31828,97 @@
         "schema": "public",
         "table": "order_items",
         "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_name",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "Tecnicas do orcamento em pares com o local: \"Laser @ Peito + Silk @ Costas\".",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tecnica",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "Locais distintos do orcamento: \"Costas + Peito\".",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "local_aplicacao",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "Pecas personalizadas (a quantidade do item), nao a soma das gravacoes.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quantidade_personalizada",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "order_items",
+        "type": "integer"
+      },
+      {
+        "comment": "Snapshot do orcamento. Quando o item nao casa, guarda os candidatos (lista).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "personalizacao",
+        "nullable": true,
+        "position": 12,
+        "schema": "public",
+        "table": "order_items",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "gifts_item_id",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "order_items",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "total_price",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "order_items",
+        "type": "numeric"
       },
       {
         "comment": "Coluna id da tabela public.order_status_events. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -63367,6 +63822,25 @@
       },
       {
         "columns": [
+          "quote_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL",
+        "name": "approval_requests_quote_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "quotes",
+        "schema": "public",
+        "table": "approval_requests",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "requester_id"
         ],
         "deferrable": false,
@@ -67143,6 +67617,130 @@
         "schema": "public",
         "table": "combo_tracking",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "criado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (criado_por) REFERENCES auth.users(id)",
+        "name": "comercial_alcada_desconto_criado_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "percentual"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (percentual >= 0::numeric AND percentual <= 100::numeric)",
+        "name": "comercial_alcada_desconto_percentual_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "comercial_alcada_desconto_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT",
+        "name": "comercial_alcada_desconto_salesperson_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "salespeople",
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "vigencia_inicio",
+          "vigencia_fim"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio)",
+        "name": "comercial_alcada_desconto_vigencia_valida",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "acao"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (acao = ANY (ARRAY['criada'::text, 'alterada'::text, 'encerrada'::text, 'exclusao_recusada'::text]))",
+        "name": "comercial_alcada_desconto_historico_acao_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "comercial_alcada_desconto_historico_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "type": "PRIMARY KEY",
         "validated": true
       },
       {
@@ -92887,6 +93485,193 @@
         "volatility": "stable"
       },
       {
+        "args": "p_percentual numeric, p_salesperson_id uuid, p_vigencia_inicio date, p_vigencia_fim date, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "fab3e55eb7d7e6b8",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_alcada_definir",
+        "owner": "postgres",
+        "returns": "comercial_alcada_desconto",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.comercial_alcada_desconto.comercial_alcada_desconto_sobreposicao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "6b17bc16864aff37",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_alcada_desconto_checa_sobreposicao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.comercial_alcada_desconto.comercial_alcada_desconto_registra"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "ae0b7978bb2aa627",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_alcada_desconto_registra",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_limite integer",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "635f425eac1c650a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_alcada_historico",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "cb6a4573f7bffb3b",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "comercial_alcada_listar",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, salesperson_id uuid, vendedor text, percentual numeric, vigencia_inicio date, vigencia_fim date, motivo text, criado_em timestamp with time zone, vigente boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_salesperson_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.comercial_desconto_avaliar",
+            "public.quotes_trava_desconto_acima_da_alcada"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Alcada vigente hoje: excecao do vendedor, senao o padrao geral, senao 10% (padrao do dono).",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "5ae225185ef3d80e",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_alcada_vigente",
+        "owner": "postgres",
+        "returns": "TABLE(percentual numeric, origem text, alcada_id uuid, vigencia_inicio date, vigencia_fim date)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "_fatos jsonb, _cond jsonb",
         "callers": {
           "code": [
@@ -92924,6 +93709,193 @@
         "volatility": "immutable"
       },
       {
+        "args": "p_quote_id uuid, p_percentual numeric, p_custo_total numeric, p_valor_original numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.comercial_desconto_avaliar_vendedor",
+            "public.comercial_desconto_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Diz se o desconto cabe na alcada do vendedor e devolve a margem (custo vem do Gifts por parametro).",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "e15232cdb61c2219",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_desconto_avaliar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_quote_id uuid, p_percentual numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Mesma avaliacao sem custo e sem margem: e o que o vendedor e o Gifts podem ver.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "b132d6a14cdde203",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "comercial_desconto_avaliar_vendedor",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_request_id uuid, p_decisao text, p_comentario text, p_margem_exibida numeric, p_percentual_concedido numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Decisao do Coordenador Comercial: sem teto, sem segundo nivel; aplica no orcamento e guarda a margem vista.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "5e848d4d1418751b",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_desconto_decidir",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_status text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "052a75fcb8058ff0",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_desconto_fila",
+        "owner": "postgres",
+        "returns": "TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_quote_id uuid, p_percentual numeric, p_justificativa text, p_custo_total numeric, p_valor_original numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.quotes_trava_desconto_acima_da_alcada"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Acima da alcada: abre pedido ao Coordenador Comercial com prazo de 2h uteis. Dentro da alcada: nada a fazer.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "dbeb8d500b700dee",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_desconto_solicitar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.comercial_desconto_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "a5cb63067165b4c2",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_desconto_workflow_id",
+        "owner": "postgres",
+        "returns": "uuid",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_fatos jsonb, _campo text",
         "callers": {
           "code": [
@@ -92959,6 +93931,71 @@
         "security_definer": false,
         "strict": false,
         "volatility": "immutable"
+      },
+      {
+        "args": "p_base timestamp with time zone, p_horas numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.comercial_desconto_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Soma horas dentro do expediente seg-sex 08:00-18:00 (America/Sao_Paulo). Usada no prazo de 2h uteis da aprovacao de desconto.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "ba9acc3fb6053b90",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_horas_uteis_somar",
+        "owner": "postgres",
+        "returns": "timestamp with time zone",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_quote_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.comercial_desconto_avaliar",
+            "public.comercial_desconto_decidir"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "b4b5bc1ff857132c",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "comercial_orcamento_valor",
+        "owner": "postgres",
+        "returns": "numeric",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "_regras jsonb, _fatos jsonb",
@@ -93770,7 +94807,9 @@
           ],
           "code_total_files": 2,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.comercial_desconto_decidir"
+          ],
           "triggers": [],
           "views": []
         },
@@ -93779,7 +94818,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "9d20e3c12561b6df",
+        "definition_sha": "71e4e0948ed292ad",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -96133,6 +97172,38 @@
         "volatility": "stable"
       },
       {
+        "args": "p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.tg_order_items_personalizacao_gifts"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Itens do orcamento do pedido que correspondem ao item da O.S.: primeiro por gifts_item_id; sem ele, por nome + quantidade + preco. Lista de 1 = certeza; 0 ou mais de 1 = vendedor decide.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "00e17aa53231509d",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_itens_do_orcamento_para_item",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -97671,6 +98742,7 @@
             "public.claim_daily_challenge_reward",
             "public.claim_streak_achievements",
             "public.claim_weekly_challenge_reward",
+            "public.comercial_desconto_solicitar",
             "public.complete_agent_run",
             "public.compute_customer_health_v2",
             "public.compute_forecast_rollup",
@@ -99858,7 +100930,6 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
-            "public.decide_approval_request",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
             "public.get_deleted_records",
@@ -99871,6 +100942,7 @@
             "public.match_semantic",
             "public.override_quote_approval_free_email",
             "public.pedido_prazo_registrar",
+            "public.pode_aprovar_comercial",
             "public.prazo_pontualidade_painel",
             "public.refresh_cadence_advanced_stats",
             "public.register_quote_client_approval",
@@ -100062,7 +101134,6 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
-            "public.decide_approval_request",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
             "public.get_deleted_records",
@@ -100075,6 +101146,7 @@
             "public.match_semantic",
             "public.override_quote_approval_free_email",
             "public.pedido_prazo_registrar",
+            "public.pode_aprovar_comercial",
             "public.prazo_pontualidade_painel",
             "public.refresh_cadence_advanced_stats",
             "public.register_quote_client_approval",
@@ -100175,6 +101247,38 @@
         "language": "sql",
         "leakproof": false,
         "name": "is_authenticated",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.pode_aprovar_comercial"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Decisao 14/12/2026: o Coordenador Comercial aprova desconto acima da alcada do vendedor sem teto.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "11b5c44059b68d8d",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "is_coordenador_comercial",
         "owner": "postgres",
         "returns": "boolean",
         "schema": "public",
@@ -101721,6 +102825,43 @@
         "volatility": "stable"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.comercial_alcada_definir",
+            "public.comercial_alcada_historico",
+            "public.comercial_desconto_decidir",
+            "public.comercial_desconto_fila",
+            "public.comercial_desconto_solicitar",
+            "public.decide_approval_request"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "b613c2c3774a85a2",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pode_aprovar_comercial",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "_user_id uuid",
         "callers": {
           "code": [
@@ -102295,6 +103436,38 @@
         "name": "purge_telemetry_retention",
         "owner": "postgres",
         "returns": "TABLE(table_name text, deleted_rows bigint)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.quotes_trava_desconto_acima_da_alcada"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "8fd7d1cf1b799b82",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "quotes_trava_desconto_acima_da_alcada",
+        "owner": "postgres",
+        "returns": "trigger",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -104644,6 +105817,38 @@
       {
         "args": "",
         "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.order_items.trg_order_items_personalizacao_gifts"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "74574569d82de213",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_order_items_personalizacao_gifts",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
           "code": [
             {
               "file": "supabase/migrations/20261219730000_sku_gifts_no_item_do_pedido.sql",
@@ -104934,6 +106139,38 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_supply_enqueue_from_order_item",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.supply_outbox.trg_supply_outbox_personalizacao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "4ecf1b01a54bd77a",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_supply_outbox_personalizacao",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
@@ -108977,6 +110214,30 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "combo_tracking"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "schema": "public",
+          "table": "comercial_alcada_desconto"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "comercial_alcada_desconto"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "schema": "public",
+          "table": "comercial_alcada_desconto_historico"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "comercial_alcada_desconto_historico"
         },
         {
           "grantee": "authenticated",
@@ -114754,6 +116015,21 @@
       },
       {
         "columns": [
+          "quote_id",
+          "status"
+        ],
+        "definition": "CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "approval_requests_quote_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "approval_requests"
+      },
+      {
+        "columns": [
           "deal_id"
         ],
         "definition": "CREATE INDEX idx_approval_requests_deal_id ON public.approval_requests USING btree (deal_id)",
@@ -117847,6 +119123,76 @@
         "predicate": null,
         "schema": "public",
         "table": "combo_tracking"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX comercial_alcada_desconto_pkey ON public.comercial_alcada_desconto USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_alcada_desconto_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto"
+      },
+      {
+        "columns": [],
+        "definition": "CREATE UNIQUE INDEX comercial_alcada_desconto_uma_aberta ON public.comercial_alcada_desconto USING btree (COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (vigencia_fim IS NULL)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_alcada_desconto_uma_aberta",
+        "predicate": "(vigencia_fim IS NULL)",
+        "schema": "public",
+        "table": "comercial_alcada_desconto"
+      },
+      {
+        "columns": [
+          "salesperson_id",
+          "vigencia_inicio"
+        ],
+        "definition": "CREATE INDEX comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_alcada_desconto_vendedor_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto"
+      },
+      {
+        "columns": [
+          "alcada_id",
+          "registrado_em"
+        ],
+        "definition": "CREATE INDEX comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcada_desconto_historico USING btree (alcada_id, registrado_em DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_alcada_desconto_hist_alcada_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX comercial_alcada_desconto_historico_pkey ON public.comercial_alcada_desconto_historico USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_alcada_desconto_historico_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico"
       },
       {
         "columns": [
@@ -134669,6 +136015,12 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['criado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.comercial_alcada_desconto.comercial_alcada_desconto_criado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.comercial_excecao.comercial_excecao_decidido_por_fkey",
         "severity": "BAIXA"
@@ -144970,6 +146322,24 @@
         "statements": 4,
         "statements_sha": "a0e457bc6c568a41",
         "version": "20261230160000"
+      },
+      {
+        "name": "alcada_desconto_parametrizada",
+        "statements": 90,
+        "statements_sha": "9937eb76b82d71b7",
+        "version": "20261230170000"
+      },
+      {
+        "name": "item_do_pedido_completo",
+        "statements": 21,
+        "statements_sha": "4f5e81431a820647",
+        "version": "20261230210000"
+      },
+      {
+        "name": "papel_coordenador_comercial",
+        "statements": 1,
+        "statements_sha": "eeb4cd7713549a8c",
+        "version": "20261230220000"
       }
     ],
     "policies": [
@@ -145608,6 +146978,18 @@
         "schema": "public",
         "table": "approval_requests",
         "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Coordenador comercial ve a fila de aprovacao",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "approval_requests",
+        "using": "pode_aprovar_comercial()",
         "with_check": null
       },
       {
@@ -147493,6 +148875,30 @@
         "table": "combo_tracking",
         "using": "(salesperson_id = ( SELECT s.id\n   FROM salespeople s\n  WHERE (s.auth_user_id = auth.uid())\n LIMIT 1))",
         "with_check": "(salesperson_id = ( SELECT s.id\n   FROM salespeople s\n  WHERE (s.auth_user_id = auth.uid())\n LIMIT 1))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Alcada vigente e legivel",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "comercial_alcada_desconto",
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Historico da alcada so para quem aprova",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "comercial_alcada_desconto_historico",
+        "using": "pode_aprovar_comercial()",
+        "with_check": null
       },
       {
         "cmd": "INSERT",
@@ -159890,6 +161296,36 @@
         "schema": "public"
       },
       {
+        "comment": "Decisao 14/12/2026: alcada de desconto do vendedor. salesperson_id NULL = padrao geral. Nunca se exclui: encerra-se a vigencia.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "comercial_alcada_desconto",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Append-only: gatilho registra quem mudou o que na alcada de desconto. Sem UPDATE/DELETE.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "comercial_alcada_desconto_historico",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": null,
         "from_extension": false,
         "is_partition": false,
@@ -165925,6 +167361,28 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDATE ON comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_registra()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.comercial_alcada_desconto_registra",
+        "level": "ROW",
+        "name": "comercial_alcada_desconto_registra",
+        "schema": "public",
+        "status": "enabled",
+        "table": "comercial_alcada_desconto",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.comercial_alcada_desconto_checa_sobreposicao",
+        "level": "ROW",
+        "name": "comercial_alcada_desconto_sobreposicao",
+        "schema": "public",
+        "status": "enabled",
+        "table": "comercial_alcada_desconto",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_comercial_excecao_historico AFTER DELETE OR UPDATE ON comercial_excecao FOR EACH ROW EXECUTE FUNCTION registrar_historico_excecao()",
         "events": "DELETE OR UPDATE",
         "function": "public.registrar_historico_excecao",
@@ -166783,6 +168241,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_order_items_personalizacao_gifts",
+        "level": "ROW",
+        "name": "trg_order_items_personalizacao_gifts",
+        "schema": "public",
+        "status": "enabled",
+        "table": "order_items",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts()",
         "events": "INSERT",
         "function": "public.tg_order_items_sku_gifts",
@@ -167173,6 +168642,17 @@
         "function": "public.bump_row_version",
         "level": "ROW",
         "name": "bump_version",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF discount_percent, status ON quotes FOR EACH ROW EXECUTE FUNCTION quotes_trava_desconto_acima_da_alcada()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.quotes_trava_desconto_acima_da_alcada",
+        "level": "ROW",
+        "name": "quotes_trava_desconto_acima_da_alcada",
         "schema": "public",
         "status": "enabled",
         "table": "quotes",
@@ -168276,6 +169756,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "suppliers",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_supply_outbox_personalizacao BEFORE INSERT ON supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_personalizacao()",
+        "events": "INSERT",
+        "function": "public.tg_supply_outbox_personalizacao",
+        "level": "ROW",
+        "name": "trg_supply_outbox_personalizacao",
+        "schema": "public",
+        "status": "enabled",
+        "table": "supply_outbox",
         "timing": "BEFORE"
       },
       {

@@ -90,6 +90,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.approval_requests | approval_requests_quote_id_fkey | quote_id | SET NULL |
 | public.orders | orders_quote_id_fkey | quote_id | SET NULL |
 | public.prospect_cadences | prospect_cadences_quote_id_fkey | quote_id | CASCADE |
 | public.quote_client_approval_evidence | quote_client_approval_evidence_quote_id_fkey | quote_id | RESTRICT |
@@ -187,6 +188,7 @@
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
+| quotes_trava_desconto_acima_da_alcada | BEFORE | INSERT OR UPDATE | ROW | enabled | public.quotes_trava_desconto_acima_da_alcada |
 | tr_sync_quote_to_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_quote_to_sale_status |
 | trg_auto_enroll_quote_cadence | AFTER | INSERT OR UPDATE | ROW | enabled | public.auto_enroll_quote_cadence |
 | trg_award_xp_on_quote_approved_via_cadence | AFTER | UPDATE | ROW | enabled | private.award_xp_on_quote_approved_via_cadence |

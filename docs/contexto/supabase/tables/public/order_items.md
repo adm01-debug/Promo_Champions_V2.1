@@ -25,6 +25,13 @@
 | 5 | `unit_price` | `numeric(12,2)` | não | `0` |  | Coluna unit_price da tabela public.order_items. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0. |
 | 6 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 7 | `sku` | `text` | sim |  |  | SKU do Promo Gifts V4 do item vendido, copiado de quote_items.sku. Viaja ao Supply como payload.produto_sku. |
+| 8 | `color_name` | `text` | sim |  |  |  |
+| 9 | `tecnica` | `text` | sim |  |  | Tecnicas do orcamento em pares com o local: "Laser @ Peito + Silk @ Costas". |
+| 10 | `local_aplicacao` | `text` | sim |  |  | Locais distintos do orcamento: "Costas + Peito". |
+| 11 | `quantidade_personalizada` | `integer` | sim |  |  | Pecas personalizadas (a quantidade do item), nao a soma das gravacoes. |
+| 12 | `personalizacao` | `jsonb` | sim |  |  | Snapshot do orcamento. Quando o item nao casa, guarda os candidatos (lista). |
+| 13 | `gifts_item_id` | `uuid` | sim |  |  |  |
+| 14 | `total_price` | `numeric` | sim |  |  |  |
 
 
 ## Constraints
@@ -80,6 +87,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_order_items_personalizacao_gifts | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_order_items_personalizacao_gifts |
 | trg_order_items_sku_gifts | BEFORE | INSERT | ROW | enabled | public.tg_order_items_sku_gifts |
 | trg_supply_enqueue_from_order_item | AFTER | INSERT | ROW | enabled | public.tg_supply_enqueue_from_order_item |
 

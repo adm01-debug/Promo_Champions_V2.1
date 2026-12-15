@@ -190,6 +190,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.collectible_badges | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.combo_tracking | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.combo_tracking | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_alcada_desconto | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_alcada_desconto | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_alcada_desconto_historico | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_alcada_desconto_historico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.comercial_excecao | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.comercial_excecao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.comercial_excecao_historico | authenticated | DELETE, INSERT, SELECT, UPDATE |

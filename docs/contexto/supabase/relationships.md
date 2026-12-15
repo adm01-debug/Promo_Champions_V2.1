@@ -34,6 +34,7 @@
 | public.approval_decisions | approver_id | auth.users | id | RESTRICT | NO ACTION |
 | public.approval_decisions | request_id | public.approval_requests | id | CASCADE | NO ACTION |
 | public.approval_requests | deal_id | public.sales | id | SET NULL | NO ACTION |
+| public.approval_requests | quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.approval_requests | requester_id | auth.users | id | NO ACTION | NO ACTION |
 | public.approval_requests | workflow_id | public.approval_workflows | id | CASCADE | NO ACTION |
 | public.approval_workflows | created_by | auth.users | id | SET NULL | NO ACTION |
@@ -101,6 +102,8 @@
 | public.coaching_opportunities | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.coaching_sessions | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.combo_tracking | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
+| public.comercial_alcada_desconto | criado_por | auth.users | id | NO ACTION | NO ACTION |
+| public.comercial_alcada_desconto | salesperson_id | public.salespeople | id | RESTRICT | NO ACTION |
 | public.comercial_excecao | decidido_por | auth.users | id | SET NULL | NO ACTION |
 | public.comercial_excecao | solicitado_por | auth.users | id | SET NULL | NO ACTION |
 | public.comercial_excecao_historico | excecao_id | public.comercial_excecao | id | RESTRICT | NO ACTION |

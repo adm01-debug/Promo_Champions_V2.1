@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 4 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -33,6 +33,15 @@
 | 13 | `resolved_at` | `timestamp with time zone` | sim |  |  | Coluna resolved_at da tabela public.approval_requests. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. |
 | 14 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.approval_requests. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 15 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Coluna updated_at da tabela public.approval_requests. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
+| 16 | `quote_id` | `uuid` | sim |  |  |  |
+| 17 | `percentual_pedido` | `numeric(5,2)` | sim |  |  |  |
+| 18 | `percentual_concedido` | `numeric(5,2)` | sim |  |  |  |
+| 19 | `alcada_percentual` | `numeric(5,2)` | sim |  |  | Alcada do vendedor no momento do pedido - congela o parametro usado na decisao. |
+| 20 | `alcada_origem` | `text` | sim |  |  |  |
+| 21 | `custo_total` | `numeric(15,2)` | sim |  |  |  |
+| 22 | `margem_valor` | `numeric(15,2)` | sim |  |  |  |
+| 23 | `margem_percentual` | `numeric(7,2)` | sim |  |  |  |
+| 24 | `abaixo_de_2x_custo` | `boolean` | sim |  |  | Aviso (nao bloqueio) exibido ao Coordenador Comercial: venda abaixo de 2x o custo informado pelo Gifts. |
 
 
 ## Constraints
@@ -41,6 +50,7 @@
 |---|---|---|---|---|---|
 | approval_requests_deal_id_fkey | FOREIGN KEY | `FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | approval_requests_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| approval_requests_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | approval_requests_requester_id_fkey | FOREIGN KEY | `FOREIGN KEY (requester_id) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
 | approval_requests_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'cancelled'::text]))` |  |  | sim |
 | approval_requests_workflow_id_fkey | FOREIGN KEY | `FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
@@ -58,6 +68,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | approval_requests_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX approval_requests_pkey ON public.approval_requests USING btree (id)` |
+| approval_requests_quote_idx | btree | quote_id, status | não | sim |  | `CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status)` |
 | idx_approval_requests_deal_id | btree | deal_id | não | sim |  | `CREATE INDEX idx_approval_requests_deal_id ON public.approval_requests USING btree (deal_id)` |
 | idx_approval_requests_requester_id | btree | requester_id | não | sim |  | `CREATE INDEX idx_approval_requests_requester_id ON public.approval_requests USING btree (requester_id)` |
 | idx_approval_requests_workflow_id | btree | workflow_id | não | sim |  | `CREATE INDEX idx_approval_requests_workflow_id ON public.approval_requests USING btree (workflow_id)` |
@@ -73,6 +84,16 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
+### `Coordenador comercial ve a fila de aprovacao`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `pode_aprovar_comercial()` |
 | WITH CHECK |  |
 
 ### `Users can create requests`

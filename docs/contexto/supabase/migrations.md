@@ -908,3 +908,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261230140000 | [prazo_dias_uteis_e_pontualidade](migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql) | 38 |
 | 20261230150000 | [politica_frete_prazo_correcoes_revisao](migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql) | 62 |
 | 20261230160000 | [auditoria_guardada_para_sempre](migrations/20261230160000_auditoria_guardada_para_sempre.sql) | 4 |
+| 20261230170000 | [alcada_desconto_parametrizada](migrations/20261230170000_alcada_desconto_parametrizada.sql) | 90 |
+| 20261230210000 | [item_do_pedido_completo](migrations/20261230210000_item_do_pedido_completo.sql) | 21 |
+| 20261230220000 | [papel_coordenador_comercial](migrations/20261230220000_papel_coordenador_comercial.sql) | 1 |

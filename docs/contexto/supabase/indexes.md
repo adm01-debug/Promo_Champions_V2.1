@@ -86,6 +86,7 @@ Uso e tamanho em `stats.md`.
 | public.approval_decisions | idx_approval_decisions_approver_id | btree | approver_id | não | sim |  |
 | public.approval_decisions | idx_approval_decisions_request_id | btree | request_id | não | sim |  |
 | public.approval_requests | approval_requests_pkey | btree | id | sim | sim |  |
+| public.approval_requests | approval_requests_quote_idx | btree | quote_id, status | não | sim |  |
 | public.approval_requests | idx_approval_requests_deal_id | btree | deal_id | não | sim |  |
 | public.approval_requests | idx_approval_requests_requester_id | btree | requester_id | não | sim |  |
 | public.approval_requests | idx_approval_requests_workflow_id | btree | workflow_id | não | sim |  |
@@ -304,6 +305,11 @@ Uso e tamanho em `stats.md`.
 | public.combo_tracking | combo_tracking_pkey | btree | id | sim | sim |  |
 | public.combo_tracking | combo_tracking_salesperson_id_combo_date_key | btree | salesperson_id, combo_date | sim | sim |  |
 | public.combo_tracking | idx_combo_tracking_salesperson_id | btree | salesperson_id | não | sim |  |
+| public.comercial_alcada_desconto | comercial_alcada_desconto_pkey | btree | id | sim | sim |  |
+| public.comercial_alcada_desconto | comercial_alcada_desconto_uma_aberta | btree |  | sim | sim | `(vigencia_fim IS NULL)` |
+| public.comercial_alcada_desconto | comercial_alcada_desconto_vendedor_idx | btree | salesperson_id, vigencia_inicio | não | sim |  |
+| public.comercial_alcada_desconto_historico | comercial_alcada_desconto_hist_alcada_idx | btree | alcada_id, registrado_em | não | sim |  |
+| public.comercial_alcada_desconto_historico | comercial_alcada_desconto_historico_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao | comercial_excecao_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao_historico | comercial_excecao_historico_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao_historico | idx_comercial_excecao_historico | btree | excecao_id, em | não | sim |  |

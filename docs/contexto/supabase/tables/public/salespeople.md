@@ -69,6 +69,7 @@
 | public.coaching_opportunities | coaching_opportunities_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.coaching_sessions | coaching_sessions_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.combo_tracking | combo_tracking_salesperson_id_fkey | salesperson_id | CASCADE |
+| public.comercial_alcada_desconto | comercial_alcada_desconto_salesperson_id_fkey | salesperson_id | RESTRICT |
 | public.commission_bonus_awards | commission_bonus_awards_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.commission_bonuses | commission_bonuses_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.commission_rules | commission_rules_salesperson_id_fkey | salesperson_id | CASCADE |
