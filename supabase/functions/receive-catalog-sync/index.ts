@@ -96,7 +96,7 @@ export function toRow(raw: unknown): UpsertRow | null {
     name,
     category,
     price: toNumber(p.sale_price),
-    stock_quantity: Math.trunc(toNumber(p.stock_quantity)),
+    stock_quantity: Math.max(0, Math.trunc(toNumber(p.stock_quantity))),
     description: typeof p.description === "string" ? p.description : null,
     sales_count: Math.trunc(toNumber(p.order_count)),
     deleted_at: p.is_deleted === true ? new Date().toISOString() : null,
@@ -173,7 +173,12 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
       validateString(p.sku, `payload.products[${i}].sku`, { required: true, maxLength: 120 }),
       validateString(p.name, `payload.products[${i}].name`, { maxLength: 500 }),
       validateNumber(p.sale_price, `payload.products[${i}].sale_price`, { min: 0 }),
-      validateNumber(p.stock_quantity, `payload.products[${i}].stock_quantity`, { integer: true }),
+      // D063: estoque negativo viola o CHECK products_stock_positive e derrubaria
+      // o lote inteiro com 500. Recusa na validação, com o SKU apontado.
+      validateNumber(p.stock_quantity, `payload.products[${i}].stock_quantity`, {
+        integer: true,
+        min: 0,
+      }),
     ]);
     errors.push(...itemErrors);
   });
