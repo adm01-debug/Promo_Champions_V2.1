@@ -5227,6 +5227,7 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 -- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
 -- ==========================================================
+ALTER TABLE ONLY public._internal_secrets ADD CONSTRAINT _internal_secrets_pkey PRIMARY KEY (key);
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_pkey PRIMARY KEY (id);
@@ -5571,7 +5572,7 @@ ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_g
 ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.expansion_opportunities ADD CONSTRAINT expansion_opportunities_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.expansion_playbooks ADD CONSTRAINT expansion_playbooks_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.experiment_assignments ADD CONSTRAINT experiment_assignments_pkey PRIMARY KEY (user_id, experiment_id);
+ALTER TABLE ONLY public.experiment_variants ADD CONSTRAINT experiment_variants_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.experiments ADD CONSTRAINT experiments_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_email_format CHECK (((external_email IS NULL) OR (external_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)));
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_external_id_len CHECK (((char_length(external_id) >= 1) AND (char_length(external_id) <= 128)));
@@ -5882,7 +5883,7 @@ ALTER TABLE ONLY public.salesperson_badges ADD CONSTRAINT salesperson_badges_sal
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_salesperson_id_key UNIQUE (salesperson_id);
 ALTER TABLE ONLY public.salesperson_coaching_aggregates ADD CONSTRAINT salesperson_coaching_aggregates_trend_direction_check CHECK ((trend_direction = ANY (ARRAY['up'::text, 'flat'::text, 'down'::text])));
-ALTER TABLE ONLY public.salesperson_commission_configs ADD CONSTRAINT salesperson_commission_configs_pkey PRIMARY KEY (salesperson_id, month);
+ALTER TABLE ONLY public.salesperson_custom_field_values ADD CONSTRAINT salesperson_custom_field_values_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_custom_field_values ADD CONSTRAINT salesperson_custom_field_values_salesperson_id_field_id_key UNIQUE (salesperson_id, field_id);
 ALTER TABLE ONLY public.salesperson_leagues ADD CONSTRAINT salesperson_leagues_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.salesperson_leagues ADD CONSTRAINT salesperson_leagues_salesperson_id_season_number_key UNIQUE (salesperson_id, season_number);
@@ -5954,7 +5955,7 @@ ALTER TABLE ONLY public.sla_policies ADD CONSTRAINT sla_policies_stage_key UNIQU
 ALTER TABLE ONLY public.sla_violations ADD CONSTRAINT sla_violations_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.slow_query_alerts ADD CONSTRAINT slow_query_alerts_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.sms_verification_codes ADD CONSTRAINT sms_verification_codes_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.squad_members ADD CONSTRAINT squad_members_pkey PRIMARY KEY (squad_id, user_id);
+ALTER TABLE ONLY public.squads ADD CONSTRAINT squads_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_bottleneck_insights ADD CONSTRAINT stage_bottleneck_insights_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_bottleneck_insights ADD CONSTRAINT stage_bottleneck_insights_severity_check CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text])));
 ALTER TABLE ONLY public.stage_conversion_metrics ADD CONSTRAINT stage_conversion_metrics_pkey PRIMARY KEY (id);
@@ -5967,8 +5968,8 @@ ALTER TABLE ONLY public.stage_probabilities ADD CONSTRAINT stage_probabilities_p
 ALTER TABLE ONLY public.stage_probabilities ADD CONSTRAINT stage_probabilities_probability_check CHECK (((probability >= (0)::numeric) AND (probability <= (1)::numeric)));
 ALTER TABLE ONLY public.stage_velocity_baselines ADD CONSTRAINT stage_velocity_baselines_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.stage_velocity_baselines ADD CONSTRAINT stage_velocity_baselines_stage_segment_key UNIQUE (stage, segment);
-ALTER TABLE ONLY public.status_transitions ADD CONSTRAINT status_transitions_pkey PRIMARY KEY (entity, status_origem, status_destino);
 ALTER TABLE ONLY public.stock_movements ADD CONSTRAINT stock_movements_movement_type_check CHECK ((movement_type = ANY (ARRAY['entry'::text, 'exit'::text, 'adjustment'::text])));
+ALTER TABLE ONLY public.stock_movements ADD CONSTRAINT stock_movements_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_order_items ADD CONSTRAINT supplier_order_items_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_orders ADD CONSTRAINT supplier_orders_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.supplier_orders ADD CONSTRAINT supplier_orders_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text])));
@@ -6009,7 +6010,6 @@ ALTER TABLE ONLY public.user_2fa ADD CONSTRAINT user_2fa_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.user_2fa ADD CONSTRAINT user_2fa_user_id_key UNIQUE (user_id);
 ALTER TABLE ONLY public.user_2fa_backup_codes ADD CONSTRAINT user_2fa_backup_codes_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.user_2fa_log ADD CONSTRAINT user_2fa_log_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.user_app_settings ADD CONSTRAINT user_app_settings_pkey PRIMARY KEY (user_id, key);
 ALTER TABLE ONLY public.user_mfa_settings ADD CONSTRAINT user_mfa_settings_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.user_mfa_settings ADD CONSTRAINT user_mfa_settings_preferred_method_check CHECK ((preferred_method = ANY (ARRAY['totp'::text, 'sms'::text])));
 ALTER TABLE ONLY public.user_mfa_settings ADD CONSTRAINT user_mfa_settings_user_id_key UNIQUE (user_id);
@@ -7413,7 +7413,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS coaching_opportunities_unique_per_day ON publi
 CREATE UNIQUE INDEX IF NOT EXISTS idx_call_insights_recording ON public.call_insights USING btree (recording_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_deal_stakeholders_unique_name ON public.deal_stakeholders USING btree (sale_id, lower(name));
 CREATE UNIQUE INDEX IF NOT EXISTS idx_race_team_members_car_per_season ON public.race_team_members USING btree (car_id, team_id);
-CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
 CREATE UNIQUE INDEX IF NOT EXISTS prize_wheel_spins_salesperson_request_id_key ON public.prize_wheel_spins USING btree (salesperson_id, request_id) WHERE (request_id IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS race_events_sale_dedup_idx ON public.race_events USING btree (season_id, salesperson_id, event_type, ((metadata ->> 'sale_id'::text)), COALESCE((metadata ->> 'dedup_key'::text), ''::text)) WHERE ((metadata ->> 'sale_id'::text) IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS race_powerups_source_sale_dedup_idx ON public.race_powerups USING btree (season_id, salesperson_id, powerup_type, ((effect_data ->> 'source_sale_id'::text))) WHERE ((effect_data ->> 'source_sale_id'::text) IS NOT NULL);
@@ -25735,6 +25734,7 @@ WITH monthly_sales AS (
      LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
      LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
   WHERE (s.is_active = true);
+CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
 
 
 -- ==========================================================

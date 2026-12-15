@@ -119,6 +119,11 @@ for (sch,tbl),itens in ct.items():
     for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
 A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
 for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
+mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
+# MVs ANTES dos indices: ha indice sobre MV (mv_competitive_ranking_id_idx) que a
+# seção 7 emitiria antes de a MV existir, e a restauracao numa base vazia quebrava la.
+A("\n-- ==========================================================\n-- 6.5 MATERIALIZED VIEWS (%d)\n-- ==========================================================\n"%len(mvs))
+for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
 idx=q("select pg_get_indexdef(i.oid) as def from pg_index x join pg_class i on i.oid=x.indexrelid join pg_class t on t.oid=x.indrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not exists (select 1 from pg_constraint c where c.conindid=i.oid) order by 1")
 A("\n-- ==========================================================\n-- 7. INDICES (%d)\n-- ==========================================================\n"%len(idx))
 for i in idx:
@@ -131,10 +136,8 @@ for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
 views=q("select c.table_schema as sch, c.table_name as nome, c.view_definition as def from information_schema.views c where c.table_schema in ('public','private') order by 1,2")
 A("\n-- ==========================================================\n-- 9. VIEWS (%d)\n-- ==========================================================\n"%len(views))
 for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
-# materialized views
-mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
-A("\n-- ==========================================================\n-- 10. MATERIALIZED VIEWS (%d)\n-- ==========================================================\n"%len(mvs))
-for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
+
+
 trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
 A("\n-- ==========================================================\n-- 11. TRIGGERS (%d)\n-- ==========================================================\n"%len(trg))
 for t in trg: A('%s;\n'%t['def'])
