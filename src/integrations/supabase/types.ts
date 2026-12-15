@@ -2456,6 +2456,9 @@ export type Database = {
       }
       cadence_steps: {
         Row: {
+          ancora: string
+          dias_uteis: number | null
+          horas_uteis: number | null
           action_type: string
           cadence_id: string
           created_at: string
@@ -2474,6 +2477,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ancora?: string
+          dias_uteis?: number | null
+          horas_uteis?: number | null
           action_type: string
           cadence_id: string
           created_at?: string
@@ -2491,6 +2497,9 @@ export type Database = {
           title: string
         }
         Update: {
+          ancora?: string
+          dias_uteis?: number | null
+          horas_uteis?: number | null
           action_type?: string
           cadence_id?: string
           created_at?: string
@@ -2581,34 +2590,115 @@ export type Database = {
           },
         ]
       }
+      cadence_versions: {
+        Row: {
+          cadence_id: string
+          change_kind: string
+          changed_by: string | null
+          changed_by_name: string | null
+          created_at: string
+          id: string
+          snapshot: Json
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          cadence_id: string
+          change_kind: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          id?: string
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          cadence_id?: string
+          change_kind?: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          id?: string
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cadence_versions_cadence_id_fkey"
+            columns: ["cadence_id"]
+            isOneToOne: false
+            referencedRelation: "cadences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cadences: {
         Row: {
+          arquivada_em: string | null
+          arquivada_motivo: string | null
+          arquivada_por: string | null
+          allowed_end: string
+          allowed_start: string
+          allowed_weekdays: number[]
           cadence_type: Database["public"]["Enums"]["cadence_type"]
           created_at: string
           description: string | null
           id: string
           is_active: boolean
           name: string
+          origem_id: string | null
+          stop_on_lost: boolean
+          stop_on_reply: boolean
+          stop_on_unsubscribe: boolean
+          stop_on_won: boolean
+          timezone: string
           updated_at: string
+          version: number
         }
         ComputedFields: never
         Insert: {
+          arquivada_em?: string | null
+          arquivada_motivo?: string | null
+          arquivada_por?: string | null
+          allowed_end?: string
+          allowed_start?: string
+          allowed_weekdays?: number[]
           cadence_type?: Database["public"]["Enums"]["cadence_type"]
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
           name: string
+          origem_id?: string | null
+          stop_on_lost?: boolean
+          stop_on_reply?: boolean
+          stop_on_unsubscribe?: boolean
+          stop_on_won?: boolean
+          timezone?: string
           updated_at?: string
+          version?: number
         }
         Update: {
+          arquivada_em?: string | null
+          arquivada_motivo?: string | null
+          arquivada_por?: string | null
+          allowed_end?: string
+          allowed_start?: string
+          allowed_weekdays?: number[]
           cadence_type?: Database["public"]["Enums"]["cadence_type"]
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
           name?: string
+          origem_id?: string | null
+          stop_on_lost?: boolean
+          stop_on_reply?: boolean
+          stop_on_unsubscribe?: boolean
+          stop_on_won?: boolean
+          timezone?: string
           updated_at?: string
+          version?: number
         }
         Relationships: []
       }
@@ -4905,6 +4995,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      comercial_dia_nao_util: {
+        Row: {
+          criado_em: string
+          data: string
+          motivo: string
+          origem: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          data: string
+          motivo?: string
+          origem?: string
+        }
+        Update: {
+          criado_em?: string
+          data?: string
+          motivo?: string
+          origem?: string
+        }
+        Relationships: []
       }
       commercial_approval_requests: {
         Row: {
@@ -14865,6 +14977,7 @@ export type Database = {
       }
       quotes: {
         Row: {
+          cadencia_id: string | null
           approval_channel: string | null
           approval_evidence_id: string | null
           approved_at: string | null
@@ -26095,6 +26208,58 @@ export type Database = {
           total: number
         }[]
       }
+      arquivar_cadencia: {
+        Args: { _cadence_id: string; _motivo?: string }
+        Returns: Json
+      }
+      cadencia_toques_agendados: {
+        Args: { _passos: Json; _validade?: string; _envio?: string }
+        Returns: Json
+      }
+      cadencia_toques_do_orcamento: {
+        Args: { _quote_id: string }
+        Returns: Json
+      }
+      comercial_dia_nao_util_importar: {
+        Args: { _dias: Json }
+        Returns: Json
+      }
+      comercial_dia_util_anterior: {
+        Args: { _data: string; _inclui?: boolean }
+        Returns: string
+      }
+      comercial_e_dia_util: {
+        Args: { _data: string }
+        Returns: boolean
+      }
+      comercial_proximo_dia_util: {
+        Args: { _data: string; _inclui?: boolean }
+        Returns: string
+      }
+      comercial_somar_dias_uteis: {
+        Args: { _data: string; _dias: number }
+        Returns: string
+      }
+      comercial_somar_horas_uteis: {
+        Args: { _abre?: string; _fecha?: string; _horas: number; _inicio: string }
+        Returns: string
+      }
+      devolver_cadencia_ao_uso: {
+        Args: { _cadence_id: string }
+        Returns: Json
+      }
+      pode_gerir_cadencias: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
+      cadencias_ativas_para_gifts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      duplicar_cadencia: {
+        Args: { _cadence_id: string; _nome?: string }
+        Returns: string
+      }
       get_cadence_metrics: {
         Args: { _cadence_id?: string; _days?: number }
         Returns: {
@@ -27115,7 +27280,7 @@ export type Database = {
         | "whatsapp"
         | "other"
         | "note"
-      app_role: "admin" | "manager" | "salesperson"
+      app_role: "admin" | "coordenador_comercial" | "manager" | "salesperson"
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -27321,7 +27486,7 @@ export const Constants = {
         "other",
         "note",
       ],
-      app_role: ["admin", "manager", "salesperson"],
+      app_role: ["admin", "coordenador_comercial", "manager", "salesperson"],
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [
