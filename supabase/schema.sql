@@ -7444,6 +7444,43 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
+-- ==========================================================
+-- 7b. FUNCOES USADAS POR VIEWS (promovidas: as views da secao 8 chamam estas funcoes
+--     e ha funcoes com RETURNS SETOF de view, entao as duas precisam existir antes.
+--     Corpo real e identico ao da secao 9; CREATE OR REPLACE reaplica adiante.)
+-- ==========================================================
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT COALESCE(auth.role(), 'anon') <> 'anon'
+     AND (
+       _user_id = auth.uid()
+       OR auth.role() = 'service_role'
+       OR EXISTS (
+         SELECT 1 FROM public.user_roles
+         WHERE user_id = auth.uid() AND role IN ('admin', 'manager')
+       )
+     )
+     AND EXISTS (
+       SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role
+     )
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_salesperson_active(_salesperson_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.salespeople
+    WHERE id = _salesperson_id AND is_active = true
+  );
+$function$;
+
 -- 8. VIEWS E MVS (antes das funcoes: ha RETURNS SETOF de view; antes dos indices delas)
 -- ==========================================================
 CREATE MATERIALIZED VIEW IF NOT EXISTS public.mv_competitive_ranking AS
@@ -8456,6 +8493,9 @@ CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
   GROUP BY route, metric;;
 
 
+-- ==========================================================
+-- 9. FUNCOES (CREATE OR REPLACE; assinatura de producao, corpo real)
+-- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -25729,7 +25769,7 @@ BEGIN
 END;
 $function$;
 -- ==========================================================
--- 9. TRIGGERS (307)
+-- 10. TRIGGERS (307)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -26040,7 +26080,7 @@ CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events F
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ==========================================================
--- 10. ROW LEVEL SECURITY
+-- 11. ROW LEVEL SECURITY
 -- ==========================================================
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
@@ -26465,7 +26505,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1051)
+-- 12. POLICIES (1051)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -27913,7 +27953,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1705)
+-- 13. GRANTS (1705)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -29622,7 +29662,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (47)
+-- 14. REVOKE EXECUTE DE PUBLIC (47)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -29673,7 +29713,7 @@ REVOKE EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.update_2fa_updated_at() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4587)
+-- 15. COMENTARIOS (4587)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34280,7 +34320,7 @@ COMMENT ON FUNCTION public.trg_award_sale_xp() IS 'Credita XP de venda no servid
 COMMENT ON FUNCTION public.trg_sales_stamp_closed_at() IS 'Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.';
 
 -- ==========================================================
--- 15. ALTER DEFAULT PRIVILEGES (23)
+-- 16. ALTER DEFAULT PRIVILEGES (23)
 -- ==========================================================
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO postgres;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO authenticated;
