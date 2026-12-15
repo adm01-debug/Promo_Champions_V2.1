@@ -27,7 +27,8 @@ export const roleConfig: Record<AppRole, RoleConfig> = {
     label: 'Coordenador Comercial',
     icon: <Target className="h-4 w-4" />,
     color: 'bg-accent text-accent-foreground',
-    description: 'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
+    description:
+      'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
   salesperson: {
     label: 'Vendedor',

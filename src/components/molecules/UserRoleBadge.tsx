@@ -24,7 +24,8 @@ const roleConfig: Record<
     label: 'Coordenador Comercial',
     icon: Target,
     color: 'bg-success/20 text-success border-success/30',
-    description: 'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
+    description:
+      'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
   salesperson: {
     label: 'Vendedor',

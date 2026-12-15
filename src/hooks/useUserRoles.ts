@@ -195,10 +195,8 @@ export function useUserRoles() {
     isHybrid,
     isAdminOrManager,
     isCoordenadorComercial,
-  // Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada.
-  const isCoordenadorComercial = currentUserRole?.role === 'coordenador_comercial';
-  const canManageCommercialPolicy = isAdminOrManager || isCoordenadorComercial;
-  const canApproveCommercialDiscount = isAdminOrManager || isCoordenadorComercial;
+    canManageCommercialPolicy,
+    canApproveCommercialDiscount,
     hasRole,
     canManageRoles,
     canViewReports,
