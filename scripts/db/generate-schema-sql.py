@@ -134,13 +134,17 @@ A(L1 % ('7. VIEWS (%d)' % len(views)))
 for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
 A(L1 % ('7.1 MATERIALIZED VIEWS (%d)' % len(mvs)))
 for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
+idx=q("select pg_get_indexdef(i.oid) as def from pg_index x join pg_class i on i.oid=x.indexrelid join pg_class t on t.oid=x.indrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not exists (select 1 from pg_constraint c where c.conindid=i.oid) order by 1")
+A(L1 % ('7.2 INDICES (%d)' % len(idx)))
+for i in idx:
+    d=i['def'].replace('CREATE UNIQUE INDEX ','CREATE UNIQUE INDEX IF NOT EXISTS ').replace('CREATE INDEX ','CREATE INDEX IF NOT EXISTS ')
+    A('%s;\n'%d)
 fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
 A(L1 % ('8. FUNCOES (%d)' % len(fns)))
 for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
 trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
 A(L1 % ('9. TRIGGERS (%d)' % len(trg)))
 for t in trg: A('%s;\n'%t['def'])
-rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 A("\n-- ==========================================================\n-- 10. ROW LEVEL SECURITY\n-- ==========================================================\n")
 for r in rls: A('ALTER TABLE IF EXISTS %s.%s ENABLE ROW LEVEL SECURITY;\n'%(r['sch'],r['tbl']))
@@ -164,12 +168,12 @@ A("\n-- ==========================================================\n-- 12. GRANT
 for g in gr_s: A('GRANT %s ON SCHEMA %s TO %s;\n'%(g['privs'],g['sch'],g['grantee']))
 for g in gr_t: A('GRANT %s ON %s %s.%s TO %s;\n'%(g['privs'],'SEQUENCE' if g['k']=='S' else 'TABLE',g['sch'],g['nome'],g['grantee']))
 for g in gr_f: A('GRANT %s ON FUNCTION %s.%s(%s) TO %s;\n'%(g['privs'],g['sch'],g['nome'],g['args'],g['grantee']))
-# 15. REVOKE EXECUTE de PUBLIC (seguranca de funcoes expostas via PostgREST)
+# 13. REVOKE EXECUTE de PUBLIC (seguranca de funcoes expostas via PostgREST)
 rl=q("select n.nspname as sch, p.proname as nome, pg_get_function_identity_arguments(p.oid) as args from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) a where a.grantee=0 and a.privilege_type='EXECUTE') order by 1,2,3")
 A("\n-- ==========================================================\n-- 13. REVOKE EXECUTE DE PUBLIC (%d)\n-- ==========================================================\n"%len(rl))
 for r in rl: A('REVOKE EXECUTE ON FUNCTION %s.%s(%s) FROM PUBLIC;\n'%(r['sch'],r['nome'],r['args']))
 
-# 16. COMMENT ON (dicionario de dados do schema real)
+# 14. COMMENT ON (dicionario de dados do schema real)
 def esc(s): return "'"+str(s).replace("'","''")+"'"
 cm=[]
 for c in q("select n.nspname as sch, obj_description(n.oid,'pg_namespace') as txt from pg_namespace n where n.nspname in ('public','private') and obj_description(n.oid,'pg_namespace') is not null order by 1"):
@@ -184,7 +188,7 @@ for c in q("select n.nspname as sch, p.proname as nome, pg_get_function_identity
 A("\n-- ==========================================================\n-- 14. COMENTARIOS (%d)\n-- ==========================================================\n"%len(cm))
 for c in cm: A(c+'\n')
 
-# 17. ALTER DEFAULT PRIVILEGES (privilegios herdados por objetos futuros)
+# 15. ALTER DEFAULT PRIVILEGES (privilegios herdados por objetos futuros)
 PM={'r':'SELECT','w':'UPDATE','a':'INSERT','d':'DELETE','D':'TRUNCATE','x':'REFERENCES','t':'TRIGGER','m':'MAINTAIN','X':'EXECUTE','U':'USAGE'}
 OM={'r':'TABLES','f':'FUNCTIONS','S':'SEQUENCES'}
 dm=[]
