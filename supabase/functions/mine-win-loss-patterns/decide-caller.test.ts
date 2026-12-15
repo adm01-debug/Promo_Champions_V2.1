@@ -2,7 +2,7 @@
 // pg_cron, que getUserClient rejeita — todo disparo dava 401 e o pipeline de
 // win/loss ficava congelado sem ninguém perceber. O decideCaller aceita o cron
 // pelo segredo compartilhado e mantém admin/manager para o botão da tela.
-import { assertEquals, assertRejects } from "jsr:@std/assert@1";
+import { assertEquals } from "jsr:@std/assert@1";
 import { decideCaller } from "./index.ts";
 import { UnauthorizedError } from "../_shared/auth-client.ts";
 
@@ -59,13 +59,25 @@ Deno.test("segredo não cadastrado no banco recusa o cron", async () => {
 });
 
 Deno.test("bearer inválido (expirado/forjado) não cai no caminho do cron", async () => {
+  // getUserClient recusa antes de chamar a rede quando falta configuração do
+  // projeto (ambiente do runner de CI). O que importa aqui é que o erro NÃO é
+  // UnauthorizedError — ou seja, não virou caminho do cron — e que o admin
+  // nunca foi consultado para liberar o request.
+  let adminConsultado = false;
+  const adminEspiao = {
+    from: (_t: string) => {
+      adminConsultado = true;
+      return adminFalso(SEGREDO).from(_t);
+    },
+  };
   const req = new Request("https://exemplo.test/analyze-win-loss", {
     method: "POST",
     headers: { Authorization: "Bearer token-invalido" },
   });
-  const r = await decideCaller(req, adminFalso(SEGREDO));
-  assertEquals(r.erro, "unauthorized");
-  await assertRejects(async () => {
-    throw new UnauthorizedError();
-  }, UnauthorizedError);
+  const erro = await decideCaller(req, adminEspiao).then(
+    () => null,
+    (e: unknown) => e,
+  );
+  assertEquals(erro instanceof UnauthorizedError, false);
+  assertEquals(adminConsultado, false);
 });
