@@ -109,7 +109,12 @@ CREATE POLICY comercial_pico_update ON public.comercial_periodo_pico
   USING (public.pode_gerir_politica_comercial(auth.uid()))
   WITH CHECK (public.pode_gerir_politica_comercial(auth.uid()));
 
--- 4. Trilha de avaliação não é forjável: só nasce dentro de frete_politica_avaliar /
+-- 4. Avaliação sem regra publicada também é avaliação: o resultado "a combinar" /
+--    "a confirmar" grava a trilha com versao_id nulo (era NOT NULL e estourava).
+ALTER TABLE public.comercial_politica_avaliacao
+  ALTER COLUMN versao_id DROP NOT NULL;
+
+-- 5. Trilha de avaliação não é forjável: só nasce dentro de frete_politica_avaliar /
 --    prazo_politica_avaliar (SECURITY DEFINER). Sai o INSERT direto de authenticated.
 DROP POLICY IF EXISTS comercial_avaliacao_insert ON public.comercial_politica_avaliacao;
 REVOKE INSERT ON public.comercial_politica_avaliacao FROM authenticated;
@@ -119,7 +124,7 @@ CREATE POLICY comercial_avaliacao_select ON public.comercial_politica_avaliacao
   FOR SELECT TO authenticated
   USING (solicitado_por = auth.uid() OR public.pode_gerir_politica_comercial(auth.uid()));
 
--- 5. Exceção tem dono e histórico de acréscimo.
+-- 6. Exceção tem dono e histórico de acréscimo.
 DROP POLICY IF EXISTS comercial_excecao_select ON public.comercial_excecao;
 CREATE POLICY comercial_excecao_select ON public.comercial_excecao
   FOR SELECT TO authenticated
@@ -202,7 +207,7 @@ CREATE POLICY comercial_excecao_historico_select ON public.comercial_excecao_his
 GRANT SELECT ON public.comercial_excecao_historico TO authenticated;
 GRANT ALL ON public.comercial_excecao_historico TO service_role;
 
--- 6. Publicar e criar versão passam a aceitar o Coordenador Comercial.
+-- 7. Publicar e criar versão passam a aceitar o Coordenador Comercial.
 CREATE OR REPLACE FUNCTION public.comercial_politica_publicar(_versao_id uuid)
 RETURNS public.comercial_politica_versao
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public', 'pg_temp' AS $$
