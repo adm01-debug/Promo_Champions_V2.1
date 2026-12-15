@@ -386,9 +386,7 @@ export default function Cadencias() {
                                     })
                                   }
                                   isArchiving={archiveCadence.isPending}
-                                  onRestore={() =>
-                                    restoreCadence.mutate(cadence.id)
-                                  }
+                                  onRestore={() => restoreCadence.mutate(cadence.id)}
                                   isRestoring={restoreCadence.isPending}
                                 />
                               ))}

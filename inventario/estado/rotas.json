@@ -7,7 +7,7 @@
     "itens_de_menu": 227,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1041,
+    "hooks_distintos": 1045,
     "problemas": 0
   },
   "urls": [
@@ -4763,7 +4763,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 65,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -4772,6 +4772,10 @@
         {
           "nome": "useABTests",
           "arquivo": "src/hooks/cadences/useABTests.ts"
+        },
+        {
+          "nome": "useArchiveCadence",
+          "arquivo": "src/hooks/useCadences.ts"
         },
         {
           "nome": "useAtualizarStatsDeCadencia",
@@ -4814,6 +4818,10 @@
           "arquivo": "src/hooks/useCadences.ts"
         },
         {
+          "nome": "useCadenceVersions",
+          "arquivo": "src/hooks/cadences/useCadenceVersions.ts"
+        },
+        {
           "nome": "useCancelCadence",
           "arquivo": "src/hooks/useCadences.ts"
         },
@@ -4854,10 +4862,6 @@
           "arquivo": "src/hooks/cadences/useABTests.ts"
         },
         {
-          "nome": "useDeleteCadence",
-          "arquivo": "src/hooks/useCadences.ts"
-        },
-        {
           "nome": "useDeleteCadenceStep",
           "arquivo": "src/hooks/useCadences.ts"
         },
@@ -4868,6 +4872,10 @@
         {
           "nome": "useDeleteTemplate",
           "arquivo": "src/hooks/useMultichannel.ts"
+        },
+        {
+          "nome": "useDuplicateCadence",
+          "arquivo": "src/hooks/cadences/useCadenceVersions.ts"
         },
         {
           "nome": "useEnrollmentRules",
@@ -4898,6 +4906,10 @@
           "arquivo": "src/hooks/cadences/useCadenceQueries.ts"
         },
         {
+          "nome": "useRestoreCadence",
+          "arquivo": "src/hooks/useCadences.ts"
+        },
+        {
           "nome": "useResumeCadence",
           "arquivo": "src/hooks/useCadences.ts"
         },
@@ -4920,6 +4932,10 @@
         {
           "nome": "useUpdateCadence",
           "arquivo": "src/hooks/useCadences.ts"
+        },
+        {
+          "nome": "useUpdateCadenceRegras",
+          "arquivo": "src/hooks/cadences/useCadenceVersions.ts"
         },
         {
           "nome": "useUpdateCadenceStep",
@@ -4949,6 +4965,9 @@
         "process-cadence-tasks"
       ],
       "rpcs": [
+        "arquivar_cadencia",
+        "devolver_cadencia_ao_uso",
+        "duplicar_cadencia",
         "enroll_quote_in_cadence",
         "get_ab_test_results",
         "get_auto_paused_count",
@@ -4970,6 +4989,7 @@
         "cadence_outcome_rules",
         "cadence_steps",
         "cadence_tasks",
+        "cadence_versions",
         "cadences",
         "channel_interactions",
         "error_logs",
@@ -11625,6 +11645,8 @@
         "send-quote-to-client"
       ],
       "rpcs": [
+        "arquivar_cadencia",
+        "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "fn_convert_quote_to_sale",
         "get_auto_paused_count",
@@ -11965,8 +11987,10 @@
         "predictive-scoring-explain"
       ],
       "rpcs": [
+        "arquivar_cadencia",
         "bulk_transition_sale_status",
         "bulk_update_deal_stages",
+        "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "get_auto_paused_count",
         "get_current_salesperson_id",
@@ -15753,7 +15777,9 @@
         "send-transactional-email"
       ],
       "rpcs": [
+        "arquivar_cadencia",
         "bi_vendas_por_status",
+        "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "fn_commission_rates_for_salespeople",
         "get_auto_paused_count",
@@ -17088,6 +17114,12 @@
         "/sales-enablement"
       ]
     },
+    "useArchiveCadence": {
+      "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
     "useArchiveNotification": {
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
@@ -17546,6 +17578,12 @@
       "arquivo": "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
       "urls": [
         "/cadencias-orcamentos"
+      ]
+    },
+    "useCadenceVersions": {
+      "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
+      "urls": [
+        "/cadencias"
       ]
     },
     "useCadences": {
@@ -19009,12 +19047,6 @@
         "/admin/premiacoes/auditoria"
       ]
     },
-    "useDeleteCadence": {
-      "arquivo": "src/hooks/useCadences.ts",
-      "urls": [
-        "/cadencias"
-      ]
-    },
     "useDeleteCadenceStep": {
       "arquivo": "src/hooks/useCadences.ts",
       "urls": [
@@ -19359,6 +19391,12 @@
       "arquivo": "src/hooks/experiments/useExperiments.ts",
       "urls": [
         "/admin/experimentos"
+      ]
+    },
+    "useDuplicateCadence": {
+      "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
+      "urls": [
+        "/cadencias"
       ]
     },
     "useDuplicatePlaybook": {
@@ -21803,6 +21841,12 @@
         "/sales-enablement"
       ]
     },
+    "useRestoreCadence": {
+      "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
     "useRestoreDeletedRecord": {
       "arquivo": "src/hooks/admin/useDeletedRecords.ts",
       "urls": [
@@ -23237,6 +23281,12 @@
     },
     "useUpdateCadence": {
       "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
+    "useUpdateCadenceRegras": {
+      "arquivo": "src/hooks/cadences/useCadenceVersions.ts",
       "urls": [
         "/cadencias"
       ]
