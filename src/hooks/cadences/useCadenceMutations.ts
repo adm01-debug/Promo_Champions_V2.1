@@ -136,7 +136,8 @@ export function useCreateCadenceStep() {
       task_type?: 'manual' | 'automatic';
       singu_variables?: Json;
       ancora?: 'depois_do_envio' | 'antes_do_vencimento';
-      dias_uteis?: number;
+      dias_uteis?: number | null;
+      horas_uteis?: number | null;
     }) => {
       const { data, error } = await supabase
         .from('cadence_steps')
@@ -179,7 +180,8 @@ export function useUpdateCadenceStep() {
       task_type?: 'manual' | 'automatic';
       singu_variables?: Json;
       ancora?: 'depois_do_envio' | 'antes_do_vencimento';
-      dias_uteis?: number;
+      dias_uteis?: number | null;
+      horas_uteis?: number | null;
     }) => {
       const { id, cadence_id: _cadence_id, ...updates } = input;
       const { data, error } = await supabase

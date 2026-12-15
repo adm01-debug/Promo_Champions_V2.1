@@ -1,7 +1,8 @@
 import {
+  useArchiveCadence,
   useCadences,
   useCadenceSteps,
-  useDeleteCadence,
+  useRestoreCadence,
   useCadenceStats,
   Cadence as CadenceRecord,
 } from '@/hooks/useCadences';
@@ -39,6 +40,7 @@ import {
   FileText,
   Sparkles,
   AlertTriangle,
+  Archive,
 } from 'lucide-react';
 import { CadenciasLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
@@ -64,14 +66,16 @@ import { CadenceMetricsPanel } from '@/components/cadences/CadenceMetricsPanel';
 import { ProspectCadenceControls } from '@/components/cadences/ProspectCadenceControls';
 
 export default function Cadencias() {
-  const { data: cadences, isLoading, isError, refetch } = useCadences();
+  const [mostrarArquivadas, setMostrarArquivadas] = useState(false);
+  const { data: cadences, isLoading, isError, refetch } = useCadences(mostrarArquivadas);
   const { data: cadenceStats, isError: isErrorStats } = useCadenceStats();
-  const deleteCadence = useDeleteCadence();
+  const archiveCadence = useArchiveCadence();
+  const restoreCadence = useRestoreCadence();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const { data: allProspects, isError: isErrorProspects } = useProspectCadences();
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
-  const [cadenceToDelete, setCadenceToDelete] = useState<{
+  const [cadenceToArchive, setCadenceToArchive] = useState<{
     id: string;
     name: string;
   } | null>(null);
@@ -323,6 +327,17 @@ export default function Cadencias() {
                                 <SelectItem value="inactive">Inativas</SelectItem>
                               </SelectContent>
                             </Select>
+                            <Button
+                              variant={mostrarArquivadas ? 'glow' : 'outline'}
+                              size="sm"
+                              className="h-8 text-xs gap-1 shrink-0"
+                              aria-pressed={mostrarArquivadas}
+                              onClick={() => setMostrarArquivadas(v => !v)}
+                              title="Mostrar também as cadências arquivadas"
+                            >
+                              <Archive className="h-3 w-3" />
+                              Arquivadas
+                            </Button>
                           </div>
                         </CardHeader>
                         <CardContent>
@@ -364,13 +379,17 @@ export default function Cadencias() {
                                 <CadenceCardWithSteps
                                   key={cadence.id}
                                   cadence={cadence}
-                                  onDelete={() =>
-                                    setCadenceToDelete({
+                                  onArchive={() =>
+                                    setCadenceToArchive({
                                       id: cadence.id,
                                       name: cadence.name,
                                     })
                                   }
-                                  isDeleting={deleteCadence.isPending}
+                                  isArchiving={archiveCadence.isPending}
+                                  onRestore={() =>
+                                    restoreCadence.mutate(cadence.id)
+                                  }
+                                  isRestoring={restoreCadence.isPending}
                                 />
                               ))}
                             </div>
@@ -524,21 +543,25 @@ export default function Cadencias() {
         </SkeletonTransition>
 
         <DeleteConfirmDialog
-          open={!!cadenceToDelete}
-          onOpenChange={open => !open && setCadenceToDelete(null)}
+          open={!!cadenceToArchive}
+          onOpenChange={open => !open && setCadenceToArchive(null)}
           onConfirm={() => {
-            if (!cadenceToDelete) return;
-            deleteCadence.mutate(cadenceToDelete.id, {
-              onSuccess: () => setCadenceToDelete(null),
-            });
+            if (!cadenceToArchive) return;
+            archiveCadence.mutate(
+              { cadenceId: cadenceToArchive.id },
+              { onSuccess: () => setCadenceToArchive(null) }
+            );
           }}
-          title="Excluir esta cadencia?"
+          title="Arquivar esta cadencia?"
           description={
-            cadenceToDelete
-              ? `A cadencia "${cadenceToDelete.name}" e os passos dela sao apagados. Leads em andamento param de receber as acoes.`
+            cadenceToArchive
+              ? `A cadencia "${cadenceToArchive.name}" sai da lista sem apagar nada: etapas, tarefas e historico dos leads ficam guardados e ela pode ser devolvida ao uso depois.`
               : ''
           }
-          isDeleting={deleteCadence.isPending}
+          isDeleting={archiveCadence.isPending}
+          confirmLabel="Arquivar"
+          pendingLabel="Arquivando..."
+          destructive={false}
         />
       </>
     </PageTransition>
@@ -547,12 +570,16 @@ export default function Cadencias() {
 
 function CadenceCardWithSteps({
   cadence,
-  onDelete,
-  isDeleting,
+  onArchive,
+  onRestore,
+  isArchiving,
+  isRestoring,
 }: {
   cadence: CadenceRecord;
-  onDelete: () => void;
-  isDeleting?: boolean;
+  onArchive: () => void;
+  onRestore: () => void;
+  isArchiving?: boolean;
+  isRestoring?: boolean;
 }) {
   const { data: steps } = useCadenceSteps(cadence.id);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -564,8 +591,10 @@ function CadenceCardWithSteps({
       <CadenceCard
         cadence={cadence}
         steps={steps || []}
-        onDelete={onDelete}
-        isDeleting={isDeleting}
+        onArchive={onArchive}
+        onRestore={onRestore}
+        isArchiving={isArchiving}
+        isRestoring={isRestoring}
         onHistory={() => setHistoryOpen(true)}
         onRules={() => setRulesOpen(true)}
         onDuplicate={() => duplicar.mutate({ cadenceId: cadence.id })}

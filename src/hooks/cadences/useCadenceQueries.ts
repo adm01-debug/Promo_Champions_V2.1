@@ -93,14 +93,19 @@ export interface CadenceTask {
   created_at: string;
 }
 
-export function useCadences() {
+export function useCadences(includeArchived = false) {
   return useQuery({
-    queryKey: ['cadences'],
+    queryKey: ['cadences', includeArchived],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('cadences')
         .select('*')
         .order('created_at', { ascending: false });
+
+      // Arquivada sai da lista por padrao; o historico e as tarefas ficam.
+      if (!includeArchived) query = query.is('arquivada_em', null);
+
+      const { data, error } = await query;
 
       if (error) throw error;
       return data as Cadence[];
