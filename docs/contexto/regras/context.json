@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "bc2650463ec1fba66622153abda6a7074bec6f4a",
+  "sha": "29b0c39b6f5ff160d14d0f418b57b68f0b1d324a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 21:22 UTC",
+  "generated_at": "2026-12-15 21:36 UTC",
   "files_total": 4767,
   "code_files": 4341,
   "code_lines": 616024
@@ -373557,10 +373557,19 @@
   }
  },
  "git": {
-  "sha": "bc2650463ec1fba66622153abda6a7074bec6f4a",
+  "sha": "29b0c39b6f5ff160d14d0f418b57b68f0b1d324a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "29b0c39",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)",
+    "files": [
+     "inventario/estado/rotas.json"
+    ]
+   },
    {
     "sha": "bc26504",
     "date": "2026-12-15",
@@ -374018,17 +374027,6 @@
      "src/routes/routeAccess.test.ts",
      "src/routes/routeAccess.ts"
     ]
-   },
-   {
-    "sha": "c843d36",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(duelo): mostra empate real em vez de pedir mais metas (#1515)",
-    "files": [
-     "src/components/activities/ActivityVersusDuel.tsx",
-     "src/components/activities/duelo.test.ts",
-     "src/components/activities/duelo.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -374039,6 +374037,10 @@
    [
     "src/integrations/supabase/types.ts",
     5
+   ],
+   [
+    "inventario/estado/rotas.json",
+    3
    ],
    [
     "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -374082,10 +374084,6 @@
    ],
    [
     "src/routes/lazyPages.ts",
-    2
-   ],
-   [
-    "inventario/estado/rotas.json",
     2
    ],
    [

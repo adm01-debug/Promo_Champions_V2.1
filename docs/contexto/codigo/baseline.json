@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc2650463ec1fba66622153abda6a7074bec6f4a",
+  "commit": "29b0c39b6f5ff160d14d0f418b57b68f0b1d324a",
   "branch": "main",
-  "data_commit": "2026-12-15T17:42:17-03:00",
+  "data_commit": "2026-12-15T17:57:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "29b0c39",
+    "data": "2026-12-15",
+    "assunto": "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)"
+   },
    {
     "sha": "bc26504",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "1ca6ce2",
     "data": "2026-12-15",
     "assunto": "fix(pipeline): mover em massa para Perdido exige motivo da perda (#1522)"
-   },
-   {
-    "sha": "eb7d7c2",
-    "data": "2026-12-15",
-    "assunto": "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)"
    }
   ],
   "arquivos_mudados_7d": 1003,
@@ -254,6 +254,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "inventario/estado/rotas.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 6
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 5
    }
   ],

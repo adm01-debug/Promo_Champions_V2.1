@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)",
    "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)",
    "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)",
    "feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)",
-   "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)",
-   "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)"
+   "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
