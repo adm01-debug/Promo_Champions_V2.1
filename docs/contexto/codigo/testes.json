@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 652,
+ "total": 653,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 545
+  "unit": 546
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 527
+   "arquivos": 528
   },
   {
    "padrao": "tests/",
@@ -2368,6 +2368,15 @@
     "src/utils/dateHelpers.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/comercial/useComercialPoliticas.test.ts",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
@@ -5775,6 +5784,7 @@
   "src/hooks/cadences/useProspectCadenceMutations.ts": 1,
   "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts": 1,
   "src/hooks/calendar/useAgendaEvents.ts": 1,
+  "src/hooks/comercial/useComercialPoliticas.ts": 1,
   "src/hooks/conversation-intelligence/useConversationScoreboard.ts": 1,
   "src/hooks/conversational/useCompetitorsRegistry.ts": 2,
   "src/hooks/conversational/useCreateActivitiesFromSummary.ts": 1,
@@ -6150,6 +6160,8 @@
    "src/pages/OrderDetailPage.tsx",
    "src/pages/Pipeline.tsx",
    "src/pages/Playbooks.tsx",
+   "src/pages/PoliticaFrete.tsx",
+   "src/pages/PoliticaPrazo.tsx",
    "src/pages/Portfolio.tsx",
    "src/pages/PrevisaoDemanda.tsx",
    "src/pages/PriceEvolution.tsx",

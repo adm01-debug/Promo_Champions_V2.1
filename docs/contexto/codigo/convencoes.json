@@ -3,15 +3,15 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (177)"
+   "src/pages (179)"
   ],
   "componentes": [
    "src/components (1221)",
-   "src/pages (187)",
+   "src/pages (189)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (557)",
+   "src/hooks (558)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (527)",
+   "co-localizado (*.test) (528)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1417)"
+  ".tsx (1419)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)",
    "feat(cadencias): versao, historico append-only e regras de parada (#1504)",
    "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)",
    "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)",
-   "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)",
-   "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)"
+   "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

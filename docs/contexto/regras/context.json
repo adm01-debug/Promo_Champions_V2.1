@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "183d9c48b6da785170a5daca704de1d609ce021e",
+  "sha": "78d51f06a07fd0deca4ce1e78a57ec675db0576f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 17:02 UTC",
-  "files_total": 4730,
-  "code_files": 4304,
-  "code_lines": 606117
+  "generated_at": "2026-12-15 17:52 UTC",
+  "files_total": 4737,
+  "code_files": 4311,
+  "code_lines": 608908
  },
  "version": "1.3.2",
- "facts_hash": "7c060be4efbd3f17",
+ "facts_hash": "217c535b730545f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,9 +447,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1723,
-   ".ts": 1539,
-   ".sql": 943,
+   ".tsx": 1725,
+   ".ts": 1541,
+   ".sql": 946,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -26296,6 +26296,34 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "inicio_contagem",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "prazo_avaliacao_id",
+      "type": "uuid",
+      "fk": "comercial_politica_avaliacao.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "prazo_prometido",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "prioridade_producao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -26305,6 +26333,7 @@
      "constraint orders_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text])))",
      "constraint orders_total_non_negative CHECK (((total IS NULL) OR (total >= (0)::numeric)))",
      "constraint orders_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL",
+     "constraint orders_prazo_avaliacao_id_fkey FOREIGN KEY (prazo_avaliacao_id) REFERENCES comercial_politica_avaliacao(id) ON DELETE SET NULL",
      "constraint orders_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL",
      "constraint orders_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL"
     ],
@@ -35533,6 +35562,525 @@
     "comment": "Histórico de versões das cadências. Só recebe acréscimo: UPDATE e DELETE são bloqueados por gatilho.",
     "origin": "migration"
    },
+   "comercial_politica": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "nome",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "situacao",
+      "type": "text default 'rascunho'::text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "arquivada_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "arquivada_por",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "arquivada_motivo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_politica_pkey PRIMARY KEY (id)",
+     "constraint comercial_politica_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'arquivada'::text])))",
+     "constraint comercial_politica_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])))",
+     "constraint comercial_politica_tipo_nome_key UNIQUE (tipo, nome)",
+     "constraint comercial_politica_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "comercial_politica_versao": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "politica_id",
+      "type": "uuid not null",
+      "fk": "comercial_politica.id ON DELETE RESTRICT",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "numero",
+      "type": "integer not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "situacao",
+      "type": "text default 'rascunho'::text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vigencia_inicio",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vigencia_fim",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "regras",
+      "type": "jsonb default '[]'::jsonb not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "publicada_por",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "publicada_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_politica_versao_numero_check CHECK ((numero > 0))",
+     "constraint comercial_politica_versao_pkey PRIMARY KEY (id)",
+     "constraint comercial_politica_versao_politica_id_numero_key UNIQUE (politica_id, numero)",
+     "constraint comercial_politica_versao_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'publicada'::text, 'arquivada'::text])))",
+     "constraint comercial_politica_versao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])))",
+     "constraint comercial_politica_versao_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+     "constraint comercial_politica_versao_politica_id_fkey FOREIGN KEY (politica_id) REFERENCES comercial_politica(id) ON DELETE RESTRICT",
+     "constraint comercial_politica_versao_publicada_por_fkey FOREIGN KEY (publicada_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "comercial_politica_avaliacao": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "versao_id",
+      "type": "uuid",
+      "fk": "comercial_politica_versao.id ON DELETE RESTRICT",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "referencia_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "regra_indice",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "fatos",
+      "type": "jsonb not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "resultado",
+      "type": "jsonb not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "solicitado_por",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_politica_avaliacao_pkey PRIMARY KEY (id)",
+     "constraint comercial_politica_avaliacao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])))",
+     "constraint comercial_politica_avaliacao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+     "constraint comercial_politica_avaliacao_versao_id_fkey FOREIGN KEY (versao_id) REFERENCES comercial_politica_versao(id) ON DELETE RESTRICT"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "comercial_excecao": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "referencia_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "decisao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "decidido_por",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "decidido_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "observacao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "solicitado_por",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_excecao_decisao_check CHECK ((decisao = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'recusada'::text])))",
+     "constraint comercial_excecao_pkey PRIMARY KEY (id)",
+     "constraint comercial_excecao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text])))",
+     "constraint comercial_excecao_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+     "constraint comercial_excecao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "comercial_periodo_pico": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "nome",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "inicio",
+      "type": "date not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "fim",
+      "type": "date not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "folga_dias",
+      "type": "integer default 0 not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "ativo",
+      "type": "boolean default true not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_periodo_pico_check CHECK ((fim >= inicio))",
+     "constraint comercial_periodo_pico_pkey PRIMARY KEY (id)"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "calendario_feriado": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "data",
+      "type": "date not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "nome",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "uf",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "origem",
+      "type": "text default 'departamento_pessoal'::text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint calendario_feriado_pkey PRIMARY KEY (id)"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "comercial_excecao_historico": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "excecao_id",
+      "type": "uuid not null",
+      "fk": "comercial_excecao.id ON DELETE RESTRICT",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "acao",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "antes",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "depois",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "por",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "em",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint comercial_excecao_historico_acao_check CHECK ((acao = ANY (ARRAY['decidida'::text, 'alterada'::text, 'excluida'::text])))",
+     "constraint comercial_excecao_historico_pkey PRIMARY KEY (id)",
+     "constraint comercial_excecao_historico_excecao_id_fkey FOREIGN KEY (excecao_id) REFERENCES comercial_excecao(id) ON DELETE RESTRICT",
+     "constraint comercial_excecao_historico_por_fkey FOREIGN KEY (por) REFERENCES auth.users(id) ON DELETE SET NULL"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "ids": {
     "columns": [
      {
@@ -43125,6 +43673,166 @@
     "src": "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql"
    },
    {
+    "name": "calendario_feriado_select",
+    "table": "calendario_feriado",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "calendario_feriado_write",
+    "table": "calendario_feriado",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
+    "check": "is_admin_or_manager(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_avaliacao_select",
+    "table": "comercial_politica_avaliacao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_historico_select",
+    "table": "comercial_excecao_historico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1 FROM comercial_excecao e WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_insert",
+    "table": "comercial_excecao",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_select",
+    "table": "comercial_excecao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_update",
+    "table": "comercial_excecao",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_pico_insert",
+    "table": "comercial_periodo_pico",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_pico_select",
+    "table": "comercial_periodo_pico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_pico_update",
+    "table": "comercial_periodo_pico",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_politica_insert",
+    "table": "comercial_politica",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_politica_select",
+    "table": "comercial_politica",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_politica_update",
+    "table": "comercial_politica",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_versao_insert",
+    "table": "comercial_politica_versao",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_versao_select",
+    "table": "comercial_politica_versao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_versao_update",
+    "table": "comercial_politica_versao",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "cron_job_policy",
     "table": "cron.job",
     "cmd": "ALL",
@@ -48224,6 +48932,69 @@
     "when": "BEFORE UPDATE",
     "table": "coaching_actions",
     "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_avaliacao_append_only",
+    "when": "BEFORE DELETE OR UPDATE",
+    "table": "comercial_politica_avaliacao",
+    "function": "bloquear_mudanca_avaliacao_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_excecao_historico",
+    "when": "AFTER DELETE OR UPDATE",
+    "table": "comercial_excecao",
+    "function": "registrar_historico_excecao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_excecao_historico_append_only",
+    "when": "BEFORE DELETE OR UPDATE",
+    "table": "comercial_excecao_historico",
+    "function": "recusar_edicao_historico_excecao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_pico_sem_exclusao",
+    "when": "BEFORE DELETE",
+    "table": "comercial_periodo_pico",
+    "function": "recusar_exclusao_regra_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_politica_sem_exclusao",
+    "when": "BEFORE DELETE",
+    "table": "comercial_politica",
+    "function": "recusar_exclusao_regra_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_versao_imutavel",
+    "when": "BEFORE UPDATE",
+    "table": "comercial_politica_versao",
+    "function": "bloquear_mudanca_versao_publicada",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_versao_sem_exclusao",
+    "when": "BEFORE DELETE",
+    "table": "comercial_politica_versao",
+    "function": "recusar_exclusao_regra_comercial",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -57060,6 +57831,333 @@
      "v_status"
     ]
    },
+   "bloquear_mudanca_avaliacao_comercial": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RAISE EXCEPTION 'avaliacao_de_politica_so_aceita_acrescimo'; END;",
+    "raises": [
+     "avaliacao_de_politica_so_aceita_acrescimo"
+    ],
+    "tables": []
+   },
+   "bloquear_mudanca_versao_publicada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF OLD.situacao IN ('publicada', 'arquivada') AND (NEW.regras IS DISTINCT FROM OLD.regras OR NEW.vigencia_inicio IS DISTINCT FROM OLD.vigencia_inicio) THEN RAISE EXCEPTION 'versao_publicada_nao_muda_crie_outra' USING ERRCODE = '55000'; END IF; RETURN NEW; END;",
+    "raises": [
+     "versao_publicada_nao_muda_crie_outra"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "comercial_fato_numero": {
+    "args": "_fatos jsonb, _campo text",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN jsonb_typeof(_fatos #> string_to_array(_campo, '.')) = 'number' THEN (_fatos #>> string_to_array(_campo, '.'))::numeric ELSE NULL END;",
+    "raises": [],
+    "tables": []
+   },
+   "comercial_condicao_casa": {
+    "args": "_fatos jsonb, _cond jsonb",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_valor numeric; v_texto text; v_op text := COALESCE(_cond->>'op', 'igual'); v_alvo text := _cond->>'valor'; v_lista text[]; BEGIN v_valor := public.comercial_fato_numero(_fatos, _cond->>'campo'); v_texto := lower(COALESCE(_fatos #>> string_to_array(_cond->>'campo', '.'), '')); IF v_valor IS NULL AND v_texto = '' AND v_op <> 'nao_existe' THEN RETURN false; END IF; CASE v_op WHEN 'igual' THEN RETURN v_texto = lower(v_alvo); WHEN 'diferente' THEN RETURN v_texto <> lower(v_alvo); WHEN 'maior' THEN RETURN v_valor > v_alvo::numeric; WHEN 'maior_igual' THEN RETURN v_valor >= v_alvo::numeric; WHEN 'menor' THEN RETURN v_valor < v_alvo::numeric; WHEN 'menor_igual' THEN RETURN v_valor <= v_alv …",
+    "raises": [
+     "operador de condicao desconhecido: %"
+    ],
+    "tables": [
+     "jsonb_array_elements_text",
+     "v_lista"
+    ]
+   },
+   "comercial_politica_escolher_regra": {
+    "args": "_regras jsonb, _fatos jsonb",
+    "returns": "TABLE(regra_indice integer, saidas jsonb)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_regra jsonb; v_cond jsonb; v_casa boolean; v_i integer := 0; BEGIN FOR v_regra IN SELECT r FROM jsonb_array_elements(COALESCE(_regras, '[]'::jsonb)) AS r ORDER BY COALESCE((r->>'ordem')::integer, 0) LOOP v_i := v_i + 1; v_casa := true; FOR v_cond IN SELECT c FROM jsonb_array_elements(COALESCE(v_regra->'condicoes', '[]'::jsonb)) AS c LOOP IF NOT public.comercial_condicao_casa(_fatos, v_cond) THEN v_casa := false; EXIT; END IF; END LOOP; IF v_casa THEN regra_indice := v_i; saidas := COALESCE(v_regra->'saidas', '{}'::jsonb); RETURN NEXT; RETURN; END IF; END LOOP; regra_indice := NULL; saidas := NULL; RETURN NEXT; END;",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements"
+    ]
+   },
+   "frete_politica_avaliar": {
+    "args": "_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_versao public.comercial_politica_versao; v_regra integer; v_saidas jsonb; v_frete numeric := COALESCE((_fatos->>'frete_cotado')::numeric, 0); v_venda numeric := COALESCE((_fatos->>'valor_venda')::numeric, 0); v_modo text; v_teto numeric; v_teto_reais numeric; v_teto_pct_frete numeric; v_teto_pct_venda numeric; v_assumido numeric; v_cobrado numeric; v_acrescimo numeric := 0; v_minimo numeric := 0; v_resultado jsonb; v_confirmar boolean := COALESCE((_fatos->>'faltando_dado')::boolean, false); BEGIN SELECT * INTO v_versao FROM public.comercial_politica_versao WHERE tipo = 'frete' AND situacao = 'publicada' AND (vigencia_inicio IS NULL OR vigencia_inicio <= current_date) AND (vigencia_ …",
+    "raises": [
+     "politica_de_frete_sem_regra_padrao (versao %)"
+    ],
+    "tables": [
+     "comercial_politica_avaliacao",
+     "comercial_politica_escolher_regra",
+     "comercial_politica_versao",
+     "v_regra",
+     "v_versao"
+    ]
+   },
+   "frete_politica_simular": {
+    "args": "_fatos jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.frete_politica_avaliar(_fatos, NULL, false);",
+    "raises": [],
+    "tables": []
+   },
+   "prazo_politica_avaliar": {
+    "args": "_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_versao public.comercial_politica_versao; v_regra integer; v_saidas jsonb; v_etapas jsonb := COALESCE(_fatos->'etapas', '[]'::jsonb); v_soma integer := 0; v_folga integer := 0; v_pico integer := 0; v_total integer; v_minimo integer; v_uf text := NULLIF(upper(_fatos->>'uf'), ''); v_data_evento date := NULLIF(_fatos->>'data_evento', '')::date; v_transporte integer := COALESCE(NULLIF(_fatos->>'transporte_dias', '')::integer, 0); v_limite date; v_folga_evento integer; v_viabilidade text; v_resultado jsonb; v_faltando boolean := COALESCE((_fatos->>'faltando_dado')::boolean, false); BEGIN SELECT COALESCE(sum((e->>'dias')::numeric), 0)::integer INTO v_soma FROM jsonb_array_elements(v_etapa …",
+    "raises": [],
+    "tables": [
+     "comercial_periodo_pico",
+     "comercial_politica_avaliacao",
+     "comercial_politica_escolher_regra",
+     "comercial_politica_versao",
+     "jsonb_array_elements",
+     "v_pico",
+     "v_regra",
+     "v_soma",
+     "v_versao"
+    ]
+   },
+   "prazo_politica_simular": {
+    "args": "_fatos jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.prazo_politica_avaliar(_fatos, NULL, false);",
+    "raises": [],
+    "tables": []
+   },
+   "comercial_politica_publicar": {
+    "args": "_versao_id uuid",
+    "returns": "comercial_politica_versao",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v public.comercial_politica_versao; BEGIN IF NOT public.pode_gerir_politica_comercial(auth.uid()) THEN RAISE EXCEPTION 'somente_coordenador_comercial_publica' USING ERRCODE = '42501'; END IF; SELECT * INTO v FROM public.comercial_politica_versao WHERE id = _versao_id FOR UPDATE; IF v.id IS NULL THEN RAISE EXCEPTION 'versao_inexistente' USING ERRCODE = 'P0002'; END IF; UPDATE public.comercial_politica_versao SET situacao = 'arquivada' WHERE tipo = v.tipo AND situacao = 'publicada' AND id <> v.id; UPDATE public.comercial_politica_versao SET situacao = 'publicada', publicada_por = auth.uid(), publicada_em = now(), vigencia_inicio = COALESCE(vigencia_inicio, current_date) WHERE id = v.id …",
+    "raises": [
+     "somente_coordenador_comercial_publica",
+     "versao_inexistente"
+    ],
+    "tables": [
+     "comercial_politica_versao",
+     "v"
+    ]
+   },
+   "comercial_politica_nova_versao": {
+    "args": "_politica_id uuid",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_pol public.comercial_politica; v_ultima public.comercial_politica_versao; v_novo uuid; BEGIN IF NOT public.pode_gerir_politica_comercial(auth.uid()) THEN RAISE EXCEPTION 'somente_coordenador_comercial_edita' USING ERRCODE = '42501'; END IF; SELECT * INTO v_pol FROM public.comercial_politica WHERE id = _politica_id; IF v_pol.id IS NULL THEN RAISE EXCEPTION 'politica_inexistente' USING ERRCODE = 'P0002'; END IF; SELECT * INTO v_ultima FROM public.comercial_politica_versao WHERE politica_id = _politica_id ORDER BY numero DESC LIMIT 1; INSERT INTO public.comercial_politica_versao ( politica_id, tipo, numero, situacao, regras, created_by ) VALUES ( _politica_id, v_pol.tipo, COALESCE(v_u …",
+    "raises": [
+     "somente_coordenador_comercial_edita",
+     "politica_inexistente"
+    ],
+    "tables": [
+     "comercial_politica",
+     "comercial_politica_versao",
+     "v_novo",
+     "v_pol",
+     "v_ultima"
+    ]
+   },
+   "calendario_feriado_importar": {
+    "args": "_feriados jsonb, _origem text DEFAULT 'departamento_pessoal'::text",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
+    "raises": [],
+    "tables": [
+     "SET",
+     "calendario_feriado",
+     "jsonb_array_elements"
+    ]
+   },
+   "eh_dia_util": {
+    "args": "_data date, _uf text DEFAULT NULL::text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT _data IS NOT NULL AND EXTRACT(isodow FROM _data) < 6 AND NOT EXISTS ( SELECT 1 FROM public.calendario_feriado f WHERE f.data = _data AND (f.uf IS NULL OR (_uf IS NOT NULL AND f.uf = upper(_uf))) );",
+    "raises": [],
+    "tables": [
+     "_data",
+     "calendario_feriado"
+    ]
+   },
+   "dias_uteis_somar": {
+    "args": "_inicio date, _dias integer, _uf text DEFAULT NULL::text",
+    "returns": "date",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_data date := _inicio; v_falta integer := GREATEST(COALESCE(_dias, 0), 0); BEGIN IF _inicio IS NULL THEN RETURN NULL; END IF; WHILE v_falta > 0 LOOP v_data := v_data + 1; IF public.eh_dia_util(v_data, _uf) THEN v_falta := v_falta - 1; END IF; END LOOP; RETURN v_data; END;",
+    "raises": [],
+    "tables": []
+   },
+   "dias_uteis_subtrair": {
+    "args": "_fim date, _dias integer, _uf text DEFAULT NULL::text",
+    "returns": "date",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_data date := _fim; v_falta integer := GREATEST(COALESCE(_dias, 0), 0); BEGIN IF _fim IS NULL THEN RETURN NULL; END IF; WHILE v_falta > 0 LOOP v_data := v_data - 1; IF public.eh_dia_util(v_data, _uf) THEN v_falta := v_falta - 1; END IF; END LOOP; RETURN v_data; END;",
+    "raises": [],
+    "tables": []
+   },
+   "dias_uteis_entre": {
+    "args": "_de date, _ate date, _uf text DEFAULT NULL::text",
+    "returns": "integer",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN _de IS NULL OR _ate IS NULL THEN NULL ELSE ( SELECT count(*)::integer FROM generate_series( LEAST(_de, _ate) + 1, GREATEST(_de, _ate), interval '1 day') AS d WHERE public.eh_dia_util(d::date, _uf) ) * CASE WHEN _ate >= _de THEN 1 ELSE -1 END END;",
+    "raises": [],
+    "tables": [
+     "generate_series"
+    ]
+   },
+   "pedido_prazo_registrar": {
+    "args": "_order_id uuid, _avaliacao_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_aval public.comercial_politica_avaliacao; v_order public.orders; BEGIN SELECT * INTO v_aval FROM public.comercial_politica_avaliacao WHERE id = _avaliacao_id; IF v_aval.id IS NULL THEN RAISE EXCEPTION 'avaliacao_inexistente'; END IF; IF v_aval.tipo <> 'prazo' THEN RAISE EXCEPTION 'avaliacao_nao_e_de_prazo'; END IF; SELECT * INTO v_order FROM public.orders WHERE id = _order_id; IF v_order.id IS NULL THEN RAISE EXCEPTION 'pedido_inexistente'; END IF; IF NOT (public.is_admin_or_manager(auth.uid()) OR v_order.salesperson_id = public.get_current_salesperson_id()) THEN RAISE EXCEPTION 'sem_permissao_no_pedido'; END IF; UPDATE public.orders SET prazo_prometido = NULLIF(v_aval.resultado->> …",
+    "raises": [
+     "avaliacao_inexistente",
+     "avaliacao_nao_e_de_prazo",
+     "pedido_inexistente",
+     "sem_permissao_no_pedido"
+    ],
+    "tables": [
+     "comercial_politica_avaliacao",
+     "orders",
+     "v_aval",
+     "v_order"
+    ]
+   },
+   "prazo_pontualidade_painel": {
+    "args": "_dias integer DEFAULT 180",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_resumo jsonb; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao'; END IF; WITH base AS ( SELECT o.id, o.prazo_prometido, (SELECT min(e.created_at)::date FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em FROM public.orders o WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1)) AND o.status <> 'cancelled' ), clas AS ( SELECT *, CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar' WHEN entregue_em IS NULL THEN 'em_aberto' WHEN entregue_em <= prazo_prometido THEN 'no_prazo' ELSE 'atrasado' END AS situacao, CASE WHEN prazo_prometido IS NOT NULL AND entregue_em IS NOT NULL THEN pu …",
+    "raises": [
+     "sem_permissao"
+    ],
+    "tables": [
+     "base",
+     "clas",
+     "comercial_excecao",
+     "order_status_events",
+     "orders",
+     "supplier_orders",
+     "suppliers",
+     "v_resumo"
+    ]
+   },
+   "pode_gerir_politica_comercial": {
+    "args": "_user_id uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT COALESCE(_user_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = _user_id AND ur.role::text IN ('admin', 'manager', 'coordenador_comercial') ), false);",
+    "raises": [],
+    "tables": [
+     "user_roles"
+    ]
+   },
+   "recusar_exclusao_regra_comercial": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF current_setting('champions.permite_exclusao_regra_comercial', true) = 'on' THEN RETURN OLD; END IF; RAISE EXCEPTION 'regra_comercial_nao_se_exclui_arquive' USING HINT = 'Marque situacao = arquivada (ou arquivada_em): o histórico e as versões ficam.'; END;",
+    "raises": [
+     "regra_comercial_nao_se_exclui_arquive"
+    ],
+    "tables": []
+   },
+   "registrar_historico_excecao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN INSERT INTO public.comercial_excecao_historico (excecao_id, acao, antes, depois, por) VALUES ( COALESCE(NEW.id, OLD.id), CASE WHEN TG_OP = 'DELETE' THEN 'excluida' WHEN OLD.decisao IS DISTINCT FROM NEW.decisao THEN 'decidida' ELSE 'alterada' END, to_jsonb(OLD), CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE to_jsonb(NEW) END, auth.uid() ); RETURN COALESCE(NEW, OLD); END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "comercial_excecao_historico"
+    ]
+   },
+   "recusar_edicao_historico_excecao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RAISE EXCEPTION 'historico_de_excecao_so_cresce'; END;",
+    "raises": [
+     "historico_de_excecao_so_cresce"
+    ],
+    "tables": []
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -64739,6 +65837,30 @@
     "src": "supabase/migrations/20261230120000_cadencias_versao_historico_e_api_gifts.sql"
    },
    {
+    "name": "idx_comercial_avaliacao_ref",
+    "table": "comercial_politica_avaliacao",
+    "columns": "tipo, referencia_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "name": "uq_calendario_feriado_dia",
+    "table": "calendario_feriado",
+    "columns": "data, COALESCE(uf, ''",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "name": "idx_comercial_excecao_historico",
+    "table": "comercial_excecao_historico",
+    "columns": "excecao_id, em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
     "name": "call_recording_ingest_jobs_pending_idx",
     "table": "call_recording_ingest_jobs",
     "columns": "status, next_attempt_at",
@@ -66406,6 +67528,22 @@
     "name": "idx_combo_tracking_salesperson_id",
     "table": "combo_tracking",
     "columns": "salesperson_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_comercial_avaliacao_ref",
+    "table": "comercial_politica_avaliacao",
+    "columns": "tipo, referencia_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_comercial_excecao_historico",
+    "table": "comercial_excecao_historico",
+    "columns": "excecao_id, em DESC",
     "unique": false,
     "where": "",
     "src": "supabase/schema.sql"
@@ -71699,6 +72837,14 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "uq_calendario_feriado_dia",
+    "table": "calendario_feriado",
+    "columns": "data, COALESCE(uf, ''::text",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "webhook_inbound_dedupe_first_seen_idx",
     "table": "webhook_inbound_dedupe",
     "columns": "first_seen_at",
@@ -73462,6 +74608,9 @@
    "supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql",
    "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql",
    "supabase/migrations/20261230120500_cadencias_reexame_duro.sql",
+   "supabase/migrations/20261230130000_politica_frete_e_prazo.sql",
+   "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
+   "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -73930,6 +75079,13 @@
    "csp_violation_reports": "enabled",
    "quote_client_approval_evidence": "enabled",
    "cadence_versions": "enabled",
+   "comercial_politica": "enabled",
+   "comercial_politica_versao": "enabled",
+   "comercial_politica_avaliacao": "enabled",
+   "comercial_excecao": "enabled",
+   "comercial_periodo_pico": "enabled",
+   "calendario_feriado": "enabled",
+   "comercial_excecao_historico": "enabled",
    "ab_tests": "enabled",
    "experiment_variants": "enabled",
    "experiments": "enabled",
@@ -84692,6 +85848,398 @@
    },
    {
     "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica_versao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_politica_versao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eh_dia_util",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eh_dia_util",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_pontualidade_painel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_pontualidade_painel",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
     "objkind": "table",
@@ -85468,6 +87016,22 @@
    },
    {
     "kind": "grant",
+    "privs": "select",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete, maintain",
     "object": "call_coaching_scorecards",
     "objkind": "table",
@@ -86118,6 +87682,102 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "combo_tracking",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica_versao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_politica_versao",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -93597,6 +95257,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "canonical_phone_key",
     "objkind": "function",
     "roles": "authenticated",
@@ -93904,6 +95572,22 @@
     "object": "coaching_progress_by_salesperson",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -94261,6 +95945,30 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "disable_sms",
     "objkind": "function",
     "roles": "authenticated",
@@ -94288,6 +95996,14 @@
     "object": "disable_totp",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eh_dia_util",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -95072,6 +96788,22 @@
     "object": "fn_website_visitor_log_consent",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -96669,6 +98401,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "pick_step_variant",
     "objkind": "function",
     "roles": "authenticated",
@@ -96685,9 +98425,41 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "post_internal_edge_job",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_pontualidade_painel",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -98501,6 +100273,14 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "channel_credentials_limpa_segredos",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -98510,6 +100290,70 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "check_failed_attempts",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "eh_dia_util",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -98565,6 +100409,22 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "is_country_blocked",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -98606,6 +100466,54 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "normalize_bulk_failure_reason",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prazo_pontualidade_painel",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -99020,6 +100928,16 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "bloquear_mudanca_avaliacao_comercial",
+    "msg": "avaliacao_de_politica_so_aceita_acrescimo",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "bloquear_mudanca_versao_publicada",
+    "msg": "versao_publicada_nao_muda_crie_outra",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "bulk_approve_assignments",
     "msg": "Only admins can bulk approve",
     "src": "supabase/schema.sql"
@@ -99102,6 +101020,31 @@
    {
     "function": "claim_weekly_challenge_reward",
     "msg": "Desafio não concluído ou recompensa já resgatada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_condicao_casa",
+    "msg": "operador de condicao desconhecido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_nova_versao",
+    "msg": "somente_coordenador_comercial_edita",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_nova_versao",
+    "msg": "politica_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_publicar",
+    "msg": "somente_coordenador_comercial_publica",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_publicar",
+    "msg": "versao_inexistente",
     "src": "supabase/schema.sql"
    },
    {
@@ -99470,6 +101413,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "frete_politica_avaliar",
+    "msg": "politica_de_frete_sem_regra_padrao (versao %)",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "get_dashboard_kpis",
     "msg": "not_authenticated",
     "src": "supabase/schema.sql"
@@ -99630,6 +101578,26 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "pedido_prazo_registrar",
+    "msg": "avaliacao_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_prazo_registrar",
+    "msg": "avaliacao_nao_e_de_prazo",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_prazo_registrar",
+    "msg": "pedido_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_prazo_registrar",
+    "msg": "sem_permissao_no_pedido",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_secrets_missing",
     "src": "supabase/schema.sql"
@@ -99637,6 +101605,11 @@
    {
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_base_url_must_be_https",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "prazo_pontualidade_painel",
+    "msg": "sem_permissao",
     "src": "supabase/schema.sql"
    },
    {
@@ -99717,6 +101690,16 @@
    {
     "function": "record_successful_login_attempt",
     "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "recusar_edicao_historico_excecao",
+    "msg": "historico_de_excecao_so_cresce",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "recusar_exclusao_regra_comercial",
+    "msg": "regra_comercial_nao_se_exclui_arquive",
     "src": "supabase/schema.sql"
    },
    {
@@ -106072,6 +108055,50 @@
      "get_current_salesperson_id"
     ],
     "deps_count": 31
+   },
+   {
+    "path": "",
+    "file": "src/pages/PoliticaFrete.tsx",
+    "component": "PoliticaFrete",
+    "tables_transitive": [
+     "comercial_excecao",
+     "comercial_periodo_pico",
+     "comercial_politica",
+     "comercial_politica_avaliacao",
+     "comercial_politica_versao",
+     "tabela"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "comercial_politica_nova_versao",
+     "comercial_politica_publicar",
+     "frete_politica_simular",
+     "prazo_politica_simular",
+     "prazo_pontualidade_painel"
+    ],
+    "deps_count": 12
+   },
+   {
+    "path": "",
+    "file": "src/pages/PoliticaPrazo.tsx",
+    "component": "PoliticaPrazo",
+    "tables_transitive": [
+     "comercial_excecao",
+     "comercial_periodo_pico",
+     "comercial_politica",
+     "comercial_politica_avaliacao",
+     "comercial_politica_versao",
+     "tabela"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "comercial_politica_nova_versao",
+     "comercial_politica_publicar",
+     "frete_politica_simular",
+     "prazo_politica_simular",
+     "prazo_pontualidade_painel"
+    ],
+    "deps_count": 11
    },
    {
     "path": "",
@@ -115408,6 +117435,20 @@
     "file": "src/routes/AppRoutes.tsx"
    },
    {
+    "path": "/politica-frete",
+    "component": "GestorComercial",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "path": "/politica-prazo",
+    "component": "GestorComercial",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
     "path": "/portfolio",
     "component": "Manager",
     "guard": "",
@@ -116887,6 +118928,54 @@
    {
     "name": "useAnalyzeSkillGaps",
     "file": "src/hooks/coaching/useSkillGapAnalyzer.ts"
+   },
+   {
+    "name": "usePoliticas",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useSalvarRegras",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useNovaVersao",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "usePublicarVersao",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useAvaliacoesRecentes",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useSimularFrete",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useSimularPrazo",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "usePainelPontualidade",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "usePeriodosPico",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useSalvarPeriodoPico",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useExcecoes",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useDecidirExcecao",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
    },
    {
     "name": "useAnalyzeConversation",
@@ -120477,6 +122566,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
    }
   ]
@@ -120819,7 +122912,7 @@
   {
    "module": "src/components",
    "files": 1531,
-   "lines": 231747,
+   "lines": 231773,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -121163,8 +123256,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 745,
-   "lines": 87937,
+   "files": 747,
+   "lines": 88370,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -121236,6 +123329,11 @@
     "coaching_sessions",
     "cohort_analyses",
     "collectible_badges",
+    "comercial_excecao",
+    "comercial_periodo_pico",
+    "comercial_politica",
+    "comercial_politica_avaliacao",
+    "comercial_politica_versao",
     "commercial_approval_requests",
     "commission_bonus_awards",
     "commission_bonuses",
@@ -121886,8 +123984,8 @@
   },
   {
    "module": "src/pages",
-   "files": 236,
-   "lines": 54333,
+   "files": 238,
+   "lines": 55322,
    "tables": [
     "achievements",
     "activities",
@@ -122088,7 +124186,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2097,
+   "lines": 2125,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -122684,8 +124782,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 900,
-   "lines": 81610,
+   "files": 903,
+   "lines": 82925,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -124076,6 +126174,40 @@
     ],
     "update": [
      "src/services/comboService.ts"
+    ]
+   },
+   "comercial_excecao": {
+    "select": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ],
+    "update": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ]
+   },
+   "comercial_periodo_pico": {
+    "select": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ],
+    "upsert": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ]
+   },
+   "comercial_politica": {
+    "select": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ]
+   },
+   "comercial_politica_avaliacao": {
+    "select": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ]
+   },
+   "comercial_politica_versao": {
+    "select": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ],
+    "update": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
     ]
    },
    "commercial_approval_requests": {
@@ -128602,6 +130734,50 @@
     "id",
     "salesperson_id"
    ],
+   "comercial_excecao": [
+    "created_at",
+    "decidido_em",
+    "decisao",
+    "id",
+    "motivo",
+    "observacao",
+    "referencia_id",
+    "tipo"
+   ],
+   "comercial_periodo_pico": [
+    "ativo",
+    "fim",
+    "folga_dias",
+    "id",
+    "inicio",
+    "nome"
+   ],
+   "comercial_politica": [
+    "id",
+    "nome",
+    "situacao",
+    "tipo"
+   ],
+   "comercial_politica_avaliacao": [
+    "created_at",
+    "id",
+    "referencia_id",
+    "regra_indice",
+    "resultado",
+    "tipo"
+   ],
+   "comercial_politica_versao": [
+    "created_at",
+    "id",
+    "numero",
+    "politica_id",
+    "publicada_em",
+    "regras",
+    "situacao",
+    "tipo",
+    "vigencia_fim",
+    "vigencia_inicio"
+   ],
    "commercial_approval_requests": [
     "status"
    ],
@@ -131692,6 +133868,12 @@
    "coaching_progress_by_salesperson": [
     "src/hooks/conversational/useCoachingProgress.ts"
    ],
+   "comercial_politica_nova_versao": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
+   ],
+   "comercial_politica_publicar": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
+   ],
    "complete_agent_run": [
     "supabase/functions/ai-agent-orchestrator/index.ts"
    ],
@@ -131888,6 +134070,9 @@
    ],
    "fn_wal_health_interno": [
     "supabase/functions/wal-health-alert/index.ts"
+   ],
+   "frete_politica_simular": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
    ],
    "generate_api_token": [
     "src/hooks/useApiTokens.ts"
@@ -132205,6 +134390,12 @@
    ],
    "pick_step_variant": [
     "supabase/functions/sequence-runner/index.ts"
+   ],
+   "prazo_politica_simular": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
+   ],
+   "prazo_pontualidade_painel": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
    ],
    "process_lead_intent_event": [
     "src/components/sales/cadence/CadenceSimulationDialog.tsx"
@@ -133484,8 +135675,10 @@
    "approval_decisions",
    "audit_log",
    "buying_signals",
+   "calendario_feriado",
    "call_tracking",
    "comercial_dia_nao_util",
+   "comercial_excecao_historico",
    "consent_records",
    "contact_send_time_profile",
    "csp_violation_reports",
@@ -134269,6 +136462,21 @@
     "rules": "type=email"
    },
    {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "field": "valor",
+    "rules": "type=number"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "field": "frete",
+    "rules": "type=number"
+   },
+   {
+    "file": "src/pages/PoliticaPrazo.tsx",
+    "field": "evento",
+    "rules": "type=date"
+   },
+   {
     "file": "src/pages/ResetPassword.tsx",
     "field": "password",
     "rules": "type=password"
@@ -134913,7 +137121,7 @@
    {
     "file": "src/hooks/useUserRoles.ts",
     "name": "AppRole",
-    "values": "admin | manager | salesperson"
+    "values": "admin | manager | coordenador_comercial | salesperson"
    },
    {
     "file": "src/hooks/useWebhookOutbox.ts",
@@ -135079,6 +137287,16 @@
     "file": "src/hooks/coaching/useCoachingSessions.ts",
     "name": "CoachingSessionStatus",
     "values": "scheduled | completed | canceled"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "name": "PoliticaTipo",
+    "values": "frete | prazo"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "name": "OPERADORES",
+    "values": "{ valor: 'igual', rotulo: 'igual a' }, { valor: 'diferente', rotulo: 'diferente de' }, { valor: 'maior', rotulo: 'maior que' }, { valor: 'maior_igual', rotulo: 'maior ou igual a' }, { valor: 'menor', rotulo: 'menor que' }, { valor: 'menor_igual', rotulo: 'menor ou igual a' }, { valor: 'entre', rotul …"
    },
    {
     "file": "src/hooks/conversational/useLiveIntelligenceFeed.ts",
@@ -138188,6 +140406,10 @@
     "msg": "Falha na análise: ${e.message}"
    },
    {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "msg": "Painel de pontualidade sem resposta"
+   },
+   {
     "file": "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",
     "msg": "Falha na análise: ${e instanceof Error ? e.message : "
    },
@@ -140799,6 +143021,10 @@
    },
    {
     "file": "src/hooks/useUserRoles.ts",
+    "value": "coordenador_comercial"
+   },
+   {
+    "file": "src/hooks/useUserRoles.ts",
     "value": "hybrid"
    },
    {
@@ -141732,6 +143958,10 @@
     "text": "A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só"
    },
    {
+    "file": "src/hooks/useUserRoles.ts",
+    "text": "Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin."
+   },
+   {
     "file": "src/hooks/useWebAuthn.ts",
     "text": "Falha de listagem não pode parecer \"nenhuma passkey\" — expõe erro."
    },
@@ -142512,6 +144742,14 @@
     "text": "Desconto efetivo: escalonamento + manual, já limitado pela margem mínima (auto_apply)."
    },
    {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "text": "Nome inventado aqui nao casa condicao nenhuma e a regra nunca vale."
+   },
+   {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "text": "{regra.ordem}</Badge>"
+   },
+   {
     "file": "src/pages/Produtos.tsx",
     "text": "Falha de leitura NAO pode cair no estado vazio: o vendedor"
    },
@@ -142590,6 +144828,10 @@
    {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
     "text": "Front-end validation mirroring DB CHECK constraints"
+   },
+   {
+    "file": "src/routes/AppRoutes.tsx",
+    "text": "Regra comercial (frete, prazo): gestor e Coordenador Comercial."
    },
    {
     "file": "src/services/biService.ts",
@@ -161394,6 +163636,11 @@
    },
    {
     "table": "orders",
+    "column": "prazo_avaliacao_id",
+    "rule": "FK → comercial_politica_avaliacao.id ON DELETE SET NULL"
+   },
+   {
+    "table": "orders",
     "column": "(tabela)",
     "rule": "constraint orders_credit_status_check CHECK ((credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text])))"
    },
@@ -161421,6 +163668,11 @@
     "table": "orders",
     "column": "(tabela)",
     "rule": "constraint orders_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "orders",
+    "column": "(tabela)",
+    "rule": "constraint orders_prazo_avaliacao_id_fkey FOREIGN KEY (prazo_avaliacao_id) REFERENCES comercial_politica_avaliacao(id) ON DELETE SET NULL"
    },
    {
     "table": "orders",
@@ -167236,6 +169488,381 @@
     "table": "cadence_versions",
     "column": "(tabela)",
     "rule": "constraint cadence_versions_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES public.cadences(id) ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "nome",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "situacao",
+    "rule": "default 'rascunho'::text"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "created_by",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'arquivada'::text])))"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])))"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_tipo_nome_key UNIQUE (tipo, nome)"
+   },
+   {
+    "table": "comercial_politica",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "politica_id",
+    "rule": "obrigatório; FK → comercial_politica.id ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "numero",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "situacao",
+    "rule": "default 'rascunho'::text"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "regras",
+    "rule": "default '[]'::jsonb"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "publicada_por",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "created_by",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_numero_check CHECK ((numero > 0))"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_politica_id_numero_key UNIQUE (politica_id, numero)"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'publicada'::text, 'arquivada'::text])))"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])))"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_politica_id_fkey FOREIGN KEY (politica_id) REFERENCES comercial_politica(id) ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_politica_versao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_versao_publicada_por_fkey FOREIGN KEY (publicada_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "versao_id",
+    "rule": "FK → comercial_politica_versao.id ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "fatos",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "resultado",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "solicitado_por",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_avaliacao_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_avaliacao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])))"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_avaliacao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_politica_avaliacao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_politica_avaliacao_versao_id_fkey FOREIGN KEY (versao_id) REFERENCES comercial_politica_versao(id) ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "motivo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "decidido_por",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "solicitado_por",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_decisao_check CHECK ((decisao = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'recusada'::text])))"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text])))"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_excecao",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "nome",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "inicio",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "fim",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "folga_dias",
+    "rule": "default 0"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "ativo",
+    "rule": "default true"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_periodo_pico_check CHECK ((fim >= inicio))"
+   },
+   {
+    "table": "comercial_periodo_pico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_periodo_pico_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "calendario_feriado",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "calendario_feriado",
+    "column": "data",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "calendario_feriado",
+    "column": "nome",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "calendario_feriado",
+    "column": "origem",
+    "rule": "default 'departamento_pessoal'::text"
+   },
+   {
+    "table": "calendario_feriado",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "calendario_feriado",
+    "column": "(tabela)",
+    "rule": "constraint calendario_feriado_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "excecao_id",
+    "rule": "obrigatório; FK → comercial_excecao.id ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "acao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "por",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "em",
+    "rule": "default now()"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_historico_acao_check CHECK ((acao = ANY (ARRAY['decidida'::text, 'alterada'::text, 'excluida'::text])))"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_historico_pkey PRIMARY KEY (id)"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_historico_excecao_id_fkey FOREIGN KEY (excecao_id) REFERENCES comercial_excecao(id) ON DELETE RESTRICT"
+   },
+   {
+    "table": "comercial_excecao_historico",
+    "column": "(tabela)",
+    "rule": "constraint comercial_excecao_historico_por_fkey FOREIGN KEY (por) REFERENCES auth.users(id) ON DELETE SET NULL"
    },
    {
     "table": "ids",
@@ -174372,6 +176999,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useUserRoles.ts",
+    "field": "role",
+    "value": "coordenador_comercial",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useWebhookOutbox.ts",
     "field": "status",
     "value": "delivered",
@@ -174891,6 +177524,24 @@
     "file": "src/hooks/calendar/useAgendaEvents.ts",
     "field": "status",
     "value": "completed",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "field": "situacao",
+    "value": "rascunho",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "field": "tipo",
+    "value": "frete",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "field": "tipo",
+    "value": "frete",
     "kind": "escreve"
    },
    {
@@ -177165,6 +179816,42 @@
     "file": "src/pages/OrderDetailPage.tsx",
     "field": "credit_status",
     "value": "nao_aplicavel",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "field": "situacao",
+    "value": "rascunho",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "field": "situacao",
+    "value": "publicada",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.tsx",
+    "field": "situacao",
+    "value": "rascunho",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PoliticaPrazo.tsx",
+    "field": "situacao",
+    "value": "publicada",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PoliticaPrazo.tsx",
+    "field": "situacao",
+    "value": "rascunho",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PoliticaPrazo.tsx",
+    "field": "situacao",
+    "value": "rascunho",
     "kind": "compara"
    },
    {
@@ -187136,6 +189823,10 @@
    {
     "file": "supabase/migrations/20261221130000_premio_rank_top_mesma_regra_da_tela.sql",
     "line": "AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')"
+   },
+   {
+    "file": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
+    "line": "interval '1 day') AS d"
    }
   ],
   "percents": [
@@ -196104,6 +198795,34 @@
    {
     "file": "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
     "name": "useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "política de frete — escolha da regra"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "cliente paga até 2.999,99"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "Promo assume teto de 150 entre 3.000 e 4.999,99"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "Promo paga a partir de 10.000"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "cai na regra padrão quando nenhuma casa (5.000–9.999 sem regra)"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "condição sem dado no fato não casa (nunca assume zero)"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.test.ts",
+    "name": "operadores do editor cobrem os do banco"
    },
    {
     "file": "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
@@ -214348,6 +217067,166 @@
     "src": "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql"
    },
    {
+    "name": "calendario_feriado_select",
+    "table": "calendario_feriado",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "calendario_feriado_write",
+    "table": "calendario_feriado",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
+    "check": "is_admin_or_manager(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_avaliacao_select",
+    "table": "comercial_politica_avaliacao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_historico_select",
+    "table": "comercial_excecao_historico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1 FROM comercial_excecao e WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_insert",
+    "table": "comercial_excecao",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_select",
+    "table": "comercial_excecao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_excecao_update",
+    "table": "comercial_excecao",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_pico_insert",
+    "table": "comercial_periodo_pico",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_pico_select",
+    "table": "comercial_periodo_pico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_pico_update",
+    "table": "comercial_periodo_pico",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_politica_insert",
+    "table": "comercial_politica",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_politica_select",
+    "table": "comercial_politica",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_politica_update",
+    "table": "comercial_politica",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_versao_insert",
+    "table": "comercial_politica_versao",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_versao_select",
+    "table": "comercial_politica_versao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "comercial_versao_update",
+    "table": "comercial_politica_versao",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "check": "pode_gerir_politica_comercial(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "cron_job_policy",
     "table": "cron.job",
     "cmd": "ALL",
@@ -219447,6 +222326,69 @@
     "when": "BEFORE UPDATE",
     "table": "coaching_actions",
     "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_avaliacao_append_only",
+    "when": "BEFORE DELETE OR UPDATE",
+    "table": "comercial_politica_avaliacao",
+    "function": "bloquear_mudanca_avaliacao_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_excecao_historico",
+    "when": "AFTER DELETE OR UPDATE",
+    "table": "comercial_excecao",
+    "function": "registrar_historico_excecao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_excecao_historico_append_only",
+    "when": "BEFORE DELETE OR UPDATE",
+    "table": "comercial_excecao_historico",
+    "function": "recusar_edicao_historico_excecao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_pico_sem_exclusao",
+    "when": "BEFORE DELETE",
+    "table": "comercial_periodo_pico",
+    "function": "recusar_exclusao_regra_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_politica_sem_exclusao",
+    "when": "BEFORE DELETE",
+    "table": "comercial_politica",
+    "function": "recusar_exclusao_regra_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_versao_imutavel",
+    "when": "BEFORE UPDATE",
+    "table": "comercial_politica_versao",
+    "function": "bloquear_mudanca_versao_publicada",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_versao_sem_exclusao",
+    "when": "BEFORE DELETE",
+    "table": "comercial_politica_versao",
+    "function": "recusar_exclusao_regra_comercial",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -228283,6 +231225,333 @@
      "v_status"
     ]
    },
+   "bloquear_mudanca_avaliacao_comercial": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RAISE EXCEPTION 'avaliacao_de_politica_so_aceita_acrescimo'; END;",
+    "raises": [
+     "avaliacao_de_politica_so_aceita_acrescimo"
+    ],
+    "tables": []
+   },
+   "bloquear_mudanca_versao_publicada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF OLD.situacao IN ('publicada', 'arquivada') AND (NEW.regras IS DISTINCT FROM OLD.regras OR NEW.vigencia_inicio IS DISTINCT FROM OLD.vigencia_inicio) THEN RAISE EXCEPTION 'versao_publicada_nao_muda_crie_outra' USING ERRCODE = '55000'; END IF; RETURN NEW; END;",
+    "raises": [
+     "versao_publicada_nao_muda_crie_outra"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "comercial_fato_numero": {
+    "args": "_fatos jsonb, _campo text",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN jsonb_typeof(_fatos #> string_to_array(_campo, '.')) = 'number' THEN (_fatos #>> string_to_array(_campo, '.'))::numeric ELSE NULL END;",
+    "raises": [],
+    "tables": []
+   },
+   "comercial_condicao_casa": {
+    "args": "_fatos jsonb, _cond jsonb",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_valor numeric; v_texto text; v_op text := COALESCE(_cond->>'op', 'igual'); v_alvo text := _cond->>'valor'; v_lista text[]; BEGIN v_valor := public.comercial_fato_numero(_fatos, _cond->>'campo'); v_texto := lower(COALESCE(_fatos #>> string_to_array(_cond->>'campo', '.'), '')); IF v_valor IS NULL AND v_texto = '' AND v_op <> 'nao_existe' THEN RETURN false; END IF; CASE v_op WHEN 'igual' THEN RETURN v_texto = lower(v_alvo); WHEN 'diferente' THEN RETURN v_texto <> lower(v_alvo); WHEN 'maior' THEN RETURN v_valor > v_alvo::numeric; WHEN 'maior_igual' THEN RETURN v_valor >= v_alvo::numeric; WHEN 'menor' THEN RETURN v_valor < v_alvo::numeric; WHEN 'menor_igual' THEN RETURN v_valor <= v_alv …",
+    "raises": [
+     "operador de condicao desconhecido: %"
+    ],
+    "tables": [
+     "jsonb_array_elements_text",
+     "v_lista"
+    ]
+   },
+   "comercial_politica_escolher_regra": {
+    "args": "_regras jsonb, _fatos jsonb",
+    "returns": "TABLE(regra_indice integer, saidas jsonb)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_regra jsonb; v_cond jsonb; v_casa boolean; v_i integer := 0; BEGIN FOR v_regra IN SELECT r FROM jsonb_array_elements(COALESCE(_regras, '[]'::jsonb)) AS r ORDER BY COALESCE((r->>'ordem')::integer, 0) LOOP v_i := v_i + 1; v_casa := true; FOR v_cond IN SELECT c FROM jsonb_array_elements(COALESCE(v_regra->'condicoes', '[]'::jsonb)) AS c LOOP IF NOT public.comercial_condicao_casa(_fatos, v_cond) THEN v_casa := false; EXIT; END IF; END LOOP; IF v_casa THEN regra_indice := v_i; saidas := COALESCE(v_regra->'saidas', '{}'::jsonb); RETURN NEXT; RETURN; END IF; END LOOP; regra_indice := NULL; saidas := NULL; RETURN NEXT; END;",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements"
+    ]
+   },
+   "frete_politica_avaliar": {
+    "args": "_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_versao public.comercial_politica_versao; v_regra integer; v_saidas jsonb; v_frete numeric := COALESCE((_fatos->>'frete_cotado')::numeric, 0); v_venda numeric := COALESCE((_fatos->>'valor_venda')::numeric, 0); v_modo text; v_teto numeric; v_teto_reais numeric; v_teto_pct_frete numeric; v_teto_pct_venda numeric; v_assumido numeric; v_cobrado numeric; v_acrescimo numeric := 0; v_minimo numeric := 0; v_resultado jsonb; v_confirmar boolean := COALESCE((_fatos->>'faltando_dado')::boolean, false); BEGIN SELECT * INTO v_versao FROM public.comercial_politica_versao WHERE tipo = 'frete' AND situacao = 'publicada' AND (vigencia_inicio IS NULL OR vigencia_inicio <= current_date) AND (vigencia_ …",
+    "raises": [
+     "politica_de_frete_sem_regra_padrao (versao %)"
+    ],
+    "tables": [
+     "comercial_politica_avaliacao",
+     "comercial_politica_escolher_regra",
+     "comercial_politica_versao",
+     "v_regra",
+     "v_versao"
+    ]
+   },
+   "frete_politica_simular": {
+    "args": "_fatos jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.frete_politica_avaliar(_fatos, NULL, false);",
+    "raises": [],
+    "tables": []
+   },
+   "prazo_politica_avaliar": {
+    "args": "_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_versao public.comercial_politica_versao; v_regra integer; v_saidas jsonb; v_etapas jsonb := COALESCE(_fatos->'etapas', '[]'::jsonb); v_soma integer := 0; v_folga integer := 0; v_pico integer := 0; v_total integer; v_minimo integer; v_uf text := NULLIF(upper(_fatos->>'uf'), ''); v_data_evento date := NULLIF(_fatos->>'data_evento', '')::date; v_transporte integer := COALESCE(NULLIF(_fatos->>'transporte_dias', '')::integer, 0); v_limite date; v_folga_evento integer; v_viabilidade text; v_resultado jsonb; v_faltando boolean := COALESCE((_fatos->>'faltando_dado')::boolean, false); BEGIN SELECT COALESCE(sum((e->>'dias')::numeric), 0)::integer INTO v_soma FROM jsonb_array_elements(v_etapa …",
+    "raises": [],
+    "tables": [
+     "comercial_periodo_pico",
+     "comercial_politica_avaliacao",
+     "comercial_politica_escolher_regra",
+     "comercial_politica_versao",
+     "jsonb_array_elements",
+     "v_pico",
+     "v_regra",
+     "v_soma",
+     "v_versao"
+    ]
+   },
+   "prazo_politica_simular": {
+    "args": "_fatos jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.prazo_politica_avaliar(_fatos, NULL, false);",
+    "raises": [],
+    "tables": []
+   },
+   "comercial_politica_publicar": {
+    "args": "_versao_id uuid",
+    "returns": "comercial_politica_versao",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v public.comercial_politica_versao; BEGIN IF NOT public.pode_gerir_politica_comercial(auth.uid()) THEN RAISE EXCEPTION 'somente_coordenador_comercial_publica' USING ERRCODE = '42501'; END IF; SELECT * INTO v FROM public.comercial_politica_versao WHERE id = _versao_id FOR UPDATE; IF v.id IS NULL THEN RAISE EXCEPTION 'versao_inexistente' USING ERRCODE = 'P0002'; END IF; UPDATE public.comercial_politica_versao SET situacao = 'arquivada' WHERE tipo = v.tipo AND situacao = 'publicada' AND id <> v.id; UPDATE public.comercial_politica_versao SET situacao = 'publicada', publicada_por = auth.uid(), publicada_em = now(), vigencia_inicio = COALESCE(vigencia_inicio, current_date) WHERE id = v.id …",
+    "raises": [
+     "somente_coordenador_comercial_publica",
+     "versao_inexistente"
+    ],
+    "tables": [
+     "comercial_politica_versao",
+     "v"
+    ]
+   },
+   "comercial_politica_nova_versao": {
+    "args": "_politica_id uuid",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_pol public.comercial_politica; v_ultima public.comercial_politica_versao; v_novo uuid; BEGIN IF NOT public.pode_gerir_politica_comercial(auth.uid()) THEN RAISE EXCEPTION 'somente_coordenador_comercial_edita' USING ERRCODE = '42501'; END IF; SELECT * INTO v_pol FROM public.comercial_politica WHERE id = _politica_id; IF v_pol.id IS NULL THEN RAISE EXCEPTION 'politica_inexistente' USING ERRCODE = 'P0002'; END IF; SELECT * INTO v_ultima FROM public.comercial_politica_versao WHERE politica_id = _politica_id ORDER BY numero DESC LIMIT 1; INSERT INTO public.comercial_politica_versao ( politica_id, tipo, numero, situacao, regras, created_by ) VALUES ( _politica_id, v_pol.tipo, COALESCE(v_u …",
+    "raises": [
+     "somente_coordenador_comercial_edita",
+     "politica_inexistente"
+    ],
+    "tables": [
+     "comercial_politica",
+     "comercial_politica_versao",
+     "v_novo",
+     "v_pol",
+     "v_ultima"
+    ]
+   },
+   "calendario_feriado_importar": {
+    "args": "_feriados jsonb, _origem text DEFAULT 'departamento_pessoal'::text",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
+    "raises": [],
+    "tables": [
+     "SET",
+     "calendario_feriado",
+     "jsonb_array_elements"
+    ]
+   },
+   "eh_dia_util": {
+    "args": "_data date, _uf text DEFAULT NULL::text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT _data IS NOT NULL AND EXTRACT(isodow FROM _data) < 6 AND NOT EXISTS ( SELECT 1 FROM public.calendario_feriado f WHERE f.data = _data AND (f.uf IS NULL OR (_uf IS NOT NULL AND f.uf = upper(_uf))) );",
+    "raises": [],
+    "tables": [
+     "_data",
+     "calendario_feriado"
+    ]
+   },
+   "dias_uteis_somar": {
+    "args": "_inicio date, _dias integer, _uf text DEFAULT NULL::text",
+    "returns": "date",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_data date := _inicio; v_falta integer := GREATEST(COALESCE(_dias, 0), 0); BEGIN IF _inicio IS NULL THEN RETURN NULL; END IF; WHILE v_falta > 0 LOOP v_data := v_data + 1; IF public.eh_dia_util(v_data, _uf) THEN v_falta := v_falta - 1; END IF; END LOOP; RETURN v_data; END;",
+    "raises": [],
+    "tables": []
+   },
+   "dias_uteis_subtrair": {
+    "args": "_fim date, _dias integer, _uf text DEFAULT NULL::text",
+    "returns": "date",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_data date := _fim; v_falta integer := GREATEST(COALESCE(_dias, 0), 0); BEGIN IF _fim IS NULL THEN RETURN NULL; END IF; WHILE v_falta > 0 LOOP v_data := v_data - 1; IF public.eh_dia_util(v_data, _uf) THEN v_falta := v_falta - 1; END IF; END LOOP; RETURN v_data; END;",
+    "raises": [],
+    "tables": []
+   },
+   "dias_uteis_entre": {
+    "args": "_de date, _ate date, _uf text DEFAULT NULL::text",
+    "returns": "integer",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN _de IS NULL OR _ate IS NULL THEN NULL ELSE ( SELECT count(*)::integer FROM generate_series( LEAST(_de, _ate) + 1, GREATEST(_de, _ate), interval '1 day') AS d WHERE public.eh_dia_util(d::date, _uf) ) * CASE WHEN _ate >= _de THEN 1 ELSE -1 END END;",
+    "raises": [],
+    "tables": [
+     "generate_series"
+    ]
+   },
+   "pedido_prazo_registrar": {
+    "args": "_order_id uuid, _avaliacao_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_aval public.comercial_politica_avaliacao; v_order public.orders; BEGIN SELECT * INTO v_aval FROM public.comercial_politica_avaliacao WHERE id = _avaliacao_id; IF v_aval.id IS NULL THEN RAISE EXCEPTION 'avaliacao_inexistente'; END IF; IF v_aval.tipo <> 'prazo' THEN RAISE EXCEPTION 'avaliacao_nao_e_de_prazo'; END IF; SELECT * INTO v_order FROM public.orders WHERE id = _order_id; IF v_order.id IS NULL THEN RAISE EXCEPTION 'pedido_inexistente'; END IF; IF NOT (public.is_admin_or_manager(auth.uid()) OR v_order.salesperson_id = public.get_current_salesperson_id()) THEN RAISE EXCEPTION 'sem_permissao_no_pedido'; END IF; UPDATE public.orders SET prazo_prometido = NULLIF(v_aval.resultado->> …",
+    "raises": [
+     "avaliacao_inexistente",
+     "avaliacao_nao_e_de_prazo",
+     "pedido_inexistente",
+     "sem_permissao_no_pedido"
+    ],
+    "tables": [
+     "comercial_politica_avaliacao",
+     "orders",
+     "v_aval",
+     "v_order"
+    ]
+   },
+   "prazo_pontualidade_painel": {
+    "args": "_dias integer DEFAULT 180",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_resumo jsonb; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao'; END IF; WITH base AS ( SELECT o.id, o.prazo_prometido, (SELECT min(e.created_at)::date FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em FROM public.orders o WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1)) AND o.status <> 'cancelled' ), clas AS ( SELECT *, CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar' WHEN entregue_em IS NULL THEN 'em_aberto' WHEN entregue_em <= prazo_prometido THEN 'no_prazo' ELSE 'atrasado' END AS situacao, CASE WHEN prazo_prometido IS NOT NULL AND entregue_em IS NOT NULL THEN pu …",
+    "raises": [
+     "sem_permissao"
+    ],
+    "tables": [
+     "base",
+     "clas",
+     "comercial_excecao",
+     "order_status_events",
+     "orders",
+     "supplier_orders",
+     "suppliers",
+     "v_resumo"
+    ]
+   },
+   "pode_gerir_politica_comercial": {
+    "args": "_user_id uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT COALESCE(_user_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = _user_id AND ur.role::text IN ('admin', 'manager', 'coordenador_comercial') ), false);",
+    "raises": [],
+    "tables": [
+     "user_roles"
+    ]
+   },
+   "recusar_exclusao_regra_comercial": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF current_setting('champions.permite_exclusao_regra_comercial', true) = 'on' THEN RETURN OLD; END IF; RAISE EXCEPTION 'regra_comercial_nao_se_exclui_arquive' USING HINT = 'Marque situacao = arquivada (ou arquivada_em): o histórico e as versões ficam.'; END;",
+    "raises": [
+     "regra_comercial_nao_se_exclui_arquive"
+    ],
+    "tables": []
+   },
+   "registrar_historico_excecao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN INSERT INTO public.comercial_excecao_historico (excecao_id, acao, antes, depois, por) VALUES ( COALESCE(NEW.id, OLD.id), CASE WHEN TG_OP = 'DELETE' THEN 'excluida' WHEN OLD.decisao IS DISTINCT FROM NEW.decisao THEN 'decidida' ELSE 'alterada' END, to_jsonb(OLD), CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE to_jsonb(NEW) END, auth.uid() ); RETURN COALESCE(NEW, OLD); END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "comercial_excecao_historico"
+    ]
+   },
+   "recusar_edicao_historico_excecao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RAISE EXCEPTION 'historico_de_excecao_so_cresce'; END;",
+    "raises": [
+     "historico_de_excecao_so_cresce"
+    ],
+    "tables": []
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -228929,6 +232198,16 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "bloquear_mudanca_avaliacao_comercial",
+    "msg": "avaliacao_de_politica_so_aceita_acrescimo",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "bloquear_mudanca_versao_publicada",
+    "msg": "versao_publicada_nao_muda_crie_outra",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "bulk_approve_assignments",
     "msg": "Only admins can bulk approve",
     "src": "supabase/schema.sql"
@@ -229011,6 +232290,31 @@
    {
     "function": "claim_weekly_challenge_reward",
     "msg": "Desafio não concluído ou recompensa já resgatada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_condicao_casa",
+    "msg": "operador de condicao desconhecido: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_nova_versao",
+    "msg": "somente_coordenador_comercial_edita",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_nova_versao",
+    "msg": "politica_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_publicar",
+    "msg": "somente_coordenador_comercial_publica",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_politica_publicar",
+    "msg": "versao_inexistente",
     "src": "supabase/schema.sql"
    },
    {
@@ -229379,6 +232683,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "frete_politica_avaliar",
+    "msg": "politica_de_frete_sem_regra_padrao (versao %)",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "get_dashboard_kpis",
     "msg": "not_authenticated",
     "src": "supabase/schema.sql"
@@ -229539,6 +232848,26 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "pedido_prazo_registrar",
+    "msg": "avaliacao_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_prazo_registrar",
+    "msg": "avaliacao_nao_e_de_prazo",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_prazo_registrar",
+    "msg": "pedido_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_prazo_registrar",
+    "msg": "sem_permissao_no_pedido",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_secrets_missing",
     "src": "supabase/schema.sql"
@@ -229546,6 +232875,11 @@
    {
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_base_url_must_be_https",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "prazo_pontualidade_painel",
+    "msg": "sem_permissao",
     "src": "supabase/schema.sql"
    },
    {
@@ -229626,6 +232960,16 @@
    {
     "function": "record_successful_login_attempt",
     "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "recusar_edicao_historico_excecao",
+    "msg": "historico_de_excecao_so_cresce",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "recusar_exclusao_regra_comercial",
+    "msg": "regra_comercial_nao_se_exclui_arquive",
     "src": "supabase/schema.sql"
    },
    {
@@ -230624,6 +233968,10 @@
    {
     "file": "src/hooks/coaching/useSkillGapAnalyzer.ts",
     "limit": "500"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "limit": "50"
    },
    {
     "file": "src/hooks/conversational/useConversationMetrics.ts",
@@ -233314,6 +236662,29 @@
      ],
      "default": "pending",
      "type": "text default 'pending'::text not null"
+    },
+    {
+     "table": "comercial_politica",
+     "column": "situacao",
+     "enum": "",
+     "allowed": [
+      "arquivada",
+      "rascunho"
+     ],
+     "default": "rascunho",
+     "type": "text default 'rascunho'::text not null"
+    },
+    {
+     "table": "comercial_politica_versao",
+     "column": "situacao",
+     "enum": "",
+     "allowed": [
+      "arquivada",
+      "publicada",
+      "rascunho"
+     ],
+     "default": "rascunho",
+     "type": "text default 'rascunho'::text not null"
     }
    ],
    "usage": {
@@ -234222,6 +237593,11 @@
      "aberto": [
       "compara:src/components/experiments/RegistroDeDecisoesCard.tsx"
      ],
+     "rascunho": [
+      "compara:src/pages/PoliticaFrete.tsx",
+      "compara:src/pages/PoliticaPrazo.tsx",
+      "escreve:src/hooks/comercial/useComercialPoliticas.ts"
+     ],
      "abaixo": [
       "compara:src/pages/ClosingTimePage.tsx"
      ],
@@ -234232,6 +237608,10 @@
       "compara:src/pages/ClosingTimePage.tsx",
       "compara:src/pages/cicloDeVendas.ts",
       "escreve:src/pages/cicloDeVendas.ts"
+     ],
+     "publicada": [
+      "compara:src/pages/PoliticaFrete.tsx",
+      "compara:src/pages/PoliticaPrazo.tsx"
      ]
     },
     "last_status": {
@@ -235385,6 +238765,9 @@
      "empresa": [
       "compara:src/hooks/bi/useBITopClients.ts"
      ],
+     "frete": [
+      "escreve:src/hooks/comercial/useComercialPoliticas.ts"
+     ],
      "alterado": [
       "escreve:src/lib/ops/saudeOperacional.ts"
      ],
@@ -235658,6 +239041,9 @@
       "compara:supabase/functions/admin-invite-user/index.ts",
       "escreve:src/hooks/useUserRoles.ts",
       "escreve:supabase/functions/admin-invite-user/index.ts"
+     ],
+     "coordenador_comercial": [
+      "compara:src/hooks/useUserRoles.ts"
      ],
      "gestao": [
       "compara:src/hooks/dashboard/useDashboardPriorities.ts"
@@ -236094,6 +239480,7 @@
    "is_admin_or_manager",
    "is_authenticated",
    "pode_gerir_cadencias",
+   "pode_gerir_politica_comercial",
    "user_owns_engagement_contact",
    "user_owns_sequence_step"
   ],
@@ -236749,6 +240136,22 @@
      "public: is_admin_or_manager(auth.uid())"
     ]
    },
+   "calendario_feriado": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: true",
+     "authenticated: is_admin_or_manager(auth.uid())"
+    ],
+    "INSERT": [
+     "authenticated: is_admin_or_manager(auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: is_admin_or_manager(auth.uid())"
+    ],
+    "DELETE": [
+     "authenticated: is_admin_or_manager(auth.uid())"
+    ]
+   },
    "call_coaching_scorecards": {
     "rls": "enabled",
     "SELECT": [
@@ -237301,6 +240704,76 @@
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
+    "DELETE": []
+   },
+   "comercial_excecao": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: ((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))"
+    ],
+    "INSERT": [
+     "authenticated: ((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))"
+    ],
+    "UPDATE": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "DELETE": []
+   },
+   "comercial_excecao_historico": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: (pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1 FROM comercial_excecao e WHERE ((e.id = comercial_excecao_hi"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "comercial_periodo_pico": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "INSERT": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "DELETE": []
+   },
+   "comercial_politica": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "INSERT": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "DELETE": []
+   },
+   "comercial_politica_avaliacao": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: ((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "comercial_politica_versao": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "INSERT": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: pode_gerir_politica_comercial(auth.uid())"
+    ],
     "DELETE": []
    },
    "commercial_approval_requests": {
@@ -242432,6 +245905,9 @@
    "supabase/migrations/20261230120000_cadencias_versao_historico_e_api_gifts.sql",
    "supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql",
    "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql",
+   "supabase/migrations/20261230130000_politica_frete_e_prazo.sql",
+   "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
+   "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -242495,6 +245971,7 @@
    "calculate_daily_challenge_streak",
    "calculate_deal_health",
    "calculate_deal_risk_score",
+   "calendario_feriado_importar",
    "capture_salesperson_telemetry",
    "channel_credentials_limpa_segredos",
    "check_2fa_failed_attempts",
@@ -242516,6 +245993,8 @@
    "claim_winloss_outbox",
    "cleanup_expired_narrative_cache",
    "coaching_progress_by_salesperson",
+   "comercial_politica_nova_versao",
+   "comercial_politica_publicar",
    "complete_agent_run",
    "complete_call_recording_ingest_job",
    "compute_challenge_progress_value",
@@ -242600,6 +246079,8 @@
    "fn_test_mark_cron_failure",
    "fn_test_simulate_stalled_check",
    "fn_wal_health_interno",
+   "frete_politica_avaliar",
+   "frete_politica_simular",
    "generate_api_token",
    "generate_cadence_tasks",
    "generate_device_fingerprint",
@@ -242690,9 +246171,14 @@
    "notify_sale_completion",
    "notify_salesperson_on_bonus_paid",
    "override_quote_approval_free_email",
+   "pedido_prazo_registrar",
    "pick_step_variant",
    "pode_gerir_cadencias",
+   "pode_gerir_politica_comercial",
    "post_internal_edge_job",
+   "prazo_politica_avaliar",
+   "prazo_politica_simular",
+   "prazo_pontualidade_painel",
    "process_audit_log",
    "process_lead_intent_event",
    "process_race_event_on_sale",
@@ -242720,6 +246206,7 @@
    "regenerate_backup_codes",
    "register_race_daily_checkin",
    "register_voice_recording_consent",
+   "registrar_historico_excecao",
    "registrar_versao_cadencia",
    "release_edge_job_lock",
    "reset_pg_stat_statements_weekly",
@@ -253677,6 +257164,398 @@
    },
    {
     "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica_versao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_politica_versao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eh_dia_util",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eh_dia_util",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prazo_pontualidade_painel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_pontualidade_painel",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
     "objkind": "table",
@@ -254453,6 +258332,22 @@
    },
    {
     "kind": "grant",
+    "privs": "select",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete, maintain",
     "object": "call_coaching_scorecards",
     "objkind": "table",
@@ -255103,6 +258998,102 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "combo_tracking",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_excecao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_excecao_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_periodo_pico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_politica",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_politica_avaliacao",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "comercial_politica_versao",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "comercial_politica_versao",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -262582,6 +266573,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "canonical_phone_key",
     "objkind": "function",
     "roles": "authenticated",
@@ -262889,6 +266888,22 @@
     "object": "coaching_progress_by_salesperson",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -263246,6 +267261,30 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "disable_sms",
     "objkind": "function",
     "roles": "authenticated",
@@ -263273,6 +267312,14 @@
     "object": "disable_totp",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eh_dia_util",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -264057,6 +268104,22 @@
     "object": "fn_website_visitor_log_consent",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -265654,6 +269717,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "pick_step_variant",
     "objkind": "function",
     "roles": "authenticated",
@@ -265670,9 +269741,41 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "post_internal_edge_job",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prazo_pontualidade_painel",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -267486,6 +271589,14 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "channel_credentials_limpa_segredos",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -267495,6 +271606,70 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "check_failed_attempts",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_nova_versao",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "comercial_politica_publicar",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "dias_uteis_entre",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "dias_uteis_somar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "dias_uteis_subtrair",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "eh_dia_util",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -267550,6 +271725,22 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "frete_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "frete_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "is_country_blocked",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -267591,6 +271782,54 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "normalize_bulk_failure_reason",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "pedido_prazo_registrar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "pode_gerir_politica_comercial",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prazo_politica_avaliar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prazo_politica_simular",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prazo_pontualidade_painel",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -267876,6 +272115,10 @@
    {
     "guard": "ProtectedRoute",
     "file": "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
    },
    {
     "guard": "ProtectedRoute",
@@ -268200,6 +272443,10 @@
    [
     "prize_wheel_prizes",
     "is_active"
+   ],
+   [
+    "comercial_periodo_pico",
+    "ativo"
    ]
   ],
   "audit": {
@@ -269537,6 +273784,28 @@
    "cadence_versions": [
     "created_at"
    ],
+   "comercial_politica": [
+    "created_at",
+    "created_by",
+    "updated_at"
+   ],
+   "comercial_politica_versao": [
+    "created_at",
+    "created_by"
+   ],
+   "comercial_politica_avaliacao": [
+    "created_at"
+   ],
+   "comercial_excecao": [
+    "created_at"
+   ],
+   "comercial_periodo_pico": [
+    "created_at"
+   ],
+   "calendario_feriado": [
+    "created_at"
+   ],
+   "comercial_excecao_historico": [],
    "ids": [],
    "pii_probe_leads": [],
    "pii_probe_events": [],
@@ -271525,7 +275794,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "10/429 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `ids`, `pii_probe_leads`, `pii_probe_events`, `comercial_dia_nao_util`",
+   "17/436 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -287046,7 +291315,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 510,
+   "lines": 513,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -287474,7 +291743,7 @@
   },
   "src/components/molecules/UserRoleBadge.tsx": {
    "path": "src/components/molecules/UserRoleBadge.tsx",
-   "lines": 61,
+   "lines": 67,
    "exports": [
     "const UserRoleBadge"
    ]
@@ -295297,7 +299566,7 @@
   },
   "src/components/settings/PermissionRoleCards.tsx": {
    "path": "src/components/settings/PermissionRoleCards.tsx",
-   "lines": 116,
+   "lines": 122,
    "exports": [
     "const roleConfig",
     "const resourceLabels",
@@ -295324,7 +299593,7 @@
   },
   "src/components/settings/RoleManagement.tsx": {
    "path": "src/components/settings/RoleManagement.tsx",
-   "lines": 237,
+   "lines": 248,
    "exports": [
     "function RoleManagement"
    ]
@@ -304660,7 +308929,7 @@
   },
   "src/hooks/useUserRoles.ts": {
    "path": "src/hooks/useUserRoles.ts",
-   "lines": 195,
+   "lines": 205,
    "exports": [
     "type AppRole",
     "interface UserRole",
@@ -304703,7 +308972,7 @@
    "enums": [
     {
      "name": "AppRole",
-     "values": "admin | manager | salesperson"
+     "values": "admin | manager | coordenador_comercial | salesperson"
     }
    ],
    "status_values": [
@@ -304741,18 +309010,25 @@
      "field": "role",
      "value": "hybrid",
      "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "coordenador_comercial",
+     "kind": "compara"
     }
    ],
    "role_checks": [
     "admin",
     "closer",
+    "coordenador_comercial",
     "hybrid",
     "manager",
     "role",
     "sdr"
    ],
    "rule_comments": [
-    "A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só"
+    "A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só",
+    "Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin."
    ],
    "hooks": [
     "useUserRoles"
@@ -310271,6 +314547,186 @@
    "pagination": [
     "1000",
     "500"
+   ]
+  },
+  "src/hooks/comercial/useComercialPoliticas.test.ts": {
+   "path": "src/hooks/comercial/useComercialPoliticas.test.ts",
+   "lines": 100,
+   "is_test": true,
+   "rule_comments": [
+    "regra que casa, na ordem; regra padrão no fim. Se o front divergir, a tela",
+    "mostra uma regra que o servidor não aplica."
+   ],
+   "tests": [
+    "política de frete — escolha da regra",
+    "cliente paga até 2.999,99",
+    "Promo assume teto de 150 entre 3.000 e 4.999,99",
+    "Promo paga a partir de 10.000",
+    "cai na regra padrão quando nenhuma casa (5.000–9.999 sem regra)",
+    "condição sem dado no fato não casa (nunca assume zero)",
+    "operadores do editor cobrem os do banco"
+   ]
+  },
+  "src/hooks/comercial/useComercialPoliticas.ts": {
+   "path": "src/hooks/comercial/useComercialPoliticas.ts",
+   "lines": 323,
+   "exports": [
+    "type PoliticaTipo",
+    "interface PoliticaCondicao",
+    "interface PoliticaRegra",
+    "interface PoliticaVersao",
+    "interface Politica",
+    "interface AvaliacaoComercial",
+    "const OPERADORES",
+    "function usePoliticas",
+    "function useSalvarRegras",
+    "function useNovaVersao",
+    "function usePublicarVersao",
+    "function useAvaliacoesRecentes",
+    "function useSimularFrete",
+    "function useSimularPrazo",
+    "interface PontualidadeResumo",
+    "function usePainelPontualidade",
+    "interface PeriodoPico",
+    "function usePeriodosPico",
+    "function useSalvarPeriodoPico",
+    "interface ExcecaoComercial",
+    "function useExcecoes",
+    "function useDecidirExcecao"
+   ],
+   "tables": [
+    {
+     "table": "comercial_politica",
+     "op": "select"
+    },
+    {
+     "table": "comercial_politica_versao",
+     "op": "select"
+    },
+    {
+     "table": "comercial_politica_versao",
+     "op": "update"
+    },
+    {
+     "table": "comercial_politica_avaliacao",
+     "op": "select"
+    },
+    {
+     "table": "comercial_periodo_pico",
+     "op": "select"
+    },
+    {
+     "table": "comercial_periodo_pico",
+     "op": "upsert"
+    },
+    {
+     "table": "comercial_excecao",
+     "op": "select"
+    },
+    {
+     "table": "comercial_excecao",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "comercial_politica": [
+     "id",
+     "nome",
+     "situacao",
+     "tipo"
+    ],
+    "comercial_politica_versao": [
+     "created_at",
+     "id",
+     "numero",
+     "politica_id",
+     "publicada_em",
+     "regras",
+     "situacao",
+     "tipo",
+     "vigencia_fim",
+     "vigencia_inicio"
+    ],
+    "comercial_politica_avaliacao": [
+     "created_at",
+     "id",
+     "referencia_id",
+     "regra_indice",
+     "resultado",
+     "tipo"
+    ],
+    "comercial_periodo_pico": [
+     "ativo",
+     "fim",
+     "folga_dias",
+     "id",
+     "inicio",
+     "nome"
+    ],
+    "comercial_excecao": [
+     "created_at",
+     "decidido_em",
+     "decisao",
+     "id",
+     "motivo",
+     "observacao",
+     "referencia_id",
+     "tipo"
+    ]
+   },
+   "rpc": [
+    "comercial_politica_nova_versao",
+    "comercial_politica_publicar",
+    "frete_politica_simular",
+    "prazo_politica_simular",
+    "prazo_pontualidade_painel"
+   ],
+   "errors": [
+    "Painel de pontualidade sem resposta"
+   ],
+   "enums": [
+    {
+     "name": "PoliticaTipo",
+     "values": "frete | prazo"
+    },
+    {
+     "name": "OPERADORES",
+     "values": "{ valor: 'igual', rotulo: 'igual a' }, { valor: 'diferente', rotulo: 'diferente de' }, { valor: 'maior', rotulo: 'maior que' }, { valor: 'maior_igual', rotulo: 'maior ou igual a' }, { valor: 'menor', rotulo: 'menor que' }, { valor: 'menor_igual', rotulo: 'menor ou igual a' }, { valor: 'entre', rotul …"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "rascunho",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "frete",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "frete",
+     "kind": "escreve"
+    }
+   ],
+   "hooks": [
+    "usePoliticas",
+    "useSalvarRegras",
+    "useNovaVersao",
+    "usePublicarVersao",
+    "useAvaliacoesRecentes",
+    "useSimularFrete",
+    "useSimularPrazo",
+    "usePainelPontualidade",
+    "usePeriodosPico",
+    "useSalvarPeriodoPico",
+    "useExcecoes",
+    "useDecidirExcecao"
+   ],
+   "pagination": [
+    "50"
    ]
   },
   "src/hooks/conversation-intelligence/useAnalyzeConversation.ts": {
@@ -330555,6 +335011,74 @@
     "function Playbooks"
    ]
   },
+  "src/pages/PoliticaFrete.tsx": {
+   "path": "src/pages/PoliticaFrete.tsx",
+   "lines": 502,
+   "exports": [
+    "function PoliticaFrete"
+   ],
+   "html_constraints": [
+    {
+     "field": "valor",
+     "rules": "type=number"
+    },
+    {
+     "field": "frete",
+     "rules": "type=number"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "rascunho",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "publicada",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "rascunho",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "Nome inventado aqui nao casa condicao nenhuma e a regra nunca vale.",
+    "{regra.ordem}</Badge>"
+   ]
+  },
+  "src/pages/PoliticaPrazo.tsx": {
+   "path": "src/pages/PoliticaPrazo.tsx",
+   "lines": 487,
+   "exports": [
+    "function PoliticaPrazo"
+   ],
+   "html_constraints": [
+    {
+     "field": "evento",
+     "rules": "type=date"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "publicada",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "rascunho",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "rascunho",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/pages/Portfolio.tsx": {
    "path": "src/pages/Portfolio.tsx",
    "lines": 285,
@@ -332341,7 +336865,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1267,
+   "lines": 1293,
    "exports": [
     "function AppRoutes"
    ],
@@ -332493,6 +337017,18 @@
     {
      "path": "/cadencias-orcamentos",
      "component": "QuoteCadencias",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/politica-frete",
+     "component": "GestorComercial",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/politica-prazo",
+     "component": "GestorComercial",
      "guard": "",
      "roles": []
     },
@@ -333513,12 +338049,16 @@
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
+    "ProtectedRoute",
     "ProtectedRoute"
+   ],
+   "rule_comments": [
+    "Regra comercial (frete, prazo): gestor e Coordenador Comercial."
    ]
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 398,
+   "lines": 400,
    "exports": [
     "const Index",
     "const Auth",
@@ -333541,6 +338081,8 @@
     "const Atividades",
     "const Cadencias",
     "const QuoteCadencias",
+    "const PoliticaFrete",
+    "const PoliticaPrazo",
     "const Tarefas",
     "const DealsEsquecidos",
     "const ICP",
@@ -333577,9 +338119,7 @@
     "const Agenda",
     "const AdminComissoes",
     "const ApprovalWorkflows",
-    "const CommissionRules",
-    "const AdminPremiacoes",
-    "const AdminAuditoriaPremiacoes"
+    "const CommissionRules"
    ]
   },
   "src/routes/pagePrefetchMap.ts": {
@@ -359740,6 +364280,24 @@
    "path": "supabase/migrations/20261230120500_cadencias_reexame_duro.sql",
    "lines": 52
   },
+  "supabase/migrations/20261230130000_politica_frete_e_prazo.sql": {
+   "path": "supabase/migrations/20261230130000_politica_frete_e_prazo.sql",
+   "lines": 618,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql": {
+   "path": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
+   "lines": 418,
+   "temporal": [
+    "interval '1 day') AS d"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql": {
+   "path": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
+   "lines": 279,
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -362110,10 +366668,37 @@
   }
  },
  "git": {
-  "sha": "183d9c48b6da785170a5daca704de1d609ce021e",
+  "sha": "78d51f06a07fd0deca4ce1e78a57ec675db0576f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "78d51f0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/components/molecules/UserRoleBadge.tsx",
+     "src/components/settings/PermissionMatrix.tsx",
+     "src/components/settings/PermissionRoleCards.tsx",
+     "src/components/settings/RoleManagement.tsx",
+     "src/hooks/comercial/useComercialPoliticas.test.ts",
+     "src/hooks/comercial/useComercialPoliticas.ts",
+     "src/hooks/useUserRoles.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/PoliticaFrete.tsx",
+     "src/pages/PoliticaPrazo.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "supabase/migrations/20261230130000_politica_frete_e_prazo.sql",
+     "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
+     "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "183d9c4",
     "date": "2026-12-15",
@@ -362505,32 +367090,23 @@
     "files": [
      "docs/integracoes/outbox-kit-champions.md"
     ]
-   },
-   {
-    "sha": "1d31cba",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)",
-    "files": [
-     "supabase/migrations/20261220000900_revoke_anon_lote_191.sql",
-     "supabase/migrations/20261220001000_revoke_anon_lote_192.sql",
-     "supabase/migrations/20261220001100_revoke_anon_lote_193.sql",
-     "supabase/migrations/20261220001200_revoke_anon_lote_194.sql",
-     "supabase/migrations/20261220001300_revoke_anon_lote_195.sql",
-     "supabase/migrations/20261220001400_revoke_anon_lote_196.sql",
-     "supabase/migrations/20261220001500_revoke_anon_lote_197.sql",
-     "supabase/migrations/20261220001600_revoke_anon_lote_198.sql",
-     "supabase/migrations/20261220001700_revoke_anon_views_telemetria.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    3
+    4
    ],
    [
     "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    2
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
     2
    ],
    [
@@ -362590,19 +367166,11 @@
     2
    ],
    [
-    "src/components/cadences/ArchiveCadenceDialog.tsx",
+    "graphify-out/GRAPH_REPORT.md",
     1
    ],
    [
-    "src/components/cadences/CadenceCard.tsx",
-    1
-   ],
-   [
-    "src/components/cadences/CadenceStepRow.tsx",
-    1
-   ],
-   [
-    "src/components/cadences/CadenceStopRulesDialog.tsx",
+    "graphify-out/manifest.json",
     1
    ]
   ]

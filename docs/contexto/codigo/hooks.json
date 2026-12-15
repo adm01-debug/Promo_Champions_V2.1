@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 578,
+ "total": 579,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -2849,6 +2849,52 @@
     "src/components/coaching/skills/SkillTrackCards.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/comercial/useComercialPoliticas.ts",
+   "hooks_exportados": [
+    "useAvaliacoesRecentes",
+    "useDecidirExcecao",
+    "useExcecoes",
+    "useNovaVersao",
+    "usePainelPontualidade",
+    "usePeriodosPico",
+    "usePoliticas",
+    "usePublicarVersao",
+    "useSalvarPeriodoPico",
+    "useSalvarRegras",
+    "useSimularFrete",
+    "useSimularPrazo"
+   ],
+   "linhas": 323,
+   "dominio": "hooks/comercial",
+   "tabelas": [
+    "comercial_excecao",
+    "comercial_periodo_pico",
+    "comercial_politica",
+    "comercial_politica_avaliacao",
+    "comercial_politica_versao"
+   ],
+   "rpcs": [
+    "comercial_politica_nova_versao",
+    "comercial_politica_publicar",
+    "frete_politica_simular",
+    "prazo_politica_simular",
+    "prazo_pontualidade_painel"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/pages/PoliticaFrete.tsx",
+    "src/pages/PoliticaPrazo.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",
@@ -13485,7 +13531,7 @@
    "hooks_exportados": [
     "useUserRoles"
    ],
-   "linhas": 195,
+   "linhas": 205,
    "dominio": "hooks",
    "tabelas": [
     "salespeople",

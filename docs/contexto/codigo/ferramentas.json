@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3263)",
-   "SQL (943)",
+   "TypeScript (3267)",
+   "SQL (946)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -2473,6 +2473,10 @@
     "ocorrencias": 1
    },
    {
+    "papel": "coordenador_comercial",
+    "ocorrencias": 1
+   },
+   {
     "papel": "dev",
     "ocorrencias": 1
    },
@@ -2560,6 +2564,7 @@
      "admin",
      "manager",
      "salesperson",
+     "coordenador_comercial",
      "coordenador_comercial"
     ]
    }
@@ -2699,6 +2704,8 @@
    "/perguntar",
    "/pipeline",
    "/playbooks",
+   "/politica-frete",
+   "/politica-prazo",
    "/portfolio",
    "/previsao-demanda",
    "/pricing-intelligence",

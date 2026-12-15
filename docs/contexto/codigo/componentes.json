@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1417,
+ "total": 1419,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -10602,7 +10602,7 @@
     "UserRoleBadge"
    ],
    "export_default": null,
-   "linhas": 61,
+   "linhas": 67,
    "dominio": "components/molecules",
    "hooks_locais": [
     "useUserRoles"
@@ -16708,7 +16708,7 @@
     "PermissionRoleCards"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 122,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [],
@@ -16755,7 +16755,7 @@
     "RoleManagement"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 248,
    "dominio": "components/settings",
    "hooks_locais": [
     "useSalespeople",
@@ -17526,7 +17526,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 618,
+   "usado_por": 620,
    "orfao": false
   },
   {
@@ -17560,7 +17560,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 637,
+   "usado_por": 639,
    "orfao": false
   },
   {
@@ -17592,7 +17592,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 795,
+   "usado_por": 797,
    "orfao": false
   },
   {
@@ -17734,7 +17734,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 234,
+   "usado_por": 236,
    "orfao": false
   },
   {
@@ -17748,7 +17748,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 181,
+   "usado_por": 183,
    "orfao": false
   },
   {
@@ -17888,7 +17888,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 171,
+   "usado_por": 172,
    "orfao": false
   },
   {
@@ -21900,6 +21900,53 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/PoliticaFrete.tsx",
+   "exports": [
+    "PoliticaFrete"
+   ],
+   "export_default": "PoliticaFrete",
+   "linhas": 502,
+   "dominio": "pages",
+   "hooks_locais": [
+    "useAvaliacoesRecentes",
+    "useNovaVersao",
+    "usePoliticas",
+    "usePublicarVersao",
+    "useSalvarRegras",
+    "useSimularFrete"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/PoliticaPrazo.tsx",
+   "exports": [
+    "PoliticaPrazo"
+   ],
+   "export_default": "PoliticaPrazo",
+   "linhas": 487,
+   "dominio": "pages",
+   "hooks_locais": [
+    "useAvaliacoesRecentes",
+    "useDecidirExcecao",
+    "useExcecoes",
+    "useNovaVersao",
+    "usePainelPontualidade",
+    "usePeriodosPico",
+    "usePoliticas",
+    "usePublicarVersao",
+    "useSalvarPeriodoPico",
+    "useSalvarRegras",
+    "useSimularPrazo"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/Portfolio.tsx",
    "exports": [
     "Portfolio"
@@ -22829,7 +22876,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1267,
+   "linhas": 1293,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "183d9c48b6da785170a5daca704de1d609ce021e",
+  "commit": "78d51f06a07fd0deca4ce1e78a57ec675db0576f",
   "branch": "main",
-  "data_commit": "2026-12-15T13:21:46-03:00",
+  "data_commit": "2026-12-15T14:46:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "78d51f0",
+    "data": "2026-12-15",
+    "assunto": "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)"
+   },
    {
     "sha": "183d9c4",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "1dd0682",
     "data": "2026-12-15",
     "assunto": "fix(voz): mostra em portugues o motivo real da recusa do ditado (#1514)"
-   },
-   {
-    "sha": "22e5719",
-    "data": "2026-12-15",
-    "assunto": "fix(relatorios): comparativo com o periodo anterior sem crescimento inventado (#1513)"
    }
   ],
-  "arquivos_mudados_7d": 955,
+  "arquivos_mudados_7d": 967,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 87
+    "mudancas": 86
    },
    {
     "pasta": "src/components/conversational",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "deno.lock",
@@ -234,6 +234,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 6
    },
@@ -243,6 +247,10 @@
    },
    {
     "arquivo": "scripts/check-migrations.mjs",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 6
    },
    {
@@ -266,10 +274,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/schema.sql",
-    "mudancas": 6
-   },
-   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 5
    },
@@ -279,10 +283,6 @@
    },
    {
     "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 5
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4725,
-  "arquivos_codigo": 3361,
-  "linhas_codigo": 546716,
-  "rotas": 183,
+  "arquivos_total": 4732,
+  "arquivos_codigo": 3365,
+  "linhas_codigo": 548463,
+  "rotas": 185,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 178,
-  "modulos": 202,
-  "componentes": 1417,
-  "hooks": 578,
+  "itens_menu": 180,
+  "modulos": 203,
+  "componentes": 1419,
+  "hooks": 579,
   "edge_functions": 188,
-  "tabelas": 433,
-  "migrations": 900,
+  "tabelas": 440,
+  "migrations": 903,
   "cron_jobs": 70,
-  "testes": 652,
+  "testes": 653,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1531,
-   "linhas": 231748
+   "linhas": 231774
   },
   "src/config": {
    "arquivos": 7,
@@ -663,12 +663,12 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 745,
-   "linhas": 87937
+   "arquivos": 747,
+   "linhas": 88370
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27965
+   "linhas": 28236
   },
   "src/lib": {
    "arquivos": 156,
@@ -679,12 +679,12 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 236,
-   "linhas": 54333
+   "arquivos": 238,
+   "linhas": 55322
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2097
+   "linhas": 2125
   },
   "src/services": {
    "arquivos": 10,
@@ -734,7 +734,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 27555
+   "linhas": 27826
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -753,12 +753,12 @@
    "linhas": 1398
   },
   {
-   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1272
+   "arquivo": "src/routes/AppRoutes.tsx",
+   "linhas": 1293
   },
   {
-   "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1267
+   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+   "linhas": 1272
   },
   {
    "arquivo": "src/lib/winloss/atRiskFixtures.ts",
@@ -839,7 +839,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 86
+  "arquivos_acima_500_linhas": 87
  },
  "todos": [
   {
@@ -986,6 +986,7 @@
    "cadences",
    "client_interactions",
    "client_portfolio",
+   "comercial_politica",
    "daily_challenges",
    "feature_flags",
    "forecast_accuracy",

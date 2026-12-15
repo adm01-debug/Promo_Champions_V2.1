@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 900,
+ "migrations": 903,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -49,6 +49,7 @@
    "admin",
    "manager",
    "salesperson",
+   "coordenador_comercial",
    "coordenador_comercial"
   ],
   "cadence_type": [
@@ -284,7 +285,9 @@
   "bi_top_clientes_do_periodo",
   "bi_top_produtos_do_ramo",
   "bi_vendas_por_periodo",
+  "bloquear_mudanca_avaliacao_comercial",
   "bloquear_mudanca_historico_cadencia",
+  "bloquear_mudanca_versao_publicada",
   "broadcast_sale_completed",
   "bulk_approve_assignments",
   "bulk_recompute_engagement",
@@ -301,6 +304,7 @@
   "calculate_deal_risk_score",
   "calculate_lead_distribution",
   "calculate_source_roi",
+  "calendario_feriado_importar",
   "canonical_phone_key",
   "capture_salesperson_telemetry",
   "channel_credentials_limpa_segredos",
@@ -329,6 +333,11 @@
   "cleanup_old_audit_logs",
   "cleanup_old_records",
   "coaching_progress_by_salesperson",
+  "comercial_condicao_casa",
+  "comercial_fato_numero",
+  "comercial_politica_escolher_regra",
+  "comercial_politica_nova_versao",
+  "comercial_politica_publicar",
   "complete_agent_run",
   "complete_call_recording_ingest_job",
   "compute_challenge_progress_value",
@@ -355,9 +364,13 @@
   "detect_slow_queries",
   "detect_stalled_cron_jobs",
   "devolver_cadencia_ao_uso",
+  "dias_uteis_entre",
+  "dias_uteis_somar",
+  "dias_uteis_subtrair",
   "disable_sms",
   "disable_totp",
   "duplicar_cadencia",
+  "eh_dia_util",
   "encerrar_cadencias_no_prazo",
   "enforce_status_transition",
   "enforce_telemetry_retention",
@@ -424,6 +437,8 @@
   "fn_test_simulate_stalled_check",
   "fn_wal_health_interno",
   "fn_website_visitor_log_consent",
+  "frete_politica_avaliar",
+  "frete_politica_simular",
   "generate_api_token",
   "generate_cadence_tasks",
   "generate_device_fingerprint",
@@ -539,9 +554,14 @@
   "notify_sale_completion",
   "notify_salesperson_on_bonus_paid",
   "override_quote_approval_free_email",
+  "pedido_prazo_registrar",
   "pick_step_variant",
   "pode_gerir_cadencias",
+  "pode_gerir_politica_comercial",
   "post_internal_edge_job",
+  "prazo_politica_avaliar",
+  "prazo_politica_simular",
+  "prazo_pontualidade_painel",
   "private",
   "process_audit_log",
   "process_lead_intent_event",
@@ -563,7 +583,9 @@
   "record_price_history",
   "record_sale_stage_transition",
   "record_successful_login_attempt",
+  "recusar_edicao_historico_excecao",
   "recusar_exclusao_cadencia",
+  "recusar_exclusao_regra_comercial",
   "refresh_cadence_advanced_stats",
   "refresh_competitive_ranking",
   "refresh_cron_job_last_run",
@@ -573,6 +595,7 @@
   "register_quote_client_approval",
   "register_race_daily_checkin",
   "register_voice_recording_consent",
+  "registrar_historico_excecao",
   "registrar_versao_cadencia",
   "release_edge_job_lock",
   "reset_pg_stat_statements_weekly",
@@ -1170,6 +1193,55 @@
    "evento": "update",
    "tabela": "cohort_analyses",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_comercial_excecao_historico",
+   "quando": "after",
+   "evento": "update or delete",
+   "tabela": "comercial_excecao",
+   "funcao": "registrar_historico_excecao"
+  },
+  {
+   "nome": "trg_comercial_excecao_historico_append_only",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "comercial_excecao_historico",
+   "funcao": "recusar_edicao_historico_excecao"
+  },
+  {
+   "nome": "trg_comercial_pico_sem_exclusao",
+   "quando": "before",
+   "evento": "delete",
+   "tabela": "comercial_periodo_pico",
+   "funcao": "recusar_exclusao_regra_comercial"
+  },
+  {
+   "nome": "trg_comercial_politica_sem_exclusao",
+   "quando": "before",
+   "evento": "delete",
+   "tabela": "comercial_politica",
+   "funcao": "recusar_exclusao_regra_comercial"
+  },
+  {
+   "nome": "trg_comercial_avaliacao_append_only",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "comercial_politica_avaliacao",
+   "funcao": "bloquear_mudanca_avaliacao_comercial"
+  },
+  {
+   "nome": "trg_comercial_versao_imutavel",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "comercial_politica_versao",
+   "funcao": "bloquear_mudanca_versao_publicada"
+  },
+  {
+   "nome": "trg_comercial_versao_sem_exclusao",
+   "quando": "before",
+   "evento": "delete",
+   "tabela": "comercial_politica_versao",
+   "funcao": "recusar_exclusao_regra_comercial"
   },
   {
    "nome": "update_commercial_approvals_updated_at",
@@ -9702,6 +9774,93 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "calendario_feriado": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "data": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'departamento_pessoal'",
+     "ref": null
+    },
+    "uf": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "calendario_feriado_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "calendario_feriado_write",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "uq_calendario_feriado_dia",
+     "colunas": "data, COALESCE(uf, ''",
+     "unico": true
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261230140000_prazo_dias_uteis_e_pontualidade.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "data": "string",
+    "id": "string",
+    "nome": "string",
+    "origem": "string",
+    "uf": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "call_coaching_scorecards": {
    "colunas": {
     "calculated_at": {
@@ -15257,6 +15416,684 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": true
+  },
+  "comercial_excecao": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "decidido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "decidido_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "decisao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "referencia_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "solicitado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "comercial_excecao_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_excecao_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_excecao_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "decidido_por->auth",
+    "solicitado_por->auth"
+   ],
+   "criada_em": "20261230130000_politica_frete_e_prazo.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "decidido_em": "string | null",
+    "decidido_por": "string | null",
+    "decisao": "string | null",
+    "id": "string",
+    "motivo": "string",
+    "observacao": "string | null",
+    "referencia_id": "string | null",
+    "solicitado_por": "string | null",
+    "tipo": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_comercial_excecao_historico"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "comercial_excecao_historico": {
+   "colunas": {
+    "acao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "antes": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "depois": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "excecao_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "comercial_excecao"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "comercial_excecao_historico_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_comercial_excecao_historico",
+     "colunas": "excecao_id, em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "excecao_id->comercial_excecao",
+    "por->auth"
+   ],
+   "criada_em": "20261230150000_politica_frete_prazo_correcoes_revisao.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_comercial_excecao_historico_append_only"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "comercial_periodo_pico": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "fim": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "folga_dias": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "inicio": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "comercial_pico_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_pico_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_pico_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261230130000_politica_frete_e_prazo.sql",
+   "colunas_types": {
+    "ativo": "boolean",
+    "created_at": "string",
+    "fim": "string",
+    "folga_dias": "number",
+    "id": "string",
+    "inicio": "string",
+    "nome": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_comercial_pico_sem_exclusao"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "comercial_politica": {
+   "colunas": {
+    "arquivada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "arquivada_motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "arquivada_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'rascunho'",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "comercial_politica_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_politica_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_politica_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "created_by->auth"
+   ],
+   "criada_em": "20261230130000_politica_frete_e_prazo.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "created_by": "string | null",
+    "id": "string",
+    "nome": "string",
+    "situacao": "string",
+    "tipo": "string",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [
+     "arquivada_em",
+     "arquivada_por",
+     "arquivada_motivo"
+    ],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_comercial_politica_sem_exclusao"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "comercial_politica_avaliacao": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "fatos": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "referencia_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "regra_indice": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "resultado": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "solicitado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "comercial_politica_versao"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "comercial_avaliacao_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_comercial_avaliacao_ref",
+     "colunas": "tipo, referencia_id, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "solicitado_por->auth",
+    "versao_id->comercial_politica_versao"
+   ],
+   "criada_em": "20261230130000_politica_frete_e_prazo.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "fatos": "Json",
+    "id": "string",
+    "referencia_id": "string | null",
+    "regra_indice": "number | null",
+    "resultado": "Json",
+    "solicitado_por": "string | null",
+    "tipo": "string",
+    "versao_id": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_comercial_avaliacao_append_only"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "comercial_politica_versao": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "numero": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "politica_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "comercial_politica"
+    },
+    "publicada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "publicada_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "regras": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'rascunho'",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vigencia_fim": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vigencia_inicio": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "comercial_versao_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_versao_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_versao_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "created_by->auth",
+    "politica_id->comercial_politica",
+    "publicada_por->auth"
+   ],
+   "criada_em": "20261230130000_politica_frete_e_prazo.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "created_by": "string | null",
+    "id": "string",
+    "numero": "number",
+    "politica_id": "string",
+    "publicada_em": "string | null",
+    "publicada_por": "string | null",
+    "regras": "Json",
+    "situacao": "string",
+    "tipo": "string",
+    "vigencia_fim": "string | null",
+    "vigencia_inicio": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_comercial_versao_imutavel",
+    "trg_comercial_versao_sem_exclusao"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
   },
   "commercial_approval_requests": {
    "colunas": {
@@ -32645,6 +33482,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "inicio_contagem": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "metadata": {
      "tipo": "jsonb",
      "nn": false,
@@ -32662,6 +33506,27 @@
     "order_number": {
      "tipo": "text",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prazo_avaliacao_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "comercial_politica_avaliacao"
+    },
+    "prazo_prometido": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prioridade_producao": {
+     "tipo": "text",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -32784,6 +33649,7 @@
    ],
    "fks": [
     "client_id->clients",
+    "prazo_avaliacao_id->comercial_politica_avaliacao",
     "quote_id->quotes",
     "salesperson_id->salespeople"
    ],
@@ -32798,9 +33664,13 @@
     "credit_notes": "string | null",
     "credit_status": "string",
     "id": "string",
+    "inicio_contagem": "string | null",
     "metadata": "Json | null",
     "notes": "string | null",
     "order_number": "string",
+    "prazo_avaliacao_id": "string | null",
+    "prazo_prometido": "string | null",
+    "prioridade_producao": "string | null",
     "quote_id": "string | null",
     "salesperson_id": "string | null",
     "shipping": "number",
@@ -59716,6 +60586,16 @@
    "usada_em": 1
   },
   {
+   "nome": "comercial_politica_nova_versao",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_politica_publicar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "complete_agent_run",
    "definida": true,
    "usada_em": 1
@@ -59987,6 +60867,11 @@
   },
   {
    "nome": "fn_wal_health_interno",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "frete_politica_simular",
    "definida": true,
    "usada_em": 1
   },
@@ -60317,6 +61202,16 @@
   },
   {
    "nome": "pick_step_variant",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "prazo_politica_simular",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "prazo_pontualidade_painel",
    "definida": true,
    "usada_em": 1
   },
