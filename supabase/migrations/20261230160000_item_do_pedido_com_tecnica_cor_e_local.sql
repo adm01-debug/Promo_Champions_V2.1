@@ -229,35 +229,38 @@ CREATE TRIGGER trg_supply_outbox_personalizacao
 
 -- 4. O que ja existe (so onde o campo esta null) ------------------------------
 UPDATE public.order_items oi
-   SET color_name              = COALESCE(oi.color_name, NULLIF(btrim(v.snap ->> 'color_name'), '')),
-       total_price             = COALESCE(oi.total_price, CASE WHEN (v.snap ->> 'subtotal') ~ '^-?[0-9]+(\.[0-9]+)?$'
-                                                             THEN (v.snap ->> 'subtotal')::numeric END),
-       personalizacao          = COALESCE(oi.personalizacao, CASE WHEN jsonb_typeof(v.snap -> 'personalizations') = 'array'
-                                                                 THEN v.snap -> 'personalizations' END),
+   SET color_name              = COALESCE(oi.color_name,
+                                         NULLIF(btrim(public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) ->> 'color_name'), '')),
+       total_price             = COALESCE(oi.total_price,
+                                  CASE WHEN (public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) ->> 'subtotal') ~ '^-?[0-9]+(\.[0-9]+)?$'
+                                       THEN (public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) ->> 'subtotal')::numeric END),
+       personalizacao          = COALESCE(oi.personalizacao,
+                                  CASE WHEN jsonb_typeof(public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations') = 'array'
+                                       THEN public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations' END),
        tecnica                 = COALESCE(NULLIF(btrim(oi.tecnica), ''),
                                   (SELECT string_agg(DISTINCT NULLIF(btrim(p ->> 'technique_name'), ''), ' + '
                                                      ORDER BY NULLIF(btrim(p ->> 'technique_name'), ''))
                                      FROM jsonb_array_elements(
-                                       CASE WHEN jsonb_typeof(v.snap -> 'personalizations') = 'array'
-                                            THEN v.snap -> 'personalizations' ELSE '[]'::jsonb END) AS p)),
+                                       CASE WHEN jsonb_typeof(public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations') = 'array'
+                                            THEN public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations'
+                                            ELSE '[]'::jsonb END) AS p)),
        local_aplicacao         = COALESCE(NULLIF(btrim(oi.local_aplicacao), ''),
                                   (SELECT string_agg(DISTINCT NULLIF(btrim(p ->> 'location_name'), ''), ' + '
                                                      ORDER BY NULLIF(btrim(p ->> 'location_name'), ''))
                                      FROM jsonb_array_elements(
-                                       CASE WHEN jsonb_typeof(v.snap -> 'personalizations') = 'array'
-                                            THEN v.snap -> 'personalizations' ELSE '[]'::jsonb END) AS p)),
+                                       CASE WHEN jsonb_typeof(public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations') = 'array'
+                                            THEN public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations'
+                                            ELSE '[]'::jsonb END) AS p)),
        quantidade_personalizada = COALESCE(oi.quantidade_personalizada,
                                   (SELECT ROUND(sum((p ->> 'personalized_quantity')::numeric))::int
                                      FROM jsonb_array_elements(
-                                       CASE WHEN jsonb_typeof(v.snap -> 'personalizations') = 'array'
-                                            THEN v.snap -> 'personalizations' ELSE '[]'::jsonb END) AS p
+                                       CASE WHEN jsonb_typeof(public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations') = 'array'
+                                            THEN public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) -> 'personalizations'
+                                            ELSE '[]'::jsonb END) AS p
                                     WHERE (p ->> 'personalized_quantity') ~ '^\s*[0-9]+(\.[0-9]+)?\s*$'))
   FROM public.orders o
-  CROSS JOIN LATERAL (
-    SELECT public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) AS snap
-  ) AS v
  WHERE o.id = oi.order_id
-   AND v.snap IS NOT NULL
+   AND public.fn_personalizacao_do_item_pedido(o.id, oi.product_name, oi.quantity, oi.unit_price) IS NOT NULL
    AND (oi.color_name IS NULL OR oi.tecnica IS NULL OR oi.local_aplicacao IS NULL
         OR oi.quantidade_personalizada IS NULL OR oi.personalizacao IS NULL);
 
