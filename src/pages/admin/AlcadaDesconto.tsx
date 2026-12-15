@@ -264,7 +264,7 @@ function FormularioAlcada({
               />
             </div>
             <div className="sm:col-span-5">
-              <Button onClick={salvar} disabled={definir.isPending}>
+              <Button onClick={onSalvar} disabled={salvando}>
                 Salvar alcada
               </Button>
               <p className="mt-2 text-xs text-muted-foreground">
@@ -274,6 +274,53 @@ function FormularioAlcada({
             </div>
           </CardContent>
         </Card>
+  );
+}
+
+function LinhaAlcada({
+  linha,
+  nome,
+  podeEncerrar,
+  encerrando,
+  onEncerrar,
+}: {
+  linha: AlcadaVigente;
+  nome: string;
+  podeEncerrar: boolean;
+  encerrando: boolean;
+  onEncerrar: (id: string) => void;
+}) {
+  return (
+        <div
+          key={linha.id}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+        >
+          <div>
+            <p className="font-medium">{nome}</p>
+            <p className="text-sm text-muted-foreground">
+              desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
+              {linha.vigencia_fim
+                ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
+                : ''}
+              {linha.motivo ? ` · ${linha.motivo}` : ''}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Badge variant="outline" className="text-base">
+              {pct(linha.percentual)}
+            </Badge>
+            {podeEncerrar && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={encerrando}
+                onClick={() => onEncerrar(linha.id)}
+              >
+                Encerrar hoje
+              </Button>
+            )}
+          </div>
+        </div>
   );
 }
 
@@ -318,6 +365,13 @@ export default function AlcadaDesconto() {
       vigenciaFim: fim || null,
     });
   };
+
+  const encerrarLinha = (id: string) =>
+    encerrar.mutate({
+      id,
+      vigenciaFim: new Date().toISOString().slice(0, 10),
+      motivo: 'encerrada pela tela de alcada',
+    });
 
   return (
     <div className="space-y-6 p-6">
@@ -381,40 +435,15 @@ export default function AlcadaDesconto() {
                 </p>
               )}
               {(vigentes ?? []).map(linha => (
-                <div
+                <LinhaAlcada
                   key={linha.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
-                >
-                  <div>
-                    <p className="font-medium">{nomeVendedor(linha.salesperson_id)}</p>
-                    <p className="text-sm text-muted-foreground">
-                      desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
-                      {linha.vigencia_fim
-                        ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
-                        : ''}
-                      {linha.motivo ? ` · ${linha.motivo}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Badge variant="outline" className="text-base">
-                      {pct(linha.percentual)}
-                    </Badge>
-                    {podeDecidir && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={encerrar.isPending}
-                        onClick={() =>
-                          encerrar.mutate({
-                            id: linha.id,
-                            vigenciaFim: new Date().toISOString().slice(0, 10),
-                            motivo: 'encerrada pela tela de alcada',
-                          })
-                        }
-                      >
-                        Encerrar hoje
-                      </Button>
-                    )}
+                  linha={linha}
+                  nome={nomeVendedor(linha.salesperson_id)}
+                  podeEncerrar={podeDecidir}
+                  encerrando={encerrar.isPending}
+                  onEncerrar={encerrarLinha}
+                />
+              ))}
                   </div>
                 </div>
               ))}
