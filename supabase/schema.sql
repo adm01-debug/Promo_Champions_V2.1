@@ -155,7 +155,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (429)
+-- 4. TABELAS (431)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null,
@@ -6736,7 +6736,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. INDICES (914)
+-- 7. INDICES (920)
 -- ==========================================================
 CREATE INDEX IF NOT EXISTS approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -7660,7 +7660,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (488)
+-- 8. FUNCOES (505)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -15328,101 +15328,6 @@ BEGIN
       COALESCE(NEW.payload, '{}'::jsonb), '{phone}', to_jsonb(v_phone), true);
   END IF;
   RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.decide_approval_request(p_request_id uuid, p_decision text, p_comments text DEFAULT NULL::text)
- RETURNS approval_requests
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-DECLARE
-  v_request public.approval_requests;
-  v_workflow public.approval_workflows;
-  v_approved_count integer;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
-  END IF;
-
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
-    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
-  END IF;
-
-  IF p_decision NOT IN ('approved', 'rejected') THEN
-    RAISE EXCEPTION 'invalid_decision: %', p_decision;
-  END IF;
-
-  SELECT * INTO v_request
-  FROM public.approval_requests
-  WHERE id = p_request_id
-  FOR UPDATE;
-
-  IF v_request.id IS NULL THEN
-    RAISE EXCEPTION 'request_not_found';
-  END IF;
-
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
-  IF v_request.status = 'pending'
-     AND v_request.expires_at IS NOT NULL
-     AND v_request.expires_at < now() THEN
-    UPDATE public.approval_requests
-    SET status = 'expired', resolved_at = now()
-    WHERE id = p_request_id
-    RETURNING * INTO v_request;
-    RETURN v_request;
-  END IF;
-
-  IF v_request.status <> 'pending' THEN
-    RAISE EXCEPTION 'request_not_pending: %', v_request.status;
-  END IF;
-
-  SELECT * INTO v_workflow
-  FROM public.approval_workflows
-  WHERE id = v_request.workflow_id;
-
-  IF v_workflow.id IS NULL THEN
-    RAISE EXCEPTION 'workflow_not_found';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM public.approval_decisions
-    WHERE request_id = p_request_id AND approver_id = auth.uid()
-  ) THEN
-    RAISE EXCEPTION 'already_decided';
-  END IF;
-
-  INSERT INTO public.approval_decisions (request_id, approver_id, decision, comments, level)
-  VALUES (p_request_id, auth.uid(), p_decision, p_comments, v_request.current_level);
-
-  IF p_decision = 'rejected' THEN
-    UPDATE public.approval_requests
-    SET status = 'rejected', resolved_at = now()
-    WHERE id = p_request_id
-    RETURNING * INTO v_request;
-    RETURN v_request;
-  END IF;
-
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
-  SELECT count(*) INTO v_approved_count
-  FROM public.approval_decisions
-  WHERE request_id = p_request_id
-    AND decision = 'approved'
-    AND level = v_request.current_level;
-
-  IF v_approved_count >= v_workflow.required_approvers THEN
-    UPDATE public.approval_requests
-    SET status = 'approved', resolved_at = now()
-    WHERE id = p_request_id
-    RETURNING * INTO v_request;
-  END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
-
-  RETURN v_request;
 END;
 $function$;
 
@@ -27875,7 +27780,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 11. TRIGGERS (323)
+-- 11. TRIGGERS (326)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -28631,7 +28536,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 13. POLICIES (1076)
+-- 13. POLICIES (1079)
 -- ==========================================================
 CREATE POLICY "Alcada vigente e legivel" ON public.comercial_alcada_desconto
     AS PERMISSIVE
@@ -30127,7 +30032,7 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
--- 14. GRANTS (1746)
+-- 14. GRANTS (1780)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
