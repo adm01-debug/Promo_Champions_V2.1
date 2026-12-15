@@ -158,7 +158,8 @@ GRANT EXECUTE ON FUNCTION public.decide_approval_request(uuid, text, text) TO au
 CREATE TABLE IF NOT EXISTS public.comercial_alcada_desconto (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   -- NULL = padrao geral da empresa; preenchido = excecao daquele vendedor.
-  salesperson_id uuid REFERENCES public.salespeople(id) ON DELETE CASCADE,
+  -- RESTRICT: excluir vendedor nao pode apagar a excecao de alcada dele em silencio.
+    salesperson_id uuid REFERENCES public.salespeople(id) ON DELETE RESTRICT,
   percentual numeric(5,2) NOT NULL CHECK (percentual >= 0 AND percentual <= 100),
   vigencia_inicio date NOT NULL DEFAULT CURRENT_DATE,
   vigencia_fim date,

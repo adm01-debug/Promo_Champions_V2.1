@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,8 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { supabase } from '@/integrations/supabase/client';
 import { useUserRoles } from '@/hooks/useUserRoles';
+import { useSalespeople } from '@/hooks/sales/useSalespeople';
 import {
   useAlcadasVigentes,
   useHistoricoAlcada,
@@ -36,21 +35,6 @@ function brl(valor: number | null | undefined) {
 function pct(valor: number | null | undefined) {
   if (valor === null || valor === undefined) return '—';
   return `${Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
-}
-
-function useVendedores() {
-  return useQuery({
-    queryKey: ['salespeople', 'alcada-desconto'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('salespeople')
-        .select('id, name')
-        .eq('is_active', true)
-        .order('name');
-      if (error) throw error;
-      return (data ?? []) as { id: string; name: string }[];
-    },
-  });
 }
 
 /** Linha da fila: margem em destaque, aviso quando a venda fica abaixo de 2x o custo. */
@@ -192,7 +176,7 @@ function LinhaFila({
 export default function AlcadaDesconto() {
   const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
 
-  const { data: vendedores } = useVendedores();
+  const { data: vendedores } = useSalespeople();
   const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
   const { data: historico } = useHistoricoAlcada(100);
   const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
