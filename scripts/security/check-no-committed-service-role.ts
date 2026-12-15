@@ -109,13 +109,19 @@ async function findCommittedServiceRoleKeys(): Promise<Finding[]> {
       const role = jwtRole(match[0]);
       if (role === null) continue;
       // a chave anon e publica; so o service_role quebra o gate, salvo allowlist
-      if (role !== "service_role" && allowedKinds.has(role)) continue;
+      if (role === "service_role") {
+        findings.push({
+          file: relativeFile,
+          kind: "JWT de service_role literal",
+          line: lineAt(content, match.index ?? 0),
+        });
+        continue;
+      }
+      // chave anon e publica: nunca quebra o gate, nem dentro da allowlist
+      if (allowedKinds.has("anon")) continue;
       findings.push({
         file: relativeFile,
-        kind:
-          role === "service_role"
-            ? "JWT de service_role literal"
-            : `JWT literal com role=${role}`,
+        kind: `JWT literal com role=${role}`,
         line: lineAt(content, match.index ?? 0),
       });
     }
