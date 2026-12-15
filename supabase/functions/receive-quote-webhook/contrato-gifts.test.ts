@@ -90,6 +90,32 @@ Deno.test("contrato Gifts: corpo real do quote-sync-promo-champions passa no quo
   assertEquals(Math.round(soma * 100) / 100, q.total, "soma dos itens = total ([TOTAL_MISMATCH])");
 });
 
+Deno.test("contrato Gifts: item com quantidade ou subtotal inválido é recusado (D097)", () => {
+  const casos: { rotulo: string; mexer: (item: Record<string, unknown>) => void }[] = [
+    { rotulo: "quantity 0", mexer: (i) => { i.quantity = 0; } },
+    { rotulo: "quantity negativa", mexer: (i) => { i.quantity = -5; } },
+    { rotulo: "quantity 0.4 (arredonda para 0)", mexer: (i) => { i.quantity = 0.4; } },
+    { rotulo: "subtotal negativo", mexer: (i) => { i.subtotal = -10; } },
+  ];
+  for (const caso of casos) {
+    const corpo = structuredClone(CORPO_DO_GIFTS) as { quote: { items: Record<string, unknown>[] } };
+    caso.mexer(corpo.quote.items[0]);
+    const r = validateWebhookPayload(WebhookContracts.quoteSync, corpo, "1.3.0");
+    assertEquals(r.success, false, `${caso.rotulo} deveria ser recusado`);
+    assertEquals(
+      r.details?.some((d) => d.field.startsWith("quote.items.0")),
+      true,
+      `${caso.rotulo}: detalhe deve citar o item`,
+    );
+  }
+});
+
+Deno.test("contrato Gifts: quantidade fracionária que arredonda para cima continua aceita", () => {
+  const corpo = structuredClone(CORPO_DO_GIFTS) as { quote: { items: Record<string, unknown>[] } };
+  corpo.quote.items[0].quantity = 1.4;
+  assert(validateWebhookPayload(WebhookContracts.quoteSync, corpo, "1.3.0").success);
+});
+
 Deno.test("contrato Gifts: status enviado pelo Gifts vira orçamento enviado / proposta", () => {
   const interno = mapQuoteStatus(CORPO_DO_GIFTS.quote.status);
   assertEquals(interno, "sent");
