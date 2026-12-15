@@ -16,6 +16,20 @@ export const PROVIDER_LABEL: Record<ProviderKind, string> = {
   evolution: 'Evolution API',
 };
 
+/**
+ * Provedores que a edge `send-multichannel-message` realmente entrega.
+ *
+ * `messagebird` continua em `ProviderKind`/`PROVIDER_LABEL` só para exibir
+ * credenciais antigas — o switch da edge não tem esse case (F3098), então
+ * escolhê-lo no formulário terminava em `provider_not_supported`.
+ */
+export const SELECTABLE_PROVIDERS: readonly ProviderKind[] = [
+  'twilio',
+  'meta_cloud',
+  'zapi',
+  'evolution',
+];
+
 export const STATUS_LABEL: Record<string, string> = {
   queued: 'Enfileirada',
   sent: 'Enviada',
