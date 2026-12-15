@@ -1,4 +1,5 @@
 -- TAREFA do coordenador (14/12 20:42, 20:44 e 20:45) - ALCADA DE DESCONTO.
+-- types-drift: pre-migration (types.ts ja declara comercial_alcada_* e a RPC nova).
 --
 -- Regra do Joaquim:
 --   * o vendedor concede sozinho ate a alcada vigente (padrao do dono: 10%);

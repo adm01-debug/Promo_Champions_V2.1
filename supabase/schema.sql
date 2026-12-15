@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-13. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-15. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -154,7 +154,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (421)
+-- 4. TABELAS (422)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null,
@@ -2796,7 +2796,8 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "product_name" text not null,
     "quantity" integer default 1 not null,
     "unit_price" numeric(12,2) default 0 not null,
-    "created_at" timestamp with time zone default now() not null
+    "created_at" timestamp with time zone default now() not null,
+    "sku" text
 );
 CREATE TABLE IF NOT EXISTS public.order_status_events (
     "id" uuid default gen_random_uuid() not null,
@@ -3329,6 +3330,36 @@ CREATE TABLE IF NOT EXISTS public.quota_attainment_predictions (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.quote_client_approval_evidence (
+    "id" uuid default gen_random_uuid() not null,
+    "quote_id" uuid not null,
+    "source" text not null,
+    "sender_email" text not null,
+    "sender_domain" text generated always as (lower(split_part(btrim(sender_email), '@'::text, 2))) stored,
+    "is_free_email" boolean generated always as (is_free_email_domain(lower(split_part(btrim(sender_email), '@'::text, 2)))) stored,
+    "sender_name" text,
+    "crm_contact_id" uuid,
+    "singu_contact_id" text,
+    "message_id" text,
+    "in_reply_to" text,
+    "subject" text,
+    "received_at" timestamp with time zone,
+    "auth_dkim" text,
+    "auth_spf" text,
+    "auth_dmarc" text,
+    "storage_path" text,
+    "file_name" text,
+    "mime_type" text,
+    "file_size" bigint,
+    "file_sha256" text,
+    "suggested_classification" text default 'indefinida'::text not null,
+    "uploaded_by" uuid default auth.uid(),
+    "override_by" uuid,
+    "override_reason" text,
+    "override_at" timestamp with time zone,
+    "created_at" timestamp with time zone default now() not null,
+    "updated_at" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.quote_conversion_audit (
     "id" uuid default gen_random_uuid() not null,
     "quote_id" uuid not null,
@@ -3358,7 +3389,8 @@ CREATE TABLE IF NOT EXISTS public.quote_items (
     "total_price" numeric(15,2) not null,
     "is_recurring" boolean default false,
     "billing_period" text,
-    "created_at" timestamp with time zone default now()
+    "created_at" timestamp with time zone default now(),
+    "sku" text
 );
 CREATE TABLE IF NOT EXISTS public.quote_sync_inbound_log (
     "id" uuid default gen_random_uuid() not null,
@@ -3429,7 +3461,10 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "deleted_by" uuid,
     "delete_reason" text,
     "version" integer default 1 not null,
-    "prioridade" text
+    "prioridade" text,
+    "approved_by" uuid,
+    "approval_channel" text,
+    "approval_evidence_id" uuid
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null,
@@ -5767,6 +5802,14 @@ ALTER TABLE ONLY public.quota_attainment_forecasts ADD CONSTRAINT quota_attainme
 ALTER TABLE ONLY public.quota_attainment_forecasts ADD CONSTRAINT quota_forecasts_unique_period UNIQUE (salesperson_id, period_start);
 ALTER TABLE ONLY public.quota_attainment_predictions ADD CONSTRAINT quota_attainment_predictions_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quota_attainment_predictions ADD CONSTRAINT quota_attainment_predictions_risk_level_check CHECK ((risk_level = ANY (ARRAY['safe'::text, 'on_track'::text, 'at_risk'::text, 'critical'::text])));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_arquivo_check CHECK (((source <> 'manual_upload'::text) OR ((storage_path IS NOT NULL) AND (file_sha256 IS NOT NULL))));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_classificacao_check CHECK ((suggested_classification = ANY (ARRAY['aprovacao'::text, 'recusa'::text, 'duvida'::text, 'indefinida'::text])));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_email_check CHECK ((btrim(sender_email) ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'::text));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_override_check CHECK ((((override_by IS NULL) AND (override_reason IS NULL) AND (override_at IS NULL)) OR ((override_by IS NOT NULL) AND (override_at IS NOT NULL) AND (char_length(btrim(override_reason)) >= 10))));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_path_check CHECK (((storage_path IS NULL) OR (storage_path ~~ ((quote_id)::text || '/%'::text))));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_sha256_check CHECK (((file_sha256 IS NULL) OR (file_sha256 ~ '^[0-9a-f]{64}$'::text)));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_source_check CHECK ((source = ANY (ARRAY['fuxico'::text, 'manual_upload'::text])));
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_quantity_positive CHECK ((quantity > 0));
@@ -5778,6 +5821,7 @@ ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_status_allowed CHECK ((status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])));
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT quote_sync_inbound_log_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quote_sync_logs ADD CONSTRAINT quote_sync_logs_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text]))));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))) NOT VALID;
@@ -5866,7 +5910,7 @@ ALTER TABLE ONLY public.sales_goals ADD CONSTRAINT sales_goals_pkey PRIMARY KEY 
 ALTER TABLE ONLY public.sales_goals ADD CONSTRAINT sales_goals_salesperson_id_month_key UNIQUE (salesperson_id, month);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_order_event_key UNIQUE (order_id, event);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text])));
+ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text, 'quarentena'::text, 'historico'::text])));
 ALTER TABLE ONLY public.sales_streaks ADD CONSTRAINT sales_streaks_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.sales_streaks ADD CONSTRAINT sales_streaks_salesperson_id_key UNIQUE (salesperson_id);
 ALTER TABLE ONLY public.sales_territories ADD CONSTRAINT sales_territories_pkey PRIMARY KEY (id);
@@ -6377,10 +6421,13 @@ ALTER TABLE ONLY public.quota_attainment_alerts ADD CONSTRAINT quota_attainment_
 ALTER TABLE ONLY public.quota_attainment_alerts ADD CONSTRAINT quota_attainment_alerts_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quota_attainment_forecasts ADD CONSTRAINT quota_attainment_forecasts_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quota_attainment_predictions ADD CONSTRAINT quota_attainment_predictions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_crm_contact_id_fkey FOREIGN KEY (crm_contact_id) REFERENCES account_contacts(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_evidence_id_fkey FOREIGN KEY (approval_evidence_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_created_by_fkey FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL;
@@ -6539,7 +6586,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. INDICES (902)
+-- 7. INDICES (911)
 -- ==========================================================
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
@@ -6548,6 +6595,7 @@ CREATE INDEX IF NOT EXISTS idx_2fa_log_created ON public.user_2fa_log USING btre
 CREATE INDEX IF NOT EXISTS idx_2fa_log_user ON public.user_2fa_log USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ab_assignments_test ON public.cadence_ab_assignments USING btree (ab_test_id, variant);
 CREATE INDEX IF NOT EXISTS idx_ab_tests_cadence_ab_test ON public.ab_tests USING btree (cadence_ab_test_id) WHERE (cadence_ab_test_id IS NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_ab_tests_decided_by ON public.ab_tests USING btree (decided_by);
 CREATE INDEX IF NOT EXISTS idx_ab_tests_experiment ON public.ab_tests USING btree (experiment_id) WHERE (experiment_id IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_access_denied_created_at ON public.access_denied_logs USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_access_denied_logs_user_id ON public.access_denied_logs USING btree (user_id);
@@ -6782,6 +6830,7 @@ CREATE INDEX IF NOT EXISTS idx_conversation_analyses_created_at ON public.conver
 CREATE INDEX IF NOT EXISTS idx_credit_outbox_due ON public.credit_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text);
 CREATE INDEX IF NOT EXISTS idx_critical_moment_notifications_moment_id ON public.critical_moment_notifications USING btree (moment_id);
 CREATE INDEX IF NOT EXISTS idx_cron_failure_alerts_alerted_at ON public.cron_failure_alerts USING btree (alerted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_failure_alerts_created_at ON public.cron_failure_alerts USING btree (created_at);
 CREATE INDEX IF NOT EXISTS idx_cron_failure_alerts_jobname_alerted ON public.cron_failure_alerts USING btree (jobname, alerted_at DESC) WHERE (jobname IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_cs_tickets_assigned_to ON public.cs_tickets USING btree (assigned_to);
 CREATE INDEX IF NOT EXISTS idx_cs_tickets_client_id ON public.cs_tickets USING btree (client_id);
@@ -7073,7 +7122,9 @@ CREATE INDEX IF NOT EXISTS idx_quota_attainment_alerts_prediction_id ON public.q
 CREATE INDEX IF NOT EXISTS idx_quota_forecasts_computed ON public.quota_attainment_forecasts USING btree (computed_at DESC);
 CREATE INDEX IF NOT EXISTS idx_quota_forecasts_risk ON public.quota_attainment_forecasts USING btree (risk_level);
 CREATE INDEX IF NOT EXISTS idx_quota_forecasts_salesperson ON public.quota_attainment_forecasts USING btree (salesperson_id);
+CREATE INDEX IF NOT EXISTS idx_quote_approval_evidence_quote ON public.quote_client_approval_evidence USING btree (quote_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_created ON public.quote_conversion_audit USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_order_id ON public.quote_conversion_audit USING btree (order_id);
 CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_quote ON public.quote_conversion_audit USING btree (quote_id);
 CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_request ON public.quote_conversion_audit USING btree (request_id);
 CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_sale ON public.quote_conversion_audit USING btree (sale_id);
@@ -7082,6 +7133,7 @@ CREATE INDEX IF NOT EXISTS idx_quote_items_quote_id ON public.quote_items USING 
 CREATE INDEX IF NOT EXISTS idx_quote_sync_logs_created_at ON public.quote_sync_logs USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_quote_sync_logs_external_id ON public.quote_sync_logs USING btree (external_quote_id);
 CREATE INDEX IF NOT EXISTS idx_quote_sync_logs_source ON public.quote_sync_logs USING btree (source);
+CREATE INDEX IF NOT EXISTS idx_quotes_approval_evidence_id ON public.quotes USING btree (approval_evidence_id) WHERE (approval_evidence_id IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_quotes_client_id ON public.quotes USING btree (client_id);
 CREATE INDEX IF NOT EXISTS idx_quotes_created_by ON public.quotes USING btree (created_by);
 CREATE INDEX IF NOT EXISTS idx_quotes_deleted_at ON public.quotes USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
@@ -7243,6 +7295,8 @@ CREATE INDEX IF NOT EXISTS idx_sla_violations_status ON public.sla_violations US
 CREATE INDEX IF NOT EXISTS idx_slow_query_alerts_acknowledged_by_fk ON public.slow_query_alerts USING btree (acknowledged_by);
 CREATE INDEX IF NOT EXISTS idx_slow_query_alerts_last_detected ON public.slow_query_alerts USING btree (last_detected_at DESC);
 CREATE INDEX IF NOT EXISTS idx_sms_codes_user ON public.sms_verification_codes USING btree (user_id, expires_at);
+CREATE INDEX IF NOT EXISTS idx_sp_perf_telemetry_captured_at ON public.salesperson_performance_telemetry USING btree (captured_at);
+CREATE INDEX IF NOT EXISTS idx_sp_perf_telemetry_salesperson_captured ON public.salesperson_performance_telemetry USING btree (salesperson_id, captured_at DESC);
 CREATE INDEX IF NOT EXISTS idx_squad_members_squad_id ON public.squad_members USING btree (squad_id);
 CREATE INDEX IF NOT EXISTS idx_squad_members_user ON public.squad_members USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_ssa_step ON public.sequence_step_assignments USING btree (step_id);
@@ -7422,6 +7476,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS revenue_forecasts_unique ON public.revenue_for
 CREATE UNIQUE INDEX IF NOT EXISTS slow_query_alerts_active_uk ON public.slow_query_alerts USING btree (query_hash) WHERE (acknowledged_at IS NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS stage_bottleneck_insights_unique ON public.stage_bottleneck_insights USING btree (stage, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid));
 CREATE UNIQUE INDEX IF NOT EXISTS stage_conversion_metrics_unique ON public.stage_conversion_metrics USING btree (from_stage, to_stage, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid), period_start);
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_quote_approval_evidence_message ON public.quote_client_approval_evidence USING btree (quote_id, message_id) WHERE (message_id IS NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_quote_approval_evidence_sha ON public.quote_client_approval_evidence USING btree (quote_id, file_sha256) WHERE (file_sha256 IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_support_tickets_source_external ON public.support_tickets USING btree (source, external_id);
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_svb_stage_owner ON public.stage_velocity_baselines USING btree (stage, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid));
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_webhook_outbox_evento_unico ON public.webhook_outbox USING btree (source_table, source_id, event) WHERE ((event <> 'deal.updated'::text) AND (event <> 'deal.stage_changed'::text));
@@ -7445,7 +7501,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (451)
+-- 8. FUNCOES (466)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -7538,31 +7594,26 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- Find best matching rule (priority: salesperson + category > salesperson > category > global)
-  SELECT id, percentage INTO v_rule_id, v_rule_percentage
-  FROM public.commission_rules
-  WHERE is_active = true
-    AND (min_amount IS NULL OR NEW.amount >= min_amount)
-    AND (max_amount IS NULL OR NEW.amount <= max_amount)
-    AND (
-      (salesperson_id = NEW.salesperson_id AND category = NEW.category)
-      OR (salesperson_id = NEW.salesperson_id AND category IS NULL)
-      OR (salesperson_id IS NULL AND category = NEW.category)
-      OR (salesperson_id IS NULL AND category IS NULL)
-    )
-  ORDER BY
-    CASE
-      WHEN salesperson_id = NEW.salesperson_id AND category = NEW.category THEN 1
-      WHEN salesperson_id = NEW.salesperson_id THEN 2
-      WHEN category = NEW.category THEN 3
-      ELSE 4
-    END ASC,
-    priority DESC,
-    created_at DESC
-  LIMIT 1;
+  -- Fonte unica de regra: override do mes > regra do vendedor > categoria > valor.
+  SELECT r.rule_id, r.percentage
+    INTO v_rule_id, v_rule_percentage
+    FROM private.fn_commission_rule_for(
+      NEW.salesperson_id, NEW.category, NEW.amount,
+      COALESCE(NEW.closed_at, NEW.created_at)::date
+    ) AS r;
 
-  -- Default to 5% if no rule found
-  IF v_rule_id IS NULL THEN
+  IF v_rule_percentage IS NULL THEN
+    -- Sem regra configurada: vale a taxa cadastrada no vendedor.
+    SELECT s.commission_rate INTO v_rule_percentage
+      FROM public.salespeople s
+     WHERE s.id = NEW.salesperson_id
+       AND s.commission_rate IS NOT NULL
+       AND s.commission_rate > 0;
+    v_rule_id := NULL;
+  END IF;
+
+  -- Ultimo recurso: vendedor sem taxa cadastrada.
+  IF v_rule_percentage IS NULL THEN
     v_rule_percentage := 5.00;
   END IF;
 
@@ -8490,6 +8541,8 @@ DECLARE
     v_closer_commission NUMERIC := 0;
     v_rule_percentage NUMERIC;
     v_rule_id UUID;
+    v_taxa_do_vendedor NUMERIC;
+    v_taxa_de_reserva BOOLEAN := FALSE;
     v_sdr_rule_percentage NUMERIC;
     v_sdr_rule_id UUID;
     v_target_closer_id UUID;
@@ -8531,11 +8584,24 @@ BEGIN
           COALESCE(NEW.closed_at, NEW.created_at)::date
         ) AS r;
 
-        IF v_rule_percentage IS NULL THEN v_rule_percentage := 5.0; END IF;
+        -- R001: sem regra configurada, vale a taxa cadastrada no vendedor.
+        IF v_rule_percentage IS NULL THEN
+            SELECT s.commission_rate INTO v_taxa_do_vendedor
+              FROM public.salespeople s
+             WHERE s.id = v_target_closer_id
+               AND s.commission_rate IS NOT NULL
+               AND s.commission_rate > 0;
+            v_rule_percentage := v_taxa_do_vendedor;
+        END IF;
 
-        -- Etapa 100: sem regra, o percentual de reserva continua sendo pago,
-        -- mas o caso vai sinalizado para o gestor em vez de passar em silencio.
-        IF v_rule_id IS NULL THEN
+        IF v_rule_percentage IS NULL THEN
+            v_rule_percentage := 5.0;
+            v_taxa_de_reserva := TRUE;
+        END IF;
+
+        -- Etapa 100: so o percentual de reserva de 5% vai sinalizado para o
+        -- gestor. R001: regra cadastrada ou taxa do vendedor nao pede revisao.
+        IF v_taxa_de_reserva THEN
             v_review_reason := v_reason_prefix
                 || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
                 || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
@@ -8574,15 +8640,31 @@ BEGIN
 
         -- Comissao do SDR na ativacao: regra resolvida para o SDR, nao a do closer.
         IF v_is_activation AND NEW.sdr_id IS NOT NULL AND NEW.sdr_id != v_target_closer_id THEN
+            v_taxa_do_vendedor := NULL;
+            v_taxa_de_reserva := FALSE;
+
             SELECT r.rule_id, r.percentage INTO v_sdr_rule_id, v_sdr_rule_percentage
             FROM private.fn_commission_rule_for(
               NEW.sdr_id, NEW.category, NEW.amount,
               COALESCE(NEW.closed_at, NEW.created_at)::date
             ) AS r;
 
-            IF v_sdr_rule_percentage IS NULL THEN v_sdr_rule_percentage := 5.0; END IF;
+            -- R001: mesma ordem para o SDR.
+            IF v_sdr_rule_percentage IS NULL THEN
+                SELECT s.commission_rate INTO v_taxa_do_vendedor
+                  FROM public.salespeople s
+                 WHERE s.id = NEW.sdr_id
+                   AND s.commission_rate IS NOT NULL
+                   AND s.commission_rate > 0;
+                v_sdr_rule_percentage := v_taxa_do_vendedor;
+            END IF;
 
-            IF v_sdr_rule_id IS NULL THEN
+            IF v_sdr_rule_percentage IS NULL THEN
+                v_sdr_rule_percentage := 5.0;
+                v_taxa_de_reserva := TRUE;
+            END IF;
+
+            IF v_taxa_de_reserva THEN
                 v_sdr_review_reason := v_reason_prefix
                     || ' para o SDR'
                     || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
@@ -9051,8 +9133,7 @@ DECLARE
   v_fechada_agora boolean;
 BEGIN
   IF TG_OP IN ('UPDATE', 'DELETE') THEN
-    v_fechada_antes := (TG_OP = 'DELETE' OR NEW.client_id IS DISTINCT FROM OLD.client_id)
-      AND (OLD.status IN ('won', 'closed') OR OLD.deal_status = 'completed');
+    v_fechada_antes := OLD.status IN ('won', 'closed') OR OLD.deal_status = 'completed';
   END IF;
 
   IF TG_OP IN ('INSERT', 'UPDATE') THEN
@@ -9420,6 +9501,153 @@ BEGIN
              VALUES (v_territory_id, top_owner_id, top_revenue, total_deals_val, now());
         END IF;
     END LOOP;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.v4_callback_event_type(p_status text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE p_status
+    WHEN 'approved'  THEN 'approved'
+    WHEN 'accepted'  THEN 'approved'
+    WHEN 'won'       THEN 'approved'
+    WHEN 'rejected'  THEN 'rejected'
+    WHEN 'expired'   THEN 'expired'
+    WHEN 'sent'      THEN 'sent_to_client'
+    WHEN 'converted' THEN 'order_created'
+    ELSE NULL
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.v4_callback_evento(q quotes, p_occurred_at timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_event text := private.v4_callback_event_type(q.status);
+BEGIN
+  IF v_event IS NULL OR q.external_quote_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  RETURN jsonb_build_object(
+    -- contrato do Gifts (CallbackSchema)
+    'external_quote_id', q.external_quote_id,
+    'crm_quote_id',      q.id,
+    'event_type',        v_event,
+    'status',            q.status,
+    'occurred_at',       to_char(p_occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+    'payload',           jsonb_strip_nulls(jsonb_build_object(
+                           'total_value',      q.total_value,
+                           'quote_number',     q.quote_number,
+                           'rejection_reason', CASE WHEN v_event = 'rejected'
+                                                    THEN left(q.rejection_reason, 2000) END
+                         )),
+    -- chaves do formato antigo, mantidas para a tela admin e os logs
+    'quote_id',          q.id,
+    'new_status',        q.status,
+    'quote_number',      q.quote_number,
+    'total',             q.total_value,
+    'updated_at',        q.updated_at
+  );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.v4_callback_regerar_legado(p_aplicar boolean DEFAULT false)
+ RETURNS TABLE(dead_letter_id uuid, external_quote_id text, status_legado text, status_atual text, acao text, novo_id uuid)
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  r       record;
+  v_q     public.quotes;
+  v_corpo jsonb;
+  v_novo  uuid;
+  v_agora timestamptz;
+BEGIN
+  -- trava as legadas antes de ler (FOR UPDATE nao combina com window function)
+  PERFORM 1
+    FROM public.v4_callback_dead_letters d
+   WHERE d.event_type = 'quote_status_changed'
+     AND d.resolved_at IS NULL
+     FOR UPDATE;
+
+  FOR r IN
+    SELECT d.id, d.external_quote_id, d.quote_id, d.created_at,
+           d.payload->>'new_status' AS status_legado,
+           d.payload->>'updated_at' AS updated_at_legado,
+           row_number() OVER (PARTITION BY d.external_quote_id
+                              ORDER BY d.created_at DESC, d.id DESC) AS ordem
+    FROM public.v4_callback_dead_letters d
+    WHERE d.event_type = 'quote_status_changed'
+      AND d.resolved_at IS NULL
+    ORDER BY d.external_quote_id, d.created_at
+  LOOP
+    dead_letter_id    := r.id;
+    external_quote_id := r.external_quote_id;
+    status_legado     := r.status_legado;
+    status_atual      := NULL;
+    novo_id           := NULL;
+
+    SELECT * INTO v_q FROM public.quotes q WHERE q.id = r.quote_id;
+    IF FOUND THEN
+      status_atual := v_q.status;
+    END IF;
+
+    IF r.ordem > 1 OR EXISTS (
+         SELECT 1 FROM public.v4_callback_dead_letters n
+         WHERE n.external_quote_id = r.external_quote_id
+           AND n.event_type <> 'quote_status_changed'
+           AND n.created_at > r.created_at
+       ) THEN
+      acao := 'superado';
+      IF p_aplicar THEN
+        UPDATE public.v4_callback_dead_letters
+           SET resolved_at = now(),
+               last_error  = 'legado_superado: evento mais novo do mesmo orcamento'
+         WHERE id = r.id;
+      END IF;
+    ELSIF v_q.id IS NULL THEN
+      acao := 'ignorado_orcamento_sumiu';
+    ELSIF v_q.status IS DISTINCT FROM r.status_legado THEN
+      acao := 'ignorado_status_mudou';
+    ELSIF private.v4_callback_event_type(v_q.status) IS NULL THEN
+      acao := 'ignorado_sem_evento';
+    ELSE
+      acao := 'regerar';
+      IF p_aplicar THEN
+        v_agora := clock_timestamp();
+        v_corpo := private.v4_callback_evento(v_q, v_agora);
+        v_corpo := jsonb_set(
+          v_corpo, '{payload}',
+          (v_corpo->'payload') || jsonb_strip_nulls(jsonb_build_object(
+            'occurred_at_original', r.updated_at_legado,
+            'reprocessado_de',      r.id
+          ))
+        );
+        INSERT INTO public.v4_callback_dead_letters (
+          external_quote_id, quote_id, event_type, payload, next_retry_at, created_at
+        )
+        VALUES (
+          v_q.external_quote_id, v_q.id, v_corpo->>'event_type', v_corpo, v_agora, v_agora
+        )
+        RETURNING id INTO v_novo;
+
+        UPDATE public.v4_callback_dead_letters
+           SET resolved_at = now(),
+               last_error  = 'legado_regerado: ' || v_novo::text
+         WHERE id = r.id;
+        novo_id := v_novo;
+      END IF;
+    END IF;
+
+    RETURN NEXT;
+  END LOOP;
 END;
 $function$;
 
@@ -10653,6 +10881,8 @@ BEGIN
       'pedido.criado',
       jsonb_build_object(
         'os_id', i.id,
+        'champions_pedido_id', v_order.id,
+        'champions_item_id', i.id,
         'os_number', v_order.order_number,
         'produto', i.product_name,
         'quantidade', GREATEST(COALESCE(i.quantity, 1), 1),
@@ -14807,6 +15037,9 @@ CREATE OR REPLACE FUNCTION public.enqueue_v4_callback()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+DECLARE
+  v_agora  timestamptz := clock_timestamp();
+  v_evento jsonb;
 BEGIN
   IF NEW.external_quote_id IS NULL THEN
     RETURN NEW;
@@ -14816,26 +15049,23 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF NEW.status NOT IN ('approved', 'rejected', 'expired', 'sent') THEN
+  v_evento := private.v4_callback_evento(NEW, v_agora);
+  IF v_evento IS NULL THEN
     RETURN NEW;
   END IF;
 
   INSERT INTO public.v4_callback_dead_letters (
-    external_quote_id, quote_id, event_type, payload, next_retry_at
+    external_quote_id, quote_id, event_type, payload, next_retry_at, created_at
   )
   VALUES (
     NEW.external_quote_id,
     NEW.id,
-    'quote_status_changed',
-    jsonb_build_object(
-      'external_quote_id', NEW.external_quote_id,
-      'quote_id', NEW.id,
-      'new_status', NEW.status,
-      'quote_number', NEW.quote_number,
-      'total', NEW.total_value,
-      'updated_at', NEW.updated_at
-    ),
-    now()
+    v_evento->>'event_type',
+    v_evento,
+    v_agora,
+    -- o dispatcher ordena por created_at: duas mudancas na mesma transacao
+    -- (ex.: approved -> converted) precisam sair na ordem em que aconteceram.
+    v_agora
   );
 
   RETURN NEW;
@@ -15212,6 +15442,25 @@ BEGIN
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_activity_counts_by_salesperson(p_start timestamp with time zone, p_end timestamp with time zone)
+ RETURNS TABLE(salesperson_id uuid, activity_type text, outcome text, total bigint)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT
+    a.salesperson_id,
+    a.activity_type,
+    a.outcome,
+    count(*)::bigint AS total
+  FROM public.activities AS a
+  WHERE a.deleted_at IS NULL
+    AND a.created_at >= p_start
+    AND a.created_at <= p_end
+    AND a.salesperson_id IS NOT NULL
+  GROUP BY a.salesperson_id, a.activity_type, a.outcome
 $function$;
 
 CREATE OR REPLACE FUNCTION public.fn_admin_cleanup_stale_logs(_days integer DEFAULT 90)
@@ -15772,34 +16021,49 @@ CREATE OR REPLACE FUNCTION public.fn_auto_map_inbound_seller()
 AS $function$
 DECLARE
   v_salesperson_id UUID;
+  v_seller_id TEXT;
+  v_seller_email TEXT;
 BEGIN
-  IF NEW.seller_email IS NULL THEN
+  v_seller_id := NULLIF(trim(BOTH FROM COALESCE(NEW.raw_payload->>'seller_id', '')), '');
+  v_seller_email := NULLIF(lower(trim(E'\t\n\r ' FROM COALESCE(NEW.seller_email, NEW.raw_payload->>'seller_email', ''))), '');
+
+  IF v_seller_id IS NULL AND v_seller_email IS NULL THEN
     RETURN NEW;
   END IF;
 
-  IF EXISTS (
+  IF v_seller_id IS NOT NULL AND EXISTS (
     SELECT 1 FROM public.external_seller_map
-    WHERE lower(trim(E'\t\n\r ' FROM external_email)) = lower(NEW.seller_email)
-      AND external_source = NEW.source
+    WHERE external_source = NEW.source
+      AND external_id = v_seller_id
   ) THEN
     RETURN NEW;
   END IF;
 
-  SELECT id INTO v_salesperson_id
-  FROM public.salespeople
-  WHERE lower(trim(E'\t\n\r ' FROM email)) = lower(NEW.seller_email)
-    AND is_active = true
-  LIMIT 1;
+  IF v_seller_email IS NOT NULL AND EXISTS (
+    SELECT 1 FROM public.external_seller_map
+    WHERE external_source = NEW.source
+      AND lower(trim(E'\t\n\r ' FROM external_email)) = v_seller_email
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  IF v_seller_email IS NOT NULL THEN
+    SELECT id INTO v_salesperson_id
+    FROM public.salespeople
+    WHERE lower(trim(E'\t\n\r ' FROM email)) = v_seller_email
+      AND is_active = true
+    LIMIT 1;
+  END IF;
 
   IF v_salesperson_id IS NOT NULL THEN
     INSERT INTO public.external_seller_map (
       external_id, external_source, salesperson_id, external_email
     )
     VALUES (
-      lower(NEW.seller_email),
+      COALESCE(v_seller_id, v_seller_email),
       NEW.source,
       v_salesperson_id,
-      lower(NEW.seller_email)
+      v_seller_email
     )
     ON CONFLICT (external_id, external_source) DO NOTHING;
   END IF;
@@ -16559,6 +16823,62 @@ AS $function$
   LEFT JOIN public.clients c ON c.id = o.client_id
   LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
   WHERE o.id = p_order_id;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_sku_gifts_do_item_orcamento(p_quote_id uuid, p_product_id uuid, p_product_name text, p_quantity integer)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_skus     text[];
+  v_sem_sku  integer;
+  v_sku      text;
+BEGIN
+  SELECT array_agg(DISTINCT NULLIF(btrim(it.item ->> 'product_sku'), ''))
+           FILTER (WHERE NULLIF(btrim(it.item ->> 'product_sku'), '') IS NOT NULL),
+         count(*) FILTER (WHERE NULLIF(btrim(it.item ->> 'product_sku'), '') IS NULL)
+    INTO v_skus, v_sem_sku
+    FROM public.quotes q
+    CROSS JOIN LATERAL jsonb_array_elements(
+      CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]'::jsonb END
+    ) AS it(item)
+   WHERE q.id = p_quote_id
+     AND it.item ->> 'product_name' = p_product_name
+     AND (it.item ->> 'quantity') ~ '^\s*[0-9]+(\.[0-9]+)?\s*$'
+     AND ROUND((it.item ->> 'quantity')::numeric)::int = p_quantity;
+
+  -- Itens iguais com SKUs diferentes (ou um com e outro sem): nao chuta.
+  IF cardinality(v_skus) > 1 OR (cardinality(v_skus) = 1 AND v_sem_sku > 0) THEN
+    RETURN NULL;
+  END IF;
+  IF cardinality(v_skus) = 1 THEN
+    RETURN left(v_skus[1], 120);
+  END IF;
+
+  IF p_product_id IS NOT NULL THEN
+    SELECT NULLIF(btrim(p.sku), '') INTO v_sku FROM public.products p WHERE p.id = p_product_id;
+  END IF;
+  RETURN left(v_sku, 120);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_sku_gifts_do_item_pedido(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric)
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE WHEN count(DISTINCT qi.sku) = 1
+                   AND count(*) FILTER (WHERE qi.sku IS NULL) = 0
+              THEN min(qi.sku) END
+    FROM public.orders o
+    JOIN public.quote_items qi ON qi.quote_id = o.quote_id
+   WHERE o.id = p_order_id
+     AND qi.product_name = p_product_name
+     AND qi.quantity = p_quantity
+     AND qi.unit_price = p_unit_price;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.fn_slo_burn_rate(_window interval)
@@ -17436,7 +17756,7 @@ BEGIN
      AND (auth.uid() IS NULL OR NOT public.is_admin_or_manager(auth.uid())) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
-  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams') THEN
+  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams', 'sales') THEN
     RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023';
   END IF;
   IF p_limit IS NULL OR p_limit < 1 OR p_limit > 200 THEN
@@ -18271,7 +18591,8 @@ AS $function$
 BEGIN
     IF NEW.status IN ('won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
-       AND NEW.product_id IS NOT NULL THEN
+       AND NEW.product_id IS NOT NULL
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
@@ -18671,6 +18992,7 @@ AS $function$
     WHEN 'access-denied-alerts' THEN 60000
     WHEN 'supply-dispatch' THEN 60000
     WHEN 'credit-dispatch' THEN 60000
+    WHEN 'sales-dispatch' THEN 60000
     WHEN 'winloss-webhook-drain' THEN 60000
     WHEN 'webhook-outbox-drain' THEN 60000
     ELSE 5000
@@ -18744,6 +19066,25 @@ AS $function$
     SELECT 1 FROM public.email_opt_outs
     WHERE lower(email) = lower(btrim(coalesce(_email, '')))
   );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_free_email_domain(p_domain text)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE
+ SET search_path TO 'public'
+AS $function$
+  SELECT lower(btrim(COALESCE(p_domain, ''))) = ANY (ARRAY[
+    'gmail.com', 'googlemail.com',
+    'hotmail.com', 'hotmail.com.br', 'outlook.com', 'outlook.com.br',
+    'live.com', 'live.com.br', 'msn.com',
+    'yahoo.com', 'yahoo.com.br', 'ymail.com', 'rocketmail.com',
+    'icloud.com', 'me.com', 'mac.com', 'aol.com',
+    'uol.com.br', 'bol.com.br', 'terra.com.br', 'ig.com.br', 'globo.com',
+    'globomail.com', 'r7.com', 'zipmail.com.br', 'oi.com.br',
+    'protonmail.com', 'proton.me', 'gmx.com', 'gmx.net', 'mail.com',
+    'zoho.com', 'yandex.com', 'tutanota.com'
+  ]::text[]);
 $function$;
 
 CREATE OR REPLACE FUNCTION public.is_ip_blocked(check_ip text)
@@ -19220,7 +19561,8 @@ AS $function$
 BEGIN
     IF NEW.status IN ('won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
-       AND NEW.product_id IS NOT NULL THEN
+       AND NEW.product_id IS NOT NULL
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
@@ -19894,6 +20236,50 @@ BEGIN
   );
 
   RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_ev  public.quote_client_approval_evidence%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.is_admin_or_manager(v_uid) THEN
+    RAISE EXCEPTION '[FORBIDDEN] Só o coordenador libera e-mail gratuito' USING ERRCODE = '42501';
+  END IF;
+  IF char_length(btrim(COALESCE(p_justificativa, ''))) < 10 THEN
+    RAISE EXCEPTION '[JUSTIFICATIVA_OBRIGATORIA] Escreva a justificativa (mínimo 10 caracteres)' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_ev
+    FROM public.quote_client_approval_evidence
+   WHERE id = p_evidence_id
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '[EVIDENCE_NOT_FOUND] Prova não encontrada' USING ERRCODE = 'P0002';
+  END IF;
+  IF NOT v_ev.is_free_email THEN
+    RAISE EXCEPTION '[NOT_FREE_EMAIL] Esta prova já é de e-mail corporativo; não precisa liberação' USING ERRCODE = '22023';
+  END IF;
+  IF v_ev.override_by IS NOT NULL THEN
+    RETURN jsonb_build_object('evidence_id', v_ev.id, 'override_by', v_ev.override_by, 'idempotent', true);
+  END IF;
+
+  UPDATE public.quote_client_approval_evidence
+     SET override_by     = v_uid,
+         override_reason = btrim(p_justificativa),
+         override_at     = now()
+   WHERE id = p_evidence_id;
+
+  RETURN jsonb_build_object('evidence_id', p_evidence_id, 'override_by', v_uid, 'idempotent', false);
 END;
 $function$;
 
@@ -21028,6 +21414,73 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.register_quote_client_approval(p_quote_id uuid, p_evidence_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_uid       uuid := auth.uid();
+  v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted'];
+  v_quote     public.quotes%ROWTYPE;
+  v_ev        public.quote_client_approval_evidence%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT * INTO v_quote
+    FROM public.quotes
+   WHERE id = p_quote_id AND deleted_at IS NULL
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
+  END IF;
+
+  -- Defesa em profundidade além da RLS.
+  IF NOT public.is_admin_or_manager(v_uid)
+     AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN
+    RAISE EXCEPTION '[FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação' USING ERRCODE = '42501';
+  END IF;
+
+  IF v_quote.status = ANY (v_aprovados) THEN
+    IF v_quote.approval_evidence_id = p_evidence_id THEN
+      RETURN jsonb_build_object('quote_id', v_quote.id, 'status', v_quote.status,
+                                'evidence_id', p_evidence_id, 'idempotent', true);
+    END IF;
+    RAISE EXCEPTION '[ALREADY_APPROVED] Orçamento já está %', v_quote.status USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_ev
+    FROM public.quote_client_approval_evidence
+   WHERE id = p_evidence_id;
+  IF NOT FOUND OR v_ev.quote_id IS DISTINCT FROM p_quote_id THEN
+    RAISE EXCEPTION '[APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_ev.is_free_email AND v_ev.override_by IS NULL THEN
+    RAISE EXCEPTION '[FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa.', v_ev.sender_domain
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  UPDATE public.quotes
+     SET status               = 'approved',
+         approved_at          = now(),
+         approved_by          = v_uid,
+         approval_channel     = 'email',
+         approval_evidence_id = p_evidence_id
+   WHERE id = p_quote_id;
+
+  RETURN jsonb_build_object(
+    'quote_id', p_quote_id,
+    'status', 'approved',
+    'evidence_id', p_evidence_id,
+    'approved_by', v_uid,
+    'override', v_ev.override_by IS NOT NULL,
+    'idempotent', false
+  );
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.register_race_daily_checkin(_season_id uuid, _salesperson_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -21302,7 +21755,7 @@ BEGIN
   IF auth.role() <> 'service_role' AND p_user_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'actor_mismatch' USING ERRCODE = '42501';
   END IF;
-  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams') THEN
+  IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams', 'sales') THEN
     RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023';
   END IF;
 
@@ -21952,22 +22405,22 @@ CREATE OR REPLACE FUNCTION public.setup_sms_mfa(p_phone text)
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-DECLARE
-  v_code text;
 BEGIN
-  v_code := lpad(floor(random() * 1000000)::text, 6, '0');
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'setup_sms_mfa exige usuario autenticado';
+  END IF;
 
-  INSERT INTO sms_verification_codes (user_id, phone_number, code, expires_at)
-  VALUES (auth.uid(), p_phone, v_code, now() + interval '10 minutes');
+  IF p_phone IS NULL OR btrim(p_phone) = '' THEN
+    RAISE EXCEPTION 'setup_sms_mfa exige telefone';
+  END IF;
 
   INSERT INTO user_mfa_settings (user_id, phone_number, sms_enabled, preferred_method)
-  VALUES (auth.uid(), p_phone, false, 'sms')
+  VALUES (auth.uid(), btrim(p_phone), false, 'sms')
   ON CONFLICT (user_id) DO UPDATE SET
-    phone_number = p_phone,
+    phone_number = btrim(p_phone),
     sms_enabled = false,
     updated_at = now();
 
-  -- In production: send SMS via Twilio/etc with v_code
   RETURN true;
 END;
 $function$;
@@ -22456,6 +22909,19 @@ DECLARE
   v_quote_inserted    boolean := false;
   v_now               timestamptz := now();
   v_items_sem_produto int := 0;
+  -- Status que só o Champions decide (decisão do dono 13/12/2026): o Gifts
+  -- guarda uma cópia do orçamento, mas aprovação, recusa e conversão em
+  -- pedido são do CRM. 'accepted'/'won' entram por serem sinônimos de
+  -- aprovado aceitos pelo quotes_status_check.
+  v_status_oficiais   constant text[] := ARRAY['approved','accepted','won','rejected','converted'];
+  -- Orçamento que já está num destes status não tem o status mexido pelo
+  -- Gifts (os demais campos continuam sincronizando). 'rejected' fica de
+  -- fora de propósito: o vendedor pode revisar no Gifts e reenviar
+  -- (rejected -> sent/draft), como já acontecia.
+  v_status_travados   constant text[] := ARRAY['approved','accepted','won','converted'];
+  v_status_atual      text;
+  v_status_efetivo    text;
+  v_status_bloqueado  boolean := p_status = ANY (v_status_oficiais);
 BEGIN
   -- 1) Upsert de cliente — mesmo helper que a edge function chamava via RPC
   IF p_client_email IS NOT NULL OR p_client_phone IS NOT NULL THEN
@@ -22474,13 +22940,17 @@ BEGIN
 
   -- 3) Quote existente — FOR UPDATE serializa retries concorrentes do mesmo
   --    external_quote_id dentro da transação
-  SELECT id, sale_id INTO v_quote_id, v_sale_id
+  SELECT id, sale_id, status INTO v_quote_id, v_sale_id, v_status_atual
   FROM public.quotes
   WHERE external_quote_id = p_external_quote_id
   LIMIT 1
   FOR UPDATE;
 
   IF v_quote_id IS NULL THEN
+    -- Orçamento novo vindo do Gifts já com status oficial: entra como
+    -- 'sent' (esteve na mão do cliente), sem approved_at/rejected_at. A
+    -- aprovação só vale registrada no Champions.
+    v_status_efetivo := CASE WHEN v_status_bloqueado THEN 'sent' ELSE p_status END;
     BEGIN
       INSERT INTO public.quotes (
         client_name, client_email, client_phone, seller_name,
@@ -22493,11 +22963,12 @@ BEGIN
       ) VALUES (
         p_client_name, p_client_email, p_client_phone, p_seller_name,
         p_external_seller_id, v_client_id, v_salesperson_id, p_title,
-        p_description, p_total_value, p_status, p_quote_number,
+        p_description, p_total_value, v_status_efetivo, p_quote_number,
         p_external_quote_id, p_quote_number, p_subtotal,
         p_discount_percent, p_discount_amount, p_items, p_valid_until,
         p_notes, 'gift_store', true, 'synced', v_now,
-        p_sent_at, p_approved_at, p_rejected_at,
+        COALESCE(p_sent_at, CASE WHEN v_status_bloqueado THEN v_now END),
+        NULL, NULL,
         COALESCE(p_quote_created_at, v_now), v_now
       )
       RETURNING id INTO v_quote_id;
@@ -22505,7 +22976,7 @@ BEGIN
     EXCEPTION WHEN unique_violation THEN
       -- Dois webhooks concorrentes criando o mesmo external_quote_id:
       -- cai no caminho de update em vez de estourar 23505.
-      SELECT id, sale_id INTO v_quote_id, v_sale_id
+      SELECT id, sale_id, status INTO v_quote_id, v_sale_id, v_status_atual
       FROM public.quotes
       WHERE external_quote_id = p_external_quote_id
       LIMIT 1
@@ -22514,6 +22985,13 @@ BEGIN
   END IF;
 
   IF NOT v_quote_inserted THEN
+    -- Status oficial vindo do Gifts é ignorado; orçamento já aprovado ou
+    -- convertido no Champions não volta atrás por sincronização.
+    v_status_efetivo := CASE
+      WHEN v_status_bloqueado OR v_status_atual = ANY (v_status_travados)
+        THEN v_status_atual
+      ELSE p_status
+    END;
     UPDATE public.quotes SET
       client_name          = p_client_name,
       client_email         = p_client_email,
@@ -22525,7 +23003,7 @@ BEGIN
       title                = p_title,
       description          = p_description,
       total_value          = p_total_value,
-      status               = p_status,
+      status               = v_status_efetivo,
       external_reference   = p_quote_number,
       quote_number         = p_quote_number,
       subtotal             = p_subtotal,
@@ -22539,8 +23017,6 @@ BEGIN
       sync_status          = 'synced',
       last_synced_at       = v_now,
       sent_at              = COALESCE(p_sent_at, sent_at),
-      approved_at          = COALESCE(p_approved_at, approved_at),
-      rejected_at          = COALESCE(p_rejected_at, rejected_at),
       updated_at           = v_now
     WHERE id = v_quote_id;
   END IF;
@@ -22605,7 +23081,8 @@ BEGIN
       client_name, product_name, amount, status, category,
       client_id, salesperson_id, source, created_at
     ) VALUES (
-      p_client_name, p_sale_product_name, p_total_value, p_pipeline_status,
+      p_client_name, p_sale_product_name, p_total_value,
+      CASE WHEN v_status_bloqueado THEN 'proposal' ELSE p_pipeline_status END,
       'brindes', v_client_id, v_salesperson_id, 'gift_store',
       COALESCE(p_quote_created_at, v_now)
     )
@@ -22619,7 +23096,9 @@ BEGIN
     'sale_id',           v_sale_id,
     'client_id',         v_client_id,
     'salesperson_id',    v_salesperson_id,
-    'itens_sem_produto', v_items_sem_produto
+    'itens_sem_produto', v_items_sem_produto,
+    'status_recebido',   p_status,
+    'status_aplicado',   v_status_efetivo
   );
 END;
 $function$;
@@ -22778,6 +23257,20 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.tg_order_items_sku_gifts()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NULLIF(btrim(NEW.sku), '') IS NULL THEN
+    NEW.sku := public.fn_sku_gifts_do_item_pedido(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price);
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.tg_order_marca_primeira_venda()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -22805,6 +23298,82 @@ BEGIN
        AND o.credit_status IN ('nao_aplicavel', 'aprovado')
   ) THEN
     NEW.credit_status := 'aguardando_credito';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_quote_approval_evidence_before_insert()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  NEW.sender_email := lower(btrim(NEW.sender_email));
+  IF auth.uid() IS NOT NULL THEN
+    NEW.uploaded_by := auth.uid();
+  END IF;
+  NEW.override_by := NULL;
+  NEW.override_reason := NULL;
+  NEW.override_at := NULL;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_quote_items_sku_gifts()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NULLIF(btrim(NEW.sku), '') IS NULL THEN
+    NEW.sku := public.fn_sku_gifts_do_item_orcamento(NEW.quote_id, NEW.product_id, NEW.product_name, NEW.quantity);
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_quotes_guard_client_approval()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted'];
+  v_ev        public.quote_client_approval_evidence%ROWTYPE;
+BEGIN
+  IF NOT (NEW.status = ANY (v_aprovados)) THEN
+    RETURN NEW;
+  END IF;
+  -- Já estava aprovado: approved -> converted, ou update de outra coluna.
+  IF TG_OP = 'UPDATE' AND OLD.status = ANY (v_aprovados) THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.approval_evidence_id IS NULL THEN
+    RAISE EXCEPTION '[APPROVAL_EVIDENCE_REQUIRED] Aprovação do cliente só vale com o e-mail corporativo dele anexado como prova (RN-24).'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  SELECT * INTO v_ev
+    FROM public.quote_client_approval_evidence
+   WHERE id = NEW.approval_evidence_id;
+
+  IF NOT FOUND OR v_ev.quote_id IS DISTINCT FROM NEW.id THEN
+    RAISE EXCEPTION '[APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  IF v_ev.is_free_email AND v_ev.override_by IS NULL THEN
+    RAISE EXCEPTION '[FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa.', v_ev.sender_domain
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  NEW.approval_channel := 'email';
+  NEW.approved_at := COALESCE(NEW.approved_at, now());
+  IF auth.uid() IS NOT NULL THEN
+    NEW.approved_by := auth.uid();
   END IF;
   RETURN NEW;
 END;
@@ -22885,6 +23454,8 @@ BEGIN
     'pedido.criado',
     jsonb_build_object(
       'os_id', NEW.id,
+      'champions_pedido_id', v_order.id,
+      'champions_item_id', NEW.id,
       'os_number', v_order.order_number,
       'produto', NEW.product_name,
       'quantidade', GREATEST(COALESCE(NEW.quantity, 1), 1),
@@ -22896,6 +23467,26 @@ BEGIN
   )
   ON CONFLICT (order_item_id, event) DO NOTHING;
 
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_supply_outbox_produto_sku()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_sku text;
+BEGIN
+  IF NEW.order_item_id IS NOT NULL
+     AND NULLIF(btrim(COALESCE(NEW.payload ->> 'produto_sku', '')), '') IS NULL THEN
+    SELECT NULLIF(btrim(i.sku), '') INTO v_sku FROM public.order_items i WHERE i.id = NEW.order_item_id;
+    IF v_sku IS NOT NULL THEN
+      NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || jsonb_build_object('produto_sku', v_sku);
+    END IF;
+  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -22963,6 +23554,57 @@ BEGIN
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'webhook_outbox falhou para o cliente %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_webhook_outbox_from_quote_approval()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_ev public.quote_client_approval_evidence%ROWTYPE;
+BEGIN
+  IF NEW.status <> 'approved'
+     OR OLD.status IS NOT DISTINCT FROM NEW.status
+     OR NEW.approval_evidence_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT * INTO v_ev
+    FROM public.quote_client_approval_evidence
+   WHERE id = NEW.approval_evidence_id;
+
+  PERFORM public.enqueue_webhook_event(
+    'orcamento.aprovado', 'quotes', NEW.id,
+    jsonb_build_object(
+      'quote_id', NEW.id,
+      'quote_number', NEW.quote_number,
+      'external_quote_id', NEW.external_quote_id,
+      'client_id', NEW.client_id,
+      'client_name', NEW.client_name,
+      'total_value', NEW.total_value,
+      'salesperson_id', NEW.created_by,
+      'approved_at', NEW.approved_at,
+      'approved_by', NEW.approved_by,
+      'approval_channel', NEW.approval_channel,
+      'evidence', jsonb_build_object(
+        'id', v_ev.id,
+        'source', v_ev.source,
+        'sender_email', v_ev.sender_email,
+        'sender_domain', v_ev.sender_domain,
+        'message_id', v_ev.message_id,
+        'received_at', v_ev.received_at,
+        'free_email_override', v_ev.override_by IS NOT NULL
+      )
+    )
+  );
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  -- Webhook não derruba a aprovação (mesma decisão do outbox de vendas).
+  RAISE WARNING 'webhook_outbox falhou para o orçamento %: % (%)', NEW.id, SQLERRM, SQLSTATE;
   RETURN NEW;
 END;
 $function$;
@@ -25738,7 +26380,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 11. TRIGGERS (307)
+-- 11. TRIGGERS (316)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -25747,6 +26389,7 @@ CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.clients F
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.commissions FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
+CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.suppliers FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -25850,7 +26493,7 @@ CREATE TRIGGER trg_auto_enroll_on_sale AFTER INSERT OR UPDATE OF status ON publi
 CREATE TRIGGER trg_auto_enroll_quote_cadence AFTER INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.auto_enroll_quote_cadence();
 CREATE TRIGGER trg_auto_forecast_category BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_set_forecast_category();
 CREATE TRIGGER trg_auto_link_sale_to_account BEFORE INSERT OR UPDATE OF client_name ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_link_sale_to_account();
-CREATE TRIGGER trg_auto_map_inbound_seller AFTER INSERT OR UPDATE OF seller_email ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_auto_map_inbound_seller();
+CREATE TRIGGER trg_auto_map_inbound_seller AFTER INSERT OR UPDATE OF seller_email, raw_payload ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_auto_map_inbound_seller();
 CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION private.auto_pause_cadence_on_response();
 CREATE TRIGGER trg_auto_task_queue_settings_updated_at BEFORE UPDATE ON public.auto_task_queue_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_automation_workflows_updated_at BEFORE UPDATE ON public.automation_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -25906,6 +26549,7 @@ CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
 CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON public.win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern();
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
@@ -25916,6 +26560,9 @@ CREATE TRIGGER trg_pricing_rules_updated_at BEFORE UPDATE ON public.pricing_rule
 CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION process_race_event_on_sale();
 CREATE TRIGGER trg_product_stock_log_sync_stock AFTER INSERT ON public.product_stock_log FOR EACH ROW EXECUTE FUNCTION sync_product_stock_from_log();
 CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
+CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
+CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_guard_client_approval();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
 CREATE TRIGGER trg_race_cars_guard_counters BEFORE INSERT OR UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION race_cars_guard_counters();
@@ -25933,6 +26580,7 @@ CREATE TRIGGER trg_sales_outbox_updated_at BEFORE UPDATE ON public.sales_outbox 
 CREATE TRIGGER trg_sales_stamp_closed_at BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION trg_sales_stamp_closed_at();
 CREATE TRIGGER trg_sea_updated_at BEFORE UPDATE ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_seq_enrollments_updated_at BEFORE UPDATE ON public.sequence_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_sequences_updated BEFORE UPDATE ON public.sequences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_sla_policies_updated BEFORE UPDATE ON public.sla_policies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_sla_violations_updated BEFORE UPDATE ON public.sla_violations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_snapshot_committee_coverage AFTER INSERT OR UPDATE ON public.deal_committee_coverage FOR EACH ROW EXECUTE FUNCTION snapshot_committee_coverage();
@@ -25941,6 +26589,7 @@ CREATE TRIGGER trg_squads_updated_at BEFORE UPDATE ON public.squads FOR EACH ROW
 CREATE TRIGGER trg_stage_inactivity_rules_updated BEFORE UPDATE ON public.stage_inactivity_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON public.stage_probabilities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_supply_enqueue_from_order_item AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_supply_enqueue_from_order_item();
+CREATE TRIGGER trg_supply_outbox_produto_sku BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_produto_sku();
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_task_assignments_updated BEFORE UPDATE ON public.task_assignments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -25950,6 +26599,7 @@ CREATE TRIGGER trg_update_call_recording_tsv BEFORE INSERT OR UPDATE OF transcri
 CREATE TRIGGER trg_v4_callback_alert_settings_updated_at BEFORE UPDATE ON public.v4_callback_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_webhook_outbox_from_approval AFTER INSERT OR UPDATE OF status ON public.approval_requests FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_approval();
 CREATE TRIGGER trg_webhook_outbox_from_client AFTER INSERT ON public.clients FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_client();
+CREATE TRIGGER trg_webhook_outbox_from_quote_approval AFTER UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_quote_approval();
 CREATE TRIGGER trg_webhook_outbox_from_sale AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_sale();
 CREATE TRIGGER trg_webhook_outbox_from_task AFTER UPDATE OF status ON public.tasks FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_task();
 CREATE TRIGGER trg_webhook_outbox_updated_at BEFORE UPDATE ON public.webhook_outbox FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_touch_updated_at();
@@ -26017,6 +26667,7 @@ CREATE TRIGGER update_prize_wheel_prizes_updated_at BEFORE UPDATE ON public.priz
 CREATE TRIGGER update_products_updated_at BEFORE UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_prospect_cadences_updated_at BEFORE UPDATE ON public.prospect_cadences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_push_subscriptions_updated_at BEFORE UPDATE ON public.push_subscriptions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_quote_client_approval_evidence_updated_at BEFORE UPDATE ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_quotes_updated_at BEFORE UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_race_rivalries_persistent_updated_at BEFORE UPDATE ON public.race_rivalries_persistent FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_race_teams_updated_at BEFORE UPDATE ON public.race_teams FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -26318,6 +26969,7 @@ ALTER TABLE IF EXISTS public.quota_attainment_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.quota_attainment_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.quota_attainment_forecasts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.quota_attainment_predictions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.quote_client_approval_evidence ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.quote_conversion_audit ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.quote_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.quote_sync_inbound_log ENABLE ROW LEVEL SECURITY;
@@ -26474,7 +27126,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 13. POLICIES (1051)
+-- 13. POLICIES (1055)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -27445,6 +28097,12 @@ CREATE POLICY "Admins/managers manage quota forecasts" ON public.quota_attainmen
 CREATE POLICY "Dono ou gestor veem forecasts de atingimento de meta" ON public.quota_attainment_forecasts AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Admin/manager write predictions" ON public.quota_attainment_predictions AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Dono ou gestor veem predicoes de atingimento de meta" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "quote_approval_evidence_insert" ON public.quote_client_approval_evidence AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((source = 'manual_upload'::text) AND (is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1
+   FROM quotes q
+  WHERE ((q.id = quote_client_approval_evidence.quote_id) AND (q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))));
+CREATE POLICY "quote_approval_evidence_select" ON public.quote_client_approval_evidence AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1
+   FROM quotes q
+  WHERE ((q.id = quote_client_approval_evidence.quote_id) AND (q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id()))))));
 CREATE POLICY "admins can read conversion audit" ON public.quote_conversion_audit AS PERMISSIVE FOR SELECT TO "authenticated" USING (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Admins delete quote items" ON public.quote_items AS PERMISSIVE FOR DELETE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Closers insert own quote items" ON public.quote_items AS PERMISSIVE FOR INSERT TO public WITH CHECK ((EXISTS ( SELECT 1
@@ -27907,6 +28565,12 @@ CREATE POLICY "Users can read own xp_history" ON public.xp_history AS PERMISSIVE
 CREATE POLICY "Authenticated users can use realtime" ON realtime.messages AS PERMISSIVE FOR ALL TO "authenticated" USING (true) WITH CHECK (true);
 CREATE POLICY "Scoped realtime subscriptions" ON realtime.messages AS PERMISSIVE FOR ALL TO "authenticated" USING (((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))) WITH CHECK (((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text))));
 CREATE POLICY "Authenticated users can upload their own avatar" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+CREATE POLICY "Quote approval evidence: owner or management read" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1
+   FROM quotes q
+  WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id()))))))));
+CREATE POLICY "Quote approval evidence: owner or management upload" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1
+   FROM quotes q
+  WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id()))))))));
 CREATE POLICY "Salespeople delete own call audio" ON storage.objects AS PERMISSIVE FOR DELETE TO "authenticated" USING (((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid()))));
 CREATE POLICY "Salespeople read own call audio" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid()))));
 CREATE POLICY "Salespeople upload own call audio" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'call-recordings'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
@@ -27922,7 +28586,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 14. GRANTS (1705)
+-- 14. GRANTS (1718)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -27930,935 +28594,927 @@ GRANT USAGE ON SCHEMA public TO anon;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT USAGE ON SCHEMA public TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public._internal_secrets TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ab_tests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ab_tests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ab_tests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.access_denied_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.access_denied_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.access_denied_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.account_activities TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.account_activities TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.account_activities TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.account_contacts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.account_contacts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.account_contacts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.account_plans TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.account_plans TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.account_plans TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.accounts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.accounts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.accounts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.achievements TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.achievements TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.achievements TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.active_power_ups TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.active_power_ups TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.active_power_ups TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.active_sessions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.active_sessions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.active_sessions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activities TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.activities TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activities TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activities_active TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.activities_active TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activities_active TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activity_audit_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.activity_audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activity_audit_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activity_goals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.activity_goals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.activity_goals TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.agenda_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.agenda_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.agenda_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_agent_actions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ai_agent_actions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_agent_actions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_agent_runs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ai_agent_runs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_agent_runs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_narrative_cache TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ai_narrative_cache TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_narrative_cache TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_sales_insights TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ai_sales_insights TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_sales_insights TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.api_tokens TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.api_tokens TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.api_tokens TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.app_config TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.app_config TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.app_config TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_decisions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_decisions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_decisions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_requests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_requests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_workflows TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_workflows TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_workflows TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.asset_usage_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.asset_usage_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.asset_usage_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.audit_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.audit_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.audit_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.audit_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.audit_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.auto_task_queue_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.auto_task_queue_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.auto_task_queue_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.automation_runs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.automation_runs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.automation_runs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.automation_workflows TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.automation_workflows TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.automation_workflows TO service_role;
-GRANT SELECT, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.available_spins TO authenticated;
+GRANT SELECT, MAINTAIN ON TABLE public.available_spins TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.available_spins TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.battle_participants TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.battle_participants TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.battle_participants TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bi_abc_janelas TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bi_abc_janelas TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bi_abc_vendas TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bi_abc_vendas TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bitrix24_sync_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bitrix24_sync_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bitrix24_sync_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.blocked_ips TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.blocked_ips TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.blocked_ips TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.buying_committee TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.buying_committee TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.buying_committee TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.buying_committee_members TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.buying_committee_members TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.buying_committee_members TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.buying_signals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.buying_signals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.buying_signals TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_ab_assignments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_ab_assignments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_ab_assignments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_ab_tests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_ab_tests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_ab_tests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_advanced_stats TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_advanced_stats TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_advanced_stats TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_alert_templates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_alert_templates TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_alert_templates TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_enrollment_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_enrollment_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_enrollment_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_funnel_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_funnel_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_funnel_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_outcome_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_outcome_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_outcome_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_steps TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_steps TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_steps TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_tasks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_tasks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_tasks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_coaching_scorecards TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_coaching_scorecards TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_coaching_scorecards TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_conversation_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_conversation_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_conversation_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_critical_moments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_critical_moments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_critical_moments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_insights TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_insights TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_insights TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_intelligence_triggers TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_intelligence_triggers TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_intelligence_triggers TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_metric_benchmarks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_metric_benchmarks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_metric_benchmarks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_objection_analysis TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_objection_analysis TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_objection_analysis TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_objections TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_objections TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_objections TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_question_analysis TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_question_analysis TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_question_analysis TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_questions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_questions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_questions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_recording_ingest_jobs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_recording_ingest_jobs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_recording_ingest_jobs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_recordings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_recordings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_recordings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_sentiment_summary TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_sentiment_summary TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_sentiment_summary TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_sentiment_timeline TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_sentiment_timeline TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_sentiment_timeline TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_transcripts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_transcripts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_transcripts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.campaign_health_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.campaign_health_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.campaign_health_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.category_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.category_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.category_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.challenge_progress TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.challenge_progress TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.challenge_progress TO service_role;
-GRANT INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.channel_credentials TO authenticated;
+GRANT INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.channel_credentials TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.channel_credentials TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.channel_interactions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.channel_interactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.channel_interactions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.chat_conversations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.chat_conversations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.chat_conversations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.chat_messages TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.chat_messages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.chat_messages TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.churn_alert_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.churn_alert_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.churn_alert_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.circuit_breaker_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.circuit_breaker_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.circuit_breaker_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_churn_alerts_state TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.client_churn_alerts_state TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_churn_alerts_state TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_interactions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.client_interactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_interactions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_portfolio TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.client_portfolio TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_portfolio TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_purchase_seasonality TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.client_purchase_seasonality TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_purchase_seasonality TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_renewals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.client_renewals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.client_renewals TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.clients TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.clients TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.clients TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.clients_active TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.clients_active TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.clients_active TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_actions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.coaching_actions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_actions TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.coaching_impact_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_impact_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_opportunities TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.coaching_opportunities TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_opportunities TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_scorecard_config TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.coaching_scorecard_config TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_scorecard_config TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_sessions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.coaching_sessions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_sessions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_skill_benchmarks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.coaching_skill_benchmarks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.coaching_skill_benchmarks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cohort_analyses TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cohort_analyses TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cohort_analyses TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.collectible_badges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commercial_approval_requests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commercial_approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commercial_approval_requests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commission_bonus_awards TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_bonus_awards TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commission_bonus_awards TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commission_bonuses TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_bonuses TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commission_bonuses TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commission_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commission_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commissions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commissions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commissions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.committee_coverage_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.committee_coverage_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.committee_coverage_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.committee_extraction_runs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.committee_extraction_runs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.committee_extraction_runs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_chat_messages TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitive_chat_messages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_chat_messages TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_ranking TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_ranking TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitive_ranking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_ranking TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_seasons TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitive_seasons TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_seasons TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitor_mentions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitor_mentions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitor_mentions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitors_pricing TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitors_pricing TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitors_pricing TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitors_registry TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitors_registry TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitors_registry TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.consent_records TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.consent_records TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.consent_records TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.contact_best_send_window TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.contact_best_send_window TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.contact_best_send_window TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.contact_engagement_score TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.contact_engagement_score TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.contact_engagement_score TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.contact_send_time_profile TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.contact_send_time_profile TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.contact_send_time_profile TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.conversation_analyses TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.conversation_analyses TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.conversation_analyses TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.conversation_insights_summary TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.conversation_insights_summary TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.conversation_insights_summary TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.conversation_insights_summary TO service_role;
 GRANT SELECT ON TABLE public.credit_outbox TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.credit_outbox TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.critical_moment_notifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.critical_moment_notifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.critical_moment_notifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cron_failure_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cron_failure_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cron_failure_alerts TO service_role;
 GRANT SELECT ON TABLE public.cron_job_last_run TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cron_job_last_run TO service_role;
 GRANT SELECT ON TABLE public.cron_job_last_run_cursor TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cron_job_last_run_cursor TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cs_tickets TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cs_tickets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cs_tickets TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.csat_ces_surveys TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.csat_ces_surveys TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.csat_ces_surveys TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.csp_violation_reports TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.csp_violation_reports TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.custom_reports TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.custom_reports TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.custom_reports TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_progress TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.daily_challenge_progress TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_progress TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_rotations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.daily_challenges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.daily_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_streak_achievements TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.daily_streak_achievements TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_streak_achievements TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dashboard_layouts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dashboard_layouts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dashboard_layouts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.data_access_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.data_access_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.data_access_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.data_retention_policies TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.data_retention_policies TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.data_retention_policies TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.data_subject_requests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.data_subject_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.data_subject_requests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.db_rollback_snapshots TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.db_rollback_snapshots TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.db_rollback_snapshots TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dead_letter_replay_audit TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dead_letter_replay_audit TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dead_letter_replay_audit TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_chat_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_chat_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_chat_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_committee_coverage TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_committee_coverage TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_committee_coverage TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_health_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_health_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_health_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_health_scores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_health_scores TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_health_scores TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_outcomes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_outcomes TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_outcomes TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_probability_scores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_probability_scores TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_probability_scores TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_risk_signals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_risk_signals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_risk_signals TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_stage_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_stage_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_stage_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_stage_transitions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_stage_transitions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_stage_transitions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_stakeholders TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_stakeholders TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_stakeholders TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_velocity_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_velocity_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_velocity_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_velocity_predictions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.deal_velocity_predictions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.deal_velocity_predictions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.demand_forecasts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.demand_forecasts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.demand_forecasts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.designs_inbound TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.designs_inbound TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.designs_inbound TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.designs_inbound TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dialer_queue_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dialer_queue_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dialer_queue_items TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dialer_queues TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dialer_queues TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dialer_queues TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.digital_signatures TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.digital_signatures TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.digital_signatures TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.document_signers TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.document_signers TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.document_signers TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.duplicate_block_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.duplicate_block_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.duplicate_block_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.edge_call_failures TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.edge_call_failures TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.edge_call_failures TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.edge_job_locks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.edge_job_locks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.edge_job_locks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.edge_retry_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.edge_retry_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.edge_retry_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_bulk_drafts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_bulk_drafts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_bulk_drafts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_bulk_jobs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_bulk_jobs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_bulk_jobs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_engagement_score_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_engagement_score_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_engagement_score_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_engagement_scores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_engagement_scores TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_engagement_scores TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_opt_outs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_opt_outs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_opt_outs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_tracking_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.email_tracking_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.email_tracking_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.embedded_report_tokens TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.embedded_report_tokens TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.embedded_report_tokens TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.engagement_score_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.engagement_score_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.engagement_score_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.engagement_score_leaderboard TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.engagement_score_leaderboard TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.engagement_score_leaderboard TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.engagement_score_leaderboard TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.enriched_company_intelligence TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.enriched_company_intelligence TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.enriched_company_intelligence TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.entity_versions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.entity_versions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.entity_versions TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.error_log_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.error_log_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.error_logs TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.error_logs TO authenticated;
+GRANT INSERT ON TABLE public.error_logs TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.error_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.error_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.executive_briefings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.executive_briefings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.executive_briefings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.expansion_opportunities TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.expansion_opportunities TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.expansion_opportunities TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.expansion_playbooks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.expansion_playbooks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.expansion_playbooks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.experiment_assignments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.experiment_assignments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.experiment_assignments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.experiment_variants TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.experiment_variants TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.experiment_variants TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.experiments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.experiments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.experiments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.external_seller_map TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.external_seller_map TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.external_seller_map TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feature_flags TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feature_flags TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feature_flags TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_comments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_comments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_comments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_reactions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_reactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_reactions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_view TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_view TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_view TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_notifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_notifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_notifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_templates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_templates TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_templates TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_territory_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_territory_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_territory_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_accuracy TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.forecast_accuracy TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_accuracy TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_confidence_scores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.forecast_confidence_scores TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_confidence_scores TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_deal_contributions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.forecast_deal_contributions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_deal_contributions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_narrative_dead_letters TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.forecast_narrative_dead_letters TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_narrative_dead_letters TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_snapshots TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.forecast_snapshots TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.forecast_snapshots TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.geo_access_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.geo_access_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.geo_access_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.geo_blocked_regions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.geo_blocked_regions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.geo_blocked_regions TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.geocode_cache TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.icp_data TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.icp_data TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.icp_data TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.icp_parameters TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.icp_parameters TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.icp_parameters TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.inbound_reply_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.inbound_reply_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.inbound_reply_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_autotest_jobs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_autotest_jobs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_autotest_jobs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_autotest_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_autotest_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_autotest_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_connections TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_connections TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_connections TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_health_checks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_health_checks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_health_checks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_secret_refs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_secret_refs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_secret_refs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.intent_audit_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.intent_audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.intent_audit_logs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.internal_edge_job_allowlist TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.internal_edge_job_allowlist TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.inventory_levels TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.inventory_levels TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.inventory_levels TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ip_whitelist TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ip_whitelist TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ip_whitelist TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.known_devices TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.known_devices TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.known_devices TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.kudos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.kudos TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.kudos TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.latest_briefing_view TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.latest_briefing_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.latest_briefing_view TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_assignments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_assignments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_assignments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_churn_risk TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_churn_risk TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_churn_risk TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_detailed_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_detailed_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_detailed_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_intelligence_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_intelligence_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_intelligence_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_routing_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_routing_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_routing_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_routing_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_routing_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_routing_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_score_explanations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_score_explanations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_score_explanations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_score_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_score_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_score_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_score_trends TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_score_trends TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_score_trends TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_scores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_scores TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_scores TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_source_configs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.lead_source_configs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.lead_source_configs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.league_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.league_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.league_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.league_members TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.league_members TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.league_members TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.leagues TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.leagues TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.leagues TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.login_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.login_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.login_alerts TO service_role;
 GRANT SELECT, MAINTAIN ON TABLE public.login_attempts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.login_attempts TO service_role;
 GRANT SELECT, MAINTAIN ON TABLE public.maintenance_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.maintenance_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.message_templates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.message_templates TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.message_templates TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mfa_verification_attempts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mfa_verification_attempts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mfa_verification_attempts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.migration_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.migration_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.migration_log TO service_role;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.migration_log_id_seq TO anon;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.migration_log_id_seq TO authenticated;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.migration_log_id_seq TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.monthly_sales_summary TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.monthly_sales_summary TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.monthly_sales_summary TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mood_entries TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mood_entries TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mood_entries TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mql_qualifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mql_qualifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mql_qualifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mv_competitive_ranking TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mv_competitive_ranking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mv_competitive_ranking TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.notification_preferences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.notification_preferences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.notification_preferences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.notifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.notifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.notifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.nps_surveys TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.nps_surveys TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.nps_surveys TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.objection_library TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.objection_library TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.objection_library TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.objections_library TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.objections_library TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.objections_library TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.onboarding_journeys TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.onboarding_journeys TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.onboarding_journeys TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.onboarding_steps TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.onboarding_steps TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.onboarding_steps TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.order_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_items TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_status_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.order_status_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_status_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.orders TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.orders TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.orders TO service_role;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO authenticated;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.outbound_messages TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.outbound_messages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.outbound_messages TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.page_analytics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.page_analytics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.page_analytics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_reset_requests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_reset_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_reset_requests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.performance_bets TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.performance_bets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.performance_bets TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.performance_impact_factors TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.performance_impact_factors TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.performance_impact_factors TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.permissions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.permissions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.permissions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.person_intelligence TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.person_intelligence TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.person_intelligence TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.personal_assistant_briefings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.personal_assistant_briefings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.personal_assistant_briefings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.personal_assistant_nudges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.personal_assistant_nudges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.personal_assistant_nudges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_coverage_recommendations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pipeline_coverage_recommendations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_coverage_recommendations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_coverage_snapshots TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pipeline_coverage_snapshots TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_coverage_snapshots TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_inspection_snapshots TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pipeline_inspection_snapshots TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_inspection_snapshots TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_inspections TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pipeline_inspections TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_inspections TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_stages TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pipeline_stages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipeline_stages TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipelines TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pipelines TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pipelines TO service_role;
 GRANT SELECT ON TABLE public.plan_rollback_ddl TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.plan_rollback_ddl TO service_role;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.plan_rollback_ddl_id_seq TO anon;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.plan_rollback_ddl_id_seq TO authenticated;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.plan_rollback_ddl_id_seq TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.playbook_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.playbook_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.playbook_items TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.playbook_progress TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.playbook_progress TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.playbook_progress TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.playbooks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.playbooks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.playbooks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.portfolio_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.portfolio_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.portfolio_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.price_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.price_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.price_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.price_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.price_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.price_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.price_protection_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.price_protection_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.price_protection_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pricing_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.pricing_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pricing_rules TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.prize_wheel_prizes TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.prize_wheel_prizes TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.prize_wheel_spins TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.prize_wheel_spins TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.prize_wheel_spins TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_stock_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.product_stock_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_stock_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_usage TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.product_usage TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_usage TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_usage_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.product_usage_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_usage_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_usage_summary TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.product_usage_summary TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.product_usage_summary TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.products TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.products TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.products TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.progressive_goals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.progressive_goals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.progressive_goals TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.prospect_cadences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.prospect_cadences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.prospect_cadences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.push_subscriptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.push_subscriptions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.push_subscriptions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.qbr_reports TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.qbr_reports TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.qbr_reports TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.qbr_schedule TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.qbr_schedule TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.qbr_schedule TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.query_telemetry TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.query_telemetry TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.query_telemetry TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_actions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quota_attainment_actions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_actions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quota_attainment_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_forecasts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quota_attainment_forecasts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_forecasts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_predictions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quota_attainment_predictions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quota_attainment_predictions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_conversion_audit TO authenticated;
+GRANT SELECT, INSERT ON TABLE public.quote_client_approval_evidence TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_client_approval_evidence TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quote_conversion_audit TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_conversion_audit TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quote_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_items TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_sync_inbound_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quote_sync_inbound_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_sync_inbound_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_sync_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quote_sync_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quote_sync_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quotes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.quotes TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quotes TO service_role;
-GRANT SELECT, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quotes_inbound TO authenticated;
+GRANT SELECT, DELETE, MAINTAIN ON TABLE public.quotes_inbound TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.quotes_inbound TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_badges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_badges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_badges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_cars TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_cars TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_cars TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_daily_snapshots TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_daily_snapshots TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_daily_snapshots TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_leaderboard_view TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_leaderboard_view TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_leaderboard_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_leaderboard_view TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_overlay_telemetry TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_overlay_telemetry TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_overlay_telemetry TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_powerups TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_powerups TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_powerups TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_reactions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_reactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_reactions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_rivalries_persistent TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_rivalries_persistent TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_rivalries_persistent TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_rivalries_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_rivalries_view TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_scoring_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_scoring_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_scoring_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_seasons TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_seasons TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_seasons TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_spectator_view TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_spectator_view TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_spectator_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_spectator_view TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_team_members TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_team_members TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_team_members TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_teams TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_teams TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_teams TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_unlocks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_unlocks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_unlocks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_user_daily_checkins TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_user_daily_checkins TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_user_daily_checkins TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_user_preferences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.race_user_preferences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.race_user_preferences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.rank_change_notifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.rank_change_notifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.rank_change_notifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ranking_notifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ranking_notifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ranking_notifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.rate_limit_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.rate_limit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.rate_limit_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.rate_limit_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.rate_limit_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.rate_limit_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.reauthentication_requests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.reauthentication_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.reauthentication_requests TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.renewals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.renewals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.renewals TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_embed_rate TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_embed_tokens TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.report_embed_tokens TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_embed_tokens TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_executions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.report_executions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_executions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_schedules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.report_schedules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.report_schedules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.revenue_forecast_view TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.revenue_forecast_view TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.revenue_forecast_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.revenue_forecast_view TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.revenue_forecasts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.revenue_forecasts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.revenue_forecasts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.role_permissions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.role_permissions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.role_permissions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sale_notifications_audit TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sale_notifications_audit TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sale_notifications_audit TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_battles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales_battles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_battles TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_enablement_assets TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales_enablement_assets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_enablement_assets TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_goals TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales_goals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_goals TO service_role;
 GRANT SELECT ON TABLE public.sales_outbox TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_outbox TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_streaks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales_streaks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_streaks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_territories TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales_territories TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_territories TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_with_markup TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_with_markup TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sales_with_markup TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sales_with_markup TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salespeople TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salespeople TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salespeople TO service_role;
 GRANT SELECT ON TABLE public.salespeople_public TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salespeople_public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salespeople_public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salespeople_public TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_badges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_badges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_badges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_coaching_aggregates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_coaching_aggregates TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_coaching_aggregates TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_commission_configs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_commission_configs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_commission_configs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_custom_field_values TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_custom_field_values TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_custom_field_values TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_leagues TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_leagues TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_leagues TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_performance_telemetry TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_performance_telemetry TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_performance_telemetry TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_preferences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_preferences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_preferences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_xp TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_xp TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_xp TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.saved_filters TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.saved_filters TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.saved_filters TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.scheduled_report_runs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.scheduled_report_runs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.scheduled_report_runs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.scheduled_reports TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.scheduled_reports TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.scheduled_reports TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.scheduled_sends TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.scheduled_sends TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.scheduled_sends TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.score_change_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.score_change_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.score_change_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sdr_alert_configs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sdr_alert_configs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sdr_alert_configs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sdr_alert_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sdr_alert_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sdr_alert_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sdr_performance_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sdr_performance_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sdr_performance_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.security_alert_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.security_alert_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.security_alert_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.security_alert_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.security_alert_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.security_alert_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.security_events TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.security_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.security_events TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.semantic_index TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.semantic_index TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.semantic_index TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.send_time_profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.send_time_profiles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.send_time_profiles TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_enrollments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequence_enrollments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_enrollments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_step_assignments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequence_step_assignments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_step_assignments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_step_executions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequence_step_executions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_step_executions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_step_variants TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequence_step_variants TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_step_variants TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_steps TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequence_steps TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_steps TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_variant_performance TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_variant_performance TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequence_variant_performance TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequence_variant_performance TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sequences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sequences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.session_activity TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.session_activity TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.session_activity TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.skill_assessments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.skill_assessments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.skill_assessments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.skill_development_tracks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.skill_development_tracks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.skill_development_tracks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sla_policies TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sla_policies TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sla_policies TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sla_violations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sla_violations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sla_violations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.slow_query_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.slow_query_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.slow_query_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sms_verification_codes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.sms_verification_codes TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.sms_verification_codes TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.squad_members TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.squad_members TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.squad_members TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.squads TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.squads TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.squads TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_bottleneck_insights TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.stage_bottleneck_insights TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_bottleneck_insights TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_conversion_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.stage_conversion_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_conversion_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_inactivity_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.stage_inactivity_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_inactivity_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_probabilities TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.stage_probabilities TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_probabilities TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_velocity_baselines TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.stage_velocity_baselines TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stage_velocity_baselines TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.status_transitions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.status_transitions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.status_transitions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stock_movements TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.stock_movements TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.stock_movements TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_order_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.supplier_order_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_order_items TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_orders TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.supplier_orders TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_orders TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_products TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.supplier_products TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_products TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_risk_assessments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.supplier_risk_assessments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supplier_risk_assessments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.suppliers TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.suppliers TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.suppliers TO service_role;
 GRANT SELECT ON TABLE public.supply_outbox TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.supply_outbox TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.support_tickets TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.support_tickets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.support_tickets TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.task_assignments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.task_assignments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.task_assignments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.task_catalog TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.task_catalog TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.task_catalog TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tasks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.tasks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tasks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tasks_active TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.tasks_active TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tasks_active TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.team_closers TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.team_closers TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.team_closers TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.team_custom_fields TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.team_custom_fields TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.team_custom_fields TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.teams TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.teams TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.teams TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.territories TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.territories TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.territories TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.territory_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.territory_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.territory_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tournament_matches TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.tournament_matches TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tournament_matches TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tournament_participants TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.tournament_participants TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tournament_participants TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tournaments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.tournaments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.tournaments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.twilio_call_sessions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.twilio_call_sessions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.twilio_call_sessions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_2fa TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.user_2fa TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_2fa TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_2fa_backup_codes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.user_2fa_backup_codes TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_2fa_backup_codes TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_2fa_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_app_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.user_app_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_app_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_mfa_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.user_mfa_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_mfa_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_roles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.user_roles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_roles TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_winloss_preferences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.user_winloss_preferences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.user_winloss_preferences TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_alert_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v4_callback_alert_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_alert_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v4_callback_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_dead_letters TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v4_callback_dead_letters TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_dead_letters TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v4_callback_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v4_callback_metrics TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_activities TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_active_activities TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_activities TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_clients TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_active_clients TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_clients TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_products TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_active_products TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_products TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_suppliers TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_active_suppliers TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_suppliers TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_teams TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_active_teams TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_active_teams TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_deleted_clients TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_pipeline_coverage_summary TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_pipeline_coverage_summary TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_pipeline_coverage_summary TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_platform_slo TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_platform_slo TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_platform_slo TO service_role;
 GRANT SELECT ON TABLE public.v_platform_wal_health TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_platform_wal_health TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_quote_conversion_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_quote_conversion_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_quote_conversion_history TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_quote_conversion_metrics_daily TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_quote_conversion_metrics_daily TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_quote_conversion_metrics_daily TO service_role;
 GRANT SELECT ON TABLE public.v_quote_to_sale_invariants TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_quote_to_sale_invariants TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_rate_limit_blocked_sellers TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.v_rate_limit_blocked_sellers TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_rate_limit_blocked_sellers TO service_role;
 GRANT SELECT ON TABLE public.v_security_definer_exposure TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_security_definer_exposure TO service_role;
 GRANT SELECT ON TABLE public.v_web_vitals_p75 TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_web_vitals_p75 TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.victory_feed TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.victory_feed TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.victory_feed TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.web_vitals_p75_last7d TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.web_vitals_p75_last7d TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.web_vitals_p75_last7d TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.web_vitals_samples TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.web_vitals_samples TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.web_vitals_samples TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webauthn_challenges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webauthn_challenges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webauthn_challenges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webauthn_credentials TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webauthn_credentials TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webauthn_credentials TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webhook_allowed_domains TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_allowed_domains TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_deliveries TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webhook_deliveries TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_deliveries TO service_role;
 GRANT SELECT ON TABLE public.webhook_dispatch_rate TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_dispatch_rate TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_events TO service_role;
 GRANT SELECT ON TABLE public.webhook_inbound_dedupe TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_inbound_dedupe TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_inbound_log TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webhook_inbound_log TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_inbound_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webhook_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_logs TO service_role;
 GRANT SELECT ON TABLE public.webhook_outbox TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhook_outbox TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhooks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.webhooks TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.webhooks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.website_visitor_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.website_visitor_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.website_visitor_logs TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.weekly_challenges TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.weekly_challenges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.weekly_challenges TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.weekly_matchups TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.weekly_matchups TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.weekly_matchups TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.whatsapp_conversations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.whatsapp_conversations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.whatsapp_conversations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.whatsapp_template_versions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.whatsapp_template_versions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.whatsapp_template_versions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_calibration_buckets TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_calibration_buckets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_calibration_buckets TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_analyses TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_loss_analyses TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_analyses TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_insight_comments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_loss_insight_comments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_insight_comments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_insights TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_loss_insights TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_insights TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_patterns TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_loss_patterns TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_loss_patterns TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_probability_calibrations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_probability_calibrations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_probability_calibrations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_probability_deal_calibrations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.win_probability_deal_calibrations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.win_probability_deal_calibrations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_alert_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_alert_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_alert_settings TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_alerts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_alerts TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_alerts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_dead_letters TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_dead_letters TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_dead_letters TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_deliveries TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_deliveries TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_deliveries TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_dispatch_metrics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_dispatch_metrics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_dispatch_metrics TO service_role;
 GRANT SELECT ON TABLE public.winloss_webhook_outbox TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_outbox TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_replay_audit TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_replay_audit TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_replay_audit TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_replay_invocations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_replay_invocations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_replay_invocations TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_subscriptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.winloss_webhook_subscriptions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.winloss_webhook_subscriptions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.workflow_executions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.workflow_executions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.workflow_executions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.workflow_rules TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.workflow_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.workflow_rules TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.workflows TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.workflows TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.workflows TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.xp_adjustments TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.xp_adjustments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.xp_adjustments TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.xp_history TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.xp_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.xp_history TO service_role;
 GRANT EXECUTE ON FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.assign_cadence_variant(_ab_test_id uuid) TO authenticated;
@@ -28947,6 +29603,9 @@ GRANT EXECUTE ON FUNCTION private.trigger_update_territories() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.trigger_update_territories() TO service_role;
 GRANT EXECUTE ON FUNCTION private.update_performance_bet_progress() TO service_role;
 GRANT EXECUTE ON FUNCTION private.update_territory_conquests() TO service_role;
+GRANT EXECUTE ON FUNCTION private.v4_callback_event_type(p_status text) TO service_role;
+GRANT EXECUTE ON FUNCTION private.v4_callback_evento(q quotes, p_occurred_at timestamp with time zone) TO service_role;
+GRANT EXECUTE ON FUNCTION private.v4_callback_regerar_legado(p_aplicar boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public._revoga_anon_em_ddl() TO service_role;
 GRANT EXECUTE ON FUNCTION public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text) TO service_role;
@@ -29153,6 +29812,8 @@ GRANT EXECUTE ON FUNCTION public.finish_credit_outbox(p_ids uuid[], p_ok boolean
 GRANT EXECUTE ON FUNCTION public.finish_supply_outbox(p_ids uuid[], p_ok boolean, p_error text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.finish_webhook_outbox(p_ids uuid[], p_ok boolean, p_error text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.finish_winloss_outbox(p_ids uuid[], p_ok boolean, p_error text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_activity_counts_by_salesperson(p_start timestamp with time zone, p_end timestamp with time zone) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_activity_counts_by_salesperson(p_start timestamp with time zone, p_end timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_admin_cleanup_stale_logs(_days integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_admin_cleanup_stale_logs(_days integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_admin_conversion_trail(_quote_id uuid, _sale_id uuid) TO authenticated;
@@ -29217,6 +29878,8 @@ GRANT EXECUTE ON FUNCTION public.fn_quotes_inbound_ordering_guard() TO service_r
 GRANT EXECUTE ON FUNCTION public.fn_record_conversion_attempt(_quote_id uuid, _sale_id uuid, _order_id uuid, _order_number text, _previous_status text, _new_status text, _reused_order boolean, _idempotent boolean, _success boolean, _error_code text, _error_message text, _latency_ms integer, _request_id text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_record_conversion_attempt(_quote_id uuid, _sale_id uuid, _order_id uuid, _order_number text, _previous_status text, _new_status text, _reused_order boolean, _idempotent boolean, _success boolean, _error_code text, _error_message text, _latency_ms integer, _request_id text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_sales_outbox_payload(p_order_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_sku_gifts_do_item_orcamento(p_quote_id uuid, p_product_id uuid, p_product_name text, p_quantity integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_sku_gifts_do_item_pedido(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_slo_burn_rate(_window interval) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_test_backdate_cron_alert(_jobid bigint, _hours numeric) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_test_cleanup_cron_alerts(_jobid bigint) TO service_role;
@@ -29363,6 +30026,8 @@ GRANT EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) TO 
 GRANT EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.is_email_opted_out(_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_email_opted_out(_email text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_free_email_domain(p_domain text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_free_email_domain(p_domain text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.is_ip_blocked(check_ip text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_ip_blocked(check_ip text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.is_ip_whitelisted(check_ip text) TO authenticated;
@@ -29423,6 +30088,8 @@ GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO authenticated
 GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
+GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer) TO service_role;
@@ -29463,6 +30130,8 @@ GRANT EXECUTE ON FUNCTION public.refresh_session(session_id uuid) TO authenticat
 GRANT EXECUTE ON FUNCTION public.refresh_session(session_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.regenerate_backup_codes() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.regenerate_backup_codes() TO service_role;
+GRANT EXECUTE ON FUNCTION public.register_quote_client_approval(p_quote_id uuid, p_evidence_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.register_quote_client_approval(p_quote_id uuid, p_evidence_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.register_race_daily_checkin(_season_id uuid, _salesperson_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.register_race_daily_checkin(_season_id uuid, _salesperson_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.register_voice_recording_consent(p_phone text, p_evidence text) TO authenticated;
@@ -29524,18 +30193,26 @@ GRANT EXECUTE ON FUNCTION public.sync_total_xp() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_auto_assign_lead_on_sale() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_credit_enqueue_from_order() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_credit_enqueue_from_order() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_order_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_quote_items_sku_gifts() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_supply_outbox_produto_sku() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_client() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_client() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_quote_approval() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_sale() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_sale() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_task() TO authenticated;
@@ -29631,7 +30308,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 15. REVOKE EXECUTE DE PUBLIC (47)
+-- 15. REVOKE EXECUTE DE PUBLIC (49)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -29667,6 +30344,8 @@ REVOKE EXECUTE ON FUNCTION public.set_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.sync_product_stock_from_log() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_credit_enqueue_from_order() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() FROM PUBLIC;
@@ -29682,7 +30361,7 @@ REVOKE EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.update_2fa_updated_at() FROM PUBLIC;
 
 -- ==========================================================
--- 16. COMENTARIOS (4587)
+-- 16. COMENTARIOS (4604)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -29959,6 +30638,7 @@ COMMENT ON TABLE public.quota_attainment_actions IS 'Tabela public.quota_attainm
 COMMENT ON TABLE public.quota_attainment_alerts IS 'Tabela public.quota_attainment_alerts. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), prediction_id uuid NOT NULL, salesperson_id uuid NOT NULL, severity text NOT NULL DEFAULT ''info''::text, message text NOT NULL, recommended_action text NULLABLE, acknowledged boolean NOT NULL DEFAULT false, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: prediction_id → public.quota_attainment_predictions(id); salesperson_id → public.salespeople(id).';
 COMMENT ON TABLE public.quota_attainment_forecasts IS 'Tabela public.quota_attainment_forecasts. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, period_start date NOT NULL, period_end date NOT NULL, quota numeric NOT NULL DEFAULT 0, closed numeric NOT NULL DEFAULT 0, weighted_open numeric NOT NULL DEFAULT 0, pace_per_day numeric NOT NULL DEFAULT 0, days_remaining integer NOT NULL DEFAULT 0, p10 numeric NOT NULL DEFAULT 0, p50 numeric NOT NULL DEFAULT 0, p90 numeric NOT NULL DEFAULT 0, attainment_probability numeric NOT NULL DEFAULT 0, risk_level text NOT NULL DEFAULT ''on_track''::text, simulations integer NOT NULL DEFAULT 1000, computed_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).';
 COMMENT ON TABLE public.quota_attainment_predictions IS 'Tabela public.quota_attainment_predictions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, period_start date NOT NULL, period_end date NOT NULL, quota_amount numeric NOT NULL DEFAULT 0, closed_amount numeric NOT NULL DEFAULT 0, weighted_pipeline numeric NOT NULL DEFAULT 0, predicted_amount numeric NOT NULL DEFAULT 0, attainment_probability numeric NOT NULL DEFAULT 0, scenario_pessimistic numeric NOT NULL DEFAULT 0, scenario_realistic numeric NOT NULL DEFAULT 0, scenario_optimistic numeric NOT NULL DEFAULT 0, pace_required_per_day numeric NOT NULL DEFAULT 0, current_pace_per_day numeric NOT NULL DEFAULT 0, risk_level text NOT NULL DEFAULT ''on_track''::text, factors jsonb NOT NULL DEFAULT ''{}''::jsonb, calculated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).';
+COMMENT ON TABLE public.quote_client_approval_evidence IS 'RN-24: prova (e-mail do cliente) que sustenta a aprovação de um orçamento. Imutável para usuário; override de e-mail gratuito só pela RPC override_quote_approval_free_email.';
 COMMENT ON TABLE public.quote_conversion_audit IS 'Tabela public.quote_conversion_audit. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), quote_id uuid NOT NULL, sale_id uuid NULLABLE, order_id uuid NULLABLE, order_number text NULLABLE, previous_status text NULLABLE, new_status text NULLABLE, reused_order boolean NOT NULL DEFAULT false, idempotent boolean NOT NULL DEFAULT false, success boolean NOT NULL, error_code text NULLABLE, error_message text NULLABLE, latency_ms integer NULLABLE, request_id text NULLABLE, actor_user_id uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.quote_items IS 'Itens de produto e valores que compõem um orçamento.';
 COMMENT ON TABLE public.quote_sync_inbound_log IS 'Tabela public.quote_sync_inbound_log. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), correlation_key text NULLABLE, event text NULLABLE, status text NOT NULL, http_status integer NOT NULL, error_message text NULLABLE, external_quote_id text NULLABLE, quote_id uuid NULLABLE, payload jsonb NOT NULL DEFAULT ''{}''::jsonb, source text NOT NULL DEFAULT ''v4''::text, received_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -32270,6 +32950,7 @@ COMMENT ON COLUMN public.order_items.id IS 'Coluna id da tabela public.order_ite
 COMMENT ON COLUMN public.order_items.order_id IS 'Coluna order_id da tabela public.order_items. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.orders(id).';
 COMMENT ON COLUMN public.order_items.product_name IS 'Coluna product_name da tabela public.order_items. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.order_items.quantity IS 'Coluna quantity da tabela public.order_items. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 1.';
+COMMENT ON COLUMN public.order_items.sku IS 'SKU do Promo Gifts V4 do item vendido, copiado de quote_items.sku. Viaja ao Supply como payload.produto_sku.';
 COMMENT ON COLUMN public.order_items.unit_price IS 'Coluna unit_price da tabela public.order_items. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.order_status_events.created_at IS 'Coluna created_at da tabela public.order_status_events. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_status_events.description IS 'Coluna description da tabela public.order_status_events. Tipo PostgreSQL: text. Aceita NULL.';
@@ -32717,6 +33398,7 @@ COMMENT ON COLUMN public.quote_items.product_id IS 'Produto do catálogo associa
 COMMENT ON COLUMN public.quote_items.product_name IS 'Nome do produto registrado no item do orçamento.';
 COMMENT ON COLUMN public.quote_items.quantity IS 'Quantidade de unidades incluídas no item.';
 COMMENT ON COLUMN public.quote_items.quote_id IS 'Orçamento ao qual o item pertence.';
+COMMENT ON COLUMN public.quote_items.sku IS 'SKU do Promo Gifts V4 (produto ou variante), vindo de quotes.items[].product_sku ou de products.sku. Null = nao se sabe.';
 COMMENT ON COLUMN public.quote_items.total_price IS 'Valor total do item, em BRL.';
 COMMENT ON COLUMN public.quote_items.unit_price IS 'Preço unitário do item, em BRL.';
 COMMENT ON COLUMN public.quote_sync_inbound_log.correlation_key IS 'Coluna correlation_key da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Aceita NULL.';
@@ -32740,7 +33422,10 @@ COMMENT ON COLUMN public.quote_sync_logs.id IS 'Coluna id da tabela public.quote
 COMMENT ON COLUMN public.quote_sync_logs.quote_number IS 'Coluna quote_number da tabela public.quote_sync_logs. Tipo PostgreSQL: text. Aceita NULL.';
 COMMENT ON COLUMN public.quote_sync_logs.source IS 'Coluna source da tabela public.quote_sync_logs. Tipo PostgreSQL: text. Aceita NULL. Valor padrão: ''gift_store''::text.';
 COMMENT ON COLUMN public.quote_sync_logs.status IS 'Coluna status da tabela public.quote_sync_logs. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''success''::text.';
+COMMENT ON COLUMN public.quotes.approval_channel IS 'RN-24: canal que formalizou a aprovação (só ''email'').';
+COMMENT ON COLUMN public.quotes.approval_evidence_id IS 'RN-24: prova (quote_client_approval_evidence) que sustenta a aprovação.';
 COMMENT ON COLUMN public.quotes.approved_at IS 'Data e hora em que o orçamento foi aprovado.';
+COMMENT ON COLUMN public.quotes.approved_by IS 'RN-24: auth.uid() de quem registrou a aprovação do cliente.';
 COMMENT ON COLUMN public.quotes.billing_status IS 'Estado de cobrança associado ao orçamento, conforme utilizado pela aplicação.';
 COMMENT ON COLUMN public.quotes.client_email IS 'E-mail do cliente registrado no orçamento.';
 COMMENT ON COLUMN public.quotes.client_id IS 'Cliente cadastrado associado ao orçamento, quando houver.';
@@ -33119,6 +33804,7 @@ COMMENT ON COLUMN public.sales_goals.goal_amount IS 'Valor monetário da meta me
 COMMENT ON COLUMN public.sales_goals.id IS 'Identificador único da meta.';
 COMMENT ON COLUMN public.sales_goals.month IS 'Data que identifica o mês de competência da meta.';
 COMMENT ON COLUMN public.sales_goals.salesperson_id IS 'Vendedor ao qual a meta pertence.';
+COMMENT ON COLUMN public.sales_outbox.status IS 'pending | processing | delivered | dead | historico (venda anterior a 13/12/2026, guardada sem enviar ao Finance; ver 20261219640000).';
 COMMENT ON COLUMN public.sales_streaks.current_streak IS 'Quantidade de períodos consecutivos na sequência atual.';
 COMMENT ON COLUMN public.sales_streaks.id IS 'Identificador único do resumo de sequência.';
 COMMENT ON COLUMN public.sales_streaks.last_sale_date IS 'Data da venda mais recente usada no cálculo da sequência.';
@@ -34216,8 +34902,10 @@ COMMENT ON COLUMN public.xp_history.salesperson_id IS 'Vendedor que recebeu ou t
 COMMENT ON COLUMN public.xp_history.source_id IS 'Identificador da origem do lançamento, quando disponível.';
 COMMENT ON COLUMN public.xp_history.source_type IS 'Tipo de evento ou origem que gerou o lançamento.';
 COMMENT ON COLUMN public.xp_history.xp_amount IS 'Quantidade de pontos de experiência do lançamento.';
+COMMENT ON FUNCTION private.auto_create_commission() IS 'Caminho legado (gatilho trg_auto_create_commission desabilitado). Usa a regra do mes, depois a taxa do vendedor e 5% so como ultimo recurso (R001).';
 COMMENT ON FUNCTION private.flag_commission_for_review() IS 'Etapa 068 do plano de QA: sinaliza (needs_review + review_reason) a comissao pending/approved de uma venda quando amount, status ou deleted_at mudam, sem apagar ou alterar valor/status. Nao sinaliza o evento de primeiro fechamento (criacao da comissao).';
-COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria/recalcula a comissao do closer e do SDR no fechamento da venda. Resolucao de regra unica em private.fn_commission_rule_for (etapa 042, ordem do vendedor > categoria > faixa > prioridade > global, NULLS LAST; etapa 120: taxa mensal do vendedor vence como override). Etapa 100: quando nenhuma regra casa, o percentual de reserva de 5% continua sendo pago e a comissao nasce com needs_review e review_reason.';
+COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) usando a regra do mes, depois a taxa do vendedor (salespeople.commission_rate) e 5% so como ultimo recurso (R001).';
+COMMENT ON FUNCTION private.sync_client_total_value() IS 'Mantem clients.total_value pela diferenca: estorna ao sair de fechada e ajusta pela variacao de amount (D003).';
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
 COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de auditoria: grava UPDATE/DELETE em public.audit_logs com sanitização.';
@@ -34249,7 +34937,10 @@ COMMENT ON FUNCTION public.compute_customer_health_v2(_account_id uuid) IS 'Wrap
 COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
 COMMENT ON FUNCTION public.create_winloss_webhook_subscription(p_url text, p_events text[]) IS 'Etapa 093 (04-PLANO.md, A-102): cria assinatura de webhook winloss com segredo gerado no servidor, devolvido uma única vez. Checa admin no corpo (SECURITY DEFINER).';
 COMMENT ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) IS 'Etapa 047: aplica a mudanca da solicitacao e marca a decisao na mesma transacao; falha aplicando = nada marcado.';
+COMMENT ON FUNCTION public.enqueue_v4_callback() IS 'Enfileira em v4_callback_dead_letters a mudança de status de orçamento vindo do Gifts (external_quote_id) para o retorno ao Gifts. Corpo do contrato montado na edge notify-v4-quote-status (contrato-gifts.ts).';
 COMMENT ON FUNCTION public.enqueue_webhook_event(p_event text, p_source_table text, p_source_id uuid, p_payload jsonb) IS 'Enfileira um evento em webhook_outbox se houver webhook ativo assinando o evento. Usada pelas triggers de sales, clients, tasks e approval_requests.';
+COMMENT ON FUNCTION public.fn_activity_counts_by_salesperson(p_start timestamp with time zone, p_end timestamp with time zone) IS 'Contagem de atividades por vendedor/tipo/desfecho no periodo. Substitui o select(*)
+   que era cortado em 1000 linhas pelo PostgREST no relatorio de atividades da equipe.';
 COMMENT ON FUNCTION public.fn_check_slo_burn_rate() IS 'Avalia burn-rate 1h/24h vs app_config (slo.*) e insere security_events critical quando estoura. Agendar via pg_cron a cada 15min.';
 COMMENT ON FUNCTION public.fn_convert_quote_to_sale(_quote_id uuid) IS 'Converte um orçamento em venda + pedido (orders/order_items) de forma transacional e idempotente. Códigos de erro: NOT_AUTHENTICATED, QUOTE_NOT_FOUND, FORBIDDEN, INVALID_STATUS, INVALID_TOTAL, EMPTY_ITEMS, TOTAL_MISMATCH.';
 COMMENT ON FUNCTION public.fn_slo_burn_rate(_window interval) IS 'Taxa de falha das entregas operacionais (webhooks winloss + emails) numa janela. SECURITY DEFINER para leitura cross-RLS; só service_role executa.';
@@ -34258,9 +34949,11 @@ COMMENT ON FUNCTION public.get_deleted_records(p_table_name text, p_limit intege
 COMMENT ON FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer) IS 'Media por empresa das 4 metricas de benchmark no periodo, calculada de quotes/quote_items/orders/nps_surveys. Chamar com ARRAY[cliente] da o valor do proprio cliente; com os clientes do ramo, a media do setor. Metrica sem dado na janela nao e devolvida (nunca devolve constante). SECURITY DEFINER: agrega varias empresas e devolve apenas media, nunca linha.';
 COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Resumo pré-login por par e-mail/IP, com contenção agregada de 1 minuto: somente contagem e timestamps; não expõe linhas.';
 COMMENT ON FUNCTION public.get_salesperson_activity_report(p_start timestamp with time zone, p_end timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: contagens de atividades por vendedor/tipo no periodo, agregadas no banco. Substitui o select(*) paginado em 1000 do PostgREST.';
+COMMENT ON FUNCTION public.handle_stock_management() IS 'Complemento de manage_stock_on_sale(): estorna ao cancelar e libera stock_reduced (D004).';
 COMMENT ON FUNCTION public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid) IS 'Remove registro permanentemente (apenas admin, apenas se já soft deleted)';
 COMMENT ON FUNCTION public.increment_embed_view(p_token_id uuid) IS 'Incrementa o contador de visualizações do link público de forma atômica. Chamada pela edge report-embed-public com service role.';
 COMMENT ON FUNCTION public.internal_edge_job_timeout_ms(p_function_name text) IS 'Timeout do pg_net por funcao. Default 5000ms do net.http_post; elevado apenas para funcoes com custo real acima disso (embeddings) ou que sofreram timeout_dns medido em producao.';
+COMMENT ON FUNCTION public.is_free_email_domain(p_domain text) IS 'RN-24: true para domínio de e-mail gratuito (não formaliza aprovação de orçamento sem liberação do coordenador).';
 COMMENT ON FUNCTION public.is_webhook_host_allowed(p_host text) IS 'Recebe o HOSTNAME ja parseado (new URL(u).hostname no chamador), nunca a URL crua. Recusa literal de IP, loopback, metadata de nuvem e sufixos internos; depois exige match na allowlist. Allowlist vazia = false.';
 COMMENT ON FUNCTION public.jsonb_folhas(p_valor jsonb) IS 'F2720: achata jsonb em (caminho, chave, valor) de toda folha string dentro de objeto, em qualquer profundidade.';
 COMMENT ON FUNCTION public.jsonb_pii_keys() IS 'F2720: nomes de chave JSONB cujo valor string e identificador de titular.';
@@ -34268,17 +34961,21 @@ COMMENT ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], 
 COMMENT ON FUNCTION public.log_audit() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.log_audit_event() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.log_audit_event(_action text, _entity_type text, _entity_id text, _changes jsonb, _metadata jsonb) IS 'RPC canônico de auditoria — grava em public.audit_logs com sanitização de colunas sensíveis.';
+COMMENT ON FUNCTION public.manage_stock_on_sale() IS 'Debita estoque uma unica vez, quando a venda fecha; edicao de venda ja fechada nao mexe em estoque (D004).';
 COMMENT ON FUNCTION public.match_weekly_players() IS 'Pareamento semanal idempotente e serializado; ordenação muda por semana.';
+COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
 COMMENT ON FUNCTION public.record_successful_login_attempt(p_user_agent text) IS 'Registra sucesso exclusivamente para o e-mail do JWT autenticado.';
 COMMENT ON FUNCTION public.refresh_cadence_advanced_stats() IS 'Recalcula click_rate e bookings_count por cadência e regrava o snapshot do dia.';
+COMMENT ON FUNCTION public.register_quote_client_approval(p_quote_id uuid, p_evidence_id uuid) IS 'RN-24: o vendedor do orçamento (ou a gestão) confirma que a prova é a aprovação do cliente; põe o orçamento em approved com canal email.';
 COMMENT ON FUNCTION public.register_voice_recording_consent(p_phone text, p_evidence text) IS 'Registra consentimento de gravação de voz (consent_records, purpose=voice_recording) para TODOS os clientes que o telefone resolve por canonical_phone_key — mesmo critério da has_phone_consent. Idempotente. Chamável por admin/gestor ou vendedor cadastrado; devolve clientes, novos e se o telefone já está consentido.';
 COMMENT ON FUNCTION public.resolve_weekly_matchups() IS 'Apuração semanal dos confrontos: placar por XP da semana, winner e prêmio.';
 COMMENT ON FUNCTION public.restore_deleted_record(p_table_name text, p_record_id uuid, p_user_id uuid) IS 'Restaura registro deletado (soft delete)';
 COMMENT ON FUNCTION public.revoke_voice_recording_consent(p_phone text) IS 'Carimba revoked_at nos consentimentos ativos de gravação de voz do telefone (LGPD: retirada tão fácil quanto o consentimento). Chamável por admin/gestor ou vendedor cadastrado.';
 COMMENT ON FUNCTION public.sales_status_no_vocabulario() IS 'Etapa 045: substitui o CHECK estatico sales_status_check, aceitando os estagios de qualquer pipeline.';
+COMMENT ON FUNCTION public.setup_sms_mfa(p_phone text) IS 'Grava o telefone do MFA por SMS. Nao gera codigo: a geracao e a entrega ficam em gerar_codigo_sms_mfa/mfa-sms-code (D001).';
 COMMENT ON FUNCTION public.soft_delete_record(p_table_name text, p_record_id uuid, p_user_id uuid, p_reason text) IS 'Marca registro como deletado (soft delete)';
 COMMENT ON FUNCTION public.sync_challenge_progress(p_salesperson_id uuid) IS 'Recomputa o progresso de desafios semanais/diários a partir das tabelas reais. Cliente sincroniza só o próprio; service_role/cron, todos.';
 COMMENT ON FUNCTION public.sync_quote_from_webhook(p_external_quote_id text, p_quote_number text, p_title text, p_description text, p_client_name text, p_client_email text, p_client_phone text, p_seller_name text, p_external_seller_id text, p_status text, p_pipeline_status text, p_total_value numeric, p_subtotal numeric, p_discount_percent numeric, p_discount_amount numeric, p_items jsonb, p_valid_until timestamp with time zone, p_notes text, p_sent_at timestamp with time zone, p_approved_at timestamp with time zone, p_rejected_at timestamp with time zone, p_quote_created_at timestamp with time zone, p_sale_product_name text) IS 'Sincronização atômica quote→items→sale do receive-quote-webhook (gift_store). Todas as escritas em uma transação implícita: falha → rollback completo. quote_sync_logs fica fora, na edge function.';
