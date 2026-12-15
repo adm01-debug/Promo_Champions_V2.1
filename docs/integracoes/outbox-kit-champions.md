@@ -124,3 +124,13 @@ Rollback: cada fase é reversível — desligar `eventos_publicar` do trigger e 
 - Ausência das tabelas do kit no Champions: consulta a `information_schema.tables` retornou vazio para `outbox`, `outbox_entregas`, `evento_inbox`, `evento_destinos`, `evento_publicacao_falha`.
 - Eventos emitidos: `git grep` em `origin/main` em `supabase/`.
 - Objetos e assinatura do kit: `sql/promo_eventos_modelo.sql`, `edge/_shared/promo-tarefas/assinatura.ts`, `README.md` (main).
+## 9. Item do pedido completo (TAREFA 179 [2], 2026-12-17)
+
+A migration `20261230210000_item_do_pedido_completo.sql` faz o item do pedido levar consigo o que foi vendido, não só nome, quantidade e preço:
+
+| Onde | O que ganha | De onde vem |
+| --- | --- | --- |
+| `order_items` | `color_name`, `tecnica`, `local_aplicacao`, `quantidade_personalizada`, `personalizacao` (snapshot jsonb), `gifts_item_id`, `total_price` | `quotes.items[]` do orçamento do pedido: pelo `gifts_item_id` do item (chave forte, separa cor); sem ele, por nome + quantidade + preço |
+| `supply_outbox.payload` (`pedido.criado`) | `tecnica`, `cor`, `local`, `quantidade_personalizada` | `order_items` do item da OS |
+
+Regras: técnica e local saem em pares `tecnica @ local` (`Laser @ Peito + Silk @ Costas`), então não desalinham; `local` continua a lista de lugares (`Costas + Peito`). `quantidade_personalizada` é peça personalizada (a quantidade do item), não a soma das gravações — 2 aplicações na mesma peça são 1 peça. Item que não casa (zero ou mais de 1 candidato) **não chuta e não passa em silêncio**: abre tarefa alta para o vendedor e guarda os candidatos em `order_items.personalizacao`. Chave só entra no payload quando o dado existe (quem não tem personalização continua com o payload de antes). O consumidor (Supply) ignora chave desconhecida até passar a lê-la.

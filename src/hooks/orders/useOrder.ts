@@ -31,6 +31,13 @@ export interface OrderItemRow {
   product_name: string;
   quantity: number;
   unit_price: number;
+  // Personalização copiada do orçamento (Gifts) na criação do item.
+  // Opcionais até o types-sync regenerar types.ts.
+  sku?: string | null;
+  color_name?: string | null;
+  tecnica?: string | null;
+  local_aplicacao?: string | null;
+  quantidade_personalizada?: number | null;
 }
 
 export interface OrderEventRow {
