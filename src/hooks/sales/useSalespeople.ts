@@ -129,14 +129,16 @@ export function useSalespeopleRanking(period: PeriodFilter = 'month') {
       // Etapa 042 (A-122): a comissao da lista passa a usar a mesma regra que o
       // banco paga. Uma chamada em lote evita N RPCs para N vendedores.
       const idsDosVendedores = (salespeople || []).map(sp => sp.id);
-      const { data: taxasDoBanco } = await supabase.rpc('fn_commission_rates_for_salespeople', {
-        p_ids: idsDosVendedores,
-      });
+      const { data: taxasDoBanco } = await supabase.rpc(
+        'fn_commission_rates_for_salespeople',
+        {
+          p_ids: idsDosVendedores,
+        }
+      );
       const taxaPorVendedor = new Map<string, number>(
-        ((taxasDoBanco ?? []) as { salesperson_id: string; percentage: number }[]).map(r => [
-          r.salesperson_id,
-          Number(r.percentage),
-        ])
+        ((taxasDoBanco ?? []) as { salesperson_id: string; percentage: number }[]).map(
+          r => [r.salesperson_id, Number(r.percentage)]
+        )
       );
 
       // Calculate stats for each salesperson

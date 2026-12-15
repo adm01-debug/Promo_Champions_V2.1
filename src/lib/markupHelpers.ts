@@ -237,7 +237,6 @@ export function aggregateMarkupValue(
   return Math.round(raw * 100) / 100;
 }
 
-
 /** Linha mínima para ponderar markup: valor da venda e o percentual já calculado. */
 export interface MarkupRevenueRow {
   amount?: number | null;

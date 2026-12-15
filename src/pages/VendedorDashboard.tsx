@@ -258,8 +258,7 @@ const VendedorDashboard = () => {
   const revenueChange =
     previousRevenue > 0 ? ((totalRevenue - previousRevenue) / previousRevenue) * 100 : 0;
   const goalProgress = goal > 0 ? (totalRevenue / goal) * 100 : 0;
-  const effectiveCommissionRate =
-    bankCommissionRate ?? salesperson?.commission_rate ?? 0;
+  const effectiveCommissionRate = bankCommissionRate ?? salesperson?.commission_rate ?? 0;
   const commission = (totalRevenue * effectiveCommissionRate) / 100;
   const pendingSales = currentSales.filter(
     s => s.status === 'pending' || s.status === 'negotiation'
@@ -306,7 +305,8 @@ const VendedorDashboard = () => {
           <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <h2 className="text-section-title mb-2">Identificador de vendedor inválido</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            O link usado n?o cont?m um identificador v?lido. Volte para a lista de vendedores.
+            O link usado n?o cont?m um identificador v?lido. Volte para a lista de
+            vendedores.
           </p>
           <Link to="/vendedores">
             <Button variant="outline">Voltar para Vendedores</Button>

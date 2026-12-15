@@ -194,9 +194,19 @@ export const WebhookContracts = {
           product_id: z.string().optional(),
           product_name: z.string().min(1, { message: "item.product_name é obrigatório" }),
           product_sku: z.string().optional(),
-          quantity: z.number().positive({ message: "item.quantity deve ser > 0" }),
+          // D097: a RPC sincroniza a cotação inteira numa transação. Um item com
+          // quantidade que arredonda para 0 (o RPC faz ROUND) ou subtotal
+          // negativo derrubava cliente, cotação, itens e venda de uma vez, por
+          // causa dos CHECK de quantity > 0 / total_price >= 0. Recusar aqui
+          // devolve 400 com o item apontado, sem gravar nada pela metade.
+          quantity: z
+            .number()
+            .positive({ message: "item.quantity deve ser > 0" })
+            .refine((n) => Math.round(n) >= 1, {
+              message: "item.quantity precisa arredondar para pelo menos 1",
+            }),
           unit_price: z.number().nonnegative({ message: "item.unit_price não pode ser negativo" }),
-          subtotal: z.number().nonnegative().optional(),
+          subtotal: z.number().nonnegative({ message: "item.subtotal não pode ser negativo" }).optional(),
           color_name: z.string().optional(),
           personalizations: z.array(z.record(z.unknown())).optional(),
         }).passthrough()

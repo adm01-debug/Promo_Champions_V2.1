@@ -67,8 +67,8 @@ export function InviteUserDialog() {
         <DialogHeader>
           <DialogTitle>Convidar para o sistema</DialogTitle>
           <DialogDescription>
-            O convidado recebe um e-mail para definir a senha. O acesso vale
-            imediatamente após a confirmação.
+            O convidado recebe um e-mail para definir a senha. O acesso vale imediatamente
+            após a confirmação.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -117,7 +117,11 @@ export function InviteUserDialog() {
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={!emailValido || invite.isPending} className="gap-2">
+            <Button
+              type="submit"
+              disabled={!emailValido || invite.isPending}
+              className="gap-2"
+            >
               {invite.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (

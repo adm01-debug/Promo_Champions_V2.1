@@ -297,7 +297,14 @@ export function AppRoutes() {
                           element={<QuoteCadencias />}
                         />
                         <Route path="/tarefas" element={<Tarefas />} />
-                        <Route path="/deals-esquecidos" element={<DealsEsquecidos />} />
+                        <Route
+                          path="/deals-esquecidos"
+                          element={
+                            <Manager>
+                              <DealsEsquecidos />
+                            </Manager>
+                          }
+                        />
                         <Route
                           path="/icp"
                           element={
