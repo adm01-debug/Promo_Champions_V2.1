@@ -399,7 +399,8 @@ export const PipelineBoard = () => {
         </DndContext>
 
         {/* Única entrada de sales.loss_reason / competitor_name no sistema.
-            Abre depois da transição, então fechar sem responder não trava nada. */}
+            Abre depois da transição, então fechar sem responder não trava nada.
+            O lote do kanban usa o mesmo diálogo antes de mover (D026). */}
         <MotivoDePerdaDialog
           negocio={perdaPendente}
           onFechar={() => setPerdaPendente(null)}

@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { PIPELINE_STAGES, type PipelineStageId } from './usePipeline';
 import { moverEmMassaComContingencia } from './pipeline/moverEmMassaComContingencia';
-import { useRegistrarPerda } from './useRegistrarPerda';
+import { registrarPerdaEm, useRegistrarPerda } from './useRegistrarPerda';
+import { MotivoDePerdaDialog } from '@/components/pipeline/MotivoDePerdaDialog';
 
 export interface BulkTransitionResult {
   p_updated: number;
@@ -56,6 +57,42 @@ export const useBulkTransitionSales = () => {
 };
 
 /**
+ * Ponto de entrada do cartão único: grava o motivo que o diálogo devolveu.
+ *
+ * O diálogo não grava mais sozinho (o lote do kanban, D026, precisa do motivo
+ * para aplicar em várias vendas), então a gravação de uma venda só mora aqui.
+ */
+const MotivoDePerdaUnico = ({
+  perda,
+  onFechar,
+}: {
+  perda: { id: string; nome: string; notes?: string | null } | null;
+  onFechar: () => void;
+}) => {
+  const registrar = useRegistrarPerda();
+  return (
+    <MotivoDePerdaDialog
+      negocio={perda}
+      onFechar={onFechar}
+      onRegistrado={registro =>
+        registrar.mutate(
+          { dealId: perda?.id ?? '', notesAtuais: perda?.notes ?? null, ...registro },
+          {
+            onSuccess: () => toast.success('Motivo da perda registrado'),
+            onError: e =>
+              toast.error(
+                e.message === 'SEM_PERMISSAO'
+                  ? 'Sem permissão para registrar a perda desta venda'
+                  : 'Não foi possível registrar o motivo'
+              ),
+          }
+        )
+      }
+    />
+  );
+};
+
+/**
  * Estado do modo de seleção do kanban + aplicação do lote. Mora aqui (e não no
  * board) para o componente não passar dos limites de tamanho/complexidade.
  *
@@ -71,12 +108,7 @@ export const useBulkSelection = () => {
   const queryClient = useQueryClient();
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedDealIds, setSelectedDealIds] = useState<Set<string>>(() => new Set());
-  const [perdaEmMassa, setPerdaEmMassa] = useState<{
-    ids: string[];
-    motivo: string;
-    concorrente: string;
-    observacao: string;
-  } | null>(null);
+  const [perdaEmMassa, setPerdaEmMassa] = useState<{ ids: string[] } | null>(null);
 
   const toggleSelect = useCallback((dealId: string) => {
     setSelectedDealIds(prev => {
@@ -96,28 +128,34 @@ export const useBulkSelection = () => {
     (stageId: string, motivo?: { motivo: string; concorrente: string; observacao: string }) => {
       const ids = Array.from(selectedDealIds);
       if (stageId === 'lost' && !motivo) {
-        if (ids.length > 0) setPerdaEmMassa({ ids, motivo: '', concorrente: '', observacao: '' });
+        if (ids.length > 0) setPerdaEmMassa({ ids });
         return;
       }
       const registro = stageId === 'lost' ? motivo : undefined;
       bulkTransition.mutate(
         { saleIds: ids, newStage: stageId as PipelineStageId },
         {
-          onSuccess: result => {
-            if (registro && result.p_skipped.length > 0) {
-              const ignoradas = new Set(result.p_skipped.map(s => s.sale_id));
-              void registrarPerda.mutateAsync({
-                dealIds: ids.filter(id => !ignoradas.has(id)),
-                ...registro,
-                notesAtuaisPorId: {},
-              });
+          onSuccess: async result => {
+            if (!registro) return;
+            const ignoradas = new Set(result.p_skipped.map(s => s.sale_id));
+            const movidas = ids.filter(id => !ignoradas.has(id));
+            try {
+              const r = await registrarPerdaEm({ dealIds: movidas, ...registro });
+              if (r.barradas > 0) {
+                toast.warning(
+                  `Motivo da perda não pôde ser gravado em ${r.barradas} ${r.barradas === 1 ? 'venda' : 'vendas'} (sem permissão)`
+                );
+              }
+            } catch {
+              toast.error('Vendas foram para Perdido, mas o motivo não foi gravado');
             }
+            queryClient.invalidateQueries({ queryKey: ['win-loss-analysis'] });
           },
           onSettled: () => setSelectedDealIds(new Set()),
         }
       );
     },
-    [bulkTransition, registrarPerda, selectedDealIds]
+    [bulkTransition, queryClient, selectedDealIds]
   );
 
   return {
@@ -129,17 +167,6 @@ export const useBulkSelection = () => {
     aplicarTransferencia,
     /** Motivo pendente do lote para Perdido; `null` quando não há o que perguntar. */
     perdaEmMassa,
-    confirmarMotivoEmMassa: (
-      motivo: string,
-      concorrente: string,
-      observacao: string
-    ) => {
-      const pendente = perdaEmMassa;
-      if (!pendente) return;
-      setPerdaEmMassa(null);
-      setSelectedDealIds(new Set(pendente.ids));
-      aplicarTransferencia('lost', { motivo, concorrente, observacao });
-    },
     cancelarMotivoEmMassa: () => setPerdaEmMassa(null),
     isPending: bulkTransition.isPending,
     /** Já no formato das props do board: `undefined` quando fora do modo de seleção. */
