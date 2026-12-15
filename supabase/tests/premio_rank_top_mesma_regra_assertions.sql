@@ -78,6 +78,7 @@ BEGIN
 
   INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active) VALUES
     (sp_a, 'D084 Vendedor A', 'd084-a@exemplo.test', u_a, true),
+    (sp_b, 'D084 Vendedor B', 'd084-b@exemplo.test', u_b, true),
     (sp_c, 'D084 Vendedor C', 'd084-c@exemplo.test', u_c, true),
     (sp_d, 'D084 Vendedor D', 'd084-d@exemplo.test', u_d, true),
     (sp_e, 'D084 Vendedor Inativo', 'd084-e@exemplo.test', NULL, false)
@@ -85,6 +86,7 @@ BEGIN
 
   INSERT INTO public.sales (salesperson_id, client_name, product_name, amount, status, created_at, closed_at) VALUES
     (sp_a, 'D084 Cliente A', 'Produto', 900, 'completed', v_antes, v_base + interval '3 days'),
+    (sp_b, 'D084 Cliente B', 'Produto', 600, 'completed', v_antes, v_base + interval '4 days'),
     (sp_c, 'D084 Cliente C', 'Produto', 800, 'pending',   v_antes, NULL),
     (sp_d, 'D084 Cliente D', 'Produto', 700, 'won',       v_base - interval '20 days', v_base + interval '1 day'),
     (sp_e, 'D084 Cliente E', 'Produto', 5000, 'completed', v_antes, v_base + interval '4 days');
@@ -95,6 +97,10 @@ BEGIN
     (v_bonus, 'D084 Top 2 do mes', 'ranking', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
 
   PERFORM pg_temp.assumir(u_a);
+  PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
+  PERFORM pg_temp.voltar();
+
+  PERFORM pg_temp.assumir(u_b);
   PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
   PERFORM pg_temp.voltar();
 
@@ -134,6 +140,13 @@ BEGIN
      WHERE bonus_id = v_bonus AND salesperson_id = sp_e
   ) THEN
     RAISE EXCEPTION 'FAIL(D084.2): vendedor inativo (E) entrou no ranking';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.commission_bonus_awards
+     WHERE bonus_id = v_bonus AND salesperson_id = sp_b
+  ) THEN
+    RAISE EXCEPTION 'FAIL(D084.2): B (R$ 600) nao e Top 2 e ganhou premio';
   END IF;
 
   IF v_awards <> 2 THEN
