@@ -331,7 +331,7 @@
     "WA_ME_URL"
    ],
    "export_default": null,
-   "linhas": 26,
+   "linhas": 25,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -885,7 +885,7 @@
     "triageImportRows"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 89,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -938,7 +938,7 @@
     "parseCsvText"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 184,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1385,7 +1385,7 @@
     "normalizarTelefoneHello"
    ],
    "export_default": null,
-   "linhas": 47,
+   "linhas": 48,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1477,7 +1477,7 @@
     "weightedMarkupPct"
    ],
    "export_default": null,
-   "linhas": 293,
+   "linhas": 292,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2259,10 +2259,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
    "coberto_por_testes": 1,
-   "orfao": true
+   "orfao": false
   },
   {
    "arquivo": "src/lib/recordingMime.ts",
@@ -3658,7 +3660,7 @@
     "salesService"
    ],
    "export_default": null,
-   "linhas": 285,
+   "linhas": 287,
    "tabelas": [
     "sales",
     "sales_with_markup"

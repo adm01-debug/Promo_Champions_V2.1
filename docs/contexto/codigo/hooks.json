@@ -1098,7 +1098,7 @@
    "hooks_exportados": [
     "useInviteUser"
    ],
-   "linhas": 85,
+   "linhas": 88,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [],
@@ -1700,7 +1700,7 @@
    "hooks_exportados": [
     "useABCAnalysis"
    ],
-   "linhas": 201,
+   "linhas": 202,
    "dominio": "hooks/bi",
    "tabelas": [
     "bi_abc_janelas",
@@ -1722,7 +1722,7 @@
    "hooks_exportados": [
     "useBICloser"
    ],
-   "linhas": 390,
+   "linhas": 392,
    "dominio": "hooks/bi",
    "tabelas": [
     "deal_outcomes",
@@ -4071,7 +4071,7 @@
    "hooks_exportados": [
     "useGoalsDashboard"
    ],
-   "linhas": 200,
+   "linhas": 202,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "quota_attainment_predictions",
@@ -8397,7 +8397,7 @@
     "useCommissionRate",
     "useCommissionRates"
    ],
-   "linhas": 59,
+   "linhas": 63,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [
@@ -8501,7 +8501,7 @@
    "hooks_exportados": [
     "useSalesChartData"
    ],
-   "linhas": 89,
+   "linhas": 90,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [
@@ -8599,7 +8599,7 @@
    "hooks_exportados": [
     "useSalesInsights"
    ],
-   "linhas": 172,
+   "linhas": 186,
    "dominio": "hooks/sales",
    "tabelas": [
     "clients"
@@ -8625,7 +8625,7 @@
     "useSalespeopleRanking",
     "useUpdateSalesperson"
    ],
-   "linhas": 208,
+   "linhas": 210,
    "dominio": "hooks/sales",
    "tabelas": [
     "sales_goals",
@@ -8726,7 +8726,7 @@
     "useActivityTrend",
     "useSalespersonActivityReport"
    ],
-   "linhas": 249,
+   "linhas": 250,
    "dominio": "hooks/sales",
    "tabelas": [
     "activities",
@@ -9950,7 +9950,7 @@
     "useBulkSelection",
     "useBulkTransitionSales"
    ],
-   "linhas": 145,
+   "linhas": 148,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -10119,7 +10119,7 @@
     "useRecentClosedDeals",
     "useTopClosers"
    ],
-   "linhas": 295,
+   "linhas": 301,
    "dominio": "hooks",
    "tabelas": [
     "sales",

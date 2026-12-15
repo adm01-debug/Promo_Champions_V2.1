@@ -160,7 +160,7 @@
   {
    "arquivo": "scripts/check-edge-public-surface.mjs",
    "descricao": "* Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): impede a superficie publica",
-   "linhas": 207,
+   "linhas": 213,
    "env": [],
    "npm_scripts": [
     "check:superficie-edge"

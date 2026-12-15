@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "42cdab95c3afa833f3fb5749c80d6c3b50f58293",
+  "commit": "103423430f9965c48b960e5b4d8319c6f09c9bfc",
   "branch": "main",
-  "data_commit": "2026-12-15T08:06:12-03:00",
+  "data_commit": "2026-12-15T12:12:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1034234",
+    "data": "2026-12-15",
+    "assunto": "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)"
+   },
    {
     "sha": "42cdab9",
     "data": "2026-12-15",
@@ -126,34 +131,29 @@
     "sha": "200b8d7",
     "data": "2026-12-14",
     "assunto": "chore(main): release 1.16.0 (#1492)"
-   },
-   {
-    "sha": "bcde262",
-    "data": "2026-12-14",
-    "assunto": "fix: mapa de vendedor inbound usa o uuid de origem como chave (#1496)"
    }
   ],
-  "arquivos_mudados_7d": 939,
+  "arquivos_mudados_7d": 926,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
-    "mudancas": 117
+    "mudancas": 119
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 112
+    "mudancas": 114
    },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 102
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 86
+    "pasta": "src/components/analytics",
+    "mudancas": 87
    },
    {
-    "pasta": "src/components/analytics",
-    "mudancas": 85
+    "pasta": "src/components/conversational",
+    "mudancas": 86
    },
    {
     "pasta": "src/components/dashboard",
@@ -177,11 +177,15 @@
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "pasta": "src/components/deal-intelligence",
     "mudancas": 51
+   },
+   {
+    "pasta": "src/hooks/sales",
+    "mudancas": 47
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -190,10 +194,6 @@
    {
     "pasta": "src/components/ui",
     "mudancas": 46
-   },
-   {
-    "pasta": "src/components/activities",
-    "mudancas": 41
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -250,6 +250,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/GamifiedProfilePage.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 6
    },
@@ -274,7 +278,15 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/GamifiedProfilePage.tsx",
+    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/VendedorDashboard.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/admin/AdminComercial.tsx",
     "mudancas": 5
    },
    {
@@ -284,18 +296,6 @@
    {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": ".github/workflows/a11y-sweep.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/apply-migration.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/dependabot-fix-lockfile.yml",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4710,
   "arquivos_codigo": 3354,
-  "linhas_codigo": 544383,
+  "linhas_codigo": 544608,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -412,7 +412,7 @@
   },
   "scripts/check-edge-public-surface.mjs": {
    "arquivos": 1,
-   "linhas": 207
+   "linhas": 213
   },
   "scripts/check-edge-public-surface.test.mjs": {
    "arquivos": 1,
@@ -648,11 +648,11 @@
   },
   "src/components": {
    "arquivos": 1528,
-   "linhas": 231140
+   "linhas": 231172
   },
   "src/config": {
    "arquivos": 7,
-   "linhas": 286
+   "linhas": 285
   },
   "src/constants": {
    "arquivos": 1,
@@ -664,7 +664,7 @@
   },
   "src/hooks": {
    "arquivos": 744,
-   "linhas": 87620
+   "linhas": 87739
   },
   "src/integrations": {
    "arquivos": 5,
@@ -672,7 +672,7 @@
   },
   "src/lib": {
    "arquivos": 156,
-   "linhas": 16777
+   "linhas": 16832
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 236,
-   "linhas": 54267
+   "linhas": 54276
   },
   "src/routes": {
    "arquivos": 5,
@@ -688,7 +688,7 @@
   },
   "src/services": {
    "arquivos": 10,
-   "linhas": 1550
+   "linhas": 1555
   },
   "src/test": {
    "arquivos": 27,
@@ -802,7 +802,7 @@
   },
   {
    "arquivo": "src/pages/admin/AdminComercial.tsx",
-   "linhas": 826
+   "linhas": 825
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-health-monitor/index.ts",

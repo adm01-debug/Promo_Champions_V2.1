@@ -12974,6 +12974,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/raceSpectator.ts",
    "src/lib/supabase/realtime.ts"
   ],
   "src/pages/RankingCompetitivo.tsx": [

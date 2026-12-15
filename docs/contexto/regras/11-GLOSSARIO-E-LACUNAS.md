@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42cdab95c3` · branch `main` · 2026-12-15 11:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `103423430f` · branch `main` · 2026-12-15 15:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -419,7 +419,6 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/race/useRaceSounds.ts` |
 | status | valor `activated` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/swUpdater.ts` |
 | status | valor `invalid` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/RaceSpectator.tsx` |
-| status | valor `no-access` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/RaceSpectator.tsx` |
 | status | valor `lighting` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `go` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `unresolved` para `resolution_status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/analyze-objection-handling/index.ts` |

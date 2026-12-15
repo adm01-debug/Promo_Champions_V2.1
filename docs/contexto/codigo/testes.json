@@ -432,7 +432,7 @@
   {
    "arquivo": "src/components/admin/InviteUserDialog.test.tsx",
    "tipo": "unit",
-   "linhas": 60,
+   "linhas": 62,
    "testa": [
     "src/components/admin/InviteUserDialog.tsx"
    ],
@@ -1364,7 +1364,7 @@
   {
    "arquivo": "src/components/pipeline-pulse/ModuleDrillCards.test.tsx",
    "tipo": "unit",
-   "linhas": 27,
+   "linhas": 29,
    "testa": [
     "src/components/pipeline-pulse/ModuleDrillCards.tsx"
    ],
@@ -1691,7 +1691,7 @@
   {
    "arquivo": "src/components/race/admin/SeasonsManagerTable.test.tsx",
    "tipo": "unit",
-   "linhas": 63,
+   "linhas": 64,
    "testa": [
     "src/components/race/admin/SeasonsManagerTable.tsx"
    ],
@@ -2260,7 +2260,7 @@
   {
    "arquivo": "src/hooks/bi/useABCAnalysis.test.tsx",
    "tipo": "unit",
-   "linhas": 207,
+   "linhas": 216,
    "testa": [
     "src/hooks/bi/useABCAnalysis.ts"
    ],
@@ -2662,7 +2662,7 @@
   {
    "arquivo": "src/hooks/multichannel/useChannelCredentials.test.tsx",
    "tipo": "unit",
-   "linhas": 90,
+   "linhas": 89,
    "testa": [
     "src/hooks/multichannel/useChannelCredentials.ts"
    ],
@@ -2817,7 +2817,7 @@
   {
    "arquivo": "src/hooks/reports/salesReportHelpers.test.ts",
    "tipo": "unit",
-   "linhas": 469,
+   "linhas": 468,
    "testa": [
     "src/hooks/reports/salesReportHelpers.ts"
    ],
@@ -2854,7 +2854,7 @@
   {
    "arquivo": "src/hooks/sales/agregacaoPorVendedorNoBanco.guard.test.ts",
    "tipo": "unit",
-   "linhas": 117,
+   "linhas": 131,
    "testa": [
     "src/hooks/sales/useSalespeople.ts",
     "src/hooks/useCloserMetrics.ts"
@@ -2900,7 +2900,7 @@
   {
    "arquivo": "src/hooks/sales/useSalesChartData.test.tsx",
    "tipo": "unit",
-   "linhas": 98,
+   "linhas": 144,
    "testa": [
     "src/hooks/sales/useSalesChartData.ts"
    ],
@@ -2918,7 +2918,7 @@
   {
    "arquivo": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
    "tipo": "unit",
-   "linhas": 111,
+   "linhas": 118,
    "testa": [
     "src/hooks/sales/useSalespersonActivityReport.ts"
    ],
@@ -2972,7 +2972,7 @@
   {
    "arquivo": "src/hooks/sdr/useProspectingFunnel.test.ts",
    "tipo": "unit",
-   "linhas": 59,
+   "linhas": 57,
    "testa": [
     "src/hooks/sdr/useProspectingFunnel.ts",
     "src/hooks/useSDRMetrics.ts"
@@ -2982,7 +2982,7 @@
   {
    "arquivo": "src/hooks/sdr/useProspectingFunnel.test.tsx",
    "tipo": "unit",
-   "linhas": 77,
+   "linhas": 78,
    "testa": [
     "src/hooks/playbooks/usePlaybookQueries.ts",
     "src/hooks/sales/useSalesEnablement.ts",
@@ -3130,7 +3130,7 @@
   {
    "arquivo": "src/hooks/useEligibleBonuses.exclusao.guard.test.ts",
    "tipo": "unit",
-   "linhas": 50,
+   "linhas": 61,
    "testa": [
     "src/hooks/useEligibleBonuses.ts"
    ],
@@ -3470,7 +3470,7 @@
   {
    "arquivo": "src/hooks/voice/transcricaoNoServidor.test.ts",
    "tipo": "unit",
-   "linhas": 129,
+   "linhas": 125,
    "testa": [
     "src/hooks/voice/transcricaoNoServidor.ts"
    ],
@@ -3568,7 +3568,7 @@
   {
    "arquivo": "src/lib/awardTotals.test.ts",
    "tipo": "unit",
-   "linhas": 39,
+   "linhas": 41,
    "testa": [
     "src/lib/awardTotals.ts"
    ],
@@ -3595,7 +3595,7 @@
   {
    "arquivo": "src/lib/clientImport.test.ts",
    "tipo": "unit",
-   "linhas": 88,
+   "linhas": 112,
    "testa": [
     "src/lib/clientImport.ts",
     "src/lib/csv.ts"
@@ -3614,7 +3614,7 @@
   {
    "arquivo": "src/lib/csv.test.ts",
    "tipo": "unit",
-   "linhas": 122,
+   "linhas": 129,
    "testa": [
     "src/lib/csv.ts"
    ],
@@ -3684,7 +3684,7 @@
   {
    "arquivo": "src/lib/helloWeb.test.ts",
    "tipo": "unit",
-   "linhas": 50,
+   "linhas": 52,
    "testa": [
     "src/lib/helloWeb.ts"
    ],
@@ -3729,7 +3729,7 @@
   {
    "arquivo": "src/lib/markupWeighted.test.ts",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 160,
    "testa": [
     "src/hooks/reports/salesReportHelpers.ts",
     "src/lib/bi/markupOverviewHelpers.ts",
@@ -4131,7 +4131,7 @@
   {
    "arquivo": "src/lib/xpLevels.test.ts",
    "tipo": "unit",
-   "linhas": 69,
+   "linhas": 71,
    "testa": [
     "src/lib/gamification.ts",
     "src/lib/xpLevels.ts"
@@ -4514,7 +4514,7 @@
   {
    "arquivo": "src/pages/RaceSpectator.test.tsx",
    "tipo": "unit",
-   "linhas": 99,
+   "linhas": 101,
    "testa": [
     "src/pages/RaceSpectator.tsx"
    ],
@@ -4604,7 +4604,7 @@
   {
    "arquivo": "src/services/salesService.softDelete.test.ts",
    "tipo": "unit",
-   "linhas": 84,
+   "linhas": 87,
    "testa": [
     "src/services/salesService.ts"
    ],

@@ -483,7 +483,7 @@
     "EmojiParticles"
    ],
    "export_default": null,
-   "linhas": 26,
+   "linhas": 34,
    "dominio": "components/activities",
    "hooks_locais": [],
    "tabelas": [],
@@ -1232,7 +1232,7 @@
     "InviteUserDialog"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 138,
    "dominio": "components/admin",
    "hooks_locais": [
     "useInviteUser"
@@ -2589,7 +2589,7 @@
     "RevenueForecast"
    ],
    "export_default": null,
-   "linhas": 520,
+   "linhas": 522,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useStageProbabilities"
@@ -10679,7 +10679,7 @@
     "ProviderConnectionDialog"
    ],
    "export_default": null,
-   "linhas": 154,
+   "linhas": 159,
    "dominio": "components/multichannel",
    "hooks_locais": [
     "useCreateChannelCredential"
@@ -11434,7 +11434,7 @@
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 409,
+   "linhas": 412,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
@@ -12502,7 +12502,7 @@
     "SeasonsManagerTable"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 230,
    "dominio": "components/race",
    "hooks_locais": [],
    "tabelas": [
@@ -15229,7 +15229,7 @@
     "DeleteSaleDialog"
    ],
    "export_default": null,
-   "linhas": 114,
+   "linhas": 115,
    "dominio": "components/sales",
    "hooks_locais": [
     "useDeleteSale"
@@ -19729,7 +19729,7 @@
     "AdminComercial"
    ],
    "export_default": "AdminComercial",
-   "linhas": 826,
+   "linhas": 825,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -20393,7 +20393,7 @@
     "AssinaturaDigital"
    ],
    "export_default": "AssinaturaDigital",
-   "linhas": 584,
+   "linhas": 583,
    "dominio": "pages",
    "hooks_locais": [
     "useDigitalSignatures",
@@ -21624,7 +21624,7 @@
     "MetasAtividades"
    ],
    "export_default": "MetasAtividades",
-   "linhas": 624,
+   "linhas": 623,
    "dominio": "pages",
    "hooks_locais": [
     "useActivityGoalProgress",
@@ -21722,7 +21722,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 547,
+   "linhas": 546,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateNotificationPreference",
@@ -22151,7 +22151,7 @@
     "RaceSpectator"
    ],
    "export_default": "RaceSpectator",
-   "linhas": 153,
+   "linhas": 164,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

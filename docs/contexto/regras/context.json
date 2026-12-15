@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "42cdab95c3afa833f3fb5749c80d6c3b50f58293",
+  "sha": "103423430f9965c48b960e5b4d8319c6f09c9bfc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 11:07 UTC",
+  "generated_at": "2026-12-15 15:14 UTC",
   "files_total": 4715,
   "code_files": 4289,
-  "code_lines": 602497
+  "code_lines": 602722
  },
  "version": "1.3.2",
- "facts_hash": "e9b84077119b160f",
+ "facts_hash": "cac5d8372c55c0a3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -105376,7 +105376,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 9
+    "deps_count": 10
    },
    {
     "path": "",
@@ -106632,7 +106632,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 8
+    "deps_count": 9
    },
    {
     "path": "/dashboard, /dashboard/:section",
@@ -119424,7 +119424,7 @@
   {
    "module": "scripts",
    "files": 114,
-   "lines": 27620,
+   "lines": 27626,
    "tables": [
     "a",
     "achievements",
@@ -119677,7 +119677,7 @@
   {
    "module": "src/components",
    "files": 1528,
-   "lines": 231139,
+   "lines": 231171,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -119930,7 +119930,7 @@
   {
    "module": "src/config",
    "files": 7,
-   "lines": 286,
+   "lines": 285,
    "tables": [],
    "exports": [
     "constants.ts: CLIENT_MAP, SECURITY, UI",
@@ -120022,7 +120022,7 @@
   {
    "module": "src/hooks",
    "files": 744,
-   "lines": 87620,
+   "lines": 87739,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -120569,7 +120569,7 @@
   {
    "module": "src/lib",
    "files": 156,
-   "lines": 16777,
+   "lines": 16832,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -120744,7 +120744,7 @@
   {
    "module": "src/pages",
    "files": 236,
-   "lines": 54267,
+   "lines": 54276,
    "tables": [
     "achievements",
     "activities",
@@ -120980,7 +120980,7 @@
   {
    "module": "src/services",
    "files": 10,
-   "lines": 1550,
+   "lines": 1555,
    "tables": [
     "achievements",
     "activities",
@@ -175777,19 +175777,19 @@
    {
     "file": "src/pages/RaceSpectator.tsx",
     "field": "state",
-    "value": "error",
+    "value": "erro",
     "kind": "compara"
    },
    {
     "file": "src/pages/RaceSpectator.tsx",
     "field": "state",
-    "value": "loading",
+    "value": "carregando",
     "kind": "compara"
    },
    {
     "file": "src/pages/RaceSpectator.tsx",
     "field": "state",
-    "value": "no-access",
+    "value": "sem-acesso",
     "kind": "compara"
    },
    {
@@ -233909,13 +233909,13 @@
      "invalid": [
       "compara:src/pages/RaceSpectator.tsx"
      ],
-     "error": [
+     "erro": [
       "compara:src/pages/RaceSpectator.tsx"
      ],
-     "loading": [
+     "carregando": [
       "compara:src/pages/RaceSpectator.tsx"
      ],
-     "no-access": [
+     "sem-acesso": [
       "compara:src/pages/RaceSpectator.tsx"
      ],
      "open": [
@@ -268261,13 +268261,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `no-access` para `state` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/pages/RaceSpectator.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `lighting` para `phase` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/race/StartLights.tsx"
@@ -269429,7 +269422,7 @@
   },
   "scripts/check-edge-public-surface.mjs": {
    "path": "scripts/check-edge-public-surface.mjs",
-   "lines": 207,
+   "lines": 213,
    "exports": [
     "const CREDENCIAIS",
     "const ALLOWLIST",
@@ -272963,7 +272956,7 @@
   },
   "src/components/activities/EmojiParticles.tsx": {
    "path": "src/components/activities/EmojiParticles.tsx",
-   "lines": 26,
+   "lines": 34,
    "exports": [
     "const EmojiParticles"
    ],
@@ -273302,7 +273295,7 @@
   },
   "src/components/admin/InviteUserDialog.test.tsx": {
    "path": "src/components/admin/InviteUserDialog.test.tsx",
-   "lines": 60,
+   "lines": 62,
    "is_test": true,
    "tests": [
     "InviteUserDialog",
@@ -273312,7 +273305,7 @@
   },
   "src/components/admin/InviteUserDialog.tsx": {
    "path": "src/components/admin/InviteUserDialog.tsx",
-   "lines": 134,
+   "lines": 138,
    "exports": [
     "function InviteUserDialog"
    ],
@@ -275536,7 +275529,7 @@
   },
   "src/components/analytics/RevenueForecast.tsx": {
    "path": "src/components/analytics/RevenueForecast.tsx",
-   "lines": 520,
+   "lines": 522,
    "exports": [
     "const RevenueForecast"
    ],
@@ -285109,7 +285102,7 @@
   },
   "src/components/multichannel/ProviderConnectionDialog.tsx": {
    "path": "src/components/multichannel/ProviderConnectionDialog.tsx",
-   "lines": 154,
+   "lines": 159,
    "exports": [
     "function ProviderConnectionDialog"
    ]
@@ -286026,7 +286019,7 @@
   },
   "src/components/pipeline/PipelineBoard.tsx": {
    "path": "src/components/pipeline/PipelineBoard.tsx",
-   "lines": 409,
+   "lines": 412,
    "exports": [
     "const PipelineBoard"
    ]
@@ -286494,7 +286487,7 @@
   },
   "src/components/pipeline-pulse/ModuleDrillCards.test.tsx": {
    "path": "src/components/pipeline-pulse/ModuleDrillCards.test.tsx",
-   "lines": 27,
+   "lines": 29,
    "is_test": true,
    "tests": [
     "ModuleDrillCards",
@@ -289015,7 +289008,7 @@
   },
   "src/components/race/admin/SeasonsManagerTable.test.tsx": {
    "path": "src/components/race/admin/SeasonsManagerTable.test.tsx",
-   "lines": 63,
+   "lines": 64,
    "is_test": true,
    "tests": [
     "SeasonsManagerTable — modo espectador (etapa 113)",
@@ -289024,7 +289017,7 @@
   },
   "src/components/race/admin/SeasonsManagerTable.tsx": {
    "path": "src/components/race/admin/SeasonsManagerTable.tsx",
-   "lines": 226,
+   "lines": 230,
    "exports": [
     "function SeasonsManagerTable"
    ],
@@ -290515,7 +290508,7 @@
   },
   "src/components/sales/DeleteSaleDialog.tsx": {
    "path": "src/components/sales/DeleteSaleDialog.tsx",
-   "lines": 114,
+   "lines": 115,
    "exports": [
     "function DeleteSaleDialog"
    ]
@@ -295169,7 +295162,7 @@
   },
   "src/config/external.ts": {
    "path": "src/config/external.ts",
-   "lines": 26,
+   "lines": 25,
    "exports": [
     "const APP_URL",
     "const CANONICAL_URL",
@@ -295818,7 +295811,7 @@
   },
   "src/hooks/useBulkTransitionSales.ts": {
    "path": "src/hooks/useBulkTransitionSales.ts",
-   "lines": 145,
+   "lines": 148,
    "exports": [
     "interface BulkTransitionResult",
     "const useBulkTransitionSales",
@@ -296057,7 +296050,7 @@
   },
   "src/hooks/useCloserMetrics.ts": {
    "path": "src/hooks/useCloserMetrics.ts",
-   "lines": 295,
+   "lines": 301,
    "exports": [
     "type PeriodFilter",
     "function useCloserMetrics",
@@ -297393,7 +297386,7 @@
   },
   "src/hooks/useEligibleBonuses.exclusao.guard.test.ts": {
    "path": "src/hooks/useEligibleBonuses.exclusao.guard.test.ts",
-   "lines": 50,
+   "lines": 61,
    "is_test": true,
    "tests": [
     "useEligibleBonuses — exclusao logica (etapa 070)",
@@ -304171,7 +304164,7 @@
   },
   "src/hooks/admin/useInviteUser.ts": {
    "path": "src/hooks/admin/useInviteUser.ts",
-   "lines": 85,
+   "lines": 88,
    "exports": [
     "type InviteRole",
     "interface InviteUserInput",
@@ -305544,7 +305537,7 @@
   },
   "src/hooks/bi/useABCAnalysis.test.tsx": {
    "path": "src/hooks/bi/useABCAnalysis.test.tsx",
-   "lines": 207,
+   "lines": 216,
    "is_test": true,
    "tests": [
     "useABCAnalysis",
@@ -305562,7 +305555,7 @@
   },
   "src/hooks/bi/useABCAnalysis.ts": {
    "path": "src/hooks/bi/useABCAnalysis.ts",
-   "lines": 201,
+   "lines": 202,
    "exports": [
     "const CONCENTRATION_WARNING_THRESHOLD_PCT",
     "const ABC_WINDOW_DAYS",
@@ -305629,7 +305622,7 @@
   },
   "src/hooks/bi/useBICloser.ts": {
    "path": "src/hooks/bi/useBICloser.ts",
-   "lines": 390,
+   "lines": 392,
    "exports": [
     "function useBICloser"
    ],
@@ -309862,7 +309855,7 @@
   },
   "src/hooks/dashboard/useGoalsDashboard.ts": {
    "path": "src/hooks/dashboard/useGoalsDashboard.ts",
-   "lines": 200,
+   "lines": 202,
    "exports": [
     "function useGoalsDashboard"
    ],
@@ -313405,7 +313398,7 @@
   },
   "src/hooks/multichannel/useChannelCredentials.test.tsx": {
    "path": "src/hooks/multichannel/useChannelCredentials.test.tsx",
-   "lines": 90,
+   "lines": 89,
    "is_test": true,
    "tests": [
     "useChannelCredentials (etapa 094)",
@@ -316755,7 +316748,7 @@
   },
   "src/hooks/reports/salesReportHelpers.test.ts": {
    "path": "src/hooks/reports/salesReportHelpers.test.ts",
-   "lines": 469,
+   "lines": 468,
    "is_test": true,
    "tests": [
     "salesReportHelpers.buildKpis",
@@ -317425,7 +317418,7 @@
   },
   "src/hooks/sales/agregacaoPorVendedorNoBanco.guard.test.ts": {
    "path": "src/hooks/sales/agregacaoPorVendedorNoBanco.guard.test.ts",
-   "lines": 117,
+   "lines": 131,
    "is_test": true,
    "tests": [
     "agregacao de vendas no banco (etapa 165)",
@@ -317480,7 +317473,7 @@
   },
   "src/hooks/sales/useCommissionRate.ts": {
    "path": "src/hooks/sales/useCommissionRate.ts",
-   "lines": 59,
+   "lines": 63,
    "exports": [
     "const useCommissionRate",
     "const useCommissionRates"
@@ -317756,12 +317749,12 @@
   },
   "src/hooks/sales/useSalesChartData.test.tsx": {
    "path": "src/hooks/sales/useSalesChartData.test.tsx",
-   "lines": 98,
+   "lines": 144,
    "is_test": true,
    "temporal": [
-    "{ dia: iso(subDays(hoje, 1)), semana: iso(semanaAtual), mes: iso(startOfMonth(hoje)), receita: 150, vendas: 1 },",
-    "{ dia: iso(subDays(hoje, 1)), semana: iso(startOfWeek(hoje, { weekStartsOn: 1 })), mes: iso(startOfMonth(hoje)), receita: 200, vendas: 1 },",
-    "{ dia: iso(subDays(hoje, 7)), semana: iso(subDays(semanaAtual, 7)), mes: iso(startOfMonth(hoje)), receita: 400, vendas: 1 },"
+    "dia: iso(subDays(hoje, 1)),",
+    "dia: iso(subDays(hoje, 7)),",
+    "semana: iso(subDays(semanaAtual, 7)),"
    ],
    "tests": [
     "useSalesChartData",
@@ -317773,7 +317766,7 @@
   },
   "src/hooks/sales/useSalesChartData.ts": {
    "path": "src/hooks/sales/useSalesChartData.ts",
-   "lines": 89,
+   "lines": 90,
    "exports": [
     "function useSalesChartData"
    ],
@@ -317931,7 +317924,7 @@
   },
   "src/hooks/sales/useSalesInsights.ts": {
    "path": "src/hooks/sales/useSalesInsights.ts",
-   "lines": 172,
+   "lines": 186,
    "exports": [
     "function useSalesInsights"
    ],
@@ -318026,7 +318019,7 @@
   },
   "src/hooks/sales/useSalespeople.ts": {
    "path": "src/hooks/sales/useSalespeople.ts",
-   "lines": 208,
+   "lines": 210,
    "exports": [
     "type SalespersonRole",
     "interface Salesperson",
@@ -318143,7 +318136,7 @@
   },
   "src/hooks/sales/useSalespersonActivityReport.test.tsx": {
    "path": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
-   "lines": 111,
+   "lines": 118,
    "is_test": true,
    "tests": [
     "useSalespersonActivityReport — contagem no banco (etapa 162)",
@@ -318154,7 +318147,7 @@
   },
   "src/hooks/sales/useSalespersonActivityReport.ts": {
    "path": "src/hooks/sales/useSalespersonActivityReport.ts",
-   "lines": 249,
+   "lines": 250,
    "exports": [
     "interface SalespersonActivityData",
     "interface ActivityTrendData",
@@ -318571,7 +318564,7 @@
   },
   "src/hooks/sdr/useProspectingFunnel.test.ts": {
    "path": "src/hooks/sdr/useProspectingFunnel.test.ts",
-   "lines": 59,
+   "lines": 57,
    "is_test": true,
    "tests": [
     "useProspectingFunnel — fonte unica (etapa 134)",
@@ -318581,7 +318574,7 @@
   },
   "src/hooks/sdr/useProspectingFunnel.test.tsx": {
    "path": "src/hooks/sdr/useProspectingFunnel.test.tsx",
-   "lines": 77,
+   "lines": 78,
    "is_test": true,
    "dyn_from": 1,
    "errors": [
@@ -319906,7 +319899,7 @@
   },
   "src/hooks/voice/transcricaoNoServidor.test.ts": {
    "path": "src/hooks/voice/transcricaoNoServidor.test.ts",
-   "lines": 129,
+   "lines": 125,
    "is_test": true,
    "tests": [
     "base64DeBytes",
@@ -321789,7 +321782,7 @@
   },
   "src/lib/awardTotals.test.ts": {
    "path": "src/lib/awardTotals.test.ts",
-   "lines": 39,
+   "lines": 41,
    "is_test": true,
    "tests": [
     "awardTotals",
@@ -321856,7 +321849,7 @@
   },
   "src/lib/clientImport.test.ts": {
    "path": "src/lib/clientImport.test.ts",
-   "lines": 88,
+   "lines": 112,
    "is_test": true,
    "tests": [
     "isValidEmail",
@@ -321874,7 +321867,7 @@
   },
   "src/lib/clientImport.ts": {
    "path": "src/lib/clientImport.ts",
-   "lines": 83,
+   "lines": 89,
    "exports": [
     "interface ImportCandidateRow",
     "interface ImportTriage",
@@ -321946,7 +321939,7 @@
   },
   "src/lib/csv.test.ts": {
    "path": "src/lib/csv.test.ts",
-   "lines": 122,
+   "lines": 129,
    "is_test": true,
    "tests": [
     "parseCsvText",
@@ -321972,7 +321965,7 @@
   },
   "src/lib/csv.ts": {
    "path": "src/lib/csv.ts",
-   "lines": 182,
+   "lines": 184,
    "exports": [
     "function buildCsv",
     "function downloadCsv",
@@ -322306,7 +322299,7 @@
   },
   "src/lib/helloWeb.test.ts": {
    "path": "src/lib/helloWeb.test.ts",
-   "lines": 50,
+   "lines": 52,
    "is_test": true,
    "tests": [
     "normalizarTelefoneHello",
@@ -322323,7 +322316,7 @@
   },
   "src/lib/helloWeb.ts": {
    "path": "src/lib/helloWeb.ts",
-   "lines": 47,
+   "lines": 48,
    "exports": [
     "const normalizarTelefoneHello",
     "const buildHelloChamadaUrl"
@@ -322361,7 +322354,7 @@
   },
   "src/lib/markupHelpers.ts": {
    "path": "src/lib/markupHelpers.ts",
-   "lines": 293,
+   "lines": 292,
    "exports": [
     "type MarkupTier",
     "function classifyMarkup",
@@ -322442,7 +322435,7 @@
   },
   "src/lib/markupWeighted.test.ts": {
    "path": "src/lib/markupWeighted.test.ts",
-   "lines": 150,
+   "lines": 160,
    "is_test": true,
    "tests": [
     "weightedMarkupPct",
@@ -323005,7 +322998,7 @@
   },
   "src/lib/xpLevels.test.ts": {
    "path": "src/lib/xpLevels.test.ts",
-   "lines": 69,
+   "lines": 71,
    "is_test": true,
    "rule_comments": [
     "- `useSalespersonXP` (limiares de `app_config`, a mesma regra de `award_sale_xp`);"
@@ -326423,7 +326416,7 @@
   },
   "src/pages/AssinaturaDigital.tsx": {
    "path": "src/pages/AssinaturaDigital.tsx",
-   "lines": 584,
+   "lines": 583,
    "exports": [
     "function AssinaturaDigital"
    ],
@@ -327724,7 +327717,7 @@
   },
   "src/pages/MetasAtividades.tsx": {
    "path": "src/pages/MetasAtividades.tsx",
-   "lines": 624,
+   "lines": 623,
    "exports": [
     "function MetasAtividades"
    ],
@@ -327936,7 +327929,7 @@
   },
   "src/pages/Notificacoes.tsx": {
    "path": "src/pages/Notificacoes.tsx",
-   "lines": 547,
+   "lines": 546,
    "exports": [
     "function Notificacoes"
    ],
@@ -328307,7 +328300,7 @@
   },
   "src/pages/RaceSpectator.test.tsx": {
    "path": "src/pages/RaceSpectator.test.tsx",
-   "lines": 99,
+   "lines": 101,
    "is_test": true,
    "routes": [
     {
@@ -328335,7 +328328,7 @@
   },
   "src/pages/RaceSpectator.tsx": {
    "path": "src/pages/RaceSpectator.tsx",
-   "lines": 153,
+   "lines": 164,
    "exports": [
     "function RaceSpectator"
    ],
@@ -328366,17 +328359,17 @@
     },
     {
      "field": "state",
-     "value": "error",
+     "value": "erro",
      "kind": "compara"
     },
     {
      "field": "state",
-     "value": "loading",
+     "value": "carregando",
      "kind": "compara"
     },
     {
      "field": "state",
-     "value": "no-access",
+     "value": "sem-acesso",
      "kind": "compara"
     }
    ]
@@ -329277,7 +329270,7 @@
   },
   "src/pages/admin/AdminComercial.tsx": {
    "path": "src/pages/admin/AdminComercial.tsx",
-   "lines": 826,
+   "lines": 825,
    "exports": [
     "function AdminComercial"
    ],
@@ -331482,7 +331475,7 @@
   },
   "src/services/salesService.softDelete.test.ts": {
    "path": "src/services/salesService.softDelete.test.ts",
-   "lines": 84,
+   "lines": 87,
    "is_test": true,
    "doc": "Contrato do soft delete de venda (F0043): a linha nunca e apagada de fato. `deleted_at` sai das telas (a view sales_with_markup filtra), `deleted_by` e `delete_reason` alimentam a Lixeira, e a guarda `deleted_at IS NULL` impede apagar duas vezes / sobrescrever o motivo original.",
    "tests": [
@@ -331524,7 +331517,7 @@
   },
   "src/services/salesService.ts": {
    "path": "src/services/salesService.ts",
-   "lines": 285,
+   "lines": 287,
    "exports": [
     "type SalesSortKey",
     "interface SalesPageQuery",
@@ -359328,10 +359321,80 @@
   }
  },
  "git": {
-  "sha": "42cdab95c3afa833f3fb5749c80d6c3b50f58293",
+  "sha": "103423430f9965c48b960e5b4d8319c6f09c9bfc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1034234",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "scripts/check-edge-public-surface.mjs",
+     "scripts/typecheck-baseline.json",
+     "src/components/activities/EmojiParticles.tsx",
+     "src/components/admin/InviteUserDialog.test.tsx",
+     "src/components/admin/InviteUserDialog.tsx",
+     "src/components/analytics/ComparativoPeriodoCard.tsx",
+     "src/components/analytics/RevenueForecast.tsx",
+     "src/components/multichannel/ProviderConnectionDialog.tsx",
+     "src/components/pipeline-pulse/ModuleDrillCards.test.tsx",
+     "src/components/pipeline/PipelineBoard.tsx",
+     "src/components/race/admin/SeasonsManagerTable.test.tsx",
+     "src/components/race/admin/SeasonsManagerTable.tsx",
+     "src/components/sales/DeleteSaleDialog.tsx",
+     "src/config/external.ts",
+     "src/contexts/GamificationProvider.tsx",
+     "src/hooks/admin/useDeletedRecords.ts",
+     "src/hooks/admin/useInviteUser.ts",
+     "src/hooks/bi/useABCAnalysis.test.tsx",
+     "src/hooks/bi/useABCAnalysis.ts",
+     "src/hooks/bi/useBICloser.ts",
+     "src/hooks/dashboard/useGoalsDashboard.ts",
+     "src/hooks/multichannel/useChannelCredentials.test.tsx",
+     "src/hooks/reports/salesReportHelpers.test.ts",
+     "src/hooks/sales/agregacaoPorVendedorNoBanco.guard.test.ts",
+     "src/hooks/sales/useCommissionRate.ts",
+     "src/hooks/sales/useSalesChartData.test.tsx",
+     "src/hooks/sales/useSalesChartData.ts",
+     "src/hooks/sales/useSalesInsights.ts",
+     "src/hooks/sales/useSalespeople.ts",
+     "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+     "src/hooks/sales/useSalespersonActivityReport.ts",
+     "src/hooks/sdr/useProspectingFunnel.test.ts",
+     "src/hooks/sdr/useProspectingFunnel.test.tsx",
+     "src/hooks/useAutoAwardBonuses.test.tsx",
+     "src/hooks/useBulkTransitionSales.ts",
+     "src/hooks/useCloserMetrics.ts",
+     "src/hooks/useCommissionBonusAwards.ts",
+     "src/hooks/useEligibleBonuses.exclusao.guard.test.ts",
+     "src/hooks/voice/transcricaoNoServidor.test.ts",
+     "src/lib/awardTotals.test.ts",
+     "src/lib/clientImport.test.ts",
+     "src/lib/clientImport.ts",
+     "src/lib/csv.test.ts",
+     "src/lib/csv.ts",
+     "src/lib/csvImportParser.test.ts",
+     "src/lib/helloWeb.test.ts",
+     "src/lib/helloWeb.ts",
+     "src/lib/markupHelpers.ts",
+     "src/lib/markupWeighted.test.ts",
+     "src/lib/xpLevels.test.ts",
+     "src/pages/AssinaturaDigital.tsx",
+     "src/pages/CommissionRules.test.tsx",
+     "src/pages/GamifiedProfilePage.tsx",
+     "src/pages/MetasAtividades.tsx",
+     "src/pages/Notificacoes.tsx",
+     "src/pages/RaceSpectator.test.tsx",
+     "src/pages/RaceSpectator.tsx",
+     "src/pages/VendedorDashboard.tsx",
+     "src/pages/admin/AdminComercial.tsx",
+     "src/services/salesService.softDelete.test.ts",
+     "src/services/salesService.ts"
+    ]
+   },
    {
     "sha": "42cdab9",
     "date": "2026-12-15",
@@ -359869,126 +359932,88 @@
      "supabase/functions/receive-quote-webhook/mirror-inbound.test.ts",
      "supabase/functions/receive-quote-webhook/mirror-inbound.ts"
     ]
-   },
-   {
-    "sha": "8dd6552",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(ci): ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina (#1487)",
-    "files": [
-     ".github/workflows/a11y-sweep.yml",
-     ".github/workflows/apply-migration.yml",
-     ".github/workflows/auto-apply-migrations.yml",
-     ".github/workflows/automation-local.yml",
-     ".github/workflows/ci-failure-alert.yml",
-     ".github/workflows/codeql.yml",
-     ".github/workflows/contexto-testes.yml",
-     ".github/workflows/contexto.yml",
-     ".github/workflows/cron-monitoring.yml",
-     ".github/workflows/db-backup.yml",
-     ".github/workflows/db-probe.yml",
-     ".github/workflows/dependabot-automerge.yml",
-     ".github/workflows/dependabot-fix-lockfile.yml",
-     ".github/workflows/dependency-review.yml",
-     ".github/workflows/deploy.yml",
-     ".github/workflows/edge-functions-guards.yml",
-     ".github/workflows/graphify.yml",
-     ".github/workflows/inventario-estado-semanal.yml",
-     ".github/workflows/main.yml",
-     ".github/workflows/migrations-drift.yml",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/pr-review-sla.yml",
-     ".github/workflows/provisionar-secret-design-sync.yml",
-     ".github/workflows/provisionar-secret-finance-credito.yml",
-     ".github/workflows/provisionar-secret-resend.yml",
-     ".github/workflows/provisionar-secret-supply-webhook.yml",
-     ".github/workflows/qa-exhaustive.yml",
-     ".github/workflows/quote-to-sale-e2e.yml",
-     ".github/workflows/release-please.yml",
-     ".github/workflows/types-sync.yml"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "scripts/check-edge-public-surface.mjs",
+    3
+   ],
+   [
+    "src/pages/admin/AdminComercial.tsx",
+    3
+   ],
    [
     "package.json",
     3
    ],
    [
-    "src/pages/ImportExport.tsx",
+    "inventario/estado/rotas.json",
     2
    ],
    [
-    "supabase/functions/publish-client-to-singu/index.ts",
+    "src/components/activities/EmojiParticles.tsx",
     2
    ],
    [
-    "scripts/check-public-surface.mjs",
+    "src/components/admin/InviteUserDialog.test.tsx",
     2
    ],
    [
-    "scripts/check-public-surface.test.mjs",
+    "src/components/admin/InviteUserDialog.tsx",
     2
    ],
    [
-    "supabase/functions/receive-catalog-sync/index.ts",
+    "src/components/analytics/ComparativoPeriodoCard.tsx",
     2
    ],
    [
-    "supabase/functions/dispatch-webhook/index.ts",
+    "src/components/analytics/RevenueForecast.tsx",
     2
    ],
    [
-    "src/routes/routeAccess.test.ts",
+    "src/components/multichannel/ProviderConnectionDialog.tsx",
     2
    ],
    [
-    "src/contexts/GamificationContext.tsx",
+    "src/components/pipeline-pulse/ModuleDrillCards.test.tsx",
     2
    ],
    [
-    "package-lock.json",
+    "src/components/pipeline/PipelineBoard.tsx",
     2
    ],
    [
-    "scripts/check-edge-public-surface.mjs",
+    "src/components/race/admin/SeasonsManagerTable.test.tsx",
     2
    ],
    [
-    "supabase/config.toml",
+    "src/components/race/admin/SeasonsManagerTable.tsx",
     2
    ],
    [
-    ".github/workflows/db-probe.yml",
+    "src/config/external.ts",
     2
    ],
    [
-    ".github/workflows/dependabot-automerge.yml",
+    "src/contexts/GamificationProvider.tsx",
     2
    ],
    [
-    ".github/workflows/deploy.yml",
+    "src/hooks/admin/useInviteUser.ts",
     2
    ],
    [
-    ".github/workflows/pr-checks.yml",
+    "src/hooks/bi/useABCAnalysis.test.tsx",
     2
    ],
    [
-    ".github/workflows/types-sync.yml",
+    "src/hooks/bi/useABCAnalysis.ts",
     2
    ],
    [
-    "src/pages/admin/AdminComercial.tsx",
+    "src/hooks/bi/useBICloser.ts",
     2
-   ],
-   [
-    "supabase/functions/receive-quote-webhook/index.ts",
-    2
-   ],
-   [
-    "scripts/db/generate-schema-sql.py",
-    1
    ]
   ]
  }

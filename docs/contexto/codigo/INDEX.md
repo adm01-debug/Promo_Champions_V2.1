@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `42cdab95c3afa833f3fb5749c80d6c3b50f58293` (2026-12-15T08:06:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `103423430f9965c48b960e5b4d8319c6f09c9bfc` (2026-12-15T12:12:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4710 |
 | arquivos_codigo | 3354 |
-| linhas_codigo | 544383 |
+| linhas_codigo | 544608 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -659,8 +659,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33099 nós · 93801 arestas · 1576 comunidades · grafo do commit `42cdab95`
-- comunidades maiores: Card (947), Button (889), react (809), schema.sql (523), Parcial (501) (495), Badge (436), @tanstack/react-query (353), Parcial (325) (323), public (322), getCorsHeaders (305), public.sales (283), vitest (244)
+- 33100 nós · 93807 arestas · 1570 comunidades · grafo do commit `10342343`
+- comunidades maiores: Card (981), Button (883), cn (820), schema.sql (516), Badge (507), Parcial (501) (495), getCorsHeaders (384), @tanstack/react-query (375), Parcial (325) (323), public (318), TabsTrigger (280), public.sales (266)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -678,8 +678,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (6)
 - scripts/check-migrations.mjs (6)
 - src/integrations/supabase/contracts.test.ts (6)
+- src/pages/GamifiedProfilePage.tsx (6)
 - src/pages/ImportExport.tsx (6)
-- src/services/biService.ts (6)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -861,6 +861,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `1034234` chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)
 - 2026-12-15 `42cdab9` fix(schema): schema.sql restaura numa base vazia (D075) (#1532)
 - 2026-12-15 `3a438fc` fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)
 - 2026-12-15 `6e87191` fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)
@@ -875,7 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `3a3bab1` fix(webhooks): entrega respeita a lista de dominios liberados (#1518)
 - 2026-12-15 `85ed74b` fix(multicanal): nao oferece provedor que a edge nao entrega (#1517)
 - 2026-12-15 `6a7a200` fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)
-- 2026-12-15 `c843d36` fix(duelo): mostra empate real em vez de pedir mais metas (#1515)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
