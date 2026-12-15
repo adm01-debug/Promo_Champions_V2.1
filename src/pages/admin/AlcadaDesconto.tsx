@@ -173,78 +173,22 @@ function LinhaFila({
   );
 }
 
-export default function AlcadaDesconto() {
-  const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
-
-  const { data: vendedores } = useSalespeople();
-  const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
-  const { data: historico } = useHistoricoAlcada(100);
-  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
-  const definir = useDefinirAlcada();
-  const encerrar = useEncerrarAlcada();
-  const decidir = useDecidirDesconto();
-
-  const [escopo, setEscopo] = useState<string>('geral');
-  const [percentual, setPercentual] = useState(String(PADRAO_DO_DONO));
-  const [inicio, setInicio] = useState(new Date().toISOString().slice(0, 10));
-  const [fim, setFim] = useState('');
-  const [motivo, setMotivo] = useState('');
-
-  const geral = useMemo(
-    () => (vigentes ?? []).filter(a => a.salesperson_id === null),
-    [vigentes]
-  );
-  const porVendedor = useMemo(
-    () => (vigentes ?? []).filter(a => a.salesperson_id !== null),
-    [vigentes]
-  );
-  const alcadaGeral = geral[0]?.percentual ?? PADRAO_DO_DONO;
-
-  const nomeVendedor = (id: string | null) =>
-    id ? (vendedores?.find(v => v.id === id)?.name ?? id) : 'Padrao geral';
-
-  const salvar = () => {
-    const valor = Number(percentual);
-    if (Number.isNaN(valor) || valor < 0 || valor > 100) return;
-    definir.mutate({
-      percentual: valor,
-      salespersonId: escopo === 'geral' ? null : escopo,
-      motivo: motivo || null,
-      vigenciaInicio: inicio || null,
-      vigenciaFim: fim || null,
-    });
-  };
-
+function FormularioAlcada({
+  estado,
+  vendedores,
+  salvando,
+  onSalvar,
+}: {
+  estado: EstadoFormulario;
+  vendedores: Array<{ id: string; name: string }> | undefined;
+  salvando: boolean;
+  onSalvar: () => void;
+}) {
+  const {
+    escopo, setEscopo, percentual, setPercentual,
+    inicio, setInicio, fim, setFim, motivo, setMotivo,
+  } = estado;
   return (
-    <div className="space-y-6 p-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <Percent className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Alcada de desconto</h1>
-          <p className="text-sm text-muted-foreground">
-            Padrao da empresa {pct(alcadaGeral)} · acima disso o orcamento trava e o
-            Coordenador Comercial decide em ate 2h uteis, sem teto e sem segunda
-            instancia.
-          </p>
-        </div>
-        {podeDecidir && (
-          <Badge variant="secondary" className="ml-auto gap-1">
-            <ShieldCheck className="h-3 w-3" /> voce decide a fila
-          </Badge>
-        )}
-      </header>
-
-      <Tabs defaultValue="parametros">
-        <TabsList>
-          <TabsTrigger value="parametros">Parametros</TabsTrigger>
-          <TabsTrigger value="fila">
-            Fila de aprovacao {(fila?.length ?? 0) > 0 ? `(${fila?.length})` : ''}
-          </TabsTrigger>
-          <TabsTrigger value="historico">Historico</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="parametros" className="space-y-4">
-          {podeDecidir && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Definir alcada</CardTitle>
@@ -316,6 +260,188 @@ export default function AlcadaDesconto() {
                 </div>
               </CardContent>
             </Card>
+  );
+}
+
+function useEstadoFormulario() {
+  const [escopo, setEscopo] = useState<string>('geral');
+  const [percentual, setPercentual] = useState(String(PADRAO_DO_DONO));
+  const [inicio, setInicio] = useState(new Date().toISOString().slice(0, 10));
+  const [fim, setFim] = useState('');
+  const [motivo, setMotivo] = useState('');
+  return {
+    escopo, setEscopo, percentual, setPercentual,
+    inicio, setInicio, fim, setFim, motivo, setMotivo,
+  };
+}
+
+type EstadoFormulario = ReturnType<typeof useEstadoFormulario>;
+
+function FormularioAlcada({
+  estado,
+  vendedores,
+  salvando,
+  onSalvar,
+}: {
+  estado: EstadoFormulario;
+  vendedores: Array<{ id: string; name: string }> | undefined;
+  salvando: boolean;
+  onSalvar: () => void;
+}) {
+  const {
+    escopo, setEscopo, percentual, setPercentual,
+    inicio, setInicio, fim, setFim, motivo, setMotivo,
+  } = estado;
+  return (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Definir alcada</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-3 sm:grid-cols-5">
+                <div>
+                  <Label>Vale para</Label>
+                  <Select value={escopo} onValueChange={setEscopo}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="geral">Padrao geral</SelectItem>
+                      {(vendedores ?? []).map(v => (
+                        <SelectItem key={v.id} value={v.id}>
+                          {v.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="percentual">Percentual maximo</Label>
+                  <Input
+                    id="percentual"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={0.5}
+                    value={percentual}
+                    onChange={e => setPercentual(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="inicio">A partir de</Label>
+                  <Input
+                    id="inicio"
+                    type="date"
+                    value={inicio}
+                    onChange={e => setInicio(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="fim">Ate (opcional)</Label>
+                  <Input
+                    id="fim"
+                    type="date"
+                    value={fim}
+                    onChange={e => setFim(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="motivo">Motivo</Label>
+                  <Input
+                    id="motivo"
+                    value={motivo}
+                    placeholder="Ex.: campanha de fim de ano"
+                    onChange={e => setMotivo(e.target.value)}
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <Button onClick={salvar} disabled={definir.isPending}>
+                    Salvar alcada
+                  </Button>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    A alcada anterior e encerrada no dia anterior, nunca apagada. Duas
+                    alcadas do mesmo escopo nao podem valer no mesmo periodo.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+  );
+}
+
+export default function AlcadaDesconto() {
+  const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
+
+  const { data: vendedores } = useSalespeople();
+  const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
+  const { data: historico } = useHistoricoAlcada(100);
+  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
+  const definir = useDefinirAlcada();
+  const encerrar = useEncerrarAlcada();
+  const decidir = useDecidirDesconto();
+
+  const formulario = useEstadoFormulario();
+  const { escopo, percentual, inicio, fim, motivo } = formulario;
+
+  const geral = useMemo(
+    () => (vigentes ?? []).filter(a => a.salesperson_id === null),
+    [vigentes]
+  );
+  const porVendedor = useMemo(
+    () => (vigentes ?? []).filter(a => a.salesperson_id !== null),
+    [vigentes]
+  );
+  const alcadaGeral = geral[0]?.percentual ?? PADRAO_DO_DONO;
+
+  const nomeVendedor = (id: string | null) =>
+    id ? (vendedores?.find(v => v.id === id)?.name ?? id) : 'Padrao geral';
+
+  const salvar = () => {
+    const valor = Number(percentual);
+    if (Number.isNaN(valor) || valor < 0 || valor > 100) return;
+    definir.mutate({
+      percentual: valor,
+      salespersonId: escopo === 'geral' ? null : escopo,
+      motivo: motivo || null,
+      vigenciaInicio: inicio || null,
+      vigenciaFim: fim || null,
+    });
+  };
+
+  return (
+    <div className="space-y-6 p-6">
+      <header className="flex flex-wrap items-center gap-3">
+        <Percent className="h-6 w-6 text-primary" />
+        <div>
+          <h1 className="text-2xl font-semibold">Alcada de desconto</h1>
+          <p className="text-sm text-muted-foreground">
+            Padrao da empresa {pct(alcadaGeral)} · acima disso o orcamento trava e o
+            Coordenador Comercial decide em ate 2h uteis, sem teto e sem segunda
+            instancia.
+          </p>
+        </div>
+        {podeDecidir && (
+          <Badge variant="secondary" className="ml-auto gap-1">
+            <ShieldCheck className="h-3 w-3" /> voce decide a fila
+          </Badge>
+        )}
+      </header>
+
+      <Tabs defaultValue="parametros">
+        <TabsList>
+          <TabsTrigger value="parametros">Parametros</TabsTrigger>
+          <TabsTrigger value="fila">
+            Fila de aprovacao {(fila?.length ?? 0) > 0 ? `(${fila?.length})` : ''}
+          </TabsTrigger>
+          <TabsTrigger value="historico">Historico</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="parametros" className="space-y-4">
+          {podeDecidir && (
+            <FormularioAlcada
+              estado={formulario}
+              vendedores={vendedores}
+              salvando={definir.isPending}
+              onSalvar={salvar}
+            />
           )}
 
           <Card>
