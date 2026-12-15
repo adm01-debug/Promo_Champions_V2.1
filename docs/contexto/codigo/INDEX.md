@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `78d51f06a07fd0deca4ce1e78a57ec675db0576f` (2026-12-15T14:46:39-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6a7925d9b30c52af240bf0c3ac511e657156e156` (2026-12-15T14:56:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -662,7 +662,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33387 nós · 94838 arestas · 1584 comunidades · grafo do commit `78d51f06`
+- 33387 nós · 94838 arestas · 1584 comunidades · grafo do commit `6a7925d9`
 - comunidades maiores: schema.sql (1490), Card (1005), Button (931), public.sales (669), Badge (555), Parcial (501) (496), cn (413), getCorsHeaders (404), Índice (395), sonner (350), Parcial (325) (324), PageTransition (303)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -676,8 +676,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/automation.config.json (9)
 - .github/workflows/pr-checks.yml (8)
 - scripts/run-sql-tests.sh (8)
+- supabase/schema.sql (8)
 - .github/workflows/qa-exhaustive.yml (7)
-- supabase/schema.sql (7)
 - .github/workflows/deploy.yml (6)
 - CHANGELOG.md (6)
 - scripts/check-migrations.mjs (6)
@@ -864,6 +864,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `6a7925d` fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)
 - 2026-12-15 `78d51f0` feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)
 - 2026-12-15 `183d9c4` feat(cadencias): versao, historico append-only e regras de parada (#1504)
 - 2026-12-15 `64d6a43` fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)
@@ -878,7 +879,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `6e87191` fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)
 - 2026-12-15 `96b93a0` fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)
 - 2026-12-15 `5315861` fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)
-- 2026-12-15 `21c33fe` fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

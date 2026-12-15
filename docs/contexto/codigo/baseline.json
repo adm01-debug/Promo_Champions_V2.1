@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "78d51f06a07fd0deca4ce1e78a57ec675db0576f",
+  "commit": "6a7925d9b30c52af240bf0c3ac511e657156e156",
   "branch": "main",
-  "data_commit": "2026-12-15T14:46:39-03:00",
+  "data_commit": "2026-12-15T14:56:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6a7925d",
+    "data": "2026-12-15",
+    "assunto": "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)"
+   },
    {
     "sha": "78d51f0",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "c843d36",
     "data": "2026-12-15",
     "assunto": "fix(duelo): mostra empate real em vez de pedir mais metas (#1515)"
-   },
-   {
-    "sha": "1dd0682",
-    "data": "2026-12-15",
-    "assunto": "fix(voz): mostra em portugues o motivo real da recusa do ditado (#1514)"
    }
   ],
   "arquivos_mudados_7d": 967,
@@ -230,11 +230,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 7
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 8
    },
    {
-    "arquivo": "supabase/schema.sql",
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 7
    },
    {

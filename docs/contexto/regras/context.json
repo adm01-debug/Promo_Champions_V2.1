@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "78d51f06a07fd0deca4ce1e78a57ec675db0576f",
+  "sha": "6a7925d9b30c52af240bf0c3ac511e657156e156",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 17:52 UTC",
+  "generated_at": "2026-12-15 18:41 UTC",
   "files_total": 4737,
   "code_files": 4311,
   "code_lines": 608908
@@ -366668,10 +366668,19 @@
   }
  },
  "git": {
-  "sha": "78d51f06a07fd0deca4ce1e78a57ec675db0576f",
+  "sha": "6a7925d9b30c52af240bf0c3ac511e657156e156",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6a7925d",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "78d51f0",
     "date": "2026-12-15",
@@ -367081,21 +367090,12 @@
     "files": [
      "docs/auditoria/atualizacao-2026-12-14/descartes-auditados.md"
     ]
-   },
-   {
-    "sha": "ecc36c9",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)",
-    "files": [
-     "docs/integracoes/outbox-kit-champions.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    4
+    5
    ],
    [
     "src/integrations/supabase/types.ts",

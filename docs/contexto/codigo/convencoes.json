@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)",
    "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)",
    "feat(cadencias): versao, historico append-only e regras de parada (#1504)",
    "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)",
-   "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)",
-   "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)"
+   "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
