@@ -60,7 +60,11 @@ function LinhaFila({
   salvando,
 }: {
   linha: FilaDescontoLinha;
-  onDecidir: (decisao: 'approved' | 'rejected', percentual: number, comentario: string) => void;
+  onDecidir: (
+    decisao: 'approved' | 'rejected',
+    percentual: number,
+    comentario: string
+  ) => void;
   salvando: boolean;
 }) {
   const [concedido, setConcedido] = useState(
@@ -95,7 +99,8 @@ function LinhaFila({
               variant={Number(linha.horas_restantes) <= 1 ? 'destructive' : 'secondary'}
               className="gap-1"
             >
-              <Clock className="h-3 w-3" /> {Number(linha.horas_restantes).toFixed(1)}h restantes
+              <Clock className="h-3 w-3" /> {Number(linha.horas_restantes).toFixed(1)}h
+              restantes
             </Badge>
           )}
           {!pendente && <Badge>{linha.status}</Badge>}
@@ -201,7 +206,10 @@ export default function AlcadaDesconto() {
   const [fim, setFim] = useState('');
   const [motivo, setMotivo] = useState('');
 
-  const geral = useMemo(() => (vigentes ?? []).filter(a => a.salesperson_id === null), [vigentes]);
+  const geral = useMemo(
+    () => (vigentes ?? []).filter(a => a.salesperson_id === null),
+    [vigentes]
+  );
   const porVendedor = useMemo(
     () => (vigentes ?? []).filter(a => a.salesperson_id !== null),
     [vigentes]
@@ -231,7 +239,8 @@ export default function AlcadaDesconto() {
           <h1 className="text-2xl font-semibold">Alcada de desconto</h1>
           <p className="text-sm text-muted-foreground">
             Padrao da empresa {pct(alcadaGeral)} · acima disso o orcamento trava e o
-            Coordenador Comercial decide em ate 2h uteis, sem teto e sem segunda instancia.
+            Coordenador Comercial decide em ate 2h uteis, sem teto e sem segunda
+            instancia.
           </p>
         </div>
         {podeDecidir && (
@@ -296,7 +305,12 @@ export default function AlcadaDesconto() {
                 </div>
                 <div>
                   <Label htmlFor="fim">Ate (opcional)</Label>
-                  <Input id="fim" type="date" value={fim} onChange={e => setFim(e.target.value)} />
+                  <Input
+                    id="fim"
+                    type="date"
+                    value={fim}
+                    onChange={e => setFim(e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="motivo">Motivo</Label>
@@ -325,10 +339,13 @@ export default function AlcadaDesconto() {
               <CardTitle className="text-base">Alcadas em vigor</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {carregandoAlcadas && <p className="text-sm text-muted-foreground">Carregando…</p>}
+              {carregandoAlcadas && (
+                <p className="text-sm text-muted-foreground">Carregando…</p>
+              )}
               {!carregandoAlcadas && (vigentes ?? []).length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Nenhum parametro gravado ainda: vale o padrao do dono, {PADRAO_DO_DONO}%.
+                  Nenhum parametro gravado ainda: vale o padrao do dono, {PADRAO_DO_DONO}
+                  %.
                 </p>
               )}
               {(vigentes ?? []).map(linha => (
@@ -424,7 +441,10 @@ export default function AlcadaDesconto() {
                 <p className="text-sm text-muted-foreground">Sem mudancas registradas.</p>
               )}
               {(historico ?? []).map(h => (
-                <div key={h.id} className="flex flex-wrap items-center gap-3 border-b pb-2 text-sm">
+                <div
+                  key={h.id}
+                  className="flex flex-wrap items-center gap-3 border-b pb-2 text-sm"
+                >
                   <Badge variant="secondary">{h.acao}</Badge>
                   <span className="font-medium">{h.vendedor}</span>
                   <span>
@@ -434,7 +454,9 @@ export default function AlcadaDesconto() {
                     {new Date(h.registrado_em).toLocaleString('pt-BR')}
                     {h.ator ? ` · ${h.ator}` : ''}
                   </span>
-                  {h.motivo && <span className="text-muted-foreground">· {h.motivo}</span>}
+                  {h.motivo && (
+                    <span className="text-muted-foreground">· {h.motivo}</span>
+                  )}
                 </div>
               ))}
             </CardContent>

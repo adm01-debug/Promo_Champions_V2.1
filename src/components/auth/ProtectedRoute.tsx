@@ -24,8 +24,12 @@ export function ProtectedRoute({
   fallbackPath = '/acesso-negado',
 }: ProtectedRouteProps) {
   const { user, isLoading: isAuthLoading } = useAuth();
-  const { currentUserRole, isLoadingCurrentRole, isAdminOrManager, canApproveCommercialDiscount } =
-    useUserRoles();
+  const {
+    currentUserRole,
+    isLoadingCurrentRole,
+    isAdminOrManager,
+    canApproveCommercialDiscount,
+  } = useUserRoles();
   const location = useLocation();
   // 2FA obrigatorio por organizacao (docs/SECURITY.md:17). Com a flag
   // `security.mfa_enforced` desligada — o estado de hoje — este hook nao faz

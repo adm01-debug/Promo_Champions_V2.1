@@ -203,7 +203,10 @@ export function useSolicitarDesconto() {
         p_valor_original: input.valorOriginal ?? undefined,
       });
       if (error) throw error;
-      return data as unknown as { status: string; request_id?: string } & AvaliacaoDesconto;
+      return data as unknown as {
+        status: string;
+        request_id?: string;
+      } & AvaliacaoDesconto;
     },
     onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['alcada-desconto'] });
