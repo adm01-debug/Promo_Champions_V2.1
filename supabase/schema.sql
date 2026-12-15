@@ -49,7 +49,6 @@ DO $$ BEGIN
   CREATE TYPE public.activity_outcome AS ENUM ('connected', 'no_answer', 'scheduled', 'voicemail', 'busy', 'callback', 'not_interested', 'qualified', 'bad_timing', 'wrong_person', 'unsubscribed');
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
-ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'coordenador_comercial';
 DO $$ BEGIN
   CREATE TYPE public.activity_type AS ENUM ('call', 'email', 'meeting', 'linkedin', 'whatsapp', 'other', 'note');
 EXCEPTION WHEN duplicate_object THEN null;
@@ -58,6 +57,7 @@ DO $$ BEGIN
   CREATE TYPE public.app_role AS ENUM ('admin', 'manager', 'salesperson');
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
+ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'coordenador_comercial';
 DO $$ BEGIN
   CREATE TYPE public.cadence_type AS ENUM ('prospecting', 'quote_followup');
 EXCEPTION WHEN duplicate_object THEN null;
