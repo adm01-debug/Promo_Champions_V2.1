@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6a7925d9b30c52af240bf0c3ac511e657156e156",
+  "sha": "75371ba77b8b58b3c0bbed5483b3416c06bb78f1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 18:41 UTC",
-  "files_total": 4737,
-  "code_files": 4311,
-  "code_lines": 608908
+  "generated_at": "2026-12-15 19:38 UTC",
+  "files_total": 4738,
+  "code_files": 4312,
+  "code_lines": 609024
  },
  "version": "1.3.2",
- "facts_hash": "217c535b730545f5",
+ "facts_hash": "e0fc0e4e4f5dd136",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -449,7 +449,7 @@
   "languages": {
    ".tsx": 1725,
    ".ts": 1541,
-   ".sql": 946,
+   ".sql": 947,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -54644,7 +54644,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"bitrix24_sync_logs\", \"c\":\"created_at\"}, {\"t\":\"email_tracking_events\", \"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"quote_sync_inbound_log\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"creat …",
+    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"created_at\"} ]'::jsonb; rec jsonb; n bigint; total bigint := 0; per_table jsonb := '{}'::jsonb; cutoff timestamptz := now() - make_interval(days => _r …",
     "raises": [
      "refusing to purge with retention < 7 days (got %)"
     ],
@@ -73539,6 +73539,12 @@
     "schedule": "* * * * *",
     "body": "SELECT public.trigger_internal_edge_job(",
     "src": "supabase/migrations/20261221020000_cron_sales_dispatch_fila_finance.sql"
+   },
+   {
+    "job": "<nome>",
+    "schedule": "<horario>",
+    "body": "<comando>",
+    "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
    }
   ],
   "views": {
@@ -74611,6 +74617,7 @@
    "supabase/migrations/20261230130000_politica_frete_e_prazo.sql",
    "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
    "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
+   "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -86237,6 +86244,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "purge_old_telemetry",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "purge_old_telemetry",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
    },
    {
     "kind": "grant",
@@ -123810,7 +123833,7 @@
   {
    "module": "src/lib",
    "files": 156,
-   "lines": 16847,
+   "lines": 16849,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -123985,7 +124008,7 @@
   {
    "module": "src/pages",
    "files": 238,
-   "lines": 55322,
+   "lines": 55320,
    "tables": [
     "achievements",
     "activities",
@@ -124782,8 +124805,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 903,
-   "lines": 82925,
+   "files": 904,
+   "lines": 83041,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -189827,6 +189850,10 @@
    {
     "file": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
     "line": "interval '1 day') AS d"
+   },
+   {
+    "file": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
+    "line": "-- purge-quote-sync-inbound-log-30d 15 3 * * * DELETE FROM public.quote_sync_inbound_log WHERE received_at < now() - interval '30 days';"
    }
   ],
   "percents": [
@@ -228038,7 +228065,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"bitrix24_sync_logs\", \"c\":\"created_at\"}, {\"t\":\"email_tracking_events\", \"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"quote_sync_inbound_log\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"creat …",
+    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"created_at\"} ]'::jsonb; rec jsonb; n bigint; total bigint := 0; per_table jsonb := '{}'::jsonb; cutoff timestamptz := now() - make_interval(days => _r …",
     "raises": [
      "refusing to purge with retention < 7 days (got %)"
     ],
@@ -245908,6 +245935,7 @@
    "supabase/migrations/20261230130000_politica_frete_e_prazo.sql",
    "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
    "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
+   "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -257553,6 +257581,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "purge_old_telemetry",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "purge_old_telemetry",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql"
    },
    {
     "kind": "grant",
@@ -328770,7 +328814,7 @@
   },
   "src/lib/cadenciaHorasUteis.ts": {
    "path": "src/lib/cadenciaHorasUteis.ts",
-   "lines": 91,
+   "lines": 93,
    "exports": [
     "type PrioridadeFollowUp",
     "const PRIORIDADES_FOLLOW_UP",
@@ -333595,7 +333639,7 @@
   },
   "src/pages/Cadencias.tsx": {
    "path": "src/pages/Cadencias.tsx",
-   "lines": 621,
+   "lines": 619,
    "exports": [
     "function Cadencias"
    ],
@@ -364298,6 +364342,14 @@
    "lines": 279,
    "uses_service_role": true
   },
+  "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql": {
+   "path": "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
+   "lines": 116,
+   "temporal": [
+    "-- purge-quote-sync-inbound-log-30d 15 3 * * * DELETE FROM public.quote_sync_inbound_log WHERE received_at < now() - interval '30 days';"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -366668,10 +366720,28 @@
   }
  },
  "git": {
-  "sha": "6a7925d9b30c52af240bf0c3ac511e657156e156",
+  "sha": "75371ba77b8b58b3c0bbed5483b3416c06bb78f1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "75371ba",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)",
+    "files": [
+     ".prettierignore",
+     "docs/DATA_RETENTION.md",
+     "inventario/estado/rotas.json",
+     "src/components/cadences/ArchiveCadenceDialog.tsx",
+     "src/lib/cadenciaHorasUteis.ts",
+     "src/pages/Cadencias.tsx",
+     "supabase/functions/analyze-win-loss/index.ts",
+     "supabase/functions/process-cadence-tasks/index.ts",
+     "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "6a7925d",
     "date": "2026-12-15",
@@ -367081,25 +367151,40 @@
      "scripts/input-validation-lint-allowlist.txt",
      "supabase/functions/webauthn/index.ts"
     ]
-   },
-   {
-    "sha": "6062272",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)",
-    "files": [
-     "docs/auditoria/atualizacao-2026-12-14/descartes-auditados.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    5
+    6
+   ],
+   [
+    "supabase/functions/analyze-win-loss/index.ts",
+    3
    ],
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    "inventario/estado/rotas.json",
+    2
+   ],
+   [
+    "src/components/cadences/ArchiveCadenceDialog.tsx",
+    2
+   ],
+   [
+    "src/lib/cadenciaHorasUteis.ts",
+    2
+   ],
+   [
+    "src/pages/Cadencias.tsx",
+    2
+   ],
+   [
+    "supabase/functions/process-cadence-tasks/index.ts",
+    2
    ],
    [
     "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -367111,10 +367196,6 @@
    ],
    [
     "supabase/functions/analyze-win-loss/decide-caller.test.ts",
-    2
-   ],
-   [
-    "supabase/functions/analyze-win-loss/index.ts",
     2
    ],
    [
@@ -367152,26 +367233,6 @@
    [
     "src/pages/AssinaturaDigital.tsx",
     2
-   ],
-   [
-    "src/pages/MetasAtividades.tsx",
-    2
-   ],
-   [
-    "supabase/functions/publish-client-to-singu/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/receive-catalog-sync/index.ts",
-    2
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "graphify-out/manifest.json",
-    1
    ]
   ]
  }

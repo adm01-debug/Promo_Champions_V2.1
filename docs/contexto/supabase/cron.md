@@ -5,12 +5,10 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | id | nome | schedule | ativo | database | usuário | comando |
 |---|---|---|---|---|---|---|
 | 1 | weekly-league-reset | `0 0 * * 1` | sim | postgres | postgres | `SELECT public.process_weekly_league_reset()` |
-| 4 | purge-quote-sync-inbound-log-30d | `15 3 * * *` | sim | postgres | postgres | `DELETE FROM public.quote_sync_inbound_log WHERE received_at < now() - interval '30 days';` |
 | 6 | cleanup-webhook-dedupe | `0 */6 * * *` | sim | postgres | postgres | `SELECT public.fn_cleanup_webhook_dedupe();` |
 | 7 | cleanup-stale-logs-daily | `15 3 * * *` | sim | postgres | postgres | ` SELECT public.fn_cleanup_stale_logs(90); ` |
 | 8 | purge-telemetry-retention-daily | `30 3 * * *` | sim | postgres | postgres | `SELECT public.purge_telemetry_retention();` |
 | 9 | reset-pg-stat-statements-weekly | `0 4 * * 1` | sim | postgres | postgres | `SELECT public.reset_pg_stat_statements_weekly();` |
-| 10 | enforce-telemetry-retention-daily | `30 3 * * *` | sim | postgres | postgres | `SELECT public.enforce_telemetry_retention();` |
 | 11 | gc-call-recording-ingest-jobs | `15 3 * * *` | sim | postgres | postgres | ` SELECT public.fn_gc_call_recording_ingest_jobs(); ` |
 | 12 | campaign-health-alert-30min | `*/30 * * * *` | sim | postgres | postgres | `SELECT public.trigger_campaign_health_alert();` |
 | 13 | capture-rollback-snapshot-5min | `0-59/5 * * * *` | sim | postgres | postgres | `SELECT public.admin_capture_rollback_snapshot()` |
@@ -28,7 +26,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 41 | wal-health-alert-5min | `3-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('wal-health-alert');` |
 | 42 | winloss-webhook-health-monitor-15min | `3-59/15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-health-monitor');` |
 | 44 | webvitals-regression-alert-daily | `15 11 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('webvitals-regression-alert');` |
-| 45 | data-retention-purge-daily | `45 3 * * *` | sim | postgres | postgres | `SELECT public.fn_apply_data_retention();` |
 | 46 | rotate-daily-challenges-daily | `10 3 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('rotate-daily-challenges');` |
 | 47 | weekly-matchmaking | `1 0 * * 1` | sim | postgres | postgres | `SELECT public.match_weekly_players()` |
 | 49 | weekly-matchups-resolution | `5 0 * * 1` | sim | postgres | postgres | `SELECT public.resolve_weekly_matchups()` |

@@ -904,3 +904,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261230120200 | [cadencias_correcoes_revisao](migrations/20261230120200_cadencias_correcoes_revisao.sql) | 35 |
 | 20261230120400 | [cadencias_motor_regras_e_exclusao](migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql) | 42 |
 | 20261230120500 | [cadencias_reexame_duro](migrations/20261230120500_cadencias_reexame_duro.sql) | 19 |
+| 20261230130000 | [politica_frete_e_prazo](migrations/20261230130000_politica_frete_e_prazo.sql) | 74 |
+| 20261230140000 | [prazo_dias_uteis_e_pontualidade](migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql) | 38 |
+| 20261230150000 | [politica_frete_prazo_correcoes_revisao](migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql) | 62 |
+| 20261230160000 | [auditoria_guardada_para_sempre](migrations/20261230160000_auditoria_guardada_para_sempre.sql) | 4 |

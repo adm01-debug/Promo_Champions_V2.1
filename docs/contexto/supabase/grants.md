@@ -106,6 +106,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.cadence_versions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.cadences | authenticated | INSERT, SELECT, UPDATE |
 | public.cadences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.calendario_feriado | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.calendario_feriado | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.call_coaching_scorecards | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.call_coaching_scorecards | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.call_conversation_metrics | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -188,6 +190,18 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.collectible_badges | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.combo_tracking | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.combo_tracking | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_excecao | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_excecao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_excecao_historico | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_excecao_historico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_periodo_pico | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_periodo_pico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_politica | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_politica | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_politica_avaliacao | authenticated | DELETE, SELECT, UPDATE |
+| public.comercial_politica_avaliacao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_politica_versao | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.comercial_politica_versao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.commercial_approval_requests | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.commercial_approval_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.commission_bonus_awards | authenticated | DELETE, INSERT, SELECT, UPDATE |

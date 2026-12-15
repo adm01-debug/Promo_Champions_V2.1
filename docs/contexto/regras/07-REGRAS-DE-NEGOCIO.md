@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a7925d9b3` · branch `main` · 2026-12-15 18:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `75371ba77b` · branch `main` · 2026-12-15 19:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4109,7 +4109,7 @@ _nenhum item encontrado_
 | `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `(nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
-| … +202 linhas — lista completa em `context.json` | |
+| … +203 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

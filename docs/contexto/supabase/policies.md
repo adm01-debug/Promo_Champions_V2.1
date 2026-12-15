@@ -112,6 +112,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.cadences | Authenticated users can read cadences | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.cadences | Quem gere cadencias atualiza cadences | UPDATE | PERMISSIVE | authenticated | `pode_gerir_cadencias(auth.uid())` | `pode_gerir_cadencias(auth.uid())` |
 | public.cadences | Quem gere cadencias insere cadences | INSERT | PERMISSIVE | authenticated |  | `pode_gerir_cadencias(auth.uid())` |
+| public.calendario_feriado | calendario_feriado_select | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.calendario_feriado | calendario_feriado_write | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.call_coaching_scorecards | Dono ou gestor veem scorecard de coaching da ligacao | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.call_coaching_scorecards | ccs_write_admin_manager | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.call_conversation_metrics | Dono ou gestor veem metricas de conversa da ligacao | SELECT | PERMISSIVE | authenticated | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM call_recordings cr   WHERE ((cr.id = call_conversation_metrics.recording_id) AND (cr.salesperson_id = get_current_salesperson_id())))))` |  |
@@ -213,6 +215,20 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.combo_tracking | Anyone can read combo_tracking | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.combo_tracking | Users can insert own combo_tracking | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1))` |
 | public.combo_tracking | Users can update own combo_tracking | UPDATE | PERMISSIVE | authenticated | `(salesperson_id = ( SELECT s.id    FROM salespeople s   WHERE (s.auth_user_id = auth.uid())  LIMIT 1))` | `(salesperson_id = ( SELECT s.id    FROM salespeople s   WHERE (s.auth_user_id = auth.uid())  LIMIT 1))` |
+| public.comercial_excecao | comercial_excecao_insert | INSERT | PERMISSIVE | authenticated |  | `((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))` |
+| public.comercial_excecao | comercial_excecao_select | SELECT | PERMISSIVE | authenticated | `((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))` |  |
+| public.comercial_excecao | comercial_excecao_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
+| public.comercial_excecao_historico | comercial_excecao_historico_select | SELECT | PERMISSIVE | authenticated | `(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1    FROM comercial_excecao e   WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))` |  |
+| public.comercial_periodo_pico | comercial_pico_insert | INSERT | PERMISSIVE | authenticated |  | `pode_gerir_politica_comercial(auth.uid())` |
+| public.comercial_periodo_pico | comercial_pico_select | SELECT | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` |  |
+| public.comercial_periodo_pico | comercial_pico_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
+| public.comercial_politica | comercial_politica_insert | INSERT | PERMISSIVE | authenticated |  | `pode_gerir_politica_comercial(auth.uid())` |
+| public.comercial_politica | comercial_politica_select | SELECT | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` |  |
+| public.comercial_politica | comercial_politica_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
+| public.comercial_politica_avaliacao | comercial_avaliacao_select | SELECT | PERMISSIVE | authenticated | `((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))` |  |
+| public.comercial_politica_versao | comercial_versao_insert | INSERT | PERMISSIVE | authenticated |  | `pode_gerir_politica_comercial(auth.uid())` |
+| public.comercial_politica_versao | comercial_versao_select | SELECT | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` |  |
+| public.comercial_politica_versao | comercial_versao_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
 | public.commercial_approval_requests | Only admins and managers can update approval requests | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.commercial_approval_requests | Users can create approval requests | INSERT | PERMISSIVE | authenticated |  | `(auth.uid() = requester_id)` |
 | public.commercial_approval_requests | Users can view their own approval requests | SELECT | PERMISSIVE | authenticated | `((auth.uid() = requester_id) OR is_admin_or_manager(auth.uid()))` |  |

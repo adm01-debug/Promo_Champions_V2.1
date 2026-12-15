@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a7925d9b30c52af240bf0c3ac511e657156e156",
+  "commit": "75371ba77b8b58b3c0bbed5483b3416c06bb78f1",
   "branch": "main",
-  "data_commit": "2026-12-15T14:56:14-03:00",
+  "data_commit": "2026-12-15T15:03:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "75371ba",
+    "data": "2026-12-15",
+    "assunto": "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)"
+   },
    {
     "sha": "6a7925d",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "6a7a200",
     "data": "2026-12-15",
     "assunto": "fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)"
-   },
-   {
-    "sha": "c843d36",
-    "data": "2026-12-15",
-    "assunto": "fix(duelo): mostra empate real em vez de pedir mais metas (#1515)"
    }
   ],
-  "arquivos_mudados_7d": 967,
+  "arquivos_mudados_7d": 970,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -222,15 +222,15 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 9
+   },
+   {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 8
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/schema.sql",
     "mudancas": 8
    },
    {
@@ -274,6 +274,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/process-cadence-tasks/index.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 5
    },
@@ -286,15 +290,11 @@
     "mudancas": 5
    },
    {
+    "arquivo": "inventario/estado/rotas.json",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/VendedorDashboard.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/admin/AdminComercial.tsx",
     "mudancas": 5
    }
   ],
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4732,
+  "arquivos_total": 4733,
   "arquivos_codigo": 3365,
   "linhas_codigo": 548463,
   "rotas": 185,
@@ -326,7 +326,7 @@
   "hooks": 579,
   "edge_functions": 188,
   "tabelas": 440,
-  "migrations": 903,
+  "migrations": 904,
   "cron_jobs": 70,
   "testes": 653,
   "workflows": 32,
@@ -672,7 +672,7 @@
   },
   "src/lib": {
    "arquivos": 156,
-   "linhas": 16847
+   "linhas": 16849
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 238,
-   "linhas": 55322
+   "linhas": 55320
   },
   "src/routes": {
    "arquivos": 5,

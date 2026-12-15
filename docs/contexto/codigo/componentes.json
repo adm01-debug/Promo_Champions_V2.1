@@ -20694,7 +20694,7 @@
     "Cadencias"
    ],
    "export_default": "Cadencias",
-   "linhas": 621,
+   "linhas": 619,
    "dominio": "pages",
    "hooks_locais": [
     "useArchiveCadence",

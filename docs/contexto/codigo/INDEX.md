@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6a7925d9b30c52af240bf0c3ac511e657156e156` (2026-12-15T14:56:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `75371ba77b8b58b3c0bbed5483b3416c06bb78f1` (2026-12-15T15:03:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3267), SQL (946), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3267), SQL (947), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4732 |
+| arquivos_total | 4733 |
 | arquivos_codigo | 3365 |
 | linhas_codigo | 548463 |
 | rotas | 185 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 579 |
 | edge_functions | 188 |
 | tabelas | 440 |
-| migrations | 903 |
+| migrations | 904 |
 | cron_jobs | 70 |
 | testes | 653 |
 | workflows | 32 |
@@ -662,8 +662,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33387 nós · 94838 arestas · 1584 comunidades · grafo do commit `6a7925d9`
-- comunidades maiores: schema.sql (1490), Card (1005), Button (931), public.sales (669), Badge (555), Parcial (501) (496), cn (413), getCorsHeaders (404), Índice (395), sonner (350), Parcial (325) (324), PageTransition (303)
+- 33388 nós · 94842 arestas · 1552 comunidades · grafo do commit `75371ba7`
+- comunidades maiores: schema.sql (562), Card (549), Parcial (501) (495), CardContent (457), react (445), Badge (439), DialogContent (408), Button (365), TableRow (361), getCorsHeaders (348), Parcial (325) (323), @tanstack/react-query (321)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -674,9 +674,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (23)
 - deno.lock (18)
 - scripts/automation.config.json (9)
+- supabase/schema.sql (9)
 - .github/workflows/pr-checks.yml (8)
 - scripts/run-sql-tests.sh (8)
-- supabase/schema.sql (8)
 - .github/workflows/qa-exhaustive.yml (7)
 - .github/workflows/deploy.yml (6)
 - CHANGELOG.md (6)
@@ -812,7 +812,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/AUTH_CONFIG.md` — Checklist — Configuração server-side do Supabase Auth (56 linhas)
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Promo_Champions_V2.1 (176 linhas)
 - `docs/DATA_DICTIONARY.md` — Dicionário de Dados — Promo Champions V2.1 (7105 linhas)
-- `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (90 linhas)
+- `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (95 linhas)
 - `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (230 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
 - `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (415 linhas)
@@ -864,6 +864,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `75371ba` fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)
 - 2026-12-15 `6a7925d` fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)
 - 2026-12-15 `78d51f0` feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)
 - 2026-12-15 `183d9c4` feat(cadencias): versao, historico append-only e regras de parada (#1504)
@@ -878,7 +879,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `3a438fc` fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)
 - 2026-12-15 `6e87191` fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)
 - 2026-12-15 `96b93a0` fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)
-- 2026-12-15 `5315861` fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

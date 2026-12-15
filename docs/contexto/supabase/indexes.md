@@ -169,6 +169,8 @@ Uso e tamanho em `stats.md`.
 | public.cadence_versions | idx_cadence_versions_cadence | btree | cadence_id, created_at | não | sim |  |
 | public.cadences | cadences_pkey | btree | id | sim | sim |  |
 | public.cadences | idx_cadences_type | btree | cadence_type | não | sim |  |
+| public.calendario_feriado | calendario_feriado_pkey | btree | id | sim | sim |  |
+| public.calendario_feriado | uq_calendario_feriado_dia | btree | data | sim | sim |  |
 | public.call_coaching_scorecards | call_coaching_scorecards_pkey | btree | id | sim | sim |  |
 | public.call_coaching_scorecards | call_coaching_scorecards_recording_id_key | btree | recording_id | sim | sim |  |
 | public.call_coaching_scorecards | idx_ccs_recording | btree | recording_id | não | sim |  |
@@ -302,6 +304,16 @@ Uso e tamanho em `stats.md`.
 | public.combo_tracking | combo_tracking_pkey | btree | id | sim | sim |  |
 | public.combo_tracking | combo_tracking_salesperson_id_combo_date_key | btree | salesperson_id, combo_date | sim | sim |  |
 | public.combo_tracking | idx_combo_tracking_salesperson_id | btree | salesperson_id | não | sim |  |
+| public.comercial_excecao | comercial_excecao_pkey | btree | id | sim | sim |  |
+| public.comercial_excecao_historico | comercial_excecao_historico_pkey | btree | id | sim | sim |  |
+| public.comercial_excecao_historico | idx_comercial_excecao_historico | btree | excecao_id, em | não | sim |  |
+| public.comercial_periodo_pico | comercial_periodo_pico_pkey | btree | id | sim | sim |  |
+| public.comercial_politica | comercial_politica_pkey | btree | id | sim | sim |  |
+| public.comercial_politica | comercial_politica_tipo_nome_key | btree | tipo, nome | sim | sim |  |
+| public.comercial_politica_avaliacao | comercial_politica_avaliacao_pkey | btree | id | sim | sim |  |
+| public.comercial_politica_avaliacao | idx_comercial_avaliacao_ref | btree | tipo, referencia_id, created_at | não | sim |  |
+| public.comercial_politica_versao | comercial_politica_versao_pkey | btree | id | sim | sim |  |
+| public.comercial_politica_versao | comercial_politica_versao_politica_id_numero_key | btree | politica_id, numero | sim | sim |  |
 | public.commercial_approval_requests | commercial_approval_requests_pkey | btree | id | sim | sim |  |
 | public.commercial_approval_requests | idx_commercial_approval_requests_approver_id | btree | approver_id | não | sim |  |
 | public.commercial_approval_requests | idx_commercial_approval_requests_requester_id | btree | requester_id | não | sim |  |

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)",
    "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)",
    "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)",
    "feat(cadencias): versao, historico append-only e regras de parada (#1504)",
-   "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)",
-   "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)"
+   "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

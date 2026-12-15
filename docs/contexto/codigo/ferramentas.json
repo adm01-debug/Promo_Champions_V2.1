@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (3267)",
-   "SQL (946)",
+   "SQL (947)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -1329,7 +1329,7 @@
   {
    "arquivo": "docs/DATA_RETENTION.md",
    "titulo": "DATA RETENTION — Política de retenção e purge",
-   "linhas": 90
+   "linhas": 95
   },
   {
    "arquivo": "docs/DEAD_TABLES.md",

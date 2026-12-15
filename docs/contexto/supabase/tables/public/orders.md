@@ -39,6 +39,10 @@
 | 18 | `credit_max_installments` | `integer` | sim |  |  |  |
 | 19 | `credit_notes` | `text` | sim |  |  |  |
 | 20 | `credit_decided_at` | `timestamp with time zone` | sim |  |  |  |
+| 21 | `prazo_prometido` | `date` | sim |  |  |  |
+| 22 | `inicio_contagem` | `date` | sim |  |  |  |
+| 23 | `prioridade_producao` | `text` | sim |  |  |  |
+| 24 | `prazo_avaliacao_id` | `uuid` | sim |  |  |  |
 
 
 ## Constraints
@@ -49,6 +53,7 @@
 | orders_credit_status_check | CHECK | `CHECK (credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text]))` |  |  | sim |
 | orders_order_number_key | UNIQUE | `UNIQUE (order_number)` |  |  | sim |
 | orders_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| orders_prazo_avaliacao_id_fkey | FOREIGN KEY | `FOREIGN KEY (prazo_avaliacao_id) REFERENCES comercial_politica_avaliacao(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text]))` |  |  | sim |

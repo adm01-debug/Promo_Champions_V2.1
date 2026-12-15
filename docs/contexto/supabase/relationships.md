@@ -101,6 +101,16 @@
 | public.coaching_opportunities | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.coaching_sessions | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.combo_tracking | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
+| public.comercial_excecao | decidido_por | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_excecao | solicitado_por | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_excecao_historico | excecao_id | public.comercial_excecao | id | RESTRICT | NO ACTION |
+| public.comercial_excecao_historico | por | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_politica | created_by | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_politica_avaliacao | solicitado_por | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_politica_avaliacao | versao_id | public.comercial_politica_versao | id | RESTRICT | NO ACTION |
+| public.comercial_politica_versao | created_by | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_politica_versao | politica_id | public.comercial_politica | id | RESTRICT | NO ACTION |
+| public.comercial_politica_versao | publicada_por | auth.users | id | SET NULL | NO ACTION |
 | public.commercial_approval_requests | approver_id | auth.users | id | SET NULL | NO ACTION |
 | public.commercial_approval_requests | requester_id | auth.users | id | SET NULL | NO ACTION |
 | public.commission_bonus_awards | bonus_id | public.commission_bonuses | id | CASCADE | NO ACTION |
@@ -229,6 +239,7 @@
 | public.order_items | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.order_status_events | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.orders | client_id | public.clients | id | SET NULL | NO ACTION |
+| public.orders | prazo_avaliacao_id | public.comercial_politica_avaliacao | id | SET NULL | NO ACTION |
 | public.orders | quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.orders | salesperson_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.outbound_messages | enrollment_id | public.sequence_enrollments | id | SET NULL | NO ACTION |
