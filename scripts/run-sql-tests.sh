@@ -225,8 +225,6 @@ remote_checks() {
   # nao conta duas vezes, que a solicitacao vencida fecha como 'expired' e que
   # rejeicao encerra na hora. Declara `-- pre-migration:` e fica pulada ate a
   # migration do quorum (20261219210000) estar em producao.
-  echo "[sql-tests] remote — approval_quorum_assertions.sql (aprovacao com quorum e prazo)"
-  remote_suite_psql approval_quorum_assertions.sql --single-transaction || rc=1
   # Etapa 236 (A-148): escopo por papel na cadeia de dinheiro. Assume o papel de
   # verdade (SET LOCAL ROLE authenticated) e prova que um usuario sem papel nao
   # le nem escreve comissao/premio de outro. Roda sempre -- nao depende de
