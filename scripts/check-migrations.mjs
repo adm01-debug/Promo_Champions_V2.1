@@ -69,7 +69,20 @@ export function hasUtf8Bom(bytes) {
 export function findDestructiveWithoutScope(strippedSql) {
   const problems = [];
   for (const statement of strippedSql.split(';')) {
-    if (/\bTRUNCATE\b/i.test(statement)) {
+    // Hardening legítimo cita a palavra sem executar nada: REVOKE TRUNCATE...
+    // FROM anon e trigger ... ON TRUNCATE. Só o TRUNCATE executável conta (D081).
+    // O laço abaixo remove o privilégio citado, de um em um, sem engolir o
+    // TRUNCATE executável que apareça depois na mesma migration.
+    let semHardening = statement;
+    let antes;
+    do {
+      antes = semHardening;
+      semHardening = semHardening
+        .replace(/\b(?:ON|OR)\s+TRUNCATE\b/gi, ' ')
+        .replace(/\b(?:AFTER|BEFORE|INSTEAD\s+OF)\s+TRUNCATE\b/gi, ' ')
+        .replace(/\b(?:REVOKE|GRANT)\b[^;]*?\bTRUNCATE\b/gi, ' ');
+    } while (semHardening !== antes);
+    if (/\bTRUNCATE\b/i.test(semHardening)) {
       problems.push("TRUNCATE (limpa a tabela inteira, não aceita WHERE)");
     }
     if (/\bDELETE\s+FROM\b/i.test(statement) && !/\bWHERE\b/i.test(statement)) {
