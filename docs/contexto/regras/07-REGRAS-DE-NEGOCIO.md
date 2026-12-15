@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `103423430f` · branch `main` · 2026-12-15 15:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a61219b567` · branch `main` · 2026-12-15 15:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -959,6 +959,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_edge_cron_status` | forbidden | `supabase/schema.sql` |
 | `admin_get_cron_job_stats` | FORBIDDEN | `supabase/schema.sql` |
 | `admin_reset_query_stats` | access denied | `supabase/schema.sql` |
+| `admin_reset_query_stats` | falha ao reiniciar as estatisticas de queries: % | `supabase/schema.sql` |
 | `admin_settle_performance_bets` | Apenas admin pode liquidar apostas | `supabase/schema.sql` |
 | `admin_top_queries` | access denied | `supabase/schema.sql` |
 | `anonymize_data_subject` | forbidden: somente admin/manager ou service_role podem anonimizar titulares | `supabase/schema.sql` |
