@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "6062272013ae24afe379c135e27c904188405f09",
+  "sha": "ae36fead87bf11181fdedcdf350ba41382c81dae",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 00:56 UTC",
+  "generated_at": "2026-12-15 06:25 UTC",
   "files_total": 4705,
   "code_files": 4279,
   "code_lines": 601426
@@ -358889,10 +358889,20 @@
   }
  },
  "git": {
-  "sha": "6062272013ae24afe379c135e27c904188405f09",
+  "sha": "ae36fead87bf11181fdedcdf350ba41382c81dae",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ae36fea",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)",
+    "files": [
+     "scripts/input-validation-lint-allowlist.txt",
+     "supabase/functions/webauthn/index.ts"
+    ]
+   },
    {
     "sha": "6062272",
     "date": "2026-12-14",
@@ -359465,15 +359475,6 @@
      "supabase/functions/notify-v4-quote-status/index.ts",
      "supabase/migrations/20261219731000_callback_v4_status_completos_para_o_gifts.sql"
     ]
-   },
-   {
-    "sha": "b6f54f7",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(db): payload do supply_outbox leva champions_pedido_id e champions_item_id (#1388)",
-    "files": [
-     "supabase/migrations/20261219720000_supply_outbox_ids_pedido_e_item.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -359546,15 +359547,15 @@
     2
    ],
    [
+    "scripts/input-validation-lint-allowlist.txt",
+    1
+   ],
+   [
+    "supabase/functions/webauthn/index.ts",
+    1
+   ],
+   [
     "docs/auditoria/atualizacao-2026-12-14/descartes-auditados.md",
-    1
-   ],
-   [
-    "docs/integracoes/outbox-kit-champions.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261220000900_revoke_anon_lote_191.sql",
     1
    ]
   ]

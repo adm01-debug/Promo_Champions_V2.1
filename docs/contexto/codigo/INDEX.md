@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6062272013ae24afe379c135e27c904188405f09` (2026-12-14T20:55:16-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ae36fead87bf11181fdedcdf350ba41382c81dae` (2026-12-15T03:03:54-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -659,7 +659,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33060 nós · 93692 arestas · 1562 comunidades · grafo do commit `60622720`
+- 33060 nós · 93692 arestas · 1562 comunidades · grafo do commit `ae36fead`
 - comunidades maiores: Card (892), Button (851), react (840), schema.sql (512), Parcial (501) (495), Índice (395), @tanstack/react-query (394), Badge (342), Parcial (325) (323), getCorsHeaders (318), public (299), public.sales (273)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -861,6 +861,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `ae36fea` fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)
 - 2026-12-14 `6062272` docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)
 - 2026-12-14 `ecc36c9` docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)
 - 2026-12-14 `1d31cba` fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)
@@ -875,7 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `2134351` chore(deps): @sentry/react 11 e PII explicito desligado (#1490)
 - 2026-12-14 `2c6d9af` chore(deps): regenera lockfile dos bumps travados (#1488)
 - 2026-12-14 `eb92d86` chore(deps): bump @hookform/resolvers from 7.0.10 to 7.0.12 (#1456)
-- 2026-12-14 `7bbe9a9` chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

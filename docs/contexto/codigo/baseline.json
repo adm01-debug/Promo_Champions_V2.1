@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6062272013ae24afe379c135e27c904188405f09",
+  "commit": "ae36fead87bf11181fdedcdf350ba41382c81dae",
   "branch": "main",
-  "data_commit": "2026-12-14T20:55:16-03:00",
+  "data_commit": "2026-12-15T03:03:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ae36fea",
+    "data": "2026-12-15",
+    "assunto": "fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)"
+   },
    {
     "sha": "6062272",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "09ab109",
     "data": "2026-12-14",
     "assunto": "fix: revoga grant anon na view competitive_ranking (#1419)"
-   },
-   {
-    "sha": "af7c560",
-    "data": "2026-12-14",
-    "assunto": "fix(db): reaplica security_invoker=true em 4 views regredidas (#1418)"
    }
   ],
-  "arquivos_mudados_7d": 934,
+  "arquivos_mudados_7d": 935,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
