@@ -39,7 +39,9 @@ describe('228 - porta unica de nivel', () => {
       expect(getLevelInfoFromGamification(fromLib).title, `titulo do XP ${xp}`).toBe(
         getLevelInfo(fromHook).title
       );
-      expect(getLevelInfoFromGamification(fromLib).emoji).toBe(getLevelInfo(fromHook).emoji);
+      expect(getLevelInfoFromGamification(fromLib).emoji).toBe(
+        getLevelInfo(fromHook).emoji
+      );
     }
   });
 

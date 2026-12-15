@@ -32,9 +32,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export default function RaceSpectator() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const [rows, setRows] = useState<SpectatorRow[]>([]);
-  const [state, setState] = useState<'loading' | 'ready' | 'no-access' | 'invalid' | 'error'>(
-    'loading'
-  );
+  const [state, setState] = useState<
+    'loading' | 'ready' | 'no-access' | 'invalid' | 'error'
+  >('loading');
 
   useEffect(() => {
     if (!seasonId) return;
@@ -105,7 +105,8 @@ export default function RaceSpectator() {
         </p>
       ) : state === 'error' ? (
         <p className="text-muted-foreground text-center py-12">
-          Não foi possível carregar a pista agora. A tela tenta de novo a cada 30 segundos.
+          Não foi possível carregar a pista agora. A tela tenta de novo a cada 30
+          segundos.
         </p>
       ) : state === 'loading' ? (
         <p className="text-muted-foreground text-center py-12">Carregando pista…</p>
@@ -115,12 +116,17 @@ export default function RaceSpectator() {
             <p className="text-muted-foreground">
               A pista não é exibida sem sessão iniciada.
             </p>
-            <Link to="/auth" className="text-sm font-semibold text-primary hover:underline">
+            <Link
+              to="/auth"
+              className="text-sm font-semibold text-primary hover:underline"
+            >
               Entrar para acompanhar ao vivo
             </Link>
           </div>
         ) : (
-          <p className="text-muted-foreground text-center py-12">Nenhum piloto na pista.</p>
+          <p className="text-muted-foreground text-center py-12">
+            Nenhum piloto na pista.
+          </p>
         )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

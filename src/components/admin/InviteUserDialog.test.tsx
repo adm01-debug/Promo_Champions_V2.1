@@ -26,7 +26,9 @@ describe('InviteUserDialog', () => {
     const enviar = screen.getByRole('button', { name: /enviar convite/i });
     expect(enviar).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: 'sem-arroba' } });
+    fireEvent.change(screen.getByLabelText(/e-mail/i), {
+      target: { value: 'sem-arroba' },
+    });
     expect(screen.getByText(/informe um e-mail válido/i)).toBeInTheDocument();
     expect(enviar).toBeDisabled();
 

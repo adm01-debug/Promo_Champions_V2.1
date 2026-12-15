@@ -85,9 +85,8 @@ describe('transcreverNoServidor', () => {
         }),
       },
     });
-    const { transcreverNoServidor, mensagemDeErroStt } = await import(
-      './transcricaoNoServidor'
-    );
+    const { transcreverNoServidor, mensagemDeErroStt } =
+      await import('./transcricaoNoServidor');
     const erro = await transcreverNoServidor(blobFalso([1])).catch((e: unknown) => e);
     expect(mensagemDeErroStt(erro)).toContain('longa demais');
   });
@@ -100,13 +99,10 @@ describe('transcreverNoServidor', () => {
         context: new Response('bad gateway', { status: 502 }),
       },
     });
-    const { transcreverNoServidor, mensagemDeErroStt } = await import(
-      './transcricaoNoServidor'
-    );
+    const { transcreverNoServidor, mensagemDeErroStt } =
+      await import('./transcricaoNoServidor');
     const erro = await transcreverNoServidor(blobFalso([1])).catch((e: unknown) => e);
-    expect(mensagemDeErroStt(erro)).toBe(
-      'Edge Function returned a non-2xx status code'
-    );
+    expect(mensagemDeErroStt(erro)).toBe('Edge Function returned a non-2xx status code');
   });
 
   it('propaga erro devolvido no corpo com status 200', async () => {

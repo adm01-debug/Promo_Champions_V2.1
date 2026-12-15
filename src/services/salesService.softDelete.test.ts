@@ -63,7 +63,9 @@ describe('salesService.softDeleteSale', () => {
 
     await salesService.softDeleteSale('sale-1', '   ');
 
-    expect((updateMock.mock.calls[0][0] as Record<string, unknown>).delete_reason).toBeNull();
+    expect(
+      (updateMock.mock.calls[0][0] as Record<string, unknown>).delete_reason
+    ).toBeNull();
   });
 
   it('lança quando nenhuma linha foi alterada (sem permissão ou já apagada)', async () => {

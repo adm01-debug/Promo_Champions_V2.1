@@ -167,7 +167,9 @@ export const RevenueForecast: FC = () => {
     // Historical monthly revenue for trend chart
     const monthlyHistory: Record<string, number> = {};
     history.forEach(s => {
-      const key = format(parseISO(s.closed_at ?? s.created_at), 'MMM/yy', { locale: ptBR });
+      const key = format(parseISO(s.closed_at ?? s.created_at), 'MMM/yy', {
+        locale: ptBR,
+      });
       monthlyHistory[key] = (monthlyHistory[key] || 0) + Number(s.amount);
     });
     const currentMonthKey = format(now, 'MMM/yy', { locale: ptBR });
