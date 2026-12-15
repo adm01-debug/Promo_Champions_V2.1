@@ -14333,7 +14333,7 @@ BEGIN
   RETURNING * INTO v_linha;
   RETURN v_linha;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_alcada_desconto_checa_sobreposicao()
  RETURNS trigger
@@ -14354,7 +14354,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_alcada_desconto_registra()
  RETURNS trigger
@@ -14388,7 +14388,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_alcada_historico(p_limite integer DEFAULT 50)
  RETURNS TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)
@@ -14418,7 +14418,7 @@ BEGIN
   ORDER BY h.registrado_em DESC
   LIMIT LEAST(COALESCE(p_limite, 50), 500);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_alcada_listar()
  RETURNS TABLE(id uuid, salesperson_id uuid, vendedor text, percentual numeric, vigencia_inicio date, vigencia_fim date, motivo text, criado_em timestamp with time zone, vigente boolean)
@@ -14439,7 +14439,7 @@ AS $function$
   FROM public.comercial_alcada_desconto a
   LEFT JOIN public.salespeople s ON s.id = a.salesperson_id
   ORDER BY a.salesperson_id NULLS FIRST, a.vigencia_inicio DESC
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_alcada_vigente(p_salesperson_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(percentual numeric, origem text, alcada_id uuid, vigencia_inicio date, vigencia_fim date)
@@ -14479,7 +14479,7 @@ BEGIN
   -- Padrao do dono (14/12/2026) enquanto o Coordenador Comercial nao gravar nada.
   RETURN QUERY SELECT 10.00::numeric, 'padrao'::text, NULL::uuid, NULL::date, NULL::date;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb)
  RETURNS boolean
@@ -14573,7 +14573,7 @@ BEGIN
     'custo_disponivel', p_custo_total IS NOT NULL AND p_custo_total > 0
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_desconto_avaliar_vendedor(p_quote_id uuid, p_percentual numeric)
  RETURNS jsonb
@@ -14583,7 +14583,7 @@ CREATE OR REPLACE FUNCTION public.comercial_desconto_avaliar_vendedor(p_quote_id
 AS $function$
   SELECT public.comercial_desconto_avaliar(p_quote_id, p_percentual, NULL, NULL)
          - 'custo_total' - 'margem_valor' - 'margem_percentual' - 'abaixo_de_2x_custo'
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_desconto_decidir(p_request_id uuid, p_decisao text, p_comentario text DEFAULT NULL::text, p_margem_exibida numeric DEFAULT NULL::numeric, p_percentual_concedido numeric DEFAULT NULL::numeric)
  RETURNS jsonb
@@ -14665,7 +14665,7 @@ BEGIN
     'abaixo_de_2x_custo', v_req.abaixo_de_2x_custo
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_desconto_fila(p_status text DEFAULT 'pending'::text)
  RETURNS TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)
@@ -14707,7 +14707,7 @@ BEGIN
   ORDER BY (r.status = 'pending') DESC, r.created_at DESC
   LIMIT 200;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_desconto_solicitar(p_quote_id uuid, p_percentual numeric, p_justificativa text DEFAULT NULL::text, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric)
  RETURNS jsonb
@@ -14783,7 +14783,7 @@ BEGIN
     'expires_at', v_request.expires_at
   ) || v_avaliacao;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_desconto_workflow_id()
  RETURNS uuid
@@ -14814,7 +14814,7 @@ BEGIN
   END IF;
   RETURN v_id;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text)
  RETURNS numeric
@@ -14870,7 +14870,7 @@ BEGIN
     v_local := (v_local::date + 1) + v_abre;
   END LOOP;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_orcamento_valor(p_quote_id uuid)
  RETURNS numeric
@@ -14884,7 +14884,7 @@ AS $function$
     (SELECT q.total_value FROM public.quotes q WHERE q.id = p_quote_id),
     0
   )
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb)
  RETURNS TABLE(regra_indice integer, saidas jsonb)
@@ -15842,7 +15842,7 @@ BEGIN
   END IF;
   RETURN v_request;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text DEFAULT NULL::text)
  RETURNS commercial_approval_requests
@@ -20569,7 +20569,7 @@ AS $function$
     WHERE user_id = auth.uid()
       AND role = 'coordenador_comercial'::public.app_role
   )
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.is_country_blocked(check_country_code text)
  RETURNS boolean
@@ -21876,7 +21876,7 @@ CREATE OR REPLACE FUNCTION public.pode_aprovar_comercial()
  SET search_path TO 'public', 'pg_temp'
 AS $function$
   SELECT public.is_admin_or_manager() OR public.is_coordenador_comercial()
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.pode_gerir_politica_comercial(_user_id uuid)
  RETURNS boolean
@@ -22596,7 +22596,7 @@ BEGIN
     USING ERRCODE = '42501',
           HINT = 'Use comercial_desconto_solicitar(quote_id, percentual) e aguarde o Coordenador Comercial.';
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.race_cars_guard_counters()
  RETURNS trigger
@@ -28988,13 +28988,18 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 13. POLICIES (1079)
+-- 13. POLICIES (1080)
 -- ==========================================================
 CREATE POLICY "Alcada vigente e legivel" ON public.comercial_alcada_desconto
     AS PERMISSIVE
     FOR select
     TO authenticated
     USING (true);
+CREATE POLICY "Coordenador comercial ve a fila de aprovacao" ON public.approval_requests
+    AS PERMISSIVE
+    FOR SELECT
+    TO authenticated
+    USING (pode_aprovar_comercial());
 CREATE POLICY "Coordenador comercial ve a fila de aprovacao" ON public.approval_requests
     AS PERMISSIVE
     FOR select
