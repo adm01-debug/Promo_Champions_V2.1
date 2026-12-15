@@ -276,6 +276,10 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
     const regrasPorVendedor = new Map<string, ReturnType<typeof lerRegras>>();
     const mensagensHojePorVendedor = new Map<string, number>();
     const ultimoEnvioPorCliente = new Map<string, string>();
+    // Remetente do e-mail: o cliente tem de ver quem escreveu e responder para
+    // ele. O e-mail do vendedor é o cadastro do colaborador (dado do DP), lido
+    // aqui só para o cabeçalho; o envio continua no domínio verificado.
+    const remetentePorVendedor = new Map<string, { email: string; nome: string }>();
     try {
       const vendedorIds = [
         ...new Set(
@@ -285,6 +289,28 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
         ),
       ];
       if (vendedorIds.length > 0) {
+        try {
+          const vendedores = await chunkedIn<{ id: string; name: string | null; email: string | null }>(
+            vendedorIds,
+            (chunk) => supabase
+              .from("salespeople")
+              .select("id, name, email")
+              .in("id", chunk),
+            { parallel: true, label: "process-cadence-tasks.remetentes" },
+          );
+          for (const v of vendedores) {
+            const email = (v.email ?? "").trim();
+            if (email) {
+              remetentePorVendedor.set(v.id, { email, nome: (v.name ?? "").trim() });
+            }
+          }
+        } catch (error) {
+          // Sem o cadastro não se inventa remetente: o toque sai como antes,
+          // mas a falha fica registrada.
+          ctx.log("warn", "remetente_do_vendedor_indisponivel", {
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
         const prefs = await chunkedIn<{ salesperson_id: string; contact_rules: unknown }>(
           vendedorIds,
           (chunk) => supabase
@@ -500,12 +526,15 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
         let sendError: unknown = null;
 
         if (step.action_type === "email" && client.email && step.template_content.trim()) {
+          const remetente = vendedorId ? remetentePorVendedor.get(vendedorId) : undefined;
           const { data: emailData, error: emailErr } = await supabase.functions.invoke("send-transactional-email", {
             body: {
               to: client.email,
               subject: step.title,
               text: step.template_content,
               purpose: "outreach",
+              ...(remetente ? { replyTo: remetente.email } : {}),
+              ...(remetente?.nome ? { fromName: remetente.nome } : {}),
             },
           });
           const result = emailData as { ok?: boolean; error?: string } | null;

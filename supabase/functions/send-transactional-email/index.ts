@@ -246,6 +246,13 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
     return json({ ok: false, error: "direct_transactional_send_forbidden" }, 403, cors);
   }
 
+  // `reply_to` e `from` com nome só no fluxo comercial: usuário autenticado só
+  // alcança o fluxo comercial (ver acima), então nenhum deles sai daqui para o
+  // caminho transacional interno.
+  if (payload.purpose === "transactional" && (payload.replyTo || payload.fromName)) {
+    return json({ ok: false, error: "invalid_payload" }, 400, cors);
+  }
+
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("BULK_EMAIL_FROM");
   if (!resendApiKey || !from || /[\r\n]/.test(from)) {
