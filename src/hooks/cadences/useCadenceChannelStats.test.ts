@@ -68,7 +68,7 @@ describe('fetchCadenceChannelStats', () => {
 
   it('conta no banco (HEAD + count exato) filtrando o período, sem trazer linhas', async () => {
     counts = { email: { total: 1500, completed: 300 } };
-    await fetchCadenceChannelStats(30, new Date(2026, 10, 12));
+    await fetchCadenceChannelStats(30, new Date('2026-11-12T00:00:00-03:00'));
 
     expect(calls).toHaveLength(CADENCE_CHANNEL_TYPES.length * 2);
     for (const call of calls) {
@@ -81,12 +81,12 @@ describe('fetchCadenceChannelStats', () => {
   });
 
   it('usa janela de N dias incluindo hoje (N=30 → hoje e os 29 anteriores; N=1 → só hoje)', async () => {
-    await fetchCadenceChannelStats(30, new Date(2026, 10, 12, 23, 30));
+    await fetchCadenceChannelStats(30, new Date('2026-11-12T23:30:00-03:00'));
     expect(calls[0]?.filters).toContainEqual(['gte', 'scheduled_date', '2026-10-14']);
     expect(calls[0]?.filters).toContainEqual(['lte', 'scheduled_date', '2026-11-12']);
 
     calls.length = 0;
-    await fetchCadenceChannelStats(1, new Date(2026, 10, 12, 23, 30));
+    await fetchCadenceChannelStats(1, new Date('2026-11-12T23:30:00-03:00'));
     expect(calls[0]?.filters).toContainEqual(['gte', 'scheduled_date', '2026-11-12']);
     expect(calls[0]?.filters).toContainEqual(['lte', 'scheduled_date', '2026-11-12']);
   });
@@ -96,7 +96,10 @@ describe('fetchCadenceChannelStats', () => {
       email: { total: 1500, completed: 300 },
       whatsapp: { total: 200, completed: 150 },
     };
-    const stats = await fetchCadenceChannelStats(30, new Date(2026, 10, 12));
+    const stats = await fetchCadenceChannelStats(
+      30,
+      new Date('2026-11-12T00:00:00-03:00')
+    );
 
     expect(stats.totalTasks).toBe(1700);
     expect(stats.completedTasks).toBe(450);
@@ -106,7 +109,10 @@ describe('fetchCadenceChannelStats', () => {
   });
 
   it('retorna vazio honesto quando não há tarefas no período', async () => {
-    const stats = await fetchCadenceChannelStats(30, new Date(2026, 10, 12));
+    const stats = await fetchCadenceChannelStats(
+      30,
+      new Date('2026-11-12T00:00:00-03:00')
+    );
     expect(stats).toMatchObject({
       totalTasks: 0,
       completedTasks: 0,

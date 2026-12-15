@@ -31,26 +31,6 @@ interface PortfolioTableRowProps {
   onDelete: (id: string) => void;
 }
 
-/** Celula do cliente: nome, selo de ativacao e empresa. */
-function CelulaCliente({ client }: { client: ClientPortfolioItem['client'] }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2">
-        <p className="font-medium">{client?.name || '—'}</p>
-        {client?.is_activated && (
-          <Badge
-            variant="outline"
-            className="h-4 text-[8px] px-1 py-0 bg-primary/10 text-primary border-primary/20"
-          >
-            ATIVADO
-          </Badge>
-        )}
-      </div>
-      {client?.company && <p className="text-sm text-muted-foreground">{client.company}</p>}
-    </div>
-  );
-}
-
 export const PortfolioTableRow = React.memo(function PortfolioTableRow({
   item,
   icpData,
@@ -60,7 +40,22 @@ export const PortfolioTableRow = React.memo(function PortfolioTableRow({
   return (
     <TableRow className="group">
       <TableCell>
-        <CelulaCliente client={item.client} />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <p className="font-medium">{item.client?.name || '—'}</p>
+            {item.client?.is_activated && (
+              <Badge
+                variant="outline"
+                className="h-4 text-[8px] px-1 py-0 bg-primary/10 text-primary border-primary/20"
+              >
+                ATIVADO
+              </Badge>
+            )}
+          </div>
+          {item.client?.company && (
+            <p className="text-sm text-muted-foreground">{item.client.company}</p>
+          )}
+        </div>
       </TableCell>
       <TableCell>
         <ICPBadge icpData={icpData} size="md" showTooltip={true} />
