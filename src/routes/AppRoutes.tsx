@@ -218,6 +218,14 @@ const Manager = React.memo(({ children }: { children: React.ReactNode }) => (
 ));
 Manager.displayName = 'ManagerWrapper';
 
+// Regra comercial (frete, prazo): gestor e Coordenador Comercial.
+const GestorComercial = React.memo(({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute requiredRole={['admin', 'manager', 'coordenador_comercial']}>
+    {children}
+  </ProtectedRoute>
+));
+GestorComercial.displayName = 'GestorComercialWrapper';
+
 // Redireciona links legados /contas/:id para o detalhe de conta canônico.
 const LegacyAccountRedirect = () => {
   const { id } = useParams<{ id: string }>();
@@ -301,17 +309,17 @@ export function AppRoutes() {
                         <Route
                           path="/politica-frete"
                           element={
-                            <Manager>
+                            <GestorComercial>
                               <PoliticaFrete />
-                            </Manager>
+                            </GestorComercial>
                           }
                         />
                         <Route
                           path="/politica-prazo"
                           element={
-                            <Manager>
+                            <GestorComercial>
                               <PoliticaPrazo />
-                            </Manager>
+                            </GestorComercial>
                           }
                         />
                         <Route path="/tarefas" element={<Tarefas />} />
