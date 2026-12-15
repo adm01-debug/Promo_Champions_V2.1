@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Shield, ShieldCheck, User, Crown, Loader2 } from 'lucide-react';
+import { Shield, ShieldCheck, User, Crown, Loader2, Target } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const roleConfig: Record<
@@ -35,6 +35,11 @@ const roleConfig: Record<
     label: 'Gerente',
     icon: ShieldCheck,
     color: 'bg-info/20 text-info border-info/30',
+  },
+  coordenador_comercial: {
+    label: 'Coordenador Comercial',
+    icon: Target,
+    color: 'bg-success/20 text-success border-success/30',
   },
   salesperson: {
     label: 'Vendedor',
@@ -183,6 +188,12 @@ export function RoleManagement() {
                             <div className="flex items-center gap-2">
                               <ShieldCheck className="h-4 w-4 text-info" />
                               Gerente
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="coordenador_comercial">
+                            <div className="flex items-center gap-2">
+                              <Target className="h-4 w-4 text-success" />
+                              Coordenador Comercial
                             </div>
                           </SelectItem>
                           <SelectItem value="salesperson">
