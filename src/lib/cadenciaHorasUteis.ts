@@ -54,7 +54,9 @@ export function rotuloDoPrazo(passo: PassoComPrazo, curto = false): string {
       ? null
       : Number(passo.horas_uteis);
   if (horasNovas !== null && Number.isFinite(horasNovas) && horasNovas > 0) {
-    return curto ? `${formatarHoras(horasNovas)}h` : `+${formatarHoras(horasNovas)} h úteis`;
+    return curto
+      ? `${formatarHoras(horasNovas)}h`
+      : `+${formatarHoras(horasNovas)} h úteis`;
   }
   const horas = horasDoPasso(passo);
   if (horas !== null)
