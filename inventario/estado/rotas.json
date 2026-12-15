@@ -2,12 +2,12 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 195,
+    "urls": 196,
     "paginas_distintas": 184,
-    "itens_de_menu": 229,
+    "itens_de_menu": 230,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1045,
+    "hooks_distintos": 1046,
     "problemas": 0
   },
   "urls": [
@@ -444,6 +444,29 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/admin/alcada-desconto",
+      "componente": "ComercialApprover",
+      "arquivo": "src/routes/AppRoutes.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Alcada de desconto",
+          "perfil": "gestao",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 0,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/admin/alertas-churn",
       "componente": "AdminAlertasChurn",
       "arquivo": "src/pages/AdminAlertasChurn.tsx",
@@ -733,7 +756,7 @@
           "rotulo": "Comissões"
         }
       ],
-      "arquivos_lidos": 11,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAllCommissions",
@@ -5648,7 +5671,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11549,7 +11572,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11624,6 +11647,10 @@
           "arquivo": "src/hooks/pricing/useRegrasDoOrcamento.ts"
         },
         {
+          "nome": "useSolicitarDesconto",
+          "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -11646,6 +11673,12 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "comercial_alcada_definir",
+        "comercial_alcada_historico",
+        "comercial_desconto_avaliar_vendedor",
+        "comercial_desconto_decidir",
+        "comercial_desconto_fila",
+        "comercial_desconto_solicitar",
         "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "fn_convert_quote_to_sale",
@@ -11666,6 +11699,7 @@
         "cadence_steps",
         "cadence_tasks",
         "cadences",
+        "comercial_alcada_desconto",
         "ip_whitelist",
         "login_attempts",
         "price_protection_rules",
@@ -22678,6 +22712,12 @@
       "urls": [
         "/engagement/dialer",
         "/sdr"
+      ]
+    },
+    "useSolicitarDesconto": {
+      "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useSoundSettings": {
