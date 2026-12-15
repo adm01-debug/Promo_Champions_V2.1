@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a438fca8b` · branch `main` · 2026-12-15 09:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42cdab95c3` · branch `main` · 2026-12-15 11:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -943,11 +943,19 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `override_quote_approval_free_email` | [JUSTIFICATIVA_OBRIGATORIA] Escreva a justificativa (mínimo 10 caracteres) | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
 | `override_quote_approval_free_email` | [EVIDENCE_NOT_FOUND] Prova não encontrada | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
 | `override_quote_approval_free_email` | [NOT_FREE_EMAIL] Esta prova já é de e-mail corporativo; não precisa liberação | `supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
+| `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
+| `declare_step_winner` | Not authorized | `supabase/schema.sql` |
+| `declare_step_winner` | Variant not found | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
 | `add_salesperson_xp` | Not authorized | `supabase/schema.sql` |
 | `add_salesperson_xp` | Invalid XP amount (must be 1-10000) | `supabase/schema.sql` |
+| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
+| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
+| `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
 | `admin_edge_cron_status` | forbidden | `supabase/schema.sql` |
 | `admin_get_cron_job_stats` | FORBIDDEN | `supabase/schema.sql` |
 | `admin_reset_query_stats` | access denied | `supabase/schema.sql` |
@@ -977,7 +985,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `award_sale_xp` | Autenticação obrigatória | `supabase/schema.sql` |
 | `award_sale_xp` | Venda não encontrada | `supabase/schema.sql` |
 | `award_salesperson_xp` | forbidden: award_salesperson_xp é interno (service_role) | `supabase/schema.sql` |
+| `grant_task_xp` | Only admins can grant XP | `supabase/schema.sql` |
+| `grant_task_xp` | Assignment not found | `supabase/schema.sql` |
 | `bulk_approve_assignments` | Only admins can bulk approve | `supabase/schema.sql` |
+| `transition_sale_status` | Venda não encontrada: % | `supabase/schema.sql` |
+| `transition_sale_status` | not_authorized | `supabase/schema.sql` |
+| `transition_sale_status` | optimistic_lock_conflict: versão esperada %, versão atual % | `supabase/schema.sql` |
+| `transition_sale_status` | Transição de status inválida em sales: % → % | `supabase/schema.sql` |
 | `bulk_transition_sale_status` | p_new_status obrigatorio | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | not_authenticated | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | sale_not_found | `supabase/schema.sql` |
@@ -1025,13 +1039,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decide_commercial_approval` | not_authorized | `supabase/schema.sql` |
 | `decide_commercial_approval` | solicitacao_ja_decidida: % | `supabase/schema.sql` |
 | `decide_commercial_approval` | tipo_desconhecido: % | `supabase/schema.sql` |
-| `declare_step_winner` | Not authorized | `supabase/schema.sql` |
-| `declare_step_winner` | Variant not found | `supabase/schema.sql` |
 | `detect_slow_queries` | thresholds_must_be_positive | `supabase/schema.sql` |
 | `enforce_status_transition` | Transição de status inválida em %: % → % | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -1075,8 +1084,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_semantic_coverage` | forbidden | `supabase/schema.sql` |
-| `grant_task_xp` | Only admins can grant XP | `supabase/schema.sql` |
-| `grant_task_xp` | Assignment not found | `supabase/schema.sql` |
 | `hard_delete_record` | forbidden | `supabase/schema.sql` |
 | `hard_delete_record` | unsupported_hard_delete_table | `supabase/schema.sql` |
 | `increment_combo` | Not authorized | `supabase/schema.sql` |
@@ -1094,8 +1101,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `mark_entity_for_reindex` | forbidden | `supabase/schema.sql` |
 | `mfa_sms_status` | unauthorized | `supabase/schema.sql` |
 | `next_dialer_item` | Not authorized for queue % | `supabase/schema.sql` |
-| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
-| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
 | `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
@@ -1149,15 +1154,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `transition_commission_status` | Comissão não encontrada: % | `supabase/schema.sql` |
 | `transition_commission_status` | not_authorized | `supabase/schema.sql` |
 | `transition_commission_status` | Transição de status inválida em commissions: % → % | `supabase/schema.sql` |
-| `transition_sale_status` | Venda não encontrada: % | `supabase/schema.sql` |
-| `transition_sale_status` | not_authorized | `supabase/schema.sql` |
-| `transition_sale_status` | optimistic_lock_conflict: versão esperada %, versão atual % | `supabase/schema.sql` |
-| `transition_sale_status` | Transição de status inválida em sales: % → % | `supabase/schema.sql` |
 | `trigger_detect_client_churn_alerts` | detect_client_churn_cron_secrets_missing | `supabase/schema.sql` |
 | `trigger_detect_client_churn_alerts` | detect_client_churn_cron_base_url_must_be_https | `supabase/schema.sql` |
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_secrets_missing | `supabase/schema.sql` |
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
-| `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Not authorized | `supabase/schema.sql` |
 | `update_call_recording_summary` | Recording not found | `supabase/schema.sql` |

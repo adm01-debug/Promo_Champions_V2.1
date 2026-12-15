@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3a438fca8b2b7887715eaa0aa04f858a49127892",
+  "sha": "42cdab95c3afa833f3fb5749c80d6c3b50f58293",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 09:29 UTC",
+  "generated_at": "2026-12-15 11:07 UTC",
   "files_total": 4715,
   "code_files": 4289,
-  "code_lines": 602472
+  "code_lines": 602497
  },
  "version": "1.3.2",
- "facts_hash": "9d1af5cb2215ad00",
+ "facts_hash": "e9b84077119b160f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -71125,14 +71125,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "mv_competitive_ranking_id_idx",
-    "table": "mv_competitive_ranking",
-    "columns": "id",
-    "unique": true,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "prize_wheel_spins_salesperson_request_id_key",
     "table": "prize_wheel_spins",
     "columns": "salesperson_id, request_id",
@@ -71360,6 +71352,14 @@
     "name": "ux_webhook_inbound_dedupe_key",
     "table": "webhook_inbound_dedupe",
     "columns": "correlation_key",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "mv_competitive_ranking_id_idx",
+    "table": "mv_competitive_ranking",
+    "columns": "id",
     "unique": true,
     "where": "",
     "src": "supabase/schema.sql"
@@ -97852,6 +97852,31 @@
     "src": "supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql"
    },
    {
+    "function": "enroll_quote_in_cadence",
+    "msg": "enroll_quote_in_cadence: orçamento % não existe",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "enroll_quote_in_cadence",
+    "msg": "enroll_quote_in_cadence: sem permissão para este orçamento",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "enroll_quote_in_cadence",
+    "msg": "enroll_quote_in_cadence: prioridade inválida (%)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "declare_step_winner",
+    "msg": "Not authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "declare_step_winner",
+    "msg": "Variant not found",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "guard_activity_soft_delete",
     "msg": "Somente admin ou gestor pode restaurar uma atividade excluída",
     "src": "supabase/schema.sql"
@@ -97874,6 +97899,21 @@
    {
     "function": "add_salesperson_xp",
     "msg": "Invalid XP amount (must be 1-10000)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_secrets_missing",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_base_url_must_be_https",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "trigger_internal_edge_job",
+    "msg": "internal_edge_job_not_allowed",
     "src": "supabase/schema.sql"
    },
    {
@@ -98022,8 +98062,38 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "grant_task_xp",
+    "msg": "Only admins can grant XP",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "grant_task_xp",
+    "msg": "Assignment not found",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "bulk_approve_assignments",
     "msg": "Only admins can bulk approve",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "Venda não encontrada: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "optimistic_lock_conflict: versão esperada %, versão atual %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "Transição de status inválida em sales: % → %",
     "src": "supabase/schema.sql"
    },
    {
@@ -98262,16 +98332,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "declare_step_winner",
-    "msg": "Not authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "declare_step_winner",
-    "msg": "Variant not found",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "detect_slow_queries",
     "msg": "thresholds_must_be_positive",
     "src": "supabase/schema.sql"
@@ -98279,21 +98339,6 @@
    {
     "function": "enforce_status_transition",
     "msg": "Transição de status inválida em %: % → %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "enroll_quote_in_cadence",
-    "msg": "enroll_quote_in_cadence: orçamento % não existe",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "enroll_quote_in_cadence",
-    "msg": "enroll_quote_in_cadence: sem permissão para este orçamento",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "enroll_quote_in_cadence",
-    "msg": "enroll_quote_in_cadence: prioridade inválida (%)",
     "src": "supabase/schema.sql"
    },
    {
@@ -98512,16 +98557,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "grant_task_xp",
-    "msg": "Only admins can grant XP",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "grant_task_xp",
-    "msg": "Assignment not found",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "hard_delete_record",
     "msg": "forbidden",
     "src": "supabase/schema.sql"
@@ -98604,16 +98639,6 @@
    {
     "function": "next_dialer_item",
     "msg": "Not authorized for queue %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_secrets_missing",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_base_url_must_be_https",
     "src": "supabase/schema.sql"
    },
    {
@@ -98882,26 +98907,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "transition_sale_status",
-    "msg": "Venda não encontrada: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "transition_sale_status",
-    "msg": "not_authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "transition_sale_status",
-    "msg": "optimistic_lock_conflict: versão esperada %, versão atual %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "transition_sale_status",
-    "msg": "Transição de status inválida em sales: % → %",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "trigger_detect_client_churn_alerts",
     "msg": "detect_client_churn_cron_secrets_missing",
     "src": "supabase/schema.sql"
@@ -98919,11 +98924,6 @@
    {
     "function": "trigger_generate_urgent_client_tasks",
     "msg": "auto_task_queue_cron_base_url_must_be_https",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "trigger_internal_edge_job",
-    "msg": "internal_edge_job_not_allowed",
     "src": "supabase/schema.sql"
    },
    {
@@ -119424,7 +119424,7 @@
   {
    "module": "scripts",
    "files": 114,
-   "lines": 27595,
+   "lines": 27620,
    "tables": [
     "a",
     "achievements",
@@ -226880,6 +226880,31 @@
     "src": "supabase/migrations/20261221050000_aprovacao_orcamento_por_email_rn24.sql"
    },
    {
+    "function": "enroll_quote_in_cadence",
+    "msg": "enroll_quote_in_cadence: orçamento % não existe",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "enroll_quote_in_cadence",
+    "msg": "enroll_quote_in_cadence: sem permissão para este orçamento",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "enroll_quote_in_cadence",
+    "msg": "enroll_quote_in_cadence: prioridade inválida (%)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "declare_step_winner",
+    "msg": "Not authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "declare_step_winner",
+    "msg": "Variant not found",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "guard_activity_soft_delete",
     "msg": "Somente admin ou gestor pode restaurar uma atividade excluída",
     "src": "supabase/schema.sql"
@@ -226902,6 +226927,21 @@
    {
     "function": "add_salesperson_xp",
     "msg": "Invalid XP amount (must be 1-10000)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_secrets_missing",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "post_internal_edge_job",
+    "msg": "internal_edge_job_base_url_must_be_https",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "trigger_internal_edge_job",
+    "msg": "internal_edge_job_not_allowed",
     "src": "supabase/schema.sql"
    },
    {
@@ -227050,8 +227090,38 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "grant_task_xp",
+    "msg": "Only admins can grant XP",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "grant_task_xp",
+    "msg": "Assignment not found",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "bulk_approve_assignments",
     "msg": "Only admins can bulk approve",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "Venda não encontrada: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "optimistic_lock_conflict: versão esperada %, versão atual %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "transition_sale_status",
+    "msg": "Transição de status inválida em sales: % → %",
     "src": "supabase/schema.sql"
    },
    {
@@ -227290,16 +227360,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "declare_step_winner",
-    "msg": "Not authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "declare_step_winner",
-    "msg": "Variant not found",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "detect_slow_queries",
     "msg": "thresholds_must_be_positive",
     "src": "supabase/schema.sql"
@@ -227307,21 +227367,6 @@
    {
     "function": "enforce_status_transition",
     "msg": "Transição de status inválida em %: % → %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "enroll_quote_in_cadence",
-    "msg": "enroll_quote_in_cadence: orçamento % não existe",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "enroll_quote_in_cadence",
-    "msg": "enroll_quote_in_cadence: sem permissão para este orçamento",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "enroll_quote_in_cadence",
-    "msg": "enroll_quote_in_cadence: prioridade inválida (%)",
     "src": "supabase/schema.sql"
    },
    {
@@ -227540,16 +227585,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "grant_task_xp",
-    "msg": "Only admins can grant XP",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "grant_task_xp",
-    "msg": "Assignment not found",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "hard_delete_record",
     "msg": "forbidden",
     "src": "supabase/schema.sql"
@@ -227632,16 +227667,6 @@
    {
     "function": "next_dialer_item",
     "msg": "Not authorized for queue %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_secrets_missing",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "post_internal_edge_job",
-    "msg": "internal_edge_job_base_url_must_be_https",
     "src": "supabase/schema.sql"
    },
    {
@@ -227910,26 +227935,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "transition_sale_status",
-    "msg": "Venda não encontrada: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "transition_sale_status",
-    "msg": "not_authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "transition_sale_status",
-    "msg": "optimistic_lock_conflict: versão esperada %, versão atual %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "transition_sale_status",
-    "msg": "Transição de status inválida em sales: % → %",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "trigger_detect_client_churn_alerts",
     "msg": "detect_client_churn_cron_secrets_missing",
     "src": "supabase/schema.sql"
@@ -227947,11 +227952,6 @@
    {
     "function": "trigger_generate_urgent_client_tasks",
     "msg": "auto_task_queue_cron_base_url_must_be_https",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "trigger_internal_edge_job",
-    "msg": "internal_edge_job_not_allowed",
     "src": "supabase/schema.sql"
    },
    {
@@ -271367,7 +271367,7 @@
   },
   "scripts/db/generate-schema-sql.py": {
    "path": "scripts/db/generate-schema-sql.py",
-   "lines": 182,
+   "lines": 207,
    "exports": [
     "def q",
     "def esc"
@@ -359328,10 +359328,20 @@
   }
  },
  "git": {
-  "sha": "3a438fca8b2b7887715eaa0aa04f858a49127892",
+  "sha": "42cdab95c3afa833f3fb5749c80d6c3b50f58293",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "42cdab9",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)",
+    "files": [
+     "scripts/db/generate-schema-sql.py",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "3a438fc",
     "date": "2026-12-15",
@@ -359897,26 +359907,11 @@
      ".github/workflows/release-please.yml",
      ".github/workflows/types-sync.yml"
     ]
-   },
-   {
-    "sha": "2134351",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(deps): @sentry/react 11 e PII explicito desligado (#1490)",
-    "files": [
-     "package-lock.json",
-     "package.json",
-     "src/lib/errorTracking.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    4
-   ],
-   [
-    "package-lock.json",
     3
    ],
    [
@@ -359949,6 +359944,10 @@
    ],
    [
     "src/contexts/GamificationContext.tsx",
+    2
+   ],
+   [
+    "package-lock.json",
     2
    ],
    [
@@ -359988,7 +359987,7 @@
     2
    ],
    [
-    "src/services/clientService.ts",
+    "scripts/db/generate-schema-sql.py",
     1
    ]
   ]
