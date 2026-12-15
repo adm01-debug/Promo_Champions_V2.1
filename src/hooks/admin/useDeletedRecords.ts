@@ -86,9 +86,9 @@ export function useDeletedRecords(tableName: SoftDeleteTable, limit = 50) {
               )
             ).map(r => ({ id: r.id, label: r.contact_name }))
           : tableName === 'sales'
-            ? (
-                // `sales` nao tem `name`: o rotulo humano e o cliente. Sem o filtro
-                // `deleted_at` de proposito — aqui queremos justamente a linha apagada.
+            ? // `sales` nao tem `name`: o rotulo humano e o cliente. Sem o filtro
+              // `deleted_at` de proposito — aqui queremos justamente a linha apagada.
+              (
                 await chunkedIn<{ id: string; client_name: string | null }>(
                   ids,
                   chunk =>
@@ -100,16 +100,16 @@ export function useDeletedRecords(tableName: SoftDeleteTable, limit = 50) {
                 )
               ).map(r => ({ id: r.id, label: r.client_name }))
             : (
-              await chunkedIn<{ id: string; name: string | null }>(
-                ids,
-                chunk =>
-                  supabase
-                    .from(tableName)
-                    .select('id, name')
-                    .in('id', chunk as string[]),
-                { label: `useDeletedRecords.${tableName}` }
-              )
-            ).map(r => ({ id: r.id, label: r.name }));
+                await chunkedIn<{ id: string; name: string | null }>(
+                  ids,
+                  chunk =>
+                    supabase
+                      .from(tableName)
+                      .select('id, name')
+                      .in('id', chunk as string[]),
+                  { label: `useDeletedRecords.${tableName}` }
+                )
+              ).map(r => ({ id: r.id, label: r.name }));
 
       const rotulos = new Map<string, string>();
       for (const linha of linhas ?? []) {

@@ -58,19 +58,28 @@ export function useSalesInsights() {
       // Etapa 165 (A-24): o banco devolve uma linha por (cliente, vendedor) ganho.
       // Antes descia a venda linha a linha — e o historico inteiro sem filtro.
       const [currentRes, prevRes, allRes, clientsRes] = await Promise.all([
-        supabase.rpc('bi_vendas_ganhas_por_cliente' as never, {
-          p_desde: monthStart.toISOString(),
-          p_ate: monthEnd.toISOString(),
-          p_statuses: [...WON_SALE_STATUSES],
-        } as never),
-        supabase.rpc('bi_vendas_ganhas_por_cliente' as never, {
-          p_desde: prevMonthStart.toISOString(),
-          p_ate: prevMonthEnd.toISOString(),
-          p_statuses: [...WON_SALE_STATUSES],
-        } as never),
-        supabase.rpc('bi_vendas_ganhas_por_cliente' as never, {
-          p_statuses: [...WON_SALE_STATUSES],
-        } as never),
+        supabase.rpc(
+          'bi_vendas_ganhas_por_cliente' as never,
+          {
+            p_desde: monthStart.toISOString(),
+            p_ate: monthEnd.toISOString(),
+            p_statuses: [...WON_SALE_STATUSES],
+          } as never
+        ),
+        supabase.rpc(
+          'bi_vendas_ganhas_por_cliente' as never,
+          {
+            p_desde: prevMonthStart.toISOString(),
+            p_ate: prevMonthEnd.toISOString(),
+            p_statuses: [...WON_SALE_STATUSES],
+          } as never
+        ),
+        supabase.rpc(
+          'bi_vendas_ganhas_por_cliente' as never,
+          {
+            p_statuses: [...WON_SALE_STATUSES],
+          } as never
+        ),
         supabase.from('clients').select('name, company'),
       ]);
 
@@ -86,7 +95,11 @@ export function useSalesInsights() {
       const somarPorCliente = (rows: GanhasPorCliente[]): AgregadoCliente[] => {
         const mapa = new Map<string, AgregadoCliente>();
         rows.forEach(r => {
-          const atual = mapa.get(r.cliente) ?? { cliente: r.cliente, compras: 0, valor: 0 };
+          const atual = mapa.get(r.cliente) ?? {
+            cliente: r.cliente,
+            compras: 0,
+            valor: 0,
+          };
           atual.compras += Number(r.compras);
           atual.valor += Number(r.valor);
           mapa.set(r.cliente, atual);
@@ -136,7 +149,8 @@ export function useSalesInsights() {
         prevTotalUnique > 0 ? (prevRepurchase / prevTotalUnique) * 100 : 0;
       const repurchaseRateChange =
         repurchaseRatePrevMonth > 0
-          ? ((repurchaseRateGlobal - repurchaseRatePrevMonth) / repurchaseRatePrevMonth) * 100
+          ? ((repurchaseRateGlobal - repurchaseRatePrevMonth) / repurchaseRatePrevMonth) *
+            100
           : 0;
 
       // Top repurchase clients

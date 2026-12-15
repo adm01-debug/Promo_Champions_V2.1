@@ -182,7 +182,9 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
       // digitada em `salespeople.commission_rate` (padrao 10 contra regra de 5).
       const { data: taxaDoBanco } =
         targetSalespersonId != null
-          ? await supabase.rpc('fn_commission_rate_for', { p_salesperson_id: targetSalespersonId })
+          ? await supabase.rpc('fn_commission_rate_for', {
+              p_salesperson_id: targetSalespersonId,
+            })
           : { data: null };
       const commissionRate =
         taxaDoBanco == null

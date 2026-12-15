@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { uniqueChannelTopic } from '@/lib/supabase/realtime';
 import { fmtCompact } from '@/components/race/raceFormatters';
+import { decidirEstadoEspectador, type EstadoEspectador } from '@/lib/raceSpectator';
 
 interface SpectatorRow {
   car_id: string;
@@ -32,9 +33,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export default function RaceSpectator() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const [rows, setRows] = useState<SpectatorRow[]>([]);
-  const [state, setState] = useState<'loading' | 'ready' | 'no-access' | 'invalid' | 'error'>(
-    'loading'
-  );
+  const [state, setState] = useState<EstadoEspectador | 'invalid'>('carregando');
 
   useEffect(() => {
     if (!seasonId) return;
@@ -52,18 +51,24 @@ export default function RaceSpectator() {
         .eq('season_id', seasonId as string);
       if (cancelled) return;
       if (error) {
-        setState('error');
+        setState('erro');
         return;
       }
       const sorted = (data ?? []).sort((a, b) => Number(b.progress) - Number(a.progress));
       setRows(sorted as SpectatorRow[]);
-      if (sorted.length > 0) {
-        setState('ready');
-        return;
-      }
       const { data: session } = await supabase.auth.getSession();
       if (cancelled) return;
-      setState(session?.session ? 'ready' : 'no-access');
+      // Etapa 114 / A-81: sem sessao a view devolve 0 linhas SEM erro. So a funcao
+      // separa "pista vazia" de "sem acesso" — a tela decidia isso inline e
+      // precisava de `setRows` + `state` combinados para nao mentir.
+      setState(
+        decidirEstadoEspectador({
+          carregando: false,
+          erro: null,
+          totalLinhas: sorted.length,
+          autenticado: Boolean(session?.session),
+        })
+      );
     }
     load();
     const channel = supabase
@@ -103,24 +108,30 @@ export default function RaceSpectator() {
           Endereço inválido. Abra o modo espectador pelo botão da temporada, na tela{' '}
           <i>Gerenciar temporadas</i>.
         </p>
-      ) : state === 'error' ? (
+      ) : state === 'erro' ? (
         <p className="text-muted-foreground text-center py-12">
-          Não foi possível carregar a pista agora. A tela tenta de novo a cada 30 segundos.
+          Não foi possível carregar a pista agora. A tela tenta de novo a cada 30
+          segundos.
         </p>
-      ) : state === 'loading' ? (
+      ) : state === 'carregando' ? (
         <p className="text-muted-foreground text-center py-12">Carregando pista…</p>
       ) : rows.length === 0 ? (
-        state === 'no-access' ? (
+        state === 'sem-acesso' ? (
           <div className="text-center py-12 space-y-3">
             <p className="text-muted-foreground">
               A pista não é exibida sem sessão iniciada.
             </p>
-            <Link to="/auth" className="text-sm font-semibold text-primary hover:underline">
+            <Link
+              to="/auth"
+              className="text-sm font-semibold text-primary hover:underline"
+            >
               Entrar para acompanhar ao vivo
             </Link>
           </div>
         ) : (
-          <p className="text-muted-foreground text-center py-12">Nenhum piloto na pista.</p>
+          <p className="text-muted-foreground text-center py-12">
+            Nenhum piloto na pista.
+          </p>
         )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

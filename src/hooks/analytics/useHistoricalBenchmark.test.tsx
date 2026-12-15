@@ -2,6 +2,7 @@ import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
+import { endOfDay, startOfDay } from 'date-fns';
 import { describe, expect, it, vi } from 'vitest';
 
 const estado = vi.hoisted(() => ({
@@ -55,8 +56,8 @@ describe('useHistoricalBenchmark', () => {
     });
     expect(estado.argsRecebidos).toEqual({
       p_salesperson_id: null,
-      p_start_date: inicio.toISOString(),
-      p_end_date: fim.toISOString(),
+      p_start_date: startOfDay(inicio).toISOString(),
+      p_end_date: endOfDay(fim).toISOString(),
     });
   });
 
@@ -94,9 +95,50 @@ describe('interpretarComparativo', () => {
       receitaAnterior: 0,
       negociosAtual: 0,
       negociosAnterior: 0,
-      variacaoReceitaPct: 0,
-      variacaoNegociosPct: 0,
+      variacaoReceitaPct: null,
+      variacaoNegociosPct: null,
     });
+  });
+
+  it('nao inventa crescimento quando o periodo anterior esta zerado', () => {
+    // A RPC devolve growth = 100 nesse caso; a tela pintava "+100,0%" em verde.
+    const dados = interpretarComparativo({
+      current: { revenue: 500, deals: 2 },
+      previous: { revenue: 0, deals: 0 },
+      growth: { revenue_pct: 100, deals_pct: 100 },
+    });
+
+    expect(dados?.variacaoReceitaPct).toBeNull();
+    expect(dados?.variacaoNegociosPct).toBeNull();
+  });
+
+  it('devolve null quando o periodo atual nao fechou nada', () => {
+    // Sem isso o estado vazio do card ("Nenhum negocio fechado") era inalcancavel.
+    expect(
+      interpretarComparativo({
+        current: { revenue: 0, deals: 0 },
+        previous: { revenue: 0, deals: 0 },
+        growth: { revenue_pct: 100, deals_pct: 100 },
+      })
+    ).toBeNull();
+    expect(
+      interpretarComparativo({
+        current: { revenue: 0, deals: 0 },
+        previous: { revenue: 1000, deals: 3 },
+        growth: { revenue_pct: -100, deals_pct: -100 },
+      })
+    ).toBeNull();
+  });
+
+  it('calcula a variacao a partir dos numeros exibidos', () => {
+    const dados = interpretarComparativo({
+      current: { revenue: 1200, deals: 3 },
+      previous: { revenue: 1000, deals: 4 },
+      growth: { revenue_pct: 999, deals_pct: 999 },
+    });
+
+    expect(dados?.variacaoReceitaPct).toBe(20);
+    expect(dados?.variacaoNegociosPct).toBe(-25);
   });
 });
 

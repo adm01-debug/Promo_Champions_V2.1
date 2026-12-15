@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { viradaDoDuelo } from './duelo';
+import { situacaoDoDuelo, viradaDoDuelo } from './duelo';
 import type { ActivityGoalProgress } from '@/hooks/activities/useActivityGoals';
 
 function duelista(
@@ -124,5 +124,23 @@ describe('viradaDoDuelo', () => {
     );
     expect(antigo).toBe(30);
     expect(viradaDoDuelo(lider, desafiante)?.quantidade).toBe(2);
+  });
+});
+
+describe('situacaoDoDuelo', () => {
+  it('reconhece o empate no percentual geral', () => {
+    const goals = { ...SEM_META, calls: 10 };
+    const lider = duelista('Lider', goals, { ...SEM_META, calls: 5 });
+    const desafiante = duelista('Desafiante', goals, { ...SEM_META, calls: 5 });
+    expect(situacaoDoDuelo(lider, desafiante)).toBe('empatado');
+  });
+
+  it('reconhece quem está atrás e quem passou', () => {
+    const goals = { ...SEM_META, calls: 10 };
+    const lider = duelista('Lider', goals, { ...SEM_META, calls: 5 });
+    const atras = duelista('Atras', goals, { ...SEM_META, calls: 2 });
+    const passou = duelista('Passou', goals, { ...SEM_META, calls: 7 });
+    expect(situacaoDoDuelo(lider, atras)).toBe('atras');
+    expect(situacaoDoDuelo(lider, passou)).toBe('a_frente');
   });
 });

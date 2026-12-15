@@ -99,7 +99,8 @@ export function useSalespersonActivityReport(months: number = 1) {
         }
         bucket.total += row.total;
         if (row.activity_type) {
-          bucket.types[row.activity_type] = (bucket.types[row.activity_type] ?? 0) + row.total;
+          bucket.types[row.activity_type] =
+            (bucket.types[row.activity_type] ?? 0) + row.total;
         }
         if (row.outcome) {
           bucket.outcomes[row.outcome] = (bucket.outcomes[row.outcome] ?? 0) + row.total;

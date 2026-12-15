@@ -8,11 +8,11 @@
 #   1. uma função fora da lista gravar sem importar validador, OU
 #   2. uma função da lista já importar validador compartilhado (entrada morta).
 # Novas edge functions NÃO podem ser adicionadas a esta lista.
-
 access-denied-alerts
 account-engagement-aggregator
 activity-goal-alerts
 admin-conversion-trail
+admin-invite-user
 aggregate-coaching-scorecard
 ai-agent-orchestrator
 analyze-conversation
@@ -45,6 +45,7 @@ compute-forecast-accuracy
 create-stagnant-tasks
 cron-failure-alerter
 csat-ces-trigger
+csp-report
 customer-success-360
 customer-success-hub
 deal-risk-digest
@@ -57,12 +58,14 @@ detect-stuck-deals
 dialer-queue-builder
 diarize-call-recording
 dispatch-webhook
+dispatch-webhook-retry
 email-bulk-retry
 email-bulk-send
 email-composer-bulk
 email-engagement-scorer
 email-unsubscribe
 engagement-score-recompute
+error-log-alerter
 expansion-detector
 external-db-bridge
 extract-coaching-actions
@@ -99,9 +102,9 @@ report-embed-public
 revenue-intelligence
 revops-hub
 rotate-daily-challenges
+salesperson-coaching
 schedule-optimal-send
 scheduled-reports-runner
-salesperson-coaching
 sdr-consecutive-alerts
 semantic-coverage
 semantic-reindex-batch

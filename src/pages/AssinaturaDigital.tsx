@@ -10,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -55,50 +54,7 @@ import { useDigitalSignatures } from '@/hooks/useDigitalSignatures';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { SignatureStatsCards } from '@/components/signature/SignatureStatsCards';
 import { PageTransition } from '@/components/transitions/PageTransition';
-
-const getStatusBadge = (status: string) => {
-  const configs: Record<
-    string,
-    {
-      variant: 'default' | 'secondary' | 'destructive' | 'outline';
-      label: string;
-      icon: React.ReactNode;
-    }
-  > = {
-    draft: {
-      variant: 'outline',
-      label: 'Rascunho',
-      icon: <FileSignature className="h-3 w-3" />,
-    },
-    pending: {
-      variant: 'secondary',
-      label: 'Pendente',
-      icon: <Clock className="h-3 w-3" />,
-    },
-    signed: {
-      variant: 'default',
-      label: 'Assinatura registrada',
-      icon: <CheckCircle2 className="h-3 w-3" />,
-    },
-    rejected: {
-      variant: 'destructive',
-      label: 'Recusa registrada',
-      icon: <XCircle className="h-3 w-3" />,
-    },
-    expired: {
-      variant: 'destructive',
-      label: 'Expirado',
-      icon: <Clock className="h-3 w-3" />,
-    },
-  };
-  const config = configs[status] || configs.draft;
-  return (
-    <Badge variant={config.variant} className="gap-1">
-      {config.icon}
-      {config.label}
-    </Badge>
-  );
-};
+import { getStatusBadge } from '@/components/signature/statusBadge';
 
 export default function AssinaturaDigital() {
   const {
