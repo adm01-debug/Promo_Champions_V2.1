@@ -32,6 +32,7 @@ import {
   Atividades,
   Cadencias,
   QuoteCadencias,
+  PoliticaFrete,
   Tarefas,
   DealsEsquecidos,
   ICP,
@@ -295,6 +296,14 @@ export function AppRoutes() {
                         <Route
                           path="/cadencias-orcamentos"
                           element={<QuoteCadencias />}
+                        />
+                        <Route
+                          path="/politica-frete"
+                          element={
+                            <Manager>
+                              <PoliticaFrete />
+                            </Manager>
+                          }
                         />
                         <Route path="/tarefas" element={<Tarefas />} />
                         <Route path="/deals-esquecidos" element={<DealsEsquecidos />} />

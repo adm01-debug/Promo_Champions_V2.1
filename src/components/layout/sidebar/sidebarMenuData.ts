@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   LineChart,
+  Truck,
   Building2,
   Sparkles,
   FileText,
@@ -112,6 +113,7 @@ const gestaoMainItems: MenuItem[] = [
   { title: 'Metas', url: '/metas', icon: Target },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Relatórios', url: '/relatorios', icon: LineChart },
+  { title: 'Política de frete', url: '/politica-frete', icon: Truck },
   { title: 'Race Circuito 🏎️', url: '/race-arena', icon: Flag },
 ];
 

@@ -4375,6 +4375,186 @@ export type Database = {
           },
         ]
       }
+      comercial_excecao: {
+        Row: {
+          created_at: string
+          decidido_em: string | null
+          decidido_por: string | null
+          decisao: string | null
+          id: string
+          motivo: string
+          observacao: string | null
+          referencia_id: string | null
+          solicitado_por: string | null
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao?: string | null
+          id?: string
+          motivo: string
+          observacao?: string | null
+          referencia_id?: string | null
+          solicitado_por?: string | null
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao?: string | null
+          id?: string
+          motivo?: string
+          observacao?: string | null
+          referencia_id?: string | null
+          solicitado_por?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
+      comercial_periodo_pico: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          fim: string
+          folga_dias: number
+          id: string
+          inicio: string
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          fim: string
+          folga_dias?: number
+          id?: string
+          inicio: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          fim?: string
+          folga_dias?: number
+          id?: string
+          inicio?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      comercial_politica: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          nome: string
+          situacao: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nome: string
+          situacao?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nome?: string
+          situacao?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      comercial_politica_avaliacao: {
+        Row: {
+          created_at: string
+          fatos: Json
+          id: string
+          referencia_id: string | null
+          regra_indice: number | null
+          resultado: Json
+          solicitado_por: string | null
+          tipo: string
+          versao_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          fatos: Json
+          id?: string
+          referencia_id?: string | null
+          regra_indice?: number | null
+          resultado: Json
+          solicitado_por?: string | null
+          tipo: string
+          versao_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          fatos?: Json
+          id?: string
+          referencia_id?: string | null
+          regra_indice?: number | null
+          resultado?: Json
+          solicitado_por?: string | null
+          tipo?: string
+          versao_id?: string | null
+        }
+        Relationships: []
+      }
+      comercial_politica_versao: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          numero: number
+          politica_id: string
+          publicada_em: string | null
+          publicada_por: string | null
+          regras: Json
+          situacao: string
+          tipo: string
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          numero: number
+          politica_id: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          regras?: Json
+          situacao?: string
+          tipo: string
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          numero?: number
+          politica_id?: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          regras?: Json
+          situacao?: string
+          tipo?: string
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           activated_at: string | null
@@ -26094,6 +26274,30 @@ export type Database = {
           sent: number
           total: number
         }[]
+      }
+      comercial_politica_nova_versao: {
+        Args: { _politica_id: string }
+        Returns: string
+      }
+      comercial_politica_publicar: {
+        Args: { _versao_id: string }
+        Returns: Json
+      }
+      frete_politica_avaliar: {
+        Args: { _fatos: Json; _referencia_id?: string; _gravar?: boolean }
+        Returns: Json
+      }
+      frete_politica_simular: {
+        Args: { _fatos: Json }
+        Returns: Json
+      }
+      prazo_politica_avaliar: {
+        Args: { _fatos: Json; _referencia_id?: string; _gravar?: boolean }
+        Returns: Json
+      }
+      prazo_politica_simular: {
+        Args: { _fatos: Json }
+        Returns: Json
       }
       get_cadence_metrics: {
         Args: { _cadence_id?: string; _days?: number }
