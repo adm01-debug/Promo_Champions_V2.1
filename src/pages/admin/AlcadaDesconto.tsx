@@ -173,157 +173,6 @@ function LinhaFila({
   );
 }
 
-function FormularioAlcada({
-  escopo,
-  setEscopo,
-  percentual,
-  setPercentual,
-  inicio,
-  setInicio,
-  fim,
-  setFim,
-  motivo,
-  setMotivo,
-  vendedores,
-  salvando,
-  onSalvar,
-}: {
-  escopo: string;
-  setEscopo: (v: string) => void;
-  percentual: string;
-  setPercentual: (v: string) => void;
-  inicio: string;
-  setInicio: (v: string) => void;
-  fim: string;
-  setFim: (v: string) => void;
-  motivo: string;
-  setMotivo: (v: string) => void;
-  vendedores: Array<{ id: string; name: string }> | undefined;
-  salvando: boolean;
-  onSalvar: () => void;
-}) {
-  return (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Definir alcada</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-5">
-            <div>
-              <Label>Vale para</Label>
-              <Select value={escopo} onValueChange={setEscopo}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="geral">Padrao geral</SelectItem>
-                  {(vendedores ?? []).map(v => (
-                    <SelectItem key={v.id} value={v.id}>
-                      {v.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="percentual">Percentual maximo</Label>
-              <Input
-                id="percentual"
-                type="number"
-                min={0}
-                max={100}
-                step={0.5}
-                value={percentual}
-                onChange={e => setPercentual(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="inicio">A partir de</Label>
-              <Input
-                id="inicio"
-                type="date"
-                value={inicio}
-                onChange={e => setInicio(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="fim">Ate (opcional)</Label>
-              <Input
-                id="fim"
-                type="date"
-                value={fim}
-                onChange={e => setFim(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="motivo">Motivo</Label>
-              <Input
-                id="motivo"
-                value={motivo}
-                placeholder="Ex.: campanha de fim de ano"
-                onChange={e => setMotivo(e.target.value)}
-              />
-            </div>
-            <div className="sm:col-span-5">
-              <Button onClick={onSalvar} disabled={salvando}>
-                Salvar alcada
-              </Button>
-              <p className="mt-2 text-xs text-muted-foreground">
-                A alcada anterior e encerrada no dia anterior, nunca apagada. Duas
-                alcadas do mesmo escopo nao podem valer no mesmo periodo.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-  );
-}
-
-function LinhaAlcada({
-  linha,
-  nome,
-  podeEncerrar,
-  encerrando,
-  onEncerrar,
-}: {
-  linha: AlcadaVigente;
-  nome: string;
-  podeEncerrar: boolean;
-  encerrando: boolean;
-  onEncerrar: (id: string) => void;
-}) {
-  return (
-        <div
-          key={linha.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
-        >
-          <div>
-            <p className="font-medium">{nome}</p>
-            <p className="text-sm text-muted-foreground">
-              desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
-              {linha.vigencia_fim
-                ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
-                : ''}
-              {linha.motivo ? ` · ${linha.motivo}` : ''}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Badge variant="outline" className="text-base">
-              {pct(linha.percentual)}
-            </Badge>
-            {podeEncerrar && (
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={encerrando}
-                onClick={() => onEncerrar(linha.id)}
-              >
-                Encerrar hoje
-              </Button>
-            )}
-          </div>
-        </div>
-  );
-}
-
 export default function AlcadaDesconto() {
   const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
 
@@ -366,13 +215,6 @@ export default function AlcadaDesconto() {
     });
   };
 
-  const encerrarLinha = (id: string) =>
-    encerrar.mutate({
-      id,
-      vigenciaFim: new Date().toISOString().slice(0, 10),
-      motivo: 'encerrada pela tela de alcada',
-    });
-
   return (
     <div className="space-y-6 p-6">
       <header className="flex flex-wrap items-center gap-3">
@@ -403,21 +245,77 @@ export default function AlcadaDesconto() {
 
         <TabsContent value="parametros" className="space-y-4">
           {podeDecidir && (
-            <FormularioAlcada
-              escopo={escopo}
-              setEscopo={setEscopo}
-              percentual={percentual}
-              setPercentual={setPercentual}
-              inicio={inicio}
-              setInicio={setInicio}
-              fim={fim}
-              setFim={setFim}
-              motivo={motivo}
-              setMotivo={setMotivo}
-              vendedores={vendedores}
-              salvando={definir.isPending}
-              onSalvar={salvar}
-            />
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Definir alcada</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-3 sm:grid-cols-5">
+                <div>
+                  <Label>Vale para</Label>
+                  <Select value={escopo} onValueChange={setEscopo}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="geral">Padrao geral</SelectItem>
+                      {(vendedores ?? []).map(v => (
+                        <SelectItem key={v.id} value={v.id}>
+                          {v.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="percentual">Percentual maximo</Label>
+                  <Input
+                    id="percentual"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={0.5}
+                    value={percentual}
+                    onChange={e => setPercentual(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="inicio">A partir de</Label>
+                  <Input
+                    id="inicio"
+                    type="date"
+                    value={inicio}
+                    onChange={e => setInicio(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="fim">Ate (opcional)</Label>
+                  <Input
+                    id="fim"
+                    type="date"
+                    value={fim}
+                    onChange={e => setFim(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="motivo">Motivo</Label>
+                  <Input
+                    id="motivo"
+                    value={motivo}
+                    placeholder="Ex.: campanha de fim de ano"
+                    onChange={e => setMotivo(e.target.value)}
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <Button onClick={salvar} disabled={definir.isPending}>
+                    Salvar alcada
+                  </Button>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    A alcada anterior e encerrada no dia anterior, nunca apagada. Duas
+                    alcadas do mesmo escopo nao podem valer no mesmo periodo.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           )}
 
           <Card>
@@ -435,15 +333,40 @@ export default function AlcadaDesconto() {
                 </p>
               )}
               {(vigentes ?? []).map(linha => (
-                <LinhaAlcada
+                <div
                   key={linha.id}
-                  linha={linha}
-                  nome={nomeVendedor(linha.salesperson_id)}
-                  podeEncerrar={podeDecidir}
-                  encerrando={encerrar.isPending}
-                  onEncerrar={encerrarLinha}
-                />
-              ))}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+                >
+                  <div>
+                    <p className="font-medium">{nomeVendedor(linha.salesperson_id)}</p>
+                    <p className="text-sm text-muted-foreground">
+                      desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
+                      {linha.vigencia_fim
+                        ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
+                        : ''}
+                      {linha.motivo ? ` · ${linha.motivo}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Badge variant="outline" className="text-base">
+                      {pct(linha.percentual)}
+                    </Badge>
+                    {podeDecidir && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={encerrar.isPending}
+                        onClick={() =>
+                          encerrar.mutate({
+                            id: linha.id,
+                            vigenciaFim: new Date().toISOString().slice(0, 10),
+                            motivo: 'encerrada pela tela de alcada',
+                          })
+                        }
+                      >
+                        Encerrar hoje
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}
