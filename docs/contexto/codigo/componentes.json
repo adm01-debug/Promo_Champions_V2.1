@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1414,
+ "total": 1415,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -11404,7 +11404,21 @@
     "MotivoDePerdaDialog"
    ],
    "export_default": null,
-   "linhas": 171,
+   "linhas": 148,
+   "dominio": "components/pipeline",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pipeline/MotivoDePerdaUnico.tsx",
+   "exports": [
+    "MotivoDePerdaUnico"
+   ],
+   "export_default": null,
+   "linhas": 40,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useRegistrarPerda"
@@ -11420,7 +11434,7 @@
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 411,
+   "linhas": 409,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",

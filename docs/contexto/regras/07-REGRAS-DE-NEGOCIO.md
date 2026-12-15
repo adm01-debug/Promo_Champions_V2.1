@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `eb7d7c2a4f` · branch `main` · 2026-12-15 07:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `918bb608d0` · branch `main` · 2026-12-15 08:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4686,7 +4686,7 @@ _nenhum item encontrado_
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
-| … +885 linhas — lista completa em `context.json` | |
+| … +887 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4802,7 +4802,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4221 testes em 574 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4225 testes em 575 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4939,6 +4939,7 @@ _nenhum item encontrado_
 | `src/lib/pipeline/inspecaoDePipeline.test.ts` | 10 | passosDeTexto · remove marcadores e linhas vazias · validarInspecao · exige nota ou passo … |
 | `src/lib/security/visitorPrivacy.test.ts` | 10 | mascararIp · esconde os dois últimos octetos de IPv4 · esconde o fim de IPv6 · nunca devolve o valor original quando o formato é estranho … |
 | `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
+| `supabase/functions/receive-quote-webhook/contrato-gifts.test.ts` | 10 | contrato Gifts: corpo real do quote-sync-promo-champions passa no quoteSync · contrato Gifts: item com quantidade ou subtotal inválido é recusado (D097) · contrato Gifts: quantidade fracionária que arredonda para cima continua aceita · contrato Gifts: status enviado pelo Gifts vira orçamento enviado / proposta … |
 | `tests/e2e/core-flows.spec.ts` | 10 | Fluxos centrais · com sessão real · dashboard abre no painel de indicadores, sem cair no login · vendas lista as vendas ou diz que não há nenhuma … |
 | `scripts/check-rls-policies-diff.test.mjs` | 9 | sem mudanca nao reporta nada · policy nova e reportada · policy removida e reportada · USING alterado e reportado com o campo … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
@@ -4992,7 +4993,6 @@ _nenhum item encontrado_
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
 | `src/pages/admin/AdminRegrasDePrecoPage.test.tsx` | 8 | AdminRegrasDePrecoPage · lista as regras de escalonamento vindas do banco · mostra estado vazio quando não há regras · mostra erro com nova tentativa quando a leitura falha … |
-| `supabase/functions/receive-quote-webhook/contrato-gifts.test.ts` | 8 | contrato Gifts: corpo real do quote-sync-promo-champions passa no quoteSync · contrato Gifts: status enviado pelo Gifts vira orçamento enviado / proposta · contrato Gifts: sem seller_email (ou null) continua aceito · vínculo: cria external_seller_map gift_store pelo e-mail do vendedor ativo … |
 | `scripts/check-edge-surface.test.mjs` | 7 | parser le verify_jwt por bloco e assume true quando a chave falta · parser nao confunde chave de outro cabecalho com verify_jwt de funcao · divergencia de verify_jwt volta nos dois sentidos · funcao declarada sem deploy e deployada sem declaracao sao reportadas, nao divergencia … |
 | `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
@@ -5106,7 +5106,7 @@ _nenhum item encontrado_
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
 | `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/components/quotes/rejeicaoDeOrcamento.test.ts` | 5 | rejeicaoValida · rejeitar sem motivo falha · rejeitar com texto fora da lista do dono falha · rejeitar com motivo da lista passa … |
-| … +274 linhas — lista completa em `context.json` | | |
+| … +275 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5524,6 +5524,7 @@ _nenhum item encontrado_
 | Portão de IP do login: usa a mesma regra de `is_ip_blocked`/`is_ip_whitelisted` | `src/contexts/AuthContext.tsx` |
 | - Executa apenas quando o dashboard exibido pertence ao usuário autenticado | `src/hooks/useAutoAwardBonuses.ts` |
 | Vendas barradas pela máquina de estados ou por permissão voltam em | `src/hooks/useBulkTransitionSales.ts` |
+| obrigatoriedade é uma regra de negócio (não um CHECK no banco), o lote | `src/hooks/useBulkTransitionSales.ts` |
 | Request notification permission on mount | `src/hooks/useCelebration.ts` |
 | * Regra do bônus no momento da concessão (base do percentual). Opcional: awards antigos não têm. */ | `src/hooks/useCommissionBonusAwards.ts` |
 | gestão, `critical_moment_notifications` libera apenas o destinatário. Por isso | `src/hooks/useCriticalMoments.ts` |
@@ -5563,6 +5564,7 @@ _nenhum item encontrado_
 | Hook para logs de rate limit | `src/hooks/useRateLimit.ts` |
 | Hook para estatísticas de rate limit | `src/hooks/useRateLimit.ts` |
 | de 5 minutos — o cliente não pode mais fazer UPDATE direto na tabela. | `src/hooks/useReauthentication.ts` |
+| Erro de banco sobe como veio (é falha de infraestrutura, não de permissão). | `src/hooks/useRegistrarPerda.ts` |
 | Tests must reference these instead of duplicating literals. | `src/hooks/useRetryMutation.ts` |
 | Comissão pessoal (opcional — só populado quando commissionRate > 0) | `src/hooks/useRunRateProjection.ts` |
 | * Comissão como fração (0.05 = 5%). Se omitido, campos de comissão vêm zerados. */ | `src/hooks/useRunRateProjection.ts` |
@@ -5699,6 +5701,4 @@ _nenhum item encontrado_
 | * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
 | // Único ponto de saída para logs de aplicação (a regra eslint `no-console` | `src/lib/log/logger.ts` |
 | * Regras de negócio da tela /admin/saude-operacional (módulo puro, sem I/O). | `src/lib/ops/saudeOperacional.ts` |
-| * Limiares da tela. Mudou a regra de negócio? Muda aqui e no teste. */ | `src/lib/ops/saudeOperacional.ts` |
-| * Uso do rate limit da assinatura (disparos/min contra o limite). */ | `src/lib/ops/saudeOperacional.ts` |
-| … +499 linhas — lista completa em `context.json` | |
+| … +501 linhas — lista completa em `context.json` | |

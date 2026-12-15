@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `eb7d7c2a4ffddf88bfc5b4490ced9514615912fd` (2026-12-15T04:15:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `918bb608d073bdad30bc2216dfde08aa8f7db63f` (2026-12-15T04:43:19-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3250), SQL (935), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3252), SQL (935), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4704 |
-| arquivos_codigo | 3348 |
-| linhas_codigo | 543698 |
+| arquivos_total | 4706 |
+| arquivos_codigo | 3350 |
+| linhas_codigo | 543864 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 178 |
 | modulos | 202 |
-| componentes | 1414 |
+| componentes | 1415 |
 | hooks | 577 |
 | edge_functions | 187 |
 | tabelas | 431 |
 | migrations | 893 |
 | cron_jobs | 70 |
-| testes | 647 |
+| testes | 648 |
 | workflows | 32 |
 | scripts | 88 |
 | docs_md | 285 |
 
 ## Onde ficam as coisas
 - telas: src/pages (177)
-- componentes: src/components (1218), src/pages (187), src/contexts (7)
+- componentes: src/components (1219), src/pages (187), src/contexts (7)
 - hooks: src/hooks (556), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (90), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (523), tests/ (59), outro (24)
+- testes: co-localizado (*.test) (524), tests/ (59), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -105,7 +105,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/navigation | 0 | 0 | 9 | 447 | 39 | 196 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
 | components/orders | 0 | 0 | 5 | 1 | 0 | 3 |
-| components/pipeline | 0 | 0 | 32 | 80 | 5 | 38 |
+| components/pipeline | 0 | 0 | 33 | 80 | 5 | 38 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
 | components/portfolio | 0 | 0 | 11 | 17 | 0 | 7 |
@@ -659,23 +659,23 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33075 nós · 93742 arestas · 1540 comunidades · grafo do commit `eb7d7c2a`
-- comunidades maiores: Card (563), schema.sql (540), Button (514), Skeleton (508), Parcial (501) (496), Badge (452), cn (429), client.ts (399), getCorsHeaders (395), SelectContent (357), public (357), Parcial (325) (323)
+- 33084 nós · 93761 arestas · 1538 comunidades · grafo do commit `918bb608`
+- comunidades maiores: react (639), CardContent (598), schema.sql (522), CardDescription (505), Parcial (501) (495), Índice (395), Card (387), vitest (344), getCorsHeaders (343), Parcial (325) (323), Button (318), public (312)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (46)
-- package.json (41)
-- package-lock.json (34)
+- package.json (40)
+- package-lock.json (33)
 - src/integrations/supabase/types.ts (21)
 - deno.lock (18)
 - scripts/automation.config.json (9)
 - scripts/run-sql-tests.sh (9)
 - .github/workflows/pr-checks.yml (8)
 - .github/workflows/qa-exhaustive.yml (7)
-- CHANGELOG.md (7)
 - .github/workflows/deploy.yml (6)
+- CHANGELOG.md (6)
 - src/integrations/supabase/contracts.test.ts (6)
 - src/services/biService.ts (6)
 - .github/workflows/contexto.yml (5)
@@ -861,6 +861,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `918bb60` fix(quotes): item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao (#1523)
+- 2026-12-15 `1ca6ce2` fix(pipeline): mover em massa para Perdido exige motivo da perda (#1522)
 - 2026-12-15 `eb7d7c2` fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)
 - 2026-12-15 `c2f34c4` fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)
 - 2026-12-15 `3a3bab1` fix(webhooks): entrega respeita a lista de dominios liberados (#1518)
@@ -874,8 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `6062272` docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)
 - 2026-12-14 `ecc36c9` docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)
 - 2026-12-14 `1d31cba` fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)
-- 2026-12-14 `30d2228` feat(gamification): liga o aviso gamificado de XP e o nivel real do perfil (#1500)
-- 2026-12-14 `200b8d7` chore(main): release 1.16.0 (#1492)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

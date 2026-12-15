@@ -9950,7 +9950,7 @@
     "useBulkSelection",
     "useBulkTransitionSales"
    ],
-   "linhas": 108,
+   "linhas": 145,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12502,7 +12502,7 @@
    "hooks_exportados": [
     "useRegistrarPerda"
    ],
-   "linhas": 62,
+   "linhas": 102,
    "dominio": "hooks",
    "tabelas": [
     "sales"
@@ -12514,9 +12514,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/pipeline/MotivoDePerdaDialog.tsx"
+    "src/components/pipeline/MotivoDePerdaUnico.tsx",
+    "src/hooks/useBulkTransitionSales.ts"
    ],
    "coberto_por_testes": 1
   },

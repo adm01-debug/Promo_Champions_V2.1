@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "eb7d7c2a4ffddf88bfc5b4490ced9514615912fd",
+  "commit": "918bb608d073bdad30bc2216dfde08aa8f7db63f",
   "branch": "main",
-  "data_commit": "2026-12-15T04:15:46-03:00",
+  "data_commit": "2026-12-15T04:43:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "918bb60",
+    "data": "2026-12-15",
+    "assunto": "fix(quotes): item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao (#1523)"
+   },
+   {
+    "sha": "1ca6ce2",
+    "data": "2026-12-15",
+    "assunto": "fix(pipeline): mover em massa para Perdido exige motivo da perda (#1522)"
+   },
    {
     "sha": "eb7d7c2",
     "data": "2026-12-15",
@@ -121,19 +131,9 @@
     "sha": "2c6d9af",
     "data": "2026-12-14",
     "assunto": "chore(deps): regenera lockfile dos bumps travados (#1488)"
-   },
-   {
-    "sha": "eb92d86",
-    "data": "2026-12-14",
-    "assunto": "chore(deps): bump @hookform/resolvers from 7.0.10 to 7.0.12 (#1456)"
-   },
-   {
-    "sha": "7bbe9a9",
-    "data": "2026-12-14",
-    "assunto": "chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)"
    }
   ],
-  "arquivos_mudados_7d": 952,
+  "arquivos_mudados_7d": 956,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 99
+    "mudancas": 100
    },
    {
     "pasta": "src/components/conversational",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 54
+    "mudancas": 59
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -192,7 +192,7 @@
     "mudancas": 46
    },
    {
-    "pasta": "package.json",
+    "pasta": "src/components/activities",
     "mudancas": 41
    }
   ],
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 41
+    "mudancas": 40
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 34
+    "mudancas": 33
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -234,11 +234,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 7
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 6
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4704,
-  "arquivos_codigo": 3348,
-  "linhas_codigo": 543698,
+  "arquivos_total": 4706,
+  "arquivos_codigo": 3350,
+  "linhas_codigo": 543864,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 178,
   "modulos": 202,
-  "componentes": 1414,
+  "componentes": 1415,
   "hooks": 577,
   "edge_functions": 187,
   "tabelas": 431,
   "migrations": 893,
   "cron_jobs": 70,
-  "testes": 647,
+  "testes": 648,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1526,
-   "linhas": 231087
+   "arquivos": 1528,
+   "linhas": 231140
   },
   "src/config": {
    "arquivos": 7,
@@ -664,7 +664,7 @@
   },
   "src/hooks": {
    "arquivos": 744,
-   "linhas": 87543
+   "linhas": 87620
   },
   "src/integrations": {
    "arquivos": 5,
@@ -704,7 +704,7 @@
   },
   "supabase/functions": {
    "arquivos": 425,
-   "linhas": 79887
+   "linhas": 79923
   },
   "tailwind.config.ts": {
    "arquivos": 1,
