@@ -27,7 +27,15 @@ function formatarVariacao(pct: number): string {
   return `${sinal}${pct.toFixed(1)}%`;
 }
 
-const Variacao: FC<{ pct: number }> = ({ pct }) => {
+const Variacao: FC<{ pct: number | null }> = ({ pct }) => {
+  if (pct === null) {
+    return (
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        Sem base no perÃ­odo anterior
+      </span>
+    );
+  }
   const subiu = pct > 0;
   const caiu = pct < 0;
   const Icone = subiu ? ArrowUpRight : caiu ? ArrowDownRight : ArrowRight;
@@ -46,7 +54,7 @@ const Variacao: FC<{ pct: number }> = ({ pct }) => {
   );
 };
 
-const Linha: FC<{ rotulo: string; atual: string; anterior: string; pct: number }> = ({
+const Linha: FC<{ rotulo: string; atual: string; anterior: string; pct: number | null }> = ({
   rotulo,
   atual,
   anterior,
