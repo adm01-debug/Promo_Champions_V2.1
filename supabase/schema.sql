@@ -20,12 +20,18 @@
 --   psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
 -- Ordem das secoes e de dependencia; nao reordene.
 --
--- A guarda de CI (scripts/check-schema-sql-fresh.mjs) reprova quando entra
+-- O SET search_path do inicio e obrigatorio: as extensoes ficam em
+-- extensions, e sem ele uuid_generate_v4(), vector(n) e as opclasses
+-- gin_trgm_ops/vector_cosine_ops nao resolvem numa base vazia.
+--
+-- A guarda do CI (.github/workflows/pr-checks.yml, job que roda
+-- scripts/db/check-schema-sql-fresh.mjs) reprova quando entra
 -- migration nova e este arquivo nao foi regenerado no mesmo intervalo.
 -- Regenerar: SUPABASE_ACCESS_TOKEN=... npm run schema:regen
 
 SET check_function_bodies = false;
 SET client_min_messages = warning;
+SET search_path = public, extensions, private, pg_catalog, pg_temp;
 
 -- ==========================================================
 -- 1. SCHEMAS E EXTENSOES
