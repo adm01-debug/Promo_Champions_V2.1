@@ -50,7 +50,7 @@ import {
 } from '@/components/ui/dialog';
 import { ActivityLogForm } from '@/components/activities/ActivityLogForm';
 import { useQueryClient } from '@tanstack/react-query';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { EmojiParticles } from '@/components/activities/EmojiParticles';
 
 // Até 4 vendedores com metas no cabeçalho (fora do componente da página para não somar

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { FileSignature, Clock, CheckCircle2, XCircle } from 'lucide-react';
 
-const getStatusBadge = (status: string) => {
+export const getStatusBadge = (status: string) => {
   const configs: Record<
     string,
     {
