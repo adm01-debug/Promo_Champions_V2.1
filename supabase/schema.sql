@@ -148,14 +148,15 @@ EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
 -- ==========================================================
--- 3. SEQUENCES
+-- 3. SEQUENCES (4)
 -- ==========================================================
+CREATE SEQUENCE IF NOT EXISTS public.evento_publicacao_falha_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 CREATE SEQUENCE IF NOT EXISTS public.migration_log_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1;
 CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (431)
+-- 4. TABELAS (436)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null,
@@ -2347,6 +2348,35 @@ CREATE TABLE IF NOT EXISTS public.error_logs (
     "created_at" timestamp with time zone default now() not null
 );
 
+CREATE TABLE IF NOT EXISTS public.evento_destinos (
+    "nome" text not null,
+    "url" text not null,
+    "tipos" text[] default '{}'::text[] not null,
+    "segredo_env" text not null,
+    "nome_chave" text default 'ativa'::text not null,
+    "ativo" boolean default true not null,
+    "max_tentativas" integer default 7 not null,
+    "criado_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.evento_inbox (
+    "evento_id" uuid not null,
+    "tipo" text not null,
+    "origem" text,
+    "ocorrido_em" timestamp with time zone,
+    "ids" jsonb default '{}'::jsonb not null,
+    "dados" jsonb default '{}'::jsonb not null,
+    "recebido_em" timestamp with time zone default now() not null,
+    "processado_em" timestamp with time zone
+);
+CREATE TABLE IF NOT EXISTS public.evento_publicacao_falha (
+    "id" bigint default nextval('evento_publicacao_falha_id_seq'::regclass) not null,
+    "evento_id" uuid,
+    "tipo" text not null,
+    "chave_negocio" text,
+    "origem" text,
+    "motivo" text not null,
+    "criado_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.executive_briefings (
     "id" uuid default gen_random_uuid() not null,
     "briefing_date" date default CURRENT_DATE not null,
@@ -3207,6 +3237,26 @@ CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "updated_at" timestamp with time zone default now() not null
 );
 
+CREATE TABLE IF NOT EXISTS public.outbox (
+    "evento_id" uuid default gen_random_uuid() not null,
+    "tipo" text not null,
+    "versao" integer default 1 not null,
+    "origem" text not null,
+    "ocorrido_em" timestamp with time zone default now() not null,
+    "ids" jsonb default '{}'::jsonb not null,
+    "dados" jsonb default '{}'::jsonb not null,
+    "chave_unica" text not null
+);
+CREATE TABLE IF NOT EXISTS public.outbox_entregas (
+    "evento_id" uuid not null,
+    "destino" text not null,
+    "status" text default 'pendente'::text not null,
+    "tentativas" integer default 0 not null,
+    "proxima_tentativa_em" timestamp with time zone default now() not null,
+    "reservado_em" timestamp with time zone,
+    "ultimo_erro" text,
+    "entregue_em" timestamp with time zone
+);
 CREATE TABLE IF NOT EXISTS public.page_analytics (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid,
@@ -5809,7 +5859,7 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 );
 
 -- ==========================================================
--- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
+-- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE) (1376)
 -- ==========================================================
 ALTER TABLE ONLY public._internal_secrets ADD CONSTRAINT _internal_secrets_pkey PRIMARY KEY (key);
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
@@ -6129,6 +6179,19 @@ ALTER TABLE ONLY public.deal_stakeholders ADD CONSTRAINT deal_stakeholders_senti
 ALTER TABLE ONLY public.deal_stakeholders ADD CONSTRAINT deal_stakeholders_source_check CHECK ((source = ANY (ARRAY['manual'::text, 'ai_extracted'::text, 'email'::text, 'call'::text])));
 ALTER TABLE ONLY public.deal_velocity_alerts ADD CONSTRAINT deal_velocity_alerts_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.deal_velocity_alerts ADD CONSTRAINT deal_velocity_alerts_sale_id_key UNIQUE (sale_id);
+ALTER TABLE ONLY public.evento_destinos ADD CONSTRAINT evento_destinos_max_tentativas_check CHECK (((max_tentativas >= 1) AND (max_tentativas <= 20)));
+ALTER TABLE ONLY public.evento_destinos ADD CONSTRAINT evento_destinos_nome_chave_check CHECK ((nome_chave ~ '^[a-z][a-z0-9_]*$'::text));
+ALTER TABLE ONLY public.evento_destinos ADD CONSTRAINT evento_destinos_pkey PRIMARY KEY (nome);
+ALTER TABLE ONLY public.evento_destinos ADD CONSTRAINT evento_destinos_segredo_env_check CHECK ((segredo_env ~ '^PROMO_EVENTOS_[A-Z0-9_]+$'::text));
+ALTER TABLE ONLY public.evento_destinos ADD CONSTRAINT evento_destinos_url_check CHECK ((url ~ '^https?://'::text));
+ALTER TABLE ONLY public.evento_inbox ADD CONSTRAINT evento_inbox_pkey PRIMARY KEY (evento_id);
+ALTER TABLE ONLY public.evento_publicacao_falha ADD CONSTRAINT evento_publicacao_falha_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_dados_check CHECK ((jsonb_typeof(dados) = 'object'::text));
+ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_pkey PRIMARY KEY (evento_id, destino);
+ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text, 'entregue'::text, 'morto'::text])));
+ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_ids_check CHECK ((jsonb_typeof(ids) = 'object'::text));
+ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_pkey PRIMARY KEY (evento_id);
+ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_tipo_check CHECK ((tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'::text));
 ALTER TABLE ONLY public.deal_velocity_alerts ADD CONSTRAINT severity_chk CHECK ((severity = ANY (ARRAY['watch'::text, 'stuck'::text, 'critical'::text])));
 ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_predictions_confidence_score_check CHECK (((confidence_score >= 0) AND (confidence_score <= 100)));
 ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_predictions_confidence_tier_check CHECK ((confidence_tier = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text])));
@@ -6726,7 +6789,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_pkey PRIMAR
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_pkey PRIMARY KEY (id);
 
 -- ==========================================================
--- 6. FOREIGN KEYS
+-- 6. FOREIGN KEYS (450)
 -- ==========================================================
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_cadence_ab_test_id_fkey FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -6970,6 +7033,8 @@ ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_quote_id_fkey FOREIGN KEY (
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.outbound_messages ADD CONSTRAINT outbound_messages_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES sequence_enrollments(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.outbound_messages ADD CONSTRAINT outbound_messages_step_id_fkey FOREIGN KEY (step_id) REFERENCES sequence_steps(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_destino_fkey FOREIGN KEY (destino) REFERENCES evento_destinos(nome);
+ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_evento_id_fkey FOREIGN KEY (evento_id) REFERENCES outbox(evento_id);
 ALTER TABLE ONLY public.page_analytics ADD CONSTRAINT page_analytics_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.password_history ADD CONSTRAINT password_history_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -7178,7 +7243,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. INDICES (922)
+-- 7. INDICES (928)
 -- ==========================================================
 CREATE INDEX IF NOT EXISTS approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -7188,6 +7253,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_historico_pkey ON pu
 CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_pkey ON public.comercial_alcada_desconto USING btree (id);
 CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_uma_aberta ON public.comercial_alcada_desconto USING btree (COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (vigencia_fim IS NULL);
 CREATE INDEX IF NOT EXISTS comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
+CREATE INDEX evento_inbox_tipo_idx ON public.evento_inbox USING btree (tipo, recebido_em);
+CREATE INDEX evento_publicacao_falha_vez_idx ON public.evento_publicacao_falha USING btree (criado_em DESC);
+CREATE INDEX IF NOT EXISTS evento_inbox_tipo_idx ON public.evento_inbox USING btree (tipo, recebido_em);
+CREATE INDEX IF NOT EXISTS evento_publicacao_falha_vez_idx ON public.evento_publicacao_falha USING btree (criado_em DESC);
 CREATE INDEX IF NOT EXISTS geocode_cache_created_at_idx ON public.geocode_cache USING btree (created_at);
 CREATE INDEX IF NOT EXISTS idx_2fa_log_created ON public.user_2fa_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_2fa_log_user ON public.user_2fa_log USING btree (user_id, created_at DESC);
@@ -8059,6 +8128,14 @@ CREATE INDEX IF NOT EXISTS idx_xp_adjustments_created ON public.xp_adjustments U
 CREATE INDEX IF NOT EXISTS idx_xp_adjustments_related_assignment_id ON public.xp_adjustments USING btree (related_assignment_id);
 CREATE INDEX IF NOT EXISTS idx_xp_adjustments_user ON public.xp_adjustments USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_xp_history_salesperson_id ON public.xp_history USING btree (salesperson_id);
+CREATE UNIQUE INDEX outbox_tipo_chave_idx ON public.outbox USING btree (tipo, chave_unica) WHERE (chave_unica IS NOT NULL);
+CREATE INDEX outbox_tipo_idx ON public.outbox USING btree (tipo, ocorrido_em);
+CREATE INDEX outbox_entregas_evento_idx ON public.outbox_entregas USING btree (evento_id);
+CREATE INDEX outbox_entregas_vez_idx ON public.outbox_entregas USING btree (proxima_tentativa_em) WHERE (status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text]));
+CREATE INDEX IF NOT EXISTS outbox_entregas_evento_idx ON public.outbox_entregas USING btree (evento_id);
+CREATE INDEX IF NOT EXISTS outbox_entregas_vez_idx ON public.outbox_entregas USING btree (proxima_tentativa_em) WHERE (status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text]));
+CREATE UNIQUE INDEX IF NOT EXISTS outbox_tipo_chave_idx ON public.outbox USING btree (tipo, chave_unica) WHERE (chave_unica IS NOT NULL);
+CREATE INDEX IF NOT EXISTS outbox_tipo_idx ON public.outbox USING btree (tipo, ocorrido_em);
 CREATE INDEX IF NOT EXISTS race_events_season_salesperson_idx ON public.race_events USING btree (season_id, salesperson_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_calendario_feriado_dia ON public.calendario_feriado USING btree (data, COALESCE(uf, ''::text));
 CREATE INDEX IF NOT EXISTS webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
@@ -8104,7 +8181,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (516)
+-- 8. FUNCOES (523)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9267,6 +9344,197 @@ BEGIN
 
     RETURN COALESCE(v_comissao_id, v_pedido.id);
 END;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_finalizar(p_evento_id uuid, p_destino text, p_ok boolean, p_erro text DEFAULT NULL::text)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_status text;
+begin
+  update public.outbox_entregas e
+     set status = case when p_ok then 'entregue'
+                       when e.tentativas >= d.max_tentativas then 'morto'
+                       else 'erro' end,
+         entregue_em = case when p_ok then now() else e.entregue_em end,
+         ultimo_erro = case when p_ok then null else left(coalesce(p_erro, 'desconhecido'), 1000) end,
+         proxima_tentativa_em = case when p_ok or e.tentativas >= d.max_tentativas then e.proxima_tentativa_em
+                                     else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,
+         reservado_em = null
+    from public.evento_destinos d
+   where d.nome = e.destino and e.evento_id = p_evento_id and e.destino = p_destino
+     and e.status = 'enviando'                         -- só quem reservou finaliza
+  returning e.status into v_status;
+  return v_status;                                     -- null = não estava reservada
+end;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb DEFAULT '{}'::jsonb, p_ids jsonb DEFAULT '{}'::jsonb, p_chave_unica text DEFAULT NULL::text, p_versao integer DEFAULT 1)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_id uuid;
+  v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), '');
+begin
+  -- Sem chave de negócio não há idempotência: publicar assim é o caminho do
+  -- pagamento em dobro. Recusar é mais barato que descobrir depois.
+  if v_chave is null then
+    raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023';
+  end if;
+  if p_versao is null or p_versao < 1 then
+    raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023';
+  end if;
+
+  -- Sem destino ativo que assine o tipo não há o que entregar: registrar a
+  -- tentativa e sair SEM gravar na outbox (era aqui que o evento se perdia em
+  -- silêncio). Devolve null; o motivo fica em evento_publicacao_falha e aparece
+  -- na coluna `sem_destino` de evento_fila_saude.
+  if not exists (
+    select 1 from public.evento_destinos d
+     where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos))
+  ) then
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values (p_tipo, v_chave, p_origem, 'sem_destino');
+    raise warning 'sem_destino_ativo: %', p_tipo;
+    return null;
+  end if;
+
+  insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica)
+  values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave)
+  on conflict (tipo, chave_unica) where chave_unica is not null do nothing
+  returning evento_id into v_id;
+
+  if v_id is null then
+    select o.evento_id into v_id from public.outbox o
+      where o.tipo = p_tipo and o.chave_unica = v_chave;
+    return v_id;                                       -- já publicado: nada novo a entregar
+  end if;
+
+  insert into public.outbox_entregas (evento_id, destino)
+  select v_id, d.nome
+    from public.evento_destinos d
+   where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos));
+  return v_id;
+end;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_receber(p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados)
+  values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb))
+  on conflict (evento_id) do nothing;
+  return found;
+end;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_reenfileirar(p_evento_id uuid, p_destino text DEFAULT NULL::text)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_n int;
+begin
+  update public.outbox_entregas e
+     set status = 'pendente',
+         tentativas = 0,
+         proxima_tentativa_em = now(),
+         reservado_em = null
+   where e.evento_id = p_evento_id
+     and (p_destino is null or e.destino = p_destino)
+     and e.status in ('erro', 'morto');
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_reenviar_janela(p_destino text, p_de timestamp with time zone, p_ate timestamp with time zone)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_n int;
+begin
+  if p_destino is null or p_de is null or p_ate is null or p_de > p_ate then
+    raise exception 'janela_invalida' using errcode = '22023';
+  end if;
+  update public.outbox_entregas e
+     set status = 'pendente',
+         tentativas = 0,
+         proxima_tentativa_em = now(),
+         reservado_em = null,
+         entregue_em = null,
+         ultimo_erro = 'reenvio_janela'
+   where e.destino = p_destino
+     and e.status = 'entregue'
+     and e.entregue_em >= p_de and e.entregue_em <= p_ate;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_reprocessar_entrada(p_evento_id uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  update public.evento_inbox i set processado_em = null
+   where i.evento_id = p_evento_id and i.processado_em is not null;
+  return found;
+end;
+$function$;
+CREATE OR REPLACE FUNCTION public.eventos_reservar_lote(p_limite integer DEFAULT 25)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v jsonb;
+begin
+  with vez as (
+    select e.evento_id, e.destino
+      from public.outbox_entregas e
+      join public.evento_destinos d on d.nome = e.destino and d.ativo
+     where (e.status in ('pendente', 'erro') and e.proxima_tentativa_em <= now())
+        or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')
+     order by e.proxima_tentativa_em
+     limit greatest(coalesce(p_limite, 25), 1)
+       for update of e skip locked
+  ), reservadas as (
+    update public.outbox_entregas e
+       set status = 'enviando', tentativas = e.tentativas + 1, reservado_em = now()
+      from vez
+     where e.evento_id = vez.evento_id and e.destino = vez.destino
+    returning e.evento_id, e.destino, e.tentativas
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'evento_id', r.evento_id,
+           'destino', r.destino,
+           'tentativas', r.tentativas,
+           'url', d.url,
+           'segredo_env', d.segredo_env,
+           'nome_chave', d.nome_chave,
+           'envelope', jsonb_build_object(
+             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao, 'origem', o.origem,
+             'ocorrido_em', o.ocorrido_em, 'ids', o.ids, 'dados', o.dados)
+         ) order by o.ocorrido_em), '[]'::jsonb)
+    into v
+    from reservadas r
+    join public.outbox o on o.evento_id = r.evento_id
+    join public.evento_destinos d on d.nome = r.destino;
+  return v;
+end;
 $function$;
 CREATE OR REPLACE FUNCTION public.fn_itens_do_orcamento_para_item(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
@@ -29172,7 +29440,7 @@ CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events F
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ==========================================================
--- 12. ROW LEVEL SECURITY
+-- 12. ROW LEVEL SECURITY (427)
 -- ==========================================================
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
@@ -29328,6 +29596,9 @@ ALTER TABLE IF EXISTS public.enriched_company_intelligence ENABLE ROW LEVEL SECU
 ALTER TABLE IF EXISTS public.entity_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.error_log_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.error_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.evento_destinos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.evento_inbox ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.evento_publicacao_falha ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.executive_briefings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.expansion_opportunities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.expansion_playbooks ENABLE ROW LEVEL SECURITY;
@@ -29400,6 +29671,8 @@ ALTER TABLE IF EXISTS public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.order_status_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.outbound_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.outbox ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.outbox_entregas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.page_analytics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_reset_requests ENABLE ROW LEVEL SECURITY;
@@ -29598,7 +29871,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 13. POLICIES (1080)
+-- 13. POLICIES (1085)
 -- ==========================================================
 CREATE POLICY "Alcada vigente e legivel" ON public.comercial_alcada_desconto
     AS PERMISSIVE
@@ -29840,10 +30113,15 @@ CREATE POLICY "Authenticated read objection analysis" ON public.call_objection_a
 CREATE POLICY "Admin/manager write call objections" ON public.call_objections AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Authenticated read call objections" ON public.call_objections AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "auth read question analysis" ON public.call_question_analysis AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "evento_destinos_service_role" ON public.evento_destinos AS PERMISSIVE FOR ALL TO service_role;
+CREATE POLICY "evento_inbox_service_role" ON public.evento_inbox AS PERMISSIVE FOR ALL TO service_role;
+CREATE POLICY "evento_publicacao_falha_service_role" ON public.evento_publicacao_falha AS PERMISSIVE FOR ALL TO service_role;
 CREATE POLICY "managers write question analysis" ON public.call_question_analysis AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "auth read questions" ON public.call_questions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "managers write questions" ON public.call_questions AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "admin_can_read_all_ingest_jobs" ON public.call_recording_ingest_jobs AS PERMISSIVE FOR SELECT TO "authenticated" USING (has_role(auth.uid(), 'admin'::app_role));
+CREATE POLICY "outbox_entregas_service_role" ON public.outbox_entregas AS PERMISSIVE FOR ALL TO service_role;
+CREATE POLICY "outbox_service_role" ON public.outbox AS PERMISSIVE FOR ALL TO service_role;
 CREATE POLICY "salesperson_can_enqueue_own_ingest_jobs" ON public.call_recording_ingest_jobs AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id IN ( SELECT salespeople.id
    FROM salespeople
   WHERE (salespeople.auth_user_id = auth.uid()))));
@@ -31099,7 +31377,7 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
--- 14. GRANTS (1786)
+-- 14. GRANTS (1798)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -31453,6 +31731,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON
 GRANT INSERT ON TABLE public.error_logs TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.error_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.error_logs TO service_role;
+GRANT DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE ON TABLE public.evento_destinos TO service_role;
+GRANT DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE ON TABLE public.evento_inbox TO service_role;
+GRANT DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE ON TABLE public.evento_publicacao_falha TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.executive_briefings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.executive_briefings TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.expansion_opportunities TO authenticated;
@@ -31607,6 +31888,8 @@ GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO authenti
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.outbound_messages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.outbound_messages TO service_role;
+GRANT DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE ON TABLE public.outbox TO service_role;
+GRANT DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE ON TABLE public.outbox_entregas TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.page_analytics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.page_analytics TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_history TO authenticated;
@@ -32131,6 +32414,13 @@ GRANT EXECUTE ON FUNCTION private.handle_template_versioning() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_template_versioning() TO service_role;
 GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_finalizar(p_evento_id uuid, p_destino text, p_ok boolean, p_erro text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_receber(p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_reenfileirar(p_evento_id uuid, p_destino text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_reenviar_janela(p_destino text, p_de timestamp with time zone, p_ate timestamp with time zone) TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_reprocessar_entrada(p_evento_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.eventos_reservar_lote(p_limite integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.is_coordenador_comercial() TO service_role;
 GRANT EXECUTE ON FUNCTION public.is_coordenador_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.log_lead_stage_transition() TO authenticated;
