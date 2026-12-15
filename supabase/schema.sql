@@ -155,17 +155,14 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 4. TABELAS (429)
-=======
--- 4. TABELAS (422)
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+-- 4. TABELAS (431)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null,
     "value" text not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.ab_tests (
     "id" uuid default uuid_generate_v4() not null,
     "created_at" timestamp with time zone default now(),
@@ -180,6 +177,7 @@ CREATE TABLE IF NOT EXISTS public.ab_tests (
     "decided_by" uuid,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.access_denied_logs (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -191,6 +189,7 @@ CREATE TABLE IF NOT EXISTS public.access_denied_logs (
     "user_agent" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.account_activities (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -203,6 +202,7 @@ CREATE TABLE IF NOT EXISTS public.account_activities (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.account_contacts (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -223,6 +223,7 @@ CREATE TABLE IF NOT EXISTS public.account_contacts (
     "seniority" text,
     "is_primary" boolean default false
 );
+
 CREATE TABLE IF NOT EXISTS public.account_plans (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -241,6 +242,7 @@ CREATE TABLE IF NOT EXISTS public.account_plans (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.accounts (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -265,6 +267,7 @@ CREATE TABLE IF NOT EXISTS public.accounts (
     "decision_maker_count" integer default 0,
     "last_aggregated_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.achievements (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -273,6 +276,7 @@ CREATE TABLE IF NOT EXISTS public.achievements (
     "details" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.active_power_ups (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -283,6 +287,7 @@ CREATE TABLE IF NOT EXISTS public.active_power_ups (
     "source" text default 'streak'::text,
     "is_active" boolean default true not null
 );
+
 CREATE TABLE IF NOT EXISTS public.active_sessions (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -297,6 +302,7 @@ CREATE TABLE IF NOT EXISTS public.active_sessions (
     "last_refresh_at" timestamp with time zone,
     "max_lifetime_hours" integer default 24
 );
+
 CREATE TABLE IF NOT EXISTS public.activities (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -315,6 +321,7 @@ CREATE TABLE IF NOT EXISTS public.activities (
     "deleted_by" uuid,
     "delete_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.activity_audit_logs (
     "id" uuid default gen_random_uuid() not null,
     "activity_id" uuid not null,
@@ -324,6 +331,7 @@ CREATE TABLE IF NOT EXISTS public.activity_audit_logs (
     "action" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.activity_goals (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -335,6 +343,7 @@ CREATE TABLE IF NOT EXISTS public.activity_goals (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.agenda_events (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -351,6 +360,7 @@ CREATE TABLE IF NOT EXISTS public.agenda_events (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.ai_agent_actions (
     "id" uuid default gen_random_uuid() not null,
     "run_id" uuid not null,
@@ -362,6 +372,7 @@ CREATE TABLE IF NOT EXISTS public.ai_agent_actions (
     "executed_by" text default 'ai'::text not null,
     "executed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.ai_agent_runs (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -379,6 +390,7 @@ CREATE TABLE IF NOT EXISTS public.ai_agent_runs (
     "updated_at" timestamp with time zone default now() not null,
     "completed_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.ai_narrative_cache (
     "id" uuid default gen_random_uuid() not null,
     "cache_key" text not null,
@@ -393,6 +405,7 @@ CREATE TABLE IF NOT EXISTS public.ai_narrative_cache (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.ai_sales_insights (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -401,6 +414,7 @@ CREATE TABLE IF NOT EXISTS public.ai_sales_insights (
     "confidence_score" double precision default 0,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.api_tokens (
     "id" uuid default gen_random_uuid() not null,
     "token" text not null,
@@ -413,12 +427,14 @@ CREATE TABLE IF NOT EXISTS public.api_tokens (
     "created_at" timestamp with time zone default now() not null,
     "expires_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.app_config (
     "key" text not null,
     "value" jsonb not null,
     "description" text,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.approval_decisions (
     "id" uuid default gen_random_uuid() not null,
     "request_id" uuid not null,
@@ -428,6 +444,7 @@ CREATE TABLE IF NOT EXISTS public.approval_decisions (
     "level" integer default 1 not null,
     "decided_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.approval_requests (
     "id" uuid default gen_random_uuid() not null,
     "workflow_id" uuid not null,
@@ -443,8 +460,18 @@ CREATE TABLE IF NOT EXISTS public.approval_requests (
     "expires_at" timestamp with time zone,
     "resolved_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null,
-    "updated_at" timestamp with time zone default now() not null
+    "updated_at" timestamp with time zone default now() not null,
+    "quote_id" uuid,
+    "percentual_pedido" numeric(5,2),
+    "percentual_concedido" numeric(5,2),
+    "alcada_percentual" numeric(5,2),
+    "alcada_origem" text,
+    "custo_total" numeric(15,2),
+    "margem_valor" numeric(15,2),
+    "margem_percentual" numeric(7,2),
+    "abaixo_de_2x_custo" boolean
 );
+
 CREATE TABLE IF NOT EXISTS public.approval_workflows (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -461,6 +488,7 @@ CREATE TABLE IF NOT EXISTS public.approval_workflows (
     "min_mrr_threshold" numeric(15,2),
     "auto_approve_below_discount" numeric(5,2)
 );
+
 CREATE TABLE IF NOT EXISTS public.asset_usage_logs (
     "id" uuid default gen_random_uuid() not null,
     "asset_id" uuid not null,
@@ -471,6 +499,7 @@ CREATE TABLE IF NOT EXISTS public.asset_usage_logs (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.audit_log (
     "id" uuid default gen_random_uuid() not null,
     "table_name" text not null,
@@ -481,6 +510,7 @@ CREATE TABLE IF NOT EXISTS public.audit_log (
     "user_id" uuid,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.audit_logs (
     "id" uuid default gen_random_uuid() not null,
     "actor_id" uuid,
@@ -499,6 +529,7 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
     "new_data" jsonb,
     "request_id" text
 );
+
 CREATE TABLE IF NOT EXISTS public.auto_task_queue_settings (
     "id" uuid default gen_random_uuid() not null,
     "singleton" boolean default true not null,
@@ -512,6 +543,7 @@ CREATE TABLE IF NOT EXISTS public.auto_task_queue_settings (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.automation_runs (
     "id" uuid default gen_random_uuid() not null,
     "workflow_id" uuid not null,
@@ -523,6 +555,7 @@ CREATE TABLE IF NOT EXISTS public.automation_runs (
     "started_at" timestamp with time zone default now() not null,
     "completed_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.automation_workflows (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -538,12 +571,14 @@ CREATE TABLE IF NOT EXISTS public.automation_workflows (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.available_spins (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
     "spins_count" integer default 0 not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.battle_participants (
     "id" uuid default gen_random_uuid() not null,
     "battle_id" uuid not null,
@@ -552,6 +587,7 @@ CREATE TABLE IF NOT EXISTS public.battle_participants (
     "current_score" integer default 0 not null,
     "joined_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.bitrix24_sync_logs (
     "id" uuid default gen_random_uuid() not null,
     "sync_type" text default 'sync-all'::text not null,
@@ -565,6 +601,7 @@ CREATE TABLE IF NOT EXISTS public.bitrix24_sync_logs (
     "triggered_by" text default 'manual'::text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.blocked_ips (
     "id" uuid default gen_random_uuid() not null,
     "ip_address" text not null,
@@ -577,6 +614,7 @@ CREATE TABLE IF NOT EXISTS public.blocked_ips (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.buying_committee (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -588,6 +626,7 @@ CREATE TABLE IF NOT EXISTS public.buying_committee (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.buying_committee_members (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -603,6 +642,7 @@ CREATE TABLE IF NOT EXISTS public.buying_committee_members (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.buying_signals (
     "id" uuid default gen_random_uuid() not null,
     "company_id" uuid,
@@ -613,6 +653,7 @@ CREATE TABLE IF NOT EXISTS public.buying_signals (
     "occurred_at" timestamp with time zone default now(),
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_ab_assignments (
     "id" uuid default gen_random_uuid() not null,
     "ab_test_id" uuid not null,
@@ -620,6 +661,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_ab_assignments (
     "variant" text not null,
     "assigned_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_ab_tests (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -636,6 +678,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_ab_tests (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_advanced_stats (
     "id" uuid default gen_random_uuid() not null,
     "cadence_id" uuid,
@@ -643,6 +686,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_advanced_stats (
     "bookings_count" integer default 0,
     "recorded_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_alert_templates (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -657,6 +701,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_alert_templates (
     "days_of_week" text[] default ARRAY['Monday'::text, 'Tuesday'::text, 'Wednesday'::text, 'Thursday'::text, 'Friday'::text],
     "timezone" text default 'America/Sao_Paulo'::text
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_enrollment_rules (
     "id" uuid default gen_random_uuid() not null,
     "cadence_id" uuid not null,
@@ -673,6 +718,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_enrollment_rules (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_funnel_rules (
     "id" uuid default gen_random_uuid() not null,
     "cadence_id" uuid,
@@ -688,6 +734,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_funnel_rules (
     "notify_email" boolean default false,
     "alert_priority" text default 'normal'::text
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_outcome_rules (
     "id" uuid default gen_random_uuid() not null,
     "outcome" text not null,
@@ -702,6 +749,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_outcome_rules (
     "email_template_id" uuid,
     "timezone" text default 'America/Sao_Paulo'::text
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_steps (
     "id" uuid default gen_random_uuid() not null,
     "cadence_id" uuid not null,
@@ -719,6 +767,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_steps (
     "prioridades" text[],
     "encerra_cadencia" boolean default false not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cadence_tasks (
     "id" uuid default gen_random_uuid() not null,
     "prospect_cadence_id" uuid not null,
@@ -734,6 +783,7 @@ CREATE TABLE IF NOT EXISTS public.cadence_tasks (
     "updated_at" timestamp with time zone default now() not null,
     "scheduled_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.cadences (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -743,6 +793,7 @@ CREATE TABLE IF NOT EXISTS public.cadences (
     "updated_at" timestamp with time zone default now() not null,
     "cadence_type" cadence_type default 'prospecting'::cadence_type not null
 );
+
 CREATE TABLE IF NOT EXISTS public.calendario_feriado (
     "id" uuid default gen_random_uuid() not null,
     "data" date not null,
@@ -751,6 +802,7 @@ CREATE TABLE IF NOT EXISTS public.calendario_feriado (
     "origem" text default 'departamento_pessoal'::text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_coaching_scorecards (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -768,6 +820,7 @@ CREATE TABLE IF NOT EXISTS public.call_coaching_scorecards (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_conversation_metrics (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -784,6 +837,7 @@ CREATE TABLE IF NOT EXISTS public.call_conversation_metrics (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_critical_moments (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -799,6 +853,7 @@ CREATE TABLE IF NOT EXISTS public.call_critical_moments (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_insights (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -816,6 +871,7 @@ CREATE TABLE IF NOT EXISTS public.call_insights (
     "ai_model" text default 'google/gemini-2.5-flash'::text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_intelligence_triggers (
     "id" uuid default gen_random_uuid() not null,
     "trigger_keyword" text not null,
@@ -825,6 +881,7 @@ CREATE TABLE IF NOT EXISTS public.call_intelligence_triggers (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_logs (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -838,6 +895,7 @@ CREATE TABLE IF NOT EXISTS public.call_logs (
     "created_at" timestamp with time zone default now() not null,
     "call_sid" text
 );
+
 CREATE TABLE IF NOT EXISTS public.call_metric_benchmarks (
     "id" uuid default gen_random_uuid() not null,
     "metric" text not null,
@@ -848,6 +906,7 @@ CREATE TABLE IF NOT EXISTS public.call_metric_benchmarks (
     "target_max" numeric default 0 not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_objection_analysis (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -861,6 +920,7 @@ CREATE TABLE IF NOT EXISTS public.call_objection_analysis (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_objections (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -874,6 +934,7 @@ CREATE TABLE IF NOT EXISTS public.call_objections (
     "factors" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_question_analysis (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -890,6 +951,7 @@ CREATE TABLE IF NOT EXISTS public.call_question_analysis (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_questions (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -900,6 +962,7 @@ CREATE TABLE IF NOT EXISTS public.call_questions (
     "start_estimate" numeric default 0 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_recording_ingest_jobs (
     "id" uuid default gen_random_uuid() not null,
     "idempotency_key" text not null,
@@ -918,6 +981,7 @@ CREATE TABLE IF NOT EXISTS public.call_recording_ingest_jobs (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_recordings (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -953,6 +1017,7 @@ CREATE TABLE IF NOT EXISTS public.call_recordings (
     "summarized_at" timestamp with time zone,
     "transcript_tsv" tsvector
 );
+
 CREATE TABLE IF NOT EXISTS public.call_sentiment_timeline (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -966,6 +1031,7 @@ CREATE TABLE IF NOT EXISTS public.call_sentiment_timeline (
     "excerpt" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.call_transcripts (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -976,6 +1042,7 @@ CREATE TABLE IF NOT EXISTS public.call_transcripts (
     "created_at" timestamp with time zone default now() not null,
     "ai_live_insights" jsonb default '[]'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.campaign_health_alerts (
     "id" uuid default gen_random_uuid() not null,
     "job_id" uuid not null,
@@ -988,6 +1055,7 @@ CREATE TABLE IF NOT EXISTS public.campaign_health_alerts (
     "updated_at" timestamp with time zone default now() not null,
     "dedupe_bucket" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.category_metrics (
     "id" uuid default gen_random_uuid() not null,
     "date" date not null,
@@ -995,6 +1063,7 @@ CREATE TABLE IF NOT EXISTS public.category_metrics (
     "percentage" numeric(5,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.challenge_progress (
     "id" uuid default gen_random_uuid() not null,
     "challenge_id" uuid not null,
@@ -1005,6 +1074,7 @@ CREATE TABLE IF NOT EXISTS public.challenge_progress (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.channel_credentials (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -1018,6 +1088,7 @@ CREATE TABLE IF NOT EXISTS public.channel_credentials (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.channel_interactions (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1032,6 +1103,7 @@ CREATE TABLE IF NOT EXISTS public.channel_interactions (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.chat_conversations (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1039,6 +1111,7 @@ CREATE TABLE IF NOT EXISTS public.chat_conversations (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.chat_messages (
     "id" uuid default gen_random_uuid() not null,
     "conversation_id" uuid not null,
@@ -1046,6 +1119,7 @@ CREATE TABLE IF NOT EXISTS public.chat_messages (
     "content" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.churn_alert_settings (
     "id" boolean default true not null,
     "enabled" boolean default true not null,
@@ -1064,6 +1138,7 @@ CREATE TABLE IF NOT EXISTS public.churn_alert_settings (
     "auto_task_priority" text default 'high'::text not null,
     "auto_task_due_in_days" integer default 1 not null
 );
+
 CREATE TABLE IF NOT EXISTS public.circuit_breaker_events (
     "id" uuid default gen_random_uuid() not null,
     "circuit_name" text not null,
@@ -1074,6 +1149,7 @@ CREATE TABLE IF NOT EXISTS public.circuit_breaker_events (
     "details" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.client_churn_alerts_state (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1088,6 +1164,7 @@ CREATE TABLE IF NOT EXISTS public.client_churn_alerts_state (
     "last_task_id" uuid,
     "last_task_created_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.client_interactions (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid,
@@ -1097,6 +1174,7 @@ CREATE TABLE IF NOT EXISTS public.client_interactions (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.client_portfolio (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid not null,
@@ -1114,6 +1192,7 @@ CREATE TABLE IF NOT EXISTS public.client_portfolio (
     "deleted_by" uuid,
     "delete_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.client_renewals (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid not null,
@@ -1126,6 +1205,7 @@ CREATE TABLE IF NOT EXISTS public.client_renewals (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.clients (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -1152,6 +1232,7 @@ CREATE TABLE IF NOT EXISTS public.clients (
     "cnpj" text,
     "lead_score" integer
 );
+
 CREATE TABLE IF NOT EXISTS public.coaching_actions (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -1168,6 +1249,7 @@ CREATE TABLE IF NOT EXISTS public.coaching_actions (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.coaching_opportunities (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1186,6 +1268,7 @@ END) stored,
     "priority" integer default 1 not null,
     "detected_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.coaching_scorecard_config (
     "id" uuid default gen_random_uuid() not null,
     "dimension_name" text not null,
@@ -1195,6 +1278,7 @@ CREATE TABLE IF NOT EXISTS public.coaching_scorecard_config (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.coaching_sessions (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1211,6 +1295,7 @@ CREATE TABLE IF NOT EXISTS public.coaching_sessions (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.coaching_skill_benchmarks (
     "id" uuid default gen_random_uuid() not null,
     "metric_key" text not null,
@@ -1219,6 +1304,7 @@ CREATE TABLE IF NOT EXISTS public.coaching_skill_benchmarks (
     "sample_size" integer default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cohort_analyses (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -1231,6 +1317,7 @@ CREATE TABLE IF NOT EXISTS public.cohort_analyses (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.collectible_badges (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -1243,6 +1330,7 @@ CREATE TABLE IF NOT EXISTS public.collectible_badges (
     "xp_reward" integer default 50 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.combo_tracking (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1254,6 +1342,32 @@ CREATE TABLE IF NOT EXISTS public.combo_tracking (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
+CREATE TABLE IF NOT EXISTS public.comercial_alcada_desconto (
+    "id" uuid default gen_random_uuid() not null,
+    "salesperson_id" uuid,
+    "percentual" numeric(5,2) not null,
+    "vigencia_inicio" date default CURRENT_DATE not null,
+    "vigencia_fim" date,
+    "motivo" text,
+    "criado_por" uuid,
+    "criado_em" timestamp with time zone default now() not null
+);
+
+CREATE TABLE IF NOT EXISTS public.comercial_alcada_desconto_historico (
+    "id" uuid default gen_random_uuid() not null,
+    "alcada_id" uuid not null,
+    "acao" text not null,
+    "salesperson_id" uuid,
+    "percentual" numeric(5,2),
+    "percentual_anterior" numeric(5,2),
+    "vigencia_inicio" date,
+    "vigencia_fim" date,
+    "motivo" text,
+    "ator_id" uuid,
+    "registrado_em" timestamp with time zone default now() not null
+);
+
 CREATE TABLE IF NOT EXISTS public.comercial_excecao (
     "id" uuid default gen_random_uuid() not null,
     "tipo" text not null,
@@ -1266,6 +1380,7 @@ CREATE TABLE IF NOT EXISTS public.comercial_excecao (
     "solicitado_por" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.comercial_excecao_historico (
     "id" uuid default gen_random_uuid() not null,
     "excecao_id" uuid not null,
@@ -1275,6 +1390,7 @@ CREATE TABLE IF NOT EXISTS public.comercial_excecao_historico (
     "por" uuid,
     "em" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.comercial_periodo_pico (
     "id" uuid default gen_random_uuid() not null,
     "nome" text not null,
@@ -1284,6 +1400,7 @@ CREATE TABLE IF NOT EXISTS public.comercial_periodo_pico (
     "ativo" boolean default true not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.comercial_politica (
     "id" uuid default gen_random_uuid() not null,
     "tipo" text not null,
@@ -1296,6 +1413,7 @@ CREATE TABLE IF NOT EXISTS public.comercial_politica (
     "arquivada_por" uuid,
     "arquivada_motivo" text
 );
+
 CREATE TABLE IF NOT EXISTS public.comercial_politica_avaliacao (
     "id" uuid default gen_random_uuid() not null,
     "tipo" text not null,
@@ -1307,6 +1425,7 @@ CREATE TABLE IF NOT EXISTS public.comercial_politica_avaliacao (
     "solicitado_por" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.comercial_politica_versao (
     "id" uuid default gen_random_uuid() not null,
     "politica_id" uuid not null,
@@ -1321,6 +1440,7 @@ CREATE TABLE IF NOT EXISTS public.comercial_politica_versao (
     "created_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.commercial_approval_requests (
     "id" uuid default gen_random_uuid() not null,
     "requester_id" uuid,
@@ -1337,6 +1457,7 @@ CREATE TABLE IF NOT EXISTS public.commercial_approval_requests (
     "effective_at" timestamp with time zone,
     "approved_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.commission_bonus_awards (
     "id" uuid default gen_random_uuid() not null,
     "bonus_id" uuid not null,
@@ -1353,6 +1474,7 @@ CREATE TABLE IF NOT EXISTS public.commission_bonus_awards (
     "bonus_percentage" numeric(6,2),
     "base_amount" numeric(14,2)
 );
+
 CREATE TABLE IF NOT EXISTS public.commission_bonuses (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -1367,6 +1489,7 @@ CREATE TABLE IF NOT EXISTS public.commission_bonuses (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.commission_rules (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -1382,6 +1505,7 @@ CREATE TABLE IF NOT EXISTS public.commission_rules (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.commissions (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1401,8 +1525,14 @@ CREATE TABLE IF NOT EXISTS public.commissions (
     "sdr_commission_amount" numeric(12,2) default 0,
     "is_first_sale" boolean default false,
     "needs_review" boolean default false not null,
-    "review_reason" text
+    "review_reason" text,
+    "pedido_id" uuid,
+    "fica_firme_em" timestamp with time zone,
+    "firme_em" timestamp with time zone,
+    "confirmada_pelo_sistema" boolean default false not null,
+    "alerta_financeiro_em" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.committee_coverage_history (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1412,6 +1542,7 @@ CREATE TABLE IF NOT EXISTS public.committee_coverage_history (
     "gaps" jsonb default '[]'::jsonb not null,
     "snapshot_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.committee_extraction_runs (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid,
@@ -1423,6 +1554,7 @@ CREATE TABLE IF NOT EXISTS public.committee_extraction_runs (
     "raw_output" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.competitive_chat_messages (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1434,6 +1566,7 @@ CREATE TABLE IF NOT EXISTS public.competitive_chat_messages (
     "created_at" timestamp with time zone default now() not null,
     "squad_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.competitive_seasons (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -1445,6 +1578,7 @@ CREATE TABLE IF NOT EXISTS public.competitive_seasons (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.competitor_mentions (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -1455,6 +1589,7 @@ CREATE TABLE IF NOT EXISTS public.competitor_mentions (
     "battle_card_id" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.competitors_pricing (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -1464,6 +1599,7 @@ CREATE TABLE IF NOT EXISTS public.competitors_pricing (
     "is_promotion" boolean default false,
     "recorded_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.competitors_registry (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid,
@@ -1474,6 +1610,7 @@ CREATE TABLE IF NOT EXISTS public.competitors_registry (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.consent_records (
     "id" uuid default gen_random_uuid() not null,
     "subject_id" uuid,
@@ -1489,6 +1626,7 @@ CREATE TABLE IF NOT EXISTS public.consent_records (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.contact_engagement_score (
     "id" uuid default gen_random_uuid() not null,
     "contact_id" uuid not null,
@@ -1502,6 +1640,7 @@ CREATE TABLE IF NOT EXISTS public.contact_engagement_score (
     "decay_applied_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.contact_send_time_profile (
     "id" uuid default gen_random_uuid() not null,
     "contact_id" uuid not null,
@@ -1514,6 +1653,7 @@ CREATE TABLE IF NOT EXISTS public.contact_send_time_profile (
     "score" numeric generated always as (((((opens)::numeric * 1.0) + ((clicks)::numeric * 2.0)) + ((replies)::numeric * 5.0))) stored,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.conversation_analyses (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -1531,6 +1671,7 @@ CREATE TABLE IF NOT EXISTS public.conversation_analyses (
     "analyzed_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.credit_outbox (
     "id" uuid default gen_random_uuid() not null,
     "order_id" uuid not null,
@@ -1544,6 +1685,7 @@ CREATE TABLE IF NOT EXISTS public.credit_outbox (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.critical_moment_notifications (
     "id" uuid default gen_random_uuid() not null,
     "moment_id" uuid not null,
@@ -1552,6 +1694,7 @@ CREATE TABLE IF NOT EXISTS public.critical_moment_notifications (
     "read_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cron_failure_alerts (
     "id" uuid default gen_random_uuid() not null,
     "jobid" bigint not null,
@@ -1563,16 +1706,19 @@ CREATE TABLE IF NOT EXISTS public.cron_failure_alerts (
     "notified_admin_count" integer default 0 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cron_job_last_run (
     "jobid" integer not null,
     "last_start" timestamp with time zone not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cron_job_last_run_cursor (
     "id" boolean default true not null,
     "last_runid" bigint default 0 not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.cs_tickets (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid,
@@ -1586,6 +1732,7 @@ CREATE TABLE IF NOT EXISTS public.cs_tickets (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.csat_ces_surveys (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid,
@@ -1598,6 +1745,7 @@ CREATE TABLE IF NOT EXISTS public.csat_ces_surveys (
     "responded_at" timestamp with time zone,
     "metadata" jsonb default '{}'::jsonb not null
 );
+
 CREATE TABLE IF NOT EXISTS public.csp_violation_reports (
     "id" uuid default gen_random_uuid() not null,
     "fingerprint" text not null,
@@ -1615,6 +1763,7 @@ CREATE TABLE IF NOT EXISTS public.csp_violation_reports (
     "first_seen_at" timestamp with time zone default now() not null,
     "last_seen_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.custom_reports (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -1626,6 +1775,7 @@ CREATE TABLE IF NOT EXISTS public.custom_reports (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.daily_challenge_progress (
     "id" uuid default gen_random_uuid() not null,
     "challenge_id" uuid not null,
@@ -1636,10 +1786,12 @@ CREATE TABLE IF NOT EXISTS public.daily_challenge_progress (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.daily_challenge_rotations (
     "challenge_date" date not null,
     "rotated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.daily_challenges (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -1652,6 +1804,7 @@ CREATE TABLE IF NOT EXISTS public.daily_challenges (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.daily_metrics (
     "id" uuid default gen_random_uuid() not null,
     "date" date not null,
@@ -1663,6 +1816,7 @@ CREATE TABLE IF NOT EXISTS public.daily_metrics (
     "avg_ticket" numeric(12,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.daily_streak_achievements (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1672,6 +1826,7 @@ CREATE TABLE IF NOT EXISTS public.daily_streak_achievements (
     "xp_awarded" integer default 0 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.dashboard_layouts (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -1679,6 +1834,7 @@ CREATE TABLE IF NOT EXISTS public.dashboard_layouts (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.data_access_log (
     "id" uuid default uuid_generate_v4() not null,
     "user_id" uuid,
@@ -1687,6 +1843,7 @@ CREATE TABLE IF NOT EXISTS public.data_access_log (
     "action" text not null,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.data_retention_policies (
     "table_name" text not null,
     "ts_column" text default 'created_at'::text not null,
@@ -1696,6 +1853,7 @@ CREATE TABLE IF NOT EXISTS public.data_retention_policies (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.data_subject_requests (
     "id" uuid default gen_random_uuid() not null,
     "request_type" text not null,
@@ -1714,6 +1872,7 @@ CREATE TABLE IF NOT EXISTS public.data_subject_requests (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.db_rollback_snapshots (
     "id" uuid default gen_random_uuid() not null,
     "captured_at" timestamp with time zone default now() not null,
@@ -1723,6 +1882,7 @@ CREATE TABLE IF NOT EXISTS public.db_rollback_snapshots (
     "temp_files" bigint default 0 not null,
     "temp_bytes" bigint default 0 not null
 );
+
 CREATE TABLE IF NOT EXISTS public.dead_letter_replay_audit (
     "id" uuid default gen_random_uuid() not null,
     "job_id" uuid not null,
@@ -1731,6 +1891,7 @@ CREATE TABLE IF NOT EXISTS public.dead_letter_replay_audit (
     "outcome" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_chat_history (
     "id" uuid default gen_random_uuid() not null,
     "deal_id" uuid not null,
@@ -1740,6 +1901,7 @@ CREATE TABLE IF NOT EXISTS public.deal_chat_history (
     "created_at" timestamp with time zone default now() not null,
     "question_type" text default 'general'::text not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_committee_coverage (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1753,6 +1915,7 @@ CREATE TABLE IF NOT EXISTS public.deal_committee_coverage (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_health_history (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1762,6 +1925,7 @@ CREATE TABLE IF NOT EXISTS public.deal_health_history (
     "delta" integer default 0 not null,
     "snapshot_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_health_scores (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1780,6 +1944,7 @@ CREATE TABLE IF NOT EXISTS public.deal_health_scores (
     "days_in_stage" integer default 0,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_outcomes (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -1789,6 +1954,7 @@ CREATE TABLE IF NOT EXISTS public.deal_outcomes (
     "notes" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_probability_scores (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1798,6 +1964,7 @@ CREATE TABLE IF NOT EXISTS public.deal_probability_scores (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_risk_signals (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1809,6 +1976,7 @@ CREATE TABLE IF NOT EXISTS public.deal_risk_signals (
     "resolved_by" uuid,
     "metadata" jsonb default '{}'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_stage_history (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -1817,6 +1985,7 @@ CREATE TABLE IF NOT EXISTS public.deal_stage_history (
     "exited_at" timestamp with time zone,
     "is_backfilled" boolean default false not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_stage_transitions (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1832,6 +2001,7 @@ END) stored,
     "transitioned_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_stakeholders (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1854,6 +2024,7 @@ CREATE TABLE IF NOT EXISTS public.deal_stakeholders (
     "evidence_quote" text,
     "confidence" numeric
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_velocity_alerts (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1865,6 +2036,7 @@ CREATE TABLE IF NOT EXISTS public.deal_velocity_alerts (
     "recommendation" text,
     "detected_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.deal_velocity_predictions (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -1884,6 +2056,7 @@ CREATE TABLE IF NOT EXISTS public.deal_velocity_predictions (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.demand_forecasts (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -1896,6 +2069,7 @@ CREATE TABLE IF NOT EXISTS public.demand_forecasts (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.designs_inbound (
     "id" uuid default gen_random_uuid() not null,
     "design_id" uuid not null,
@@ -1913,6 +2087,7 @@ CREATE TABLE IF NOT EXISTS public.designs_inbound (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.dialer_queue_items (
     "id" uuid default gen_random_uuid() not null,
     "queue_id" uuid not null,
@@ -1924,6 +2099,7 @@ CREATE TABLE IF NOT EXISTS public.dialer_queue_items (
     "added_at" timestamp with time zone default now() not null,
     "completed_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.dialer_queues (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -1935,6 +2111,7 @@ CREATE TABLE IF NOT EXISTS public.dialer_queues (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.digital_signatures (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -1947,6 +2124,7 @@ CREATE TABLE IF NOT EXISTS public.digital_signatures (
     "expires_at" timestamp with time zone,
     "signed_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.document_signers (
     "id" uuid default gen_random_uuid() not null,
     "document_id" uuid not null,
@@ -1957,6 +2135,7 @@ CREATE TABLE IF NOT EXISTS public.document_signers (
     "sign_order" integer default 1,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.duplicate_block_logs (
     "id" uuid default gen_random_uuid() not null,
     "created_at" timestamp with time zone default now() not null,
@@ -1967,6 +2146,7 @@ CREATE TABLE IF NOT EXISTS public.duplicate_block_logs (
     "confidence_score" double precision default 1.0 not null,
     "details" jsonb default '{}'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.edge_call_failures (
     "id" uuid default gen_random_uuid() not null,
     "function_name" text not null,
@@ -1975,11 +2155,13 @@ CREATE TABLE IF NOT EXISTS public.edge_call_failures (
     "error_message" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.edge_job_locks (
     "job_name" text not null,
     "locked_at" timestamp with time zone default now() not null,
     "request_id" text
 );
+
 CREATE TABLE IF NOT EXISTS public.edge_retry_events (
     "id" uuid default gen_random_uuid() not null,
     "function_name" text not null,
@@ -1994,6 +2176,7 @@ CREATE TABLE IF NOT EXISTS public.edge_retry_events (
     "request_id" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.email_bulk_drafts (
     "id" uuid default gen_random_uuid() not null,
     "job_id" uuid not null,
@@ -2015,6 +2198,7 @@ CREATE TABLE IF NOT EXISTS public.email_bulk_drafts (
     "last_error_message" text,
     "recovered_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.email_bulk_jobs (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -2028,6 +2212,7 @@ CREATE TABLE IF NOT EXISTS public.email_bulk_jobs (
     "updated_at" timestamp with time zone default now() not null,
     "completed_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.email_engagement_score_history (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2035,6 +2220,7 @@ CREATE TABLE IF NOT EXISTS public.email_engagement_score_history (
     "tier" text not null,
     "captured_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.email_engagement_scores (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2052,6 +2238,7 @@ CREATE TABLE IF NOT EXISTS public.email_engagement_scores (
     "last_calculated_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.email_logs (
     "id" uuid default gen_random_uuid() not null,
     "function_name" text not null,
@@ -2062,6 +2249,7 @@ CREATE TABLE IF NOT EXISTS public.email_logs (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.email_opt_outs (
     "id" uuid default gen_random_uuid() not null,
     "email" text not null,
@@ -2071,6 +2259,7 @@ CREATE TABLE IF NOT EXISTS public.email_opt_outs (
     "metadata" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.email_tracking_events (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -2082,6 +2271,7 @@ CREATE TABLE IF NOT EXISTS public.email_tracking_events (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.embedded_report_tokens (
     "id" uuid default gen_random_uuid() not null,
     "report_id" uuid not null,
@@ -2094,6 +2284,7 @@ CREATE TABLE IF NOT EXISTS public.embedded_report_tokens (
     "created_by" uuid not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.engagement_score_history (
     "id" uuid default gen_random_uuid() not null,
     "contact_id" uuid not null,
@@ -2103,6 +2294,7 @@ CREATE TABLE IF NOT EXISTS public.engagement_score_history (
     "captured_at" date default CURRENT_DATE not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.enriched_company_intelligence (
     "id" uuid default gen_random_uuid() not null,
     "company_name" text not null,
@@ -2119,6 +2311,7 @@ CREATE TABLE IF NOT EXISTS public.enriched_company_intelligence (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.entity_versions (
     "id" uuid default gen_random_uuid() not null,
     "entity_type" text not null,
@@ -2129,6 +2322,7 @@ CREATE TABLE IF NOT EXISTS public.entity_versions (
     "changed_at" timestamp with time zone default now() not null,
     "change_summary" text
 );
+
 CREATE TABLE IF NOT EXISTS public.error_log_alerts (
     "id" uuid default gen_random_uuid() not null,
     "error_log_id" uuid not null,
@@ -2138,6 +2332,7 @@ CREATE TABLE IF NOT EXISTS public.error_log_alerts (
     "notified_admin_count" integer default 0 not null,
     "alerted_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.error_logs (
     "id" uuid default gen_random_uuid() not null,
     "message" text not null,
@@ -2151,6 +2346,7 @@ CREATE TABLE IF NOT EXISTS public.error_logs (
     "user_id" uuid default auth.uid(),
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.executive_briefings (
     "id" uuid default gen_random_uuid() not null,
     "briefing_date" date default CURRENT_DATE not null,
@@ -2164,6 +2360,7 @@ CREATE TABLE IF NOT EXISTS public.executive_briefings (
     "created_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.expansion_opportunities (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -2177,6 +2374,7 @@ CREATE TABLE IF NOT EXISTS public.expansion_opportunities (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.expansion_playbooks (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -2189,12 +2387,14 @@ CREATE TABLE IF NOT EXISTS public.expansion_playbooks (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.experiment_assignments (
     "user_id" uuid not null,
     "experiment_id" uuid not null,
     "variant_id" uuid not null,
     "assigned_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.experiment_variants (
     "id" uuid default uuid_generate_v4() not null,
     "experiment_id" uuid not null,
@@ -2202,6 +2402,7 @@ CREATE TABLE IF NOT EXISTS public.experiment_variants (
     "weight" integer default 50 not null,
     "config" jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.experiments (
     "id" uuid default uuid_generate_v4() not null,
     "name" text not null,
@@ -2211,6 +2412,7 @@ CREATE TABLE IF NOT EXISTS public.experiments (
     "end_date" timestamp with time zone,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.external_seller_map (
     "id" uuid default gen_random_uuid() not null,
     "external_id" text not null,
@@ -2221,6 +2423,7 @@ CREATE TABLE IF NOT EXISTS public.external_seller_map (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.feature_flags (
     "id" uuid default uuid_generate_v4() not null,
     "created_at" timestamp with time zone default now(),
@@ -2232,6 +2435,7 @@ CREATE TABLE IF NOT EXISTS public.feature_flags (
     "metadata" jsonb default '{}'::jsonb,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.feed_comments (
     "id" uuid default gen_random_uuid() not null,
     "feed_item_id" uuid not null,
@@ -2239,6 +2443,7 @@ CREATE TABLE IF NOT EXISTS public.feed_comments (
     "content" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.feed_reactions (
     "id" uuid default gen_random_uuid() not null,
     "feed_item_id" uuid not null,
@@ -2246,6 +2451,7 @@ CREATE TABLE IF NOT EXISTS public.feed_reactions (
     "reaction" text default '🔥'::text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.follow_up_audit_logs (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -2256,6 +2462,7 @@ CREATE TABLE IF NOT EXISTS public.follow_up_audit_logs (
     "status" text default 'pending'::text,
     "retry_count" integer default 0
 );
+
 CREATE TABLE IF NOT EXISTS public.follow_up_notifications (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -2266,6 +2473,7 @@ CREATE TABLE IF NOT EXISTS public.follow_up_notifications (
     "message" text,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.follow_up_settings (
     "id" uuid default gen_random_uuid() not null,
     "cadence_days" integer[] default '{3,5,15}'::integer[],
@@ -2275,6 +2483,7 @@ CREATE TABLE IF NOT EXISTS public.follow_up_settings (
     "updated_at" timestamp with time zone default now(),
     "current_whatsapp_version_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.follow_up_templates (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -2286,6 +2495,7 @@ CREATE TABLE IF NOT EXISTS public.follow_up_templates (
     "updated_at" timestamp with time zone default now(),
     "created_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.follow_up_territory_rules (
     "id" uuid default gen_random_uuid() not null,
     "territory" text,
@@ -2296,6 +2506,7 @@ CREATE TABLE IF NOT EXISTS public.follow_up_territory_rules (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.forecast_accuracy (
     "id" uuid default gen_random_uuid() not null,
     "snapshot_id" uuid not null,
@@ -2307,6 +2518,7 @@ CREATE TABLE IF NOT EXISTS public.forecast_accuracy (
     "bias" text default 'accurate'::text not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.forecast_confidence_scores (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid,
@@ -2317,6 +2529,7 @@ CREATE TABLE IF NOT EXISTS public.forecast_confidence_scores (
     "confidence_score" numeric default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.forecast_deal_contributions (
     "id" uuid default gen_random_uuid() not null,
     "forecast_id" uuid not null,
@@ -2327,6 +2540,7 @@ CREATE TABLE IF NOT EXISTS public.forecast_deal_contributions (
     "reasoning" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.forecast_narrative_dead_letters (
     "id" uuid default gen_random_uuid() not null,
     "forecast_id" uuid,
@@ -2337,6 +2551,7 @@ CREATE TABLE IF NOT EXISTS public.forecast_narrative_dead_letters (
     "request_id" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.forecast_snapshots (
     "id" uuid default gen_random_uuid() not null,
     "period_start" date not null,
@@ -2352,6 +2567,7 @@ CREATE TABLE IF NOT EXISTS public.forecast_snapshots (
     "snapshot_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.geo_access_logs (
     "id" uuid default gen_random_uuid() not null,
     "ip_address" text not null,
@@ -2364,6 +2580,7 @@ CREATE TABLE IF NOT EXISTS public.geo_access_logs (
     "attempted_path" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.geo_blocked_regions (
     "id" uuid default gen_random_uuid() not null,
     "country_code" text not null,
@@ -2375,6 +2592,7 @@ CREATE TABLE IF NOT EXISTS public.geo_blocked_regions (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.geocode_cache (
     "query_key" text not null,
     "lat" double precision,
@@ -2383,6 +2601,7 @@ CREATE TABLE IF NOT EXISTS public.geocode_cache (
     "provider" text default 'nominatim'::text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.icp_data (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid not null,
@@ -2396,6 +2615,7 @@ CREATE TABLE IF NOT EXISTS public.icp_data (
     "updated_at" timestamp with time zone default now() not null,
     "icp_score" integer default 0
 );
+
 CREATE TABLE IF NOT EXISTS public.icp_parameters (
     "id" uuid default gen_random_uuid() not null,
     "target_industries" text[] default '{}'::text[],
@@ -2409,6 +2629,7 @@ CREATE TABLE IF NOT EXISTS public.icp_parameters (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.inbound_reply_events (
     "id" uuid default gen_random_uuid() not null,
     "provider" text not null,
@@ -2421,6 +2642,7 @@ CREATE TABLE IF NOT EXISTS public.inbound_reply_events (
     "payload" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.integration_autotest_jobs (
     "id" uuid default gen_random_uuid() not null,
     "started_at" timestamp with time zone default now() not null,
@@ -2431,6 +2653,7 @@ CREATE TABLE IF NOT EXISTS public.integration_autotest_jobs (
     "failed" integer default 0,
     "results" jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.integration_autotest_settings (
     "id" uuid default gen_random_uuid() not null,
     "singleton" boolean default true not null,
@@ -2440,6 +2663,7 @@ CREATE TABLE IF NOT EXISTS public.integration_autotest_settings (
     "updated_by" uuid,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.integration_connections (
     "id" uuid default gen_random_uuid() not null,
     "kind" integration_kind not null,
@@ -2452,6 +2676,7 @@ CREATE TABLE IF NOT EXISTS public.integration_connections (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.integration_health_checks (
     "id" uuid default gen_random_uuid() not null,
     "connection_id" uuid not null,
@@ -2462,6 +2687,7 @@ CREATE TABLE IF NOT EXISTS public.integration_health_checks (
     "triggered_by" integration_trigger default 'manual'::integration_trigger not null,
     "checked_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.integration_logs (
     "id" uuid default gen_random_uuid() not null,
     "timestamp" timestamp with time zone default now(),
@@ -2473,6 +2699,7 @@ CREATE TABLE IF NOT EXISTS public.integration_logs (
     "error_message" text,
     "metadata" jsonb default '{}'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.integration_secret_refs (
     "id" uuid default gen_random_uuid() not null,
     "credential_id" uuid not null,
@@ -2482,6 +2709,7 @@ CREATE TABLE IF NOT EXISTS public.integration_secret_refs (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.intent_audit_logs (
     "id" uuid default gen_random_uuid() not null,
     "lead_id" uuid,
@@ -2491,11 +2719,13 @@ CREATE TABLE IF NOT EXISTS public.intent_audit_logs (
     "rule_applied" jsonb,
     "created_by" uuid default auth.uid()
 );
+
 CREATE TABLE IF NOT EXISTS public.internal_edge_job_allowlist (
     "function_name" text not null,
     "note" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.inventory_levels (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -2508,6 +2738,7 @@ CREATE TABLE IF NOT EXISTS public.inventory_levels (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.ip_whitelist (
     "id" uuid default gen_random_uuid() not null,
     "ip_address" text not null,
@@ -2516,6 +2747,7 @@ CREATE TABLE IF NOT EXISTS public.ip_whitelist (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.known_devices (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -2530,6 +2762,7 @@ CREATE TABLE IF NOT EXISTS public.known_devices (
     "is_trusted" boolean default false,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.kudos (
     "id" uuid default gen_random_uuid() not null,
     "from_salesperson_id" uuid not null,
@@ -2539,6 +2772,7 @@ CREATE TABLE IF NOT EXISTS public.kudos (
     "is_pinned" boolean default false not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_assignments (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2548,6 +2782,7 @@ CREATE TABLE IF NOT EXISTS public.lead_assignments (
     "assigned_at" timestamp with time zone default now() not null,
     "metadata" jsonb default '{}'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_churn_risk (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2557,6 +2792,7 @@ CREATE TABLE IF NOT EXISTS public.lead_churn_risk (
     "detected_at" timestamp with time zone default now(),
     "status" text default 'active'::text
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_detailed_logs (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid not null,
@@ -2566,6 +2802,7 @@ CREATE TABLE IF NOT EXISTS public.lead_detailed_logs (
     "created_at" timestamp with time zone default now(),
     "created_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_intelligence_metrics (
     "id" uuid default gen_random_uuid() not null,
     "captured_at" timestamp with time zone default now(),
@@ -2575,6 +2812,7 @@ CREATE TABLE IF NOT EXISTS public.lead_intelligence_metrics (
     "cold_count" integer,
     "distribution" jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_routing_log (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid,
@@ -2584,6 +2822,7 @@ CREATE TABLE IF NOT EXISTS public.lead_routing_log (
     "notes" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_routing_rules (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -2601,6 +2840,7 @@ CREATE TABLE IF NOT EXISTS public.lead_routing_rules (
     "filter_job_titles" text[],
     "filter_products" text[]
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_score_explanations (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2614,6 +2854,7 @@ CREATE TABLE IF NOT EXISTS public.lead_score_explanations (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_score_history (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2621,12 +2862,14 @@ CREATE TABLE IF NOT EXISTS public.lead_score_history (
     "factors" jsonb default '{}'::jsonb not null,
     "recorded_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_score_trends (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
     "score" integer not null,
     "captured_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_scores (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -2636,6 +2879,7 @@ CREATE TABLE IF NOT EXISTS public.lead_scores (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.lead_source_configs (
     "id" uuid default gen_random_uuid() not null,
     "source_name" text not null,
@@ -2644,6 +2888,7 @@ CREATE TABLE IF NOT EXISTS public.lead_source_configs (
     "is_active" boolean default true,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.league_history (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -2655,6 +2900,7 @@ CREATE TABLE IF NOT EXISTS public.league_history (
     "demoted" boolean default false,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.league_members (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -2668,6 +2914,7 @@ CREATE TABLE IF NOT EXISTS public.league_members (
     "promoted_at" timestamp with time zone,
     "demoted_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.leagues (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -2680,6 +2927,7 @@ CREATE TABLE IF NOT EXISTS public.leagues (
     "demotion_slots" integer default 3 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.login_alerts (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -2695,6 +2943,7 @@ CREATE TABLE IF NOT EXISTS public.login_alerts (
     "acknowledged_at" timestamp with time zone,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.login_attempts (
     "id" uuid default gen_random_uuid() not null,
     "email" text not null,
@@ -2704,6 +2953,7 @@ CREATE TABLE IF NOT EXISTS public.login_attempts (
     "failure_reason" text,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.maintenance_log (
     "id" uuid default gen_random_uuid() not null,
     "job_name" text not null,
@@ -2714,6 +2964,7 @@ CREATE TABLE IF NOT EXISTS public.maintenance_log (
     "error_message" text,
     "metadata" jsonb default '{}'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.message_templates (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -2729,6 +2980,7 @@ CREATE TABLE IF NOT EXISTS public.message_templates (
     "updated_at" timestamp with time zone default now() not null,
     "pipeline_stage" text
 );
+
 CREATE TABLE IF NOT EXISTS public.mfa_verification_attempts (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -2738,6 +2990,7 @@ CREATE TABLE IF NOT EXISTS public.mfa_verification_attempts (
     "user_agent" text,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.migration_log (
     "id" integer default nextval('migration_log_id_seq'::regclass) not null,
     "migration_name" text not null,
@@ -2745,6 +2998,7 @@ CREATE TABLE IF NOT EXISTS public.migration_log (
     "status" text not null,
     "notes" text
 );
+
 CREATE TABLE IF NOT EXISTS public.monthly_sales_summary (
     "month" text not null,
     "revenue" numeric default 0,
@@ -2753,6 +3007,7 @@ CREATE TABLE IF NOT EXISTS public.monthly_sales_summary (
     "updated_at" timestamp with time zone default now(),
     "lost_deals" integer default 0 not null
 );
+
 CREATE TABLE IF NOT EXISTS public.mood_entries (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -2760,6 +3015,7 @@ CREATE TABLE IF NOT EXISTS public.mood_entries (
     "mood_value" integer not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.mql_qualifications (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -2777,6 +3033,7 @@ CREATE TABLE IF NOT EXISTS public.mql_qualifications (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.notification_preferences (
     "id" uuid default gen_random_uuid() not null,
     "email" text not null,
@@ -2793,6 +3050,7 @@ CREATE TABLE IF NOT EXISTS public.notification_preferences (
     "consecutive_days_threshold" integer default 3 not null,
     "user_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.notifications (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -2810,6 +3068,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
     "expires_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.nps_surveys (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -2824,6 +3083,7 @@ CREATE TABLE IF NOT EXISTS public.nps_surveys (
     "created_at" timestamp with time zone default now() not null,
     "score_ces" integer
 );
+
 CREATE TABLE IF NOT EXISTS public.objection_library (
     "id" uuid default gen_random_uuid() not null,
     "objection_type" text not null,
@@ -2834,6 +3094,7 @@ CREATE TABLE IF NOT EXISTS public.objection_library (
     "last_seen_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.objections_library (
     "id" uuid default gen_random_uuid() not null,
     "objection" text not null,
@@ -2846,6 +3107,7 @@ CREATE TABLE IF NOT EXISTS public.objections_library (
     "updated_at" timestamp with time zone default now() not null,
     "tags" text[] default '{}'::text[]
 );
+
 CREATE TABLE IF NOT EXISTS public.onboarding_journeys (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -2859,6 +3121,7 @@ CREATE TABLE IF NOT EXISTS public.onboarding_journeys (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.onboarding_steps (
     "id" uuid default gen_random_uuid() not null,
     "journey_id" uuid not null,
@@ -2870,6 +3133,7 @@ CREATE TABLE IF NOT EXISTS public.onboarding_steps (
     "completed_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.order_items (
     "id" uuid default gen_random_uuid() not null,
     "order_id" uuid not null,
@@ -2877,8 +3141,16 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "quantity" integer default 1 not null,
     "unit_price" numeric(12,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null,
-    "sku" text
+    "sku" text,
+    "color_name" text,
+    "tecnica" text,
+    "local_aplicacao" text,
+    "quantidade_personalizada" integer,
+    "personalizacao" jsonb,
+    "gifts_item_id" uuid,
+    "total_price" numeric
 );
+
 CREATE TABLE IF NOT EXISTS public.order_status_events (
     "id" uuid default gen_random_uuid() not null,
     "order_id" uuid not null,
@@ -2886,6 +3158,7 @@ CREATE TABLE IF NOT EXISTS public.order_status_events (
     "description" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.orders (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -2912,6 +3185,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "prazo_prometido" date,
     "prioridade_producao" text
 );
+
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -2932,6 +3206,7 @@ CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.page_analytics (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid,
@@ -2946,12 +3221,14 @@ CREATE TABLE IF NOT EXISTS public.page_analytics (
     "exited_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.password_history (
     "id" uuid default uuid_generate_v4() not null,
     "user_id" uuid not null,
     "password_hash" text not null,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.password_reset_requests (
     "id" uuid default gen_random_uuid() not null,
     "user_email" text not null,
@@ -2967,6 +3244,7 @@ CREATE TABLE IF NOT EXISTS public.password_reset_requests (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.performance_bets (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -2983,6 +3261,7 @@ CREATE TABLE IF NOT EXISTS public.performance_bets (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.performance_impact_factors (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -2991,6 +3270,7 @@ CREATE TABLE IF NOT EXISTS public.performance_impact_factors (
     "description" text,
     "recorded_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.permissions (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -2999,6 +3279,7 @@ CREATE TABLE IF NOT EXISTS public.permissions (
     "action" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.person_intelligence (
     "id" uuid default gen_random_uuid() not null,
     "email" text not null,
@@ -3012,6 +3293,7 @@ CREATE TABLE IF NOT EXISTS public.person_intelligence (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.personal_assistant_briefings (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3023,6 +3305,7 @@ CREATE TABLE IF NOT EXISTS public.personal_assistant_briefings (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.personal_assistant_nudges (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3034,6 +3317,7 @@ CREATE TABLE IF NOT EXISTS public.personal_assistant_nudges (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.pipeline_coverage_recommendations (
     "id" uuid default gen_random_uuid() not null,
     "snapshot_id" uuid not null,
@@ -3047,6 +3331,7 @@ CREATE TABLE IF NOT EXISTS public.pipeline_coverage_recommendations (
     "acted_on_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.pipeline_coverage_snapshots (
     "id" uuid default gen_random_uuid() not null,
     "period_start" date not null,
@@ -3065,6 +3350,7 @@ CREATE TABLE IF NOT EXISTS public.pipeline_coverage_snapshots (
     "calculated_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.pipeline_inspection_snapshots (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -3076,6 +3362,7 @@ CREATE TABLE IF NOT EXISTS public.pipeline_inspection_snapshots (
     "health_score" integer,
     "inspected_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.pipeline_inspections (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -3088,6 +3375,7 @@ CREATE TABLE IF NOT EXISTS public.pipeline_inspections (
     "next_steps_agreed" text[],
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.pipeline_stages (
     "id" uuid default gen_random_uuid() not null,
     "pipeline_id" uuid not null,
@@ -3099,6 +3387,7 @@ CREATE TABLE IF NOT EXISTS public.pipeline_stages (
     "is_final" boolean default false not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.pipelines (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -3110,6 +3399,7 @@ CREATE TABLE IF NOT EXISTS public.pipelines (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.plan_rollback_ddl (
     "id" bigint default nextval('plan_rollback_ddl_id_seq'::regclass) not null,
     "etapa" integer not null,
@@ -3118,6 +3408,7 @@ CREATE TABLE IF NOT EXISTS public.plan_rollback_ddl (
     "ddl" text,
     "captured_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.playbook_items (
     "id" uuid default gen_random_uuid() not null,
     "playbook_id" uuid not null,
@@ -3129,6 +3420,7 @@ CREATE TABLE IF NOT EXISTS public.playbook_items (
     "asset_id" uuid,
     "target_outcome" text
 );
+
 CREATE TABLE IF NOT EXISTS public.playbook_progress (
     "id" uuid default gen_random_uuid() not null,
     "playbook_item_id" uuid not null,
@@ -3136,6 +3428,7 @@ CREATE TABLE IF NOT EXISTS public.playbook_progress (
     "completed_at" timestamp with time zone default now() not null,
     "completed_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.playbooks (
     "id" uuid default gen_random_uuid() not null,
     "stage" text not null,
@@ -3144,6 +3437,7 @@ CREATE TABLE IF NOT EXISTS public.playbooks (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.portfolio_settings (
     "id" uuid default gen_random_uuid() not null,
     "setting_key" text not null,
@@ -3152,6 +3446,7 @@ CREATE TABLE IF NOT EXISTS public.portfolio_settings (
     "updated_at" timestamp with time zone default now() not null,
     "is_public" boolean default false not null
 );
+
 CREATE TABLE IF NOT EXISTS public.price_alerts (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -3163,6 +3458,7 @@ CREATE TABLE IF NOT EXISTS public.price_alerts (
     "is_read" boolean default false not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.price_history (
     "id" uuid default gen_random_uuid() not null,
     "supplier_product_id" uuid,
@@ -3178,6 +3474,7 @@ END) stored,
     "recorded_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.price_protection_rules (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -3188,6 +3485,7 @@ CREATE TABLE IF NOT EXISTS public.price_protection_rules (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.pricing_rules (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -3199,6 +3497,7 @@ CREATE TABLE IF NOT EXISTS public.pricing_rules (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.prize_wheel_prizes (
     "id" uuid default gen_random_uuid() not null,
     "label" text not null,
@@ -3211,6 +3510,7 @@ CREATE TABLE IF NOT EXISTS public.prize_wheel_prizes (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.prize_wheel_spins (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3221,6 +3521,7 @@ CREATE TABLE IF NOT EXISTS public.prize_wheel_spins (
     "spun_at" timestamp with time zone default now() not null,
     "request_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.product_stock_log (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -3228,6 +3529,7 @@ CREATE TABLE IF NOT EXISTS public.product_stock_log (
     "reason" text,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.product_usage (
     "id" uuid default gen_random_uuid() not null,
     "client_id" uuid not null,
@@ -3237,6 +3539,7 @@ CREATE TABLE IF NOT EXISTS public.product_usage (
     "period_start" date,
     "period_end" date
 );
+
 CREATE TABLE IF NOT EXISTS public.product_usage_events (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -3246,6 +3549,7 @@ CREATE TABLE IF NOT EXISTS public.product_usage_events (
     "occurred_at" timestamp with time zone default now() not null,
     "metadata" jsonb default '{}'::jsonb not null
 );
+
 CREATE TABLE IF NOT EXISTS public.product_usage_summary (
     "account_id" uuid not null,
     "dau" integer default 0 not null,
@@ -3256,6 +3560,7 @@ CREATE TABLE IF NOT EXISTS public.product_usage_summary (
     "adoption_score" integer default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.products (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -3276,6 +3581,7 @@ CREATE TABLE IF NOT EXISTS public.products (
     "deleted_by" uuid,
     "delete_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.progressive_goals (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3289,6 +3595,7 @@ CREATE TABLE IF NOT EXISTS public.progressive_goals (
     "updated_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.prospect_cadences (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -3309,6 +3616,7 @@ CREATE TABLE IF NOT EXISTS public.prospect_cadences (
     "funnel_stage" text default 'new'::text,
     "prioridade" text
 );
+
 CREATE TABLE IF NOT EXISTS public.push_subscriptions (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -3318,6 +3626,7 @@ CREATE TABLE IF NOT EXISTS public.push_subscriptions (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.qbr_reports (
     "id" uuid default gen_random_uuid() not null,
     "period_label" text not null,
@@ -3330,6 +3639,7 @@ CREATE TABLE IF NOT EXISTS public.qbr_reports (
     "generated_by" uuid,
     "generated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.qbr_schedule (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -3342,6 +3652,7 @@ CREATE TABLE IF NOT EXISTS public.qbr_schedule (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.query_telemetry (
     "id" uuid default gen_random_uuid() not null,
     "operation" text default 'select'::text not null,
@@ -3357,6 +3668,7 @@ CREATE TABLE IF NOT EXISTS public.query_telemetry (
     "user_id" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quota_attainment_actions (
     "id" uuid default gen_random_uuid() not null,
     "forecast_id" uuid not null,
@@ -3367,6 +3679,7 @@ CREATE TABLE IF NOT EXISTS public.quota_attainment_actions (
     "priority" integer default 1 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quota_attainment_alerts (
     "id" uuid default gen_random_uuid() not null,
     "prediction_id" uuid not null,
@@ -3377,6 +3690,7 @@ CREATE TABLE IF NOT EXISTS public.quota_attainment_alerts (
     "acknowledged" boolean default false not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quota_attainment_forecasts (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3395,6 +3709,7 @@ CREATE TABLE IF NOT EXISTS public.quota_attainment_forecasts (
     "simulations" integer default 1000 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quota_attainment_predictions (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3414,6 +3729,7 @@ CREATE TABLE IF NOT EXISTS public.quota_attainment_predictions (
     "factors" jsonb default '{}'::jsonb not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quote_client_approval_evidence (
     "id" uuid default gen_random_uuid() not null,
     "quote_id" uuid not null,
@@ -3444,6 +3760,7 @@ CREATE TABLE IF NOT EXISTS public.quote_client_approval_evidence (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quote_conversion_audit (
     "id" uuid default gen_random_uuid() not null,
     "quote_id" uuid not null,
@@ -3462,6 +3779,7 @@ CREATE TABLE IF NOT EXISTS public.quote_conversion_audit (
     "actor_user_id" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quote_items (
     "id" uuid default gen_random_uuid() not null,
     "quote_id" uuid not null,
@@ -3476,6 +3794,7 @@ CREATE TABLE IF NOT EXISTS public.quote_items (
     "created_at" timestamp with time zone default now(),
     "sku" text
 );
+
 CREATE TABLE IF NOT EXISTS public.quote_sync_inbound_log (
     "id" uuid default gen_random_uuid() not null,
     "correlation_key" text,
@@ -3490,6 +3809,7 @@ CREATE TABLE IF NOT EXISTS public.quote_sync_inbound_log (
     "received_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.quote_sync_logs (
     "id" uuid default gen_random_uuid() not null,
     "external_quote_id" text,
@@ -3501,6 +3821,7 @@ CREATE TABLE IF NOT EXISTS public.quote_sync_logs (
     "created_at" timestamp with time zone default now() not null,
     "source" text default 'gift_store'::text
 );
+
 CREATE TABLE IF NOT EXISTS public.quotes (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -3550,6 +3871,7 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "approval_channel" text,
     "approval_evidence_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null,
     "quote_id" uuid not null,
@@ -3569,6 +3891,7 @@ CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "updated_at" timestamp with time zone default now() not null,
     "event_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.race_badges (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3576,6 +3899,7 @@ CREATE TABLE IF NOT EXISTS public.race_badges (
     "season_id" uuid,
     "earned_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_cars (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3592,6 +3916,7 @@ CREATE TABLE IF NOT EXISTS public.race_cars (
     "victory_quote" text,
     "preset_id" text
 );
+
 CREATE TABLE IF NOT EXISTS public.race_daily_snapshots (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid not null,
@@ -3604,6 +3929,7 @@ CREATE TABLE IF NOT EXISTS public.race_daily_snapshots (
     "score" numeric,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_events (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid not null,
@@ -3612,6 +3938,7 @@ CREATE TABLE IF NOT EXISTS public.race_events (
     "metadata" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_overlay_telemetry (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -3620,6 +3947,7 @@ CREATE TABLE IF NOT EXISTS public.race_overlay_telemetry (
     "last_viewed_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_powerups (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid not null,
@@ -3629,6 +3957,7 @@ CREATE TABLE IF NOT EXISTS public.race_powerups (
     "used_at" timestamp with time zone,
     "effect_data" jsonb default '{}'::jsonb not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_reactions (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid,
@@ -3637,6 +3966,7 @@ CREATE TABLE IF NOT EXISTS public.race_reactions (
     "emoji" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_rivalries_persistent (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid not null,
@@ -3645,6 +3975,7 @@ CREATE TABLE IF NOT EXISTS public.race_rivalries_persistent (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_scoring_rules (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid not null,
@@ -3655,6 +3986,7 @@ CREATE TABLE IF NOT EXISTS public.race_scoring_rules (
     "created_at" timestamp with time zone default now() not null,
     "month" date default (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)))::date
 );
+
 CREATE TABLE IF NOT EXISTS public.race_seasons (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -3668,12 +4000,14 @@ CREATE TABLE IF NOT EXISTS public.race_seasons (
     "updated_at" timestamp with time zone default now() not null,
     "role_type" text default 'closer'::text not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_team_members (
     "id" uuid default gen_random_uuid() not null,
     "team_id" uuid not null,
     "car_id" uuid not null,
     "joined_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_teams (
     "id" uuid default gen_random_uuid() not null,
     "season_id" uuid not null,
@@ -3684,12 +4018,14 @@ CREATE TABLE IF NOT EXISTS public.race_teams (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_unlocks (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
     "unlock_key" text not null,
     "unlocked_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_user_daily_checkins (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -3699,6 +4035,7 @@ CREATE TABLE IF NOT EXISTS public.race_user_daily_checkins (
     "reward_granted" boolean default false not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.race_user_preferences (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -3709,6 +4046,7 @@ CREATE TABLE IF NOT EXISTS public.race_user_preferences (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.rank_change_notifications (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3719,6 +4057,7 @@ CREATE TABLE IF NOT EXISTS public.rank_change_notifications (
     "is_read" boolean default false,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.ranking_notifications (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3732,6 +4071,7 @@ CREATE TABLE IF NOT EXISTS public.ranking_notifications (
     "read_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.rate_limit_logs (
     "id" uuid default gen_random_uuid() not null,
     "identifier" text not null,
@@ -3743,6 +4083,7 @@ CREATE TABLE IF NOT EXISTS public.rate_limit_logs (
     "blocked" boolean default false,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.rate_limit_settings (
     "id" uuid default gen_random_uuid() not null,
     "action" text not null,
@@ -3753,6 +4094,7 @@ CREATE TABLE IF NOT EXISTS public.rate_limit_settings (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.reauthentication_requests (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -3764,6 +4106,7 @@ CREATE TABLE IF NOT EXISTS public.reauthentication_requests (
     "user_agent" text,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.renewals (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -3778,11 +4121,13 @@ CREATE TABLE IF NOT EXISTS public.renewals (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.report_embed_rate (
     "id" uuid default gen_random_uuid() not null,
     "token_id" uuid not null,
     "hit_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.report_embed_tokens (
     "id" uuid default gen_random_uuid() not null,
     "report_id" uuid not null,
@@ -3797,6 +4142,7 @@ CREATE TABLE IF NOT EXISTS public.report_embed_tokens (
     "rate_limit_per_minute" integer default 60 not null,
     "rate_limit_window_seconds" integer default 60 not null
 );
+
 CREATE TABLE IF NOT EXISTS public.report_executions (
     "id" uuid default gen_random_uuid() not null,
     "schedule_id" uuid,
@@ -3809,6 +4155,7 @@ CREATE TABLE IF NOT EXISTS public.report_executions (
     "rows_count" integer,
     "duration_ms" integer
 );
+
 CREATE TABLE IF NOT EXISTS public.report_schedules (
     "id" uuid default gen_random_uuid() not null,
     "report_id" uuid not null,
@@ -3825,6 +4172,7 @@ CREATE TABLE IF NOT EXISTS public.report_schedules (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.revenue_forecasts (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid,
@@ -3846,12 +4194,14 @@ CREATE TABLE IF NOT EXISTS public.revenue_forecasts (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.role_permissions (
     "id" uuid default gen_random_uuid() not null,
     "role" app_role not null,
     "permission_id" uuid not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sale_notifications_audit (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -3868,6 +4218,7 @@ CREATE TABLE IF NOT EXISTS public.sale_notifications_audit (
     "channel" text,
     "error_log" text
 );
+
 CREATE TABLE IF NOT EXISTS public.sales (
     "id" uuid default gen_random_uuid() not null,
     "client_name" text not null,
@@ -3936,6 +4287,7 @@ CASE
     ELSE NULL::deal_status
 END) stored
 );
+
 CREATE TABLE IF NOT EXISTS public.sales_battles (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -3950,6 +4302,7 @@ CREATE TABLE IF NOT EXISTS public.sales_battles (
     "created_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sales_enablement_assets (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -3966,6 +4319,7 @@ CREATE TABLE IF NOT EXISTS public.sales_enablement_assets (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sales_goals (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3973,6 +4327,7 @@ CREATE TABLE IF NOT EXISTS public.sales_goals (
     "goal_amount" numeric(12,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sales_outbox (
     "id" uuid default gen_random_uuid() not null,
     "event" text default 'venda.aprovada'::text not null,
@@ -3986,6 +4341,7 @@ CREATE TABLE IF NOT EXISTS public.sales_outbox (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sales_streaks (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -3995,6 +4351,7 @@ CREATE TABLE IF NOT EXISTS public.sales_streaks (
     "xp_multiplier" numeric(3,1) default 1.0 not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sales_territories (
     "id" uuid default gen_random_uuid() not null,
     "territory_name" text not null,
@@ -4007,6 +4364,7 @@ CREATE TABLE IF NOT EXISTS public.sales_territories (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.salespeople (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -4023,6 +4381,7 @@ CREATE TABLE IF NOT EXISTS public.salespeople (
     "notify_sales_in_app" boolean default true,
     "notify_sales_email" boolean default false
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_badges (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4030,6 +4389,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_badges (
     "earned_at" timestamp with time zone default now() not null,
     "is_showcase" boolean default false not null
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_coaching_aggregates (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4046,6 +4406,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_coaching_aggregates (
     "top_recurring_gap" text,
     "last_calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_commission_configs (
     "salesperson_id" uuid not null,
     "month" date not null,
@@ -4053,6 +4414,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_commission_configs (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_custom_field_values (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4062,6 +4424,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_custom_field_values (
     "boolean_value" boolean default false,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_leagues (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4073,6 +4436,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_leagues (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_performance_telemetry (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4080,6 +4444,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_performance_telemetry (
     "metric_value" integer,
     "captured_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_preferences (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4092,6 +4457,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_preferences (
     "voice_name" text default 'Roger'::text,
     "contact_rules" jsonb default '{"quiet_hours": {"end": "08:00", "start": "20:00"}, "prioritize_human": true, "max_calls_per_day": 3}'::jsonb
 );
+
 CREATE TABLE IF NOT EXISTS public.salesperson_xp (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4101,6 +4467,7 @@ CREATE TABLE IF NOT EXISTS public.salesperson_xp (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.saved_filters (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -4111,6 +4478,7 @@ CREATE TABLE IF NOT EXISTS public.saved_filters (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.scheduled_report_runs (
     "id" uuid default gen_random_uuid() not null,
     "schedule_id" uuid not null,
@@ -4123,6 +4491,7 @@ CREATE TABLE IF NOT EXISTS public.scheduled_report_runs (
     "recipients_sent" integer,
     "delivery_error" text
 );
+
 CREATE TABLE IF NOT EXISTS public.scheduled_reports (
     "id" uuid default gen_random_uuid() not null,
     "created_by" uuid default auth.uid() not null,
@@ -4140,6 +4509,7 @@ CREATE TABLE IF NOT EXISTS public.scheduled_reports (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.scheduled_sends (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -4155,6 +4525,7 @@ CREATE TABLE IF NOT EXISTS public.scheduled_sends (
     "attempts" integer default 0 not null,
     "next_retry_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.score_change_logs (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4167,6 +4538,7 @@ CREATE TABLE IF NOT EXISTS public.score_change_logs (
     "api_token_id" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sdr_alert_configs (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -4176,6 +4548,7 @@ CREATE TABLE IF NOT EXISTS public.sdr_alert_configs (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sdr_alert_history (
     "id" uuid default gen_random_uuid() not null,
     "created_at" timestamp with time zone default now() not null,
@@ -4185,6 +4558,7 @@ CREATE TABLE IF NOT EXISTS public.sdr_alert_history (
     "sdr_details" jsonb default '[]'::jsonb not null,
     "admin_emails" text[] default '{}'::text[] not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sdr_performance_settings (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -4193,6 +4567,7 @@ CREATE TABLE IF NOT EXISTS public.sdr_performance_settings (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.security_alert_history (
     "id" uuid default gen_random_uuid() not null,
     "alert_type" text default 'access_denied_spike'::text not null,
@@ -4202,6 +4577,7 @@ CREATE TABLE IF NOT EXISTS public.security_alert_history (
     "threshold_used" integer not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.security_alert_settings (
     "id" uuid default gen_random_uuid() not null,
     "spike_threshold" integer default 5 not null,
@@ -4210,6 +4586,7 @@ CREATE TABLE IF NOT EXISTS public.security_alert_settings (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.security_events (
     "id" uuid default uuid_generate_v4() not null,
     "user_id" uuid,
@@ -4221,6 +4598,7 @@ CREATE TABLE IF NOT EXISTS public.security_events (
     "metadata" jsonb,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.semantic_index (
     "id" uuid default gen_random_uuid() not null,
     "entity_type" text not null,
@@ -4233,6 +4611,7 @@ CREATE TABLE IF NOT EXISTS public.semantic_index (
     "source_updated_at" timestamp with time zone,
     "content_hash" text
 );
+
 CREATE TABLE IF NOT EXISTS public.send_time_profiles (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -4246,6 +4625,7 @@ CREATE TABLE IF NOT EXISTS public.send_time_profiles (
     "last_calculated_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sequence_enrollments (
     "id" uuid default gen_random_uuid() not null,
     "sequence_id" uuid not null,
@@ -4266,6 +4646,7 @@ CREATE TABLE IF NOT EXISTS public.sequence_enrollments (
     "auto_paused_at" timestamp with time zone,
     "auto_pause_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.sequence_step_assignments (
     "id" uuid default gen_random_uuid() not null,
     "enrollment_id" uuid not null,
@@ -4274,6 +4655,7 @@ CREATE TABLE IF NOT EXISTS public.sequence_step_assignments (
     "variant_label" text,
     "assigned_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sequence_step_executions (
     "id" uuid default gen_random_uuid() not null,
     "enrollment_id" uuid not null,
@@ -4287,6 +4669,7 @@ CREATE TABLE IF NOT EXISTS public.sequence_step_executions (
     "variant_id" uuid,
     "replied_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.sequence_step_variants (
     "id" uuid default gen_random_uuid() not null,
     "step_id" uuid not null,
@@ -4296,6 +4679,7 @@ CREATE TABLE IF NOT EXISTS public.sequence_step_variants (
     "traffic_weight" integer default 50 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sequence_steps (
     "id" uuid default gen_random_uuid() not null,
     "sequence_id" uuid not null,
@@ -4310,6 +4694,7 @@ CREATE TABLE IF NOT EXISTS public.sequence_steps (
     "created_at" timestamp with time zone default now() not null,
     "whatsapp_template_id" text
 );
+
 CREATE TABLE IF NOT EXISTS public.sequences (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -4325,6 +4710,7 @@ CREATE TABLE IF NOT EXISTS public.sequences (
     "auto_pause_on_reply" boolean default true not null,
     "auto_pause_on_bounce" boolean default true not null
 );
+
 CREATE TABLE IF NOT EXISTS public.session_activity (
     "id" uuid default uuid_generate_v4() not null,
     "user_id" uuid not null,
@@ -4334,6 +4720,7 @@ CREATE TABLE IF NOT EXISTS public.session_activity (
     "metadata" jsonb,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.skill_assessments (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4348,6 +4735,7 @@ CREATE TABLE IF NOT EXISTS public.skill_assessments (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.skill_development_tracks (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4361,6 +4749,7 @@ CREATE TABLE IF NOT EXISTS public.skill_development_tracks (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sla_policies (
     "id" uuid default gen_random_uuid() not null,
     "stage" text not null,
@@ -4372,6 +4761,7 @@ CREATE TABLE IF NOT EXISTS public.sla_policies (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sla_violations (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -4385,6 +4775,7 @@ CREATE TABLE IF NOT EXISTS public.sla_violations (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.slow_query_alerts (
     "id" uuid default gen_random_uuid() not null,
     "query_hash" text not null,
@@ -4402,6 +4793,7 @@ CREATE TABLE IF NOT EXISTS public.slow_query_alerts (
     "acknowledged_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.sms_verification_codes (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -4411,11 +4803,13 @@ CREATE TABLE IF NOT EXISTS public.sms_verification_codes (
     "used_at" timestamp with time zone,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.squad_members (
     "squad_id" uuid not null,
     "user_id" uuid not null,
     "added_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.squads (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -4425,6 +4819,7 @@ CREATE TABLE IF NOT EXISTS public.squads (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.stage_bottleneck_insights (
     "id" uuid default gen_random_uuid() not null,
     "stage" text not null,
@@ -4438,6 +4833,7 @@ CREATE TABLE IF NOT EXISTS public.stage_bottleneck_insights (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.stage_conversion_metrics (
     "id" uuid default gen_random_uuid() not null,
     "from_stage" text not null,
@@ -4454,6 +4850,7 @@ CREATE TABLE IF NOT EXISTS public.stage_conversion_metrics (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.stage_inactivity_rules (
     "id" uuid default gen_random_uuid() not null,
     "stage" text not null,
@@ -4465,11 +4862,13 @@ CREATE TABLE IF NOT EXISTS public.stage_inactivity_rules (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.stage_probabilities (
     "stage" text not null,
     "probability" numeric not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.stage_velocity_baselines (
     "id" uuid default gen_random_uuid() not null,
     "stage" text not null,
@@ -4487,12 +4886,14 @@ CREATE TABLE IF NOT EXISTS public.stage_velocity_baselines (
     "p90_hours" numeric default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.status_transitions (
     "entity" text not null,
     "status_origem" text not null,
     "status_destino" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.stock_movements (
     "id" uuid default gen_random_uuid() not null,
     "product_id" uuid,
@@ -4503,6 +4904,7 @@ CREATE TABLE IF NOT EXISTS public.stock_movements (
     "performed_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.supplier_order_items (
     "id" uuid default gen_random_uuid() not null,
     "order_id" uuid,
@@ -4512,6 +4914,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_order_items (
     "total_price" numeric(12,2) not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.supplier_orders (
     "id" uuid default gen_random_uuid() not null,
     "supplier_id" uuid,
@@ -4526,6 +4929,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_orders (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.supplier_products (
     "id" uuid default gen_random_uuid() not null,
     "supplier_id" uuid,
@@ -4538,6 +4942,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_products (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.supplier_risk_assessments (
     "id" uuid default gen_random_uuid() not null,
     "supplier_id" uuid,
@@ -4552,6 +4957,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_risk_assessments (
     "assessed_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.suppliers (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -4575,6 +4981,7 @@ CREATE TABLE IF NOT EXISTS public.suppliers (
     "deleted_by" uuid,
     "delete_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.supply_outbox (
     "id" uuid default gen_random_uuid() not null,
     "order_id" uuid not null,
@@ -4589,6 +4996,7 @@ CREATE TABLE IF NOT EXISTS public.supply_outbox (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.support_tickets (
     "id" uuid default gen_random_uuid() not null,
     "account_id" uuid not null,
@@ -4607,6 +5015,7 @@ CREATE TABLE IF NOT EXISTS public.support_tickets (
     "updated_at" timestamp with time zone default now() not null,
     "resolved_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.task_assignments (
     "id" uuid default gen_random_uuid() not null,
     "catalog_id" uuid not null,
@@ -4624,6 +5033,7 @@ CREATE TABLE IF NOT EXISTS public.task_assignments (
     "recurrence_rule" text,
     "parent_recurrence_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.task_catalog (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -4636,6 +5046,7 @@ CREATE TABLE IF NOT EXISTS public.task_catalog (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.tasks (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -4656,12 +5067,14 @@ CREATE TABLE IF NOT EXISTS public.tasks (
     "deleted_by" uuid,
     "delete_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.team_closers (
     "id" uuid default gen_random_uuid() not null,
     "team_id" uuid not null,
     "closer_id" uuid not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.team_custom_fields (
     "id" uuid default gen_random_uuid() not null,
     "team_id" uuid not null,
@@ -4672,6 +5085,7 @@ CREATE TABLE IF NOT EXISTS public.team_custom_fields (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.teams (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -4684,6 +5098,7 @@ CREATE TABLE IF NOT EXISTS public.teams (
     "deleted_by" uuid,
     "delete_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.territories (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -4693,6 +5108,7 @@ CREATE TABLE IF NOT EXISTS public.territories (
     "conquered_at" timestamp with time zone,
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.territory_history (
     "id" uuid default gen_random_uuid() not null,
     "territory_id" uuid not null,
@@ -4703,6 +5119,7 @@ CREATE TABLE IF NOT EXISTS public.territory_history (
     "lost_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.tournament_matches (
     "id" uuid default gen_random_uuid() not null,
     "tournament_id" uuid not null,
@@ -4718,6 +5135,7 @@ CREATE TABLE IF NOT EXISTS public.tournament_matches (
     "completed_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.tournament_participants (
     "id" uuid default gen_random_uuid() not null,
     "tournament_id" uuid not null,
@@ -4728,6 +5146,7 @@ CREATE TABLE IF NOT EXISTS public.tournament_participants (
     "final_position" integer,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.tournaments (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -4744,6 +5163,7 @@ CREATE TABLE IF NOT EXISTS public.tournaments (
     "created_at" timestamp with time zone default now() not null,
     "created_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.twilio_call_sessions (
     "id" uuid default gen_random_uuid() not null,
     "owner_id" uuid not null,
@@ -4761,6 +5181,7 @@ CREATE TABLE IF NOT EXISTS public.twilio_call_sessions (
     "ended_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.user_2fa (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -4770,6 +5191,7 @@ CREATE TABLE IF NOT EXISTS public.user_2fa (
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.user_2fa_backup_codes (
     "id" uuid default uuid_generate_v4() not null,
     "user_id" uuid not null,
@@ -4778,6 +5200,7 @@ CREATE TABLE IF NOT EXISTS public.user_2fa_backup_codes (
     "used_at" timestamp with time zone,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.user_2fa_log (
     "id" uuid default uuid_generate_v4() not null,
     "user_id" uuid not null,
@@ -4786,6 +5209,7 @@ CREATE TABLE IF NOT EXISTS public.user_2fa_log (
     "user_agent" text,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.user_app_settings (
     "user_id" uuid not null,
     "key" text not null,
@@ -4793,6 +5217,7 @@ CREATE TABLE IF NOT EXISTS public.user_app_settings (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.user_mfa_settings (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -4809,6 +5234,7 @@ CREATE TABLE IF NOT EXISTS public.user_mfa_settings (
     "updated_at" timestamp with time zone default now(),
     "migrated_to_native_mfa" boolean default false not null
 );
+
 CREATE TABLE IF NOT EXISTS public.user_roles (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -4816,11 +5242,13 @@ CREATE TABLE IF NOT EXISTS public.user_roles (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.user_winloss_preferences (
     "user_id" uuid not null,
     "layout" jsonb default '[]'::jsonb not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.v4_callback_alert_settings (
     "id" uuid default gen_random_uuid() not null,
     "singleton" boolean default true not null,
@@ -4834,6 +5262,7 @@ CREATE TABLE IF NOT EXISTS public.v4_callback_alert_settings (
     "updated_at" timestamp with time zone default now() not null,
     "updated_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.v4_callback_alerts (
     "id" uuid default gen_random_uuid() not null,
     "kind" text not null,
@@ -4842,6 +5271,7 @@ CREATE TABLE IF NOT EXISTS public.v4_callback_alerts (
     "acknowledged_at" timestamp with time zone,
     "acknowledged_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.v4_callback_dead_letters (
     "id" uuid default gen_random_uuid() not null,
     "external_quote_id" text not null,
@@ -4855,6 +5285,7 @@ CREATE TABLE IF NOT EXISTS public.v4_callback_dead_letters (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.v4_callback_metrics (
     "id" uuid default gen_random_uuid() not null,
     "day" date default ((now() AT TIME ZONE 'utc'::text))::date not null,
@@ -4864,6 +5295,7 @@ CREATE TABLE IF NOT EXISTS public.v4_callback_metrics (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.victory_feed (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -4874,6 +5306,7 @@ CREATE TABLE IF NOT EXISTS public.victory_feed (
     "metadata" jsonb default '{}'::jsonb,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.web_vitals_samples (
     "id" uuid default gen_random_uuid() not null,
     "route" text not null,
@@ -4888,6 +5321,7 @@ CREATE TABLE IF NOT EXISTS public.web_vitals_samples (
     "connection_type" text,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.webauthn_challenges (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid,
@@ -4897,6 +5331,7 @@ CREATE TABLE IF NOT EXISTS public.webauthn_challenges (
     "expires_at" timestamp with time zone not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.webauthn_credentials (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -4910,6 +5345,7 @@ CREATE TABLE IF NOT EXISTS public.webauthn_credentials (
     "last_used_at" timestamp with time zone,
     "friendly_name" text
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_allowed_domains (
     "id" uuid default gen_random_uuid() not null,
     "pattern" text not null,
@@ -4918,6 +5354,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_allowed_domains (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_deliveries (
     "id" uuid default gen_random_uuid() not null,
     "webhook_id" uuid not null,
@@ -4934,6 +5371,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_deliveries (
     "retry_exhausted" boolean default false not null,
     "last_retry_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_dispatch_rate (
     "id" uuid default gen_random_uuid() not null,
     "subscription_id" uuid not null,
@@ -4941,6 +5379,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_dispatch_rate (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_events (
     "id" uuid default uuid_generate_v4() not null,
     "webhook_id" uuid not null,
@@ -4952,6 +5391,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_events (
     "next_retry_at" timestamp with time zone,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_inbound_dedupe (
     "id" uuid default gen_random_uuid() not null,
     "correlation_key" text not null,
@@ -4963,6 +5403,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_inbound_dedupe (
     "first_seen_at" timestamp with time zone default now() not null,
     "hit_count" integer default 1 not null
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_inbound_log (
     "id" uuid default gen_random_uuid() not null,
     "received_at" timestamp with time zone default now() not null,
@@ -4975,6 +5416,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_inbound_log (
     "error_message" text,
     "payload_size" integer
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_logs (
     "id" uuid default gen_random_uuid() not null,
     "webhook_id" uuid,
@@ -4986,6 +5428,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_logs (
     "attempt" integer default 1,
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.webhook_outbox (
     "id" uuid default gen_random_uuid() not null,
     "event" text not null,
@@ -5000,6 +5443,7 @@ CREATE TABLE IF NOT EXISTS public.webhook_outbox (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.webhooks (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -5017,6 +5461,7 @@ CREATE TABLE IF NOT EXISTS public.webhooks (
     "last_failure_at" timestamp with time zone,
     "created_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.website_visitor_logs (
     "id" uuid default gen_random_uuid() not null,
     "ip_address" text,
@@ -5030,6 +5475,7 @@ CREATE TABLE IF NOT EXISTS public.website_visitor_logs (
     "consent_record_id" uuid,
     "retention_expires_at" timestamp with time zone default (now() + '90 days'::interval)
 );
+
 CREATE TABLE IF NOT EXISTS public.weekly_challenges (
     "id" uuid default gen_random_uuid() not null,
     "title" text not null,
@@ -5043,6 +5489,7 @@ CREATE TABLE IF NOT EXISTS public.weekly_challenges (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.weekly_matchups (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_a_id" uuid not null,
@@ -5055,6 +5502,7 @@ CREATE TABLE IF NOT EXISTS public.weekly_matchups (
     "xp_reward" integer default 100 not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.whatsapp_conversations (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid,
@@ -5066,6 +5514,7 @@ CREATE TABLE IF NOT EXISTS public.whatsapp_conversations (
     "sent_at" timestamp with time zone default now(),
     "created_at" timestamp with time zone default now()
 );
+
 CREATE TABLE IF NOT EXISTS public.whatsapp_template_versions (
     "id" uuid default gen_random_uuid() not null,
     "template_id" uuid not null,
@@ -5074,6 +5523,7 @@ CREATE TABLE IF NOT EXISTS public.whatsapp_template_versions (
     "created_by" uuid,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.win_calibration_buckets (
     "id" uuid default gen_random_uuid() not null,
     "stage" text not null,
@@ -5084,6 +5534,7 @@ CREATE TABLE IF NOT EXISTS public.win_calibration_buckets (
     "sample_size" integer default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.win_loss_analyses (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -5098,6 +5549,7 @@ CREATE TABLE IF NOT EXISTS public.win_loss_analyses (
     "analyzed_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.win_loss_insight_comments (
     "id" uuid default gen_random_uuid() not null,
     "insight_id" uuid not null,
@@ -5105,6 +5557,7 @@ CREATE TABLE IF NOT EXISTS public.win_loss_insight_comments (
     "body" text not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.win_loss_insights (
     "id" uuid default gen_random_uuid() not null,
     "insight_type" text not null,
@@ -5118,6 +5571,7 @@ CREATE TABLE IF NOT EXISTS public.win_loss_insights (
     "assigned_to" uuid,
     "assigned_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.win_loss_patterns (
     "id" uuid default gen_random_uuid() not null,
     "pattern_type" text not null,
@@ -5130,6 +5584,7 @@ CREATE TABLE IF NOT EXISTS public.win_loss_patterns (
     "confidence" numeric default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.win_probability_calibrations (
     "id" uuid default gen_random_uuid() not null,
     "scope" text not null,
@@ -5142,6 +5597,7 @@ CREATE TABLE IF NOT EXISTS public.win_probability_calibrations (
     "baseline_probability" numeric default 0 not null,
     "calculated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.win_probability_deal_calibrations (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -5157,6 +5613,7 @@ CREATE TABLE IF NOT EXISTS public.win_probability_deal_calibrations (
     "sample_size" integer default 0 not null,
     "computed_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_alert_settings (
     "id" uuid default gen_random_uuid() not null,
     "singleton" boolean default true not null,
@@ -5169,6 +5626,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_alert_settings (
     "updated_at" timestamp with time zone default now() not null,
     "updated_by" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_alerts (
     "id" uuid default gen_random_uuid() not null,
     "subscription_id" uuid not null,
@@ -5179,6 +5637,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_alerts (
     "suppressed" boolean default false not null,
     "suppress_reason" text
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_dead_letters (
     "id" uuid default gen_random_uuid() not null,
     "subscription_id" uuid not null,
@@ -5198,6 +5657,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_dead_letters (
     "updated_at" timestamp with time zone default now() not null,
     "last_replay_request_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_deliveries (
     "id" uuid default gen_random_uuid() not null,
     "subscription_id" uuid not null,
@@ -5211,6 +5671,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_deliveries (
     "created_at" timestamp with time zone default now() not null,
     "request_id" uuid
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_dispatch_metrics (
     "id" uuid default gen_random_uuid() not null,
     "metric" text not null,
@@ -5221,6 +5682,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_dispatch_metrics (
     "metadata" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_outbox (
     "id" uuid default gen_random_uuid() not null,
     "sale_id" uuid not null,
@@ -5234,6 +5696,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_outbox (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_replay_audit (
     "id" uuid default gen_random_uuid() not null,
     "dead_letter_id" uuid,
@@ -5249,6 +5712,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_replay_audit (
     "attempts" integer,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_replay_invocations (
     "id" uuid default gen_random_uuid() not null,
     "request_id" text not null,
@@ -5263,6 +5727,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_replay_invocations (
     "ids" uuid[] default '{}'::uuid[] not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.winloss_webhook_subscriptions (
     "id" uuid default gen_random_uuid() not null,
     "url" text not null,
@@ -5276,6 +5741,7 @@ CREATE TABLE IF NOT EXISTS public.winloss_webhook_subscriptions (
     "rate_limit_per_minute" integer default 60 not null,
     "rate_limit_window_seconds" integer default 60 not null
 );
+
 CREATE TABLE IF NOT EXISTS public.workflow_executions (
     "id" uuid default gen_random_uuid() not null,
     "workflow_id" uuid not null,
@@ -5288,6 +5754,7 @@ CREATE TABLE IF NOT EXISTS public.workflow_executions (
     "started_at" timestamp with time zone default now() not null,
     "finished_at" timestamp with time zone
 );
+
 CREATE TABLE IF NOT EXISTS public.workflow_rules (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -5303,6 +5770,7 @@ CREATE TABLE IF NOT EXISTS public.workflow_rules (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.workflows (
     "id" uuid default gen_random_uuid() not null,
     "name" text not null,
@@ -5318,6 +5786,7 @@ CREATE TABLE IF NOT EXISTS public.workflows (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.xp_adjustments (
     "id" uuid default gen_random_uuid() not null,
     "user_id" uuid not null,
@@ -5328,6 +5797,7 @@ CREATE TABLE IF NOT EXISTS public.xp_adjustments (
     "adjusted_by" uuid not null,
     "created_at" timestamp with time zone default now() not null
 );
+
 CREATE TABLE IF NOT EXISTS public.xp_history (
     "id" uuid default gen_random_uuid() not null,
     "salesperson_id" uuid not null,
@@ -5531,6 +6001,11 @@ ALTER TABLE ONLY public.cohort_analyses ADD CONSTRAINT cohort_analyses_pkey PRIM
 ALTER TABLE ONLY public.collectible_badges ADD CONSTRAINT collectible_badges_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_salesperson_id_combo_date_key UNIQUE (salesperson_id, combo_date);
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_percentual_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_vigencia_valida CHECK (((vigencia_fim IS NULL) OR (vigencia_fim >= vigencia_inicio)));
+ALTER TABLE ONLY public.comercial_alcada_desconto_historico ADD CONSTRAINT comercial_alcada_desconto_historico_acao_check CHECK ((acao = ANY (ARRAY['criada'::text, 'alterada'::text, 'encerrada'::text, 'exclusao_recusada'::text])));
+ALTER TABLE ONLY public.comercial_alcada_desconto_historico ADD CONSTRAINT comercial_alcada_desconto_historico_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decisao_check CHECK ((decisao = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'recusada'::text])));
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text])));
@@ -6284,6 +6759,7 @@ ALTER TABLE ONLY public.api_tokens ADD CONSTRAINT api_tokens_team_id_fkey FOREIG
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_approver_id_fkey FOREIGN KEY (approver_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_request_id_fkey FOREIGN KEY (request_id) REFERENCES approval_requests(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES auth.users(id);
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.approval_workflows ADD CONSTRAINT approval_workflows_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -6349,6 +6825,8 @@ ALTER TABLE ONLY public.coaching_actions ADD CONSTRAINT coaching_actions_salespe
 ALTER TABLE ONLY public.coaching_opportunities ADD CONSTRAINT coaching_opportunities_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.coaching_sessions ADD CONSTRAINT coaching_sessions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_criado_por_fkey FOREIGN KEY (criado_por) REFERENCES auth.users(id);
+ALTER TABLE ONLY public.comercial_alcada_desconto ADD CONSTRAINT comercial_alcada_desconto_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_excecao_id_fkey FOREIGN KEY (excecao_id) REFERENCES comercial_excecao(id) ON DELETE RESTRICT;
@@ -6700,14 +7178,16 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 7. INDICES (914)
-=======
--- 7. INDICES (911)
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+-- 7. INDICES (920)
 -- ==========================================================
+CREATE INDEX IF NOT EXISTS approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcada_desconto_historico USING btree (alcada_id, registrado_em DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_historico_pkey ON public.comercial_alcada_desconto_historico USING btree (id);
+CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_pkey ON public.comercial_alcada_desconto USING btree (id);
+CREATE UNIQUE INDEX IF NOT EXISTS comercial_alcada_desconto_uma_aberta ON public.comercial_alcada_desconto USING btree (COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (vigencia_fim IS NULL);
+CREATE INDEX IF NOT EXISTS comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
 CREATE INDEX IF NOT EXISTS geocode_cache_created_at_idx ON public.geocode_cache USING btree (created_at);
 CREATE INDEX IF NOT EXISTS idx_2fa_log_created ON public.user_2fa_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_2fa_log_user ON public.user_2fa_log USING btree (user_id, created_at DESC);
@@ -6926,6 +7406,8 @@ CREATE INDEX IF NOT EXISTS idx_commission_rules_priority ON public.commission_ru
 CREATE INDEX IF NOT EXISTS idx_commission_rules_salesperson ON public.commission_rules USING btree (salesperson_id) WHERE (is_active = true);
 CREATE INDEX IF NOT EXISTS idx_commissions_created ON public.commissions USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_commissions_needs_review ON public.commissions USING btree (needs_review) WHERE (needs_review = true);
+CREATE INDEX IF NOT EXISTS idx_commissions_pedido_id ON public.commissions USING btree (pedido_id) WHERE (pedido_id IS NOT NULL);;
+CREATE INDEX IF NOT EXISTS idx_commissions_provisorias ON public.commissions USING btree (fica_firme_em) WHERE ((status = 'pending'::text) AND (firme_em IS NULL));;
 CREATE INDEX IF NOT EXISTS idx_commissions_rule_id ON public.commissions USING btree (rule_id);
 CREATE INDEX IF NOT EXISTS idx_commissions_salesperson ON public.commissions USING btree (salesperson_id);
 CREATE INDEX IF NOT EXISTS idx_commissions_status ON public.commissions USING btree (status);
@@ -7622,11 +8104,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
-<<<<<<< HEAD
--- 8. FUNCOES (488)
-=======
--- 8. FUNCOES (466)
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+-- 8. FUNCOES (508)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -8437,6 +8915,105 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.fn_alerta_comissao_sem_compra(p_comissao_id uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_c      public.commissions%ROWTYPE;
+    v_pedido public.orders%ROWTYPE;
+BEGIN
+    SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id;
+    IF v_c.id IS NULL THEN RETURN FALSE; END IF;
+    IF v_c.alerta_financeiro_em IS NOT NULL AND v_c.alerta_financeiro_em > now() - interval '7 days' THEN
+        RETURN FALSE;
+    END IF;
+
+    SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id;
+
+    PERFORM private.fn_notifica_admins(
+        'comissao_sem_compra_ou_nf',
+        'Comissão parada: pedido sem compra nem NF',
+        'A comissão de R$ ' || to_char(v_c.commission_amount, 'FM999G999G990D00')
+            || ' (pedido ' || COALESCE(v_pedido.order_number, v_c.pedido_id::text) || ')'
+            || ' completou 15 dias sem compra nem nota fiscal. Ela continua PROVISÓRIA'
+            || ' até o Financeiro liberar ou cancelar o pedido.',
+        '/admin/comissoes',
+        jsonb_build_object('comissao_id', v_c.id, 'pedido_id', v_c.pedido_id, 'sale_id', v_c.sale_id)
+    );
+
+    UPDATE public.commissions SET alerta_financeiro_em = now() WHERE id = v_c.id;
+    RETURN TRUE;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION private.fn_comissao_motivo_de_nao_firmar(p_comissao_id uuid)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_c       public.commissions%ROWTYPE;
+    v_venda   public.sales%ROWTYPE;
+    v_pedido  public.orders%ROWTYPE;
+    v_quote   public.quotes%ROWTYPE;
+    v_email   text;
+    v_tem_compra boolean;
+BEGIN
+    SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id;
+    IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF;
+    IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF;
+
+    -- Trava de dado: sem pedido não houve formalização, logo não há provisão.
+    IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF;
+
+    SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id;
+    IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF;
+    IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF;
+    IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
+        RETURN 'pedido_nao_formalizado';
+    END IF;
+
+    SELECT * INTO v_venda FROM public.sales WHERE id = v_c.sale_id;
+    IF v_venda.id IS NULL THEN RETURN 'venda_ausente'; END IF;
+    IF v_venda.status IN ('cancelled', 'lost') OR v_venda.deal_status::text IN ('lost', 'cancelled') THEN
+        RETURN 'venda_cancelada';
+    END IF;
+
+    -- Trava 1: percentual definido. Provisão de reserva (5%) nunca vira firme.
+    IF COALESCE(v_c.needs_review, false) THEN RETURN 'revisao_pendente'; END IF;
+
+    SELECT * INTO v_quote FROM public.quotes WHERE id = v_pedido.quote_id;
+
+    -- Trava 2: formalização por e-mail corporativo de contato que já existia.
+    v_email := COALESCE(v_quote.client_email, (SELECT c.email FROM public.clients c WHERE c.id = v_pedido.client_id));
+    IF NOT private.fn_email_corporativo(v_email) THEN RETURN 'sem_email_corporativo'; END IF;
+    IF v_pedido.client_id IS NULL THEN RETURN 'cliente_nao_identificado'; END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM public.clients c
+         WHERE c.id = v_pedido.client_id AND c.created_at < v_pedido.created_at
+    ) THEN
+        RETURN 'cliente_novo_na_formalizacao';
+    END IF;
+
+    -- Trava 3: pedido aprovado pelo Financeiro (crédito decidido ou não aplicável).
+    IF COALESCE(v_pedido.credit_status, 'nao_aplicavel') NOT IN ('aprovado', 'nao_aplicavel') THEN
+        RETURN 'aguardando_financeiro';
+    END IF;
+
+    -- Trava 4: compra ou NF até o 15º dia. Sem nenhuma das duas, alerta em vez de firmar.
+    v_tem_compra := v_pedido.status IN ('preparing', 'shipped', 'delivered')
+        OR EXISTS (
+            SELECT 1 FROM public.supply_outbox so
+             WHERE so.order_id = v_pedido.id AND so.delivered_at IS NOT NULL
+        );
+    IF NOT v_tem_compra THEN RETURN 'sem_compra_ou_nf'; END IF;
+
+    RETURN NULL;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid, p_category text DEFAULT NULL::text, p_amount numeric DEFAULT 0, p_month date DEFAULT NULL::date)
  RETURNS TABLE(rule_id uuid, percentage numeric)
  LANGUAGE sql
@@ -8475,6 +9052,261 @@ AS $function$
   SELECT NULL::uuid, cfg.rate FROM cfg
   UNION ALL
   SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
+$function$;
+
+CREATE OR REPLACE FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer DEFAULT 15, p_agora timestamp with time zone DEFAULT now())
+ RETURNS TABLE(firmadas integer, alertadas integer, travadas integer)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_c        record;
+    v_motivo   text;
+    v_firmadas integer := 0;
+    v_alertadas integer := 0;
+    v_travadas integer := 0;
+BEGIN
+    FOR v_c IN
+        SELECT c.id
+          FROM public.commissions c
+         WHERE c.status = 'pending'
+           AND c.firme_em IS NULL
+           AND c.pedido_id IS NOT NULL
+           AND c.fica_firme_em IS NOT NULL
+           AND c.fica_firme_em <= p_agora
+         ORDER BY c.fica_firme_em
+    LOOP
+        v_motivo := private.fn_comissao_motivo_de_nao_firmar(v_c.id);
+
+        IF v_motivo IS NULL THEN
+            UPDATE public.commissions
+               SET status = 'approved',
+                   approved_at = COALESCE(approved_at, p_agora),
+                   firme_em = p_agora,
+                   confirmada_pelo_sistema = TRUE
+             WHERE id = v_c.id AND status = 'pending' AND firme_em IS NULL;
+            IF FOUND THEN
+                v_firmadas := v_firmadas + 1;
+            END IF;
+        ELSIF v_motivo = 'sem_compra_ou_nf' THEN
+            IF private.fn_alerta_comissao_sem_compra(v_c.id) THEN
+                v_alertadas := v_alertadas + 1;
+            ELSE
+                v_travadas := v_travadas + 1;
+            END IF;
+        ELSE
+            v_travadas := v_travadas + 1;
+        END IF;
+    END LOOP;
+
+    RETURN QUERY SELECT v_firmadas, v_alertadas, v_travadas;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION private.fn_email_corporativo(p_email text)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE
+    WHEN p_email IS NULL OR btrim(p_email) = '' THEN FALSE
+    WHEN position('@' IN p_email) <= 1 THEN FALSE
+    ELSE lower(split_part(p_email, '@', 2)) NOT IN (
+      'gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.com.br', 'outlook.com',
+      'live.com', 'msn.com', 'yahoo.com', 'yahoo.com.br', 'ymail.com',
+      'bol.com.br', 'uol.com.br', 'terra.com.br', 'ig.com.br', 'globomail.com',
+      'globo.com', 'r7.com', 'zipmail.com.br', 'oi.com.br', 'icloud.com', 'me.com',
+      'aol.com', 'protonmail.com', 'proton.me', 'gmx.com', 'mail.com'
+    )
+  END;
+$function$;
+CREATE OR REPLACE FUNCTION private.fn_notifica_admins(p_tipo text, p_titulo text, p_mensagem text, p_url text, p_metadata jsonb)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_n integer := 0;
+BEGIN
+    INSERT INTO public.notifications (
+        user_id, type, category, priority, title, message, icon, action_url, action_label, metadata
+    )
+    SELECT ur.user_id, p_tipo, 'financeiro', 'high', p_titulo, p_mensagem,
+           'AlertTriangle', p_url, 'Ver comissões', COALESCE(p_metadata, '{}'::jsonb)
+      FROM public.user_roles ur
+     WHERE ur.role = 'admin';
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    RETURN v_n;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION private.fn_provisiona_comissao_do_pedido(p_pedido_id uuid)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_pedido        public.orders%ROWTYPE;
+    v_venda         public.sales%ROWTYPE;
+    v_closer        uuid;
+    v_base          numeric;
+    v_data          date;
+    v_rule_id       uuid;
+    v_percentual    numeric;
+    v_taxa          numeric;
+    v_reserva       boolean := FALSE;
+    v_is_activation boolean;
+    v_motivo        text;
+    v_comissao_id   uuid;
+    v_sdr           uuid;
+    v_sdr_rule      uuid;
+    v_sdr_pct       numeric;
+BEGIN
+    SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id;
+    IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN
+        RETURN NULL;
+    END IF;
+    IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT s.* INTO v_venda
+      FROM public.quotes q
+      JOIN public.sales s ON s.id = q.sale_id
+     WHERE q.id = v_pedido.quote_id;
+
+    IF v_venda.id IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    v_closer := COALESCE(v_venda.closer_id, v_venda.salesperson_id);
+    IF v_closer IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    v_base := COALESCE(v_pedido.total, v_venda.amount);
+    v_data := v_pedido.created_at::date;
+
+    IF v_venda.is_first_sale IS NOT NULL THEN
+        v_is_activation := v_venda.is_first_sale;
+    ELSIF v_venda.client_id IS NOT NULL THEN
+        v_is_activation := private.check_is_first_activation(v_venda.client_id, v_venda.id);
+    ELSE
+        v_is_activation := TRUE;
+    END IF;
+
+    SELECT r.rule_id, r.percentage INTO v_rule_id, v_percentual
+      FROM private.fn_commission_rule_for(v_closer, v_venda.category, v_base, v_data) AS r;
+
+    IF v_percentual IS NULL THEN
+        SELECT s.commission_rate INTO v_taxa
+          FROM public.salespeople s
+         WHERE s.id = v_closer AND s.commission_rate > 0;
+        v_percentual := v_taxa;
+    END IF;
+
+    IF v_percentual IS NULL THEN
+        v_percentual := 5.0;
+        v_reserva := TRUE;
+    END IF;
+
+    IF v_reserva THEN
+        v_motivo := 'Sem regra de comissao ativa que case com este pedido'
+            || COALESCE(' (categoria "' || v_venda.category || '")', ' (venda sem categoria)')
+            || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
+    END IF;
+
+    INSERT INTO public.commissions (
+        sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount,
+        status, is_first_sale, needs_review, review_reason, pedido_id, fica_firme_em
+    ) VALUES (
+        v_venda.id, v_closer, v_rule_id, v_base, v_percentual,
+        round(v_base * v_percentual / 100, 2),
+        'pending', v_is_activation, v_reserva, v_motivo,
+        v_pedido.id, v_pedido.created_at + interval '15 days'
+    )
+    ON CONFLICT (sale_id, salesperson_id) DO NOTHING
+    RETURNING id INTO v_comissao_id;
+
+    -- Provisão que nasceu no fechamento da venda ganha o pedido e o prazo.
+    UPDATE public.commissions
+       SET pedido_id = v_pedido.id,
+           fica_firme_em = v_pedido.created_at + interval '15 days'
+     WHERE sale_id = v_venda.id
+       AND status IN ('pending', 'approved')
+       AND (pedido_id IS NULL OR fica_firme_em IS NULL);
+
+    -- SDR de ativação recebe a dele, com a regra resolvida para o SDR.
+    IF v_is_activation AND v_venda.sdr_id IS NOT NULL AND v_venda.sdr_id <> v_closer THEN
+        v_sdr := v_venda.sdr_id;
+        SELECT r.rule_id, r.percentage INTO v_sdr_rule, v_sdr_pct
+          FROM private.fn_commission_rule_for(v_sdr, v_venda.category, v_base, v_data) AS r;
+        IF v_sdr_pct IS NULL THEN
+            SELECT s.commission_rate INTO v_taxa
+              FROM public.salespeople s
+             WHERE s.id = v_sdr AND s.commission_rate > 0;
+            v_sdr_pct := v_taxa;
+        END IF;
+        IF v_sdr_pct IS NULL THEN
+            v_sdr_pct := 5.0;
+        END IF;
+
+        INSERT INTO public.commissions (
+            sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount,
+            status, is_first_sale, needs_review, review_reason, pedido_id, fica_firme_em
+        ) VALUES (
+            v_venda.id, v_sdr, v_sdr_rule, v_base, v_sdr_pct,
+            round(v_base * v_sdr_pct / 100, 2),
+            'pending', TRUE, v_sdr_pct IS NULL, NULL,
+            v_pedido.id, v_pedido.created_at + interval '15 days'
+        )
+        ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
+    END IF;
+
+    RETURN COALESCE(v_comissao_id, v_pedido.id);
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.fn_itens_do_orcamento_para_item(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  WITH itens AS (
+    SELECT it.item
+      FROM public.orders o
+      JOIN public.quotes q ON q.id = o.quote_id
+      CROSS JOIN LATERAL jsonb_array_elements(
+        CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]'::jsonb END
+      ) AS it(item)
+     WHERE o.id = p_order_id
+  ),
+  por_gifts AS (
+    SELECT item FROM itens
+     WHERE p_gifts_item_id IS NOT NULL
+       AND (item ->> 'gifts_item_id') ~ '^[0-9a-fA-F-]{36}$'
+       AND (item ->> 'gifts_item_id')::uuid = p_gifts_item_id
+  ),
+  por_igual AS (
+    SELECT item FROM itens
+     WHERE p_product_name IS NOT NULL
+       AND item ->> 'product_name' = p_product_name
+       AND (item ->> 'quantity') ~ '^\s*[0-9]+(\.[0-9]+)?\s*$'
+       AND ROUND((item ->> 'quantity')::numeric)::int = p_quantity
+       AND (
+         p_unit_price IS NULL
+         OR (item ->> 'unit_price') IS NULL
+         OR abs((item ->> 'unit_price')::numeric - p_unit_price) < 0.005
+       )
+  )
+  SELECT jsonb_agg(DISTINCT item)
+    FROM (
+      SELECT item FROM por_gifts
+      UNION ALL
+      SELECT item FROM por_igual WHERE NOT EXISTS (SELECT 1 FROM por_gifts)
+    ) c;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.guard_activity_soft_delete()
@@ -9327,6 +10159,246 @@ BEGIN
         weekly_xp = league_members.weekly_xp + NEW.xp_amount,
         updated_at = now();
     RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_estorno_comissao_no_cancelamento()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_c     public.commissions%ROWTYPE;
+    v_total integer := 0;
+BEGIN
+    IF TG_TABLE_NAME = 'orders' THEN
+        IF NEW.status <> 'cancelled' OR OLD.status = 'cancelled' THEN
+            RETURN NEW;
+        END IF;
+    ELSE
+        IF NOT (
+            (NEW.status IN ('cancelled', 'lost') OR NEW.deal_status::text IN ('lost', 'cancelled'))
+            AND NOT (OLD.status IN ('cancelled', 'lost') OR OLD.deal_status::text IN ('lost', 'cancelled'))
+        ) THEN
+            RETURN NEW;
+        END IF;
+    END IF;
+
+    FOR v_c IN
+        SELECT * FROM public.commissions
+         WHERE (TG_TABLE_NAME = 'orders' AND pedido_id = NEW.id)
+            OR (TG_TABLE_NAME = 'sales' AND sale_id = NEW.id)
+    LOOP
+        IF v_c.status IN ('pending', 'approved') THEN
+            UPDATE public.commissions
+               SET status = 'cancelled',
+                   payment_notes = COALESCE(payment_notes || ' | ', '')
+                       || 'Estorno automatico: '
+                       || CASE WHEN TG_TABLE_NAME = 'orders' THEN 'pedido cancelado' ELSE 'venda cancelada' END
+                       || ' em ' || to_char(now(), 'DD/MM/YYYY HH24:MI')
+             WHERE id = v_c.id;
+            v_total := v_total + 1;
+        ELSIF v_c.status = 'paid' THEN
+            -- Dinheiro já saiu: não se mexe sozinho.
+            PERFORM private.fn_notifica_admins(
+                'comissao_paga_com_pedido_cancelado',
+                'Comissão já paga com pedido cancelado',
+                'A comissão de R$ ' || to_char(v_c.commission_amount, 'FM999G999G990D00')
+                    || ' já foi paga e o '
+                    || CASE WHEN TG_TABLE_NAME = 'orders' THEN 'pedido' ELSE 'negócio' END
+                    || ' foi cancelado. Avalie o estorno manual.',
+                '/admin/comissoes',
+                jsonb_build_object('comissao_id', v_c.id, 'sale_id', v_c.sale_id, 'pedido_id', v_c.pedido_id)
+            );
+        END IF;
+    END LOOP;
+
+    RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'estorno de comissao falhou: % (%)', SQLERRM, SQLSTATE;
+    RETURN NEW;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.tg_order_items_personalizacao_gifts()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_cand   jsonb;
+  v_snap   jsonb;
+  v_pers   jsonb;
+  v_tec    text;
+  v_loc    text;
+  v_vend   uuid;
+  v_motivo text;
+BEGIN
+  v_cand := public.fn_itens_do_orcamento_para_item(
+    NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id);
+
+  IF jsonb_array_length(v_cand) = 1 THEN
+    v_snap := v_cand -> 0;
+  ELSE
+    v_motivo := CASE
+      WHEN jsonb_array_length(v_cand) = 0 THEN 'sem_correspondencia'
+      ELSE 'ambiguo'
+    END;
+  END IF;
+
+  IF v_snap IS NULL THEN
+    -- Nao chuta e nao passa em silencio: tarefa ao vendedor com os candidatos,
+    -- e o item guarda a prova do que veio do orcamento.
+    IF NEW.personalizacao IS NULL AND jsonb_array_length(v_cand) > 0 THEN
+      NEW.personalizacao := v_cand;
+    END IF;
+
+    SELECT o.salesperson_id INTO v_vend FROM public.orders o WHERE o.id = NEW.order_id;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM public.tasks t
+       WHERE t.status = 'pending'
+         AND t.salesperson_id IS NOT DISTINCT FROM v_vend
+         AND t.description LIKE '%[item:' || NEW.id::text || ']%'
+    ) THEN
+      INSERT INTO public.tasks (title, description, salesperson_id, priority, status, task_type)
+      VALUES (
+        'Completar item do pedido: tecnica, cor e local',
+        format('[item:%s] O item "%s" (%s pecas) do pedido %s nao casou um item do orcamento (%s). '
+               'Preencha tecnica, cor e local antes de mandar ao Supply. Candidatos: %s',
+               NEW.id, COALESCE(NEW.product_name, '?'), NEW.quantity, NEW.order_id,
+               v_motivo, left(v_cand::text, 1800)),
+        v_vend,
+        'high'::public.task_priority,
+        'pending'::public.task_status,
+        'follow_up'::public.task_type
+      );
+    END IF;
+
+    RETURN NEW;
+  END IF;
+
+  IF NULLIF(btrim(NEW.color_name), '') IS NULL THEN
+    NEW.color_name := NULLIF(btrim(v_snap ->> 'color_name'), '');
+  END IF;
+
+  IF NEW.gifts_item_id IS NULL AND (v_snap ->> 'gifts_item_id') ~ '^[0-9a-fA-F-]{36}$' THEN
+    NEW.gifts_item_id := (v_snap ->> 'gifts_item_id')::uuid;
+  END IF;
+
+  IF NEW.total_price IS NULL AND (v_snap ->> 'subtotal') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN
+    NEW.total_price := (v_snap ->> 'subtotal')::numeric;
+  END IF;
+
+  v_pers := CASE WHEN jsonb_typeof(v_snap -> 'personalizations') = 'array'
+                 THEN v_snap -> 'personalizations' ELSE '[]'::jsonb END;
+
+  IF jsonb_array_length(v_pers) = 0 THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.personalizacao IS NULL THEN
+    NEW.personalizacao := v_pers;
+  END IF;
+
+  WITH pares AS (
+    SELECT NULLIF(btrim(p ->> 'technique_name'), '') AS tecnica,
+           NULLIF(btrim(p ->> 'location_name'), '')  AS local
+      FROM jsonb_array_elements(v_pers) AS p
+  )
+  SELECT string_agg(DISTINCT CASE
+                      WHEN tecnica IS NULL THEN local
+                      WHEN local IS NULL THEN tecnica
+                      ELSE tecnica || ' @ ' || local
+                    END, ' + ' ORDER BY CASE
+                      WHEN tecnica IS NULL THEN local
+                      WHEN local IS NULL THEN tecnica
+                      ELSE tecnica || ' @ ' || local
+                    END),
+         string_agg(DISTINCT local, ' + ' ORDER BY local)
+    INTO v_tec, v_loc
+    FROM pares
+   WHERE tecnica IS NOT NULL OR local IS NOT NULL;
+
+  IF NULLIF(btrim(NEW.tecnica), '') IS NULL THEN
+    NEW.tecnica := v_tec;
+  END IF;
+
+  IF NULLIF(btrim(NEW.local_aplicacao), '') IS NULL THEN
+    NEW.local_aplicacao := v_loc;
+  END IF;
+
+  -- Peca personalizada, nao soma de gravacoes.
+  IF NEW.quantidade_personalizada IS NULL AND NEW.quantity IS NOT NULL AND NEW.quantity > 0 THEN
+    NEW.quantidade_personalizada := NEW.quantity;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_provisao_comissao_na_formalizacao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    IF NEW.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
+        RETURN NEW;
+    END IF;
+    IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN
+        RETURN NEW;
+    END IF;
+    PERFORM private.fn_provisiona_comissao_do_pedido(NEW.id);
+    RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+    -- Comissão não vale derrubar o pedido; o motivo fica no log.
+    RAISE WARNING 'provisao de comissao falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+    RETURN NEW;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.tg_supply_outbox_personalizacao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_item public.order_items%ROWTYPE;
+  v_novo jsonb := '{}'::jsonb;
+BEGIN
+  IF NEW.order_item_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT * INTO v_item FROM public.order_items WHERE id = NEW.order_item_id;
+  IF NOT FOUND THEN
+    RETURN NEW;
+  END IF;
+
+  IF NULLIF(btrim(v_item.tecnica), '') IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('tecnica', v_item.tecnica);
+  END IF;
+  IF NULLIF(btrim(v_item.color_name), '') IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('cor', v_item.color_name);
+  END IF;
+  IF NULLIF(btrim(v_item.local_aplicacao), '') IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('local', v_item.local_aplicacao);
+  END IF;
+  IF v_item.quantidade_personalizada IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('quantidade_personalizada', v_item.quantidade_personalizada);
+  END IF;
+  IF v_item.gifts_item_id IS NOT NULL THEN
+    v_novo := v_novo || jsonb_build_object('gifts_item_id', v_item.gifts_item_id);
+  END IF;
+
+  IF v_novo <> '{}'::jsonb THEN
+    NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || v_novo;
+  END IF;
+
+  RETURN NEW;
 END;
 $function$;
 
@@ -12360,6 +13432,7 @@ BEGIN
   RAISE EXCEPTION 'avaliacao_de_politica_so_aceita_acrescimo';
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.bloquear_mudanca_versao_publicada()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -12376,6 +13449,7 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.broadcast_sale_completed()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -12921,6 +13995,7 @@ BEGIN
   RETURN v_total;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.canonical_phone_key(p_phone text)
  RETURNS text
  LANGUAGE sql
@@ -13833,6 +14908,187 @@ AS $function$
   GROUP BY category, severity, status
 $function$;
 
+CREATE OR REPLACE FUNCTION public.comercial_alcada_definir(p_percentual numeric, p_salesperson_id uuid DEFAULT NULL::uuid, p_vigencia_inicio date DEFAULT CURRENT_DATE, p_vigencia_fim date DEFAULT NULL::date, p_motivo text DEFAULT NULL::text)
+ RETURNS comercial_alcada_desconto
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.comercial_alcada_desconto;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN
+    RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation';
+  END IF;
+  -- Encerra a linha aberta do mesmo escopo no dia anterior ao inicio da nova,
+  -- para nao criar sobreposicao. Historico guarda a troca.
+  UPDATE public.comercial_alcada_desconto a
+  SET vigencia_fim = GREATEST(p_vigencia_inicio - 1, a.vigencia_inicio)
+  WHERE a.vigencia_fim IS NULL
+    AND a.salesperson_id IS NOT DISTINCT FROM p_salesperson_id
+    AND a.vigencia_inicio < p_vigencia_inicio;
+  INSERT INTO public.comercial_alcada_desconto (
+    salesperson_id, percentual, vigencia_inicio, vigencia_fim, motivo, criado_por
+  ) VALUES (
+    p_salesperson_id, p_percentual, p_vigencia_inicio, p_vigencia_fim, p_motivo, auth.uid()
+  )
+  RETURNING * INTO v_linha;
+  RETURN v_linha;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_desconto_checa_sobreposicao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.comercial_alcada_desconto a
+    WHERE a.id <> NEW.id
+      AND a.salesperson_id IS NOT DISTINCT FROM NEW.salesperson_id
+      AND daterange(a.vigencia_inicio, COALESCE(a.vigencia_fim, 'infinity'::date), '[]')
+          && daterange(NEW.vigencia_inicio, COALESCE(NEW.vigencia_fim, 'infinity'::date), '[]')
+  ) THEN
+    RAISE EXCEPTION 'alcada_vigencia_sobreposta' USING ERRCODE = '23505';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_desconto_registra()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_acao text;
+  v_anterior numeric;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    v_acao := 'criada';
+  ELSIF TG_OP = 'UPDATE' THEN
+    IF NEW.vigencia_fim IS NOT NULL AND OLD.vigencia_fim IS NULL THEN
+      v_acao := 'encerrada';
+    ELSE
+      v_acao := 'alterada';
+    END IF;
+    v_anterior := OLD.percentual;
+  ELSE
+    RAISE EXCEPTION 'alcada_nao_exclui: encerre a vigencia em vez de excluir' USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.comercial_alcada_desconto_historico (
+    alcada_id, acao, salesperson_id, percentual, percentual_anterior,
+    vigencia_inicio, vigencia_fim, motivo, ator_id
+  ) VALUES (
+    NEW.id, v_acao, NEW.salesperson_id, NEW.percentual, v_anterior,
+    NEW.vigencia_inicio, NEW.vigencia_fim, NEW.motivo,
+    COALESCE(auth.uid(), NEW.criado_por)
+  );
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_historico(p_limite integer DEFAULT 50)
+ RETURNS TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT h.id,
+         h.alcada_id,
+         h.acao,
+         COALESCE(s.name, 'Padrao geral') AS vendedor,
+         h.percentual,
+         h.percentual_anterior,
+         h.vigencia_inicio,
+         h.vigencia_fim,
+         h.motivo,
+         COALESCE(u.email, h.ator_id::text) AS ator,
+         h.registrado_em
+  FROM public.comercial_alcada_desconto_historico h
+  LEFT JOIN public.salespeople s ON s.id = h.salesperson_id
+  LEFT JOIN auth.users u ON u.id = h.ator_id
+  ORDER BY h.registrado_em DESC
+  LIMIT LEAST(COALESCE(p_limite, 50), 500);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_listar()
+ RETURNS TABLE(id uuid, salesperson_id uuid, vendedor text, percentual numeric, vigencia_inicio date, vigencia_fim date, motivo text, criado_em timestamp with time zone, vigente boolean)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT a.id,
+         a.salesperson_id,
+         COALESCE(s.name, 'Padrao geral') AS vendedor,
+         a.percentual,
+         a.vigencia_inicio,
+         a.vigencia_fim,
+         a.motivo,
+         a.criado_em,
+         (a.vigencia_inicio <= CURRENT_DATE
+          AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)) AS vigente
+  FROM public.comercial_alcada_desconto a
+  LEFT JOIN public.salespeople s ON s.id = a.salesperson_id
+  ORDER BY a.salesperson_id NULLS FIRST, a.vigencia_inicio DESC
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_alcada_vigente(p_salesperson_id uuid DEFAULT NULL::uuid)
+ RETURNS TABLE(percentual numeric, origem text, alcada_id uuid, vigencia_inicio date, vigencia_fim date)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.comercial_alcada_desconto;
+BEGIN
+  IF p_salesperson_id IS NOT NULL THEN
+    SELECT * INTO v_linha
+    FROM public.comercial_alcada_desconto a
+    WHERE a.salesperson_id = p_salesperson_id
+      AND a.vigencia_inicio <= CURRENT_DATE
+      AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)
+    ORDER BY a.vigencia_inicio DESC
+    LIMIT 1;
+    IF v_linha.id IS NOT NULL THEN
+      RETURN QUERY SELECT v_linha.percentual, 'vendedor'::text, v_linha.id,
+                          v_linha.vigencia_inicio, v_linha.vigencia_fim;
+      RETURN;
+    END IF;
+  END IF;
+  SELECT * INTO v_linha
+  FROM public.comercial_alcada_desconto a
+  WHERE a.salesperson_id IS NULL
+    AND a.vigencia_inicio <= CURRENT_DATE
+    AND (a.vigencia_fim IS NULL OR a.vigencia_fim >= CURRENT_DATE)
+  ORDER BY a.vigencia_inicio DESC
+  LIMIT 1;
+  IF v_linha.id IS NOT NULL THEN
+    RETURN QUERY SELECT v_linha.percentual, 'geral'::text, v_linha.id,
+                        v_linha.vigencia_inicio, v_linha.vigencia_fim;
+    RETURN;
+  END IF;
+  -- Padrao do dono (14/12/2026) enquanto o Coordenador Comercial nao gravar nada.
+  RETURN QUERY SELECT 10.00::numeric, 'padrao'::text, NULL::uuid, NULL::date, NULL::date;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -13872,6 +15128,302 @@ BEGIN
   END CASE;
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_avaliar(p_quote_id uuid, p_percentual numeric, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_quote public.quotes;
+  v_alcada record;
+  v_valor numeric;
+  v_desconto numeric;
+  v_liquido numeric;
+  v_margem_valor numeric;
+  v_margem_pct numeric;
+  v_abaixo boolean;
+BEGIN
+  IF p_percentual IS NULL OR p_percentual < 0 OR p_percentual > 100 THEN
+    RAISE EXCEPTION 'percentual_invalido: %', p_percentual USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id;
+  IF v_quote.id IS NULL THEN
+    RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found';
+  END IF;
+  SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(v_quote.created_by);
+  v_valor := COALESCE(NULLIF(p_valor_original, 0), public.comercial_orcamento_valor(p_quote_id));
+  v_desconto := ROUND(v_valor * p_percentual / 100.0, 2);
+  v_liquido := GREATEST(v_valor - v_desconto, 0);
+  IF p_custo_total IS NOT NULL AND p_custo_total > 0 THEN
+    v_margem_valor := ROUND(v_liquido - p_custo_total, 2);
+    v_margem_pct := ROUND(v_margem_valor / NULLIF(v_liquido, 0) * 100.0, 2);
+    v_abaixo := v_liquido < (2 * p_custo_total);
+  END IF;
+  RETURN jsonb_build_object(
+    'quote_id', p_quote_id,
+    'vendedor_id', v_quote.created_by,
+    'alcada_percentual', v_alcada.percentual,
+    'alcada_origem', v_alcada.origem,
+    'alcada_id', v_alcada.alcada_id,
+    'percentual', p_percentual,
+    'valor_original', v_valor,
+    'valor_desconto', v_desconto,
+    'valor_liquido', v_liquido,
+    'dentro_da_alcada', p_percentual <= v_alcada.percentual,
+    'precisa_aprovacao', p_percentual > v_alcada.percentual,
+    'excede_em', GREATEST(p_percentual - v_alcada.percentual, 0),
+    'custo_total', p_custo_total,
+    'margem_valor', v_margem_valor,
+    'margem_percentual', v_margem_pct,
+    'abaixo_de_2x_custo', COALESCE(v_abaixo, false),
+    'custo_disponivel', p_custo_total IS NOT NULL AND p_custo_total > 0
+  );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_avaliar_vendedor(p_quote_id uuid, p_percentual numeric)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.comercial_desconto_avaliar(p_quote_id, p_percentual, NULL, NULL)
+         - 'custo_total' - 'margem_valor' - 'margem_percentual' - 'abaixo_de_2x_custo'
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_decidir(p_request_id uuid, p_decisao text, p_comentario text DEFAULT NULL::text, p_margem_exibida numeric DEFAULT NULL::numeric, p_percentual_concedido numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_req public.approval_requests;
+  v_resolved public.approval_requests;
+  v_concedido numeric;
+  v_valor numeric;
+  v_desconto numeric;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v_req FROM public.approval_requests WHERE id = p_request_id;
+  IF v_req.id IS NULL THEN
+    RAISE EXCEPTION 'request_not_found';
+  END IF;
+  IF v_req.quote_id IS NULL THEN
+    RAISE EXCEPTION 'request_sem_orcamento: %', p_request_id USING ERRCODE = 'check_violation';
+  END IF;
+  -- Quorum, prazo vencido e dupla decisao do mesmo aprovador ficam na funcao
+  -- existente: a alcada nao reimplementa a fila.
+  v_resolved := public.decide_approval_request(p_request_id, p_decisao, p_comentario);
+  IF v_resolved.status = 'approved' THEN
+    v_concedido := LEAST(GREATEST(COALESCE(p_percentual_concedido, v_req.percentual_pedido), 0), 100);
+  ELSE
+    v_concedido := NULL;
+  END IF;
+  -- Grava o concedido ANTES de tocar no orcamento: a trava le esse valor para
+  -- saber que existe aprovacao para o percentual.
+  UPDATE public.approval_requests
+  SET percentual_concedido = v_concedido,
+      margem_valor = COALESCE(p_margem_exibida, margem_valor),
+      resolved_at = COALESCE(resolved_at, now())
+  WHERE id = p_request_id
+  RETURNING * INTO v_req;
+  IF v_req.status = 'approved' THEN
+    v_valor := COALESCE(v_req.original_value, public.comercial_orcamento_valor(v_req.quote_id));
+    v_desconto := ROUND(v_valor * v_concedido / 100.0, 2);
+    UPDATE public.quotes
+    SET discount_percent = v_concedido,
+        discount_amount = v_desconto,
+        updated_at = now()
+    WHERE id = v_req.quote_id;
+  END IF;
+  INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes, metadata)
+  VALUES (
+    auth.uid(),
+    'desconto_' || v_req.status,
+    'quotes',
+    v_req.quote_id::text,
+    jsonb_build_object(
+      'alcada_percentual', v_req.alcada_percentual,
+      'alcada_origem', v_req.alcada_origem,
+      'percentual_pedido', v_req.percentual_pedido,
+      'percentual_concedido', v_concedido,
+      'margem_exibida', COALESCE(p_margem_exibida, v_req.margem_valor),
+      'abaixo_de_2x_custo', v_req.abaixo_de_2x_custo
+    ),
+    jsonb_build_object(
+      'approval_request_id', v_req.id,
+      'comentario', p_comentario,
+      'decidido_em', now()
+    )
+  );
+  RETURN jsonb_build_object(
+    'request_id', v_req.id,
+    'status', v_req.status,
+    'quote_id', v_req.quote_id,
+    'percentual_concedido', v_concedido,
+    'margem_exibida', COALESCE(p_margem_exibida, v_req.margem_valor),
+    'abaixo_de_2x_custo', v_req.abaixo_de_2x_custo
+  );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_fila(p_status text DEFAULT 'pending'::text)
+ RETURNS TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT r.id,
+         r.quote_id,
+         COALESCE(q.quote_number, q.title) AS orcamento,
+         COALESCE(q.client_name, r.deal_name) AS cliente,
+         COALESCE(s.name, 'Vendedor nao identificado') AS vendedor,
+         r.status,
+         r.percentual_pedido,
+         r.percentual_concedido,
+         r.alcada_percentual,
+         r.alcada_origem,
+         r.original_value,
+         r.requested_value,
+         r.custo_total,
+         r.margem_valor,
+         r.margem_percentual,
+         r.abaixo_de_2x_custo,
+         r.justification,
+         r.created_at,
+         r.expires_at,
+         ROUND(GREATEST(EXTRACT(EPOCH FROM (r.expires_at - now())) / 3600.0, 0), 2) AS horas_restantes,
+         r.resolved_at
+  FROM public.approval_requests r
+  LEFT JOIN public.quotes q ON q.id = r.quote_id
+  LEFT JOIN public.salespeople s ON s.id = q.created_by
+  WHERE r.quote_id IS NOT NULL
+    AND (p_status IS NULL OR p_status = 'all' OR r.status = p_status)
+  ORDER BY (r.status = 'pending') DESC, r.created_at DESC
+  LIMIT 200;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_solicitar(p_quote_id uuid, p_percentual numeric, p_justificativa text DEFAULT NULL::text, p_custo_total numeric DEFAULT NULL::numeric, p_valor_original numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_quote public.quotes;
+  v_avaliacao jsonb;
+  v_pendente public.approval_requests;
+  v_request public.approval_requests;
+  v_workflow uuid;
+  v_valor numeric;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id;
+  IF v_quote.id IS NULL THEN
+    RAISE EXCEPTION 'orcamento_nao_encontrado: %', p_quote_id USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT (public.pode_aprovar_comercial()
+          OR v_quote.created_by = public.get_current_salesperson_id()) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  v_avaliacao := public.comercial_desconto_avaliar(p_quote_id, p_percentual, p_custo_total, p_valor_original);
+  IF (v_avaliacao ->> 'dentro_da_alcada')::boolean THEN
+    RETURN jsonb_build_object('status', 'dentro_da_alcada') || v_avaliacao;
+  END IF;
+  SELECT * INTO v_pendente
+  FROM public.approval_requests
+  WHERE quote_id = p_quote_id AND status = 'pending'
+  ORDER BY created_at DESC
+  LIMIT 1;
+  IF v_pendente.id IS NOT NULL THEN
+    RETURN jsonb_build_object(
+      'status', 'pendente',
+      'request_id', v_pendente.id,
+      'expires_at', v_pendente.expires_at
+    ) || v_avaliacao;
+  END IF;
+  v_valor := (v_avaliacao ->> 'valor_original')::numeric;
+  v_workflow := public.comercial_desconto_workflow_id();
+  INSERT INTO public.approval_requests (
+    workflow_id, requester_id, deal_id, deal_name,
+    requested_value, original_value, discount_percentage, justification,
+    status, expires_at,
+    quote_id, percentual_pedido, alcada_percentual, alcada_origem,
+    custo_total, margem_valor, margem_percentual, abaixo_de_2x_custo
+  ) VALUES (
+    v_workflow, v_uid, v_quote.sale_id, v_quote.title,
+    (v_avaliacao ->> 'valor_liquido')::numeric,
+    v_valor,
+    p_percentual,
+    p_justificativa,
+    'pending',
+    public.comercial_horas_uteis_somar(now(), 2),
+    p_quote_id,
+    p_percentual,
+    (v_avaliacao ->> 'alcada_percentual')::numeric,
+    v_avaliacao ->> 'alcada_origem',
+    p_custo_total,
+    (v_avaliacao ->> 'margem_valor')::numeric,
+    (v_avaliacao ->> 'margem_percentual')::numeric,
+    (v_avaliacao ->> 'abaixo_de_2x_custo')::boolean
+  )
+  RETURNING * INTO v_request;
+  RETURN jsonb_build_object(
+    'status', 'pendente',
+    'request_id', v_request.id,
+    'expires_at', v_request.expires_at
+  ) || v_avaliacao;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_desconto_workflow_id()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_id uuid;
+BEGIN
+  SELECT id INTO v_id
+  FROM public.approval_workflows
+  WHERE workflow_type = 'discount' AND is_active = true
+  ORDER BY created_at
+  LIMIT 1;
+  IF v_id IS NULL THEN
+    INSERT INTO public.approval_workflows (
+      name, workflow_type, description, required_approvers, is_active, created_by
+    ) VALUES (
+      'Desconto acima da alcada do vendedor',
+      'discount',
+      'Decisao 14/12/2026: aprovacao do Coordenador Comercial, sem teto e sem segundo nivel, prazo de 2h uteis.',
+      1,
+      true,
+      auth.uid()
+    )
+    RETURNING id INTO v_id;
+  END IF;
+  RETURN v_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text)
  RETURNS numeric
  LANGUAGE sql
@@ -13884,6 +15436,64 @@ AS $function$
     ELSE NULL
   END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_horas_uteis_somar(p_base timestamp with time zone, p_horas numeric)
+ RETURNS timestamp with time zone
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_restante numeric := GREATEST(COALESCE(p_horas, 0), 0);
+  v_atual timestamptz := COALESCE(p_base, now());
+  v_local timestamp;
+  v_dow integer;
+  v_abre time := time '08:00';
+  v_fecha time := time '18:00';
+  v_disponivel numeric;
+BEGIN
+  IF v_restante = 0 THEN
+    RETURN v_atual;
+  END IF;
+  v_local := v_atual AT TIME ZONE 'America/Sao_Paulo';
+  LOOP
+    v_dow := EXTRACT(ISODOW FROM v_local)::integer;
+    IF v_dow >= 6 THEN
+      v_local := (v_local::date + (8 - v_dow)) + v_abre;
+      CONTINUE;
+    END IF;
+    IF v_local::time >= v_fecha THEN
+      v_local := (v_local::date + 1) + v_abre;
+      CONTINUE;
+    END IF;
+    IF v_local::time < v_abre THEN
+      v_local := v_local::date + v_abre;
+    END IF;
+    v_disponivel := EXTRACT(EPOCH FROM (v_fecha - v_local::time)) / 3600.0;
+    IF v_restante <= v_disponivel THEN
+      v_local := v_local + make_interval(secs => (v_restante * 3600)::double precision);
+      RETURN v_local AT TIME ZONE 'America/Sao_Paulo';
+    END IF;
+    v_restante := v_restante - v_disponivel;
+    v_local := (v_local::date + 1) + v_abre;
+  END LOOP;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_orcamento_valor(p_quote_id uuid)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT COALESCE(
+    NULLIF((SELECT q.subtotal FROM public.quotes q WHERE q.id = p_quote_id), 0),
+    NULLIF((SELECT SUM(qi.total_price) FROM public.quote_items qi WHERE qi.quote_id = p_quote_id), 0),
+    (SELECT q.total_value FROM public.quotes q WHERE q.id = p_quote_id),
+    0
+  )
+$function$;
+
 CREATE OR REPLACE FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb)
  RETURNS TABLE(regra_indice integer, saidas jsonb)
  LANGUAGE plpgsql
@@ -13922,6 +15532,7 @@ BEGIN
   RETURN NEXT;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.comercial_politica_nova_versao(_politica_id uuid)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -13951,6 +15562,7 @@ BEGIN
   RETURN v_novo;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.comercial_politica_publicar(_versao_id uuid)
  RETURNS comercial_politica_versao
  LANGUAGE plpgsql
@@ -13980,6 +15592,7 @@ BEGIN
   RETURN v;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.complete_agent_run(_run_id uuid, _result jsonb, _status text DEFAULT 'completed'::text, _error text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
@@ -14778,28 +16391,19 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
-
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+  IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
-
   IF p_decision NOT IN ('approved', 'rejected') THEN
     RAISE EXCEPTION 'invalid_decision: %', p_decision;
   END IF;
-
   SELECT * INTO v_request
   FROM public.approval_requests
   WHERE id = p_request_id
   FOR UPDATE;
-
   IF v_request.id IS NULL THEN
     RAISE EXCEPTION 'request_not_found';
   END IF;
-
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -14809,29 +16413,23 @@ BEGIN
     RETURNING * INTO v_request;
     RETURN v_request;
   END IF;
-
   IF v_request.status <> 'pending' THEN
     RAISE EXCEPTION 'request_not_pending: %', v_request.status;
   END IF;
-
   SELECT * INTO v_workflow
   FROM public.approval_workflows
   WHERE id = v_request.workflow_id;
-
   IF v_workflow.id IS NULL THEN
     RAISE EXCEPTION 'workflow_not_found';
   END IF;
-
   IF EXISTS (
     SELECT 1 FROM public.approval_decisions
     WHERE request_id = p_request_id AND approver_id = auth.uid()
   ) THEN
     RAISE EXCEPTION 'already_decided';
   END IF;
-
   INSERT INTO public.approval_decisions (request_id, approver_id, decision, comments, level)
   VALUES (p_request_id, auth.uid(), p_decision, p_comments, v_request.current_level);
-
   IF p_decision = 'rejected' THEN
     UPDATE public.approval_requests
     SET status = 'rejected', resolved_at = now()
@@ -14839,22 +16437,17 @@ BEGIN
     RETURNING * INTO v_request;
     RETURN v_request;
   END IF;
-
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
     AND decision = 'approved'
     AND level = v_request.current_level;
-
   IF v_approved_count >= v_workflow.required_approvers THEN
     UPDATE public.approval_requests
     SET status = 'approved', resolved_at = now()
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
-
   RETURN v_request;
 END;
 $function$;
@@ -15224,6 +16817,7 @@ AS $function$
     ) * CASE WHEN _ate >= _de THEN 1 ELSE -1 END
   END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.dias_uteis_somar(_inicio date, _dias integer, _uf text DEFAULT NULL::text)
  RETURNS date
  LANGUAGE plpgsql
@@ -15242,6 +16836,7 @@ BEGIN
   RETURN v_data;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.dias_uteis_subtrair(_fim date, _dias integer, _uf text DEFAULT NULL::text)
  RETURNS date
  LANGUAGE plpgsql
@@ -15260,6 +16855,7 @@ BEGIN
   RETURN v_data;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.disable_sms()
  RETURNS boolean
  LANGUAGE plpgsql
@@ -15302,6 +16898,7 @@ AS $function$
           AND (f.uf IS NULL OR (_uf IS NOT NULL AND f.uf = upper(_uf)))
      );
 $function$;
+
 CREATE OR REPLACE FUNCTION public.encerrar_cadencias_no_prazo(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
  LANGUAGE plpgsql
@@ -17589,6 +19186,7 @@ BEGIN
   RETURN v_resultado;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.frete_politica_simular(_fatos jsonb)
  RETURNS jsonb
  LANGUAGE sql
@@ -17597,6 +19195,7 @@ CREATE OR REPLACE FUNCTION public.frete_politica_simular(_fatos jsonb)
 AS $function$
   SELECT public.frete_politica_avaliar(_fatos, NULL, false);
 $function$;
+
 CREATE OR REPLACE FUNCTION public.generate_api_token()
  RETURNS text
  LANGUAGE plpgsql
@@ -19567,6 +21166,19 @@ AS $function$
   SELECT auth.uid() IS NOT NULL
 $function$;
 
+CREATE OR REPLACE FUNCTION public.is_coordenador_comercial()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = auth.uid()
+      AND role = 'coordenador_comercial'::public.app_role
+  )
+$function$;
+
 CREATE OR REPLACE FUNCTION public.is_country_blocked(check_country_code text)
  RETURNS boolean
  LANGUAGE sql
@@ -20807,7 +22419,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -20841,8 +22452,7 @@ BEGIN
     'prioridade', COALESCE(v_aval.resultado->>'prioridade', 'normal'));
 END;
 $function$;
-=======
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+
 CREATE OR REPLACE FUNCTION public.pick_step_variant(_step_id uuid)
  RETURNS TABLE(variant_id uuid, label text, subject text, body text)
  LANGUAGE plpgsql
@@ -20867,6 +22477,15 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pode_aprovar_comercial()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.is_admin_or_manager() OR public.is_coordenador_comercial()
+$function$;
+
 CREATE OR REPLACE FUNCTION public.pode_gerir_politica_comercial(_user_id uuid)
  RETURNS boolean
  LANGUAGE sql
@@ -20879,6 +22498,7 @@ AS $function$
        AND ur.role::text IN ('admin', 'manager', 'coordenador_comercial')
   ), false);
 $function$;
+
 CREATE OR REPLACE FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer)
  RETURNS bigint
  LANGUAGE plpgsql
@@ -21027,6 +22647,7 @@ BEGIN
   RETURN v_resultado;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.prazo_politica_simular(_fatos jsonb)
  RETURNS jsonb
  LANGUAGE sql
@@ -21035,6 +22656,7 @@ CREATE OR REPLACE FUNCTION public.prazo_politica_simular(_fatos jsonb)
 AS $function$
   SELECT public.prazo_politica_avaliar(_fatos, NULL, false);
 $function$;
+
 CREATE OR REPLACE FUNCTION public.prazo_pontualidade_painel(_dias integer DEFAULT 180)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -21107,6 +22729,7 @@ BEGIN
         ) y), '{}'::jsonb));
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.process_audit_log()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -21453,10 +23076,7 @@ DECLARE
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
     {"t":"mfa_verification_attempts","c":"created_at"},
-    {"t":"bitrix24_sync_logs",       "c":"created_at"},
-    {"t":"email_tracking_events",    "c":"created_at"},
     {"t":"duplicate_block_logs",     "c":"created_at"},
-    {"t":"quote_sync_inbound_log",   "c":"created_at"},
     {"t":"webhook_inbound_dedupe",   "c":"created_at"},
     {"t":"query_telemetry",          "c":"created_at"},
     {"t":"error_logs",               "c":"created_at"}
@@ -21540,6 +23160,46 @@ BEGIN
     ('web_vitals_samples'::text, v_wv),
     ('query_telemetry'::text, v_qt),
     ('page_analytics'::text, v_pa);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.quotes_trava_desconto_acima_da_alcada()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_alcada record;
+  v_aprovado numeric;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN NEW;
+  END IF;
+  -- Rascunho pode ter qualquer desconto: e onde o vendedor monta a proposta e
+  -- pede a aprovacao. So a saida do rascunho (envio/fechamento) trava.
+  IF NEW.status = 'draft' THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.discount_percent IS NULL OR NEW.discount_percent <= 0 THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(NEW.created_by);
+  IF NEW.discount_percent <= v_alcada.percentual THEN
+    RETURN NEW;
+  END IF;
+  SELECT MAX(percentual_concedido) INTO v_aprovado
+  FROM public.approval_requests
+  WHERE quote_id = NEW.id
+    AND status = 'approved'
+    AND percentual_concedido IS NOT NULL;
+  IF v_aprovado IS NOT NULL AND NEW.discount_percent <= v_aprovado THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao',
+    NEW.discount_percent, v_alcada.percentual, v_alcada.origem
+    USING ERRCODE = '42501',
+          HINT = 'Use comercial_desconto_solicitar(quote_id, percentual) e aguarde o Coordenador Comercial.';
 END;
 $function$;
 
@@ -22025,6 +23685,7 @@ BEGIN
   RAISE EXCEPTION 'historico_de_excecao_so_cresce';
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.recusar_exclusao_regra_comercial()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -22038,6 +23699,7 @@ BEGIN
     USING HINT = 'Marque situacao = arquivada (ou arquivada_em): o histórico e as versões ficam.';
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.refresh_cadence_advanced_stats()
  RETURNS integer
  LANGUAGE plpgsql
@@ -22437,6 +24099,7 @@ BEGIN
   RETURN COALESCE(NEW, OLD);
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.release_edge_job_lock(_job_name text, _request_id text)
  RETURNS void
  LANGUAGE plpgsql
@@ -27174,11 +28837,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
-<<<<<<< HEAD
--- 11. TRIGGERS (323)
-=======
--- 11. TRIGGERS (316)
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+-- 11. TRIGGERS (328)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -27200,12 +28859,15 @@ CREATE TRIGGER bump_version BEFORE UPDATE ON public.quotes FOR EACH ROW EXECUTE 
 CREATE TRIGGER bump_version BEFORE UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION bump_row_version();
 CREATE TRIGGER call_recording_ingest_jobs_updated_at BEFORE UPDATE ON public.call_recording_ingest_jobs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER check_mood_value BEFORE INSERT OR UPDATE ON public.mood_entries FOR EACH ROW EXECUTE FUNCTION validate_mood_value();
+CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_registra();
+CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao();
 CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
 CREATE TRIGGER guard_activity_soft_delete BEFORE UPDATE OF deleted_at, deleted_by ON public.activities FOR EACH ROW EXECUTE FUNCTION private.guard_activity_soft_delete();
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
 CREATE TRIGGER on_asset_influence_boost AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION notify_asset_influence_boost();
 CREATE TRIGGER on_competitor_price_update AFTER INSERT ON public.competitors_pricing FOR EACH ROW EXECUTE FUNCTION check_price_threats();
+CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF discount_percent, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION quotes_trava_desconto_acima_da_alcada();
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
@@ -27333,6 +28995,8 @@ CREATE TRIGGER trg_email_tracking_to_cadence_intent AFTER INSERT ON public.email
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.commissions FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 CREATE TRIGGER trg_enqueue_v4_callback AFTER UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION enqueue_v4_callback();
+CREATE TRIGGER trg_estorno_comissao_no_cancelamento AFTER UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_estorno_comissao_no_cancelamento();
+CREATE TRIGGER trg_estorno_comissao_no_cancelamento AFTER UPDATE OF status, deal_status ON public.sales FOR EACH ROW EXECUTE FUNCTION tg_estorno_comissao_no_cancelamento();
 CREATE TRIGGER trg_exp_opps_uat BEFORE UPDATE ON public.expansion_opportunities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_exp_playbooks_uat BEFORE UPDATE ON public.expansion_playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_flag_commission_for_review AFTER UPDATE OF amount, status, deleted_at ON public.sales FOR EACH ROW EXECUTE FUNCTION private.flag_commission_for_review();
@@ -27354,6 +29018,7 @@ CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
 CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON public.win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern();
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -27364,6 +29029,7 @@ CREATE TRIGGER trg_price_protection_rules_updated_at BEFORE UPDATE ON public.pri
 CREATE TRIGGER trg_pricing_rules_updated_at BEFORE UPDATE ON public.pricing_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION process_race_event_on_sale();
 CREATE TRIGGER trg_product_stock_log_sync_stock AFTER INSERT ON public.product_stock_log FOR EACH ROW EXECUTE FUNCTION sync_product_stock_from_log();
+CREATE TRIGGER trg_provisao_comissao_na_formalizacao AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_provisao_comissao_na_formalizacao();
 CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
@@ -27394,6 +29060,7 @@ CREATE TRIGGER trg_squads_updated_at BEFORE UPDATE ON public.squads FOR EACH ROW
 CREATE TRIGGER trg_stage_inactivity_rules_updated BEFORE UPDATE ON public.stage_inactivity_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON public.stage_probabilities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_supply_enqueue_from_order_item AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_supply_enqueue_from_order_item();
+CREATE TRIGGER trg_supply_outbox_personalizacao BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_personalizacao();
 CREATE TRIGGER trg_supply_outbox_produto_sku BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_produto_sku();
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -27931,12 +29598,28 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 13. POLICIES (1076)
-=======
--- 13. POLICIES (1055)
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+-- 13. POLICIES (1080)
 -- ==========================================================
+CREATE POLICY "Alcada vigente e legivel" ON public.comercial_alcada_desconto
+    AS PERMISSIVE
+    FOR select
+    TO authenticated
+    USING (true);
+CREATE POLICY "Coordenador comercial ve a fila de aprovacao" ON public.approval_requests
+    AS PERMISSIVE
+    FOR SELECT
+    TO authenticated
+    USING (pode_aprovar_comercial());
+CREATE POLICY "Coordenador comercial ve a fila de aprovacao" ON public.approval_requests
+    AS PERMISSIVE
+    FOR select
+    TO authenticated
+    USING (pode_aprovar_comercial());
+CREATE POLICY "Historico da alcada so para quem aprova" ON public.comercial_alcada_desconto_historico
+    AS PERMISSIVE
+    FOR select
+    TO authenticated
+    USING (pode_aprovar_comercial());
 CREATE POLICY "calendario_feriado_select" ON public.calendario_feriado AS PERMISSIVE FOR SELECT TO authenticated USING (true);
 CREATE POLICY "calendario_feriado_write" ON public.calendario_feriado AS PERMISSIVE FOR ALL TO authenticated USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "comercial_avaliacao_select" ON public.comercial_politica_avaliacao AS PERMISSIVE FOR SELECT TO authenticated USING (((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid())));
@@ -29416,11 +31099,7 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
-<<<<<<< HEAD
--- 14. GRANTS (1746)
-=======
--- 14. GRANTS (1718)
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
+-- 14. GRANTS (1780)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -29524,11 +31203,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_tasks TO 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_tasks TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO service_role;
-<<<<<<< HEAD
 GRANT SELECT ON TABLE public.calendario_feriado TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.calendario_feriado TO service_role;
-=======
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_coaching_scorecards TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_coaching_scorecards TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_conversation_metrics TO authenticated;
@@ -29611,7 +31287,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.collectible_badge
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO service_role;
-<<<<<<< HEAD
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_alcada_desconto TO service_role;
+GRANT SELECT ON TABLE public.comercial_alcada_desconto TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_alcada_desconto_historico TO service_role;
+GRANT SELECT ON TABLE public.comercial_alcada_desconto_historico TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.comercial_excecao TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao TO service_role;
 GRANT SELECT ON TABLE public.comercial_excecao_historico TO authenticated;
@@ -29624,8 +31303,6 @@ GRANT SELECT, INSERT ON TABLE public.comercial_politica_avaliacao TO authenticat
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_avaliacao TO service_role;
 GRANT SELECT ON TABLE public.comercial_politica_versao TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_versao TO service_role;
-=======
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commercial_approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commercial_approval_requests TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_bonus_awards TO authenticated;
@@ -30402,10 +32079,42 @@ GRANT EXECUTE ON FUNCTION private.check_is_first_sale(p_client_id uuid) TO authe
 GRANT EXECUTE ON FUNCTION private.check_is_first_sale(p_client_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.check_quote_expirations() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.check_quote_expirations() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_definir(numeric, uuid, date, date, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_definir(numeric, uuid, date, date, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.fn_alerta_comissao_sem_compra(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION private.fn_comissao_motivo_de_nao_firmar(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION private.fn_confirma_comissoes_maduras(integer, timestamptz) TO service_role;
+GRANT EXECUTE ON FUNCTION private.fn_email_corporativo(text) TO service_role;
+GRANT EXECUTE ON FUNCTION private.fn_notifica_admins(text, text, text, text, jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION private.fn_provisiona_comissao_do_pedido(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_historico(integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_historico(integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_listar() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_listar() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_vigente(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_vigente(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar(uuid, numeric, numeric, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar(uuid, numeric, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar_vendedor(uuid, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_avaliar_vendedor(uuid, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_decidir(uuid, text, text, numeric, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_decidir(uuid, text, text, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_fila(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_fila(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_solicitar(uuid, numeric, text, numeric, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_solicitar(uuid, numeric, text, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_workflow_id() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_desconto_workflow_id() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_horas_uteis_somar(timestamptz, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_horas_uteis_somar(timestamptz, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_orcamento_valor(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_orcamento_valor(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO service_role;
 GRANT EXECUTE ON FUNCTION private.compute_customer_health_v2(_account_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_customer_health_v2(_account_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.decide_approval_request(uuid, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.decide_approval_request(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION private.ensure_single_default_filter() TO authenticated;
@@ -30422,6 +32131,8 @@ GRANT EXECUTE ON FUNCTION private.handle_template_versioning() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_template_versioning() TO service_role;
 GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_coordenador_comercial() TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_coordenador_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.log_lead_stage_transition() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.log_lead_stage_transition() TO service_role;
 GRANT EXECUTE ON FUNCTION private.log_order_creation() TO authenticated;
@@ -30434,6 +32145,8 @@ GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO authentica
 GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO service_role;
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO service_role;
+GRANT EXECUTE ON FUNCTION public.pode_aprovar_comercial() TO service_role;
+GRANT EXECUTE ON FUNCTION public.pode_aprovar_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.refresh_competitive_ranking() TO service_role;
 GRANT EXECUTE ON FUNCTION private.refresh_monthly_sales_summary(p_month text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.settle_performance_bets() TO authenticated;
@@ -30953,10 +32666,7 @@ GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
-<<<<<<< HEAD
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(uuid, uuid) TO authenticated, service_role;
-=======
->>>>>>> origin/copilot/feat-comissao-provisoria-firme-261217-0100
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pode_gerir_politica_comercial(uuid) TO authenticated, service_role;
@@ -33835,10 +35545,14 @@ COMMENT ON COLUMN public.onboarding_steps.status IS 'Coluna status da tabela pub
 COMMENT ON COLUMN public.onboarding_steps.title IS 'Coluna title da tabela public.onboarding_steps. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.order_items.created_at IS 'Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_items.id IS 'Coluna id da tabela public.order_items. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
+COMMENT ON COLUMN public.order_items.local_aplicacao IS 'Locais distintos do orcamento: "Costas + Peito".';
 COMMENT ON COLUMN public.order_items.order_id IS 'Coluna order_id da tabela public.order_items. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.orders(id).';
+COMMENT ON COLUMN public.order_items.personalizacao IS 'Snapshot do orcamento. Quando o item nao casa, guarda os candidatos (lista).';
 COMMENT ON COLUMN public.order_items.product_name IS 'Coluna product_name da tabela public.order_items. Tipo PostgreSQL: text. Não aceita NULL.';
+COMMENT ON COLUMN public.order_items.quantidade_personalizada IS 'Pecas personalizadas (a quantidade do item), nao a soma das gravacoes.';
 COMMENT ON COLUMN public.order_items.quantity IS 'Coluna quantity da tabela public.order_items. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 1.';
 COMMENT ON COLUMN public.order_items.sku IS 'SKU do Promo Gifts V4 do item vendido, copiado de quote_items.sku. Viaja ao Supply como payload.produto_sku.';
+COMMENT ON COLUMN public.order_items.tecnica IS 'Tecnicas do orcamento em pares com o local: "Laser @ Peito + Silk @ Costas".';
 COMMENT ON COLUMN public.order_items.unit_price IS 'Coluna unit_price da tabela public.order_items. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.order_status_events.created_at IS 'Coluna created_at da tabela public.order_status_events. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_status_events.description IS 'Coluna description da tabela public.order_status_events. Tipo PostgreSQL: text. Aceita NULL.';
