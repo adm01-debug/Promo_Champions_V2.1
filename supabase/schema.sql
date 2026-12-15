@@ -21438,10 +21438,7 @@ DECLARE
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
     {"t":"mfa_verification_attempts","c":"created_at"},
-    {"t":"bitrix24_sync_logs",       "c":"created_at"},
-    {"t":"email_tracking_events",    "c":"created_at"},
     {"t":"duplicate_block_logs",     "c":"created_at"},
-    {"t":"quote_sync_inbound_log",   "c":"created_at"},
     {"t":"webhook_inbound_dedupe",   "c":"created_at"},
     {"t":"query_telemetry",          "c":"created_at"},
     {"t":"error_logs",               "c":"created_at"}
