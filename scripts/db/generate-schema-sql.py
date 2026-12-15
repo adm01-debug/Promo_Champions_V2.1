@@ -119,7 +119,6 @@ for (sch,tbl),itens in ct.items():
     for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
 A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
 for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
-mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
 # MVs ANTES dos indices: ha indice sobre MV (mv_competitive_ranking_id_idx) que a
 # seção 7 emitiria antes de a MV existir, e a restauracao numa base vazia quebrava la.
 A("\n-- ==========================================================\n-- 6.5 MATERIALIZED VIEWS (%d)\n-- ==========================================================\n"%len(mvs))
@@ -139,6 +138,11 @@ for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome']
 
 
 trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
+A("\n-- ==========================================================\nmvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
+# MVs antes dos indices nao funciona: indice sobre MV e emitido na secao 7. Aqui, apos as funcoes
+# (que podem retornar SETOF a view) e antes dos triggers (que podem morar na MV).
+A("\n-- ==========================================================\n-- 10. MATERIALIZED VIEWS (%d)\n-- ==========================================================\n"%len(mvs))
+for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
 A("\n-- ==========================================================\n-- 11. TRIGGERS (%d)\n-- ==========================================================\n"%len(trg))
 for t in trg: A('%s;\n'%t['def'])
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
