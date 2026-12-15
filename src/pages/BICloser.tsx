@@ -41,6 +41,50 @@ const STAGE_LABELS: Record<string, string> = {
   proposal: 'Proposta',
   negotiation: 'Negociação',
 };
+const DADOS_VAZIOS: Partial<BICloserData> = {
+  totalRevenue: 0,
+  revenueGoal: 0,
+  commission: 0,
+  commissionRate: 10,
+  avgTicket: 0,
+  conversionRate: 0,
+  currentRank: 999,
+  totalClosers: 0,
+  wonDeals: 0,
+  lostDeals: 0,
+  winRate: 0,
+  avgDaysToClose: 0,
+  completedDeals: 0,
+  projectedRevenue: 0,
+  daysRemaining: 0,
+  dailyRevenueNeeded: 0,
+  goalProgress: 0,
+  pipelineCount: 0,
+  pipelineValue: 0,
+  weightedPipeline: 0,
+  pipelineByStage: [],
+  topClients: [],
+  highestTicketClients: [],
+  clientPurchaseHistory: [],
+  revenueByDay: [],
+  dealsByCategory: [],
+  revenueByMonth: [],
+};
+
+function comPadroes(dados?: Partial<BICloserData>): BICloserData {
+  const definidos = Object.fromEntries(
+    Object.entries(dados ?? {}).filter(([, valor]) => valor !== undefined)
+  );
+  return { ...DADOS_VAZIOS, ...definidos } as BICloserData;
+}
+
+function subObjetos(dados: BICloserData) {
+  return {
+    previousPeriod: dados.previousPeriod ?? {},
+    sameLastYear: dados.sameLastYear ?? {},
+  } as Pick<BICloserData, 'previousPeriod' | 'sameLastYear'>;
+}
+
 const BICloser = () => {
   const { salesperson } = useAuth();
   const filters = useBIFilters('this_month');
@@ -49,43 +93,8 @@ const BICloser = () => {
     isLoading,
     refetch,
   } = useBICloser({ dateRange: filters.dateRange });
-  const vazio = {} as Partial<BICloserData>;
-  const data = {
-    totalRevenue: 0,
-    revenueGoal: 0,
-    commission: 0,
-    commissionRate: 10,
-    avgTicket: 0,
-    conversionRate: 0,
-    currentRank: 999,
-    totalClosers: 0,
-    wonDeals: 0,
-    lostDeals: 0,
-    winRate: 0,
-    avgDaysToClose: 0,
-    completedDeals: 0,
-    projectedRevenue: 0,
-    daysRemaining: 0,
-    dailyRevenueNeeded: 0,
-    goalProgress: 0,
-    pipelineCount: 0,
-    pipelineValue: 0,
-    weightedPipeline: 0,
-    pipelineByStage: [] as NonNullable<BICloserData['pipelineByStage']>,
-    topClients: [] as NonNullable<BICloserData['topClients']>,
-    highestTicketClients: [] as NonNullable<BICloserData['highestTicketClients']>,
-    clientPurchaseHistory: [] as NonNullable<BICloserData['clientPurchaseHistory']>,
-    revenueByDay: [] as NonNullable<BICloserData['revenueByDay']>,
-    dealsByCategory: [] as NonNullable<BICloserData['dealsByCategory']>,
-    revenueByMonth: [] as NonNullable<BICloserData['revenueByMonth']>,
-    ...Object.fromEntries(
-      Object.entries(dadosCloser ?? vazio).filter(([, valor]) => valor !== undefined)
-    ),
-  } as BICloserData;
-  const previousPeriod =
-    data.previousPeriod ?? ({} as NonNullable<BICloserData['previousPeriod']>);
-  const sameLastYear =
-    data.sameLastYear ?? ({} as NonNullable<BICloserData['sameLastYear']>);
+  const data = comPadroes(dadosCloser as Partial<BICloserData> | undefined);
+  const { previousPeriod, sameLastYear } = subObjetos(data);
 
   return (
     <>
