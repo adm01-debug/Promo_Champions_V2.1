@@ -23,7 +23,7 @@
 BEGIN;
 
 -- 1. Candidatos, com desempate por id do item no Gifts e por posicao -----------
-BEGIN;
+
 
 CREATE OR REPLACE FUNCTION public.fn_itens_do_orcamento_para_item(
   p_order_id uuid,
