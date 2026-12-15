@@ -4,6 +4,7 @@ import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { substituiSeTiverConteudo } from "./substituir.ts";
@@ -263,6 +264,33 @@ async function generateInsights(
 }
 
 
+/**
+ * Quem pode chamar: admin/manager (JWT de usuário) ou o cron
+ * mine-win-loss-patterns-daily (service_role/anon + X-Cron-Secret).
+ * Exportado para teste sem subir Deno.serve (D028).
+ */
+export async function decideCaller(
+  req: Request,
+  admin: { from: (t: string) => any },
+): Promise<{ caller: Awaited<ReturnType<typeof getUserClient>> | null; erro?: "unauthorized" }> {
+  try {
+    return { caller: await getUserClient(req) };
+  } catch (e) {
+    if (!(e instanceof UnauthorizedError)) throw e;
+    const autorizadoCron = await isAuthorizedCronRequest(req, async () => {
+      const { data, error } = await admin
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      if (error) throw error;
+      return (data as { value?: string | null } | null)?.value;
+    });
+    if (!autorizadoCron) return { caller: null, erro: "unauthorized" };
+    return { caller: null };
+  }
+}
+
 Deno.serve(
   withRequestId("mine-win-loss-patterns", async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
@@ -279,23 +307,29 @@ Deno.serve(
     if (rl) return rl;
     try {
       // Apaga e regenera win_loss_patterns/win_loss_insights de toda a
-      // organização (operação destrutiva): restrito a admin/manager.
-      const caller = await getUserClient(req);
-      const { data: isManager, error: roleError } = await caller.client.rpc(
-        "is_admin_or_manager" as never,
-        { _user_id: caller.userId } as never,
-      );
-      if (roleError) throw roleError;
-      if (!isManager) {
-        return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
-          requestId: ctx.requestId,
-        });
-      }
-
+      // organização (operação destrutiva): admin/manager quando vem de
+      // usuário; o cron mine-win-loss-patterns-daily entra pelo segredo
+      // compartilhado (allowlist de trigger_internal_edge_job).
       const admin = createClient(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       );
+
+      const { caller, erro } = await decideCaller(req, admin);
+      if (erro === "unauthorized") throw new UnauthorizedError("invalid_or_expired_token");
+
+      if (caller) {
+        const { data: isManager, error: roleError } = await caller.client.rpc(
+          "is_admin_or_manager" as never,
+          { _user_id: caller.userId } as never,
+        );
+        if (roleError) throw roleError;
+        if (!isManager) {
+          return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
+            requestId: ctx.requestId,
+          });
+        }
+      }
 
       const { data: rows, error } = await admin
         .from("win_loss_analyses")

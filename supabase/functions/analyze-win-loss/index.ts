@@ -121,6 +121,33 @@ function inferSegment(amount: number | null): string {
   return 'smb';
 }
 
+/**
+ * Quem pode chamar: admin/manager (JWT de usuário) ou o cron
+ * analyze-win-loss-daily (service_role/anon + X-Cron-Secret).
+ * Exportado para teste sem subir Deno.serve (D028).
+ */
+export async function decideCaller(
+  req: Request,
+  admin: { from: (t: string) => any },
+): Promise<{ caller: Awaited<ReturnType<typeof getUserClient>> | null; erro?: 'unauthorized' }> {
+  try {
+    return { caller: await getUserClient(req) };
+  } catch (e) {
+    if (!(e instanceof UnauthorizedError)) throw e;
+    const autorizadoCron = await isAuthorizedCronRequest(req, async () => {
+      const { data, error } = await admin
+        .from('_internal_secrets')
+        .select('value')
+        .eq('key', 'coaching_cron_secret')
+        .maybeSingle();
+      if (error) throw error;
+      return (data as { value?: string | null } | null)?.value;
+    });
+    if (!autorizadoCron) return { caller: null, erro: 'unauthorized' };
+    return { caller: null };
+  }
+}
+
 Deno.serve(
   withRequestId('analyze-win-loss', async (req, _ctx) => {
     const corsHeaders = getCorsHeaders(req);
@@ -135,25 +162,14 @@ Deno.serve(
     });
     if (rl) return rl;
     try {
-      // Dois chamadores: o botão do admin (JWT de usuário, exige admin/manager)
-      // e o cron analyze-win-loss-daily (service_role/anon + X-Cron-Secret).
-      // A allowlist de trigger_internal_edge_job já restringe quem agenda.
-      let caller: Awaited<ReturnType<typeof getUserClient>> | null = null;
-      try {
-        caller = await getUserClient(req);
-      } catch (e) {
-        if (!(e instanceof UnauthorizedError)) throw e;
-        const autorizadoCron = await isAuthorizedCronRequest(req, async () => {
-          const { data, error } = await admin
-            .from('_internal_secrets')
-            .select('value')
-            .eq('key', 'coaching_cron_secret')
-            .maybeSingle();
-          if (error) throw error;
-          return (data as { value?: string | null } | null)?.value;
-        });
-        if (!autorizadoCron) throw e;
-      }
+      const admin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      );
+
+      // A allowlist de trigger_internal_edge_job já restringe quem agenda o cron.
+      const { caller, erro } = await decideCaller(req, admin);
+      if (erro === 'unauthorized') throw new UnauthorizedError('invalid_or_expired_token');
 
       // Mode: explain — returns AI explanation for a single insight, no DB writes.
       let body: {
