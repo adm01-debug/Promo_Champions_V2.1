@@ -4465,6 +4465,213 @@ export type Database = {
           },
         ]
       }
+      comercial_excecao: {
+        Row: {
+          created_at: string
+          decidido_em: string | null
+          decidido_por: string | null
+          decisao: string | null
+          id: string
+          motivo: string
+          observacao: string | null
+          referencia_id: string | null
+          solicitado_por: string | null
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao?: string | null
+          id?: string
+          motivo: string
+          observacao?: string | null
+          referencia_id?: string | null
+          solicitado_por?: string | null
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao?: string | null
+          id?: string
+          motivo?: string
+          observacao?: string | null
+          referencia_id?: string | null
+          solicitado_por?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
+      comercial_periodo_pico: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          fim: string
+          folga_dias: number
+          id: string
+          inicio: string
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          fim: string
+          folga_dias?: number
+          id?: string
+          inicio: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          fim?: string
+          folga_dias?: number
+          id?: string
+          inicio?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      comercial_politica: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          nome: string
+          situacao: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nome: string
+          situacao?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nome?: string
+          situacao?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      comercial_politica_avaliacao: {
+        Row: {
+          created_at: string
+          fatos: Json
+          id: string
+          referencia_id: string | null
+          regra_indice: number | null
+          resultado: Json
+          solicitado_por: string | null
+          tipo: string
+          versao_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          fatos: Json
+          id?: string
+          referencia_id?: string | null
+          regra_indice?: number | null
+          resultado: Json
+          solicitado_por?: string | null
+          tipo: string
+          versao_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          fatos?: Json
+          id?: string
+          referencia_id?: string | null
+          regra_indice?: number | null
+          resultado?: Json
+          solicitado_por?: string | null
+          tipo?: string
+          versao_id?: string | null
+        }
+        Relationships: []
+      }
+      comercial_politica_versao: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          numero: number
+          politica_id: string
+          publicada_em: string | null
+          publicada_por: string | null
+          regras: Json
+          situacao: string
+          tipo: string
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          numero: number
+          politica_id: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          regras?: Json
+          situacao?: string
+          tipo: string
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          numero?: number
+          politica_id?: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          regras?: Json
+          situacao?: string
+          tipo?: string
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Relationships: []
+      }
+      calendario_feriado: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          nome: string
+          origem: string
+          uf: string | null
+        }
+        Insert: {
+          created_at?: string
+          data: string
+          id?: string
+          nome: string
+          origem?: string
+          uf?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          nome?: string
+          origem?: string
+          uf?: string | null
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           activated_at: string | null
@@ -12177,6 +12384,10 @@ export type Database = {
           metadata: Json | null
           notes: string | null
           order_number: string
+          prazo_avaliacao_id: string | null
+          prazo_prometido: string | null
+          inicio_contagem: string | null
+          prioridade_producao: string | null
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
@@ -12200,6 +12411,10 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number: string
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          inicio_contagem?: string | null
+          prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
@@ -12222,6 +12437,10 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number?: string
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          inicio_contagem?: string | null
+          prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
@@ -26259,6 +26478,58 @@ export type Database = {
       duplicar_cadencia: {
         Args: { _cadence_id: string; _nome?: string }
         Returns: string
+      }
+      comercial_politica_nova_versao: {
+        Args: { _politica_id: string }
+        Returns: string
+      }
+      comercial_politica_publicar: {
+        Args: { _versao_id: string }
+        Returns: Json
+      }
+      frete_politica_avaliar: {
+        Args: { _fatos: Json; _referencia_id?: string; _gravar?: boolean }
+        Returns: Json
+      }
+      frete_politica_simular: {
+        Args: { _fatos: Json }
+        Returns: Json
+      }
+      prazo_politica_avaliar: {
+        Args: { _fatos: Json; _referencia_id?: string; _gravar?: boolean }
+        Returns: Json
+      }
+      prazo_politica_simular: {
+        Args: { _fatos: Json }
+        Returns: Json
+      }
+      calendario_feriado_importar: {
+        Args: { _feriados: Json; _origem?: string }
+        Returns: number
+      }
+      eh_dia_util: {
+        Args: { _data: string; _uf?: string }
+        Returns: boolean
+      }
+      dias_uteis_somar: {
+        Args: { _inicio: string; _dias: number; _uf?: string }
+        Returns: string
+      }
+      dias_uteis_subtrair: {
+        Args: { _fim: string; _dias: number; _uf?: string }
+        Returns: string
+      }
+      dias_uteis_entre: {
+        Args: { _de: string; _ate: string; _uf?: string }
+        Returns: number
+      }
+      pedido_prazo_registrar: {
+        Args: { _order_id: string; _avaliacao_id: string }
+        Returns: Json
+      }
+      prazo_pontualidade_painel: {
+        Args: { _dias?: number }
+        Returns: Json
       }
       get_cadence_metrics: {
         Args: { _cadence_id?: string; _days?: number }

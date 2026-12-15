@@ -57,6 +57,7 @@ DO $$ BEGIN
   CREATE TYPE public.app_role AS ENUM ('admin', 'manager', 'salesperson');
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
+ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'coordenador_comercial';
 DO $$ BEGIN
   CREATE TYPE public.cadence_type AS ENUM ('prospecting', 'quote_followup');
 EXCEPTION WHEN duplicate_object THEN null;
@@ -154,7 +155,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (422)
+-- 4. TABELAS (429)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null,
@@ -738,6 +739,14 @@ CREATE TABLE IF NOT EXISTS public.cadences (
     "updated_at" timestamp with time zone default now() not null,
     "cadence_type" cadence_type default 'prospecting'::cadence_type not null
 );
+CREATE TABLE IF NOT EXISTS public.calendario_feriado (
+    "id" uuid default gen_random_uuid() not null,
+    "data" date not null,
+    "nome" text not null,
+    "uf" text,
+    "origem" text default 'departamento_pessoal'::text not null,
+    "created_at" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.call_coaching_scorecards (
     "id" uuid default gen_random_uuid() not null,
     "recording_id" uuid not null,
@@ -1240,6 +1249,73 @@ CREATE TABLE IF NOT EXISTS public.combo_tracking (
     "max_tier_today" integer default 0 not null,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.comercial_excecao (
+    "id" uuid default gen_random_uuid() not null,
+    "tipo" text not null,
+    "referencia_id" uuid,
+    "motivo" text not null,
+    "decisao" text,
+    "decidido_por" uuid,
+    "decidido_em" timestamp with time zone,
+    "observacao" text,
+    "solicitado_por" uuid,
+    "created_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.comercial_excecao_historico (
+    "id" uuid default gen_random_uuid() not null,
+    "excecao_id" uuid not null,
+    "acao" text not null,
+    "antes" jsonb,
+    "depois" jsonb,
+    "por" uuid,
+    "em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.comercial_periodo_pico (
+    "id" uuid default gen_random_uuid() not null,
+    "nome" text not null,
+    "inicio" date not null,
+    "fim" date not null,
+    "folga_dias" integer default 0 not null,
+    "ativo" boolean default true not null,
+    "created_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.comercial_politica (
+    "id" uuid default gen_random_uuid() not null,
+    "tipo" text not null,
+    "nome" text not null,
+    "situacao" text default 'rascunho'::text not null,
+    "created_by" uuid,
+    "created_at" timestamp with time zone default now() not null,
+    "updated_at" timestamp with time zone default now() not null,
+    "arquivada_em" timestamp with time zone,
+    "arquivada_por" uuid,
+    "arquivada_motivo" text
+);
+CREATE TABLE IF NOT EXISTS public.comercial_politica_avaliacao (
+    "id" uuid default gen_random_uuid() not null,
+    "tipo" text not null,
+    "versao_id" uuid,
+    "referencia_id" uuid,
+    "regra_indice" integer,
+    "fatos" jsonb not null,
+    "resultado" jsonb not null,
+    "solicitado_por" uuid,
+    "created_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.comercial_politica_versao (
+    "id" uuid default gen_random_uuid() not null,
+    "politica_id" uuid not null,
+    "tipo" text not null,
+    "numero" integer not null,
+    "situacao" text default 'rascunho'::text not null,
+    "vigencia_inicio" date,
+    "vigencia_fim" date,
+    "regras" jsonb default '[]'::jsonb not null,
+    "publicada_por" uuid,
+    "publicada_em" timestamp with time zone,
+    "created_by" uuid,
+    "created_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.commercial_approval_requests (
     "id" uuid default gen_random_uuid() not null,
@@ -2826,7 +2902,11 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "credit_limit_approved" numeric(12,2),
     "credit_max_installments" integer,
     "credit_notes" text,
-    "credit_decided_at" timestamp with time zone
+    "credit_decided_at" timestamp with time zone,
+    "inicio_contagem" date,
+    "prazo_avaliacao_id" uuid,
+    "prazo_prometido" date,
+    "prioridade_producao" text
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null,
@@ -5352,6 +5432,7 @@ ALTER TABLE ONLY public.cadence_steps ADD CONSTRAINT cadence_steps_prioridades_c
 ALTER TABLE ONLY public.cadence_tasks ADD CONSTRAINT cadence_tasks_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.cadence_tasks ADD CONSTRAINT cadence_tasks_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text])));
 ALTER TABLE ONLY public.cadences ADD CONSTRAINT cadences_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.calendario_feriado ADD CONSTRAINT calendario_feriado_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.call_coaching_scorecards ADD CONSTRAINT call_coaching_scorecards_health_check CHECK ((health = ANY (ARRAY['poor'::text, 'fair'::text, 'good'::text, 'excellent'::text])));
 ALTER TABLE ONLY public.call_coaching_scorecards ADD CONSTRAINT call_coaching_scorecards_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.call_coaching_scorecards ADD CONSTRAINT call_coaching_scorecards_recording_id_key UNIQUE (recording_id);
@@ -5446,6 +5527,24 @@ ALTER TABLE ONLY public.cohort_analyses ADD CONSTRAINT cohort_analyses_pkey PRIM
 ALTER TABLE ONLY public.collectible_badges ADD CONSTRAINT collectible_badges_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_salesperson_id_combo_date_key UNIQUE (salesperson_id, combo_date);
+ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decisao_check CHECK ((decisao = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'recusada'::text])));
+ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text])));
+ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_acao_check CHECK ((acao = ANY (ARRAY['decidida'::text, 'alterada'::text, 'excluida'::text])));
+ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_periodo_pico ADD CONSTRAINT comercial_periodo_pico_check CHECK ((fim >= inicio));
+ALTER TABLE ONLY public.comercial_periodo_pico ADD CONSTRAINT comercial_periodo_pico_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'arquivada'::text])));
+ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])));
+ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_tipo_nome_key UNIQUE (tipo, nome);
+ALTER TABLE ONLY public.comercial_politica_avaliacao ADD CONSTRAINT comercial_politica_avaliacao_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_politica_avaliacao ADD CONSTRAINT comercial_politica_avaliacao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])));
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_numero_check CHECK ((numero > 0));
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_politica_id_numero_key UNIQUE (politica_id, numero);
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'publicada'::text, 'arquivada'::text])));
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])));
 ALTER TABLE ONLY public.commercial_approval_requests ADD CONSTRAINT commercial_approval_requests_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.commercial_approval_requests ADD CONSTRAINT commercial_approval_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])));
 ALTER TABLE ONLY public.commercial_approval_requests ADD CONSTRAINT commercial_approval_requests_type_check CHECK ((type = ANY (ARRAY['goal'::text, 'scoring_rule'::text, 'commission'::text])));
@@ -6246,6 +6345,16 @@ ALTER TABLE ONLY public.coaching_actions ADD CONSTRAINT coaching_actions_salespe
 ALTER TABLE ONLY public.coaching_opportunities ADD CONSTRAINT coaching_opportunities_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.coaching_sessions ADD CONSTRAINT coaching_sessions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.combo_tracking ADD CONSTRAINT combo_tracking_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_excecao_id_fkey FOREIGN KEY (excecao_id) REFERENCES comercial_excecao(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_por_fkey FOREIGN KEY (por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_politica_avaliacao ADD CONSTRAINT comercial_politica_avaliacao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_politica_avaliacao ADD CONSTRAINT comercial_politica_avaliacao_versao_id_fkey FOREIGN KEY (versao_id) REFERENCES comercial_politica_versao(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_politica_id_fkey FOREIGN KEY (politica_id) REFERENCES comercial_politica(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.comercial_politica_versao ADD CONSTRAINT comercial_politica_versao_publicada_por_fkey FOREIGN KEY (publicada_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.commercial_approval_requests ADD CONSTRAINT commercial_approval_requests_approver_id_fkey FOREIGN KEY (approver_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.commercial_approval_requests ADD CONSTRAINT commercial_approval_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.commission_bonus_awards ADD CONSTRAINT commission_bonus_awards_bonus_id_fkey FOREIGN KEY (bonus_id) REFERENCES commission_bonuses(id) ON DELETE CASCADE;
@@ -6374,6 +6483,7 @@ ALTER TABLE ONLY public.onboarding_steps ADD CONSTRAINT onboarding_steps_journey
 ALTER TABLE ONLY public.order_items ADD CONSTRAINT order_items_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.order_status_events ADD CONSTRAINT order_status_events_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_prazo_avaliacao_id_fkey FOREIGN KEY (prazo_avaliacao_id) REFERENCES comercial_politica_avaliacao(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.outbound_messages ADD CONSTRAINT outbound_messages_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES sequence_enrollments(id) ON DELETE SET NULL;
@@ -6586,7 +6696,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. INDICES (911)
+-- 7. INDICES (914)
 -- ==========================================================
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
@@ -6797,6 +6907,8 @@ CREATE INDEX IF NOT EXISTS idx_coaching_sessions_salesperson ON public.coaching_
 CREATE INDEX IF NOT EXISTS idx_coaching_sessions_status ON public.coaching_sessions USING btree (status) WHERE (status = 'scheduled'::text);
 CREATE INDEX IF NOT EXISTS idx_cohort_analyses_owner ON public.cohort_analyses USING btree (owner_id);
 CREATE INDEX IF NOT EXISTS idx_combo_tracking_salesperson_id ON public.combo_tracking USING btree (salesperson_id);
+CREATE INDEX IF NOT EXISTS idx_comercial_avaliacao_ref ON public.comercial_politica_avaliacao USING btree (tipo, referencia_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_comercial_excecao_historico ON public.comercial_excecao_historico USING btree (excecao_id, em DESC);
 CREATE INDEX IF NOT EXISTS idx_commercial_approval_requests_approver_id ON public.commercial_approval_requests USING btree (approver_id);
 CREATE INDEX IF NOT EXISTS idx_commercial_approval_requests_requester_id ON public.commercial_approval_requests USING btree (requester_id);
 CREATE INDEX IF NOT EXISTS idx_commission_bonuses_active ON public.commission_bonuses USING btree (is_active, priority DESC) WHERE (is_active = true);
@@ -7458,6 +7570,7 @@ CREATE INDEX IF NOT EXISTS idx_xp_adjustments_related_assignment_id ON public.xp
 CREATE INDEX IF NOT EXISTS idx_xp_adjustments_user ON public.xp_adjustments USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_xp_history_salesperson_id ON public.xp_history USING btree (salesperson_id);
 CREATE INDEX IF NOT EXISTS race_events_season_salesperson_idx ON public.race_events USING btree (season_id, salesperson_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calendario_feriado_dia ON public.calendario_feriado USING btree (data, COALESCE(uf, ''::text));
 CREATE INDEX IF NOT EXISTS webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
 CREATE INDEX IF NOT EXISTS webhook_inbound_log_outcome_idx ON public.webhook_inbound_log USING btree (outcome, received_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS account_plans_account_id_key ON public.account_plans USING btree (account_id);
@@ -7501,7 +7614,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (466)
+-- 8. FUNCOES (488)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -12226,6 +12339,31 @@ AS $function$
    GROUP BY s.salesperson_id, s.status;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.bloquear_mudanca_avaliacao_comercial()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'avaliacao_de_politica_so_aceita_acrescimo';
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.bloquear_mudanca_versao_publicada()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF OLD.situacao IN ('publicada', 'arquivada')
+     AND (NEW.regras IS DISTINCT FROM OLD.regras
+          OR NEW.vigencia_inicio IS DISTINCT FROM OLD.vigencia_inicio)
+  THEN
+    RAISE EXCEPTION 'versao_publicada_nao_muda_crie_outra'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.broadcast_sale_completed()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -12746,6 +12884,31 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text DEFAULT 'departamento_pessoal'::text)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_item jsonb;
+  v_total integer := 0;
+  v_data date;
+  v_uf text;
+BEGIN
+  FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP
+    v_data := NULLIF(v_item->>'data', '')::date;
+    v_uf := NULLIF(upper(v_item->>'uf'), '');
+    CONTINUE WHEN v_data IS NULL;
+    INSERT INTO public.calendario_feriado (data, nome, uf, origem)
+    VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal'))
+    ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE
+      SET nome = EXCLUDED.nome, origem = EXCLUDED.origem;
+    v_total := v_total + 1;
+  END LOOP;
+  RETURN v_total;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.canonical_phone_key(p_phone text)
  RETURNS text
  LANGUAGE sql
@@ -13658,6 +13821,153 @@ AS $function$
   GROUP BY category, severity, status
 $function$;
 
+CREATE OR REPLACE FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_valor numeric;
+  v_texto text;
+  v_op text := COALESCE(_cond->>'op', 'igual');
+  v_alvo text := _cond->>'valor';
+  v_lista text[];
+BEGIN
+  v_valor := public.comercial_fato_numero(_fatos, _cond->>'campo');
+  v_texto := lower(COALESCE(_fatos #>> string_to_array(_cond->>'campo', '.'), ''));
+  IF v_valor IS NULL AND v_texto = '' AND v_op <> 'nao_existe' THEN
+    RETURN false;
+  END IF;
+  CASE v_op
+    WHEN 'igual' THEN RETURN v_texto = lower(v_alvo);
+    WHEN 'diferente' THEN RETURN v_texto <> lower(v_alvo);
+    WHEN 'maior' THEN RETURN v_valor > v_alvo::numeric;
+    WHEN 'maior_igual' THEN RETURN v_valor >= v_alvo::numeric;
+    WHEN 'menor' THEN RETURN v_valor < v_alvo::numeric;
+    WHEN 'menor_igual' THEN RETURN v_valor <= v_alvo::numeric;
+    WHEN 'entre' THEN
+      RETURN v_valor BETWEEN (_cond->>'de')::numeric AND (_cond->>'ate')::numeric;
+    WHEN 'na_lista' THEN
+      SELECT array_agg(lower(trim(x))) INTO v_lista
+        FROM jsonb_array_elements_text(COALESCE(_cond->'valores', '[]'::jsonb)) AS x;
+      RETURN v_lista IS NOT NULL AND v_texto = ANY (v_lista);
+    WHEN 'nao_existe' THEN
+      RETURN NOT (_fatos ? (_cond->>'campo'));
+    ELSE
+      RAISE EXCEPTION 'operador de condicao desconhecido: %', v_op
+        USING ERRCODE = '22023';
+  END CASE;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text)
+ RETURNS numeric
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT CASE
+    WHEN jsonb_typeof(_fatos #> string_to_array(_campo, '.')) = 'number'
+      THEN (_fatos #>> string_to_array(_campo, '.'))::numeric
+    ELSE NULL
+  END;
+$function$;
+CREATE OR REPLACE FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb)
+ RETURNS TABLE(regra_indice integer, saidas jsonb)
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_regra jsonb;
+  v_cond jsonb;
+  v_casa boolean;
+  v_i integer := 0;
+BEGIN
+  FOR v_regra IN
+    SELECT r FROM jsonb_array_elements(COALESCE(_regras, '[]'::jsonb)) AS r
+    ORDER BY COALESCE((r->>'ordem')::integer, 0)
+  LOOP
+    v_i := v_i + 1;
+    v_casa := true;
+    FOR v_cond IN
+      SELECT c FROM jsonb_array_elements(COALESCE(v_regra->'condicoes', '[]'::jsonb)) AS c
+    LOOP
+      IF NOT public.comercial_condicao_casa(_fatos, v_cond) THEN
+        v_casa := false;
+        EXIT;
+      END IF;
+    END LOOP;
+    IF v_casa THEN
+      regra_indice := v_i;
+      saidas := COALESCE(v_regra->'saidas', '{}'::jsonb);
+      RETURN NEXT;
+      RETURN;
+    END IF;
+  END LOOP;
+  regra_indice := NULL;
+  saidas := NULL;
+  RETURN NEXT;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.comercial_politica_nova_versao(_politica_id uuid)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_pol public.comercial_politica;
+  v_ultima public.comercial_politica_versao;
+  v_novo uuid;
+BEGIN
+  IF NOT public.pode_gerir_politica_comercial(auth.uid()) THEN
+    RAISE EXCEPTION 'somente_coordenador_comercial_edita' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v_pol FROM public.comercial_politica WHERE id = _politica_id;
+  IF v_pol.id IS NULL THEN
+    RAISE EXCEPTION 'politica_inexistente' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT * INTO v_ultima FROM public.comercial_politica_versao
+   WHERE politica_id = _politica_id ORDER BY numero DESC LIMIT 1;
+  INSERT INTO public.comercial_politica_versao (
+    politica_id, tipo, numero, situacao, regras, created_by
+  ) VALUES (
+    _politica_id, v_pol.tipo, COALESCE(v_ultima.numero, 0) + 1, 'rascunho',
+    COALESCE(v_ultima.regras, '[]'::jsonb), auth.uid()
+  ) RETURNING id INTO v_novo;
+  RETURN v_novo;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.comercial_politica_publicar(_versao_id uuid)
+ RETURNS comercial_politica_versao
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v public.comercial_politica_versao;
+BEGIN
+  IF NOT public.pode_gerir_politica_comercial(auth.uid()) THEN
+    RAISE EXCEPTION 'somente_coordenador_comercial_publica' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v FROM public.comercial_politica_versao WHERE id = _versao_id FOR UPDATE;
+  IF v.id IS NULL THEN
+    RAISE EXCEPTION 'versao_inexistente' USING ERRCODE = 'P0002';
+  END IF;
+  UPDATE public.comercial_politica_versao
+     SET situacao = 'arquivada'
+   WHERE tipo = v.tipo AND situacao = 'publicada' AND id <> v.id;
+  UPDATE public.comercial_politica_versao
+     SET situacao = 'publicada',
+         publicada_por = auth.uid(),
+         publicada_em = now(),
+         vigencia_inicio = COALESCE(vigencia_inicio, current_date)
+   WHERE id = v.id
+  RETURNING * INTO v;
+  RETURN v;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.complete_agent_run(_run_id uuid, _result jsonb, _status text DEFAULT 'completed'::text, _error text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
@@ -14884,6 +15194,60 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.dias_uteis_entre(_de date, _ate date, _uf text DEFAULT NULL::text)
+ RETURNS integer
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT CASE
+    WHEN _de IS NULL OR _ate IS NULL THEN NULL
+    ELSE (
+      SELECT count(*)::integer
+        FROM generate_series(
+               LEAST(_de, _ate) + 1,
+               GREATEST(_de, _ate),
+               interval '1 day') AS d
+       WHERE public.eh_dia_util(d::date, _uf)
+    ) * CASE WHEN _ate >= _de THEN 1 ELSE -1 END
+  END;
+$function$;
+CREATE OR REPLACE FUNCTION public.dias_uteis_somar(_inicio date, _dias integer, _uf text DEFAULT NULL::text)
+ RETURNS date
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_data date := _inicio;
+  v_falta integer := GREATEST(COALESCE(_dias, 0), 0);
+BEGIN
+  IF _inicio IS NULL THEN RETURN NULL; END IF;
+  WHILE v_falta > 0 LOOP
+    v_data := v_data + 1;
+    IF public.eh_dia_util(v_data, _uf) THEN v_falta := v_falta - 1; END IF;
+  END LOOP;
+  RETURN v_data;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.dias_uteis_subtrair(_fim date, _dias integer, _uf text DEFAULT NULL::text)
+ RETURNS date
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_data date := _fim;
+  v_falta integer := GREATEST(COALESCE(_dias, 0), 0);
+BEGIN
+  IF _fim IS NULL THEN RETURN NULL; END IF;
+  WHILE v_falta > 0 LOOP
+    v_data := v_data - 1;
+    IF public.eh_dia_util(v_data, _uf) THEN v_falta := v_falta - 1; END IF;
+  END LOOP;
+  RETURN v_data;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.disable_sms()
  RETURNS boolean
  LANGUAGE plpgsql
@@ -14912,6 +15276,20 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.eh_dia_util(_data date, _uf text DEFAULT NULL::text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT _data IS NOT NULL
+     AND EXTRACT(isodow FROM _data) < 6
+     AND NOT EXISTS (
+       SELECT 1 FROM public.calendario_feriado f
+        WHERE f.data = _data
+          AND (f.uf IS NULL OR (_uf IS NOT NULL AND f.uf = upper(_uf)))
+     );
+$function$;
 CREATE OR REPLACE FUNCTION public.encerrar_cadencias_no_prazo(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
  LANGUAGE plpgsql
@@ -17081,6 +17459,132 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.frete_politica_avaliar(_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_versao public.comercial_politica_versao;
+  v_regra integer;
+  v_saidas jsonb;
+  v_frete numeric := COALESCE((_fatos->>'frete_cotado')::numeric, 0);
+  v_venda numeric := COALESCE((_fatos->>'valor_venda')::numeric, 0);
+  v_modo text;
+  v_teto numeric;
+  v_teto_reais numeric;
+  v_teto_pct_frete numeric;
+  v_teto_pct_venda numeric;
+  v_assumido numeric;
+  v_cobrado numeric;
+  v_acrescimo numeric := 0;
+  v_minimo numeric := 0;
+  v_resultado jsonb;
+  v_confirmar boolean := COALESCE((_fatos->>'faltando_dado')::boolean, false);
+BEGIN
+  SELECT * INTO v_versao
+    FROM public.comercial_politica_versao
+   WHERE tipo = 'frete' AND situacao = 'publicada'
+     AND (vigencia_inicio IS NULL OR vigencia_inicio <= current_date)
+     AND (vigencia_fim IS NULL OR vigencia_fim >= current_date)
+   ORDER BY publicada_em DESC NULLS LAST, numero DESC
+   LIMIT 1;
+  IF v_versao.id IS NULL THEN
+    v_resultado := jsonb_build_object(
+      'situacao', CASE WHEN v_confirmar THEN 'a_confirmar' ELSE 'a_combinar' END,
+      'cobrado', NULL, 'assumido', NULL, 'versao_id', NULL, 'regra_indice', NULL,
+      'texto', 'Frete a combinar — nenhuma política de frete publicada.',
+      'alerta', NULL, 'exige_aprovacao', false);
+    -- Sem regra publicada a resposta também é uma avaliação: entra na trilha.
+    IF _gravar THEN
+      INSERT INTO public.comercial_politica_avaliacao (
+        tipo, versao_id, referencia_id, regra_indice, fatos, resultado, solicitado_por
+      ) VALUES ('frete', NULL, _referencia_id, NULL, _fatos, v_resultado, auth.uid());
+    END IF;
+    RETURN v_resultado;
+  END IF;
+  SELECT r.regra_indice, r.saidas INTO v_regra, v_saidas
+    FROM public.comercial_politica_escolher_regra(v_versao.regras, _fatos) r;
+  IF v_saidas IS NULL THEN
+    RAISE EXCEPTION 'politica_de_frete_sem_regra_padrao (versao %)', v_versao.id
+      USING ERRCODE = '55000';
+  END IF;
+  v_modo := COALESCE(v_saidas->>'quem_paga', 'a_combinar');
+  IF v_confirmar OR v_modo = 'a_combinar' OR v_frete <= 0 THEN
+    v_resultado := jsonb_build_object(
+      'situacao', CASE WHEN v_confirmar OR v_frete <= 0 THEN 'a_confirmar' ELSE 'a_combinar' END,
+      'cobrado', NULL, 'assumido', NULL,
+      'versao_id', v_versao.id, 'regra_indice', v_regra,
+      'texto', COALESCE(v_saidas->>'texto', 'Frete a combinar.'),
+      'alerta', NULL,
+      'exige_aprovacao', COALESCE((v_saidas->>'exige_aprovacao')::boolean, false));
+  ELSE
+    v_teto_reais := NULLIF(v_saidas->>'teto_reais', '')::numeric;
+    v_teto_pct_frete := NULLIF(v_saidas->>'teto_pct_frete', '')::numeric;
+    v_teto_pct_venda := NULLIF(v_saidas->>'teto_pct_venda', '')::numeric;
+    v_teto := v_frete;
+    IF v_teto_reais IS NOT NULL THEN
+      v_teto := LEAST(v_teto, v_teto_reais);
+    END IF;
+    IF v_teto_pct_frete IS NOT NULL THEN
+      v_teto := LEAST(v_teto, v_frete * v_teto_pct_frete / 100);
+    END IF;
+    IF v_teto_pct_venda IS NOT NULL THEN
+      v_teto := LEAST(v_teto, v_venda * v_teto_pct_venda / 100);
+    END IF;
+    v_assumido := CASE v_modo
+      WHEN 'cliente' THEN 0
+      WHEN 'promo' THEN v_frete
+      WHEN 'teto' THEN GREATEST(LEAST(v_frete, v_teto), 0)
+      WHEN 'dividido' THEN round(v_frete * COALESCE((v_saidas->>'dividido_pct_promo')::numeric, 50) / 100, 2)
+      ELSE 0
+    END;
+    v_cobrado := GREATEST(v_frete - v_assumido, 0);
+    v_acrescimo := COALESCE((v_saidas->>'acrescimo_pct')::numeric, 0) * v_cobrado / 100
+                 + COALESCE((v_saidas->>'acrescimo_valor')::numeric, 0);
+    v_minimo := COALESCE((v_saidas->>'minimo_cobrado')::numeric, 0);
+    IF v_cobrado > 0 THEN
+      v_cobrado := GREATEST(v_cobrado + v_acrescimo, v_minimo);
+    END IF;
+    v_cobrado := round(v_cobrado, COALESCE((v_saidas->>'casas_decimais')::integer, 2));
+    v_resultado := jsonb_build_object(
+      'situacao', CASE WHEN v_assumido >= v_frete THEN 'promo_paga' ELSE 'cliente_paga' END,
+      'frete_cotado', v_frete,
+      'cobrado', v_cobrado,
+      'assumido', v_assumido,
+      'versao_id', v_versao.id,
+      'regra_indice', v_regra,
+      'quem_paga', v_modo,
+      'teto', v_teto,
+      'texto', COALESCE(v_saidas->>'texto', ''),
+      'alerta', CASE
+        WHEN v_venda > 0 AND v_frete >= v_venda * COALESCE((v_saidas->>'alerta_pct_venda')::numeric, 20) / 100
+          THEN 'frete_alto_sobre_a_venda'
+        WHEN v_saidas->>'alerta_margem_minima' = 'true'
+          AND COALESCE((_fatos->>'margem_reais')::numeric, 0) < 0
+          THEN 'margem_negativa'
+        ELSE NULL END,
+      'exige_aprovacao', COALESCE((v_saidas->>'exige_aprovacao')::boolean, false));
+  END IF;
+  IF _gravar THEN
+    INSERT INTO public.comercial_politica_avaliacao (
+      tipo, versao_id, referencia_id, regra_indice, fatos, resultado, solicitado_por
+    ) VALUES (
+      'frete', v_versao.id, _referencia_id, v_regra, _fatos, v_resultado, auth.uid()
+    );
+  END IF;
+  RETURN v_resultado;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.frete_politica_simular(_fatos jsonb)
+ RETURNS jsonb
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.frete_politica_avaliar(_fatos, NULL, false);
+$function$;
 CREATE OR REPLACE FUNCTION public.generate_api_token()
  RETURNS text
  LANGUAGE plpgsql
@@ -20291,6 +20795,39 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_aval public.comercial_politica_avaliacao;
+  v_order public.orders;
+BEGIN
+  SELECT * INTO v_aval FROM public.comercial_politica_avaliacao WHERE id = _avaliacao_id;
+  IF v_aval.id IS NULL THEN RAISE EXCEPTION 'avaliacao_inexistente'; END IF;
+  IF v_aval.tipo <> 'prazo' THEN RAISE EXCEPTION 'avaliacao_nao_e_de_prazo'; END IF;
+  SELECT * INTO v_order FROM public.orders WHERE id = _order_id;
+  IF v_order.id IS NULL THEN RAISE EXCEPTION 'pedido_inexistente'; END IF;
+  IF NOT (public.is_admin_or_manager(auth.uid())
+          OR v_order.salesperson_id = public.get_current_salesperson_id()) THEN
+    RAISE EXCEPTION 'sem_permissao_no_pedido';
+  END IF;
+  UPDATE public.orders
+     SET prazo_prometido = NULLIF(v_aval.resultado->>'data_limite', '')::date,
+         inicio_contagem = COALESCE(inicio_contagem, current_date),
+         prioridade_producao = COALESCE(v_aval.resultado->>'prioridade', 'normal'),
+         prazo_avaliacao_id = v_aval.id,
+         updated_at = now()
+   WHERE id = _order_id;
+  RETURN jsonb_build_object(
+    'order_id', _order_id,
+    'prazo_prometido', NULLIF(v_aval.resultado->>'data_limite', '')::date,
+    'inicio_contagem', current_date,
+    'prioridade', COALESCE(v_aval.resultado->>'prioridade', 'normal'));
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.pick_step_variant(_step_id uuid)
  RETURNS TABLE(variant_id uuid, label text, subject text, body text)
  LANGUAGE plpgsql
@@ -20315,6 +20852,18 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pode_gerir_politica_comercial(_user_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT COALESCE(_user_id IS NOT NULL AND EXISTS (
+    SELECT 1 FROM public.user_roles ur
+     WHERE ur.user_id = _user_id
+       AND ur.role::text IN ('admin', 'manager', 'coordenador_comercial')
+  ), false);
+$function$;
 CREATE OR REPLACE FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer)
  RETURNS bigint
  LANGUAGE plpgsql
@@ -20364,6 +20913,185 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.prazo_politica_avaliar(_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_versao public.comercial_politica_versao;
+  v_regra integer;
+  v_saidas jsonb;
+  v_etapas jsonb := COALESCE(_fatos->'etapas', '[]'::jsonb);
+  v_soma integer := 0;
+  v_folga integer := 0;
+  v_pico integer := 0;
+  v_total integer;
+  v_minimo integer;
+  v_uf text := NULLIF(upper(_fatos->>'uf'), '');
+  v_data_evento date := NULLIF(_fatos->>'data_evento', '')::date;
+  v_transporte integer := COALESCE(NULLIF(_fatos->>'transporte_dias', '')::integer, 0);
+  v_limite date;
+  v_folga_evento integer;
+  v_viabilidade text;
+  v_resultado jsonb;
+  v_faltando boolean := COALESCE((_fatos->>'faltando_dado')::boolean, false);
+BEGIN
+  SELECT COALESCE(sum((e->>'dias')::numeric), 0)::integer INTO v_soma
+    FROM jsonb_array_elements(v_etapas) AS e;
+  IF v_faltando THEN
+    v_resultado := jsonb_build_object(
+      'situacao', 'a_confirmar', 'dias_uteis', v_soma, 'folga', 0,
+      'texto', 'Prazo a confirmar — falta cadastro de tempo em alguma etapa.',
+      'etapas', v_etapas, 'versao_id', NULL, 'regra_indice', NULL);
+    IF _gravar THEN
+      INSERT INTO public.comercial_politica_avaliacao (tipo, versao_id, referencia_id, regra_indice, fatos, resultado, solicitado_por)
+      VALUES ('prazo', NULL, _referencia_id, NULL, _fatos, v_resultado, auth.uid());
+    END IF;
+    RETURN v_resultado;
+  END IF;
+  SELECT * INTO v_versao
+    FROM public.comercial_politica_versao
+   WHERE tipo = 'prazo' AND situacao = 'publicada'
+     AND (vigencia_inicio IS NULL OR vigencia_inicio <= current_date)
+     AND (vigencia_fim IS NULL OR vigencia_fim >= current_date)
+   ORDER BY publicada_em DESC NULLS LAST, numero DESC
+   LIMIT 1;
+  IF v_versao.id IS NOT NULL THEN
+    SELECT r.regra_indice, r.saidas INTO v_regra, v_saidas
+      FROM public.comercial_politica_escolher_regra(v_versao.regras, _fatos) r;
+  END IF;
+  IF v_saidas IS NOT NULL THEN
+    v_folga := COALESCE((v_saidas->>'folga_dias')::integer, 0)
+             + round(v_soma * COALESCE((v_saidas->>'folga_pct')::numeric, 0) / 100);
+  END IF;
+  SELECT COALESCE(sum(folga_dias), 0)::integer INTO v_pico
+    FROM public.comercial_periodo_pico
+   WHERE ativo AND current_date BETWEEN inicio AND fim;
+  v_total := v_soma + v_folga + v_pico;
+  v_minimo := COALESCE((v_saidas->>'prazo_minimo_dias')::integer, 0);
+  v_limite := public.dias_uteis_somar(current_date, v_total, v_uf);
+  v_folga_evento := public.dias_uteis_entre(v_limite, v_data_evento, v_uf);
+  v_viabilidade := CASE
+    WHEN v_data_evento IS NULL THEN 'sem_data'
+    WHEN v_limite <= v_data_evento THEN 'viavel'
+    WHEN COALESCE(v_folga_evento, -999) >= -3 THEN 'apertado'
+    ELSE 'inviavel' END;
+  v_resultado := jsonb_build_object(
+    'situacao', CASE WHEN v_versao.id IS NULL THEN 'sem_politica' ELSE 'calculado' END,
+    'dias_uteis', v_soma,
+    'folga', v_folga + v_pico,
+    'total_dias', v_total,
+    'data_limite', v_limite,
+    'data_evento', v_data_evento,
+    'dias_uteis_folga_evento', v_folga_evento,
+    'data_limite_aprovacao',
+      CASE WHEN v_data_evento IS NULL THEN NULL
+           ELSE public.dias_uteis_subtrair(v_data_evento, v_total, v_uf) END,
+    'data_limite_despacho',
+      CASE WHEN v_data_evento IS NULL OR v_transporte = 0 THEN NULL
+           ELSE public.dias_uteis_subtrair(v_data_evento, v_transporte, v_uf) END,
+    'viabilidade', v_viabilidade,
+    'prazo_minimo', v_minimo,
+    'exige_aprovacao', v_viabilidade = 'inviavel'
+      OR (v_minimo > 0 AND v_total < v_minimo)
+      OR COALESCE((v_saidas->>'exige_aprovacao')::boolean, false),
+    'prioridade', COALESCE(v_saidas->>'prioridade', 'normal'),
+    'texto', COALESCE(NULLIF(v_saidas->>'texto', ''),
+      CASE WHEN v_versao.id IS NULL
+        THEN 'Prazo a confirmar a partir da aprovação do pedido e da arte.'
+        ELSE 'Prazo calculado a partir da aprovação do pedido e da arte.' END),
+    'etapas', v_etapas,
+    'versao_id', v_versao.id,
+    'regra_indice', v_regra);
+  IF _gravar THEN
+    INSERT INTO public.comercial_politica_avaliacao (tipo, versao_id, referencia_id, regra_indice, fatos, resultado, solicitado_por)
+    VALUES ('prazo', v_versao.id, _referencia_id, v_regra, _fatos, v_resultado, auth.uid());
+  END IF;
+  RETURN v_resultado;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.prazo_politica_simular(_fatos jsonb)
+ RETURNS jsonb
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.prazo_politica_avaliar(_fatos, NULL, false);
+$function$;
+CREATE OR REPLACE FUNCTION public.prazo_pontualidade_painel(_dias integer DEFAULT 180)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_resumo jsonb;
+BEGIN
+  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+    RAISE EXCEPTION 'sem_permissao';
+  END IF;
+  WITH base AS (
+    SELECT o.id,
+           o.prazo_prometido,
+           (SELECT min(e.created_at)::date
+              FROM public.order_status_events e
+             WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em
+      FROM public.orders o
+     WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1))
+       AND o.status <> 'cancelled'
+  ), clas AS (
+    SELECT *,
+           CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar'
+                WHEN entregue_em IS NULL THEN 'em_aberto'
+                WHEN entregue_em <= prazo_prometido THEN 'no_prazo'
+                ELSE 'atrasado' END AS situacao,
+           CASE WHEN prazo_prometido IS NOT NULL AND entregue_em IS NOT NULL
+                THEN public.dias_uteis_entre(prazo_prometido, entregue_em) END AS atraso_uteis
+      FROM base
+  )
+  SELECT jsonb_build_object(
+    'periodo_dias', GREATEST(COALESCE(_dias, 180), 1),
+    'pedidos', count(*),
+    'no_prazo', count(*) FILTER (WHERE situacao = 'no_prazo'),
+    'atrasados', count(*) FILTER (WHERE situacao = 'atrasado'),
+    'em_aberto', count(*) FILTER (WHERE situacao = 'em_aberto'),
+    'a_confirmar', count(*) FILTER (WHERE situacao = 'a_confirmar'),
+    'pct_no_prazo', round(
+      100.0 * count(*) FILTER (WHERE situacao = 'no_prazo')
+      / NULLIF(count(*) FILTER (WHERE situacao IN ('no_prazo', 'atrasado')), 0), 1),
+    'atraso_medio_uteis', round(avg(atraso_uteis) FILTER (WHERE atraso_uteis > 0), 1)
+  ) INTO v_resumo
+  FROM clas;
+  RETURN v_resumo || jsonb_build_object(
+    'fornecedores', COALESCE((
+      SELECT jsonb_agg(x)
+        FROM (
+          SELECT s.name AS fornecedor,
+                 count(*)::integer AS pedidos,
+                 count(*) FILTER (WHERE so.actual_delivery <= so.expected_delivery)::integer AS no_prazo,
+                 round(avg(so.actual_delivery - so.expected_delivery)::numeric, 1) AS atraso_medio
+            FROM public.supplier_orders so
+            JOIN public.suppliers s ON s.id = so.supplier_id
+           WHERE so.expected_delivery IS NOT NULL
+             AND so.actual_delivery IS NOT NULL
+             AND so.order_date >= (current_date - GREATEST(COALESCE(_dias, 180), 1))
+           GROUP BY s.name
+           ORDER BY count(*) DESC
+           LIMIT 20
+        ) x), '[]'::jsonb),
+    'excecoes', COALESCE((
+      SELECT jsonb_object_agg(COALESCE(decisao, 'pendente'), n)
+        FROM (
+          SELECT decisao, count(*)::integer AS n
+            FROM public.comercial_excecao
+           WHERE tipo = 'prazo'
+             AND created_at >= (now() - make_interval(days => GREATEST(COALESCE(_dias, 180), 1)))
+           GROUP BY decisao
+        ) y), '{}'::jsonb));
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.process_audit_log()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -21270,6 +21998,28 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.recusar_edicao_historico_excecao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'historico_de_excecao_so_cresce';
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.recusar_exclusao_regra_comercial()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF current_setting('champions.permite_exclusao_regra_comercial', true) = 'on' THEN
+    RETURN OLD;
+  END IF;
+  RAISE EXCEPTION 'regra_comercial_nao_se_exclui_arquive'
+    USING HINT = 'Marque situacao = arquivada (ou arquivada_em): o histórico e as versões ficam.';
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.refresh_cadence_advanced_stats()
  RETURNS integer
  LANGUAGE plpgsql
@@ -21648,6 +22398,27 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.registrar_historico_excecao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  INSERT INTO public.comercial_excecao_historico (excecao_id, acao, antes, depois, por)
+  VALUES (
+    COALESCE(NEW.id, OLD.id),
+    CASE
+      WHEN TG_OP = 'DELETE' THEN 'excluida'
+      WHEN OLD.decisao IS DISTINCT FROM NEW.decisao THEN 'decidida'
+      ELSE 'alterada' END,
+    to_jsonb(OLD),
+    CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE to_jsonb(NEW) END,
+    auth.uid()
+  );
+  RETURN COALESCE(NEW, OLD);
+END;
+$function$;
 CREATE OR REPLACE FUNCTION public.release_edge_job_lock(_job_name text, _request_id text)
  RETURNS void
  LANGUAGE plpgsql
@@ -26385,7 +27156,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 11. TRIGGERS (316)
+-- 11. TRIGGERS (323)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -26515,6 +27286,13 @@ CREATE TRIGGER trg_channel_credentials_updated_at BEFORE UPDATE ON public.channe
 CREATE TRIGGER trg_churn_alert_settings_updated_at BEFORE UPDATE ON public.churn_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_client_churn_alerts_state_updated_at BEFORE UPDATE ON public.client_churn_alerts_state FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_coaching_actions_updated_at BEFORE UPDATE ON public.coaching_actions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_comercial_avaliacao_append_only BEFORE DELETE OR UPDATE ON public.comercial_politica_avaliacao FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_avaliacao_comercial();
+CREATE TRIGGER trg_comercial_excecao_historico AFTER DELETE OR UPDATE ON public.comercial_excecao FOR EACH ROW EXECUTE FUNCTION registrar_historico_excecao();
+CREATE TRIGGER trg_comercial_excecao_historico_append_only BEFORE DELETE OR UPDATE ON public.comercial_excecao_historico FOR EACH ROW EXECUTE FUNCTION recusar_edicao_historico_excecao();
+CREATE TRIGGER trg_comercial_pico_sem_exclusao BEFORE DELETE ON public.comercial_periodo_pico FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
+CREATE TRIGGER trg_comercial_politica_sem_exclusao BEFORE DELETE ON public.comercial_politica FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
+CREATE TRIGGER trg_comercial_versao_imutavel BEFORE UPDATE ON public.comercial_politica_versao FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_versao_publicada();
+CREATE TRIGGER trg_comercial_versao_sem_exclusao BEFORE DELETE ON public.comercial_politica_versao FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
 CREATE TRIGGER trg_competitors_registry_updated_at BEFORE UPDATE ON public.competitors_registry FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_compute_next_run BEFORE INSERT OR UPDATE OF frequency, hour_of_day, day_of_week, day_of_month, last_run_at, enabled ON public.scheduled_reports FOR EACH ROW EXECUTE FUNCTION compute_scheduled_report_next_run();
 CREATE TRIGGER trg_convert_quote_to_order AFTER INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION convert_quote_to_order();
@@ -27131,8 +27909,24 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 13. POLICIES (1055)
+-- 13. POLICIES (1076)
 -- ==========================================================
+CREATE POLICY "calendario_feriado_select" ON public.calendario_feriado AS PERMISSIVE FOR SELECT TO authenticated USING (true);
+CREATE POLICY "calendario_feriado_write" ON public.calendario_feriado AS PERMISSIVE FOR ALL TO authenticated USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
+CREATE POLICY "comercial_avaliacao_select" ON public.comercial_politica_avaliacao AS PERMISSIVE FOR SELECT TO authenticated USING (((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid())));
+CREATE POLICY "comercial_excecao_historico_select" ON public.comercial_excecao_historico AS PERMISSIVE FOR SELECT TO authenticated USING ((pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1 FROM comercial_excecao e WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid()))))));
+CREATE POLICY "comercial_excecao_insert" ON public.comercial_excecao AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text)));
+CREATE POLICY "comercial_excecao_select" ON public.comercial_excecao AS PERMISSIVE FOR SELECT TO authenticated USING (((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid())));
+CREATE POLICY "comercial_excecao_update" ON public.comercial_excecao AS PERMISSIVE FOR UPDATE TO authenticated USING (pode_gerir_politica_comercial(auth.uid())) WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_pico_insert" ON public.comercial_periodo_pico AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_pico_select" ON public.comercial_periodo_pico AS PERMISSIVE FOR SELECT TO authenticated USING (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_pico_update" ON public.comercial_periodo_pico AS PERMISSIVE FOR UPDATE TO authenticated USING (pode_gerir_politica_comercial(auth.uid())) WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_politica_insert" ON public.comercial_politica AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_politica_select" ON public.comercial_politica AS PERMISSIVE FOR SELECT TO authenticated USING (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_politica_update" ON public.comercial_politica AS PERMISSIVE FOR UPDATE TO authenticated USING (pode_gerir_politica_comercial(auth.uid())) WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_versao_insert" ON public.comercial_politica_versao AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_versao_select" ON public.comercial_politica_versao AS PERMISSIVE FOR SELECT TO authenticated USING (pode_gerir_politica_comercial(auth.uid()));
+CREATE POLICY "comercial_versao_update" ON public.comercial_politica_versao AS PERMISSIVE FOR UPDATE TO authenticated USING (pode_gerir_politica_comercial(auth.uid())) WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "Deny all access to _internal_secrets" ON public._internal_secrets AS PERMISSIVE FOR ALL TO "anon" , "authenticated" USING (false) WITH CHECK (false);
@@ -28596,7 +29390,7 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
--- 14. GRANTS (1718)
+-- 14. GRANTS (1746)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -28700,6 +29494,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_tasks TO 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_tasks TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO service_role;
+GRANT SELECT ON TABLE public.calendario_feriado TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.calendario_feriado TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_coaching_scorecards TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_coaching_scorecards TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_conversation_metrics TO authenticated;
@@ -28782,6 +29578,18 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.collectible_badge
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.comercial_excecao TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao TO service_role;
+GRANT SELECT ON TABLE public.comercial_excecao_historico TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao_historico TO service_role;
+GRANT SELECT ON TABLE public.comercial_periodo_pico TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_periodo_pico TO service_role;
+GRANT SELECT ON TABLE public.comercial_politica TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica TO service_role;
+GRANT SELECT, INSERT ON TABLE public.comercial_politica_avaliacao TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_avaliacao TO service_role;
+GRANT SELECT ON TABLE public.comercial_politica_versao TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_versao TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commercial_approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commercial_approval_requests TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_bonus_awards TO authenticated;
@@ -29716,6 +30524,7 @@ GRANT EXECUTE ON FUNCTION public.calculate_lead_distribution() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.calculate_lead_distribution() TO service_role;
 GRANT EXECUTE ON FUNCTION public.calculate_source_roi(_source text, _days integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.calculate_source_roi(_source text, _days integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.calendario_feriado_importar(jsonb, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.canonical_phone_key(p_phone text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.canonical_phone_key(p_phone text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.capture_salesperson_telemetry() TO authenticated;
@@ -29755,6 +30564,8 @@ GRANT EXECUTE ON FUNCTION public.cleanup_old_records() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cleanup_old_records() TO service_role;
 GRANT EXECUTE ON FUNCTION public.coaching_progress_by_salesperson(_salesperson_id uuid, _days integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.coaching_progress_by_salesperson(_salesperson_id uuid, _days integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_politica_nova_versao(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_politica_publicar(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.complete_agent_run(_run_id uuid, _result jsonb, _status text, _error text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.complete_call_recording_ingest_job(_job_id uuid, _success boolean, _error text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.complete_call_recording_ingest_job(_job_id uuid, _success boolean, _error text) TO service_role;
@@ -29799,10 +30610,14 @@ GRANT EXECUTE ON FUNCTION public.detect_renewal_risks() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.detect_renewal_risks() TO service_role;
 GRANT EXECUTE ON FUNCTION public.detect_slow_queries(_mean_ms double precision, _min_calls bigint) TO service_role;
 GRANT EXECUTE ON FUNCTION public.detect_stalled_cron_jobs() TO service_role;
+GRANT EXECUTE ON FUNCTION public.dias_uteis_entre(date, date, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.dias_uteis_somar(date, integer, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.dias_uteis_subtrair(date, integer, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.disable_sms() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.disable_sms() TO service_role;
 GRANT EXECUTE ON FUNCTION public.disable_totp() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.disable_totp() TO service_role;
+GRANT EXECUTE ON FUNCTION public.eh_dia_util(date, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.encerrar_cadencias_no_prazo(p_agora timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION public.enforce_status_transition() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.enforce_status_transition() TO service_role;
@@ -29901,6 +30716,8 @@ GRANT EXECUTE ON FUNCTION public.fn_wal_health_interno() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_wal_health_interno() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() TO service_role;
+GRANT EXECUTE ON FUNCTION public.frete_politica_avaliar(jsonb, uuid, boolean) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.frete_politica_simular(jsonb) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.generate_api_token() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.generate_api_token() TO service_role;
 GRANT EXECUTE ON FUNCTION public.generate_cadence_tasks() TO service_role;
@@ -30100,9 +30917,14 @@ GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(uuid, uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pode_gerir_politica_comercial(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.prazo_politica_avaliar(jsonb, uuid, boolean) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.prazo_politica_simular(jsonb) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.prazo_pontualidade_painel(integer) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.process_audit_log() TO service_role;
 GRANT EXECUTE ON FUNCTION public.process_lead_intent_event(p_prospect_cadence_id uuid, p_event_type text, p_details jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.process_lead_intent_event(p_prospect_cadence_id uuid, p_event_type text, p_details jsonb) TO service_role;
@@ -30333,20 +31155,37 @@ REVOKE EXECUTE ON FUNCTION public.bi_top_clientes_do_periodo(p_desde timestamp w
 REVOKE EXECUTE ON FUNCTION public.bi_top_produtos_do_ramo(p_ramo text, p_cliente uuid, p_days integer, p_limit integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with time zone) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bump_row_version() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.calendario_feriado_importar(jsonb, text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.channel_credentials_limpa_segredos() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.check_failed_attempts(p_email text, p_minutes integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.comercial_politica_nova_versao(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.comercial_politica_nova_versao(uuid) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.comercial_politica_publicar(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.comercial_politica_publicar(uuid) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.dias_uteis_entre(date, date, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.dias_uteis_somar(date, integer, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.dias_uteis_subtrair(date, integer, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.eh_dia_util(date, text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.enforce_status_transition() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ensure_single_default_filter() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_normalize_quotes_inbound() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.frete_politica_avaliar(jsonb, uuid, boolean) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.frete_politica_simular(jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pedido_prazo_registrar(uuid, uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pode_gerir_politica_comercial(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pode_gerir_politica_comercial(uuid) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.prazo_politica_avaliar(jsonb, uuid, boolean) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.prazo_politica_simular(jsonb) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.prazo_pontualidade_painel(integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.race_cars_guard_counters() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.set_designs_inbound_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.set_quotes_inbound_updated_at() FROM PUBLIC;
