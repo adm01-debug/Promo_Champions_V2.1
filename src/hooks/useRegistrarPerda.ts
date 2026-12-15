@@ -65,8 +65,15 @@ export async function registrarPerdaEm(
       .eq('id', dealId)
       .select('id');
 
-    if (error || !data || data.length === 0) falhas.push(dealId);
-    else gravadas += 1;
+    if (error) {
+      // Erro de banco sobe como veio (é falha de infraestrutura, não de permissão).
+      if (gravadas === 0) throw error;
+      falhas.push(dealId);
+    } else if (!data || data.length === 0) {
+      falhas.push(dealId);
+    } else {
+      gravadas += 1;
+    }
   }
   // A RLS filtra linhas sem devolver erro: o que sobrou em `falhas` é o que
   // não foi gravado (normalmente venda de outro vendedor).
