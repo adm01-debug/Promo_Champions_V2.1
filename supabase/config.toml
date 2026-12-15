@@ -122,6 +122,9 @@ verify_jwt = false
 [functions.whatsapp-inbound-webhook]
 verify_jwt = false
 
+[functions.receive-pode-fechar]
+verify_jwt = false
+
 [functions.multichannel-status-webhook]
 verify_jwt = false
 
