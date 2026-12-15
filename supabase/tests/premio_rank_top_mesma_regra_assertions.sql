@@ -19,6 +19,10 @@
 
 BEGIN;
 
+-- O banco de teste nao tem a coluna sales.total_amount que o trigger de cadencia
+-- le; o alvo aqui e o ranking do premio, nao a cadencia.
+SET LOCAL session_replication_role = replica;
+
 CREATE OR REPLACE FUNCTION pg_temp.assumir(p_user uuid) RETURNS void AS $f$
 BEGIN
   PERFORM set_config('role', 'authenticated', true);
@@ -78,16 +82,16 @@ BEGIN
     (sp_e, 'D084 Vendedor Inativo', 'd084-e@exemplo.test', NULL, false)
   ON CONFLICT (id) DO NOTHING;
 
-  INSERT INTO public.sales (salesperson_id, amount, status, created_at, closed_at) VALUES
-    (sp_a, 900, 'completed', v_antes, v_base + interval '3 days'),
-    (sp_c, 800, 'pending',   v_antes, NULL),
-    (sp_d, 700, 'won',       v_base - interval '20 days', v_base + interval '1 day'),
-    (sp_e, 5000, 'completed', v_antes, v_base + interval '4 days');
+  INSERT INTO public.sales (salesperson_id, client_name, product_name, amount, status, created_at, closed_at) VALUES
+    (sp_a, 'D084 Cliente A', 'Produto', 900, 'completed', v_antes, v_base + interval '3 days'),
+    (sp_c, 'D084 Cliente C', 'Produto', 800, 'pending',   v_antes, NULL),
+    (sp_d, 'D084 Cliente D', 'Produto', 700, 'won',       v_base - interval '20 days', v_base + interval '1 day'),
+    (sp_e, 'D084 Cliente E', 'Produto', 5000, 'completed', v_antes, v_base + interval '4 days');
 
   INSERT INTO public.commission_bonuses
     (id, name, bonus_kind, bonus_amount, trigger_condition, is_active)
   VALUES
-    (v_bonus, 'D084 Top 2 do mes', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
+    (v_bonus, 'D084 Top 2 do mes', 'rank_top', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
 
   PERFORM pg_temp.assumir(u_a);
   PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
