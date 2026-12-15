@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ddf85b3c1` · branch `main` · 2026-12-15 15:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ff51e6e98` · branch `main` · 2026-12-15 16:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4803,7 +4803,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4238 testes em 577 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4241 testes em 577 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4964,6 +4964,7 @@ _nenhum item encontrado_
 | `src/lib/security/securityEvent.test.ts` | 9 | validarEventoManual · normaliza um evento válido · reporta todos os campos inválidos de uma vez · respeita os limites de tamanho do banco … |
 | `src/pages/ImportExport.test.tsx` | 9 | ImportExport - formatos de exportacao · oferece CSV, XLSX e JSON · XLSX usa o exportador de planilha em vez de montar CSV · JSON baixa a base serializada sem passar pelo exportador de planilha … |
 | `src/test/consoleGuard.test.ts` | 9 | consoleGuard · formata erro, string e objeto numa linha · trunca mensagens longas · aponta o que não foi declarado e silencia o que foi … |
+| `supabase/functions/notify-v4-quote-status/index.test.ts` | 9 | isValidUrl rejeita string vazia e valores mal formados · isValidUrl aceita https e http · backoff cresce exponencialmente até saturar · MAX_ATTEMPTS é 5 (contrato do painel) … |
 | `tests/e2e/auth-navigation.spec.ts` | 9 | Authentication and Navigation Flows · should redirect unauthenticated users from /dashboard to /auth · should allow a user to login and see the dashboard · should navigate between pages after login … |
 | `scripts/check-edge-public-surface.test.mjs` | 8 | le so as secoes com verify_jwt = false · verify_jwt = false comentado nao conta como aberto · aberta sem credencial propria e violacao · aberta com credencial propria passa … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
@@ -5076,7 +5077,6 @@ _nenhum item encontrado_
 | `src/pages/admin/AdminCreditAnalysisPage.test.tsx` | 6 | AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761) · lista pedido aguardando crédito com cliente, CNPJ e valor · sinaliza como  · conta solicitações entregues e falhas no cabeçalho … |
 | `supabase/functions/_shared/retry.test.ts` | 6 | withRetry — sucesso na primeira tentativa não retorna RetryError · withRetry — success_after_retry após 5xx transient · withRetry — retry_exhausted lança RetryError com attempts=maxAttempts · withRetry — non_retryable (4xx) não faz retry … |
 | `supabase/functions/check-v4-callback-alerts/index.test.ts` | 6 | no alerts when under thresholds · skips failure rate when below min_events · fires high_failure_rate · fires exhausted_spike … |
-| `supabase/functions/notify-v4-quote-status/index.test.ts` | 6 | isValidUrl rejeita string vazia e valores mal formados · isValidUrl aceita https e http · backoff cresce exponencialmente até saturar · MAX_ATTEMPTS é 5 (contrato do painel) … |
 | `tests/e2e/dashboard-navigation.spec.ts` | 6 | Dashboard — navegação entre módulos · rota raiz carrega sem erro para usuário autenticado · rota /analytics/win-loss é acessível diretamente · rota /competencias é acessível diretamente … |
 | `tests/e2e/quote-to-sale-validations.spec.ts` | 6 | Conversão de orçamento — validações e concorrência · EMPTY_ITEMS: orçamento sem itens é bloqueado e mensagem PT-BR na UI · Tolerância ±R$ 0,02: 3× 33,33 vs total 100,00 converte (0,01 de diff) · TOTAL_MISMATCH: diferença de R$ 0,05 é bloqueada … |
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |

@@ -4945,9 +4945,9 @@
   {
    "arquivo": "supabase/functions/notify-v4-quote-status/index.test.ts",
    "tipo": "unit",
-   "linhas": 56,
+   "linhas": 76,
    "testa": [],
-   "casos": 6
+   "casos": 9
   },
   {
    "arquivo": "supabase/functions/receive-credit-decision/contract.test.ts",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6ddf85b3c18cca3716b79384abf565ab5e66b0ea",
+  "commit": "8ff51e6e985d62f5575ef715790714aa9346c8be",
   "branch": "main",
-  "data_commit": "2026-12-15T12:23:11-03:00",
+  "data_commit": "2026-12-15T12:46:45-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8ff51e6",
+    "data": "2026-12-15",
+    "assunto": "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)"
+   },
    {
     "sha": "6ddf85b",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "ecc36c9",
     "data": "2026-12-14",
     "assunto": "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)"
-   },
-   {
-    "sha": "1d31cba",
-    "data": "2026-12-14",
-    "assunto": "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)"
    }
   ],
-  "arquivos_mudados_7d": 927,
+  "arquivos_mudados_7d": 928,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4711,
   "arquivos_codigo": 3354,
-  "linhas_codigo": 544660,
+  "linhas_codigo": 544682,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -704,7 +704,7 @@
   },
   "supabase/functions": {
    "arquivos": 429,
-   "linhas": 80391
+   "linhas": 80413
   },
   "tailwind.config.ts": {
    "arquivos": 1,

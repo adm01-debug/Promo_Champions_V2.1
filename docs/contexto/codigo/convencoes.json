@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)",
    "fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)",
    "fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)",
    "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)",
-   "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)",
-   "fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)"
+   "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
