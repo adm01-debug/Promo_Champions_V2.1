@@ -26,6 +26,10 @@ export interface Cadence {
   allowed_end?: string;
   allowed_weekdays?: number[];
   timezone?: string;
+  /** Arquivada em vez de excluída: guarda o histórico dos leads. */
+  arquivada_em?: string | null;
+  arquivada_por?: string | null;
+  arquivada_motivo?: string | null;
 }
 
 export interface CadenceStep {
@@ -46,6 +50,12 @@ export interface CadenceStep {
   needs_approval: boolean;
   task_type: 'manual' | 'automatic';
   created_at: string;
+  /** De onde o passo conta: do envio do orçamento ou do vencimento da proposta. */
+  ancora?: 'depois_do_envio' | 'antes_do_vencimento';
+  /** Dias úteis de distância da âncora (null = usa day_number). */
+  dias_uteis?: number | null;
+  /** Horas úteis desde o envio (tem prioridade sobre dias_uteis). */
+  horas_uteis?: number | null;
 }
 
 export interface ProspectCadence {
