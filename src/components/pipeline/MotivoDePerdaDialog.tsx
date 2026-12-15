@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { TrendingDown } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   Dialog,
   DialogContent,
@@ -20,13 +19,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useRegistrarPerda } from '@/hooks/useRegistrarPerda';
-import { MOTIVOS_DE_PERDA, validarRegistroDePerda } from './motivoDePerda';
+import {
+  MOTIVOS_DE_PERDA,
+  validarRegistroDePerda,
+  type RegistroDePerda,
+} from './motivoDePerda';
 
 interface Props {
   /** Negócio que acabou de ir para "Perdido"; `null` fecha o diálogo. */
   negocio: { id: string; nome: string; notes?: string | null } | null;
   onFechar: () => void;
+  /** Motivo já confirmado pelo lote do kanban (D026). */
+  onRegistrado?: (registro: RegistroDePerda) => void;
 }
 
 /**
@@ -38,58 +42,36 @@ interface Props {
  * falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que
  * não consegue salvar, e o erro fica na mensagem.
  *
- * É a única entrada de `sales.loss_reason` / `competitor_name` no sistema. Sem
- * ela, as 275 perdas em produção ficam sem motivo e todo o módulo de win/loss
- * lê linhas que dizem "Não informado".
+ * Não grava nada: devolve o motivo por `onRegistrado`. O cartão único delega
+ * essa entrega ao board; o lote do kanban a aproveita para gravar o motivo em
+ * todas as vendas que ele acabou de mover (D026).
  */
-export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
-  const registrar = useRegistrarPerda();
+export const MotivoDePerdaDialog = ({ negocio, onFechar, onRegistrado }: Props) => {
   const [motivo, setMotivo] = useState('');
-  const [falhou, setFalhou] = useState(false);
   const [concorrente, setConcorrente] = useState('');
   const [observacao, setObservacao] = useState('');
 
   useEffect(() => {
     if (negocio) {
       setMotivo('');
-      setFalhou(false);
       setConcorrente('');
       setObservacao('');
     }
   }, [negocio]);
 
   const { valido } = validarRegistroDePerda({ motivo, concorrente, observacao });
-  const bloquearSaida = (e: Event) => {
-    if (!falhou) e.preventDefault();
-  };
+  const bloquearSaida = (e: Event) => e.preventDefault();
 
-  const salvar = async () => {
+  const salvar = () => {
     if (!negocio) return;
-    try {
-      await registrar.mutateAsync({
-        dealId: negocio.id,
-        notesAtuais: negocio.notes ?? null,
-        motivo,
-        concorrente,
-        observacao,
-      });
-      toast.success('Motivo da perda registrado');
-      onFechar();
-    } catch (e) {
-      setFalhou(true);
-      const msg = e instanceof Error ? e.message : String(e);
-      toast.error(
-        msg === 'SEM_PERMISSAO'
-          ? 'Sem permissão para registrar a perda desta venda'
-          : 'Não foi possível registrar o motivo'
-      );
-    }
+    onRegistrado?.({ motivo, concorrente, observacao });
+    onFechar();
   };
 
   return (
-    <Dialog open={!!negocio} onOpenChange={aberto => !aberto && falhou && onFechar()}>
+    <Dialog open={!!negocio} onOpenChange={() => undefined}>
       <DialogContent
-        className={falhou ? 'sm:max-w-lg' : 'sm:max-w-lg [&>button.absolute]:hidden'}
+        className="sm:max-w-lg [&>button.absolute]:hidden"
         onEscapeKeyDown={bloquearSaida}
         onInteractOutside={bloquearSaida}
       >
@@ -155,13 +137,8 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
         </div>
 
         <DialogFooter className="gap-2 sm:gap-2">
-          {falhou && (
-            <Button variant="outline" onClick={onFechar} disabled={registrar.isPending}>
-              Fechar sem registrar
-            </Button>
-          )}
-          <Button onClick={salvar} disabled={!valido || registrar.isPending}>
-            {registrar.isPending ? 'Registrando…' : 'Registrar motivo'}
+          <Button onClick={salvar} disabled={!valido}>
+            Registrar motivo
           </Button>
         </DialogFooter>
       </DialogContent>
