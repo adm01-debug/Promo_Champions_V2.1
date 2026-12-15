@@ -11,3 +11,6 @@ src/integrations/supabase/types.ts
 # edge functions seguem o estilo do deno fmt e têm testes que fazem asserção sobre o
 # texto-fonte; reformatar por prettier quebra essas asserções
 supabase/functions
+
+# Gerados por scripts/inventario: a conferencia compara o conteudo exato.
+inventario/estado/

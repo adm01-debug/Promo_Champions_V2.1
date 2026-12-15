@@ -42,17 +42,16 @@ export function ArchiveCadenceDialog({
             {restaurar ? (
               <>
                 A cadência{' '}
-                <span className="font-medium text-foreground">"{cadenceName}"</span>{' '}
-                volta a aparecer na lista e pode receber novos leads.
+                <span className="font-medium text-foreground">"{cadenceName}"</span> volta
+                a aparecer na lista e pode receber novos leads.
               </>
             ) : (
               <>
                 A cadência{' '}
-                <span className="font-medium text-foreground">"{cadenceName}"</span>{' '}
-                sai da lista, mas nada é apagado: etapas, tarefas e histórico dos
-                leads continuam guardados e ela pode ser devolvida ao uso depois.
-                Leads em andamento param de receber as ações enquanto ela estiver
-                arquivada.
+                <span className="font-medium text-foreground">"{cadenceName}"</span> sai
+                da lista, mas nada é apagado: etapas, tarefas e histórico dos leads
+                continuam guardados e ela pode ser devolvida ao uso depois. Leads em
+                andamento param de receber as ações enquanto ela estiver arquivada.
               </>
             )}
           </AlertDialogDescription>
