@@ -1345,6 +1345,15 @@ export type Database = {
           id: string
           justification: string | null
           original_value: number | null
+          quote_id: string | null
+          percentual_pedido: number | null
+          percentual_concedido: number | null
+          alcada_percentual: number | null
+          alcada_origem: string | null
+          custo_total: number | null
+          margem_valor: number | null
+          margem_percentual: number | null
+          abaixo_de_2x_custo: boolean | null
           requested_value: number
           requester_id: string
           resolved_at: string | null
@@ -1363,6 +1372,15 @@ export type Database = {
           id?: string
           justification?: string | null
           original_value?: number | null
+          quote_id?: string | null
+          percentual_pedido?: number | null
+          percentual_concedido?: number | null
+          alcada_percentual?: number | null
+          alcada_origem?: string | null
+          custo_total?: number | null
+          margem_valor?: number | null
+          margem_percentual?: number | null
+          abaixo_de_2x_custo?: boolean | null
           requested_value: number
           requester_id: string
           resolved_at?: string | null
@@ -1380,6 +1398,15 @@ export type Database = {
           id?: string
           justification?: string | null
           original_value?: number | null
+          quote_id?: string | null
+          percentual_pedido?: number | null
+          percentual_concedido?: number | null
+          alcada_percentual?: number | null
+          alcada_origem?: string | null
+          custo_total?: number | null
+          margem_valor?: number | null
+          margem_percentual?: number | null
+          abaixo_de_2x_custo?: boolean | null
           requested_value?: number
           requester_id?: string
           resolved_at?: string | null
@@ -1403,6 +1430,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "approval_requests_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },          {
             foreignKeyName: "approval_requests_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
@@ -4905,6 +4938,92 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      comercial_alcada_desconto: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          motivo?: string | null
+          percentual: number
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          motivo?: string | null
+          percentual?: number
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comercial_alcada_desconto_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "salespeople"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comercial_alcada_desconto_historico: {
+        Row: {
+          acao: string
+          alcada_id: string
+          ator_id: string | null
+          id: string
+          motivo: string | null
+          percentual: number | null
+          percentual_anterior: number | null
+          registrado_em: string
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          alcada_id: string
+          ator_id?: string | null
+          id?: string
+          motivo?: string | null
+          percentual?: number | null
+          percentual_anterior?: number | null
+          registrado_em?: string
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Update: {
+          acao?: string
+          alcada_id?: string
+          ator_id?: string | null
+          id?: string
+          motivo?: string | null
+          percentual?: number | null
+          percentual_anterior?: number | null
+          registrado_em?: string
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Relationships: []
+
       }
       commercial_approval_requests: {
         Row: {
@@ -25422,6 +25541,150 @@ export type Database = {
           status: string
         }[]
       }
+      comercial_alcada_definir: {
+        Args: {
+          p_motivo?: string
+          p_percentual: number
+          p_salesperson_id?: string
+          p_vigencia_fim?: string
+          p_vigencia_inicio?: string
+        }
+        Returns: {
+          criado_em: string
+          criado_por: string | null
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "comercial_alcada_desconto"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      comercial_alcada_historico: {
+        Args: { p_limite?: number }
+        Returns: {
+          acao: string
+          alcada_id: string
+          ator: string | null
+          id: string
+          motivo: string | null
+          percentual: number | null
+          percentual_anterior: number | null
+          registrado_em: string
+          vendedor: string
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }[]
+      }
+      comercial_alcada_listar: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          criado_em: string
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vendedor: string
+          vigencia_fim: string | null
+          vigencia_inicio: string
+          vigente: boolean
+        }[]
+      }
+      comercial_alcada_vigente: {
+        Args: { p_salesperson_id?: string }
+        Returns: {
+          alcada_id: string | null
+          origem: string
+          percentual: number
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }[]
+      }
+      comercial_desconto_avaliar: {
+        Args: {
+          p_custo_total?: number
+          p_percentual: number
+          p_quote_id: string
+          p_valor_original?: number
+        }
+        Returns: Json
+      }
+      comercial_desconto_avaliar_vendedor: {
+        Args: { p_percentual: number; p_quote_id: string }
+        Returns: Json
+      }
+      comercial_desconto_decidir: {
+        Args: {
+          p_comentario?: string
+          p_decisao: string
+          p_margem_exibida?: number
+          p_percentual_concedido?: number
+          p_request_id: string
+        }
+        Returns: Json
+      }
+      comercial_desconto_fila: {
+        Args: { p_status?: string }
+        Returns: {
+          abaixo_de_2x_custo: boolean | null
+          alcada_origem: string | null
+          alcada_percentual: number | null
+          cliente: string | null
+          custo_total: number | null
+          decidido_em: string | null
+          expira_em: string | null
+          horas_restantes: number | null
+          justificativa: string | null
+          margem_percentual: number | null
+          margem_valor: number | null
+          orcamento: string | null
+          percentual_concedido: number | null
+          percentual_pedido: number | null
+          quote_id: string | null
+          request_id: string
+          solicitado_em: string
+          status: string
+          valor_original: number | null
+          valor_pedido: number | null
+          vendedor: string | null
+        }[]
+      }
+      comercial_desconto_solicitar: {
+        Args: {
+          p_custo_total?: number
+          p_justificativa?: string
+          p_percentual: number
+          p_quote_id: string
+          p_valor_original?: number
+        }
+        Returns: Json
+      }
+      comercial_desconto_workflow_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      comercial_horas_uteis_somar: {
+        Args: { p_base: string; p_horas: number }
+        Returns: string
+      }
+      comercial_orcamento_valor: {
+        Args: { p_quote_id: string }
+        Returns: number
+      }
+      is_coordenador_comercial: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      pode_aprovar_comercial: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       complete_agent_run: {
         Args: {
           _error?: string
@@ -25544,6 +25807,15 @@ export type Database = {
           id: string
           justification: string | null
           original_value: number | null
+          quote_id: string | null
+          percentual_pedido: number | null
+          percentual_concedido: number | null
+          alcada_percentual: number | null
+          alcada_origem: string | null
+          custo_total: number | null
+          margem_valor: number | null
+          margem_percentual: number | null
+          abaixo_de_2x_custo: boolean | null
           requested_value: number
           requester_id: string
           resolved_at: string | null
@@ -27115,7 +27387,7 @@ export type Database = {
         | "whatsapp"
         | "other"
         | "note"
-      app_role: "admin" | "manager" | "salesperson"
+      app_role: "admin" | "manager" | "coordenador_comercial" | "salesperson"
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -27321,7 +27593,7 @@ export const Constants = {
         "other",
         "note",
       ],
-      app_role: ["admin", "manager", "salesperson"],
+      app_role: ["admin", "manager", "coordenador_comercial", "salesperson"],
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [
