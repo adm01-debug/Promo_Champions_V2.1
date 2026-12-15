@@ -13923,6 +13923,7 @@
     "email-composer-bulk",
     "inbound-email-webhook",
     "predictive-intelligence",
+    "publish-client-to-singu",
     "scheduled-reports-runner",
     "send-quote-to-client",
     "sequence-runner",

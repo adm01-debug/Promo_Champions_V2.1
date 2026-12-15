@@ -4731,14 +4731,16 @@
   {
    "nome": "publish-client-to-singu",
    "entrada": "supabase/functions/publish-client-to-singu/index.ts",
-   "arquivos": 1,
-   "linhas": 209,
+   "arquivos": 2,
+   "linhas": 324,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "clients"
+   ],
    "rpcs": [],
    "env": [
     "SINGU_API_KEY",

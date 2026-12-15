@@ -15172,6 +15172,9 @@
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/publish-client-to-singu/index_test.ts": [
+   "supabase/functions/publish-client-to-singu/index.ts"
+  ],
   "supabase/functions/purchase-intelligence-forecast/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",

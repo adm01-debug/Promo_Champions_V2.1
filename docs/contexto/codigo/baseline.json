@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "96b93a00b800fe53bb126e320a65664704775aef",
+  "commit": "3a438fca8b2b7887715eaa0aa04f858a49127892",
   "branch": "main",
-  "data_commit": "2026-12-15T05:16:15-03:00",
+  "data_commit": "2026-12-15T05:36:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3a438fc",
+    "data": "2026-12-15",
+    "assunto": "fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)"
+   },
+   {
+    "sha": "6e87191",
+    "data": "2026-12-15",
+    "assunto": "fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)"
+   },
    {
     "sha": "96b93a0",
     "data": "2026-12-15",
@@ -121,16 +131,6 @@
     "sha": "60b77be",
     "data": "2026-12-14",
     "assunto": "Portao de IP ativo no login e variante real na tela de experimentos (#1498)"
-   },
-   {
-    "sha": "cc67390",
-    "data": "2026-12-14",
-    "assunto": "feat: onda G consolidada sobre a main (212 arquivos, fontes unicas) (#1495)"
-   },
-   {
-    "sha": "5ec0279",
-    "data": "2026-12-14",
-    "assunto": "fix(deps): volta typescript para 6.x (o 7 removeu a API JS usada por codemod e eslint) (#1493)"
    }
   ],
   "arquivos_mudados_7d": 961,
@@ -250,6 +250,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/ImportExport.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/services/biService.ts",
     "mudancas": 6
    },
@@ -271,10 +275,6 @@
    },
    {
     "arquivo": "src/pages/GamifiedProfilePage.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 5
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4709,
-  "arquivos_codigo": 3353,
-  "linhas_codigo": 544219,
+  "arquivos_total": 4710,
+  "arquivos_codigo": 3354,
+  "linhas_codigo": 544358,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 236,
-   "linhas": 54259
+   "linhas": 54267
   },
   "src/routes": {
    "arquivos": 5,
@@ -688,7 +688,7 @@
   },
   "src/services": {
    "arquivos": 10,
-   "linhas": 1534
+   "linhas": 1550
   },
   "src/test": {
    "arquivos": 27,
@@ -703,8 +703,8 @@
    "linhas": 863
   },
   "supabase/functions": {
-   "arquivos": 428,
-   "linhas": 80224
+   "arquivos": 429,
+   "linhas": 80339
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -834,7 +834,7 @@
   }
  ],
  "qualidade": {
-  "any": 8,
+  "any": 9,
   "console_log": 216,
   "ts_ignore": 0,
   "eslint_disable": 9,

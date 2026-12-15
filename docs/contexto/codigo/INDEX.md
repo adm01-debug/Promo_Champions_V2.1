@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `96b93a00b800fe53bb126e320a65664704775aef` (2026-12-15T05:16:15-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3a438fca8b2b7887715eaa0aa04f858a49127892` (2026-12-15T05:36:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3255), SQL (935), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3256), SQL (935), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4709 |
-| arquivos_codigo | 3353 |
-| linhas_codigo | 544219 |
+| arquivos_total | 4710 |
+| arquivos_codigo | 3354 |
+| linhas_codigo | 544358 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -484,7 +484,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `process-call-recording-ingest` (verify_jwt=false) — tabelas: _internal_secrets, call_recordings; chamada por 0 arquivo(s) do front
 - `process-race-event` (verify_jwt=false) — tabelas: race_badges, race_cars, race_events, race_leaderboard_view, race_powerups, race_scoring_rules, race_seasons, sales, salespeople; chamada por 0 arquivo(s) do front
 - `process-scheduled-sends` — tabelas: scheduled_sends; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `publish-client-to-singu` — tabelas: -; chamada por 1 arquivo(s) do front
+- `publish-client-to-singu` — tabelas: clients; chamada por 1 arquivo(s) do front
 - `purchase-intelligence-forecast` — tabelas: -; chamada por 1 arquivo(s) do front
 - `push-subscribe` — tabelas: push_subscriptions; chamada por 1 arquivo(s) do front
 - `qbr-generator` — tabelas: _internal_secrets, qbr_reports, sales; chamada por 1 arquivo(s) do front
@@ -659,8 +659,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33097 nós · 93795 arestas · 1538 comunidades · grafo do commit `96b93a00`
-- comunidades maiores: Card (752), schema.sql (561), vitest (532), Parcial (501) (495), Badge (442), getCorsHeaders (367), Skeleton (365), Button (358), public (342), @tanstack/react-query (328), Parcial (325) (323), lucide-react (292)
+- 33101 nós · 93803 arestas · 1533 comunidades · grafo do commit `3a438fca`
+- comunidades maiores: CardContent (829), Button (826), schema.sql (536), vitest (514), Parcial (501) (495), Badge (451), @tanstack/react-query (419), Card (329), Parcial (325) (323), public (294), AlertDialogAction (293), Avatar (279)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -678,8 +678,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (6)
 - scripts/check-migrations.mjs (6)
 - src/integrations/supabase/contracts.test.ts (6)
+- src/pages/ImportExport.tsx (6)
 - src/services/biService.ts (6)
-- .github/workflows/contexto.yml (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -861,6 +861,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `3a438fc` fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)
+- 2026-12-15 `6e87191` fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)
 - 2026-12-15 `96b93a0` fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)
 - 2026-12-15 `5315861` fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)
 - 2026-12-15 `21c33fe` fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)
@@ -874,8 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `6a7a200` fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)
 - 2026-12-15 `c843d36` fix(duelo): mostra empate real em vez de pedir mais metas (#1515)
 - 2026-12-15 `1dd0682` fix(voz): mostra em portugues o motivo real da recusa do ditado (#1514)
-- 2026-12-15 `22e5719` fix(relatorios): comparativo com o periodo anterior sem crescimento inventado (#1513)
-- 2026-12-15 `51d9111` chore(lint): baixa o ratchet de warnings de 135 para 131
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

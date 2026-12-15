@@ -20262,7 +20262,7 @@
    "modulo": "pages",
    "arquivos": 169,
    "testes": 37,
-   "linhas": 42380,
+   "linhas": 42388,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -24732,7 +24732,7 @@
    "modulo": "services",
    "arquivos": 6,
    "testes": 4,
-   "linhas": 1048,
+   "linhas": 1064,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

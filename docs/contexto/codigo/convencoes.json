@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)",
+   "fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)",
    "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)",
    "fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)",
-   "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)",
-   "fix(winloss): cron diario de win/loss deixa de levar 401 e passa a rodar (#1525)",
-   "fix(quotes): item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao (#1523)"
+   "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

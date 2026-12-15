@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `96b93a00b8` · branch `main` · 2026-12-15 08:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a438fca8b` · branch `main` · 2026-12-15 09:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4686,7 +4686,7 @@ _nenhum item encontrado_
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
-| … +889 linhas — lista completa em `context.json` | |
+| … +890 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5701,4 +5701,4 @@ _nenhum item encontrado_
 | * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
 | // Único ponto de saída para logs de aplicação (a regra eslint `no-console` | `src/lib/log/logger.ts` |
 | * Regras de negócio da tela /admin/saude-operacional (módulo puro, sem I/O). | `src/lib/ops/saudeOperacional.ts` |
-| … +503 linhas — lista completa em `context.json` | |
+| … +504 linhas — lista completa em `context.json` | |
