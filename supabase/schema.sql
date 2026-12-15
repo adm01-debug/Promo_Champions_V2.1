@@ -7178,7 +7178,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. INDICES (920)
+-- 7. INDICES (922)
 -- ==========================================================
 CREATE INDEX IF NOT EXISTS approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -8104,7 +8104,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (508)
+-- 8. FUNCOES (516)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -28837,7 +28837,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 11. TRIGGERS (328)
+-- 11. TRIGGERS (331)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -31099,7 +31099,7 @@ CREATE POLICY "Users see own deal health history" ON public.deal_health_history 
 CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
--- 14. GRANTS (1780)
+-- 14. GRANTS (1786)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
