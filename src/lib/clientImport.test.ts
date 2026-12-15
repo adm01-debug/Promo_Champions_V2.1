@@ -19,21 +19,31 @@ function importarCsv(text: string, mapa: Record<string, string> = {}) {
 describe('isValidEmail', () => {
   it.each(['ana@exemplo.com', 'ana.souza@promo.com.br', 'a+tag@sub.exemplo.io'])(
     'aceita %s',
-    email => expect(isValidEmail(email)).toBe(true),
+    email => expect(isValidEmail(email)).toBe(true)
   );
 
-  it.each(['ana-arroba-exemplo.com', 'ana@exemplo', 'ana @exemplo.com', '@exemplo.com', ''])(
-    'recusa %s',
-    email => expect(isValidEmail(email)).toBe(false),
-  );
+  it.each([
+    'ana-arroba-exemplo.com',
+    'ana@exemplo',
+    'ana @exemplo.com',
+    '@exemplo.com',
+    '',
+  ])('recusa %s', email => expect(isValidEmail(email)).toBe(false));
 });
 
 describe('importação de clientes (etapa 148)', () => {
   it('campo entre aspas com vírgula não desloca e-mail e telefone', () => {
-    const triage = importarCsv('nome,email,telefone\n"Empresa, Ltda",ana@exemplo.com,11999998888');
+    const triage = importarCsv(
+      'nome,email,telefone\n"Empresa, Ltda",ana@exemplo.com,11999998888'
+    );
 
     expect(triage.accepted).toEqual([
-      { name: 'Empresa, Ltda', email: 'ana@exemplo.com', phone: '11999998888', company: null },
+      {
+        name: 'Empresa, Ltda',
+        email: 'ana@exemplo.com',
+        phone: '11999998888',
+        company: null,
+      },
     ]);
     expect(triage.semNome).toBe(0);
   });
@@ -41,19 +51,26 @@ describe('importação de clientes (etapa 148)', () => {
   it('campo vazio vira null e não rejeita a linha', () => {
     const triage = importarCsv('nome,email,telefone\nAna,,11999998888');
 
-    expect(triage.accepted[0]).toEqual({ name: 'Ana', email: null, phone: '11999998888', company: null });
+    expect(triage.accepted[0]).toEqual({
+      name: 'Ana',
+      email: null,
+      phone: '11999998888',
+      company: null,
+    });
     expect(triage.accepted).toHaveLength(1);
   });
 
   it('linha com colunas a menos mantém nome e e-mail nas colunas certas', () => {
     const triage = importarCsv('nome,email,empresa\nAna,ana@exemplo.com');
 
-    expect(triage.accepted).toEqual([{ name: 'Ana', email: 'ana@exemplo.com', phone: null, company: null }]);
+    expect(triage.accepted).toEqual([
+      { name: 'Ana', email: 'ana@exemplo.com', phone: null, company: null },
+    ]);
   });
 
   it('rejeita e informa a linha do arquivo quando o e-mail é inválido', () => {
     const triage = importarCsv(
-      'nome,email\nAna,ana@exemplo.com\nBia,bia-arroba-exemplo.com\nCaio,caio@exemplo.com',
+      'nome,email\nAna,ana@exemplo.com\nBia,bia-arroba-exemplo.com\nCaio,caio@exemplo.com'
     );
 
     expect(triage.accepted.map(r => r.name)).toEqual(['Ana', 'Caio']);
@@ -62,7 +79,9 @@ describe('importação de clientes (etapa 148)', () => {
   });
 
   it('rejeita linha sem nome e conta separado do e-mail inválido', () => {
-    const triage = importarCsv('nome,email\n,ana@exemplo.com\nBia,bia-arroba-exemplo.com');
+    const triage = importarCsv(
+      'nome,email\n,ana@exemplo.com\nBia,bia-arroba-exemplo.com'
+    );
 
     expect(triage.accepted).toHaveLength(0);
     expect(triage.semNome).toBe(1);
@@ -71,11 +90,16 @@ describe('importação de clientes (etapa 148)', () => {
 
   it('cabeçalho diferente é mapeado por nome, não por posição', () => {
     const triage = importarCsv(
-      'Nome Completo;E-mail;Fone;Empresa\nAna Souza;ana@exemplo.com;11999998888;Promo',
+      'Nome Completo;E-mail;Fone;Empresa\nAna Souza;ana@exemplo.com;11999998888;Promo'
     );
 
     expect(triage.accepted).toEqual([
-      { name: 'Ana Souza', email: 'ana@exemplo.com', phone: '11999998888', company: 'Promo' },
+      {
+        name: 'Ana Souza',
+        email: 'ana@exemplo.com',
+        phone: '11999998888',
+        company: 'Promo',
+      },
     ]);
   });
 

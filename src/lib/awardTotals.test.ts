@@ -33,6 +33,8 @@ describe('awardTotals', () => {
   });
 
   it('conta os registros legados para o aviso da tela', () => {
-    expect(countLegacyPercentageAwards([fixed, percentageNovo, percentageLegado])).toBe(1);
+    expect(countLegacyPercentageAwards([fixed, percentageNovo, percentageLegado])).toBe(
+      1
+    );
   });
 });

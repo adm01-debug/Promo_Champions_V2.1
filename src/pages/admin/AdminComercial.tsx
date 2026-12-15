@@ -263,8 +263,7 @@ export default function AdminComercial() {
       toast({
         title: 'Aprovação não aplicada',
         description:
-          err?.message ||
-          'A mudança não foi gravada. A solicitação continua pendente.',
+          err?.message || 'A mudança não foi gravada. A solicitação continua pendente.',
         variant: 'destructive',
       });
     },

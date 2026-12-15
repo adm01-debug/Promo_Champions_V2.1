@@ -72,13 +72,16 @@ export function useInviteUser() {
     onSuccess: result => {
       toast({
         title: 'Convite enviado',
-        description:
-          result.roleWarning
-            ? `${result.email} recebeu o convite como vendedor; o papel solicitado não foi aplicado.`
-            : `${result.email} recebeu o link para definir a senha.`,
+        description: result.roleWarning
+          ? `${result.email} recebeu o convite como vendedor; o papel solicitado não foi aplicado.`
+          : `${result.email} recebeu o link para definir a senha.`,
       });
     },
     onError: (e: Error) =>
-      toast({ title: 'Convite não enviado', description: e.message, variant: 'destructive' }),
+      toast({
+        title: 'Convite não enviado',
+        description: e.message,
+        variant: 'destructive',
+      }),
   });
 }

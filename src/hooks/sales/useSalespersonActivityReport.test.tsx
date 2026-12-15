@@ -82,13 +82,20 @@ describe('useSalespersonActivityReport — contagem no banco (etapa 162)', () =>
 
   it('devolve zeros para vendedor sem atividade no período', async () => {
     countRows = [
-      { salesperson_id: 'sp-a', activity_type: 'meeting', outcome: 'scheduled', total: 5 },
+      {
+        salesperson_id: 'sp-a',
+        activity_type: 'meeting',
+        outcome: 'scheduled',
+        total: 5,
+      },
     ];
 
     const { result } = renderHook(() => useSalespersonActivityReport(1), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    const carla = result.current.data?.salespeople.find(sp => sp.salesperson_id === 'sp-c');
+    const carla = result.current.data?.salespeople.find(
+      sp => sp.salesperson_id === 'sp-c'
+    );
     expect(carla?.total_activities).toBe(0);
     expect(carla?.calls).toBe(0);
     expect(carla?.connection_rate).toBe(0);

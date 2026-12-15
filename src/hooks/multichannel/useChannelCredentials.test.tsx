@@ -46,9 +46,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const { useChannelCredentials, useCreateChannelCredential } = await import(
-  './useChannelCredentials'
-);
+const { useChannelCredentials, useCreateChannelCredential } =
+  await import('./useChannelCredentials');
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
