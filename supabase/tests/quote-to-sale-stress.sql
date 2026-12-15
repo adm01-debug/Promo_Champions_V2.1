@@ -59,6 +59,7 @@ DECLARE
   v_dup_count  INT;
   v_externo    INT;
   v_quote_id   UUID;
+  v_evidence_id UUID;
   v_uid        UUID := (current_setting('request.jwt.claims', true)::jsonb ->> 'sub')::uuid;
   v_sp         UUID := current_setting('app.stress_sp_id', true)::uuid;
   i INT;
@@ -90,7 +91,18 @@ BEGIN
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 200, 200);
-    UPDATE public.quotes SET status = 'approved' WHERE id = v_quote_id;
+    -- RN-24 (20261221050000): aprovar exige prova do e-mail corporativo do
+    -- cliente. O stress monta a prova minima antes de transicionar o status.
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, subject, received_at, storage_path,
+       file_sha256, file_name, mime_type, suggested_classification)
+    VALUES (v_quote_id, 'manual_upload', 'compras@stress-' || i || '.com.br',
+            'RE: stress-app-' || i, now(), v_quote_id::text || '/stress.eml',
+            md5(v_quote_id::text), 'resposta.eml', 'message/rfc822', 'aprovacao')
+    RETURNING id INTO v_evidence_id;
+    UPDATE public.quotes
+       SET status = 'approved', approval_evidence_id = v_evidence_id
+     WHERE id = v_quote_id;
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;
 

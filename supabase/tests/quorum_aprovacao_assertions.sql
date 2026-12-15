@@ -287,7 +287,10 @@ BEGIN
   -- (7) Solicitacao ja resolvida recusa nova decisao.
   v_erro := NULL;
   BEGIN
-    PERFORM pg_temp.assumir(v_gerente1);
+    -- v_gerente1 ja votou em v_req_a (237.9); com ele a funcao sai por
+    -- already_decided antes do request_not_pending. Quem nunca votou prova a
+    -- guarda de status.
+    PERFORM pg_temp.assumir(v_gerente2);
     PERFORM public.decide_approval_request(v_req_a, 'rejected', 'reabrindo');
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_erro = MESSAGE_TEXT;
