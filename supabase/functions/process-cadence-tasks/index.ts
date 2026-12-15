@@ -7,12 +7,20 @@ import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { lerConfigDp } from "../_shared/calendario-horas-uteis.ts";
-import { agendarLote, type LinhaSemAgenda, paraPassos } from "./agendamento.ts";
+import {
+  agendarLote,
+  andarDias,
+  instanteDoToque,
+  type LinhaSemAgenda,
+  paraPassos,
+} from "./agendamento.ts";
+import { CALENDARIO_PADRAO } from "../_shared/calendario-horas-uteis.ts";
 import {
   explicarBloqueio,
   horaLocalEmSaoPaulo,
   inicioDoDiaLocal,
   lerRegras,
+  minutosDoDia,
   minutosParaProximaTentativa,
   motivoParaNaoEnviar,
 } from "./frequencia.ts";
@@ -36,15 +44,67 @@ interface Sale {
   salesperson: { auth_user_id: string | null } | null;
 }
 
+interface CadenceConfig {
+  allowed_start: string | null;
+  allowed_end: string | null;
+  allowed_weekdays: number[] | null;
+}
+
 interface ProspectCadence {
+  id: string;
   status: string;
   sale: Sale | null;
+  cadence: CadenceConfig | null;
 }
 
 interface CadenceTask {
   id: string;
   cadence_step: CadenceStep | null;
   prospect_cadence: ProspectCadence | null;
+}
+
+const DIAS_PADRAO_MOTOR: readonly number[] = [1, 2, 3, 4, 5];
+
+function diaDaSemanaIso(dataIso: string): number {
+  const d = new Date(`${dataIso}T00:00:00Z`).getUTCDay();
+  return d === 0 ? 7 : d;
+}
+
+/**
+ * Janela de envio da cadência (`allowed_start`/`allowed_end`/`allowed_weekdays`).
+ * Fora dela o toque volta para a fila com a abertura do próximo dia permitido.
+ * A hora exata conta o feriado na rodada seguinte (o kit do DP está na agenda,
+ * aqui só se evita mandar fora da janela).
+ */
+function proximoInstanteDaJanela(cfg: CadenceConfig | null, agora: Date): string | null {
+  const dias = cfg?.allowed_weekdays?.length ? cfg.allowed_weekdays : DIAS_PADRAO_MOTOR;
+  const abertura = (cfg?.allowed_start ?? "08:00").slice(0, 5);
+  const fechamento = (cfg?.allowed_end ?? "18:00").slice(0, 5);
+  const hoje = toBusinessDate(agora);
+  const permitidoHoje = dias.includes(diaDaSemanaIso(hoje));
+  const minutosAgora = minutosDoDia(horaLocalEmSaoPaulo(agora));
+  const minutosAbertura = minutosDoDia(abertura);
+  const minutosFechamento = minutosDoDia(fechamento);
+  if (minutosAgora === null || minutosAbertura === null || minutosFechamento === null) return null;
+
+  if (permitidoHoje && minutosAgora < minutosAbertura) {
+    return instanteDoToque(hoje, abertura).toISOString();
+  }
+  const alvo = permitidoHoje
+    ? andarDias(hoje, 1, CALENDARIO_PADRAO, dias)
+    : andarDias(hoje, 0, CALENDARIO_PADRAO, dias);
+  return alvo ? instanteDoToque(alvo, abertura).toISOString() : null;
+}
+
+function foraDaJanelaDaCadencia(cfg: CadenceConfig | null, agora: Date): boolean {
+  if (!cfg) return false;
+  const dias = cfg.allowed_weekdays?.length ? cfg.allowed_weekdays : DIAS_PADRAO_MOTOR;
+  if (!dias.includes(diaDaSemanaIso(toBusinessDate(agora)))) return true;
+  const minutosAgora = minutosDoDia(horaLocalEmSaoPaulo(agora));
+  const minutosAbertura = minutosDoDia((cfg.allowed_start ?? "08:00").slice(0, 5));
+  const minutosFechamento = minutosDoDia((cfg.allowed_end ?? "18:00").slice(0, 5));
+  if (minutosAgora === null || minutosAbertura === null || minutosFechamento === null) return false;
+  return minutosAgora < minutosAbertura || minutosAgora >= minutosFechamento;
 }
 
 Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
@@ -120,11 +180,12 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
       const { data: semAgenda, error: semAgendaErr } = await supabase
         .from("cadence_tasks")
         .select(
-          "id, cadence_step:cadence_steps!inner(offset_hours), prospect_cadence:prospect_cadences!inner(started_at, status)",
+          "id, cadence_step:cadence_steps!inner(offset_hours, day_number, ancora, dias_uteis, horas_uteis, step_order), " +
+            "prospect_cadence:prospect_cadences!inner(id, started_at, status, " +
+            "quote:quotes(valid_until), cadence:cadences(allowed_start, allowed_weekdays))",
         )
         .eq("status", "pending")
         .is("scheduled_at", null)
-        .not("cadence_step.offset_hours", "is", null)
         .eq("prospect_cadence.status", "active")
         .limit(200);
       if (semAgendaErr) throw semAgendaErr;
@@ -192,6 +253,7 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
           cadence_step:cadence_steps(*),
           prospect_cadence:prospect_cadences(
             *,
+            cadence:cadences(allowed_start, allowed_end, allowed_weekdays),
             sale:sales(*, client:clients(*), salesperson:salespeople!sales_salesperson_id_fkey(auth_user_id))
           )
         `)

@@ -41,8 +41,10 @@ Deno.test("passo em dias sai na hora da janela da cadência, não em 10:00", () 
 Deno.test("passo antes do vencimento conta de trás a partir do último dia útil da validade", () => {
   // validade domingo 20/12 -> fecho sexta 18/12; 2 dias úteis antes = quarta 16/12
   const agenda = calcularAgenda(
-    [passo({ id: "fecho", ancora: "antes_do_vencimento", offsetDias: 0, ordem: 2 }),
-     passo({ id: "aviso", ancora: "antes_do_vencimento", offsetDias: 2, ordem: 1 })],
+    [
+      passo({ id: "fecho", ancora: "antes_do_vencimento", offsetDias: 0, ordem: 2, validade: "2026-12-20" }),
+      passo({ id: "aviso", ancora: "antes_do_vencimento", offsetDias: 2, ordem: 1, validade: "2026-12-20" }),
+    ],
     CALENDARIO_PADRAO,
   );
   const porId = new Map(agenda.map((a) => [a.id, a.scheduled_date]));
