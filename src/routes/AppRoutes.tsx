@@ -32,6 +32,8 @@ import {
   Atividades,
   Cadencias,
   QuoteCadencias,
+  PoliticaFrete,
+  PoliticaPrazo,
   Tarefas,
   DealsEsquecidos,
   ICP,
@@ -216,6 +218,14 @@ const Manager = React.memo(({ children }: { children: React.ReactNode }) => (
 ));
 Manager.displayName = 'ManagerWrapper';
 
+// Regra comercial (frete, prazo): gestor e Coordenador Comercial.
+const GestorComercial = React.memo(({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute requiredRole={['admin', 'manager', 'coordenador_comercial']}>
+    {children}
+  </ProtectedRoute>
+));
+GestorComercial.displayName = 'GestorComercialWrapper';
+
 // Redireciona links legados /contas/:id para o detalhe de conta canônico.
 const LegacyAccountRedirect = () => {
   const { id } = useParams<{ id: string }>();
@@ -295,6 +305,22 @@ export function AppRoutes() {
                         <Route
                           path="/cadencias-orcamentos"
                           element={<QuoteCadencias />}
+                        />
+                        <Route
+                          path="/politica-frete"
+                          element={
+                            <GestorComercial>
+                              <PoliticaFrete />
+                            </GestorComercial>
+                          }
+                        />
+                        <Route
+                          path="/politica-prazo"
+                          element={
+                            <GestorComercial>
+                              <PoliticaPrazo />
+                            </GestorComercial>
+                          }
                         />
                         <Route path="/tarefas" element={<Tarefas />} />
                         <Route
