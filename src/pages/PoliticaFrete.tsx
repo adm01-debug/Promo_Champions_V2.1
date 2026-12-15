@@ -19,6 +19,7 @@ import {
   useAvaliacoesRecentes,
   useSimularFrete,
   OPERADORES,
+  type PoliticaCondicao,
   type PoliticaRegra,
 } from '@/hooks/comercial/useComercialPoliticas';
 import { Truck, Plus, Save, Rocket, Ban, Copy } from 'lucide-react';
@@ -29,6 +30,25 @@ const SITUACAO_LABEL: Record<string, string> = {
   publicada: 'Publicada',
   arquivada: 'Arquivada',
 };
+
+/**
+ * Campos que o motor do banco realmente le em `comercial_condicao_casa`:
+ * os fatos que `frete_politica_avaliar` monta (`20261230130000:273-285`).
+ * Nome inventado aqui nao casa condicao nenhuma e a regra nunca vale.
+ */
+const CAMPOS_FRETE = [
+  { valor: 'valor_venda', rotulo: 'Valor da venda (R$)' },
+  { valor: 'frete_cotado', rotulo: 'Frete cotado (R$)' },
+  { valor: 'margem_reais', rotulo: 'Margem do pedido (R$)' },
+  { valor: 'uf', rotulo: 'UF do cliente' },
+];
+
+const QUEM_PAGA = [
+  { valor: 'cliente', rotulo: 'Cliente paga o frete' },
+  { valor: 'promo', rotulo: 'Promo assume o frete' },
+  { valor: 'dividido', rotulo: 'Dividido' },
+  { valor: 'a_combinar', rotulo: 'A combinar (sem regra publicada)' },
+];
 
 export default function PoliticaFrete() {
   const { data: politicas, isLoading } = usePoliticas('frete');
@@ -63,6 +83,59 @@ export default function PoliticaFrete() {
 
   const atualizarRegra = (index: number, patch: Partial<PoliticaRegra>) => {
     setRegras(regrasAtuais.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  };
+
+  const adicionarRegra = () => {
+    setRegras([
+      ...regrasAtuais,
+      {
+        ordem: regrasAtuais.length + 1,
+        nome: `Regra ${regrasAtuais.length + 1}`,
+        condicoes: [],
+        saidas: { quem_paga: 'cliente', texto: '' },
+      },
+    ]);
+  };
+
+  const removerRegra = (index: number) => {
+    setRegras(
+      regrasAtuais
+        .filter((_, i) => i !== index)
+        .map((r, i) => ({ ...r, ordem: i + 1 }))
+    );
+  };
+
+  const atualizarCondicao = (
+    regraIndex: number,
+    condIndex: number,
+    patch: Partial<PoliticaCondicao>
+  ) => {
+    atualizarRegra(regraIndex, {
+      condicoes: regrasAtuais[regraIndex].condicoes.map((c, i) =>
+        i === condIndex ? { ...c, ...patch } : c
+      ),
+    });
+  };
+
+  const adicionarCondicao = (regraIndex: number) => {
+    atualizarRegra(regraIndex, {
+      condicoes: [
+        ...regrasAtuais[regraIndex].condicoes,
+        { campo: 'valor_venda', op: 'maior_igual', valor: '' },
+      ],
+    });
+  };
+
+  const removerCondicao = (regraIndex: number, condIndex: number) => {
+    atualizarRegra(regraIndex, {
+      condicoes: regrasAtuais[regraIndex].condicoes.filter((_, i) => i !== condIndex),
+    });
+  };
+
+  const atualizarSaida = (regraIndex: number, chave: string, valor: string) => {
+    atualizarRegra(regraIndex, {
+      saidas: { ...regrasAtuais[regraIndex].saidas, [chave]: valor },
+    });
   };
 
   const rodarSimulacao = async () => {
@@ -150,6 +223,14 @@ export default function PoliticaFrete() {
                   </Button>
                   <Button
                     size="sm"
+                    variant="outline"
+                    disabled={!editavel}
+                    onClick={adicionarRegra}
+                  >
+                    <Plus className="mr-1 h-4 w-4" /> Nova regra
+                  </Button>
+                  <Button
+                    size="sm"
                     disabled={!versao || !editavel || salvar.isPending}
                     onClick={() =>
                       versao &&
@@ -172,7 +253,7 @@ export default function PoliticaFrete() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {regrasAtuais.map((regra, i) => (
-                  <div key={`${regra.ordem}-${i}`} className="rounded-md border p-3">
+                  <div key={`regra-${i}`} className="rounded-md border p-3">
                     <div className="flex items-center gap-2">
                       <Input
                         value={regra.nome}
@@ -184,24 +265,144 @@ export default function PoliticaFrete() {
                       {regra.condicoes.length === 0 && (
                         <Badge variant="secondary">Padrão</Badge>
                       )}
+                      {editavel && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="ml-auto"
+                          onClick={() => removerRegra(i)}
+                        >
+                          <Ban className="mr-1 h-4 w-4" /> Remover
+                        </Button>
+                      )}
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {regra.condicoes.length === 0
-                        ? 'Regra padrão — vale quando nenhuma outra casa.'
-                        : regra.condicoes
-                            .map(
-                              c =>
-                                `${c.campo} ${OPERADORES.find(o => o.valor === c.op)?.rotulo ?? c.op} ${
-                                  c.valor ?? `${c.de ?? ''}–${c.ate ?? ''}`
-                                }`
-                            )
-                            .join(' e ')}
-                    </p>
-                    <p className="mt-1 text-xs">
-                      Quem paga: <strong>{String(regra.saidas.quem_paga ?? '—')}</strong>
-                      {regra.saidas.teto_reais != null &&
-                        ` · teto R$ ${regra.saidas.teto_reais}`}
-                    </p>
+
+                    {regra.condicoes.length === 0 ? (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Regra padrão — vale quando nenhuma outra casa.
+                      </p>
+                    ) : (
+                      <div className="mt-2 space-y-2">
+                        {regra.condicoes.map((cond, ci) => (
+                          <div key={`cond-${i}-${ci}`} className="flex items-center gap-2">
+                            <Select
+                              value={cond.campo}
+                              disabled={!editavel}
+                              onValueChange={v => atualizarCondicao(i, ci, { campo: v })}
+                            >
+                              <SelectTrigger className="h-8 w-[190px]">
+                                <SelectValue placeholder="Campo" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {CAMPOS_FRETE.map(c => (
+                                  <SelectItem key={c.valor} value={c.valor}>
+                                    {c.rotulo}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Select
+                              value={cond.op}
+                              disabled={!editavel}
+                              onValueChange={v => atualizarCondicao(i, ci, { op: v })}
+                            >
+                              <SelectTrigger className="h-8 w-[160px]">
+                                <SelectValue placeholder="Operador" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {OPERADORES.map(o => (
+                                  <SelectItem key={o.valor} value={o.valor}>
+                                    {o.rotulo}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {cond.op === 'entre' ? (
+                              <>
+                                <Input
+                                  value={cond.de ?? ''}
+                                  disabled={!editavel}
+                                  onChange={e =>
+                                    atualizarCondicao(i, ci, { de: e.target.value })
+                                  }
+                                  className="h-8 w-24"
+                                  aria-label="De"
+                                />
+                                <Input
+                                  value={cond.ate ?? ''}
+                                  disabled={!editavel}
+                                  onChange={e =>
+                                    atualizarCondicao(i, ci, { ate: e.target.value })
+                                  }
+                                  className="h-8 w-24"
+                                  aria-label="Até"
+                                />
+                              </>
+                            ) : (
+                              <Input
+                                value={cond.valor ?? ''}
+                                disabled={!editavel}
+                                onChange={e =>
+                                  atualizarCondicao(i, ci, { valor: e.target.value })
+                                }
+                                className="h-8 w-32"
+                                aria-label="Valor"
+                              />
+                            )}
+                            {editavel && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => removerCondicao(i, ci)}
+                                aria-label="Remover condição"
+                              >
+                                <Ban className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {editavel && (
+                        <Button size="sm" variant="ghost" onClick={() => adicionarCondicao(i)}>
+                          <Plus className="mr-1 h-4 w-4" /> Condição
+                        </Button>
+                      )}
+                      <Select
+                        value={String(regra.saidas.quem_paga ?? 'cliente')}
+                        disabled={!editavel}
+                        onValueChange={v => atualizarSaida(i, 'quem_paga', v)}
+                      >
+                        <SelectTrigger className="h-8 w-[210px]">
+                          <SelectValue placeholder="Quem paga" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {QUEM_PAGA.map(q => (
+                            <SelectItem key={q.valor} value={q.valor}>
+                              {q.rotulo}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        value={regra.saidas.teto_reais != null ? String(regra.saidas.teto_reais) : ''}
+                        disabled={!editavel}
+                        onChange={e => atualizarSaida(i, 'teto_reais', e.target.value)}
+                        placeholder="Teto R$"
+                        className="h-8 w-28"
+                        aria-label="Teto em reais"
+                      />
+                      <Input
+                        value={String(regra.saidas.texto ?? '')}
+                        disabled={!editavel}
+                        onChange={e => atualizarSaida(i, 'texto', e.target.value)}
+                        placeholder="Frase que o vendedor vê"
+                        className="h-8 flex-1"
+                        aria-label="Frase da regra"
+                      />
+                    </div>
                   </div>
                 ))}
                 {regrasAtuais.length === 0 && (

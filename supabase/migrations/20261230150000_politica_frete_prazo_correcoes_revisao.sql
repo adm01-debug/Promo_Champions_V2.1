@@ -1,4 +1,5 @@
 -- Correções da revisão do coordenador (mural 14/12 21:14) na política de frete e prazo.
+-- types-drift: pre-migration (types.ts ja declara comercial_politica*, comercial_avaliacao, comercial_excecao e o papel coordenador_comercial).
 -- Regras do dono: nada é apagado (arquivar, não excluir); a avaliação nasce só dentro
 -- das funções; exceção tem dono e histórico; regra com margem/markup não é lida pelo
 -- vendedor — ele recebe o resultado pela função. Coordenador Comercial gere a política.

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
+import { parseRow, parseRows, toJson } from '@/lib/supabase/parseRows';
 import { toast } from 'sonner';
 
 export type PoliticaTipo = 'frete' | 'prazo';
@@ -83,7 +84,7 @@ export function usePoliticas(tipo: PoliticaTipo) {
       if (politicasRes.error) throw politicasRes.error;
       if (versoesRes.error) throw versoesRes.error;
 
-      const versoes = (versoesRes.data ?? []) as unknown as PoliticaVersao[];
+      const versoes = parseRows<PoliticaVersao>(versoesRes.data ?? []);
       return (politicasRes.data ?? []).map(p => ({
         ...p,
         versoes: versoes.filter(v => v.politica_id === p.id),
@@ -105,7 +106,7 @@ export function useSalvarRegras() {
     }) => {
       const { error } = await supabase
         .from('comercial_politica_versao')
-        .update({ regras: regras as unknown as Json })
+        .update({ regras: toJson(regras) })
         .eq('id', versaoId);
       if (error) throw error;
     },
@@ -219,7 +220,9 @@ export function usePainelPontualidade(dias = 180) {
         _dias: dias,
       });
       if (error) throw error;
-      return data as unknown as PontualidadeResumo;
+      const resumo = parseRow<PontualidadeResumo>(data);
+      if (!resumo) throw new Error('Painel de pontualidade sem resposta');
+      return resumo;
     },
   });
 }
