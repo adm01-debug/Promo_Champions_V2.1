@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBIFilters } from '@/hooks/bi/useBIFilters';
-import { useBICloser } from '@/hooks/bi/useBICloser';
+import { type BICloserData, useBICloser } from '@/hooks/bi/useBICloser';
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { VendedorDashboardLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import {
@@ -44,7 +44,12 @@ const STAGE_LABELS: Record<string, string> = {
 const BICloser = () => {
   const { salesperson } = useAuth();
   const filters = useBIFilters('this_month');
-  const { data, isLoading, refetch } = useBICloser({ dateRange: filters.dateRange });
+  const {
+    data: dadosCloser,
+    isLoading,
+    refetch,
+  } = useBICloser({ dateRange: filters.dateRange });
+  const data: Partial<BICloserData> = dadosCloser ?? {};
 
   return (
     <>
