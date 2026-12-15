@@ -43,7 +43,7 @@ BEGIN
   v_base := _envio AT TIME ZONE 'America/Sao_Paulo';
   v_dia_envio := v_base::date;
   v_fecho := CASE WHEN _validade IS NULL THEN NULL
-                  ELSE public.comercial_dia_util_anterior(_validade, false) END;
+                  ELSE public.comercial_dia_util_anterior(_validade, true) END;
 
   IF v_fecho IS NOT NULL THEN
     v_cursor := public.comercial_proximo_dia_util(v_dia_envio, true);
