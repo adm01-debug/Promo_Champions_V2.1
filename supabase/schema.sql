@@ -7444,6 +7444,78 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
+-- 7.5 VIEWS USADAS POR FUNCOES (precisam existir antes da secao 8)
+-- ==========================================================
+CREATE OR REPLACE VIEW public.v_platform_slo AS
+ WITH days AS (
+         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
+        ), dispatch AS (
+         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
+            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
+            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
+           FROM winloss_webhook_deliveries wd
+          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
+        ), v4 AS (
+         SELECT v.day,
+            COALESCE(v.sent_ok, 0) AS ok,
+            COALESCE(v.failed, 0) AS ko,
+            COALESCE(v.exhausted, 0) AS exhausted
+           FROM v4_callback_metrics v
+          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
+        ), circuits AS (
+         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
+            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
+            count(*) AS total_events
+           FROM circuit_breaker_events cb
+          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
+        ), errors AS (
+         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
+            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
+            count(*) AS total_logs
+           FROM error_logs el
+          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
+        )
+ SELECT d.day,
+        CASE
+            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
+        END AS webhook_success_ratio,
+    0.99 AS webhook_success_target,
+    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
+    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
+        CASE
+            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
+            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
+        END AS v4_callback_success_ratio,
+    0.99 AS v4_callback_success_target,
+    COALESCE(v4.ok, 0) AS v4_callback_ok,
+    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
+        CASE
+            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
+        END AS circuit_stability_ratio,
+    0.95 AS circuit_stability_target,
+    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
+    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
+        CASE
+            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
+        END AS error_free_ratio,
+    0.99 AS error_free_target,
+    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
+    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
+   FROM ((((days d
+     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
+     LEFT JOIN v4 ON ((v4.day = d.day)))
+     LEFT JOIN circuits c ON ((c.day = d.day)))
+     LEFT JOIN errors e ON ((e.day = d.day)))
+  ORDER BY d.day DESC;;
+
+-- ==========================================================
+-- ==========================================================
 -- 8. FUNCOES (451)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
@@ -25453,73 +25525,6 @@ CREATE OR REPLACE VIEW public.v_pipeline_coverage_summary AS
    FROM pipeline_coverage_snapshots
   ORDER BY COALESCE((owner_id)::text, 'global'::text), calculated_at DESC;;
 
-CREATE OR REPLACE VIEW public.v_platform_slo AS
- WITH days AS (
-         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
-        ), dispatch AS (
-         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
-            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
-            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
-           FROM winloss_webhook_deliveries wd
-          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
-        ), v4 AS (
-         SELECT v.day,
-            COALESCE(v.sent_ok, 0) AS ok,
-            COALESCE(v.failed, 0) AS ko,
-            COALESCE(v.exhausted, 0) AS exhausted
-           FROM v4_callback_metrics v
-          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
-        ), circuits AS (
-         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
-            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
-            count(*) AS total_events
-           FROM circuit_breaker_events cb
-          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
-        ), errors AS (
-         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
-            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
-            count(*) AS total_logs
-           FROM error_logs el
-          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
-        )
- SELECT d.day,
-        CASE
-            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
-        END AS webhook_success_ratio,
-    0.99 AS webhook_success_target,
-    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
-    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
-        CASE
-            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
-            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
-        END AS v4_callback_success_ratio,
-    0.99 AS v4_callback_success_target,
-    COALESCE(v4.ok, 0) AS v4_callback_ok,
-    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
-        CASE
-            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
-        END AS circuit_stability_ratio,
-    0.95 AS circuit_stability_target,
-    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
-    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
-        CASE
-            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
-        END AS error_free_ratio,
-    0.99 AS error_free_target,
-    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
-    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
-   FROM ((((days d
-     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
-     LEFT JOIN v4 ON ((v4.day = d.day)))
-     LEFT JOIN circuits c ON ((c.day = d.day)))
-     LEFT JOIN errors e ON ((e.day = d.day)))
-  ORDER BY d.day DESC;;
 
 CREATE OR REPLACE VIEW public.v_platform_wal_health AS
  SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty
@@ -25704,9 +25709,6 @@ CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
   GROUP BY route, metric;;
 
 
--- ==========================================================
--- 10. MATERIALIZED VIEWS (1)
--- ==========================================================
 CREATE MATERIALIZED VIEW IF NOT EXISTS public.mv_competitive_ranking AS
 WITH monthly_sales AS (
          SELECT sales.salesperson_id,
@@ -25734,11 +25736,14 @@ WITH monthly_sales AS (
      LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
      LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
   WHERE (s.is_active = true);
-CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
 
 
 -- ==========================================================
--- 11. TRIGGERS (307)
+
+
+-- ==========================================================
+-- 10. MATERIALIZED VIEWS (1)
+-- ==========================================================
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -26047,7 +26052,9 @@ CREATE TRIGGER user_app_settings_touch_updated_at BEFORE UPDATE ON public.user_a
 CREATE TRIGGER v4_callback_metrics_updated_at BEFORE UPDATE ON public.v4_callback_metrics FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events FOR EACH ROW EXECUTE FUNCTION validate_race_event();
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+-- ==========================================================
 
+-- 11. TRIGGERS (307)
 -- ==========================================================
 -- 12. ROW LEVEL SECURITY
 -- ==========================================================
