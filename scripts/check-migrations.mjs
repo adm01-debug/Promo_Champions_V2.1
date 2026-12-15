@@ -69,7 +69,12 @@ export function hasUtf8Bom(bytes) {
 export function findDestructiveWithoutScope(strippedSql) {
   const problems = [];
   for (const statement of strippedSql.split(';')) {
-    if (/\bTRUNCATE\b/i.test(statement)) {
+    // Hardening legítimo cita a palavra sem executar nada: REVOKE TRUNCATE...
+    // FROM anon e trigger ... ON TRUNCATE. Só o TRUNCATE executável conta (D081).
+    const semHardening = statement
+      .replace(/\b(?:REVOKE|GRANT)\b[^;]*/gi, ' ')
+      .replace(/\b(?:ON|OR)\s+TRUNCATE\b/gi, ' ');
+    if (/\bTRUNCATE\b/i.test(semHardening)) {
       problems.push("TRUNCATE (limpa a tabela inteira, não aceita WHERE)");
     }
     if (/\bDELETE\s+FROM\b/i.test(statement) && !/\bWHERE\b/i.test(statement)) {
