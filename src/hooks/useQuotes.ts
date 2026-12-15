@@ -212,9 +212,13 @@ async function abrirPedidoDeDescontoAutomatico(
     .select('discount_percent')
     .eq('id', quoteId)
     .maybeSingle();
-  const percentual = Number((data as { discount_percent?: number } | null)?.discount_percent ?? 0);
+  const percentual = Number(
+    (data as { discount_percent?: number } | null)?.discount_percent ?? 0
+  );
   if (!(percentual > 0)) {
-    toast.error('Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto.');
+    toast.error(
+      'Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto.'
+    );
     return;
   }
   solicitar.mutate({
