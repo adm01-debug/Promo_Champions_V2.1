@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ae36fead87bf11181fdedcdf350ba41382c81dae` (2026-12-15T03:03:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `51d91118f0f969d36d089d1628cb6e1daad91b8e` (2026-12-15T03:03:59-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3246), SQL (935), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3249), SQL (935), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,15 +34,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4700 |
-| arquivos_codigo | 3344 |
-| linhas_codigo | 543312 |
+| arquivos_total | 4703 |
+| arquivos_codigo | 3347 |
+| linhas_codigo | 543383 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 178 |
 | modulos | 202 |
-| componentes | 1413 |
+| componentes | 1414 |
 | hooks | 577 |
 | edge_functions | 187 |
 | tabelas | 431 |
@@ -55,9 +55,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Onde ficam as coisas
 - telas: src/pages (177)
-- componentes: src/components (1217), src/pages (187), src/contexts (7)
+- componentes: src/components (1218), src/pages (187), src/contexts (7)
 - hooks: src/hooks (556), src/components (13), src/contexts (6)
-- servicos_logica: src/lib (89), src/services (6), src/config (4)
+- servicos_logica: src/lib (90), src/services (6), src/config (4)
 - testes: co-localizado (*.test) (522), tests/ (59), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
@@ -70,7 +70,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
 | components/achievements | 0 | 0 | 5 | 8 | 0 | 5 |
-| components/activities | 0 | 0 | 23 | 27 | 2 | 14 |
+| components/activities | 0 | 0 | 24 | 27 | 2 | 14 |
 | components/admin | 0 | 0 | 87 | 89 | 10 | 57 |
 | components/agents | 0 | 0 | 5 | 3 | 0 | 1 |
 | components/analytics | 0 | 0 | 56 | 40 | 3 | 28 |
@@ -156,7 +156,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/semantic | 0 | 0 | 5 | 5 | 0 | 0 |
 | hooks/sequences | 0 | 0 | 11 | 33 | 6 | 14 |
 | hooks/win-loss | 0 | 0 | 56 | 38 | 6 | 16 |
-| lib | 0 | 0 | 41 | 10 | 2 | 9 |
+| lib | 0 | 0 | 42 | 14 | 2 | 12 |
 | lib/pipeline | 0 | 0 | 7 | 0 | 0 | 0 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
@@ -659,8 +659,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33060 nós · 93692 arestas · 1562 comunidades · grafo do commit `ae36fead`
-- comunidades maiores: Card (892), Button (851), react (840), schema.sql (512), Parcial (501) (495), Índice (395), @tanstack/react-query (394), Badge (342), Parcial (325) (323), getCorsHeaders (318), public (299), public.sales (273)
+- 33068 nós · 93713 arestas · 1545 comunidades · grafo do commit `51d91118`
+- comunidades maiores: Card (763), schema.sql (545), Parcial (501) (496), Badge (423), Índice (395), Label (371), @tanstack/react-query (362), lucide-react (352), Input (331), TableRow (330), getCorsHeaders (324), Parcial (325) (323)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -861,6 +861,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `51d9111` chore(lint): baixa o ratchet de warnings de 135 para 131
 - 2026-12-15 `ae36fea` fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)
 - 2026-12-14 `6062272` docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)
 - 2026-12-14 `ecc36c9` docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)
@@ -875,7 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `8dd6552` fix(ci): ubuntu-latest nos runners; ubuntu-24.04 nao aloca maquina (#1487)
 - 2026-12-14 `2134351` chore(deps): @sentry/react 11 e PII explicito desligado (#1490)
 - 2026-12-14 `2c6d9af` chore(deps): regenera lockfile dos bumps travados (#1488)
-- 2026-12-14 `eb92d86` chore(deps): bump @hookform/resolvers from 7.0.10 to 7.0.12 (#1456)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

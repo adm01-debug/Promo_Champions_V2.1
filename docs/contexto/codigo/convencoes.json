@@ -6,7 +6,7 @@
    "src/pages (177)"
   ],
   "componentes": [
-   "src/components (1217)",
+   "src/components (1218)",
    "src/pages (187)",
    "src/contexts (7)"
   ],
@@ -16,7 +16,7 @@
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (89)",
+   "src/lib (90)",
    "src/services (6)",
    "src/config (4)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1413)"
+  ".tsx (1414)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(lint): baixa o ratchet de warnings de 135 para 131",
    "fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)",
    "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)",
    "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)",
-   "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)",
-   "feat(gamification): liga o aviso gamificado de XP e o nivel real do perfil (#1500)"
+   "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 111,
+ "total": 112,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 89,
+  "lib": 90,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -977,6 +977,7 @@
    "usado_por": 3,
    "usado_por_modulos": [
     "hooks/reporting",
+    "lib",
     "pages"
    ],
    "coberto_por_testes": 0,
@@ -1219,6 +1220,7 @@
    "usado_por": 3,
    "usado_por_modulos": [
     "hooks/reporting",
+    "lib",
     "pages"
    ],
    "coberto_por_testes": 0,
@@ -1823,7 +1825,7 @@
    "usado_por_modulos": [
     "components/clients",
     "hooks/reporting",
-    "pages"
+    "lib"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -2516,6 +2518,31 @@
    "usado_por": 1,
    "usado_por_modulos": [
     "lib"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/sdrExport.ts",
+   "camada": "lib",
+   "exports": [
+    "exportSdrReport"
+   ],
+   "export_default": null,
+   "linhas": 89,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "sonner"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
    ],
    "coberto_por_testes": 0,
    "orfao": false

@@ -5081,7 +5081,7 @@
   {
    "arquivo": "tests/e2e/helpers/quote-to-sale-helpers.ts",
    "tipo": "e2e",
-   "linhas": 301,
+   "linhas": 329,
    "testa": [],
    "casos": 0
   },

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ae36fead87` · branch `main` · 2026-12-15 06:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51d91118f0` · branch `main` · 2026-12-15 06:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3169,6 +3169,7 @@ _nenhum item encontrado_
 | `A leitura falhou agora. As taxas não são 0% — não foram lidas.` | `src/components/activities/ActivityEffectiveness.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/components/activities/ActivityLeaderboard.tsx` |
 | `fillOpacity={1 - index * 0.15}` | `src/components/activities/ActivityStatsCharts.tsx` |
+| `transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}` | `src/components/activities/EmojiParticles.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCActionableAutomations.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCNeuralInsights.tsx` |
 | `// Antes daqui existiam tres frases com numero literal ("15% acima da` | `src/components/analytics/AIPerformanceInsights.tsx` |
@@ -3459,7 +3460,6 @@ _nenhum item encontrado_
 | `// record_price_history() grava em price_alerts quando a variação passa de 5%.` | `src/hooks/suppliers/useSupplierMutations.ts` |
 | `const forecastWinRate = winRate * 0.4 + recentWinRate * 0.6;` | `src/hooks/win-loss/useWinLossAggregations.ts` |
 | `const score = Math.round(wr * 0.5 + ticketNorm * 0.25 + cycleNorm * 0.25);` | `src/hooks/win-loss/useWinLossSalespersonScore.ts` |
-| `* (default) ≈ 68% confidence; configurable via `confidenceZ` for other coverages.` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | … +104 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)

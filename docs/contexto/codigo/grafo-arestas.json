@@ -8146,6 +8146,9 @@
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx"
   ],
+  "src/components/signature/statusBadge.tsx": [
+   "src/components/ui/badge.tsx"
+  ],
   "src/components/skeletons/FollowUpLoadingSkeleton.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx"
@@ -11348,6 +11351,12 @@
   "src/lib/salesReportPdf.ts": [
    "src/lib/money.ts"
   ],
+  "src/lib/sdrExport.ts": [
+   "src/hooks/useSDRMetrics.ts",
+   "src/lib/csvExporter.ts",
+   "src/lib/excelExporter.ts",
+   "src/lib/pdfExporter.ts"
+  ],
   "src/lib/stageProbabilities.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -11731,9 +11740,9 @@
   ],
   "src/pages/AssinaturaDigital.tsx": [
    "src/components/signature/SignatureStatsCards.tsx",
+   "src/components/signature/statusBadge.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dialog.tsx",
@@ -12588,6 +12597,7 @@
    "src/components/activities/ArenaAITips.tsx",
    "src/components/activities/ArenaPulseFeed.tsx",
    "src/components/activities/DailyActivityRanking.tsx",
+   "src/components/activities/EmojiParticles.tsx",
    "src/components/activities/PredictiveVelocity.tsx",
    "src/components/arena/ArenaStatusBadge.tsx",
    "src/components/arena/EnhancedActivityCard.tsx",
@@ -13095,9 +13105,7 @@
    "src/hooks/sdr/sdrPerformanceSettingsHelpers.ts",
    "src/hooks/sdr/useSDRPerformanceSettings.ts",
    "src/hooks/useSDRMetrics.ts",
-   "src/lib/csvExporter.ts",
-   "src/lib/excelExporter.ts",
-   "src/lib/pdfExporter.ts"
+   "src/lib/sdrExport.ts"
   ],
   "src/pages/SLATrackingPage.tsx": [
    "src/components/sla/NovaPoliticaSLADialog.tsx",

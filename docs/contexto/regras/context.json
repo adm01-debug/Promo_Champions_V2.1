@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ae36fead87bf11181fdedcdf350ba41382c81dae",
+  "sha": "51d91118f0f969d36d089d1628cb6e1daad91b8e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 06:25 UTC",
-  "files_total": 4705,
-  "code_files": 4279,
-  "code_lines": 601426
+  "generated_at": "2026-12-15 06:58 UTC",
+  "files_total": 4708,
+  "code_files": 4282,
+  "code_lines": 601497
  },
  "version": "1.3.2",
- "facts_hash": "5ec81109fcc49f41",
+ "facts_hash": "b31d8161b6991413",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,8 +447,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1716,
-   ".ts": 1529,
+   ".tsx": 1718,
+   ".ts": 1530,
    ".sql": 935,
    ".mjs": 88,
    ".js": 6,
@@ -104051,7 +104051,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 25
+    "deps_count": 26
    },
    {
     "path": "",
@@ -104895,7 +104895,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 73
+    "deps_count": 74
    },
    {
     "path": "",
@@ -107258,7 +107258,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 75
+    "deps_count": 76
    },
    {
     "path": "/metricas-categoria",
@@ -107815,7 +107815,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 117
+    "deps_count": 118
    },
    {
     "path": "/tarefas",
@@ -114806,7 +114806,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1523,
+  "components_count": 1525,
   "hooks": [
    {
     "name": "useContacts",
@@ -119670,8 +119670,8 @@
   },
   {
    "module": "src/components",
-   "files": 1523,
-   "lines": 230910,
+   "files": 1525,
+   "lines": 230984,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -119770,6 +119770,7 @@
     "ArenaAITips.tsx: ArenaAITips",
     "ArenaPulseFeed.tsx: PulseEvent, derivarEventosDoPulso, ArenaPulseFeed",
     "DailyActivityRanking.tsx: DailyActivityRanking",
+    "EmojiParticles.tsx: EmojiParticles",
     "FalhaDeLeituraDoPainel.tsx: FalhaDeLeituraDoPainel",
     "PredictiveVelocity.tsx: PredictiveVelocity",
     "SDRAlertSettings.tsx: SDRAlertSettings",
@@ -119784,8 +119785,7 @@
     "AutomationRulesPanel.tsx: AutomationRulesPanel",
     "AwardActions.tsx: AwardRowActions, AwardDestructiveDialogs",
     "BackendAutomationMonitor.tsx: BackendAutomationMonitor",
-    "BloqueiosWebhookOrcamentos.tsx: BloqueiosWebhookOrcamentos",
-    "DeletedRecordsPanel.tsx: DeletedRecordsPanel"
+    "BloqueiosWebhookOrcamentos.tsx: BloqueiosWebhookOrcamentos"
    ],
    "docs": [
     "JsonbPiiScanPanel.tsx: JsonbPiiScanPanel — varredura de PII em campos livres (JSONB) para o fluxo LGPD do titular. Consome a RPC `anonymize_jsonb_pii`, que existia no banco sem nenhuma tela. Fluxo obrigatório: prévia (p_dry_run=true) → confirmação → aplicar (p_dry_run=false). O botão de aplicar só aparece depois de uma pr …",
@@ -119867,6 +119867,7 @@
     "src/components/activities/ArenaPulseFeed.test.ts",
     "src/components/activities/ArenaPulseFeed.tsx",
     "src/components/activities/DailyActivityRanking.tsx",
+    "src/components/activities/EmojiParticles.tsx",
     "src/components/activities/FalhaDeLeituraDoPainel.tsx",
     "src/components/activities/PredictiveVelocity.tsx",
     "src/components/activities/SDRAlertSettings.tsx",
@@ -119917,8 +119918,7 @@
     "src/components/admin/connections/Bitrix24Tab.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-    "src/components/admin/connections/CredentialsSourceContext.ts",
-    "src/components/admin/connections/CredentialsSourceFilter.tsx"
+    "src/components/admin/connections/CredentialsSourceContext.ts"
    ]
   },
   {
@@ -120562,8 +120562,8 @@
   },
   {
    "module": "src/lib",
-   "files": 155,
-   "lines": 16688,
+   "files": 156,
+   "lines": 16777,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -120605,6 +120605,7 @@
     "roiPremissas.ts: PremissasROI, OrigemPremissa, PremissasROILidas, PADRAO_PREMISSAS_ROI, CHAVE_SALARIO_ROI, CHAVE_LTV_ROI",
     "safeNavigation.ts: isSafeInternalPath, isSafeInternalPath, isSafeInternalPath, isSafeExternalHttpUrl, isSafeExternalHttpUrl, isSafeExternalHttpUrl",
     "salesReportPdf.ts: generateSalesReport",
+    "sdrExport.ts: exportSdrReport",
     "stageProbabilities.ts: STAGE_PROBABILITY_FALLBACK, fetchStageProbabilities",
     "staleAssetRecovery.ts: isRecoverableAssetError, recoverFromStaleAssetError, installStaleAssetRecovery",
     "swUpdater.ts: installSwAutoUpdate",
@@ -120612,8 +120613,7 @@
     "utils.ts: cn",
     "vendedorAcesso.ts: AcessoPainelVendedor, decidirAcessoPainelVendedor",
     "webVitals.ts: reportWebVitals",
-    "winRate.ts: winRate",
-    "xpLevels.ts: LEVEL_THRESHOLDS, LEVEL_INFO, XP_REWARDS, calculateLevelFromXP, getLevelInfo, XP_CONFIG_KEYS"
+    "winRate.ts: winRate"
    ],
    "docs": [
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
@@ -120706,6 +120706,7 @@
     "src/lib/safeNavigation.test.ts",
     "src/lib/safeNavigation.ts",
     "src/lib/salesReportPdf.ts",
+    "src/lib/sdrExport.ts",
     "src/lib/stageProbabilities.ts",
     "src/lib/staleAssetRecovery.test.ts",
     "src/lib/staleAssetRecovery.ts",
@@ -120731,14 +120732,13 @@
     "src/lib/bi/markupOverviewHelpers.ts",
     "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
     "src/lib/customerSuccess/saudeDoClienteV2.ts",
-    "src/lib/experiments/atribuicao.test.ts",
-    "src/lib/experiments/atribuicao.ts"
+    "src/lib/experiments/atribuicao.test.ts"
    ]
   },
   {
    "module": "src/pages",
    "files": 236,
-   "lines": 54379,
+   "lines": 54259,
    "tables": [
     "achievements",
     "activities",
@@ -121687,7 +121687,7 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8675,
+   "lines": 8703,
    "tables": [
     "accounts",
     "audit_logs",
@@ -137704,6 +137704,14 @@
     "msg": "Erro ao gerar relatório PDF"
    },
    {
+    "file": "src/lib/sdrExport.ts",
+    "msg": "Erro ao exportar relatório"
+   },
+   {
+    "file": "src/lib/sdrExport.ts",
+    "msg": "Sem dados para exportar"
+   },
+   {
     "file": "src/lib/reports/salesReportPdf.ts",
     "msg": "Erro ao gerar relatório PDF"
    },
@@ -137913,15 +137921,7 @@
    },
    {
     "file": "src/pages/SDRDashboard.tsx",
-    "msg": "Erro ao exportar relatório"
-   },
-   {
-    "file": "src/pages/SDRDashboard.tsx",
     "msg": "Erro ao iniciar fila"
-   },
-   {
-    "file": "src/pages/SDRDashboard.tsx",
-    "msg": "Sem dados para exportar"
    },
    {
     "file": "src/pages/VendedorDashboard.tsx",
@@ -185570,6 +185570,10 @@
     "line": "fillOpacity={1 - index * 0.15}"
    },
    {
+    "file": "src/components/activities/EmojiParticles.tsx",
+    "line": "transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}"
+   },
+   {
     "file": "src/components/analytics/ABCActionableAutomations.tsx",
     "line": "transition={{ delay: index * 0.1 }}"
    },
@@ -186864,10 +186868,6 @@
    {
     "file": "src/pages/HistoricoDesafiosDiarios.tsx",
     "line": "transition={{ delay: index * 0.1 }}"
-   },
-   {
-    "file": "src/pages/MetasAtividades.tsx",
-    "line": "transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}"
    },
    {
     "file": "src/pages/ObjectionsLibraryPage.tsx",
@@ -272728,6 +272728,16 @@
     "setTimeout(() => { setActiveReactions(prev => prev.filter(r => r.id !== id)); }, 1000);"
    ]
   },
+  "src/components/activities/EmojiParticles.tsx": {
+   "path": "src/components/activities/EmojiParticles.tsx",
+   "lines": 26,
+   "exports": [
+    "const EmojiParticles"
+   ],
+   "percents": [
+    "transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}"
+   ]
+  },
   "src/components/activities/FalhaDeLeituraDoPainel.tsx": {
    "path": "src/components/activities/FalhaDeLeituraDoPainel.tsx",
    "lines": 33,
@@ -292829,6 +292839,13 @@
    "lines": 76,
    "exports": [
     "const SignatureStatsCards"
+   ]
+  },
+  "src/components/signature/statusBadge.tsx": {
+   "path": "src/components/signature/statusBadge.tsx",
+   "lines": 48,
+   "exports": [
+    "const getStatusBadge"
    ]
   },
   "src/components/skeletons/FollowUpLoadingSkeleton.tsx": {
@@ -322472,6 +322489,17 @@
     }
    ]
   },
+  "src/lib/sdrExport.ts": {
+   "path": "src/lib/sdrExport.ts",
+   "lines": 89,
+   "exports": [
+    "function exportSdrReport"
+   ],
+   "errors": [
+    "Erro ao exportar relatório",
+    "Sem dados para exportar"
+   ]
+  },
   "src/lib/stageProbabilities.ts": {
    "path": "src/lib/stageProbabilities.ts",
    "lines": 62,
@@ -326103,7 +326131,7 @@
   },
   "src/pages/AssinaturaDigital.tsx": {
    "path": "src/pages/AssinaturaDigital.tsx",
-   "lines": 627,
+   "lines": 584,
    "exports": [
     "function AssinaturaDigital"
    ],
@@ -327403,7 +327431,7 @@
   },
   "src/pages/MetasAtividades.tsx": {
    "path": "src/pages/MetasAtividades.tsx",
-   "lines": 646,
+   "lines": 624,
    "exports": [
     "function MetasAtividades"
    ],
@@ -327416,9 +327444,6 @@
    ],
    "temporal": [
     "setTimeout(() => setEmojiEffect(null), 1000);"
-   ],
-   "percents": [
-    "transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}"
    ]
   },
   "src/pages/MeuAssistente.tsx": {
@@ -328309,15 +328334,13 @@
   },
   "src/pages/SDRDashboard.tsx": {
    "path": "src/pages/SDRDashboard.tsx",
-   "lines": 658,
+   "lines": 603,
    "exports": [
     "function SDRDashboard"
    ],
    "errors": [
     "Alerta de Performance",
-    "Erro ao exportar relatório",
-    "Erro ao iniciar fila",
-    "Sem dados para exportar"
+    "Erro ao iniciar fila"
    ]
   },
   "src/pages/SLATrackingPage.tsx": {
@@ -358715,7 +358738,7 @@
   },
   "tests/e2e/helpers/quote-to-sale-helpers.ts": {
    "path": "tests/e2e/helpers/quote-to-sale-helpers.ts",
-   "lines": 301,
+   "lines": 329,
    "is_test": true,
    "exports": [
     "const ORDER_NUMBER_REGEX",
@@ -358746,20 +358769,8 @@
      "op": "select"
     },
     {
-     "table": "quotes",
-     "op": "select"
-    },
-    {
      "table": "sales",
      "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "update"
-    },
-    {
-     "table": "sales",
-     "op": "delete"
     },
     {
      "table": "accounts",
@@ -358772,6 +358783,18 @@
     {
      "table": "accounts",
      "op": "delete,select"
+    },
+    {
+     "table": "quotes",
+     "op": "update"
+    },
+    {
+     "table": "sales",
+     "op": "delete"
+    },
+    {
+     "table": "quotes",
+     "op": "select"
     },
     {
      "table": "orders",
@@ -358889,10 +358912,25 @@
   }
  },
  "git": {
-  "sha": "ae36fead87bf11181fdedcdf350ba41382c81dae",
+  "sha": "51d91118f0f969d36d089d1628cb6e1daad91b8e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "51d9111",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "chore(lint): baixa o ratchet de warnings de 135 para 131",
+    "files": [
+     "src/components/activities/EmojiParticles.tsx",
+     "src/components/signature/statusBadge.tsx",
+     "src/lib/sdrExport.ts",
+     "src/pages/AssinaturaDigital.tsx",
+     "src/pages/MetasAtividades.tsx",
+     "src/pages/SDRDashboard.tsx",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts"
+    ]
+   },
    {
     "sha": "ae36fea",
     "date": "2026-12-15",
@@ -359463,18 +359501,6 @@
      "src/integrations/supabase/types.ts",
      "supabase/migrations/20261219730000_sku_gifts_no_item_do_pedido.sql"
     ]
-   },
-   {
-    "sha": "aeb88ce",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(v4-callback): retorno de status ao Gifts no contrato do receive-crm-callback (+ pedido criado) (#1390)",
-    "files": [
-     "supabase/functions/notify-v4-quote-status/contrato-gifts.test.ts",
-     "supabase/functions/notify-v4-quote-status/contrato-gifts.ts",
-     "supabase/functions/notify-v4-quote-status/index.ts",
-     "supabase/migrations/20261219731000_callback_v4_status_completos_para_o_gifts.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -359547,15 +359573,15 @@
     2
    ],
    [
-    "scripts/input-validation-lint-allowlist.txt",
+    "src/components/activities/EmojiParticles.tsx",
     1
    ],
    [
-    "supabase/functions/webauthn/index.ts",
+    "src/components/signature/statusBadge.tsx",
     1
    ],
    [
-    "docs/auditoria/atualizacao-2026-12-14/descartes-auditados.md",
+    "src/lib/sdrExport.ts",
     1
    ]
   ]

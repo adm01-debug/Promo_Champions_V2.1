@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1413,
+ "total": 1414,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -472,6 +472,20 @@
    "hooks_locais": [
     "useAllSalespeopleXP"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/activities/EmojiParticles.tsx",
+   "exports": [
+    "EmojiParticles"
+   ],
+   "export_default": null,
+   "linhas": 26,
+   "dominio": "components/activities",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -20365,7 +20379,7 @@
     "AssinaturaDigital"
    ],
    "export_default": "AssinaturaDigital",
-   "linhas": 627,
+   "linhas": 584,
    "dominio": "pages",
    "hooks_locais": [
     "useDigitalSignatures",
@@ -21596,7 +21610,7 @@
     "MetasAtividades"
    ],
    "export_default": "MetasAtividades",
-   "linhas": 646,
+   "linhas": 624,
    "dominio": "pages",
    "hooks_locais": [
     "useActivityGoalProgress",
@@ -22363,7 +22377,7 @@
     "SDRDashboard"
    ],
    "export_default": "SDRDashboard",
-   "linhas": 658,
+   "linhas": 603,
    "dominio": "pages",
    "hooks_locais": [
     "useDialerQueues",

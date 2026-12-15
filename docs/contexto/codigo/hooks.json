@@ -12819,13 +12819,14 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/sdr/LeadTemperatureChart.tsx",
     "src/components/sdr/PerformanceCoaching.tsx",
     "src/components/sdr/PredictiveSuccessMap.tsx",
     "src/components/sdr/SDRConversionRanking.tsx",
     "src/components/sdr/SDRDashboard.tsx",
+    "src/lib/sdrExport.ts",
     "src/pages/SDRDashboard.tsx"
    ],
    "coberto_por_testes": 2
