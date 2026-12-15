@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Gestão de cadências (TAREFA do coordenador, 14/12/2026):
 -- versão a cada edição, histórico append-only de quem mudou o quê, condições de
 -- parada configuráveis, janela de horário permitida e porta de leitura para o
