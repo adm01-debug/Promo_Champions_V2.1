@@ -145,7 +145,7 @@ BEGIN
     SELECT pos INTO _rank
     FROM (
       SELECT salesperson_id,
-             RANK() OVER (ORDER BY SUM((to_jsonb(s)->>'amount')::numeric) DESC) AS pos
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
       FROM public.sales s
       WHERE status IN ('completed', 'won', 'closed')
         AND deleted_at IS NULL

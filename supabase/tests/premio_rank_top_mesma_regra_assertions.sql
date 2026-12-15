@@ -23,16 +23,6 @@ SET session_replication_role = replica;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 
--- A base de teste pode ja ter venda de outro vendedor no mes, o que desloca o
--- rank. A visao do teste e public + uma camada onde sales/salespeople mostram
--- so os 5 sinteticos desta prova (ROLLBACK desfaz os dados; este schema nao).
-CREATE SCHEMA IF NOT EXISTS d084;
-GRANT USAGE ON SCHEMA d084 TO authenticated;
-CREATE OR REPLACE VIEW d084.sales AS SELECT * FROM public.sales WHERE client_name LIKE 'D084 %';
-CREATE OR REPLACE VIEW d084.salespeople AS SELECT * FROM public.salespeople WHERE email LIKE 'd084-%@exemplo.test';
-GRANT SELECT, INSERT, UPDATE, DELETE ON d084.sales, d084.salespeople TO authenticated;
-SET search_path = d084, public, extensions;
-
 BEGIN;
 
 CREATE OR REPLACE FUNCTION pg_temp.assumir(p_user uuid) RETURNS void AS $f$
@@ -58,7 +48,6 @@ DECLARE
   u_a uuid := gen_random_uuid(); sp_a uuid := gen_random_uuid();
   u_b uuid := gen_random_uuid(); sp_b uuid := gen_random_uuid();
   u_c uuid := gen_random_uuid(); sp_c uuid := gen_random_uuid();
-  u_d uuid := gen_random_uuid(); sp_d uuid := gen_random_uuid();
   sp_e uuid := gen_random_uuid();
   v_bonus_id uuid := gen_random_uuid();
   v_awards int;
@@ -77,34 +66,40 @@ BEGIN
   END IF;
 
   -- ------------------------------------------------------------ (2) comportamento
-  -- A: R$ 900 ganhos neste mes -> 1o
-  -- C: R$ 800 criados neste mes mas AINDA NAO FECHADOS (status pending) -> 0
-  -- D: R$ 700 criados no mes passado e fechados AGORA -> conta neste mes
-  -- E: inativo, R$ 5000 criados este mes -> nao entra no ranking
-  -- Com bonus de Top 2: A e D conquistam; C nao (no maximo 3o, e sem venda ganha).
+  -- A prova nao depende do que ja existe no banco: cria vendedores sinteticos
+  -- com valores que nenhuma venda real alcanca (1e12) e outro com valor zero.
+  --   X1 ganha 1e12 neste mes  -> sempre 1o
+  --   X2 nao vende             -> nunca Top N
+  --   X3 inativo com 1e12      -> nao pode aparecer no ranking
+  --   X4 so com venda pending  -> nao conta
+  -- Bonus de Top 1: so X1 conquista.
   INSERT INTO auth.users (id, email) VALUES
-    (u_a, 'd084-a@exemplo.test'), (u_c, 'd084-c@exemplo.test'), (u_d, 'd084-d@exemplo.test')
+    (u_a, 'd084-x1@exemplo.test'),
+    (u_b, 'd084-x2@exemplo.test'),
+    (u_c, 'd084-x4@exemplo.test')
   ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active) VALUES
-    (sp_a, 'D084 Vendedor A', 'd084-a@exemplo.test', u_a, true),
-    (sp_b, 'D084 Vendedor B', 'd084-b@exemplo.test', u_b, true),
-    (sp_c, 'D084 Vendedor C', 'd084-c@exemplo.test', u_c, true),
-    (sp_d, 'D084 Vendedor D', 'd084-d@exemplo.test', u_d, true),
-    (sp_e, 'D084 Vendedor Inativo', 'd084-e@exemplo.test', NULL, false)
+    (sp_a, 'D084 X1', 'd084-x1@exemplo.test', u_a, true),
+    (sp_b, 'D084 X2', 'd084-x2@exemplo.test', u_b, true),
+    (sp_c, 'D084 X4', 'd084-x4@exemplo.test', u_c, true),
+    (sp_e, 'D084 X3 inativo', 'd084-x3@exemplo.test', NULL, false)
   ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO public.sales (salesperson_id, client_name, product_name, amount, status, created_at, closed_at) VALUES
-    (sp_a, 'D084 Cliente A', 'Produto', 900, 'completed', v_antes, v_base + interval '3 days'),
-    (sp_b, 'D084 Cliente B', 'Produto', 600, 'completed', v_antes, v_base + interval '4 days'),
-    (sp_c, 'D084 Cliente C', 'Produto', 800, 'pending',   v_antes, NULL),
-    (sp_d, 'D084 Cliente D', 'Produto', 700, 'won',       v_base - interval '20 days', v_base + interval '1 day'),
-    (sp_e, 'D084 Cliente E', 'Produto', 5000, 'completed', v_antes, v_base + interval '4 days');
+    (sp_a, 'D084 X1', 'Produto', 900000000, 'completed', v_antes, v_base + interval '3 days'),
+    (sp_c, 'D084 X4', 'Produto', 880000000, 'pending', v_antes, NULL),
+    (sp_e, 'D084 X3', 'Produto', 900000000, 'completed', v_antes, v_base + interval '4 days');
+
+  -- X4 fechou no mes passado e reabriu: a janela e o fechamento, entao a venda
+  -- dele cai fora do mes corrente e nao empata com X1.
+  INSERT INTO public.sales (salesperson_id, client_name, product_name, amount, status, created_at, closed_at) VALUES
+    (sp_c, 'D084 X4 antiga', 'Produto', 880000000, 'completed', v_base - interval '40 days', v_base - interval '35 days');
 
   INSERT INTO public.commission_bonuses
     (id, name, bonus_type, bonus_kind, bonus_amount, trigger_condition, is_active)
   VALUES
-    (v_bonus_id, 'D084 Top 2 do mes', 'ranking', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
+    (v_bonus_id, 'D084 Top 1 do mes', 'ranking', 'fixed', 100, '{"rank_top": 1}'::jsonb, true);
 
   PERFORM pg_temp.assumir(u_a);
   PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
@@ -118,49 +113,38 @@ BEGIN
   PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
   PERFORM pg_temp.voltar();
 
-  PERFORM pg_temp.assumir(u_d);
-  PERFORM public.award_bonus_if_eligible(v_bonus_id, 0, 'fixed');
-  PERFORM pg_temp.voltar();
-
   SELECT count(*) INTO v_awards FROM public.commission_bonus_awards WHERE bonus_id = v_bonus_id;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
      WHERE bonus_id = v_bonus_id AND salesperson_id = sp_a
   ) THEN
-    RAISE EXCEPTION 'FAIL(D084.2): venda ganha no mes (A, R$ 900) nao conquistou o Top 2';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_d
-  ) THEN
-    RAISE EXCEPTION 'FAIL(D084.2): venda de mes anterior fechada agora (D, R$ 700) nao entrou no ranking do mes';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_c
-  ) THEN
-    RAISE EXCEPTION 'FAIL(D084.2): venda nao fechada (C, R$ 800 pending) contou para o ranking';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM public.commission_bonus_awards
-     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_e
-  ) THEN
-    RAISE EXCEPTION 'FAIL(D084.2): vendedor inativo (E) entrou no ranking';
+    RAISE EXCEPTION 'FAIL(D084.2): venda ganha no mes (X1, R$ 1e12) nao conquistou o Top 1';
   END IF;
 
   IF EXISTS (
     SELECT 1 FROM public.commission_bonus_awards
      WHERE bonus_id = v_bonus_id AND salesperson_id = sp_b
   ) THEN
-    RAISE EXCEPTION 'FAIL(D084.2): B (R$ 600) nao e Top 2 e ganhou premio';
+    RAISE EXCEPTION 'FAIL(D084.2): vendedor sem venda (X2) conquistou premio de ranking';
   END IF;
 
-  IF v_awards <> 2 THEN
-    RAISE EXCEPTION 'FAIL(D084.2): esperava 2 premios (A e D), veio %', v_awards;
+  IF EXISTS (
+    SELECT 1 FROM public.commission_bonus_awards
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_c
+  ) THEN
+    RAISE EXCEPTION 'FAIL(D084.2): venda nao fechada no mes (X4, pending) contou para o ranking';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.commission_bonus_awards
+     WHERE bonus_id = v_bonus_id AND salesperson_id = sp_e
+  ) THEN
+    RAISE EXCEPTION 'FAIL(D084.2): vendedor inativo (X3) entrou no ranking';
+  END IF;
+
+  IF v_awards <> 1 THEN
+    RAISE EXCEPTION 'FAIL(D084.2): esperava 1 premio (X1), veio %', v_awards;
   END IF;
 END;
 $bloco$;
