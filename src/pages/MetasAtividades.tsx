@@ -51,6 +51,7 @@ import {
 import { ActivityLogForm } from '@/components/activities/ActivityLogForm';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
+import { EmojiParticles } from '@/components/activities/EmojiParticles';
 
 // Até 4 vendedores com metas no cabeçalho (fora do componente da página para não somar
 // complexidade a ele — lint:complexity tem teto de 20).
@@ -76,29 +77,6 @@ const TeamAvatars = ({ members }: { members: ActivityGoalProgress[] }) => {
   );
 };
 
-const EmojiParticles = ({ x, y, emoji }: { x: number; y: number; emoji: string }) => {
-  return (
-    <div className="fixed pointer-events-none z-9999" style={{ left: x, top: y }}>
-      {[...Array(12)].map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
-          animate={{
-            scale: [0, 1.5, 0],
-            x: (Math.random() - 0.5) * 250,
-            y: (Math.random() - 0.5) * 250,
-            opacity: [1, 1, 0],
-            rotate: Math.random() * 720,
-          }}
-          transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}
-          className="absolute text-3xl drop-shadow-glow"
-        >
-          {emoji}
-        </motion.div>
-      ))}
-    </div>
-  );
-};
 
 export default function MetasAtividades() {
   const { data: progressData, isLoading } = useActivityGoalProgress();

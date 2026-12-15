@@ -19,11 +19,11 @@ import {
   generateRegistrationOptions,
   verifyAuthenticationResponse,
   verifyRegistrationResponse,
-} from 'npm:@simplewebauthn/server@14.1.0';
+} from 'npm:@simplewebauthn/server@14.2.0';
 import type {
   AuthenticationResponseJSON,
   RegistrationResponseJSON,
-} from 'npm:@simplewebauthn/server@14.1.0';
+} from 'npm:@simplewebauthn/server@14.2.0';
 import { allowedOriginPatterns, getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import {
