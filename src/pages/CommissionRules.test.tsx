@@ -111,7 +111,7 @@ describe('CommissionRules', () => {
     estado.rules = [rule({ id: 'r1', name: 'Padrao', percentage: 5 })];
     renderPage();
 
-    fireEvent.click(screen.getAllByRole('button')[1]);
+    fireEvent.click(screen.getAllByRole('button')[1]!);
     const nome = screen.getByDisplayValue('Padrao');
     fireEvent.change(nome, { target: { value: 'Padrao revisado' } });
     fireEvent.click(screen.getByRole('button', { name: /salvar regra/i }));
@@ -130,7 +130,7 @@ describe('CommissionRules', () => {
     const linhaA = screen.getByText('A').closest('tr')!;
     // ultimo botao da linha = lixeira (o primeiro e o switch de ativo)
     const botoes = linhaA.querySelectorAll('button');
-    fireEvent.click(botoes[botoes.length - 1]);
+    fireEvent.click(botoes[botoes.length - 1]!);
     await screen.findByRole('alertdialog');
     expect(estado.deletes).toHaveLength(0);
 

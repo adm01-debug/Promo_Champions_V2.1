@@ -100,6 +100,7 @@ export const managerOnlyRoutes: readonly string[] = [
   '/metas',
   '/times',
   '/estoque',
+  '/deals-esquecidos',
   '/deduplicacao',
   '/importar-exportar',
   '/gatilhos-inatividade',

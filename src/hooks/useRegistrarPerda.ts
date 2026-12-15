@@ -27,30 +27,70 @@ export interface EntradaDoRegistro extends RegistroDePerda {
   notesAtuais?: string | null;
 }
 
+/** Motivo da perda aplicado ao lote do kanban (D026). */
+export interface EntradaDoRegistroEmMassa extends RegistroDePerda {
+  dealIds: string[];
+  notesAtuaisPorId?: Record<string, string | null>;
+}
+
+export interface ResultadoDoRegistro {
+  /** Quantas vendas tiveram o motivo gravado. */
+  gravadas: number;
+  /** Quantas foram barradas (RLS ou erro do banco). */
+  barradas: number;
+}
+
+/**
+ * Grava o motivo em várias vendas. Usado pelo cartão único (`dealId`) e pelo
+ * lote do kanban (`dealIds`, D026).
+ */
+export async function registrarPerdaEm(
+  registro: EntradaDoRegistroEmMassa
+): Promise<ResultadoDoRegistro> {
+  const { dealIds, notesAtuaisPorId, ...motivo } = registro;
+  const { valido, erros } = validarRegistroDePerda(motivo);
+  if (!valido) {
+    throw new Error(`REGISTRO_INVALIDO: ${Object.values(erros).join(' ')}`);
+  }
+  if (dealIds.length === 0) return { gravadas: 0, barradas: 0 };
+
+  const falhas: string[] = [];
+  let gravadas = 0;
+  for (const dealId of dealIds) {
+    const atualizacao = montarAtualizacao(motivo, notesAtuaisPorId?.[dealId] ?? null);
+
+    const { data, error } = await supabase
+      .from('sales')
+      .update(atualizacao)
+      .eq('id', dealId)
+      .select('id');
+
+    if (error) {
+      // Erro de banco sobe como veio (é falha de infraestrutura, não de permissão).
+      if (gravadas === 0) throw error;
+      falhas.push(dealId);
+    } else if (!data || data.length === 0) {
+      falhas.push(dealId);
+    } else {
+      gravadas += 1;
+    }
+  }
+  // A RLS filtra linhas sem devolver erro: o que sobrou em `falhas` é o que
+  // não foi gravado (normalmente venda de outro vendedor).
+  if (gravadas === 0 && falhas.length > 0) throw new Error('SEM_PERMISSAO');
+  return { gravadas, barradas: falhas.length };
+}
+
 export function useRegistrarPerda() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ dealId, notesAtuais, ...registro }: EntradaDoRegistro) => {
-      const { valido, erros } = validarRegistroDePerda(registro);
-      if (!valido) {
-        throw new Error(`REGISTRO_INVALIDO: ${Object.values(erros).join(' ')}`);
-      }
-
-      const atualizacao = montarAtualizacao(registro, notesAtuais);
-
-      const { data, error } = await supabase
-        .from('sales')
-        .update(atualizacao)
-        .eq('id', dealId)
-        .select('id');
-
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('SEM_PERMISSAO');
-      }
-      return atualizacao;
-    },
+    mutationFn: ({ dealId, notesAtuais, ...motivo }: EntradaDoRegistro) =>
+      registrarPerdaEm({
+        ...motivo,
+        dealIds: [dealId],
+        notesAtuaisPorId: { [dealId]: notesAtuais ?? null },
+      }),
     onSuccess: () => {
       // As telas de win/loss passam a ter o que mostrar; invalidar o que lê venda.
       queryClient.invalidateQueries({ queryKey: ['pipeline-deals'] });

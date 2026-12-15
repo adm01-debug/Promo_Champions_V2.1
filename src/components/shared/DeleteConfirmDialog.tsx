@@ -17,6 +17,11 @@ interface DeleteConfirmDialogProps {
   title: string;
   description: string;
   isDeleting?: boolean;
+  /** Rotulo do botao de confirmacao (padrao: Excluir). */
+  confirmLabel?: string;
+  pendingLabel?: string;
+  /** false = acao nao destrutiva (ex.: arquivar). */
+  destructive?: boolean;
 }
 
 export const DeleteConfirmDialog = ({
@@ -26,12 +31,17 @@ export const DeleteConfirmDialog = ({
   title,
   description,
   isDeleting = false,
+  confirmLabel = 'Excluir',
+  pendingLabel = 'Excluindo...',
+  destructive = true,
 }: DeleteConfirmDialogProps) => {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="glass border-border/50">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-section-title text-destructive">
+          <AlertDialogTitle
+            className={`text-section-title ${destructive ? 'text-destructive' : ''}`}
+          >
             {title}
           </AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -41,15 +51,19 @@ export const DeleteConfirmDialog = ({
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isDeleting}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            className={
+              destructive
+                ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                : 'bg-primary text-primary-foreground hover:bg-primary/90'
+            }
           >
             {isDeleting ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Excluindo...
+                {pendingLabel}
               </>
             ) : (
-              'Excluir'
+              confirmLabel
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

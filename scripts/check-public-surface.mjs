@@ -136,6 +136,7 @@ export function toDeployedMap(list) {
 export function compareSurface(declared, deployed) {
   const divergentes = [];
   const naoDeclaradas = [];
+  const naoPublicadasAbertas = [];
   const naoPublicadas = [];
   for (const [slug, want] of declared) {
     if (!deployed.has(slug)) {
@@ -145,13 +146,19 @@ export function compareSurface(declared, deployed) {
     const real = deployed.get(slug);
     if (real !== want) divergentes.push({ slug, declarado: want, real });
   }
-  for (const slug of deployed.keys()) {
-    if (!declared.has(slug)) naoDeclaradas.push(slug);
+  for (const [slug, exigeJwt] of deployed) {
+    if (declared.has(slug)) continue;
+    // Publicada com verify_jwt=true é o default do CLI (ausente = true): o
+    // config.toml não precisaria declarar. Acusar isso como erro gerava ~150
+    // ::error:: numa superfície 100% coerente e escondia o caso real (D094).
+    if (exigeJwt !== false) continue;
+    naoDeclaradas.push(slug);
+    naoPublicadasAbertas.push(slug);
   }
   divergentes.sort((a, b) => a.slug.localeCompare(b.slug));
   naoDeclaradas.sort();
   naoPublicadas.sort();
-  return { divergentes, naoDeclaradas, naoPublicadas };
+  return { divergentes, naoDeclaradas, naoPublicadas, naoPublicadasAbertas };
 }
 
 async function measure(baseUrl, slugs, { timeoutMs = 15000, concurrency = 10 } = {}) {
@@ -200,7 +207,11 @@ function main(argv) {
       const msg = `${d.slug}: config.toml diz verify_jwt=${d.declarado}, snapshot tem ${d.real}`;
       console.log(warnOnly ? `::warning::${msg}` : `::error::${msg}`);
     }
-    for (const slug of naoDeclaradas) console.log(`::error::${slug}: publicada sem bloco em supabase/config.toml`);
+    for (const slug of naoDeclaradas) {
+      console.log(
+        `::error::${slug}: publicada com verify_jwt=false sem bloco em supabase/config.toml (endpoint aberto sem declaração)`,
+      );
+    }
     const total = divergentes.length + naoDeclaradas.length;
     if (total === 0) console.log('Superficie publica coerente com supabase/config.toml.');
     else if (!warnOnly) process.exitCode = 1;

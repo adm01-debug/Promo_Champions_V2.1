@@ -1363,6 +1363,15 @@ export type Database = {
           id?: string
           justification?: string | null
           original_value?: number | null
+          quote_id?: string | null
+          percentual_pedido?: number | null
+          percentual_concedido?: number | null
+          alcada_percentual?: number | null
+          alcada_origem?: string | null
+          custo_total?: number | null
+          margem_valor?: number | null
+          margem_percentual?: number | null
+          abaixo_de_2x_custo?: boolean | null
           requested_value: number
           requester_id: string
           resolved_at?: string | null
@@ -1380,6 +1389,15 @@ export type Database = {
           id?: string
           justification?: string | null
           original_value?: number | null
+          quote_id?: string | null
+          percentual_pedido?: number | null
+          percentual_concedido?: number | null
+          alcada_percentual?: number | null
+          alcada_origem?: string | null
+          custo_total?: number | null
+          margem_valor?: number | null
+          margem_percentual?: number | null
+          abaixo_de_2x_custo?: boolean | null
           requested_value?: number
           requester_id?: string
           resolved_at?: string | null
@@ -1400,6 +1418,19 @@ export type Database = {
             columns: ["deal_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_requests_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },          {
+            foreignKeyName: "approval_requests_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "approval_workflows"
             referencedColumns: ["id"]
           },
           {
@@ -2456,6 +2487,9 @@ export type Database = {
       }
       cadence_steps: {
         Row: {
+          ancora: string
+          dias_uteis: number | null
+          horas_uteis: number | null
           action_type: string
           cadence_id: string
           created_at: string
@@ -2474,6 +2508,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ancora?: string
+          dias_uteis?: number | null
+          horas_uteis?: number | null
           action_type: string
           cadence_id: string
           created_at?: string
@@ -2491,6 +2528,9 @@ export type Database = {
           title: string
         }
         Update: {
+          ancora?: string
+          dias_uteis?: number | null
+          horas_uteis?: number | null
           action_type?: string
           cadence_id?: string
           created_at?: string
@@ -2581,34 +2621,115 @@ export type Database = {
           },
         ]
       }
+      cadence_versions: {
+        Row: {
+          cadence_id: string
+          change_kind: string
+          changed_by: string | null
+          changed_by_name: string | null
+          created_at: string
+          id: string
+          snapshot: Json
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          cadence_id: string
+          change_kind: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          id?: string
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          cadence_id?: string
+          change_kind?: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          id?: string
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cadence_versions_cadence_id_fkey"
+            columns: ["cadence_id"]
+            isOneToOne: false
+            referencedRelation: "cadences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cadences: {
         Row: {
+          arquivada_em: string | null
+          arquivada_motivo: string | null
+          arquivada_por: string | null
+          allowed_end: string
+          allowed_start: string
+          allowed_weekdays: number[]
           cadence_type: Database["public"]["Enums"]["cadence_type"]
           created_at: string
           description: string | null
           id: string
           is_active: boolean
           name: string
+          origem_id: string | null
+          stop_on_lost: boolean
+          stop_on_reply: boolean
+          stop_on_unsubscribe: boolean
+          stop_on_won: boolean
+          timezone: string
           updated_at: string
+          version: number
         }
         ComputedFields: never
         Insert: {
+          arquivada_em?: string | null
+          arquivada_motivo?: string | null
+          arquivada_por?: string | null
+          allowed_end?: string
+          allowed_start?: string
+          allowed_weekdays?: number[]
           cadence_type?: Database["public"]["Enums"]["cadence_type"]
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
           name: string
+          origem_id?: string | null
+          stop_on_lost?: boolean
+          stop_on_reply?: boolean
+          stop_on_unsubscribe?: boolean
+          stop_on_won?: boolean
+          timezone?: string
           updated_at?: string
+          version?: number
         }
         Update: {
+          arquivada_em?: string | null
+          arquivada_motivo?: string | null
+          arquivada_por?: string | null
+          allowed_end?: string
+          allowed_start?: string
+          allowed_weekdays?: number[]
           cadence_type?: Database["public"]["Enums"]["cadence_type"]
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
           name?: string
+          origem_id?: string | null
+          stop_on_lost?: boolean
+          stop_on_reply?: boolean
+          stop_on_unsubscribe?: boolean
+          stop_on_won?: boolean
+          timezone?: string
           updated_at?: string
+          version?: number
         }
         Relationships: []
       }
@@ -4375,6 +4496,299 @@ export type Database = {
           },
         ]
       }
+      comercial_alcada_desconto: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          motivo?: string | null
+          percentual: number
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          motivo?: string | null
+          percentual?: number
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comercial_alcada_desconto_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "salespeople"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comercial_alcada_desconto_historico: {
+        Row: {
+          acao: string
+          alcada_id: string
+          ator_id: string | null
+          id: string
+          motivo: string | null
+          percentual: number | null
+          percentual_anterior: number | null
+          registrado_em: string
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          alcada_id: string
+          ator_id?: string | null
+          id?: string
+          motivo?: string | null
+          percentual?: number | null
+          percentual_anterior?: number | null
+          registrado_em?: string
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Update: {
+          acao?: string
+          alcada_id?: string
+          ator_id?: string | null
+          id?: string
+          motivo?: string | null
+          percentual?: number | null
+          percentual_anterior?: number | null
+          registrado_em?: string
+          salesperson_id?: string | null
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Relationships: []
+
+      }
+      comercial_excecao: {
+        Row: {
+          created_at: string
+          decidido_em: string | null
+          decidido_por: string | null
+          decisao: string | null
+          id: string
+          motivo: string
+          observacao: string | null
+          referencia_id: string | null
+          solicitado_por: string | null
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao?: string | null
+          id?: string
+          motivo: string
+          observacao?: string | null
+          referencia_id?: string | null
+          solicitado_por?: string | null
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao?: string | null
+          id?: string
+          motivo?: string
+          observacao?: string | null
+          referencia_id?: string | null
+          solicitado_por?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
+      comercial_periodo_pico: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          fim: string
+          folga_dias: number
+          id: string
+          inicio: string
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          fim: string
+          folga_dias?: number
+          id?: string
+          inicio: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          fim?: string
+          folga_dias?: number
+          id?: string
+          inicio?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      comercial_politica: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          nome: string
+          situacao: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nome: string
+          situacao?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nome?: string
+          situacao?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      comercial_politica_avaliacao: {
+        Row: {
+          created_at: string
+          fatos: Json
+          id: string
+          referencia_id: string | null
+          regra_indice: number | null
+          resultado: Json
+          solicitado_por: string | null
+          tipo: string
+          versao_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          fatos: Json
+          id?: string
+          referencia_id?: string | null
+          regra_indice?: number | null
+          resultado: Json
+          solicitado_por?: string | null
+          tipo: string
+          versao_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          fatos?: Json
+          id?: string
+          referencia_id?: string | null
+          regra_indice?: number | null
+          resultado?: Json
+          solicitado_por?: string | null
+          tipo?: string
+          versao_id?: string | null
+        }
+        Relationships: []
+      }
+      comercial_politica_versao: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          numero: number
+          politica_id: string
+          publicada_em: string | null
+          publicada_por: string | null
+          regras: Json
+          situacao: string
+          tipo: string
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          numero: number
+          politica_id: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          regras?: Json
+          situacao?: string
+          tipo: string
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          numero?: number
+          politica_id?: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          regras?: Json
+          situacao?: string
+          tipo?: string
+          vigencia_fim?: string | null
+          vigencia_inicio?: string | null
+        }
+        Relationships: []
+      }
+      calendario_feriado: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          nome: string
+          origem: string
+          uf: string | null
+        }
+        Insert: {
+          created_at?: string
+          data: string
+          id?: string
+          nome: string
+          origem?: string
+          uf?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          nome?: string
+          origem?: string
+          uf?: string | null
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           activated_at: string | null
@@ -4905,6 +5319,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      comercial_dia_nao_util: {
+        Row: {
+          criado_em: string
+          data: string
+          motivo: string
+          origem: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          data: string
+          motivo?: string
+          origem?: string
+        }
+        Update: {
+          criado_em?: string
+          data?: string
+          motivo?: string
+          origem?: string
+        }
+        Relationships: []
       }
       commercial_approval_requests: {
         Row: {
@@ -12086,6 +12522,10 @@ export type Database = {
           metadata: Json | null
           notes: string | null
           order_number: string
+          prazo_avaliacao_id: string | null
+          prazo_prometido: string | null
+          inicio_contagem: string | null
+          prioridade_producao: string | null
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
@@ -12109,6 +12549,10 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number: string
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          inicio_contagem?: string | null
+          prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
@@ -12131,6 +12575,10 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number?: string
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          inicio_contagem?: string | null
+          prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
@@ -14568,8 +15016,8 @@ export type Database = {
         Insert: {
           actor_user_id?: string | null
           created_at?: string
-          error_code?: string | null
-          error_message?: string | null
+          error_code: string | null
+          error_message: string | null
           id?: string
           idempotent?: boolean
           latency_ms?: number | null
@@ -14586,8 +15034,8 @@ export type Database = {
         Update: {
           actor_user_id?: string | null
           created_at?: string
-          error_code?: string | null
-          error_message?: string | null
+          error_code: string | null
+          error_message: string | null
           id?: string
           idempotent?: boolean
           latency_ms?: number | null
@@ -14886,6 +15334,7 @@ export type Database = {
       }
       quotes: {
         Row: {
+          cadencia_id: string | null
           approval_channel: string | null
           approval_evidence_id: string | null
           approved_at: string | null
@@ -25443,6 +25892,142 @@ export type Database = {
           status: string
         }[]
       }
+      comercial_alcada_definir: {
+        Args: {
+          p_motivo?: string
+          p_percentual: number
+          p_salesperson_id?: string
+          p_vigencia_fim?: string
+          p_vigencia_inicio?: string
+        }
+        Returns: {
+          criado_em: string
+          criado_por: string | null
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "comercial_alcada_desconto"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      comercial_alcada_historico: {
+        Args: { p_limite?: number }
+        Returns: {
+          acao: string
+          alcada_id: string
+          ator: string | null
+          id: string
+          motivo: string | null
+          percentual: number | null
+          percentual_anterior: number | null
+          registrado_em: string
+          vendedor: string
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }[]
+      }
+      comercial_alcada_listar: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          criado_em: string
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vendedor: string
+          vigencia_fim: string | null
+          vigencia_inicio: string
+          vigente: boolean
+        }[]
+      }
+      comercial_alcada_vigente: {
+        Args: { p_salesperson_id?: string }
+        Returns: {
+          alcada_id: string | null
+          origem: string
+          percentual: number
+          vigencia_fim: string | null
+          vigencia_inicio: string | null
+        }[]
+      }
+      comercial_desconto_avaliar: {
+        Args: {
+          p_custo_total?: number
+          p_percentual: number
+          p_quote_id: string
+          p_valor_original?: number
+        }
+        Returns: Json
+      }
+      comercial_desconto_avaliar_vendedor: {
+        Args: { p_percentual: number; p_quote_id: string }
+        Returns: Json
+      }
+      comercial_desconto_decidir: {
+        Args: {
+          p_comentario?: string
+          p_decisao: string
+          p_margem_exibida?: number
+          p_percentual_concedido?: number
+          p_request_id: string
+        }
+        Returns: Json
+      }
+      comercial_desconto_fila: {
+        Args: { p_status?: string }
+        Returns: {
+          abaixo_de_2x_custo: boolean | null
+          alcada_origem: string | null
+          alcada_percentual: number | null
+          cliente: string | null
+          custo_total: number | null
+          decidido_em: string | null
+          expira_em: string | null
+          horas_restantes: number | null
+          justificativa: string | null
+          margem_percentual: number | null
+          margem_valor: number | null
+          orcamento: string | null
+          percentual_concedido: number | null
+          percentual_pedido: number | null
+          quote_id: string | null
+          request_id: string
+          solicitado_em: string
+          status: string
+          valor_original: number | null
+          valor_pedido: number | null
+          vendedor: string | null
+        }[]
+      }
+      comercial_desconto_solicitar: {
+        Args: {
+          p_custo_total?: number
+          p_justificativa?: string
+          p_percentual: number
+          p_quote_id: string
+          p_valor_original?: number
+        }
+        Returns: Json
+      }
+      comercial_desconto_workflow_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      comercial_horas_uteis_somar: {
+        Args: { p_base: string; p_horas: number }
+        Returns: string
+      }
+      comercial_orcamento_valor: {
+        Args: { p_quote_id: string }
+        Returns: number
+      }
       complete_agent_run: {
         Args: {
           _error?: string
@@ -26115,6 +26700,118 @@ export type Database = {
           sent: number
           total: number
         }[]
+      }
+      arquivar_cadencia: {
+        Args: { _cadence_id: string; _motivo?: string }
+        Returns: Json
+      }
+      cadencia_toques_agendados: {
+        Args: { _passos: Json; _validade?: string; _envio?: string }
+        Returns: Json
+      }
+      cadencia_toques_do_orcamento: {
+        Args: { _quote_id: string }
+        Returns: Json
+      }
+      comercial_dia_nao_util_importar: {
+        Args: { _dias: Json }
+        Returns: Json
+      }
+      comercial_dia_util_anterior: {
+        Args: { _data: string; _inclui?: boolean }
+        Returns: string
+      }
+      comercial_e_dia_util: {
+        Args: { _data: string }
+        Returns: boolean
+      }
+      comercial_proximo_dia_util: {
+        Args: { _data: string; _inclui?: boolean }
+        Returns: string
+      }
+      comercial_somar_dias_uteis: {
+        Args: { _data: string; _dias: number }
+        Returns: string
+      }
+      comercial_somar_horas_uteis: {
+        Args: { _abre?: string; _fecha?: string; _horas: number; _inicio: string }
+        Returns: string
+      }
+      devolver_cadencia_ao_uso: {
+        Args: { _cadence_id: string }
+        Returns: Json
+      }
+      is_coordenador_comercial: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      pode_aprovar_comercial: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      pode_gerir_cadencias: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
+      cadencias_ativas_para_gifts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      duplicar_cadencia: {
+        Args: { _cadence_id: string; _nome?: string }
+        Returns: string
+      }
+      comercial_politica_nova_versao: {
+        Args: { _politica_id: string }
+        Returns: string
+      }
+      comercial_politica_publicar: {
+        Args: { _versao_id: string }
+        Returns: Json
+      }
+      frete_politica_avaliar: {
+        Args: { _fatos: Json; _referencia_id?: string; _gravar?: boolean }
+        Returns: Json
+      }
+      frete_politica_simular: {
+        Args: { _fatos: Json }
+        Returns: Json
+      }
+      prazo_politica_avaliar: {
+        Args: { _fatos: Json; _referencia_id?: string; _gravar?: boolean }
+        Returns: Json
+      }
+      prazo_politica_simular: {
+        Args: { _fatos: Json }
+        Returns: Json
+      }
+      calendario_feriado_importar: {
+        Args: { _feriados: Json; _origem?: string }
+        Returns: number
+      }
+      eh_dia_util: {
+        Args: { _data: string; _uf?: string }
+        Returns: boolean
+      }
+      dias_uteis_somar: {
+        Args: { _inicio: string; _dias: number; _uf?: string }
+        Returns: string
+      }
+      dias_uteis_subtrair: {
+        Args: { _fim: string; _dias: number; _uf?: string }
+        Returns: string
+      }
+      dias_uteis_entre: {
+        Args: { _de: string; _ate: string; _uf?: string }
+        Returns: number
+      }
+      pedido_prazo_registrar: {
+        Args: { _order_id: string; _avaliacao_id: string }
+        Returns: Json
+      }
+      prazo_pontualidade_painel: {
+        Args: { _dias?: number }
+        Returns: Json
       }
       get_cadence_metrics: {
         Args: { _cadence_id?: string; _days?: number }
@@ -27136,7 +27833,7 @@ export type Database = {
         | "whatsapp"
         | "other"
         | "note"
-      app_role: "admin" | "manager" | "salesperson"
+      app_role: "admin" | "coordenador_comercial" | "manager" | "salesperson"
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -27342,7 +28039,7 @@ export const Constants = {
         "other",
         "note",
       ],
-      app_role: ["admin", "manager", "salesperson"],
+      app_role: ["admin", "coordenador_comercial", "manager", "salesperson"],
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [

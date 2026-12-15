@@ -27,6 +27,10 @@ export function prioridadeOuPadrao(valor: string | null | undefined): Prioridade
 interface PassoComPrazo {
   day_number: number;
   offset_hours?: number | string | null;
+  /** Passo preso ao vencimento da proposta (revisao 2026-12-14). */
+  ancora?: 'depois_do_envio' | 'antes_do_vencimento' | string | null;
+  dias_uteis?: number | null;
+  horas_uteis?: number | string | null;
 }
 
 function horasDoPasso(passo: PassoComPrazo): number | null {
@@ -41,6 +45,19 @@ function formatarHoras(horas: number): string {
 
 /** "+4 h úteis" / "Dia 3"; versão curta "4h" / "D3" para os chips. */
 export function rotuloDoPrazo(passo: PassoComPrazo, curto = false): string {
+  if (passo.ancora === 'antes_do_vencimento') {
+    const dias = passo.dias_uteis ?? passo.day_number;
+    return curto ? `${dias}d antes` : `${dias} dia(s) útil(eis) antes do vencimento`;
+  }
+  const horasNovas =
+    passo.horas_uteis === null || passo.horas_uteis === undefined
+      ? null
+      : Number(passo.horas_uteis);
+  if (horasNovas !== null && Number.isFinite(horasNovas) && horasNovas > 0) {
+    return curto
+      ? `${formatarHoras(horasNovas)}h`
+      : `+${formatarHoras(horasNovas)} h úteis`;
+  }
   const horas = horasDoPasso(passo);
   if (horas !== null)
     return curto ? `${formatarHoras(horas)}h` : `+${formatarHoras(horas)} h úteis`;

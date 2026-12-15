@@ -170,6 +170,28 @@ Deno.serve(
       const webhookUpdateOps: Array<PromiseLike<unknown>> = [];
       const nowIso = new Date().toISOString();
 
+      // D013: a aba "Dominios Liberados" so vale se a entrega a respeitar. O
+      // `is_webhook_host_allowed` bloqueia rede privada E exige o host na
+      // allowlist — com a lista vazia nada sai, como o painel promete.
+      const hostAllowed = new Map<string, boolean>();
+      const allowlistFor = async (url: string): Promise<boolean> => {
+        let host: string;
+        try {
+          host = new URL(url).hostname;
+        } catch {
+          return false;
+        }
+        if (!hostAllowed.has(host)) {
+          const { data, error: allowlistError } = await supabase.rpc(
+            'is_webhook_host_allowed' as never,
+            { p_host: host } as never
+          );
+          // Falha na checagem fecha a porta: webhook nao pode sair sem allowlist.
+          hostAllowed.set(host, !allowlistError && data === true);
+        }
+        return hostAllowed.get(host) === true;
+      };
+
       // Phase 1: sequential HTTP dispatch (each endpoint is independent but ordering is preserved)
       for (const wh of webhooks ?? []) {
         const start = Date.now();
@@ -197,6 +219,8 @@ Deno.serve(
           success = false;
         if (!isSafeWebhookUrl(wh.url)) {
           errMsg = 'webhook_url_not_allowed';
+        } else if (!(await allowlistFor(wh.url))) {
+          errMsg = 'webhook_host_not_allowed';
         } else
           try {
             await withEdgeCircuitBreaker(
