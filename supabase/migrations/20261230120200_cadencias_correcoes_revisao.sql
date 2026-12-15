@@ -22,9 +22,6 @@ LANGUAGE plpgsql
 SET search_path TO 'public', 'pg_temp'
 AS $$
 BEGIN
-  IF current_setting('champions.permite_exclusao_cadencia', true) = 'on' THEN
-    RETURN OLD;
-  END IF;
   RAISE EXCEPTION 'cadencia_nao_se_exclui_arquive'
     USING HINT = 'Use public.arquivar_cadencia(id, motivo): a cadência sai de uso e o histórico é preservado.';
 END;
