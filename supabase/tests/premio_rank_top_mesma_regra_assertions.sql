@@ -22,10 +22,11 @@ BEGIN;
 -- O banco de teste nao tem a coluna sales.total_amount que o trigger de cadencia
 -- le; o alvo aqui e o ranking do premio, nao a cadencia.
 SET LOCAL session_replication_role = replica;
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 
 CREATE OR REPLACE FUNCTION pg_temp.assumir(p_user uuid) RETURNS void AS $f$
 BEGIN
-  PERFORM set_config('role', 'authenticated', true);
   PERFORM set_config('request.jwt.claims',
     json_build_object('sub', p_user, 'role', 'authenticated', 'aud', 'authenticated')::text, true);
 END;
@@ -34,7 +35,6 @@ $f$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION pg_temp.voltar() RETURNS void AS $f$
 BEGIN
   PERFORM set_config('request.jwt.claims', ''::text, true);
-  PERFORM set_config('role', 'postgres', true);
 END;
 $f$ LANGUAGE plpgsql;
 
@@ -89,9 +89,9 @@ BEGIN
     (sp_e, 'D084 Cliente E', 'Produto', 5000, 'completed', v_antes, v_base + interval '4 days');
 
   INSERT INTO public.commission_bonuses
-    (id, name, bonus_kind, bonus_amount, trigger_condition, is_active)
+    (id, name, bonus_type, bonus_kind, bonus_amount, trigger_condition, is_active)
   VALUES
-    (v_bonus, 'D084 Top 2 do mes', 'rank_top', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
+    (v_bonus, 'D084 Top 2 do mes', 'ranking', 'fixed', 100, '{"rank_top": 2}'::jsonb, true);
 
   PERFORM pg_temp.assumir(u_a);
   PERFORM public.award_bonus_if_eligible(v_bonus, 0, 'fixed');
