@@ -5,6 +5,11 @@
 > e a infra de `docs/LGPD.md`. Implementação:
 > `supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql`.
 
+> **Suspenso (regra do dono, 12/2026): nenhuma informação é apagada.** A migration
+> `20261221140000_auditoria_guardada_para_sempre.sql` tira `data-retention-purge-daily` e
+> `enforce-telemetry-retention-daily` da agenda. As janelas abaixo ficam só como histórico:
+> não reagende sem ordem do dono.
+
 ## 1. Decisão: purge vs particionamento
 
 **Decisão: purge periódico em lotes, sem particionamento por ora.**
