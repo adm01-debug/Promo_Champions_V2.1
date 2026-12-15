@@ -169,9 +169,10 @@ export function useUserRoles() {
   const isCloser = salesperson?.role === 'closer';
   const isHybrid = salesperson?.role === 'hybrid';
   const isAdminOrManager = isAdmin || isManager;
-  // Coordenador Comercial gere regra comercial (frete, prazo), nao o resto do admin.
+  // Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada.
   const isCoordenadorComercial = currentUserRole?.role === 'coordenador_comercial';
   const canManageCommercialPolicy = isAdminOrManager || isCoordenadorComercial;
+  const canApproveCommercialDiscount = isAdminOrManager || isCoordenadorComercial;
 
   const hasRole = (role: AppRole) => currentUserRole?.role === role;
 
@@ -195,6 +196,7 @@ export function useUserRoles() {
     isAdminOrManager,
     isCoordenadorComercial,
     canManageCommercialPolicy,
+    canApproveCommercialDiscount,
     hasRole,
     canManageRoles,
     canViewReports,

@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 
 import { formatBRL } from '@/lib/money';
 import { totalizarComissoes } from '@/lib/comissoesTotais';
+import { rotuloProvisao } from '@/lib/comissaoProvisoria';
 const statusBadge: Record<
   CommissionStatus,
   { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
@@ -119,6 +120,16 @@ export default function Comissoes() {
                   >
                     {statusBadge[c.status].label}
                   </Badge>
+                  {rotuloProvisao(c).provisoria && (
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-amber-500 mt-1">
+                      {rotuloProvisao(c).label}
+                    </p>
+                  )}
+                  {rotuloProvisao(c).firme && c.status !== 'paid' && (
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-emerald-500 mt-1">
+                      Firme
+                    </p>
+                  )}
                 </div>
               </div>
             </CardContent>

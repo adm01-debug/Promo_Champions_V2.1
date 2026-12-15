@@ -211,6 +211,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 import { formatBRL } from '@/lib/money';
+import { rotuloProvisao } from '@/lib/comissaoProvisoria';
 const statusBadge: Record<CommissionStatus, { label: string; className: string }> = {
   pending: {
     label: 'Pendente',
@@ -455,6 +456,27 @@ export default function AdminComissoes() {
                               >
                                 {statusBadge[c.status].label}
                               </Badge>
+                              {rotuloProvisao(c).provisoria && (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[9px] font-black uppercase tracking-widest px-2 py-1 border-amber-500/30 text-amber-600"
+                                  title={
+                                    c.confirmada_pelo_sistema
+                                      ? 'Confirmada automaticamente pelo sistema'
+                                      : 'Vira firme automaticamente se o pedido tiver compra ou NF em 15 dias'
+                                  }
+                                >
+                                  {rotuloProvisao(c).label}
+                                </Badge>
+                              )}
+                              {rotuloProvisao(c).firme && c.status !== 'paid' && (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[9px] font-black uppercase tracking-widest px-2 py-1 border-emerald-500/30 text-emerald-600"
+                                >
+                                  Firme
+                                </Badge>
+                              )}
                               {c.needs_review && (
                                 <span
                                   title={
