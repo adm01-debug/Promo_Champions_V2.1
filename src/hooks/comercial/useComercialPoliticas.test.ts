@@ -8,8 +8,7 @@ import { OPERADORES, type PoliticaRegra } from './useComercialPoliticas';
  */
 function escolherRegra(regras: PoliticaRegra[], fatos: Record<string, number | string>) {
   const ordenadas = [...regras].sort((a, b) => a.ordem - b.ordem);
-  for (let i = 0; i < ordenadas.length; i++) {
-    const r = ordenadas[i];
+  for (const [i, r] of ordenadas.entries()) {
     const casa = r.condicoes.every(c => {
       const valor = fatos[c.campo];
       if (valor === undefined) return false;
