@@ -128,6 +128,61 @@ export const CadenceStepRow = React.memo(function CadenceStepRow({
             </Select>
           </div>
         </div>
+        {/* Ancora do prazo: do envio do orcamento ou do vencimento da proposta
+            (motor de toques, revisao 2026-12-14). */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-1">
+            <Label className="text-xs">Conta a partir de</Label>
+            <Select
+              defaultValue={editData.ancora ?? step.ancora ?? 'depois_do_envio'}
+              onValueChange={v =>
+                setEditData(d => ({
+                  ...d,
+                  ancora: v as 'depois_do_envio' | 'antes_do_vencimento',
+                }))
+              }
+            >
+              <SelectTrigger className="h-8 text-sm bg-background/50">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="glass border-border/50">
+                <SelectItem value="depois_do_envio">Do envio</SelectItem>
+                <SelectItem value="antes_do_vencimento">Do vencimento</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Dias úteis</Label>
+            <Input
+              type="number"
+              min={0}
+              defaultValue={editData.dias_uteis ?? step.dias_uteis ?? step.day_number}
+              onChange={e =>
+                setEditData(d => ({
+                  ...d,
+                  dias_uteis: e.target.value === '' ? null : Number(e.target.value),
+                }))
+              }
+              className="h-8 text-sm bg-background/50"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Horas úteis</Label>
+            <Input
+              type="number"
+              min={0}
+              placeholder="opcional"
+              defaultValue={editData.horas_uteis ?? step.horas_uteis ?? ''}
+              onChange={e =>
+                setEditData(d => ({
+                  ...d,
+                  horas_uteis: e.target.value === '' ? null : Number(e.target.value),
+                }))
+              }
+              className="h-8 text-sm bg-background/50"
+            />
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex items-center justify-between p-2 rounded bg-background/40 border border-border/40">
             <div className="space-y-0.5">
