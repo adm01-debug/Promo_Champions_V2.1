@@ -25,6 +25,23 @@ test('acusa TRUNCATE ... CASCADE', () => {
   ]);
 });
 
+test('não acusa hardening: REVOKE TRUNCATE e trigger ON TRUNCATE', () => {
+  assert.deepEqual(
+    findDestructiveWithoutScope(
+      'REVOKE TRUNCATE ON public.sales FROM anon; ' +
+        'CREATE TRIGGER t AFTER TRUNCATE ON public.sales FOR EACH STATEMENT EXECUTE FUNCTION public.f();',
+    ),
+    [],
+  );
+});
+
+test('acusa TRUNCATE mesmo com REVOKE na mesma migration', () => {
+  assert.deepEqual(
+    findDestructiveWithoutScope('REVOKE ALL ON public.sales FROM anon; TRUNCATE public.sales;'),
+    ['TRUNCATE (limpa a tabela inteira, não aceita WHERE)'],
+  );
+});
+
 test('não acusa DROP TABLE nem DROP FUNCTION', () => {
   assert.deepEqual(
     findDestructiveWithoutScope('DROP TABLE public.old_stuff; DROP FUNCTION public.dead_fn();'),

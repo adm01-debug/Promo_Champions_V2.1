@@ -1,6 +1,14 @@
 import { motion } from 'framer-motion';
 
-export const EmojiParticles = ({ x, y, emoji }: { x: number; y: number; emoji: string }) => {
+export const EmojiParticles = ({
+  x,
+  y,
+  emoji,
+}: {
+  x: number;
+  y: number;
+  emoji: string;
+}) => {
   return (
     <div className="fixed pointer-events-none z-9999" style={{ left: x, top: y }}>
       {[...Array(12)].map((_, i) => (

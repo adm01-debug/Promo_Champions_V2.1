@@ -67,6 +67,12 @@ export const ALLOWLIST = {
   // booleano para o IP do proprio chamador; nenhuma escrita.
   // Ver supabase/functions/ip-gate/index.ts
   'ip-gate': 'portao de IP pre-login; devolve so o resultado para o proprio IP',
+  // coletor da CSP Report-Only: quem posta e o proprio navegador, sem sessao, e
+  // um header Authorization mataria a coleta. Corpo limitado a 8 KB, lote de 20
+  // violacoes e agrupamento por fingerprint no RPC — um flood so incrementa
+  // `occurrences`. Ver supabase/functions/csp-report/index.ts (ADR-009).
+  'csp-report':
+    'coletor da CSP enviado pelo navegador sem sessao; corpo limitado e agrupado por fingerprint',
 };
 
 /**

@@ -220,6 +220,14 @@ const ImportExport = () => {
       } else {
         toast.success(`${report.published} cadastrados no Singu com sucesso!`);
       }
+      if (report.mirrorFailed > 0) {
+        const exemplo = report.mirrorFailures[0];
+        toast.warning(
+          `${report.mirrorFailed} cliente(s) entraram no Singu mas nao apareceram na lista de clientes` +
+            (exemplo ? ` (${exemplo.name}: ${exemplo.error ?? 'sem detalhe'})` : ''),
+          { duration: 10000 }
+        );
+      }
     },
     onError: () => toast.error('Erro ao publicar cadastro no Singu'),
   });

@@ -74,6 +74,7 @@ describe('canAccessPath', () => {
     expect(canAccessPath('/ferramentas/bi', nobody)).toBe(false);
     expect(canAccessPath('/assinatura-digital', nobody)).toBe(false);
     expect(canAccessPath('/metas', nobody)).toBe(false);
+    expect(canAccessPath('/deals-esquecidos', nobody)).toBe(false);
   });
 
   it('libera rota de gestor para gestor e para admin', () => {

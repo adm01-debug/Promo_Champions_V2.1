@@ -21,7 +21,8 @@ import { HELLO_URL } from '@/config/external';
 export const normalizarTelefoneHello = (raw?: string | null): string | null => {
   const digitos = (raw ?? '').replace(/\D/g, '');
   if (digitos.length < 10) return null;
-  const semPais = digitos.startsWith('55') && digitos.length > 11 ? digitos.slice(2) : digitos;
+  const semPais =
+    digitos.startsWith('55') && digitos.length > 11 ? digitos.slice(2) : digitos;
   if (semPais.length < 10 || semPais.length > 11) return null;
   return `55${semPais}`;
 };
@@ -35,7 +36,7 @@ export const normalizarTelefoneHello = (raw?: string | null): string | null => {
  */
 export const buildHelloChamadaUrl = (
   telefone: string | null | undefined,
-  opcoes: { ref?: string | null; nome?: string | null } = {},
+  opcoes: { ref?: string | null; nome?: string | null } = {}
 ): string | null => {
   const numero = normalizarTelefoneHello(telefone);
   if (!numero) return null;

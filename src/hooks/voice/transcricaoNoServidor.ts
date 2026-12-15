@@ -34,6 +34,30 @@ export function mensagemDeErroStt(error: unknown): string {
 }
 
 /**
+ * Lê o motivo real de uma resposta não-2xx.
+ *
+ * O `functions-js` devolve `FunctionsHttpError` com a mensagem fixa em inglês
+ * ("Edge Function returned a non-2xx status code"); o motivo que a function
+ * mandou no corpo (`{ error: 'audio_too_large' }`) fica em `error.context`, a
+ * `Response`. Sem ler esse corpo, as mensagens em português nunca apareciam.
+ */
+async function motivoDaResposta(error: unknown): Promise<string | null> {
+  const contexto = (error as { context?: unknown } | null)?.context;
+  if (!contexto || typeof (contexto as Response).json !== 'function') return null;
+  try {
+    const corpo = (await (contexto as Response).json()) as {
+      error?: unknown;
+      message?: unknown;
+    };
+    if (typeof corpo?.error === 'string') return corpo.error;
+    if (typeof corpo?.message === 'string') return corpo.message;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
  * Transcreve no servidor, pela edge function `elevenlabs-stt`
  * (supabase/functions/elevenlabs-stt/index.ts — exige JWT, limita a 30/min e
  * confere a assinatura binária do áudio). É o caminho para navegador sem
@@ -46,7 +70,11 @@ export async function transcreverNoServidor(
   const { data, error } = await supabase.functions.invoke('elevenlabs-stt', {
     body: { audio: base64DeBytes(bytes) },
   });
-  if (error) throw error;
+  if (error) {
+    const motivo = await motivoDaResposta(error);
+    if (motivo) throw new Error(motivo);
+    throw error;
+  }
   const resposta = data as { text?: unknown; error?: unknown } | null;
   if (resposta && typeof resposta.error === 'string') {
     throw new Error(resposta.error);

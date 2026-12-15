@@ -26,8 +26,7 @@ function encadeavel(linhas: Linha[]) {
     limit: () => cadeia,
     single: () => Promise.resolve({ data: linhas[0] ?? null, error: null }),
     maybeSingle: () => Promise.resolve({ data: linhas[0] ?? null, error: null }),
-    then: (ok: unknown, falha: unknown) =>
-      resolvida.then(ok as never, falha as never),
+    then: (ok: unknown, falha: unknown) => resolvida.then(ok as never, falha as never),
   };
   return cadeia;
 }
@@ -93,8 +92,18 @@ describe('agregacao de vendas no banco (etapa 165)', () => {
       p_statuses: ['completed', 'won', 'closed'],
     });
 
-    const ranking = result.current.data as { id: string; totalSales: number; completedSales: number; commission: number }[];
-    expect(ranking[0]).toMatchObject({ id: 'sp1', totalSales: 1500, completedSales: 3, commission: 75 });
+    const ranking = result.current.data as {
+      id: string;
+      totalSales: number;
+      completedSales: number;
+      commission: number;
+    }[];
+    expect(ranking[0]).toMatchObject({
+      id: 'sp1',
+      totalSales: 1500,
+      completedSales: 3,
+      commission: 75,
+    });
     expect(tabelasLidas).not.toContain('sales');
   });
 
@@ -110,7 +119,11 @@ describe('agregacao de vendas no banco (etapa 165)', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(rpcChamadas.some(c => c.fn === 'bi_vendas_ganhas_por_cliente')).toBe(true);
-    const top = result.current.data as { id: string; closedDeals: number; closedValue: number }[];
+    const top = result.current.data as {
+      id: string;
+      closedDeals: number;
+      closedValue: number;
+    }[];
     expect(top[0]).toMatchObject({ id: 'sp1', closedDeals: 3, closedValue: 900 });
     expect(tabelasLidas).not.toContain('sales');
   });

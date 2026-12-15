@@ -15,7 +15,10 @@
 // Sem os secrets a funcao responde 503 e NAO grava nada — falha explicita em
 // vez de recriar o cadastro paralelo silenciosamente.
 
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { getServiceClient } from "../_shared/auth-client.ts";
+import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import {
   getUserClient,
   requireAdmin,
@@ -40,16 +43,10 @@ interface PublishResult {
   ok: boolean;
   status: number;
   error?: string;
+  mirrorError?: string;
 }
 
-function json(req: Request, status: number, payload: unknown): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-  });
-}
-
-function normalize(raw: unknown): IncomingClient | null {
+export function normalize(raw: unknown): IncomingClient | null {
   if (raw === null || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const name = typeof r.name === "string" ? r.name.trim() : "";
@@ -61,6 +58,35 @@ function normalize(raw: unknown): IncomingClient | null {
     return t ? t : null;
   };
   return { name, email: pick("email"), phone: pick("phone"), company: pick("company") };
+}
+
+/**
+ * Espelho local do cadastro em `public.clients`.
+ *
+ * O Singu e a fonte da verdade, mas o CRM deste sistema le `public.clients`
+ * (hook `useClients`, Kanban, mapa) e nao existe sincronizacao Singu->clients
+ * no repo: sem isto, o cliente importado nunca aparece na tela. O insert e
+ * best-effort e NUNCA derruba a publicacao no Singu -- a falha volta em
+ * `mirrorError` para o operador saber que o cadastro existe mas nao aparece aqui.
+ *
+ * Nao usa upsert: violar `ux_clients_email`/`ux_clients_phone` (contra
+ * cadastro inativo ou com normalizacao diferente) tem que virar aviso, nao
+ * erro de lote.
+ */
+export async function mirrorToClients(
+  admin: SupabaseClient,
+  c: IncomingClient,
+): Promise<string | undefined> {
+  const { error } = await admin.from("clients").insert({
+    name: c.name,
+    email: c.email,
+    phone: c.phone,
+    company: c.company,
+    lead_source: "importacao",
+  });
+  if (!error) return undefined;
+  if (error.code === "23505") return "cadastro ja existe no CRM local";
+  return error.message ?? "falha ao espelhar no CRM local";
 }
 
 async function publishOne(
@@ -123,73 +149,115 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
     return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   }
   if (req.method !== "POST") {
-    return json(req, 405, { success: false, error: "method_not_allowed" });
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
+      status: 405,
+      requestId: ctx.requestId,
+    });
   }
 
   let auth: AuthenticatedContext;
   try {
     auth = await getUserClient(req);
   } catch {
-    return json(req, 401, { success: false, error: "unauthorized" });
+    return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
   }
   try {
     await requireAdmin(auth);
   } catch {
-    return json(req, 403, { success: false, error: "forbidden" });
+    return errorEnvelope("FORBIDDEN", "forbidden", { requestId: ctx.requestId });
   }
 
   const baseUrl = (Deno.env.get("SINGU_API_URL") ?? "").replace(/\/+$/, "");
   const apiKey = Deno.env.get("SINGU_API_KEY") ?? "";
   if (!baseUrl || !apiKey) {
     logWithRequestId("warn", "publish-client-to-singu", ctx.requestId, "singu_not_configured");
-    return json(req, 503, {
-      success: false,
-      error: "singu_not_configured",
-      message: "Cadastro oficial de clientes e o Singu. Configure SINGU_API_URL e SINGU_API_KEY.",
-    });
+    return errorEnvelope(
+      "INTERNAL_ERROR",
+      "Cadastro oficial de clientes e o Singu. Configure SINGU_API_URL e SINGU_API_KEY.",
+      { status: 503, requestId: ctx.requestId, details: { error: "singu_not_configured" } },
+    );
   }
 
   let rawBody: unknown;
   try {
     rawBody = await req.json();
   } catch {
-    return json(req, 400, { success: false, error: "invalid_json" });
+    return errorEnvelope("BAD_REQUEST", "invalid_json", { requestId: ctx.requestId });
   }
   const rawList = (rawBody as { records?: unknown })?.records;
   if (!Array.isArray(rawList) || rawList.length === 0) {
-    return json(req, 400, { success: false, error: "records_required" });
+    return errorEnvelope("BAD_REQUEST", "records_required", { requestId: ctx.requestId });
   }
   if (rawList.length > MAX_RECORDS) {
-    return json(req, 400, { success: false, error: "too_many_records", max: MAX_RECORDS });
+    return errorEnvelope("BAD_REQUEST", "too_many_records", {
+      requestId: ctx.requestId,
+      details: { max: MAX_RECORDS },
+    });
   }
 
   const clients = rawList.map(normalize).filter((c): c is IncomingClient => c !== null);
   const skipped = rawList.length - clients.length;
   if (clients.length === 0) {
-    return json(req, 400, { success: false, error: "no_valid_records", skipped });
+    return errorEnvelope("BAD_REQUEST", "no_valid_records", {
+      requestId: ctx.requestId,
+      details: { skipped },
+    });
   }
 
-  const results = await mapWithConcurrency(clients, CONCURRENCY, (c) =>
-    publishOne(baseUrl, apiKey, c)
-  );
+  // clients tem RLS de leitura/escrita por usuario; o espelho roda como
+  // servico porque a RLS da tabela nao distingue admin de vendedor na escrita.
+  const admin = getServiceClient("espelho do cadastro importado em public.clients");
+  const results = await mapWithConcurrency(clients, CONCURRENCY, async (c) => {
+    const r = await publishOne(baseUrl, apiKey, c);
+    // so espelha o que entrou no Singu: o CRM nao pode ter cliente que o
+    // dono do dado (Singu) recusou.
+    if (r.ok) {
+      const mirrorError = await mirrorToClients(admin, c);
+      if (mirrorError) return { ...r, mirrorError };
+    }
+    return r;
+  });
   const failed = results.filter((r) => !r.ok);
+  const semEspelho = results.filter((r) => r.ok && r.mirrorError);
 
   logWithRequestId(
     "info",
     "publish-client-to-singu",
     ctx.requestId,
     "lote_publicado",
-    { publicados: results.length - failed.length, falhas: failed.length, ignorados: skipped },
+    {
+      publicados: results.length - failed.length,
+      falhas: failed.length,
+      ignorados: skipped,
+      sem_espelho_local: semEspelho.length,
+    },
     auth.userId,
   );
 
-  const status = failed.length === 0 ? 200 : failed.length === results.length ? 502 : 207;
-  return json(req, status, {
-    success: failed.length === 0,
-    total: results.length,
-    published: results.length - failed.length,
-    failed: failed.length,
-    skipped,
-    failures: failed.slice(0, 20),
-  });
+  if (results.length > 0 && failed.length === results.length) {
+    return errorEnvelope("UPSTREAM_ERROR", "singu_rejected_all", {
+      requestId: ctx.requestId,
+      details: { total: results.length, failures: failed.slice(0, 20) },
+    });
+  }
+
+  // 207 (Partial Content) nao tem codigo de erro no envelope: o sucesso
+  // parcial vai em `data`, com a lista de falhas.
+  return jsonResponse(
+    {
+      success: failed.length === 0,
+      total: results.length,
+      published: results.length - failed.length,
+      failed: failed.length,
+      skipped,
+      mirrored: results.length - failed.length - semEspelho.length,
+      mirrorFailed: semEspelho.length,
+      failures: failed.slice(0, 20),
+      mirrorFailures: semEspelho.slice(0, 20).map((r) => ({
+        name: r.name,
+        error: r.mirrorError,
+      })),
+    },
+    { status: failed.length === 0 ? 200 : 207, requestId: ctx.requestId },
+  );
 }));

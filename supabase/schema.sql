@@ -7413,7 +7413,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS coaching_opportunities_unique_per_day ON publi
 CREATE UNIQUE INDEX IF NOT EXISTS idx_call_insights_recording ON public.call_insights USING btree (recording_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_deal_stakeholders_unique_name ON public.deal_stakeholders USING btree (sale_id, lower(name));
 CREATE UNIQUE INDEX IF NOT EXISTS idx_race_team_members_car_per_season ON public.race_team_members USING btree (car_id, team_id);
-CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
 CREATE UNIQUE INDEX IF NOT EXISTS prize_wheel_spins_salesperson_request_id_key ON public.prize_wheel_spins USING btree (salesperson_id, request_id) WHERE (request_id IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS race_events_sale_dedup_idx ON public.race_events USING btree (season_id, salesperson_id, event_type, ((metadata ->> 'sale_id'::text)), COALESCE((metadata ->> 'dedup_key'::text), ''::text)) WHERE ((metadata ->> 'sale_id'::text) IS NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS race_powerups_source_sale_dedup_idx ON public.race_powerups USING btree (season_id, salesperson_id, powerup_type, ((effect_data ->> 'source_sale_id'::text))) WHERE ((effect_data ->> 'source_sale_id'::text) IS NOT NULL);
@@ -7445,8 +7444,103 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.w
 CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (451)
 -- ==========================================================
+-- ==========================================================
+-- 7b. FUNCOES, VIEWS E MVS EM ORDEM DE DEPENDENCIA
+--     Views chamam funcoes e ha funcoes com RETURNS SETOF de view; por isso as
+--     duas familias sao emitidas intercaladas. Os corpos sao identicos aos da
+--     producao (pg_get_functiondef / pg_get_viewdef) e o CREATE OR REPLACE
+--     da secao 8 reaplica tudo, garantindo o estado final.
+-- ==========================================================
+CREATE MATERIALIZED VIEW IF NOT EXISTS public.mv_competitive_ranking AS
+WITH monthly_sales AS (
+         SELECT sales.salesperson_id,
+            sum(sales.amount) AS total_sales,
+            count(*) AS deals_count
+           FROM sales
+          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text)) AND (COALESCE(sales.closed_at, sales.updated_at) < ((date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) + '1 mon'::interval)))
+          GROUP BY sales.salesperson_id
+        ), monthly_leads AS (
+         SELECT sales.salesperson_id,
+            count(*) AS leads_count
+           FROM sales
+          WHERE (sales.status <> ALL (ARRAY['completed'::text, 'won'::text, 'closed'::text, 'lost'::text, 'cancelled'::text]))
+          GROUP BY sales.salesperson_id
+        )
+ SELECT s.id,
+    s.name,
+    s.avatar_url,
+    s.role,
+    COALESCE(ms.total_sales, (0)::numeric) AS total_sales,
+    COALESCE(ms.deals_count, (0)::bigint) AS deals_count,
+    COALESCE(ml.leads_count, (0)::bigint) AS leads_count,
+    rank() OVER (ORDER BY COALESCE(ms.total_sales, (0)::numeric) DESC, COALESCE(ms.deals_count, (0)::bigint) DESC) AS rank
+   FROM ((salespeople s
+     LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
+     LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
+  WHERE (s.is_active = true);
+CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
+
+CREATE OR REPLACE FUNCTION public.get_app_config_number(p_key text, p_default numeric)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT COALESCE(
+    (SELECT CASE jsonb_typeof(value)
+       WHEN 'number' THEN (value)::numeric
+       ELSE NULLIF(value #>> '{}', '')::numeric
+     END
+     FROM public.app_config WHERE key = p_key),
+    p_default
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_current_salesperson_id()
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_admin_or_manager(_user_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT COALESCE(auth.role(), 'anon') <> 'anon'
+     AND (
+       _user_id = auth.uid()
+       OR auth.role() = 'service_role'
+       OR EXISTS (
+         SELECT 1 FROM public.user_roles
+         WHERE user_id = auth.uid() AND role IN ('admin', 'manager')
+       )
+     )
+     AND EXISTS (
+       SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role IN ('admin', 'manager')
+     )
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_admin_or_manager()
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = auth.uid()
+    AND role IN ('admin', 'manager')
+  );
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -7637,6 +7731,75 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text DEFAULT NULL::text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_enrollment_id uuid;
+  v_salesperson_id uuid;
+  v_prioridade text;
+  v_prioridade_orcamento text;
+  v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
+BEGIN
+  SELECT q.prioridade INTO v_prioridade_orcamento
+  FROM public.quotes q
+  WHERE q.id = _quote_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'enroll_quote_in_cadence: orçamento % não existe', _quote_id
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  -- Do navegador (auth.uid() presente): mesma regra da policy de UPDATE de
+  -- quotes. Gatilho de serviço (sem usuário) passa.
+  IF auth.uid() IS NOT NULL
+     AND NOT public.is_admin_or_manager(auth.uid())
+     AND NOT EXISTS (
+       SELECT 1 FROM public.quotes q
+       WHERE q.id = _quote_id
+         AND q.created_by IS NOT NULL
+         AND q.created_by = public.get_current_salesperson_id()
+     ) THEN
+    RAISE EXCEPTION 'enroll_quote_in_cadence: sem permissão para este orçamento'
+      USING ERRCODE = '42501';
+  END IF;
+
+  v_prioridade := lower(COALESCE(NULLIF(btrim(_prioridade), ''), v_prioridade_orcamento, 'media'));
+  IF v_prioridade NOT IN ('alta', 'media', 'baixa') THEN
+    RAISE EXCEPTION 'enroll_quote_in_cadence: prioridade inválida (%)', _prioridade
+      USING ERRCODE = '22023';
+  END IF;
+
+  SELECT sp.id INTO v_salesperson_id
+  FROM public.quotes q
+  LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by
+  WHERE q.id = _quote_id;
+
+  INSERT INTO public.prospect_cadences (
+    quote_id, cadence_id, salesperson_id, enrollment_source, next_action_date, prioridade
+  ) VALUES (
+    _quote_id, _cadence_id, v_salesperson_id, 'manual', v_hoje, v_prioridade
+  )
+  RETURNING id INTO v_enrollment_id;
+
+  -- Passo em dia: dia 1 = hoje (convenção de sempre). Passo em horas úteis:
+  -- data provisória de hoje e scheduled_at NULL até a edge agendar.
+  INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date)
+  SELECT v_enrollment_id,
+         cs.id,
+         CASE WHEN cs.offset_hours IS NULL THEN v_hoje + (cs.day_number - 1) ELSE v_hoje END
+  FROM public.cadence_steps cs
+  WHERE cs.cadence_id = _cadence_id
+    AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))
+  ORDER BY cs.step_order;
+
+  RETURN v_enrollment_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.auto_enroll_quote_cadence()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -7742,6 +7905,115 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.recompute_engagement_score(_contact_id uuid, _contact_type text)
+ RETURNS numeric
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total_opens INTEGER := 0;
+  v_total_clicks INTEGER := 0;
+  v_total_replies INTEGER := 0;
+  v_raw_score NUMERIC := 0;
+  v_score NUMERIC := 0;
+  v_tier TEXT := 'cold';
+  v_last_signal TIMESTAMPTZ;
+  v_half_life_days NUMERIC := 7;
+BEGIN
+  IF _contact_id IS NULL OR _contact_type NOT IN ('lead','client') THEN
+    RETURN 0;
+  END IF;
+
+  SELECT
+    COALESCE(SUM(opens), 0),
+    COALESCE(SUM(clicks), 0),
+    COALESCE(SUM(replies), 0),
+    MAX(updated_at)
+  INTO v_total_opens, v_total_clicks, v_total_replies, v_last_signal
+  FROM public.contact_send_time_profile
+  WHERE contact_id = _contact_id
+    AND contact_type = _contact_type
+    AND updated_at >= now() - interval '30 days';
+
+  SELECT COALESCE(SUM(
+    (opens * 1 + clicks * 3 + replies * 8) *
+    POWER(0.5, EXTRACT(EPOCH FROM (now() - updated_at)) / (v_half_life_days * 86400))
+  ), 0)
+  INTO v_raw_score
+  FROM public.contact_send_time_profile
+  WHERE contact_id = _contact_id
+    AND contact_type = _contact_type
+    AND updated_at >= now() - interval '30 days';
+
+  v_score := LEAST(100, GREATEST(0, v_raw_score * 2));
+
+  v_tier := CASE
+    WHEN v_score >= 81 THEN 'on_fire'
+    WHEN v_score >= 51 THEN 'hot'
+    WHEN v_score >= 21 THEN 'warm'
+    ELSE 'cold'
+  END;
+
+  INSERT INTO public.contact_engagement_score
+    (contact_id, contact_type, score, tier, total_opens, total_clicks, total_replies, last_signal_at, decay_applied_at, updated_at)
+  VALUES
+    (_contact_id, _contact_type, v_score, v_tier, v_total_opens, v_total_clicks, v_total_replies, v_last_signal, now(), now())
+  ON CONFLICT (contact_id, contact_type) DO UPDATE SET
+    score = EXCLUDED.score,
+    tier = EXCLUDED.tier,
+    total_opens = EXCLUDED.total_opens,
+    total_clicks = EXCLUDED.total_clicks,
+    total_replies = EXCLUDED.total_replies,
+    last_signal_at = EXCLUDED.last_signal_at,
+    decay_applied_at = now(),
+    updated_at = now();
+
+  INSERT INTO public.engagement_score_history (contact_id, contact_type, score, tier, captured_at)
+  VALUES (_contact_id, _contact_type, v_score, v_tier, CURRENT_DATE)
+  ON CONFLICT (contact_id, contact_type, captured_at) DO UPDATE SET
+    score = EXCLUDED.score,
+    tier = EXCLUDED.tier;
+
+  RETURN v_score;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.record_engagement_signal(_contact_id uuid, _contact_type text, _signal text, _occurred_at timestamp with time zone DEFAULT now())
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  h smallint;
+  d smallint;
+BEGIN
+  IF _contact_id IS NULL OR _contact_type NOT IN ('lead', 'client') THEN
+    RETURN;
+  END IF;
+
+  h := EXTRACT(HOUR FROM _occurred_at)::smallint;
+  d := EXTRACT(DOW FROM _occurred_at)::smallint;
+
+  INSERT INTO public.contact_send_time_profile
+    (contact_id, contact_type, hour_of_day, day_of_week, opens, clicks, replies, updated_at)
+  VALUES (
+    _contact_id, _contact_type, h, d,
+    CASE WHEN _signal = 'open' THEN 1 ELSE 0 END,
+    CASE WHEN _signal = 'click' THEN 1 ELSE 0 END,
+    CASE WHEN _signal = 'reply' THEN 1 ELSE 0 END,
+    now()
+  )
+  ON CONFLICT (contact_id, contact_type, hour_of_day, day_of_week)
+  DO UPDATE SET
+    opens = public.contact_send_time_profile.opens + CASE WHEN _signal = 'open' THEN 1 ELSE 0 END,
+    clicks = public.contact_send_time_profile.clicks + CASE WHEN _signal = 'click' THEN 1 ELSE 0 END,
+    replies = public.contact_send_time_profile.replies + CASE WHEN _signal = 'reply' THEN 1 ELSE 0 END,
+    updated_at = now();
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.auto_pause_enrollment(_enrollment_id uuid, _reason text DEFAULT 'reply_detected'::text)
  RETURNS void
  LANGUAGE plpgsql
@@ -7783,6 +8055,71 @@ BEGIN
   END;
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.user_owns_sequence_step(_step_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.sequence_steps st
+    JOIN public.sequences s ON s.id = st.sequence_id
+    WHERE st.id = _step_id
+      AND (s.owner_id = auth.uid() OR public.is_admin_or_manager(auth.uid()))
+  )
+$function$;
+
+CREATE OR REPLACE FUNCTION public.declare_step_winner(_step_id uuid, _variant_label text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE _v record;
+BEGIN
+  IF NOT public.user_owns_sequence_step(_step_id) THEN RAISE EXCEPTION 'Not authorized'; END IF;
+  SELECT * INTO _v FROM public.sequence_step_variants WHERE step_id = _step_id AND label = _variant_label;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Variant not found'; END IF;
+  UPDATE public.sequence_steps SET subject = _v.subject, body = _v.body WHERE id = _step_id;
+  DELETE FROM public.sequence_step_variants WHERE step_id = _step_id;
+  RETURN true;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT COALESCE(auth.role(), 'anon') <> 'anon'
+     AND (
+       _user_id = auth.uid()
+       OR auth.role() = 'service_role'
+       OR EXISTS (
+         SELECT 1 FROM public.user_roles
+         WHERE user_id = auth.uid() AND role IN ('admin', 'manager')
+       )
+     )
+     AND EXISTS (
+       SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role
+     )
+$function$;
+
+CREATE OR REPLACE VIEW public.sequence_variant_performance AS
+ SELECT v.step_id,
+    v.id AS variant_id,
+    v.label,
+    (count(e.id))::integer AS sent,
+    (count(e.replied_at))::integer AS replied,
+        CASE
+            WHEN (count(e.id) > 0) THEN round(((100.0 * (count(e.replied_at))::numeric) / (count(e.id))::numeric), 2)
+            ELSE (0)::numeric
+        END AS reply_rate
+   FROM (sequence_step_variants v
+     LEFT JOIN sequence_step_executions e ON ((e.variant_id = v.id)))
+  GROUP BY v.step_id, v.id, v.label;;
 
 CREATE OR REPLACE FUNCTION private.auto_promote_sequence_winners(_sequence_id uuid)
  RETURNS TABLE(step_id uuid, promoted_label text)
@@ -8213,6 +8550,188 @@ CREATE OR REPLACE FUNCTION private.ensure_single_default_filter()
  SET search_path TO 'public'
 AS $function$ BEGIN IF NEW.is_default = true THEN UPDATE public.saved_filters SET is_default = false WHERE user_id = NEW.user_id AND entity_type = NEW.entity_type AND id != NEW.id AND is_default = true; END IF; RETURN NEW; END; $function$;
 
+CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid, p_category text DEFAULT NULL::text, p_amount numeric DEFAULT 0, p_month date DEFAULT NULL::date)
+ RETURNS TABLE(rule_id uuid, percentage numeric)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  WITH cfg AS (
+    -- Etapa 120: taxa fixada pelo gestor para este vendedor neste mes. `p_month`
+    -- NULL (a UI nao manda data) significa mes corrente. Vale como override.
+    SELECT c.rate
+    FROM public.salesperson_commission_configs c
+    WHERE c.salesperson_id = p_salesperson_id
+      AND c.month = date_trunc('month', COALESCE(p_month, now()))::date
+    LIMIT 1
+  ), regra AS (
+    -- Mesma ordem de 20261013130000: regra do vendedor > match de categoria >
+    -- faixa de valor > prioridade > global. Uma copia a menos no codigo.
+    SELECT r.id, r.percentage
+    FROM public.commission_rules r
+    WHERE r.is_active = true
+      AND (r.salesperson_id = p_salesperson_id OR r.salesperson_id IS NULL)
+      AND (r.category IS NULL OR r.category = p_category)
+      -- Sem COALESCE no valor de proposito: e a mesma expressao do trigger
+      -- original (`NEW.amount >= COALESCE(min_amount, 0)`), entao amount NULL
+      -- continua nao casando faixa nenhuma.
+      AND p_amount >= COALESCE(r.min_amount, 0)
+      AND (r.max_amount IS NULL OR p_amount <= r.max_amount)
+    ORDER BY
+      -- NULLS LAST e obrigatorio: `salesperson_id = p_salesperson_id` devolve NULL
+      -- para regra global, e o DESC do formato antigo punha NULL primeiro.
+      (r.salesperson_id = p_salesperson_id) DESC NULLS LAST,
+      (r.category IS NOT NULL) DESC,
+      r.priority DESC
+    LIMIT 1
+  )
+  SELECT NULL::uuid, cfg.rate FROM cfg
+  UNION ALL
+  SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
+$function$;
+
+CREATE OR REPLACE FUNCTION private.handle_sale_commissions()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_is_activation BOOLEAN;
+    v_sdr_commission NUMERIC := 0;
+    v_closer_commission NUMERIC := 0;
+    v_rule_percentage NUMERIC;
+    v_rule_id UUID;
+    v_sdr_rule_percentage NUMERIC;
+    v_sdr_rule_id UUID;
+    v_target_closer_id UUID;
+    v_review_reason TEXT;
+    v_sdr_review_reason TEXT;
+    v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda';
+BEGIN
+    IF (
+        (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
+        OR
+        (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
+    ) THEN
+        v_target_closer_id := COALESCE(NEW.closer_id, NEW.salesperson_id);
+
+        IF v_target_closer_id IS NULL THEN
+            RETURN NEW;
+        END IF;
+
+        IF NEW.is_first_sale IS NOT NULL THEN
+            v_is_activation := NEW.is_first_sale;
+        ELSE
+            IF NEW.client_id IS NOT NULL THEN
+                v_is_activation := private.check_is_first_activation(NEW.client_id, NEW.id);
+            ELSE
+                v_is_activation := TRUE;
+            END IF;
+        END IF;
+
+        -- Regra do closer: especifica do vendedor > categoria > faixa > global.
+        -- Faixa: amount dentro de [min_amount, max_amount] quando definidos.
+        -- Etapa 042: a resolucao de regra fica numa funcao so (ordem do vendedor >
+        -- categoria > faixa > prioridade > global, com NULLS LAST). A etapa 100
+        -- manteve a sinalizacao abaixo; esta migration reconcilia as duas.
+        -- Etapa 120: a taxa mensal por vendedor (salesperson_commission_configs)
+        -- entra como override dentro da funcao, vencendo as regras genericas.
+        SELECT r.rule_id, r.percentage INTO v_rule_id, v_rule_percentage
+        FROM private.fn_commission_rule_for(
+          v_target_closer_id, NEW.category, NEW.amount,
+          COALESCE(NEW.closed_at, NEW.created_at)::date
+        ) AS r;
+
+        IF v_rule_percentage IS NULL THEN v_rule_percentage := 5.0; END IF;
+
+        -- Etapa 100: sem regra, o percentual de reserva continua sendo pago,
+        -- mas o caso vai sinalizado para o gestor em vez de passar em silencio.
+        IF v_rule_id IS NULL THEN
+            v_review_reason := v_reason_prefix
+                || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
+                || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
+        END IF;
+
+        v_closer_commission := (NEW.amount * v_rule_percentage / 100);
+
+        INSERT INTO public.commissions (
+            sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale,
+            needs_review, review_reason
+        ) VALUES (
+            NEW.id, v_target_closer_id, v_rule_id, NEW.amount, v_rule_percentage, v_closer_commission, 'pending', v_is_activation,
+            v_review_reason IS NOT NULL, v_review_reason
+        )
+        ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
+
+        -- Reabertura + refechamento: recalcula o que ainda nao foi pago nem cancelado.
+        -- `needs_review` so sobe (nunca e limpo por aqui): o flag da etapa 068
+        -- pode ter sido posto por outro motivo e nao cabe a este trigger apaga-lo.
+        UPDATE public.commissions
+           SET rule_id = v_rule_id,
+               base_amount = NEW.amount,
+               percentage = v_rule_percentage,
+               commission_amount = v_closer_commission,
+               is_first_sale = v_is_activation,
+               needs_review = (needs_review OR v_review_reason IS NOT NULL),
+               review_reason = COALESCE(v_review_reason, review_reason)
+         WHERE sale_id = NEW.id
+           AND salesperson_id = v_target_closer_id
+           AND status IN ('pending', 'approved')
+           AND (base_amount IS DISTINCT FROM NEW.amount
+                OR percentage IS DISTINCT FROM v_rule_percentage
+                OR rule_id IS DISTINCT FROM v_rule_id
+                OR is_first_sale IS DISTINCT FROM v_is_activation
+                OR (v_review_reason IS NOT NULL AND needs_review = false));
+
+        -- Comissao do SDR na ativacao: regra resolvida para o SDR, nao a do closer.
+        IF v_is_activation AND NEW.sdr_id IS NOT NULL AND NEW.sdr_id != v_target_closer_id THEN
+            SELECT r.rule_id, r.percentage INTO v_sdr_rule_id, v_sdr_rule_percentage
+            FROM private.fn_commission_rule_for(
+              NEW.sdr_id, NEW.category, NEW.amount,
+              COALESCE(NEW.closed_at, NEW.created_at)::date
+            ) AS r;
+
+            IF v_sdr_rule_percentage IS NULL THEN v_sdr_rule_percentage := 5.0; END IF;
+
+            IF v_sdr_rule_id IS NULL THEN
+                v_sdr_review_reason := v_reason_prefix
+                    || ' para o SDR'
+                    || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
+                    || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
+            END IF;
+
+            v_sdr_commission := (NEW.amount * v_sdr_rule_percentage / 100);
+
+            INSERT INTO public.commissions (
+                sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale,
+                needs_review, review_reason
+            ) VALUES (
+                NEW.id, NEW.sdr_id, v_sdr_rule_id, NEW.amount, v_sdr_rule_percentage, v_sdr_commission, 'pending', TRUE,
+                v_sdr_review_reason IS NOT NULL, v_sdr_review_reason
+            )
+            ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
+
+            UPDATE public.commissions
+               SET rule_id = v_sdr_rule_id,
+                   base_amount = NEW.amount,
+                   percentage = v_sdr_rule_percentage,
+                   commission_amount = v_sdr_commission,
+                   needs_review = (needs_review OR v_sdr_review_reason IS NOT NULL),
+                   review_reason = COALESCE(v_sdr_review_reason, review_reason)
+             WHERE sale_id = NEW.id
+               AND salesperson_id = NEW.sdr_id
+               AND status IN ('pending', 'approved')
+               AND (base_amount IS DISTINCT FROM NEW.amount
+                    OR percentage IS DISTINCT FROM v_sdr_rule_percentage
+                    OR rule_id IS DISTINCT FROM v_sdr_rule_id
+                    OR (v_sdr_review_reason IS NOT NULL AND needs_review = false));
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.flag_commission_for_review()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -8259,46 +8778,6 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid, p_category text DEFAULT NULL::text, p_amount numeric DEFAULT 0, p_month date DEFAULT NULL::date)
- RETURNS TABLE(rule_id uuid, percentage numeric)
- LANGUAGE sql
- STABLE
- SET search_path TO 'public'
-AS $function$
-  WITH cfg AS (
-    -- Etapa 120: taxa fixada pelo gestor para este vendedor neste mes. `p_month`
-    -- NULL (a UI nao manda data) significa mes corrente. Vale como override.
-    SELECT c.rate
-    FROM public.salesperson_commission_configs c
-    WHERE c.salesperson_id = p_salesperson_id
-      AND c.month = date_trunc('month', COALESCE(p_month, now()))::date
-    LIMIT 1
-  ), regra AS (
-    -- Mesma ordem de 20261013130000: regra do vendedor > match de categoria >
-    -- faixa de valor > prioridade > global. Uma copia a menos no codigo.
-    SELECT r.id, r.percentage
-    FROM public.commission_rules r
-    WHERE r.is_active = true
-      AND (r.salesperson_id = p_salesperson_id OR r.salesperson_id IS NULL)
-      AND (r.category IS NULL OR r.category = p_category)
-      -- Sem COALESCE no valor de proposito: e a mesma expressao do trigger
-      -- original (`NEW.amount >= COALESCE(min_amount, 0)`), entao amount NULL
-      -- continua nao casando faixa nenhuma.
-      AND p_amount >= COALESCE(r.min_amount, 0)
-      AND (r.max_amount IS NULL OR p_amount <= r.max_amount)
-    ORDER BY
-      -- NULLS LAST e obrigatorio: `salesperson_id = p_salesperson_id` devolve NULL
-      -- para regra global, e o DESC do formato antigo punha NULL primeiro.
-      (r.salesperson_id = p_salesperson_id) DESC NULLS LAST,
-      (r.category IS NOT NULL) DESC,
-      r.priority DESC
-    LIMIT 1
-  )
-  SELECT NULL::uuid, cfg.rate FROM cfg
-  UNION ALL
-  SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
 $function$;
 
 CREATE OR REPLACE FUNCTION private.guard_activity_soft_delete()
@@ -8478,148 +8957,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION private.handle_sale_commissions()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-    v_is_activation BOOLEAN;
-    v_sdr_commission NUMERIC := 0;
-    v_closer_commission NUMERIC := 0;
-    v_rule_percentage NUMERIC;
-    v_rule_id UUID;
-    v_sdr_rule_percentage NUMERIC;
-    v_sdr_rule_id UUID;
-    v_target_closer_id UUID;
-    v_review_reason TEXT;
-    v_sdr_review_reason TEXT;
-    v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda';
-BEGIN
-    IF (
-        (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
-        OR
-        (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
-    ) THEN
-        v_target_closer_id := COALESCE(NEW.closer_id, NEW.salesperson_id);
-
-        IF v_target_closer_id IS NULL THEN
-            RETURN NEW;
-        END IF;
-
-        IF NEW.is_first_sale IS NOT NULL THEN
-            v_is_activation := NEW.is_first_sale;
-        ELSE
-            IF NEW.client_id IS NOT NULL THEN
-                v_is_activation := private.check_is_first_activation(NEW.client_id, NEW.id);
-            ELSE
-                v_is_activation := TRUE;
-            END IF;
-        END IF;
-
-        -- Regra do closer: especifica do vendedor > categoria > faixa > global.
-        -- Faixa: amount dentro de [min_amount, max_amount] quando definidos.
-        -- Etapa 042: a resolucao de regra fica numa funcao so (ordem do vendedor >
-        -- categoria > faixa > prioridade > global, com NULLS LAST). A etapa 100
-        -- manteve a sinalizacao abaixo; esta migration reconcilia as duas.
-        -- Etapa 120: a taxa mensal por vendedor (salesperson_commission_configs)
-        -- entra como override dentro da funcao, vencendo as regras genericas.
-        SELECT r.rule_id, r.percentage INTO v_rule_id, v_rule_percentage
-        FROM private.fn_commission_rule_for(
-          v_target_closer_id, NEW.category, NEW.amount,
-          COALESCE(NEW.closed_at, NEW.created_at)::date
-        ) AS r;
-
-        IF v_rule_percentage IS NULL THEN v_rule_percentage := 5.0; END IF;
-
-        -- Etapa 100: sem regra, o percentual de reserva continua sendo pago,
-        -- mas o caso vai sinalizado para o gestor em vez de passar em silencio.
-        IF v_rule_id IS NULL THEN
-            v_review_reason := v_reason_prefix
-                || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
-                || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-        END IF;
-
-        v_closer_commission := (NEW.amount * v_rule_percentage / 100);
-
-        INSERT INTO public.commissions (
-            sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale,
-            needs_review, review_reason
-        ) VALUES (
-            NEW.id, v_target_closer_id, v_rule_id, NEW.amount, v_rule_percentage, v_closer_commission, 'pending', v_is_activation,
-            v_review_reason IS NOT NULL, v_review_reason
-        )
-        ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
-
-        -- Reabertura + refechamento: recalcula o que ainda nao foi pago nem cancelado.
-        -- `needs_review` so sobe (nunca e limpo por aqui): o flag da etapa 068
-        -- pode ter sido posto por outro motivo e nao cabe a este trigger apaga-lo.
-        UPDATE public.commissions
-           SET rule_id = v_rule_id,
-               base_amount = NEW.amount,
-               percentage = v_rule_percentage,
-               commission_amount = v_closer_commission,
-               is_first_sale = v_is_activation,
-               needs_review = (needs_review OR v_review_reason IS NOT NULL),
-               review_reason = COALESCE(v_review_reason, review_reason)
-         WHERE sale_id = NEW.id
-           AND salesperson_id = v_target_closer_id
-           AND status IN ('pending', 'approved')
-           AND (base_amount IS DISTINCT FROM NEW.amount
-                OR percentage IS DISTINCT FROM v_rule_percentage
-                OR rule_id IS DISTINCT FROM v_rule_id
-                OR is_first_sale IS DISTINCT FROM v_is_activation
-                OR (v_review_reason IS NOT NULL AND needs_review = false));
-
-        -- Comissao do SDR na ativacao: regra resolvida para o SDR, nao a do closer.
-        IF v_is_activation AND NEW.sdr_id IS NOT NULL AND NEW.sdr_id != v_target_closer_id THEN
-            SELECT r.rule_id, r.percentage INTO v_sdr_rule_id, v_sdr_rule_percentage
-            FROM private.fn_commission_rule_for(
-              NEW.sdr_id, NEW.category, NEW.amount,
-              COALESCE(NEW.closed_at, NEW.created_at)::date
-            ) AS r;
-
-            IF v_sdr_rule_percentage IS NULL THEN v_sdr_rule_percentage := 5.0; END IF;
-
-            IF v_sdr_rule_id IS NULL THEN
-                v_sdr_review_reason := v_reason_prefix
-                    || ' para o SDR'
-                    || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
-                    || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-            END IF;
-
-            v_sdr_commission := (NEW.amount * v_sdr_rule_percentage / 100);
-
-            INSERT INTO public.commissions (
-                sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale,
-                needs_review, review_reason
-            ) VALUES (
-                NEW.id, NEW.sdr_id, v_sdr_rule_id, NEW.amount, v_sdr_rule_percentage, v_sdr_commission, 'pending', TRUE,
-                v_sdr_review_reason IS NOT NULL, v_sdr_review_reason
-            )
-            ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
-
-            UPDATE public.commissions
-               SET rule_id = v_sdr_rule_id,
-                   base_amount = NEW.amount,
-                   percentage = v_sdr_rule_percentage,
-                   commission_amount = v_sdr_commission,
-                   needs_review = (needs_review OR v_sdr_review_reason IS NOT NULL),
-                   review_reason = COALESCE(v_sdr_review_reason, review_reason)
-             WHERE sale_id = NEW.id
-               AND salesperson_id = NEW.sdr_id
-               AND status IN ('pending', 'approved')
-               AND (base_amount IS DISTINCT FROM NEW.amount
-                    OR percentage IS DISTINCT FROM v_sdr_rule_percentage
-                    OR rule_id IS DISTINCT FROM v_sdr_rule_id
-                    OR (v_sdr_review_reason IS NOT NULL AND needs_review = false));
-        END IF;
-    END IF;
-    RETURN NEW;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION private.handle_template_versioning()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -8638,6 +8975,68 @@ BEGIN
         VALUES (NEW.id, NEW.whatsapp_template, next_version, auth.uid());
     END IF;
     RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.sincronizar_territorio(p_territory_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_top_salesperson_id UUID;
+    v_top_revenue NUMERIC;
+    v_top_deals INTEGER;
+    v_current_owner_id UUID;
+BEGIN
+    IF p_territory_id IS NULL THEN
+        RETURN;
+    END IF;
+
+    SELECT salesperson_id, revenue, deals
+      INTO v_top_salesperson_id, v_top_revenue, v_top_deals
+    FROM (
+        SELECT s.salesperson_id,
+               SUM(s.amount) AS revenue,
+               COUNT(*)::INTEGER AS deals
+          FROM public.sales s
+         WHERE s.territory_id = p_territory_id
+           AND s.deal_status = 'completed'::public.deal_status
+           AND s.salesperson_id IS NOT NULL
+         GROUP BY s.salesperson_id
+         ORDER BY revenue DESC
+         LIMIT 1
+    ) sub;
+
+    SELECT current_owner_id INTO v_current_owner_id
+      FROM public.territories
+     WHERE id = p_territory_id;
+
+    UPDATE public.territories
+       SET total_revenue = COALESCE((
+             SELECT SUM(s.amount) FROM public.sales s
+              WHERE s.territory_id = p_territory_id
+                AND s.deal_status = 'completed'::public.deal_status), 0),
+           total_deals = COALESCE((
+             SELECT COUNT(*) FROM public.sales s
+              WHERE s.territory_id = p_territory_id
+                AND s.deal_status = 'completed'::public.deal_status), 0),
+           updated_at = now()
+     WHERE id = p_territory_id;
+
+    IF v_top_salesperson_id IS NOT NULL
+       AND v_top_salesperson_id IS DISTINCT FROM v_current_owner_id THEN
+        UPDATE public.territories
+           SET current_owner_id = v_top_salesperson_id,
+               conquered_at = now()
+         WHERE id = p_territory_id;
+
+        INSERT INTO public.territory_history
+          (territory_id, salesperson_id, revenue_contribution, deals_count, conquered_at)
+        VALUES (p_territory_id, v_top_salesperson_id, COALESCE(v_top_revenue, 0),
+                COALESCE(v_top_deals, 0), now());
+    END IF;
 END;
 $function$;
 
@@ -8726,6 +9125,17 @@ BEGIN
   END IF;
   NEW.updated_at = now();
   RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.start_of_week(date_val date, start_day integer DEFAULT 1)
+ RETURNS date
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    RETURN date_val - (EXTRACT(DOW FROM date_val)::INT - start_day + 7) % 7;
 END;
 $function$;
 
@@ -8942,67 +9352,94 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION private.sincronizar_territorio(p_territory_id uuid)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-    v_top_salesperson_id UUID;
-    v_top_revenue NUMERIC;
-    v_top_deals INTEGER;
-    v_current_owner_id UUID;
-BEGIN
-    IF p_territory_id IS NULL THEN
-        RETURN;
-    END IF;
-
-    SELECT salesperson_id, revenue, deals
-      INTO v_top_salesperson_id, v_top_revenue, v_top_deals
-    FROM (
-        SELECT s.salesperson_id,
-               SUM(s.amount) AS revenue,
-               COUNT(*)::INTEGER AS deals
-          FROM public.sales s
-         WHERE s.territory_id = p_territory_id
-           AND s.deal_status = 'completed'::public.deal_status
-           AND s.salesperson_id IS NOT NULL
-         GROUP BY s.salesperson_id
-         ORDER BY revenue DESC
-         LIMIT 1
-    ) sub;
-
-    SELECT current_owner_id INTO v_current_owner_id
-      FROM public.territories
-     WHERE id = p_territory_id;
-
-    UPDATE public.territories
-       SET total_revenue = COALESCE((
-             SELECT SUM(s.amount) FROM public.sales s
-              WHERE s.territory_id = p_territory_id
-                AND s.deal_status = 'completed'::public.deal_status), 0),
-           total_deals = COALESCE((
-             SELECT COUNT(*) FROM public.sales s
-              WHERE s.territory_id = p_territory_id
-                AND s.deal_status = 'completed'::public.deal_status), 0),
-           updated_at = now()
-     WHERE id = p_territory_id;
-
-    IF v_top_salesperson_id IS NOT NULL
-       AND v_top_salesperson_id IS DISTINCT FROM v_current_owner_id THEN
-        UPDATE public.territories
-           SET current_owner_id = v_top_salesperson_id,
-               conquered_at = now()
-         WHERE id = p_territory_id;
-
-        INSERT INTO public.territory_history
-          (territory_id, salesperson_id, revenue_contribution, deals_count, conquered_at)
-        VALUES (p_territory_id, v_top_salesperson_id, COALESCE(v_top_revenue, 0),
-                COALESCE(v_top_deals, 0), now());
-    END IF;
-END;
-$function$;
+CREATE OR REPLACE VIEW public.race_leaderboard_view AS
+ WITH season_metrics AS (
+         SELECT rs.id AS season_id,
+            rs.role_type,
+            rs.start_date,
+            rs.end_date,
+            rs.goal_amount,
+            rc.id AS car_id,
+            rc.salesperson_id,
+            sp.name AS salesperson_name,
+            sp.avatar_url,
+            rc.car_number,
+            rc.primary_color,
+            rc.secondary_color,
+            rc.car_style,
+            rc.nickname,
+            COALESCE(sum(s.amount) FILTER (WHERE (s.deal_status = 'completed'::deal_status)), (0)::numeric) AS sales_value_raw,
+            (count(s.id) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS deals_count_raw,
+            (count(DISTINCT s.client_name) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS new_clients_raw,
+            ( SELECT (count(*))::numeric AS count
+                   FROM activities a
+                  WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL))) AS activities_raw,
+            ( SELECT (count(*))::numeric AS count
+                   FROM activities a
+                  WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL) AND (a.outcome = ANY (ARRAY['connected'::activity_outcome, 'qualified'::activity_outcome, 'scheduled'::activity_outcome, 'callback'::activity_outcome])))) AS conversations_raw
+           FROM (((race_seasons rs
+             CROSS JOIN race_cars rc)
+             JOIN salespeople sp ON ((sp.id = rc.salesperson_id)))
+             LEFT JOIN sales s ON (((s.salesperson_id = rc.salesperson_id) AND ((s.created_at)::date >= rs.start_date) AND ((s.created_at)::date <= rs.end_date))))
+          WHERE ((rs.status = 'active'::text) AND (((sp.role)::text = rs.role_type) OR ((sp.role)::text = 'hybrid'::text)))
+          GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname
+        ), scored AS (
+         SELECT sm.season_id,
+            sm.role_type,
+            sm.start_date,
+            sm.end_date,
+            sm.goal_amount,
+            sm.car_id,
+            sm.salesperson_id,
+            sm.salesperson_name,
+            sm.avatar_url,
+            sm.car_number,
+            sm.primary_color,
+            sm.secondary_color,
+            sm.car_style,
+            sm.nickname,
+            sm.sales_value_raw,
+            sm.deals_count_raw,
+            sm.new_clients_raw,
+            sm.activities_raw,
+            sm.conversations_raw,
+            COALESCE(( SELECT sum(((
+                        CASE rsr.metric_code
+                            WHEN 'sales_value'::text THEN sm.sales_value_raw
+                            WHEN 'sales_value_originated'::text THEN sm.sales_value_raw
+                            WHEN 'new_clients_activated'::text THEN sm.new_clients_raw
+                            WHEN 'stakeholders_captured'::text THEN sm.new_clients_raw
+                            WHEN 'routine_compliance'::text THEN sm.activities_raw
+                            WHEN 'conversations_initiated'::text THEN sm.conversations_raw
+                            WHEN 'markup_pct'::text THEN (sm.sales_value_raw * 0.3)
+                            ELSE (0)::numeric
+                        END * rsr.points_per_unit) * rsr.weight)) AS sum
+                   FROM race_scoring_rules rsr
+                  WHERE (rsr.season_id = sm.season_id)), sm.sales_value_raw) AS score_raw
+           FROM season_metrics sm
+        )
+ SELECT season_id,
+    car_id,
+    salesperson_id,
+    salesperson_name,
+    avatar_url,
+    car_number,
+    primary_color,
+    secondary_color,
+    car_style,
+    nickname,
+    role_type,
+    sales_value_raw AS total_sales,
+    (deals_count_raw)::bigint AS deals_count,
+    new_clients_raw AS new_clients_count,
+    activities_raw AS activities_count,
+    conversations_raw AS conversations_count,
+    score_raw AS score,
+        CASE
+            WHEN (goal_amount > (0)::numeric) THEN LEAST(1.0, (score_raw / goal_amount))
+            ELSE (0)::numeric
+        END AS progress
+   FROM scored;;
 
 CREATE OR REPLACE FUNCTION private.snapshot_race_daily(_season_id uuid)
  RETURNS integer
@@ -9148,6 +9585,53 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.auto_pause_enrollment(_enrollment_id uuid, _reason text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'private'
+AS $function$
+DECLARE
+  v_sequence_flag boolean;
+  v_enr record;
+BEGIN
+  -- Respeita os toggles da sequência: o caminho do trigger de atividades
+  -- já filtra por eles, e o webhook não pode pausar cadências cujo dono
+  -- desativou o auto-pause para aquele motivo. O registro de engajamento
+  -- NÃO pode ser pulado junto — reply sempre alimenta o score do contato.
+  IF _reason IN ('reply_detected', 'bounce') THEN
+    SELECT CASE _reason
+             WHEN 'reply_detected' THEN s.auto_pause_on_reply
+             ELSE s.auto_pause_on_bounce
+           END
+      INTO v_sequence_flag
+    FROM public.sequence_enrollments se
+    JOIN public.sequences s ON s.id = se.sequence_id
+    WHERE se.id = _enrollment_id;
+
+    IF v_sequence_flag IS NOT NULL AND NOT v_sequence_flag THEN
+      IF _reason = 'reply_detected' THEN
+        SELECT id, contact_id, contact_type INTO v_enr
+        FROM public.sequence_enrollments
+        WHERE id = _enrollment_id;
+        IF v_enr.id IS NOT NULL THEN
+          BEGIN
+            PERFORM public.record_engagement_signal(v_enr.contact_id, v_enr.contact_type, 'reply', now());
+          EXCEPTION WHEN OTHERS THEN NULL;
+          END;
+          BEGIN
+            PERFORM public.recompute_engagement_score(v_enr.contact_id, v_enr.contact_type);
+          EXCEPTION WHEN OTHERS THEN NULL;
+          END;
+        END IF;
+      END IF;
+      RETURN;
+    END IF;
+  END IF;
+
+  PERFORM private.auto_pause_enrollment(_enrollment_id, _reason);
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.trg_activities_auto_pause_sequences()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -9238,30 +9722,6 @@ BEGIN
         PERFORM private.refresh_monthly_sales_summary(to_char(NEW.created_at, 'YYYY-MM'));
         RETURN NEW;
     END IF;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.trigger_update_performance_bets()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-    PERFORM private.update_performance_bet_progress();
-    RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.trigger_update_territories()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-    PERFORM private.update_territory_conquests();
-    RETURN NEW;
 END;
 $function$;
 
@@ -9359,6 +9819,18 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.trigger_update_performance_bets()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    PERFORM private.update_performance_bet_progress();
+    RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.update_territory_conquests()
  RETURNS void
  LANGUAGE plpgsql
@@ -9423,6 +9895,18 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.trigger_update_territories()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    PERFORM private.update_territory_conquests();
+    RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public._revoga_anon_em_ddl()
  RETURNS event_trigger
  LANGUAGE plpgsql
@@ -9461,6 +9945,26 @@ BEGIN
   END LOOP;
 END;
 $function$;
+
+CREATE OR REPLACE VIEW public.activities_active AS
+ SELECT id,
+    sale_id,
+    salesperson_id,
+    activity_type,
+    outcome,
+    notes,
+    duration_minutes,
+    contact_name,
+    created_at,
+    client_id,
+    lead_status,
+    mql_qualified_at,
+    qualification_score,
+    deleted_at,
+    deleted_by,
+    delete_reason
+   FROM activities
+  WHERE (deleted_at IS NULL);;
 
 CREATE OR REPLACE FUNCTION public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer)
  RETURNS boolean
@@ -9547,6 +10051,95 @@ BEGIN
   RETURNING id INTO _id;
 
   RETURN _id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.internal_edge_job_timeout_ms(p_function_name text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE p_function_name
+    WHEN 'semantic-reindex-batch' THEN 120000
+    WHEN 'process-call-recording-ingest' THEN 60000
+    WHEN 'cron-failure-alerter' THEN 60000
+    WHEN 'wal-health-alert' THEN 60000
+    WHEN 'send-alert-notifications' THEN 60000
+    WHEN 'access-denied-alerts' THEN 60000
+    WHEN 'supply-dispatch' THEN 60000
+    WHEN 'credit-dispatch' THEN 60000
+    WHEN 'winloss-webhook-drain' THEN 60000
+    WHEN 'webhook-outbox-drain' THEN 60000
+    ELSE 5000
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer)
+ RETURNS bigint
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'net'
+AS $function$
+DECLARE
+  v_base_url text;
+  v_anon_key text;
+  v_cron_secret text;
+  v_request_id bigint;
+BEGIN
+  SELECT
+    max(s.value) FILTER (WHERE s.key = 'functions_base_url'),
+    max(s.value) FILTER (WHERE s.key = 'anon_key'),
+    max(s.value) FILTER (WHERE s.key = 'coaching_cron_secret')
+  INTO v_base_url, v_anon_key, v_cron_secret
+  FROM public._internal_secrets AS s;
+
+  IF v_base_url IS NULL OR v_anon_key IS NULL OR v_cron_secret IS NULL THEN
+    RAISE EXCEPTION 'internal_edge_job_secrets_missing';
+  END IF;
+  IF v_base_url !~ '^https://[^[:space:]]+$' THEN
+    RAISE EXCEPTION 'internal_edge_job_base_url_must_be_https';
+  END IF;
+
+  SELECT net.http_post(
+    url := rtrim(v_base_url, '/') || '/' || p_function_name,
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'apikey', v_anon_key,
+      'Authorization', 'Bearer ' || v_anon_key,
+      'X-Cron-Secret', v_cron_secret
+    ),
+    body := jsonb_build_object('scheduled_at', now()),
+    timeout_milliseconds := public.internal_edge_job_timeout_ms(p_function_name)
+  )
+  INTO v_request_id;
+
+  INSERT INTO public.edge_retry_events
+    (function_name, operation, attempt, total_attempts, outcome, status_code, error_name, error_message, request_id)
+  VALUES
+    (p_function_name, 'trigger_internal_edge_job', p_attempt, p_max_attempts,
+     'retry', NULL, 'pending', 'aguardando reconciliacao do pg_net', v_request_id::text);
+
+  RETURN v_request_id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.trigger_internal_edge_job(p_function_name text)
+ RETURNS bigint
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'net'
+AS $function$
+BEGIN
+  IF p_function_name IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.internal_edge_job_allowlist AS a
+    WHERE a.function_name = p_function_name
+  ) THEN
+    RAISE EXCEPTION 'internal_edge_job_not_allowed'
+      USING HINT = format('Inclua %L em public.internal_edge_job_allowlist.', p_function_name);
+  END IF;
+
+  RETURN public.post_internal_edge_job(p_function_name, 1, 3);
 END;
 $function$;
 
@@ -9673,6 +10266,8 @@ CREATE OR REPLACE FUNCTION public.admin_reset_query_stats()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+DECLARE
+  v_erro text;
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied' USING ERRCODE = '42501';
@@ -9684,10 +10279,16 @@ BEGIN
     VALUES ('pg_stat_statements_reset', 'completed', now(),
             jsonb_build_object('reset_by', auth.uid()));
   EXCEPTION WHEN OTHERS THEN
+    v_erro := SQLERRM;
     INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
-    VALUES ('pg_stat_statements_reset', 'failed', now(), SQLERRM,
+    VALUES ('pg_stat_statements_reset', 'failed', now(), v_erro,
             jsonb_build_object('reset_by', auth.uid()));
   END;
+
+  -- Fora do bloco: o chamador precisa saber que o reset nao aconteceu.
+  IF v_erro IS NOT NULL THEN
+    RAISE EXCEPTION 'falha ao reiniciar as estatisticas de queries: %', v_erro;
+  END IF;
 END;
 $function$;
 
@@ -9751,6 +10352,23 @@ BEGIN
   ORDER BY pss.total_exec_time DESC
   LIMIT LEAST(GREATEST(_limit, 1), 100);
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.canonical_phone_key(p_phone text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE STRICT
+ SET search_path TO 'public'
+AS $function$
+  SELECT right(
+    CASE
+      -- com DDI 55 e número nacional completo (10-11 dígitos após o DDI):
+      -- remove o DDI para convergir com o mesmo número gravado sem DDI
+      WHEN left(d.digits, 2) = '55' AND length(d.digits) - 2 BETWEEN 10 AND 11
+        THEN substr(d.digits, 3)
+      ELSE d.digits
+    END, 11)
+  FROM (SELECT regexp_replace(p_phone, '\D', '', 'g') AS digits) d;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.anonymize_data_subject(p_subject_email text DEFAULT NULL::text, p_subject_id uuid DEFAULT NULL::uuid, p_phone text DEFAULT NULL::text, p_ip text DEFAULT NULL::text, p_request_id uuid DEFAULT NULL::uuid)
@@ -10466,6 +11084,116 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.jsonb_folhas(p_valor jsonb)
+ RETURNS TABLE(caminho jsonb, chave text, valor text)
+ LANGUAGE plpgsql
+ IMMUTABLE
+AS $function$
+DECLARE
+  v_pendentes jsonb[] := ARRAY[p_valor];
+  v_caminhos  jsonb[] := ARRAY['{}'::jsonb];
+  v_atual     jsonb;
+  v_caminho   jsonb;
+  v_tipo      text;
+  v_k         text;
+  v_v         jsonb;
+  v_idx       int;
+BEGIN
+  WHILE coalesce(array_length(v_pendentes, 1), 0) > 0 LOOP
+    v_atual     := v_pendentes[1];
+    v_caminho   := v_caminhos[1];
+    v_pendentes := v_pendentes[2:];
+    v_caminhos  := v_caminhos[2:];
+
+    IF v_atual IS NULL THEN CONTINUE; END IF;
+    v_tipo := jsonb_typeof(v_atual);
+
+    IF v_tipo = 'object' THEN
+      FOR v_k, v_v IN SELECT key, value FROM jsonb_each(v_atual) LOOP
+        IF jsonb_typeof(v_v) = 'string' THEN
+          caminho := v_caminho || to_jsonb(v_k);
+          chave   := v_k;
+          valor   := v_v #>> '{}';
+          RETURN NEXT;
+        ELSIF jsonb_typeof(v_v) IN ('object', 'array') THEN
+          v_pendentes := v_pendentes || v_v;
+          v_caminhos  := v_caminhos  || (v_caminho || to_jsonb(v_k));
+        END IF;
+      END LOOP;
+    ELSIF v_tipo = 'array' THEN
+      v_idx := 0;
+      FOR v_v IN SELECT value FROM jsonb_array_elements(v_atual) LOOP
+        IF jsonb_typeof(v_v) IN ('object', 'array') THEN
+          v_pendentes := v_pendentes || v_v;
+          v_caminhos  := v_caminhos  || (v_caminho || to_jsonb(v_idx));
+        END IF;
+        v_idx := v_idx + 1;
+      END LOOP;
+    END IF;
+  END LOOP;
+  RETURN;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.jsonb_pii_keys()
+ RETURNS text[]
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  -- Nomes de chave que guardam identificador de titular. Comparação em
+  -- minúsculas e por igualdade exata com o nome normalizado da chave.
+  SELECT ARRAY[
+    'email', 'e_mail', 'mail', 'emailaddress', 'email_address',
+    'phone', 'telefone', 'celular', 'whatsapp', 'mobile', 'phonenumber', 'phone_number',
+    'ip', 'ip_address', 'ipaddress', 'client_ip', 'remote_ip', 'user_ip',
+    'cpf', 'cnpj', 'cpf_cnpj', 'tax_id', 'document', 'documento',
+    'full_name', 'nome', 'name', 'contact_name', 'customer_name', 'client_name',
+    'first_name', 'last_name', 'nome_completo', 'sobrenome'
+  ]::text[];
+$function$;
+
+CREATE OR REPLACE FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ IMMUTABLE
+AS $function$
+DECLARE
+  v_tipo text := jsonb_typeof(p_valor);
+  v_res  jsonb;
+  v_k    text;
+  v_v    jsonb;
+  v_arr  jsonb := '[]'::jsonb;
+BEGIN
+  IF p_valor IS NULL THEN RETURN NULL; END IF;
+
+  IF v_tipo = 'object' THEN
+    v_res := '{}'::jsonb;
+    FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP
+      IF jsonb_typeof(v_v) = 'string'
+         AND lower(v_k) = ANY(p_chaves)
+         AND ((v_v #>> '{}') = ANY(p_alvos)
+              -- Telefone costuma vir formatado; compara tambem so os digitos.
+              OR (regexp_replace(v_v #>> '{}', '\D', '', 'g') <> ''
+                  AND regexp_replace(v_v #>> '{}', '\D', '', 'g') = ANY(p_alvos))) THEN
+        v_res := v_res || jsonb_build_object(v_k, p_nome);
+      ELSE
+        v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome));
+      END IF;
+    END LOOP;
+    RETURN v_res;
+  END IF;
+
+  IF v_tipo = 'array' THEN
+    FOR v_v IN SELECT value FROM jsonb_array_elements(p_valor) LOOP
+      v_arr := v_arr || jsonb_build_array(public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome));
+    END LOOP;
+    RETURN v_arr;
+  END IF;
+
+  RETURN p_valor;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.anonymize_jsonb_pii(p_subject_email text DEFAULT NULL::text, p_subject_id uuid DEFAULT NULL::uuid, p_phone text DEFAULT NULL::text, p_ip text DEFAULT NULL::text, p_dry_run boolean DEFAULT true)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -10818,6 +11546,47 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.audit_scrub(p_data jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  sensitive_exact TEXT[] := ARRAY[
+    'password', 'password_hash', 'hashed_password', 'passphrase',
+    'token', 'access_token', 'refresh_token', 'id_token',
+    'api_key', 'apikey', 'secret', 'client_secret',
+    'mfa_secret', 'totp_secret', 'otp', 'otp_code',
+    'authorization', 'cookie', 'session_id', 'session',
+    'private_key', 'service_role_key', 'anon_key', 'jwt',
+    'credit_card', 'card_number', 'cvv', 'cpf'
+  ];
+  k TEXT;
+  v JSONB;
+  result JSONB := '{}'::jsonb;
+BEGIN
+  IF p_data IS NULL OR jsonb_typeof(p_data) <> 'object' THEN
+    RETURN p_data;
+  END IF;
+
+  FOR k, v IN SELECT key, value FROM jsonb_each(p_data) LOOP
+    IF lower(k) = ANY (sensitive_exact)
+       OR lower(k) LIKE '%\_token' ESCAPE '\'
+       OR lower(k) LIKE '%\_secret' ESCAPE '\'
+       OR lower(k) LIKE '%password%' THEN
+      result := result || jsonb_build_object(k, '[REDACTED]');
+    ELSIF jsonb_typeof(v) = 'object' THEN
+      result := result || jsonb_build_object(k, public.audit_scrub(v));
+    ELSE
+      result := result || jsonb_build_object(k, v);
+    END IF;
+  END LOOP;
+
+  RETURN result;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.audit_log_row_change()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -10875,44 +11644,29 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.audit_scrub(p_data jsonb)
- RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.audit_trigger()
+ RETURNS trigger
  LANGUAGE plpgsql
- IMMUTABLE
+ SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-DECLARE
-  sensitive_exact TEXT[] := ARRAY[
-    'password', 'password_hash', 'hashed_password', 'passphrase',
-    'token', 'access_token', 'refresh_token', 'id_token',
-    'api_key', 'apikey', 'secret', 'client_secret',
-    'mfa_secret', 'totp_secret', 'otp', 'otp_code',
-    'authorization', 'cookie', 'session_id', 'session',
-    'private_key', 'service_role_key', 'anon_key', 'jwt',
-    'credit_card', 'card_number', 'cvv', 'cpf'
-  ];
-  k TEXT;
-  v JSONB;
-  result JSONB := '{}'::jsonb;
 BEGIN
-  IF p_data IS NULL OR jsonb_typeof(p_data) <> 'object' THEN
-    RETURN p_data;
-  END IF;
-
-  FOR k, v IN SELECT key, value FROM jsonb_each(p_data) LOOP
-    IF lower(k) = ANY (sensitive_exact)
-       OR lower(k) LIKE '%\_token' ESCAPE '\'
-       OR lower(k) LIKE '%\_secret' ESCAPE '\'
-       OR lower(k) LIKE '%password%' THEN
-      result := result || jsonb_build_object(k, '[REDACTED]');
-    ELSIF jsonb_typeof(v) = 'object' THEN
-      result := result || jsonb_build_object(k, public.audit_scrub(v));
-    ELSE
-      result := result || jsonb_build_object(k, v);
-    END IF;
-  END LOOP;
-
-  RETURN result;
+  INSERT INTO audit_log (
+    user_id,
+    action,
+    table_name,
+    record_id,
+    old_values,
+    new_values
+  ) VALUES (
+    auth.uid(),
+    TG_OP,
+    TG_TABLE_NAME,
+    COALESCE(NEW.id, OLD.id),
+    CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE NULL END,
+    CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN to_jsonb(NEW) ELSE NULL END
+  );
+  RETURN COALESCE(NEW, OLD);
 END;
 $function$;
 
@@ -10956,32 +11710,6 @@ BEGIN
   END IF;
 
   RETURN NULL;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.audit_trigger()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-  INSERT INTO audit_log (
-    user_id,
-    action,
-    table_name,
-    record_id,
-    old_values,
-    new_values
-  ) VALUES (
-    auth.uid(),
-    TG_OP,
-    TG_TABLE_NAME,
-    COALESCE(NEW.id, OLD.id),
-    CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE NULL END,
-    CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN to_jsonb(NEW) ELSE NULL END
-  );
-  RETURN COALESCE(NEW, OLD);
 END;
 $function$;
 
@@ -11295,53 +12023,6 @@ BEGIN
         );
     END IF;
     RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.auto_pause_enrollment(_enrollment_id uuid, _reason text)
- RETURNS void
- LANGUAGE plpgsql
- SET search_path TO 'public', 'private'
-AS $function$
-DECLARE
-  v_sequence_flag boolean;
-  v_enr record;
-BEGIN
-  -- Respeita os toggles da sequência: o caminho do trigger de atividades
-  -- já filtra por eles, e o webhook não pode pausar cadências cujo dono
-  -- desativou o auto-pause para aquele motivo. O registro de engajamento
-  -- NÃO pode ser pulado junto — reply sempre alimenta o score do contato.
-  IF _reason IN ('reply_detected', 'bounce') THEN
-    SELECT CASE _reason
-             WHEN 'reply_detected' THEN s.auto_pause_on_reply
-             ELSE s.auto_pause_on_bounce
-           END
-      INTO v_sequence_flag
-    FROM public.sequence_enrollments se
-    JOIN public.sequences s ON s.id = se.sequence_id
-    WHERE se.id = _enrollment_id;
-
-    IF v_sequence_flag IS NOT NULL AND NOT v_sequence_flag THEN
-      IF _reason = 'reply_detected' THEN
-        SELECT id, contact_id, contact_type INTO v_enr
-        FROM public.sequence_enrollments
-        WHERE id = _enrollment_id;
-        IF v_enr.id IS NOT NULL THEN
-          BEGIN
-            PERFORM public.record_engagement_signal(v_enr.contact_id, v_enr.contact_type, 'reply', now());
-          EXCEPTION WHEN OTHERS THEN NULL;
-          END;
-          BEGIN
-            PERFORM public.recompute_engagement_score(v_enr.contact_id, v_enr.contact_type);
-          EXCEPTION WHEN OTHERS THEN NULL;
-          END;
-        END IF;
-      END IF;
-      RETURN;
-    END IF;
-  END IF;
-
-  PERFORM private.auto_pause_enrollment(_enrollment_id, _reason);
 END;
 $function$;
 
@@ -11730,6 +12411,74 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.bi_abc_janelas AS
+ WITH ganhas AS (
+         SELECT s.amount,
+            COALESCE((s.client_id)::text,
+                CASE
+                    WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name)
+                    ELSE NULL::text
+                END) AS cliente_key,
+            s.client_name,
+            s.created_at
+           FROM sales s
+          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
+        ), janelas AS (
+         SELECT 'recente'::text AS janela,
+            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio,
+            (max(ganhas.created_at) + '00:00:00.001'::interval) AS fim
+           FROM ganhas
+         HAVING (max(ganhas.created_at) IS NOT NULL)
+        UNION ALL
+         SELECT 'anterior'::text AS text,
+            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '730 days'::interval),
+            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval)
+           FROM ganhas
+         HAVING (max(ganhas.created_at) IS NOT NULL)
+        )
+ SELECT j.janela,
+    g.cliente_key AS rotulo,
+    sum(COALESCE(g.amount, (0)::numeric)) AS receita,
+    count(*) AS vendas,
+    max(g.created_at) AS ultima_venda,
+    min(j.fim) FILTER (WHERE (j.janela = 'recente'::text)) AS ancora
+   FROM (janelas j
+     JOIN ganhas g ON (((g.created_at >= j.inicio) AND (g.created_at < j.fim))))
+  WHERE (g.cliente_key IS NOT NULL)
+  GROUP BY j.janela, g.cliente_key;;
+
+CREATE OR REPLACE VIEW public.bi_abc_vendas AS
+ WITH ganhas AS (
+         SELECT s.amount,
+            s.product_name,
+            COALESCE((s.client_id)::text,
+                CASE
+                    WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name)
+                    ELSE NULL::text
+                END) AS cliente_key,
+            s.client_name,
+            s.created_at
+           FROM sales s
+          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
+        )
+ SELECT 'produto'::text AS eixo,
+    ganhas.product_name AS rotulo,
+    sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita,
+    count(*) AS vendas,
+    max(ganhas.created_at) AS ultima_venda
+   FROM ganhas
+  WHERE (ganhas.product_name IS NOT NULL)
+  GROUP BY ganhas.product_name
+UNION ALL
+ SELECT 'cliente'::text AS eixo,
+    ganhas.cliente_key AS rotulo,
+    sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita,
+    count(*) AS vendas,
+    max(ganhas.created_at) AS ultima_venda
+   FROM ganhas
+  WHERE (ganhas.cliente_key IS NOT NULL)
+  GROUP BY ganhas.cliente_key;;
+
 CREATE OR REPLACE FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(dia date, total bigint, calls bigint, emails bigint, meetings bigint)
  LANGUAGE sql
@@ -11775,6 +12524,76 @@ AS $function$
     AND a.created_at >= p_desde
     AND a.created_at <= p_ate
   GROUP BY a.salesperson_id
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer DEFAULT 180)
+ RETURNS TABLE(metric_name text, industry_avg numeric, unit text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  WITH parametros AS (
+    SELECT
+      now() - make_interval(days => GREATEST(COALESCE(_days, 180), 1)) AS inicio,
+      GREATEST(COALESCE(_days, 180), 1) / 30.0 AS meses
+  ),
+  empresas AS (
+    SELECT DISTINCT id FROM unnest(COALESCE(_company_ids, '{}'::uuid[])) AS id
+    WHERE id IS NOT NULL
+  ),
+  volume_por_cliente AS (
+    SELECT q.client_id, SUM(qi.quantity)::numeric AS unidades
+    FROM public.quotes q
+    JOIN public.quote_items qi ON qi.quote_id = q.id
+    JOIN empresas e ON e.id = q.client_id
+    CROSS JOIN parametros p
+    WHERE q.created_at >= p.inicio
+      AND q.deleted_at IS NULL
+    GROUP BY q.client_id
+  ),
+  conversao AS (
+    SELECT
+      COUNT(*) FILTER (WHERE q.sale_id IS NOT NULL)::numeric
+        * 100 / NULLIF(COUNT(*), 0) AS pct
+    FROM public.quotes q
+    JOIN empresas e ON e.id = q.client_id
+    CROSS JOIN parametros p
+    WHERE q.created_at >= p.inicio
+      AND q.deleted_at IS NULL
+  ),
+  pedidos_por_cliente AS (
+    SELECT o.client_id, COUNT(*)::numeric / (SELECT meses FROM parametros) AS por_mes
+    FROM public.orders o
+    JOIN empresas e ON e.id = o.client_id
+    CROSS JOIN parametros p
+    WHERE o.created_at >= p.inicio
+    GROUP BY o.client_id
+  ),
+  satisfacao AS (
+    SELECT AVG(n.score)::numeric AS media
+    FROM public.nps_surveys n
+    JOIN public.sales s ON s.id = n.sale_id
+    JOIN empresas e ON e.id = s.client_id
+    CROSS JOIN parametros p
+    WHERE n.score IS NOT NULL
+      AND COALESCE(n.responded_at, n.created_at) >= p.inicio
+  )
+  SELECT m.metric_name, round(m.valor, 2) AS industry_avg, m.unit
+  FROM (
+    SELECT 'Volume'::text      AS metric_name,
+           (SELECT AVG(unidades) FROM volume_por_cliente) AS valor,
+           'un'::text          AS unit,
+           1                   AS ordem
+    UNION ALL
+    SELECT 'Conversão'::text, (SELECT pct FROM conversao), '%'::text, 2
+    UNION ALL
+    SELECT 'Frequência'::text, (SELECT AVG(por_mes) FROM pedidos_por_cliente),
+           'ped/mês'::text, 3
+    UNION ALL
+    SELECT 'Satisfação'::text, (SELECT media FROM satisfacao), 'NPS 0-10'::text, 4
+  ) m
+  WHERE m.valor IS NOT NULL
+  ORDER BY m.ordem;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.bi_benchmark_do_ramo(p_ramo text, p_cliente uuid, p_days integer DEFAULT 180, p_minimo integer DEFAULT 3)
@@ -11845,6 +12664,38 @@ AS $function$
     AND (p_cliente IS NULL OR c.id <> p_cliente)
 $function$;
 
+CREATE OR REPLACE FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer DEFAULT 24)
+ RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    RETURN QUERY
+    WITH monthly_stats AS (
+        SELECT 
+            EXTRACT(YEAR FROM q.created_at) as yr,
+            EXTRACT(MONTH FROM q.created_at) as mon,
+            q.client_id,
+            COUNT(q.id) as q_count,
+            SUM(q.total_value) as total_rev
+        FROM public.quotes q
+        WHERE q.client_id = ANY(_company_ids)
+        AND q.created_at >= NOW() - (_months || ' months')::INTERVAL
+        GROUP BY 1, 2, 3
+    )
+    SELECT 
+        yr::double precision as year,
+        mon::double precision as month,
+        AVG(q_count)::NUMERIC as avg_quotes_per_company,
+        AVG(total_rev)::NUMERIC as avg_revenue_per_company,
+        COUNT(DISTINCT client_id)::BIGINT as companies_active
+    FROM monthly_stats
+    GROUP BY 1, 2
+    ORDER BY 1 DESC, 2 DESC;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.bi_sazonalidade_do_ramo(p_ramo text, p_cliente uuid DEFAULT NULL::uuid, p_months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
  LANGUAGE sql
@@ -11912,6 +12763,50 @@ AS $function$
   UNION ALL
   SELECT 'empresa'::text, pe.rotulo, pe.empresa, pe.receita, pe.pedidos
     FROM por_empresa_limitado pe
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer DEFAULT 90, _limit integer DEFAULT 5)
+ RETURNS TABLE(product_id uuid, product_name text, total_sales bigint, growth_rate numeric)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    RETURN QUERY
+    WITH cur AS (
+        SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_now
+        FROM public.quotes q
+        JOIN public.quote_items qi ON q.id = qi.quote_id
+        WHERE q.client_id = ANY(_company_ids)
+        AND q.created_at >= NOW() - (_days || ' days')::INTERVAL
+        AND q.status = 'approved'
+        GROUP BY qi.product_id
+    ),
+    prev AS (
+        SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_prev
+        FROM public.quotes q
+        JOIN public.quote_items qi ON q.id = qi.quote_id
+        WHERE q.client_id = ANY(_company_ids)
+        AND q.created_at >= NOW() - (2 * _days || ' days')::INTERVAL
+        AND q.created_at <  NOW() - (_days || ' days')::INTERVAL
+        AND q.status = 'approved'
+        GROUP BY qi.product_id
+    )
+    SELECT
+        c.product_id,
+        p.name as product_name,
+        c.sales_now as total_sales,
+        CASE
+            WHEN COALESCE(pr.sales_prev, 0) > 0
+            THEN ROUND(((c.sales_now - pr.sales_prev)::NUMERIC / pr.sales_prev) * 100, 1)
+            ELSE 0::NUMERIC
+        END as growth_rate
+    FROM cur c
+    JOIN public.products p ON c.product_id = p.id
+    LEFT JOIN prev pr ON pr.product_id = c.product_id
+    ORDER BY total_sales DESC
+    LIMIT _limit;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.bi_top_produtos_do_ramo(p_ramo text, p_cliente uuid DEFAULT NULL::uuid, p_days integer DEFAULT 90, p_limit integer DEFAULT 5)
@@ -12077,6 +12972,43 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.grant_task_xp(_assignment_id uuid, _xp_amount integer, _reason text DEFAULT 'Task approved'::text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  _user_id UUID;
+  _adjustment_id UUID;
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Only admins can grant XP';
+  END IF;
+
+  SELECT assigned_to INTO _user_id
+  FROM public.task_assignments
+  WHERE id = _assignment_id;
+
+  IF _user_id IS NULL THEN
+    RAISE EXCEPTION 'Assignment not found';
+  END IF;
+
+  UPDATE public.task_assignments
+  SET status = 'approved',
+      reviewed_by = auth.uid(),
+      reviewed_at = now(),
+      xp_granted = _xp_amount
+  WHERE id = _assignment_id;
+
+  INSERT INTO public.xp_adjustments(user_id, amount, reason, source, related_assignment_id, adjusted_by)
+  VALUES (_user_id, _xp_amount, _reason, 'task_approval', _assignment_id, auth.uid())
+  RETURNING id INTO _adjustment_id;
+
+  RETURN _adjustment_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.bulk_approve_assignments(_ids uuid[], _xp_overrides jsonb DEFAULT '{}'::jsonb)
  RETURNS integer
  LANGUAGE plpgsql
@@ -12138,6 +13070,87 @@ BEGIN
     v_count := v_count + 1;
   END LOOP;
   RETURN v_count;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE
+    -- Sem origem (INSERT/primeira escrita) ou sem mudança: sempre válido.
+    WHEN p_origem IS NULL OR p_origem = p_destino THEN true
+    -- Origem fora do vocabulário conhecido: legacy passa (não temos semântica).
+    WHEN NOT EXISTS (
+      SELECT 1 FROM public.status_transitions
+      WHERE entity = p_entity AND status_origem = p_origem
+    ) THEN true
+    ELSE EXISTS (
+      SELECT 1 FROM public.status_transitions
+      WHERE entity = p_entity
+        AND status_origem = p_origem
+        AND status_destino = p_destino
+    )
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid DEFAULT NULL::uuid, p_expected_version integer DEFAULT NULL::integer)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_current text;
+  v_version integer;
+  v_owner   uuid;
+  v_closer  uuid;
+  v_caller  uuid;
+BEGIN
+  SELECT status, version, salesperson_id, closer_id INTO v_current, v_version, v_owner, v_closer
+    FROM public.sales
+    WHERE id = p_sale_id
+    FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Venda não encontrada: %', p_sale_id;
+  END IF;
+
+  -- SECURITY DEFINER ignora RLS: replica a regra das policies de UPDATE em
+  -- sales (dono da venda, closer atribuído ou admin/manager). Chamadas via
+  -- service_role ou pg_cron (auth.uid() IS NULL) seguem autorizadas.
+  -- O chamador precisa ter salespeople.id próprio: sem ele, IS DISTINCT FROM
+  -- com NULLs dos dois lados passaria sem checar nada (NULL não é distinto de
+  -- NULL), autorizando qualquer usuário logado sem vínculo com a venda.
+  v_caller := public.get_current_salesperson_id();
+  IF auth.uid() IS NOT NULL
+     AND NOT public.is_admin_or_manager(auth.uid())
+     AND (v_caller IS NULL
+          OR (v_owner IS DISTINCT FROM v_caller
+              AND v_closer IS DISTINCT FROM v_caller)) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+
+  IF p_expected_version IS NOT NULL
+     AND v_version IS DISTINCT FROM p_expected_version THEN
+    RAISE EXCEPTION 'optimistic_lock_conflict: versão esperada %, versão atual %',
+      p_expected_version, v_version;
+  END IF;
+
+  IF v_current IS DISTINCT FROM p_new_status
+     AND NOT public.is_valid_status_transition('sales', v_current, p_new_status) THEN
+    RAISE EXCEPTION 'Transição de status inválida em sales: % → %',
+      v_current, p_new_status
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  UPDATE public.sales
+    SET status      = p_new_status,
+        pipeline_id = COALESCE(p_pipeline_id, pipeline_id),
+        updated_at  = now()
+    WHERE id = p_sale_id;
 END;
 $function$;
 
@@ -12508,22 +13521,16 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.canonical_phone_key(p_phone text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE STRICT
- SET search_path TO 'public'
-AS $function$
-  SELECT right(
-    CASE
-      -- com DDI 55 e número nacional completo (10-11 dígitos após o DDI):
-      -- remove o DDI para convergir com o mesmo número gravado sem DDI
-      WHEN left(d.digits, 2) = '55' AND length(d.digits) - 2 BETWEEN 10 AND 11
-        THEN substr(d.digits, 3)
-      ELSE d.digits
-    END, 11)
-  FROM (SELECT regexp_replace(p_phone, '\D', '', 'g') AS digits) d;
-$function$;
+CREATE OR REPLACE VIEW public.call_sentiment_summary AS
+ SELECT recording_id,
+    count(*) AS segments_count,
+    (avg(score))::numeric(4,3) AS avg_score,
+    (avg(score) FILTER (WHERE (speaker = 'salesperson'::text)))::numeric(4,3) AS avg_score_salesperson,
+    (avg(score) FILTER (WHERE (speaker = 'client'::text)))::numeric(4,3) AS avg_score_client,
+    count(*) FILTER (WHERE (sentiment = ANY (ARRAY['positive'::text, 'very_positive'::text]))) AS positive_count,
+    count(*) FILTER (WHERE (sentiment = ANY (ARRAY['negative'::text, 'very_negative'::text]))) AS negative_count
+   FROM call_sentiment_timeline
+  GROUP BY recording_id;;
 
 CREATE OR REPLACE FUNCTION public.capture_salesperson_telemetry()
  RETURNS integer
@@ -13407,6 +14414,112 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.client_purchase_seasonality AS
+ SELECT c.id AS client_id,
+    c.name AS client_name,
+    (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS month_of_year,
+    (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS day_of_week,
+    (count(*))::integer AS deal_count,
+    COALESCE(avg(s.amount), (0)::numeric) AS avg_revenue,
+    COALESCE(sum(s.amount), (0)::numeric) AS total_revenue
+   FROM (sales s
+     JOIN clients c ON ((c.name = s.client_name)))
+  WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
+  GROUP BY c.id, c.name, (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))), (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)));;
+
+CREATE OR REPLACE VIEW public.clients_active AS
+ SELECT id,
+    name,
+    email,
+    phone,
+    company,
+    total_value,
+    created_at,
+    updated_at,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    lat,
+    lng,
+    user_id,
+    last_interaction_at,
+    lead_source,
+    email_verified,
+    phone_verified,
+    last_enrichment_id,
+    is_activated,
+    activated_at,
+    ramo_atividade
+   FROM clients
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.coaching_impact_metrics AS
+ WITH base AS (
+         SELECT cs.id AS session_id,
+            cs.salesperson_id,
+            cs.coach_id,
+            cs.completed_at,
+            cs.focus_skills,
+            cs.outcome_rating
+           FROM coaching_sessions cs
+          WHERE ((cs.status = 'completed'::text) AND (cs.completed_at IS NOT NULL) AND (cs.salesperson_id IS NOT NULL))
+        ), score_pre AS (
+         SELECT b_1.session_id,
+            avg(s.overall_score) AS pre_avg_overall
+           FROM (base b_1
+             LEFT JOIN call_coaching_scorecards s ON (((s.salesperson_id = b_1.salesperson_id) AND (s.calculated_at >= (b_1.completed_at - '30 days'::interval)) AND (s.calculated_at < b_1.completed_at))))
+          GROUP BY b_1.session_id
+        ), score_post AS (
+         SELECT b_1.session_id,
+            avg(s.overall_score) AS post_avg_overall
+           FROM (base b_1
+             LEFT JOIN call_coaching_scorecards s ON (((s.salesperson_id = b_1.salesperson_id) AND (s.calculated_at > b_1.completed_at) AND (s.calculated_at <= (b_1.completed_at + '30 days'::interval)))))
+          GROUP BY b_1.session_id
+        ), sales_pre AS (
+         SELECT b_1.session_id,
+            ((count(*) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)))::numeric / (NULLIF(count(*), 0))::numeric) AS pre_conversion,
+            avg(sa.amount) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)) AS pre_ticket
+           FROM (base b_1
+             LEFT JOIN sales sa ON (((sa.salesperson_id = b_1.salesperson_id) AND (sa.created_at >= (b_1.completed_at - '30 days'::interval)) AND (sa.created_at < b_1.completed_at))))
+          GROUP BY b_1.session_id
+        ), sales_post AS (
+         SELECT b_1.session_id,
+            ((count(*) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)))::numeric / (NULLIF(count(*), 0))::numeric) AS post_conversion,
+            avg(sa.amount) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)) AS post_ticket
+           FROM (base b_1
+             LEFT JOIN sales sa ON (((sa.salesperson_id = b_1.salesperson_id) AND (sa.created_at > b_1.completed_at) AND (sa.created_at <= (b_1.completed_at + '30 days'::interval)))))
+          GROUP BY b_1.session_id
+        )
+ SELECT b.session_id,
+    b.salesperson_id,
+    b.coach_id,
+    b.completed_at,
+    b.focus_skills,
+    b.outcome_rating,
+    COALESCE(sp.pre_avg_overall, (0)::numeric) AS pre_avg_overall,
+    COALESCE(spo.post_avg_overall, (0)::numeric) AS post_avg_overall,
+        CASE
+            WHEN (COALESCE(sp.pre_avg_overall, (0)::numeric) = (0)::numeric) THEN (0)::numeric
+            ELSE (((COALESCE(spo.post_avg_overall, (0)::numeric) - sp.pre_avg_overall) / sp.pre_avg_overall) * (100)::numeric)
+        END AS delta_overall,
+    COALESCE(sap.pre_conversion, (0)::numeric) AS pre_conversion,
+    COALESCE(sapo.post_conversion, (0)::numeric) AS post_conversion,
+        CASE
+            WHEN (COALESCE(sap.pre_conversion, (0)::numeric) = (0)::numeric) THEN (0)::numeric
+            ELSE (((COALESCE(sapo.post_conversion, (0)::numeric) - sap.pre_conversion) / sap.pre_conversion) * (100)::numeric)
+        END AS delta_conversion,
+    COALESCE(sap.pre_ticket, (0)::numeric) AS pre_ticket,
+    COALESCE(sapo.post_ticket, (0)::numeric) AS post_ticket,
+        CASE
+            WHEN (COALESCE(sap.pre_ticket, (0)::numeric) = (0)::numeric) THEN (0)::numeric
+            ELSE (((COALESCE(sapo.post_ticket, (0)::numeric) - sap.pre_ticket) / sap.pre_ticket) * (100)::numeric)
+        END AS delta_ticket
+   FROM ((((base b
+     LEFT JOIN score_pre sp ON ((sp.session_id = b.session_id)))
+     LEFT JOIN score_post spo ON ((spo.session_id = b.session_id)))
+     LEFT JOIN sales_pre sap ON ((sap.session_id = b.session_id)))
+     LEFT JOIN sales_post sapo ON ((sapo.session_id = b.session_id)));;
+
 CREATE OR REPLACE FUNCTION public.coaching_progress_by_salesperson(_salesperson_id uuid, _days integer DEFAULT 30)
  RETURNS TABLE(category text, severity text, status text, count bigint)
  LANGUAGE sql
@@ -13419,6 +14532,17 @@ AS $function$
     AND created_at >= now() - (_days || ' days')::interval
   GROUP BY category, severity, status
 $function$;
+
+CREATE OR REPLACE VIEW public.competitive_ranking AS
+ SELECT id,
+    name,
+    avatar_url,
+    role,
+    total_sales,
+    deals_count,
+    leads_count,
+    rank
+   FROM mv_competitive_ranking;;
 
 CREATE OR REPLACE FUNCTION public.complete_agent_run(_run_id uuid, _result jsonb, _status text DEFAULT 'completed'::text, _error text DEFAULT NULL::text)
  RETURNS void
@@ -13788,6 +14912,45 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+CREATE OR REPLACE VIEW public.contact_best_send_window AS
+ SELECT contact_id,
+    contact_type,
+    hour_of_day,
+    day_of_week,
+    opens,
+    clicks,
+    replies,
+    score,
+    rank
+   FROM ( SELECT p.id,
+            p.contact_id,
+            p.contact_type,
+            p.hour_of_day,
+            p.day_of_week,
+            p.opens,
+            p.clicks,
+            p.replies,
+            p.score,
+            p.updated_at,
+            row_number() OVER (PARTITION BY p.contact_id, p.contact_type ORDER BY p.score DESC, p.updated_at DESC) AS rank
+           FROM contact_send_time_profile p
+          WHERE (p.score > (0)::numeric)) ranked
+  WHERE (rank <= 3);;
+
+CREATE OR REPLACE VIEW public.conversation_insights_summary AS
+ SELECT analyzed_by AS user_id,
+    (count(*))::integer AS total_analyses,
+    (count(*) FILTER (WHERE (sentiment = 'positive'::text)))::integer AS positive_count,
+    (count(*) FILTER (WHERE (sentiment = 'negative'::text)))::integer AS negative_count,
+    (count(*) FILTER (WHERE (sentiment = 'neutral'::text)))::integer AS neutral_count,
+    (count(*) FILTER (WHERE (sentiment = 'mixed'::text)))::integer AS mixed_count,
+    (COALESCE(avg(COALESCE(array_length(buying_signals, 1), 0)), (0)::numeric))::numeric(10,2) AS avg_buying_signals,
+    (COALESCE(avg(COALESCE(array_length(risk_signals, 1), 0)), (0)::numeric))::numeric(10,2) AS avg_risk_signals,
+    (COALESCE(avg(jsonb_array_length(objections)), (0)::numeric))::numeric(10,2) AS avg_objections,
+    max(created_at) AS last_analysis_at
+   FROM conversation_analyses ca
+  GROUP BY analyzed_by;;
 
 CREATE OR REPLACE FUNCTION public.convert_quote_to_order()
  RETURNS trigger
@@ -14398,23 +15561,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.declare_step_winner(_step_id uuid, _variant_label text)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE _v record;
-BEGIN
-  IF NOT public.user_owns_sequence_step(_step_id) THEN RAISE EXCEPTION 'Not authorized'; END IF;
-  SELECT * INTO _v FROM public.sequence_step_variants WHERE step_id = _step_id AND label = _variant_label;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Variant not found'; END IF;
-  UPDATE public.sequence_steps SET subject = _v.subject, body = _v.body WHERE id = _step_id;
-  DELETE FROM public.sequence_step_variants WHERE step_id = _step_id;
-  RETURN true;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.dequeue_call_recording_ingest_jobs(_batch_size integer DEFAULT 10, _worker_id text DEFAULT 'edge-worker'::text)
  RETURNS SETOF call_recording_ingest_jobs
  LANGUAGE plpgsql
@@ -14572,6 +15718,86 @@ BEGIN
   inserted := ins;
   updated := upd;
   RETURN NEXT;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_cron_expected_interval(_schedule text)
+ RETURNS interval
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE
+    WHEN _schedule LIKE '*/5 * * * *'  THEN interval '5 minutes'
+    WHEN _schedule LIKE '*/10 * * * *' THEN interval '10 minutes'
+    WHEN _schedule LIKE '*/15 * * * *' THEN interval '15 minutes'
+    WHEN _schedule LIKE '*/30 * * * *' THEN interval '30 minutes'
+    WHEN _schedule ~ '^[0-9]+ \* \* \* \*$'         THEN interval '1 hour'
+    WHEN _schedule ~ '^[0-9]+ [0-9]+ \* \* \*$'     THEN interval '1 day'
+    WHEN _schedule ~ '^[0-9]+ [0-9]+ \* \* [0-9]$'  THEN interval '7 days'
+    ELSE interval '1 day'
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_cron_stalled_threshold(_schedule text)
+ RETURNS interval
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT GREATEST(
+    interval '30 minutes',
+    LEAST(interval '25 hours', public.fn_cron_expected_interval(_schedule) * 2)
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.refresh_cron_job_last_run()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'cron'
+AS $function$
+DECLARE
+  v_cursor bigint;
+  v_rows   integer;
+BEGIN
+  -- Le e trava o cursor, para que duas execucoes concorrentes nao processem
+  -- o mesmo intervalo duas vezes.
+  SELECT c.last_runid INTO v_cursor
+    FROM public.cron_job_last_run_cursor AS c WHERE c.id
+     FOR UPDATE;
+
+  -- Filtro pelo pkey (runid e' monotonico): Index Scan, custo independente
+  -- do tamanho de cron.job_run_details.
+  -- HAVING protege contra o jobid cujas linhas novas ainda estao com
+  -- start_time NULL (linha inserida pelo pg_cron mas ainda nao iniciada).
+  WITH novos AS (
+    SELECT jobid, max(start_time) AS last_start
+      FROM cron.job_run_details
+     WHERE runid > v_cursor
+     GROUP BY jobid
+    HAVING max(start_time) IS NOT NULL
+  ), up AS (
+    INSERT INTO public.cron_job_last_run (jobid, last_start)
+    SELECT jobid, last_start FROM novos
+    ON CONFLICT (jobid) DO UPDATE
+      SET last_start = GREATEST(public.cron_job_last_run.last_start, EXCLUDED.last_start),
+          updated_at = now()
+    RETURNING 1
+  )
+  SELECT count(*)::integer INTO v_rows FROM up;
+
+  -- Avanca o cursor so depois de incorporar, e nunca alem de uma linha com
+  -- start_time NULL: o pg_cron preenche start_time depois, sem trocar o runid,
+  -- entao avancar sobre ela perderia aquele run para sempre.
+  UPDATE public.cron_job_last_run_cursor
+     SET last_runid = GREATEST(last_runid, COALESCE(
+           (SELECT max(runid) FROM cron.job_run_details WHERE start_time IS NOT NULL),
+           0)),
+         updated_at = now()
+   WHERE id;
+
+  RETURN v_rows;
 END;
 $function$;
 
@@ -14801,6 +16027,39 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.engagement_score_leaderboard AS
+ SELECT id,
+    contact_id,
+    contact_type,
+    score,
+    tier,
+    total_opens,
+    total_clicks,
+    total_replies,
+    last_signal_at,
+    updated_at,
+        CASE
+            WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.client_name
+               FROM sales
+              WHERE (sales.id = ces.contact_id))
+            WHEN (contact_type = 'client'::text) THEN ( SELECT clients.name
+               FROM clients
+              WHERE (clients.id = ces.contact_id))
+            ELSE NULL::text
+        END AS contact_name,
+        CASE
+            WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.salesperson_id
+               FROM sales
+              WHERE (sales.id = ces.contact_id))
+            WHEN (contact_type = 'client'::text) THEN ( SELECT client_portfolio.salesperson_id
+               FROM client_portfolio
+              WHERE (client_portfolio.client_id = ces.contact_id)
+             LIMIT 1)
+            ELSE NULL::uuid
+        END AS owner_salesperson_id
+   FROM contact_engagement_score ces
+  WHERE (last_signal_at >= (now() - '14 days'::interval));;
+
 CREATE OR REPLACE FUNCTION public.enqueue_v4_callback()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -14872,75 +16131,6 @@ BEGIN
   ON CONFLICT DO NOTHING;
 
   RETURN true;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_enrollment_id uuid;
-  v_salesperson_id uuid;
-  v_prioridade text;
-  v_prioridade_orcamento text;
-  v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
-BEGIN
-  SELECT q.prioridade INTO v_prioridade_orcamento
-  FROM public.quotes q
-  WHERE q.id = _quote_id;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'enroll_quote_in_cadence: orçamento % não existe', _quote_id
-      USING ERRCODE = 'P0002';
-  END IF;
-
-  -- Do navegador (auth.uid() presente): mesma regra da policy de UPDATE de
-  -- quotes. Gatilho de serviço (sem usuário) passa.
-  IF auth.uid() IS NOT NULL
-     AND NOT public.is_admin_or_manager(auth.uid())
-     AND NOT EXISTS (
-       SELECT 1 FROM public.quotes q
-       WHERE q.id = _quote_id
-         AND q.created_by IS NOT NULL
-         AND q.created_by = public.get_current_salesperson_id()
-     ) THEN
-    RAISE EXCEPTION 'enroll_quote_in_cadence: sem permissão para este orçamento'
-      USING ERRCODE = '42501';
-  END IF;
-
-  v_prioridade := lower(COALESCE(NULLIF(btrim(_prioridade), ''), v_prioridade_orcamento, 'media'));
-  IF v_prioridade NOT IN ('alta', 'media', 'baixa') THEN
-    RAISE EXCEPTION 'enroll_quote_in_cadence: prioridade inválida (%)', _prioridade
-      USING ERRCODE = '22023';
-  END IF;
-
-  SELECT sp.id INTO v_salesperson_id
-  FROM public.quotes q
-  LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by
-  WHERE q.id = _quote_id;
-
-  INSERT INTO public.prospect_cadences (
-    quote_id, cadence_id, salesperson_id, enrollment_source, next_action_date, prioridade
-  ) VALUES (
-    _quote_id, _cadence_id, v_salesperson_id, 'manual', v_hoje, v_prioridade
-  )
-  RETURNING id INTO v_enrollment_id;
-
-  -- Passo em dia: dia 1 = hoje (convenção de sempre). Passo em horas úteis:
-  -- data provisória de hoje e scheduled_at NULL até a edge agendar.
-  INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date)
-  SELECT v_enrollment_id,
-         cs.id,
-         CASE WHEN cs.offset_hours IS NULL THEN v_hoje + (cs.day_number - 1) ELSE v_hoje END
-  FROM public.cadence_steps cs
-  WHERE cs.cadence_id = _cadence_id
-    AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))
-  ORDER BY cs.step_order;
-
-  RETURN v_enrollment_id;
 END;
 $function$;
 
@@ -15211,6 +16401,45 @@ BEGIN
 
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_cleanup_stale_logs(_days integer DEFAULT 90)
+ RETURNS TABLE(table_name text, deleted_rows bigint)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  _cutoff TIMESTAMPTZ := now() - make_interval(days => _days);
+  _tbl TEXT;
+  _deleted BIGINT;
+  _targets TEXT[] := ARRAY[
+    'access_denied_logs',
+    'geo_access_logs',
+    'rate_limit_logs',
+    'email_tracking_events',
+    'login_attempts',
+    'webhook_inbound_log',
+    'error_logs',
+    'duplicate_block_logs',
+    'mfa_verification_attempts',
+    'page_analytics'
+  ];
+BEGIN
+  FOREACH _tbl IN ARRAY _targets LOOP
+    BEGIN
+      EXECUTE format(
+        'WITH d AS (DELETE FROM public.%I WHERE created_at < $1 RETURNING 1) SELECT count(*) FROM d',
+        _tbl
+      ) INTO _deleted USING _cutoff;
+      table_name := _tbl;
+      deleted_rows := COALESCE(_deleted, 0);
+      RETURN NEXT;
+    EXCEPTION WHEN undefined_column OR undefined_table THEN
+      CONTINUE;
+    END;
+  END LOOP;
 END;
 $function$;
 
@@ -15555,6 +16784,74 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.v_platform_slo AS
+ WITH days AS (
+         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
+        ), dispatch AS (
+         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
+            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
+            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
+           FROM winloss_webhook_deliveries wd
+          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
+        ), v4 AS (
+         SELECT v.day,
+            COALESCE(v.sent_ok, 0) AS ok,
+            COALESCE(v.failed, 0) AS ko,
+            COALESCE(v.exhausted, 0) AS exhausted
+           FROM v4_callback_metrics v
+          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
+        ), circuits AS (
+         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
+            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
+            count(*) AS total_events
+           FROM circuit_breaker_events cb
+          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
+        ), errors AS (
+         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
+            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
+            count(*) AS total_logs
+           FROM error_logs el
+          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
+          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
+        )
+ SELECT d.day,
+        CASE
+            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
+        END AS webhook_success_ratio,
+    0.99 AS webhook_success_target,
+    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
+    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
+        CASE
+            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
+            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
+        END AS v4_callback_success_ratio,
+    0.99 AS v4_callback_success_target,
+    COALESCE(v4.ok, 0) AS v4_callback_ok,
+    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
+        CASE
+            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
+        END AS circuit_stability_ratio,
+    0.95 AS circuit_stability_target,
+    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
+    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
+        CASE
+            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
+            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
+        END AS error_free_ratio,
+    0.99 AS error_free_target,
+    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
+    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
+   FROM ((((days d
+     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
+     LEFT JOIN v4 ON ((v4.day = d.day)))
+     LEFT JOIN circuits c ON ((c.day = d.day)))
+     LEFT JOIN errors e ON ((e.day = d.day)))
+  ORDER BY d.day DESC;;
+
 CREATE OR REPLACE FUNCTION public.fn_admin_platform_slo()
  RETURNS SETOF v_platform_slo
  LANGUAGE plpgsql
@@ -15651,6 +16948,21 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.v_security_definer_exposure AS
+ SELECT n.nspname AS schema_name,
+    p.proname AS function_name,
+    pg_get_function_identity_arguments(p.oid) AS args,
+    has_function_privilege('anon'::name, p.oid, 'EXECUTE'::text) AS anon_can_execute,
+    has_function_privilege('authenticated'::name, p.oid, 'EXECUTE'::text) AS authenticated_can_execute,
+    has_function_privilege('service_role'::name, p.oid, 'EXECUTE'::text) AS service_role_can_execute,
+    ((p.proconfig IS NOT NULL) AND (EXISTS ( SELECT 1
+           FROM unnest(p.proconfig) c(c)
+          WHERE (c.c ~~ 'search_path=%'::text)))) AS has_search_path
+   FROM (pg_proc p
+     JOIN pg_namespace n ON ((n.oid = p.pronamespace)))
+  WHERE ((n.nspname = 'public'::name) AND p.prosecdef)
+  ORDER BY p.proname;;
+
 CREATE OR REPLACE FUNCTION public.fn_admin_security_definer_exposure()
  RETURNS SETOF v_security_definer_exposure
  LANGUAGE sql
@@ -15661,6 +16973,25 @@ AS $function$
   WHERE public.has_role(auth.uid(), 'admin');
 $function$;
 
+CREATE OR REPLACE VIEW public.v_platform_wal_health AS
+ SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty
+           FROM pg_ls_waldir() pg_ls_waldir(name, size, modification)) AS wal_dir_size,
+    ( SELECT pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty) AS db_size,
+    ( SELECT count(*) AS count
+           FROM pg_replication_slots
+          WHERE pg_replication_slots.active) AS active_slots,
+    ( SELECT count(*) AS count
+           FROM pg_replication_slots
+          WHERE (NOT pg_replication_slots.active)) AS inactive_slots,
+    ( SELECT pg_size_pretty(COALESCE(max(pg_wal_lsn_diff(pg_current_wal_lsn(), pg_replication_slots.restart_lsn)), (0)::numeric)) AS pg_size_pretty
+           FROM pg_replication_slots) AS max_slot_lag_bytes,
+    ( SELECT count(*) AS count
+           FROM pg_stat_activity
+          WHERE ((pg_stat_activity.state <> 'idle'::text) AND (pg_stat_activity.xact_start IS NOT NULL) AND ((now() - pg_stat_activity.xact_start) > '00:05:00'::interval))) AS long_running_tx_count,
+    ( SELECT (EXTRACT(epoch FROM (now() - min(pg_stat_activity.xact_start))))::integer AS "extract"
+           FROM pg_stat_activity
+          WHERE ((pg_stat_activity.state <> 'idle'::text) AND (pg_stat_activity.xact_start IS NOT NULL))) AS oldest_tx_age_seconds;;
+
 CREATE OR REPLACE FUNCTION public.fn_admin_wal_health()
  RETURNS SETOF v_platform_wal_health
  LANGUAGE sql
@@ -15670,6 +17001,45 @@ AS $function$
   SELECT * FROM public.v_platform_wal_health
   WHERE public.has_role(auth.uid(), 'admin');
 $function$;
+
+CREATE OR REPLACE VIEW public.v_web_vitals_p75 AS
+ SELECT (date_trunc('day'::text, created_at))::date AS day,
+    COALESCE(NULLIF(route, ''::text), '/'::text) AS route,
+        CASE
+            WHEN (viewport_width IS NULL) THEN 'unknown'::text
+            WHEN (viewport_width < 768) THEN 'mobile'::text
+            WHEN (viewport_width < 1024) THEN 'tablet'::text
+            ELSE 'desktop'::text
+        END AS device_type,
+    metric AS metric_name,
+    (count(*))::integer AS samples,
+    (percentile_disc((0.50)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p50,
+    (percentile_disc((0.75)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p75,
+    (percentile_disc((0.95)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p95,
+        CASE metric
+            WHEN 'LCP'::text THEN (2500)::numeric
+            WHEN 'CLS'::text THEN 0.1
+            WHEN 'INP'::text THEN (200)::numeric
+            WHEN 'FCP'::text THEN (1800)::numeric
+            WHEN 'TTFB'::text THEN (800)::numeric
+            ELSE NULL::numeric
+        END AS budget_p75
+   FROM web_vitals_samples
+  WHERE (created_at >= (CURRENT_DATE - '30 days'::interval))
+  GROUP BY ((date_trunc('day'::text, created_at))::date), COALESCE(NULLIF(route, ''::text), '/'::text),
+        CASE
+            WHEN (viewport_width IS NULL) THEN 'unknown'::text
+            WHEN (viewport_width < 768) THEN 'mobile'::text
+            WHEN (viewport_width < 1024) THEN 'tablet'::text
+            ELSE 'desktop'::text
+        END, metric
+  ORDER BY ((date_trunc('day'::text, created_at))::date) DESC, COALESCE(NULLIF(route, ''::text), '/'::text),
+        CASE
+            WHEN (viewport_width IS NULL) THEN 'unknown'::text
+            WHEN (viewport_width < 768) THEN 'mobile'::text
+            WHEN (viewport_width < 1024) THEN 'tablet'::text
+            ELSE 'desktop'::text
+        END, metric;;
 
 CREATE OR REPLACE FUNCTION public.fn_admin_web_vitals_p75()
  RETURNS SETOF v_web_vitals_p75
@@ -15894,6 +17264,39 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.fn_slo_burn_rate(_window interval)
+ RETURNS TABLE(source text, total bigint, failed bigint, rate numeric)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  -- Requer as duas tabelas-fonte (existem no schema canônico); o guard
+  -- to_regclass em fn_check_slo_burn_rate evita chamá-la sem elas.
+  WITH events AS (
+    SELECT 'winloss_webhook' AS source, (NOT d.succeeded) AS failed
+    FROM public.winloss_webhook_deliveries d
+    WHERE d.created_at > now() - _window
+    UNION ALL
+    SELECT 'email', (e.status <> 'sent') AS failed
+    FROM public.email_logs e
+    WHERE e.created_at > now() - _window
+  )
+  SELECT source, count(*)::bigint AS total,
+         count(*) FILTER (WHERE failed)::bigint AS failed,
+         CASE WHEN count(*) = 0 THEN 0
+              ELSE round(count(*) FILTER (WHERE failed)::numeric / count(*), 4)
+         END AS rate
+  FROM events
+  GROUP BY source
+  UNION ALL
+  SELECT 'all', count(*)::bigint,
+         count(*) FILTER (WHERE failed)::bigint,
+         CASE WHEN count(*) = 0 THEN 0
+              ELSE round(count(*) FILTER (WHERE failed)::numeric / count(*), 4)
+         END
+  FROM events;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.fn_check_slo_burn_rate()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -15953,45 +17356,6 @@ BEGIN
     'burn_rate_24h', COALESCE(_all_24h.rate, 0), 'total_24h', COALESCE(_all_24h.total, 0),
     'threshold_1h', _thr_1h, 'threshold_24h', _thr_24h, 'min_samples', _min_n,
     'alerts', _alerts);
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.fn_cleanup_stale_logs(_days integer DEFAULT 90)
- RETURNS TABLE(table_name text, deleted_rows bigint)
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  _cutoff TIMESTAMPTZ := now() - make_interval(days => _days);
-  _tbl TEXT;
-  _deleted BIGINT;
-  _targets TEXT[] := ARRAY[
-    'access_denied_logs',
-    'geo_access_logs',
-    'rate_limit_logs',
-    'email_tracking_events',
-    'login_attempts',
-    'webhook_inbound_log',
-    'error_logs',
-    'duplicate_block_logs',
-    'mfa_verification_attempts',
-    'page_analytics'
-  ];
-BEGIN
-  FOREACH _tbl IN ARRAY _targets LOOP
-    BEGIN
-      EXECUTE format(
-        'WITH d AS (DELETE FROM public.%I WHERE created_at < $1 RETURNING 1) SELECT count(*) FROM d',
-        _tbl
-      ) INTO _deleted USING _cutoff;
-      table_name := _tbl;
-      deleted_rows := COALESCE(_deleted, 0);
-      RETURN NEXT;
-    EXCEPTION WHEN undefined_column OR undefined_table THEN
-      CONTINUE;
-    END;
-  END LOOP;
 END;
 $function$;
 
@@ -16249,36 +17613,6 @@ BEGIN
     'order_number', v_order_number, 'items_count', v_item_count,
     'reused_order', v_reused_order, 'idempotent', false);
 END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.fn_cron_expected_interval(_schedule text)
- RETURNS interval
- LANGUAGE sql
- IMMUTABLE
- SET search_path TO 'public'
-AS $function$
-  SELECT CASE
-    WHEN _schedule LIKE '*/5 * * * *'  THEN interval '5 minutes'
-    WHEN _schedule LIKE '*/10 * * * *' THEN interval '10 minutes'
-    WHEN _schedule LIKE '*/15 * * * *' THEN interval '15 minutes'
-    WHEN _schedule LIKE '*/30 * * * *' THEN interval '30 minutes'
-    WHEN _schedule ~ '^[0-9]+ \* \* \* \*$'         THEN interval '1 hour'
-    WHEN _schedule ~ '^[0-9]+ [0-9]+ \* \* \*$'     THEN interval '1 day'
-    WHEN _schedule ~ '^[0-9]+ [0-9]+ \* \* [0-9]$'  THEN interval '7 days'
-    ELSE interval '1 day'
-  END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.fn_cron_stalled_threshold(_schedule text)
- RETURNS interval
- LANGUAGE sql
- IMMUTABLE
- SET search_path TO 'public'
-AS $function$
-  SELECT GREATEST(
-    interval '30 minutes',
-    LEAST(interval '25 hours', public.fn_cron_expected_interval(_schedule) * 2)
-  );
 $function$;
 
 CREATE OR REPLACE FUNCTION public.fn_csp_report_ingest(p_payload jsonb)
@@ -16561,39 +17895,6 @@ AS $function$
   WHERE o.id = p_order_id;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.fn_slo_burn_rate(_window interval)
- RETURNS TABLE(source text, total bigint, failed bigint, rate numeric)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  -- Requer as duas tabelas-fonte (existem no schema canônico); o guard
-  -- to_regclass em fn_check_slo_burn_rate evita chamá-la sem elas.
-  WITH events AS (
-    SELECT 'winloss_webhook' AS source, (NOT d.succeeded) AS failed
-    FROM public.winloss_webhook_deliveries d
-    WHERE d.created_at > now() - _window
-    UNION ALL
-    SELECT 'email', (e.status <> 'sent') AS failed
-    FROM public.email_logs e
-    WHERE e.created_at > now() - _window
-  )
-  SELECT source, count(*)::bigint AS total,
-         count(*) FILTER (WHERE failed)::bigint AS failed,
-         CASE WHEN count(*) = 0 THEN 0
-              ELSE round(count(*) FILTER (WHERE failed)::numeric / count(*), 4)
-         END AS rate
-  FROM events
-  GROUP BY source
-  UNION ALL
-  SELECT 'all', count(*)::bigint,
-         count(*) FILTER (WHERE failed)::bigint,
-         CASE WHEN count(*) = 0 THEN 0
-              ELSE round(count(*) FILTER (WHERE failed)::numeric / count(*), 4)
-         END
-  FROM events;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.fn_test_backdate_cron_alert(_jobid bigint, _hours numeric)
  RETURNS integer
  LANGUAGE plpgsql
@@ -16752,6 +18053,21 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+CREATE OR REPLACE VIEW public.follow_up_audit_view AS
+ SELECT al.id,
+    al.sale_id,
+    s.client_name AS lead_name,
+    al.user_id,
+    sp.name AS user_name,
+    al.action_type,
+    al.details,
+    al.status,
+    al.retry_count,
+    al.created_at
+   FROM ((follow_up_audit_logs al
+     LEFT JOIN sales s ON ((al.sale_id = s.id)))
+     LEFT JOIN salespeople sp ON ((al.user_id = sp.auth_user_id)));;
 
 CREATE OR REPLACE FUNCTION public.generate_api_token()
  RETURNS text
@@ -16995,22 +18311,6 @@ AS $function$
   FROM salespeople s
   WHERE s.is_active = true
   ORDER BY s.name
-$function$;
-
-CREATE OR REPLACE FUNCTION public.get_app_config_number(p_key text, p_default numeric)
- RETURNS numeric
- LANGUAGE sql
- STABLE
- SET search_path TO 'public'
-AS $function$
-  SELECT COALESCE(
-    (SELECT CASE jsonb_typeof(value)
-       WHEN 'number' THEN (value)::numeric
-       ELSE NULLIF(value #>> '{}', '')::numeric
-     END
-     FROM public.app_config WHERE key = p_key),
-    p_default
-  );
 $function$;
 
 CREATE OR REPLACE FUNCTION public.get_auto_paused_count(_days integer DEFAULT 7)
@@ -17363,15 +18663,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.get_current_salesperson_id()
- RETURNS uuid
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1
-$function$;
-
 CREATE OR REPLACE FUNCTION public.get_current_user_email()
  RETURNS text
  LANGUAGE sql
@@ -17587,152 +18878,6 @@ BEGIN
             'deals_pct', CASE WHEN previous_period_deals = 0 THEN 100 ELSE ((current_period_deals - previous_period_deals)::NUMERIC / previous_period_deals * 100) END
         )
     );
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer DEFAULT 180)
- RETURNS TABLE(metric_name text, industry_avg numeric, unit text)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  WITH parametros AS (
-    SELECT
-      now() - make_interval(days => GREATEST(COALESCE(_days, 180), 1)) AS inicio,
-      GREATEST(COALESCE(_days, 180), 1) / 30.0 AS meses
-  ),
-  empresas AS (
-    SELECT DISTINCT id FROM unnest(COALESCE(_company_ids, '{}'::uuid[])) AS id
-    WHERE id IS NOT NULL
-  ),
-  volume_por_cliente AS (
-    SELECT q.client_id, SUM(qi.quantity)::numeric AS unidades
-    FROM public.quotes q
-    JOIN public.quote_items qi ON qi.quote_id = q.id
-    JOIN empresas e ON e.id = q.client_id
-    CROSS JOIN parametros p
-    WHERE q.created_at >= p.inicio
-      AND q.deleted_at IS NULL
-    GROUP BY q.client_id
-  ),
-  conversao AS (
-    SELECT
-      COUNT(*) FILTER (WHERE q.sale_id IS NOT NULL)::numeric
-        * 100 / NULLIF(COUNT(*), 0) AS pct
-    FROM public.quotes q
-    JOIN empresas e ON e.id = q.client_id
-    CROSS JOIN parametros p
-    WHERE q.created_at >= p.inicio
-      AND q.deleted_at IS NULL
-  ),
-  pedidos_por_cliente AS (
-    SELECT o.client_id, COUNT(*)::numeric / (SELECT meses FROM parametros) AS por_mes
-    FROM public.orders o
-    JOIN empresas e ON e.id = o.client_id
-    CROSS JOIN parametros p
-    WHERE o.created_at >= p.inicio
-    GROUP BY o.client_id
-  ),
-  satisfacao AS (
-    SELECT AVG(n.score)::numeric AS media
-    FROM public.nps_surveys n
-    JOIN public.sales s ON s.id = n.sale_id
-    JOIN empresas e ON e.id = s.client_id
-    CROSS JOIN parametros p
-    WHERE n.score IS NOT NULL
-      AND COALESCE(n.responded_at, n.created_at) >= p.inicio
-  )
-  SELECT m.metric_name, round(m.valor, 2) AS industry_avg, m.unit
-  FROM (
-    SELECT 'Volume'::text      AS metric_name,
-           (SELECT AVG(unidades) FROM volume_por_cliente) AS valor,
-           'un'::text          AS unit,
-           1                   AS ordem
-    UNION ALL
-    SELECT 'Conversão'::text, (SELECT pct FROM conversao), '%'::text, 2
-    UNION ALL
-    SELECT 'Frequência'::text, (SELECT AVG(por_mes) FROM pedidos_por_cliente),
-           'ped/mês'::text, 3
-    UNION ALL
-    SELECT 'Satisfação'::text, (SELECT media FROM satisfacao), 'NPS 0-10'::text, 4
-  ) m
-  WHERE m.valor IS NOT NULL
-  ORDER BY m.ordem;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer DEFAULT 24)
- RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-    RETURN QUERY
-    WITH monthly_stats AS (
-        SELECT 
-            EXTRACT(YEAR FROM q.created_at) as yr,
-            EXTRACT(MONTH FROM q.created_at) as mon,
-            q.client_id,
-            COUNT(q.id) as q_count,
-            SUM(q.total_value) as total_rev
-        FROM public.quotes q
-        WHERE q.client_id = ANY(_company_ids)
-        AND q.created_at >= NOW() - (_months || ' months')::INTERVAL
-        GROUP BY 1, 2, 3
-    )
-    SELECT 
-        yr::double precision as year,
-        mon::double precision as month,
-        AVG(q_count)::NUMERIC as avg_quotes_per_company,
-        AVG(total_rev)::NUMERIC as avg_revenue_per_company,
-        COUNT(DISTINCT client_id)::BIGINT as companies_active
-    FROM monthly_stats
-    GROUP BY 1, 2
-    ORDER BY 1 DESC, 2 DESC;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer DEFAULT 90, _limit integer DEFAULT 5)
- RETURNS TABLE(product_id uuid, product_name text, total_sales bigint, growth_rate numeric)
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-    RETURN QUERY
-    WITH cur AS (
-        SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_now
-        FROM public.quotes q
-        JOIN public.quote_items qi ON q.id = qi.quote_id
-        WHERE q.client_id = ANY(_company_ids)
-        AND q.created_at >= NOW() - (_days || ' days')::INTERVAL
-        AND q.status = 'approved'
-        GROUP BY qi.product_id
-    ),
-    prev AS (
-        SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_prev
-        FROM public.quotes q
-        JOIN public.quote_items qi ON q.id = qi.quote_id
-        WHERE q.client_id = ANY(_company_ids)
-        AND q.created_at >= NOW() - (2 * _days || ' days')::INTERVAL
-        AND q.created_at <  NOW() - (_days || ' days')::INTERVAL
-        AND q.status = 'approved'
-        GROUP BY qi.product_id
-    )
-    SELECT
-        c.product_id,
-        p.name as product_name,
-        c.sales_now as total_sales,
-        CASE
-            WHEN COALESCE(pr.sales_prev, 0) > 0
-            THEN ROUND(((c.sales_now - pr.sales_prev)::NUMERIC / pr.sales_prev) * 100, 1)
-            ELSE 0::NUMERIC
-        END as growth_rate
-    FROM cur c
-    JOIN public.products p ON c.product_id = p.id
-    LEFT JOIN prev pr ON pr.product_id = c.product_id
-    ORDER BY total_sales DESC
-    LIMIT _limit;
 END;
 $function$;
 
@@ -17980,6 +19125,25 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.normalize_bulk_failure_reason(_error text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE
+    WHEN _error IS NULL OR btrim(_error) = '' THEN 'sem_erro'
+    WHEN _error ~* 'opted_out|unsubscrib|suppress' THEN 'supressao'
+    WHEN _error ~* 'missing_recipient_email' THEN 'destinatario_ausente'
+    WHEN _error ~* 'invalid[_ -]?(recipient|email|address)|mailbox (does not exist|unavailable)|5\.1\.[0-9]+' THEN 'endereco_invalido'
+    WHEN _error ~* 'hard[_ -]?bounce' THEN 'hard_bounce'
+    WHEN _error ~* 'email_infra_missing|sender_not_configured' THEN 'infra_remetente'
+    WHEN _error ~* 'rate|throttl|429|too many' THEN 'limite_de_vazao'
+    WHEN _error ~* 'timeout|timed out|network|fetch failed|502|503|504' THEN 'rede_indisponivel'
+    ELSE 'outro'
+  END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.get_recovery_by_failure_type(_days integer DEFAULT 90)
  RETURNS TABLE(failure_type text, failed_total integer, recovered_count integer, still_failing integer, recovery_rate numeric, avg_recovery_minutes numeric)
  LANGUAGE sql
@@ -18182,43 +19346,6 @@ AS $function$
       LIMIT 1
     )
   END
-$function$;
-
-CREATE OR REPLACE FUNCTION public.grant_task_xp(_assignment_id uuid, _xp_amount integer, _reason text DEFAULT 'Task approved'::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  _user_id UUID;
-  _adjustment_id UUID;
-BEGIN
-  IF NOT public.has_role(auth.uid(), 'admin') THEN
-    RAISE EXCEPTION 'Only admins can grant XP';
-  END IF;
-
-  SELECT assigned_to INTO _user_id
-  FROM public.task_assignments
-  WHERE id = _assignment_id;
-
-  IF _user_id IS NULL THEN
-    RAISE EXCEPTION 'Assignment not found';
-  END IF;
-
-  UPDATE public.task_assignments
-  SET status = 'approved',
-      reviewed_by = auth.uid(),
-      reviewed_at = now(),
-      xp_granted = _xp_amount
-  WHERE id = _assignment_id;
-
-  INSERT INTO public.xp_adjustments(user_id, amount, reason, source, related_assignment_id, adjusted_by)
-  VALUES (_user_id, _xp_amount, _reason, 'task_approval', _assignment_id, auth.uid())
-  RETURNING id INTO _adjustment_id;
-
-  RETURN _adjustment_id;
-END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.handle_client_activation()
@@ -18424,26 +19551,6 @@ AS $function$
           )
         )
     );
-$function$;
-
-CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT COALESCE(auth.role(), 'anon') <> 'anon'
-     AND (
-       _user_id = auth.uid()
-       OR auth.role() = 'service_role'
-       OR EXISTS (
-         SELECT 1 FROM public.user_roles
-         WHERE user_id = auth.uid() AND role IN ('admin', 'manager')
-       )
-     )
-     AND EXISTS (
-       SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role
-     )
 $function$;
 
 CREATE OR REPLACE FUNCTION public.increment_asset_view_count()
@@ -18656,62 +19763,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.internal_edge_job_timeout_ms(p_function_name text)
- RETURNS integer
- LANGUAGE sql
- IMMUTABLE
- SET search_path TO 'public'
-AS $function$
-  SELECT CASE p_function_name
-    WHEN 'semantic-reindex-batch' THEN 120000
-    WHEN 'process-call-recording-ingest' THEN 60000
-    WHEN 'cron-failure-alerter' THEN 60000
-    WHEN 'wal-health-alert' THEN 60000
-    WHEN 'send-alert-notifications' THEN 60000
-    WHEN 'access-denied-alerts' THEN 60000
-    WHEN 'supply-dispatch' THEN 60000
-    WHEN 'credit-dispatch' THEN 60000
-    WHEN 'winloss-webhook-drain' THEN 60000
-    WHEN 'webhook-outbox-drain' THEN 60000
-    ELSE 5000
-  END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.is_admin_or_manager(_user_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT COALESCE(auth.role(), 'anon') <> 'anon'
-     AND (
-       _user_id = auth.uid()
-       OR auth.role() = 'service_role'
-       OR EXISTS (
-         SELECT 1 FROM public.user_roles
-         WHERE user_id = auth.uid() AND role IN ('admin', 'manager')
-       )
-     )
-     AND EXISTS (
-       SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role IN ('admin', 'manager')
-     )
-$function$;
-
-CREATE OR REPLACE FUNCTION public.is_admin_or_manager()
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-  RETURN EXISTS (
-    SELECT 1 FROM public.user_roles
-    WHERE user_id = auth.uid()
-    AND role IN ('admin', 'manager')
-  );
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.is_authenticated()
  RETURNS boolean
  LANGUAGE sql
@@ -18835,29 +19886,6 @@ AS $function$
   );
 $function$;
 
-CREATE OR REPLACE FUNCTION public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)
- RETURNS boolean
- LANGUAGE sql
- STABLE
- SET search_path TO 'public'
-AS $function$
-  SELECT CASE
-    -- Sem origem (INSERT/primeira escrita) ou sem mudança: sempre válido.
-    WHEN p_origem IS NULL OR p_origem = p_destino THEN true
-    -- Origem fora do vocabulário conhecido: legacy passa (não temos semântica).
-    WHEN NOT EXISTS (
-      SELECT 1 FROM public.status_transitions
-      WHERE entity = p_entity AND status_origem = p_origem
-    ) THEN true
-    ELSE EXISTS (
-      SELECT 1 FROM public.status_transitions
-      WHERE entity = p_entity
-        AND status_origem = p_origem
-        AND status_destino = p_destino
-    )
-  END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.is_webhook_host_allowed(p_host text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -18914,113 +19942,38 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.jsonb_folhas(p_valor jsonb)
- RETURNS TABLE(caminho jsonb, chave text, valor text)
+CREATE OR REPLACE VIEW public.latest_briefing_view AS
+ SELECT id,
+    briefing_date,
+    pulse_score,
+    headline,
+    narrative,
+    key_wins,
+    key_risks,
+    recommended_actions,
+    generated_by,
+    created_by,
+    created_at
+   FROM executive_briefings
+  ORDER BY briefing_date DESC, created_at DESC
+ LIMIT 1;;
+
+CREATE OR REPLACE FUNCTION public.log_audit()
+ RETURNS trigger
  LANGUAGE plpgsql
- IMMUTABLE
+ SET search_path TO 'public'
 AS $function$
-DECLARE
-  v_pendentes jsonb[] := ARRAY[p_valor];
-  v_caminhos  jsonb[] := ARRAY['{}'::jsonb];
-  v_atual     jsonb;
-  v_caminho   jsonb;
-  v_tipo      text;
-  v_k         text;
-  v_v         jsonb;
-  v_idx       int;
 BEGIN
-  WHILE coalesce(array_length(v_pendentes, 1), 0) > 0 LOOP
-    v_atual     := v_pendentes[1];
-    v_caminho   := v_caminhos[1];
-    v_pendentes := v_pendentes[2:];
-    v_caminhos  := v_caminhos[2:];
-
-    IF v_atual IS NULL THEN CONTINUE; END IF;
-    v_tipo := jsonb_typeof(v_atual);
-
-    IF v_tipo = 'object' THEN
-      FOR v_k, v_v IN SELECT key, value FROM jsonb_each(v_atual) LOOP
-        IF jsonb_typeof(v_v) = 'string' THEN
-          caminho := v_caminho || to_jsonb(v_k);
-          chave   := v_k;
-          valor   := v_v #>> '{}';
-          RETURN NEXT;
-        ELSIF jsonb_typeof(v_v) IN ('object', 'array') THEN
-          v_pendentes := v_pendentes || v_v;
-          v_caminhos  := v_caminhos  || (v_caminho || to_jsonb(v_k));
-        END IF;
-      END LOOP;
-    ELSIF v_tipo = 'array' THEN
-      v_idx := 0;
-      FOR v_v IN SELECT value FROM jsonb_array_elements(v_atual) LOOP
-        IF jsonb_typeof(v_v) IN ('object', 'array') THEN
-          v_pendentes := v_pendentes || v_v;
-          v_caminhos  := v_caminhos  || (v_caminho || to_jsonb(v_idx));
-        END IF;
-        v_idx := v_idx + 1;
-      END LOOP;
-    END IF;
-  END LOOP;
-  RETURN;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.jsonb_pii_keys()
- RETURNS text[]
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  -- Nomes de chave que guardam identificador de titular. Comparação em
-  -- minúsculas e por igualdade exata com o nome normalizado da chave.
-  SELECT ARRAY[
-    'email', 'e_mail', 'mail', 'emailaddress', 'email_address',
-    'phone', 'telefone', 'celular', 'whatsapp', 'mobile', 'phonenumber', 'phone_number',
-    'ip', 'ip_address', 'ipaddress', 'client_ip', 'remote_ip', 'user_ip',
-    'cpf', 'cnpj', 'cpf_cnpj', 'tax_id', 'document', 'documento',
-    'full_name', 'nome', 'name', 'contact_name', 'customer_name', 'client_name',
-    'first_name', 'last_name', 'nome_completo', 'sobrenome'
-  ]::text[];
-$function$;
-
-CREATE OR REPLACE FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)
- RETURNS jsonb
- LANGUAGE plpgsql
- IMMUTABLE
-AS $function$
-DECLARE
-  v_tipo text := jsonb_typeof(p_valor);
-  v_res  jsonb;
-  v_k    text;
-  v_v    jsonb;
-  v_arr  jsonb := '[]'::jsonb;
-BEGIN
-  IF p_valor IS NULL THEN RETURN NULL; END IF;
-
-  IF v_tipo = 'object' THEN
-    v_res := '{}'::jsonb;
-    FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP
-      IF jsonb_typeof(v_v) = 'string'
-         AND lower(v_k) = ANY(p_chaves)
-         AND ((v_v #>> '{}') = ANY(p_alvos)
-              -- Telefone costuma vir formatado; compara tambem so os digitos.
-              OR (regexp_replace(v_v #>> '{}', '\D', '', 'g') <> ''
-                  AND regexp_replace(v_v #>> '{}', '\D', '', 'g') = ANY(p_alvos))) THEN
-        v_res := v_res || jsonb_build_object(v_k, p_nome);
-      ELSE
-        v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome));
-      END IF;
-    END LOOP;
-    RETURN v_res;
-  END IF;
-
-  IF v_tipo = 'array' THEN
-    FOR v_v IN SELECT value FROM jsonb_array_elements(p_valor) LOOP
-      v_arr := v_arr || jsonb_build_array(public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome));
-    END LOOP;
-    RETURN v_arr;
-  END IF;
-
-  RETURN p_valor;
+  INSERT INTO audit_log (table_name, record_id, action, old_data, new_data, user_id)
+  VALUES (
+    TG_TABLE_NAME,
+    COALESCE(NEW.id, OLD.id),
+    TG_OP,
+    CASE WHEN TG_OP IN ('UPDATE', 'DELETE') THEN row_to_json(OLD) END,
+    CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN row_to_json(NEW) END,
+    auth.uid()
+  );
+  RETURN NEW;
 END;
 $function$;
 
@@ -19081,25 +20034,6 @@ BEGIN
     COALESCE(NEW.id::TEXT, OLD.id::TEXT),
     CASE WHEN TG_OP = 'DELETE' THEN row_to_json(OLD) ELSE NULL END,
     CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN row_to_json(NEW) ELSE NULL END
-  );
-  RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.log_audit()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'public'
-AS $function$
-BEGIN
-  INSERT INTO audit_log (table_name, record_id, action, old_data, new_data, user_id)
-  VALUES (
-    TG_TABLE_NAME,
-    COALESCE(NEW.id, OLD.id),
-    TG_OP,
-    CASE WHEN TG_OP IN ('UPDATE', 'DELETE') THEN row_to_json(OLD) END,
-    CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN row_to_json(NEW) END,
-    auth.uid()
   );
   RETURN NEW;
 END;
@@ -19616,25 +20550,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.normalize_bulk_failure_reason(_error text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE
- SET search_path TO 'public'
-AS $function$
-  SELECT CASE
-    WHEN _error IS NULL OR btrim(_error) = '' THEN 'sem_erro'
-    WHEN _error ~* 'opted_out|unsubscrib|suppress' THEN 'supressao'
-    WHEN _error ~* 'missing_recipient_email' THEN 'destinatario_ausente'
-    WHEN _error ~* 'invalid[_ -]?(recipient|email|address)|mailbox (does not exist|unavailable)|5\.1\.[0-9]+' THEN 'endereco_invalido'
-    WHEN _error ~* 'hard[_ -]?bounce' THEN 'hard_bounce'
-    WHEN _error ~* 'email_infra_missing|sender_not_configured' THEN 'infra_remetente'
-    WHEN _error ~* 'rate|throttl|429|too many' THEN 'limite_de_vazao'
-    WHEN _error ~* 'timeout|timed out|network|fetch failed|502|503|504' THEN 'rede_indisponivel'
-    ELSE 'outro'
-  END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.notify_asset_ai_status()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -19918,55 +20833,6 @@ BEGIN
       RETURN;
     END IF;
   END LOOP;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer)
- RETURNS bigint
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'net'
-AS $function$
-DECLARE
-  v_base_url text;
-  v_anon_key text;
-  v_cron_secret text;
-  v_request_id bigint;
-BEGIN
-  SELECT
-    max(s.value) FILTER (WHERE s.key = 'functions_base_url'),
-    max(s.value) FILTER (WHERE s.key = 'anon_key'),
-    max(s.value) FILTER (WHERE s.key = 'coaching_cron_secret')
-  INTO v_base_url, v_anon_key, v_cron_secret
-  FROM public._internal_secrets AS s;
-
-  IF v_base_url IS NULL OR v_anon_key IS NULL OR v_cron_secret IS NULL THEN
-    RAISE EXCEPTION 'internal_edge_job_secrets_missing';
-  END IF;
-  IF v_base_url !~ '^https://[^[:space:]]+$' THEN
-    RAISE EXCEPTION 'internal_edge_job_base_url_must_be_https';
-  END IF;
-
-  SELECT net.http_post(
-    url := rtrim(v_base_url, '/') || '/' || p_function_name,
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'apikey', v_anon_key,
-      'Authorization', 'Bearer ' || v_anon_key,
-      'X-Cron-Secret', v_cron_secret
-    ),
-    body := jsonb_build_object('scheduled_at', now()),
-    timeout_milliseconds := public.internal_edge_job_timeout_ms(p_function_name)
-  )
-  INTO v_request_id;
-
-  INSERT INTO public.edge_retry_events
-    (function_name, operation, attempt, total_attempts, outcome, status_code, error_name, error_message, request_id)
-  VALUES
-    (p_function_name, 'trigger_internal_edge_job', p_attempt, p_max_attempts,
-     'retry', NULL, 'pending', 'aguardando reconciliacao do pg_net', v_request_id::text);
-
-  RETURN v_request_id;
 END;
 $function$;
 
@@ -20431,6 +21297,49 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.race_rivalries_view AS
+ WITH overtake_pairs AS (
+         SELECT race_events.season_id,
+            race_events.salesperson_id AS overtaker_id,
+            (COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid AS overtaken_id,
+            race_events.created_at
+           FROM race_events
+          WHERE ((race_events.event_type = 'overtake'::text) AND ((race_events.metadata ? 'overtaken_id'::text) OR (race_events.metadata ? 'overtaken'::text)) AND ((COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid IS NOT NULL))
+        ), normalized AS (
+         SELECT overtake_pairs.season_id,
+            LEAST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_a,
+            GREATEST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_b,
+            overtake_pairs.created_at
+           FROM overtake_pairs
+          WHERE (overtake_pairs.overtaker_id <> overtake_pairs.overtaken_id)
+        )
+ SELECT season_id,
+    rival_a,
+    rival_b,
+    (count(*))::integer AS swap_count,
+    max(created_at) AS last_swap_at
+   FROM normalized
+  GROUP BY season_id, rival_a, rival_b
+ HAVING (count(*) >= 3);;
+
+CREATE OR REPLACE VIEW public.race_spectator_view AS
+ SELECT season_id,
+    car_id,
+    salesperson_id,
+    salesperson_name,
+    avatar_url,
+    car_number,
+    primary_color,
+    secondary_color,
+    car_style,
+    nickname,
+    role_type,
+    total_sales,
+    deals_count,
+    score,
+    progress
+   FROM race_leaderboard_view;;
+
 CREATE OR REPLACE FUNCTION public.reassign_inactive_client_portfolio(p_portfolio_id uuid, p_expected_salesperson_id uuid, p_expected_updated_at timestamp with time zone, p_to_salesperson_id uuid, p_inactivity_threshold_days integer, p_strategy text)
  RETURNS TABLE(portfolio_id uuid, client_id uuid, previous_salesperson_id uuid, assigned_to uuid)
  LANGUAGE plpgsql
@@ -20526,80 +21435,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.recompute_engagement_score(_contact_id uuid, _contact_type text)
- RETURNS numeric
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_total_opens INTEGER := 0;
-  v_total_clicks INTEGER := 0;
-  v_total_replies INTEGER := 0;
-  v_raw_score NUMERIC := 0;
-  v_score NUMERIC := 0;
-  v_tier TEXT := 'cold';
-  v_last_signal TIMESTAMPTZ;
-  v_half_life_days NUMERIC := 7;
-BEGIN
-  IF _contact_id IS NULL OR _contact_type NOT IN ('lead','client') THEN
-    RETURN 0;
-  END IF;
-
-  SELECT
-    COALESCE(SUM(opens), 0),
-    COALESCE(SUM(clicks), 0),
-    COALESCE(SUM(replies), 0),
-    MAX(updated_at)
-  INTO v_total_opens, v_total_clicks, v_total_replies, v_last_signal
-  FROM public.contact_send_time_profile
-  WHERE contact_id = _contact_id
-    AND contact_type = _contact_type
-    AND updated_at >= now() - interval '30 days';
-
-  SELECT COALESCE(SUM(
-    (opens * 1 + clicks * 3 + replies * 8) *
-    POWER(0.5, EXTRACT(EPOCH FROM (now() - updated_at)) / (v_half_life_days * 86400))
-  ), 0)
-  INTO v_raw_score
-  FROM public.contact_send_time_profile
-  WHERE contact_id = _contact_id
-    AND contact_type = _contact_type
-    AND updated_at >= now() - interval '30 days';
-
-  v_score := LEAST(100, GREATEST(0, v_raw_score * 2));
-
-  v_tier := CASE
-    WHEN v_score >= 81 THEN 'on_fire'
-    WHEN v_score >= 51 THEN 'hot'
-    WHEN v_score >= 21 THEN 'warm'
-    ELSE 'cold'
-  END;
-
-  INSERT INTO public.contact_engagement_score
-    (contact_id, contact_type, score, tier, total_opens, total_clicks, total_replies, last_signal_at, decay_applied_at, updated_at)
-  VALUES
-    (_contact_id, _contact_type, v_score, v_tier, v_total_opens, v_total_clicks, v_total_replies, v_last_signal, now(), now())
-  ON CONFLICT (contact_id, contact_type) DO UPDATE SET
-    score = EXCLUDED.score,
-    tier = EXCLUDED.tier,
-    total_opens = EXCLUDED.total_opens,
-    total_clicks = EXCLUDED.total_clicks,
-    total_replies = EXCLUDED.total_replies,
-    last_signal_at = EXCLUDED.last_signal_at,
-    decay_applied_at = now(),
-    updated_at = now();
-
-  INSERT INTO public.engagement_score_history (contact_id, contact_type, score, tier, captured_at)
-  VALUES (_contact_id, _contact_type, v_score, v_tier, CURRENT_DATE)
-  ON CONFLICT (contact_id, contact_type, captured_at) DO UPDATE SET
-    score = EXCLUDED.score,
-    tier = EXCLUDED.tier;
-
-  RETURN v_score;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.record_email_opt_out(_email text, _reason text DEFAULT NULL::text, _source text DEFAULT 'unsubscribe_link'::text, _owner_id uuid DEFAULT NULL::uuid, _metadata jsonb DEFAULT '{}'::jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -20622,41 +21457,6 @@ BEGIN
   RETURNING id INTO v_id;
 
   RETURN v_id;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.record_engagement_signal(_contact_id uuid, _contact_type text, _signal text, _occurred_at timestamp with time zone DEFAULT now())
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  h smallint;
-  d smallint;
-BEGIN
-  IF _contact_id IS NULL OR _contact_type NOT IN ('lead', 'client') THEN
-    RETURN;
-  END IF;
-
-  h := EXTRACT(HOUR FROM _occurred_at)::smallint;
-  d := EXTRACT(DOW FROM _occurred_at)::smallint;
-
-  INSERT INTO public.contact_send_time_profile
-    (contact_id, contact_type, hour_of_day, day_of_week, opens, clicks, replies, updated_at)
-  VALUES (
-    _contact_id, _contact_type, h, d,
-    CASE WHEN _signal = 'open' THEN 1 ELSE 0 END,
-    CASE WHEN _signal = 'click' THEN 1 ELSE 0 END,
-    CASE WHEN _signal = 'reply' THEN 1 ELSE 0 END,
-    now()
-  )
-  ON CONFLICT (contact_id, contact_type, hour_of_day, day_of_week)
-  DO UPDATE SET
-    opens = public.contact_send_time_profile.opens + CASE WHEN _signal = 'open' THEN 1 ELSE 0 END,
-    clicks = public.contact_send_time_profile.clicks + CASE WHEN _signal = 'click' THEN 1 ELSE 0 END,
-    replies = public.contact_send_time_profile.replies + CASE WHEN _signal = 'reply' THEN 1 ELSE 0 END,
-    updated_at = now();
 END;
 $function$;
 
@@ -20936,56 +21736,6 @@ BEGIN
   SELECT count(*) INTO v_linhas FROM ins;
 
   RETURN v_linhas;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.refresh_cron_job_last_run()
- RETURNS integer
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'cron'
-AS $function$
-DECLARE
-  v_cursor bigint;
-  v_rows   integer;
-BEGIN
-  -- Le e trava o cursor, para que duas execucoes concorrentes nao processem
-  -- o mesmo intervalo duas vezes.
-  SELECT c.last_runid INTO v_cursor
-    FROM public.cron_job_last_run_cursor AS c WHERE c.id
-     FOR UPDATE;
-
-  -- Filtro pelo pkey (runid e' monotonico): Index Scan, custo independente
-  -- do tamanho de cron.job_run_details.
-  -- HAVING protege contra o jobid cujas linhas novas ainda estao com
-  -- start_time NULL (linha inserida pelo pg_cron mas ainda nao iniciada).
-  WITH novos AS (
-    SELECT jobid, max(start_time) AS last_start
-      FROM cron.job_run_details
-     WHERE runid > v_cursor
-     GROUP BY jobid
-    HAVING max(start_time) IS NOT NULL
-  ), up AS (
-    INSERT INTO public.cron_job_last_run (jobid, last_start)
-    SELECT jobid, last_start FROM novos
-    ON CONFLICT (jobid) DO UPDATE
-      SET last_start = GREATEST(public.cron_job_last_run.last_start, EXCLUDED.last_start),
-          updated_at = now()
-    RETURNING 1
-  )
-  SELECT count(*)::integer INTO v_rows FROM up;
-
-  -- Avanca o cursor so depois de incorporar, e nunca alem de uma linha com
-  -- start_time NULL: o pg_cron preenche start_time depois, sem trocar o runid,
-  -- entao avancar sobre ela perderia aquele run para sempre.
-  UPDATE public.cron_job_last_run_cursor
-     SET last_runid = GREATEST(last_runid, COALESCE(
-           (SELECT max(runid) FROM cron.job_run_details WHERE start_time IS NOT NULL),
-           0)),
-         updated_at = now()
-   WHERE id;
-
-  RETURN v_rows;
 END;
 $function$;
 
@@ -21472,6 +22222,62 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.revenue_forecast_view AS
+ WITH open_deals AS (
+         SELECT s.id,
+            s.salesperson_id,
+            s.amount,
+            s.status,
+            s.forecast_category,
+            s.created_at,
+            s.updated_at,
+            sp.probability AS stage_probability
+           FROM (sales s
+             JOIN stage_probabilities sp ON ((sp.stage = s.status)))
+          WHERE ((sp.probability > (0)::numeric) AND (sp.probability < (1)::numeric))
+        ), category_agg AS (
+         SELECT open_deals.salesperson_id,
+            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'commit'::forecast_category)) AS commit_amount,
+            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'best_case'::forecast_category)) AS best_case_amount,
+            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'pipeline'::forecast_category)) AS pipeline_amount
+           FROM open_deals
+          GROUP BY open_deals.salesperson_id
+        ), closed_recent AS (
+         SELECT sales.salesperson_id,
+            count(*) AS won_count,
+            avg((EXTRACT(epoch FROM (COALESCE(sales.closed_at, sales.updated_at) - sales.created_at)) / 86400.0)) AS avg_cycle_days,
+            sum(sales.amount) AS won_amount_90d
+           FROM sales
+          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (now() - '90 days'::interval)))
+          GROUP BY sales.salesperson_id
+        ), goals_current AS (
+         SELECT DISTINCT ON (sales_goals.salesperson_id) sales_goals.salesperson_id,
+            sales_goals.goal_amount
+           FROM sales_goals
+          WHERE (sales_goals.month <= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)))::date)
+          ORDER BY sales_goals.salesperson_id, sales_goals.month DESC
+        )
+ SELECT COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id) AS salesperson_id,
+    COALESCE(sum(od.amount), (0)::numeric) AS total_open_pipeline,
+    COALESCE(sum((od.amount * od.stage_probability)), (0)::numeric) AS weighted_forecast,
+    count(od.id) FILTER (WHERE (od.id IS NOT NULL)) AS open_deals_count,
+    COALESCE(max(cr.avg_cycle_days), (45)::numeric) AS avg_cycle_days,
+    COALESCE(max(cr.won_amount_90d), (0)::numeric) AS won_amount_90d,
+    COALESCE(max(cr.won_count), (0)::bigint) AS won_count_90d,
+    COALESCE(max(gc.goal_amount), (0)::numeric) AS monthly_goal,
+    COALESCE(max(ca.commit_amount), (0)::numeric) AS commit_amount,
+    COALESCE(max(ca.best_case_amount), (0)::numeric) AS best_case_amount,
+    COALESCE(max(ca.pipeline_amount), (0)::numeric) AS pipeline_amount,
+    COALESCE(max(COALESCE(ca.commit_amount, (0)::numeric)), (0)::numeric) AS pessimistic_30d,
+    COALESCE(max((COALESCE(ca.commit_amount, (0)::numeric) + (COALESCE(ca.best_case_amount, (0)::numeric) * 0.5))), (0)::numeric) AS realistic_30d,
+    COALESCE(max(((COALESCE(ca.commit_amount, (0)::numeric) + COALESCE(ca.best_case_amount, (0)::numeric)) + (COALESCE(ca.pipeline_amount, (0)::numeric) * 0.3))), (0)::numeric) AS optimistic_30d
+   FROM (((open_deals od
+     FULL JOIN closed_recent cr ON ((cr.salesperson_id = od.salesperson_id)))
+     FULL JOIN goals_current gc ON ((gc.salesperson_id = COALESCE(od.salesperson_id, cr.salesperson_id))))
+     LEFT JOIN category_agg ca ON ((ca.salesperson_id = COALESCE(od.salesperson_id, cr.salesperson_id))))
+  WHERE ((COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id) IS NULL) OR is_salesperson_active(COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id)))
+  GROUP BY COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id);;
+
 CREATE OR REPLACE FUNCTION public.revoke_voice_recording_consent(p_phone text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -21714,6 +22520,47 @@ BEGIN
     USING ERRCODE = 'check_violation';
 END;
 $function$;
+
+CREATE OR REPLACE VIEW public.sales_with_markup AS
+ SELECT id,
+    client_id,
+    client_name,
+    product_id,
+    product_name,
+    sku,
+    amount,
+    status,
+    salesperson_id,
+    sdr_id,
+    closer_id,
+    created_at,
+    updated_at,
+    markup_pct,
+    cost_source,
+    cost_synced_at,
+        CASE
+            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN unit_cost
+            ELSE NULL::numeric
+        END AS unit_cost,
+        CASE
+            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN total_cost
+            ELSE NULL::numeric
+        END AS total_cost,
+        CASE
+            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN margin_amount
+            ELSE NULL::numeric
+        END AS margin_amount
+   FROM sales s
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.salespeople_public AS
+ SELECT id,
+    name,
+    avatar_url,
+    role,
+    is_active
+   FROM salespeople
+  WHERE (is_active = true);;
 
 CREATE OR REPLACE FUNCTION public.schedule_next_qbrs()
  RETURNS integer
@@ -22225,17 +23072,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.start_of_week(date_val date, start_day integer DEFAULT 1)
- RETURNS date
- LANGUAGE plpgsql
- IMMUTABLE
- SET search_path TO 'public'
-AS $function$
-BEGIN
-    RETURN date_val - (EXTRACT(DOW FROM date_val)::INT - start_day + 7) % 7;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.sync_battle_score()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -22442,6 +23278,124 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.sync_quote_to_sale_status()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_pipeline_status TEXT;
+  v_current_sale_status TEXT;
+BEGIN
+  IF NEW.sale_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT status INTO v_current_sale_status
+  FROM public.sales
+  WHERE id = NEW.sale_id;
+
+  -- Estados terminais de ganho/perda não são rebaixados por cotação.
+  IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
+    RETURN NEW;
+  END IF;
+
+  v_pipeline_status := CASE
+    WHEN NEW.status = 'draft'    THEN 'lead'
+    WHEN NEW.status = 'sent'     THEN 'proposal'
+    WHEN NEW.status = 'approved' THEN 'closed'
+    WHEN NEW.status = 'rejected' THEN 'cancelled'
+    WHEN NEW.status = 'expired'  THEN 'cancelled'
+    ELSE v_current_sale_status  -- status de cotação desconhecido: não mexe na venda
+  END;
+
+  IF v_pipeline_status IS DISTINCT FROM v_current_sale_status
+     AND NOT public.is_valid_status_transition('sales', v_current_sale_status, v_pipeline_status) THEN
+    RAISE WARNING 'sync_quote_to_sale_status: transicao recusada pela maquina de estados (% -> %), sale %',
+      v_current_sale_status, v_pipeline_status, NEW.sale_id;
+
+    UPDATE public.sales
+    SET
+      amount     = NEW.total_value,
+      updated_at = now()
+    WHERE id = NEW.sale_id;
+
+    RETURN NEW;
+  END IF;
+
+  UPDATE public.sales
+  SET
+    status     = v_pipeline_status,
+    amount     = NEW.total_value,
+    updated_at = now()
+  WHERE id = NEW.sale_id;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.upsert_client_from_quote(p_name text, p_email text, p_phone text, p_company text DEFAULT NULL::text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_client_id UUID;
+BEGIN
+  IF p_email IS NOT NULL AND length(trim(p_email)) > 0 THEN
+    SELECT id INTO v_client_id
+    FROM public.clients
+    WHERE lower(email) = lower(trim(p_email))
+      AND deleted_at IS NULL
+    LIMIT 1;
+  END IF;
+
+  IF v_client_id IS NULL AND p_phone IS NOT NULL AND length(trim(p_phone)) > 0 THEN
+    SELECT id INTO v_client_id
+    FROM public.clients
+    WHERE regexp_replace(phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')
+      AND deleted_at IS NULL
+    LIMIT 1;
+  END IF;
+
+  IF v_client_id IS NULL THEN
+    BEGIN
+      INSERT INTO public.clients (name, email, phone, company, lead_source)
+      VALUES (
+        COALESCE(NULLIF(trim(p_name), ''), 'Cliente sem nome'),
+        NULLIF(trim(p_email), ''),
+        NULLIF(trim(p_phone), ''),
+        NULLIF(trim(p_company), ''),
+        'gift_store_quote'
+      )
+      RETURNING id INTO v_client_id;
+    EXCEPTION WHEN unique_violation THEN
+      -- Corrida: outra transação inseriu o mesmo e-mail primeiro.
+      SELECT id INTO v_client_id
+      FROM public.clients
+      WHERE lower(email) = lower(trim(p_email))
+        AND deleted_at IS NULL
+      LIMIT 1;
+      IF v_client_id IS NULL THEN
+        RAISE; -- violação em outra constraint: propaga o erro original
+      END IF;
+    END;
+  ELSE
+    UPDATE public.clients
+    SET
+      name = COALESCE(NULLIF(trim(p_name), ''), name),
+      phone = COALESCE(NULLIF(trim(p_phone), ''), phone),
+      company = COALESCE(NULLIF(trim(p_company), ''), company),
+      last_interaction_at = now()
+    WHERE id = v_client_id;
+  END IF;
+
+  RETURN v_client_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.sync_quote_from_webhook(p_external_quote_id text, p_quote_number text, p_title text, p_description text, p_client_name text, p_client_email text, p_client_phone text, p_seller_name text, p_external_seller_id text, p_status text, p_pipeline_status text, p_total_value numeric, p_subtotal numeric, p_discount_percent numeric, p_discount_amount numeric, p_items jsonb, p_valid_until timestamp with time zone, p_notes text, p_sent_at timestamp with time zone, p_approved_at timestamp with time zone, p_rejected_at timestamp with time zone, p_quote_created_at timestamp with time zone, p_sale_product_name text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -22624,63 +23578,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.sync_quote_to_sale_status()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_pipeline_status TEXT;
-  v_current_sale_status TEXT;
-BEGIN
-  IF NEW.sale_id IS NULL THEN
-    RETURN NEW;
-  END IF;
-
-  SELECT status INTO v_current_sale_status
-  FROM public.sales
-  WHERE id = NEW.sale_id;
-
-  -- Estados terminais de ganho/perda não são rebaixados por cotação.
-  IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
-    RETURN NEW;
-  END IF;
-
-  v_pipeline_status := CASE
-    WHEN NEW.status = 'draft'    THEN 'lead'
-    WHEN NEW.status = 'sent'     THEN 'proposal'
-    WHEN NEW.status = 'approved' THEN 'closed'
-    WHEN NEW.status = 'rejected' THEN 'cancelled'
-    WHEN NEW.status = 'expired'  THEN 'cancelled'
-    ELSE v_current_sale_status  -- status de cotação desconhecido: não mexe na venda
-  END;
-
-  IF v_pipeline_status IS DISTINCT FROM v_current_sale_status
-     AND NOT public.is_valid_status_transition('sales', v_current_sale_status, v_pipeline_status) THEN
-    RAISE WARNING 'sync_quote_to_sale_status: transicao recusada pela maquina de estados (% -> %), sale %',
-      v_current_sale_status, v_pipeline_status, NEW.sale_id;
-
-    UPDATE public.sales
-    SET
-      amount     = NEW.total_value,
-      updated_at = now()
-    WHERE id = NEW.sale_id;
-
-    RETURN NEW;
-  END IF;
-
-  UPDATE public.sales
-  SET
-    status     = v_pipeline_status,
-    amount     = NEW.total_value,
-    updated_at = now()
-  WHERE id = NEW.sale_id;
-
-  RETURN NEW;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.sync_territory_ownership()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -22711,6 +23608,26 @@ BEGIN
     RETURN NEW;
 END;
 $function$;
+
+CREATE OR REPLACE VIEW public.tasks_active AS
+ SELECT id,
+    title,
+    description,
+    salesperson_id,
+    sale_id,
+    priority,
+    status,
+    task_type,
+    due_date,
+    due_time,
+    completed_at,
+    created_at,
+    updated_at,
+    source_insight_id,
+    client_id,
+    deleted_at
+   FROM tasks
+  WHERE (deleted_at IS NULL);;
 
 CREATE OR REPLACE FUNCTION public.tg_auto_assign_lead_on_sale()
  RETURNS trigger
@@ -23256,64 +24173,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid DEFAULT NULL::uuid, p_expected_version integer DEFAULT NULL::integer)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_current text;
-  v_version integer;
-  v_owner   uuid;
-  v_closer  uuid;
-  v_caller  uuid;
-BEGIN
-  SELECT status, version, salesperson_id, closer_id INTO v_current, v_version, v_owner, v_closer
-    FROM public.sales
-    WHERE id = p_sale_id
-    FOR UPDATE;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Venda não encontrada: %', p_sale_id;
-  END IF;
-
-  -- SECURITY DEFINER ignora RLS: replica a regra das policies de UPDATE em
-  -- sales (dono da venda, closer atribuído ou admin/manager). Chamadas via
-  -- service_role ou pg_cron (auth.uid() IS NULL) seguem autorizadas.
-  -- O chamador precisa ter salespeople.id próprio: sem ele, IS DISTINCT FROM
-  -- com NULLs dos dois lados passaria sem checar nada (NULL não é distinto de
-  -- NULL), autorizando qualquer usuário logado sem vínculo com a venda.
-  v_caller := public.get_current_salesperson_id();
-  IF auth.uid() IS NOT NULL
-     AND NOT public.is_admin_or_manager(auth.uid())
-     AND (v_caller IS NULL
-          OR (v_owner IS DISTINCT FROM v_caller
-              AND v_closer IS DISTINCT FROM v_caller)) THEN
-    RAISE EXCEPTION 'not_authorized' USING ERRCODE = 'insufficient_privilege';
-  END IF;
-
-  IF p_expected_version IS NOT NULL
-     AND v_version IS DISTINCT FROM p_expected_version THEN
-    RAISE EXCEPTION 'optimistic_lock_conflict: versão esperada %, versão atual %',
-      p_expected_version, v_version;
-  END IF;
-
-  IF v_current IS DISTINCT FROM p_new_status
-     AND NOT public.is_valid_status_transition('sales', v_current, p_new_status) THEN
-    RAISE EXCEPTION 'Transição de status inválida em sales: % → %',
-      v_current, p_new_status
-      USING ERRCODE = 'check_violation';
-  END IF;
-
-  UPDATE public.sales
-    SET status      = p_new_status,
-        pipeline_id = COALESCE(p_pipeline_id, pipeline_id),
-        updated_at  = now()
-    WHERE id = p_sale_id;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.trg_award_sale_xp()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -23721,25 +24580,6 @@ BEGIN
     ),
     body := jsonb_build_object('scheduled_at', now())
   );
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.trigger_internal_edge_job(p_function_name text)
- RETURNS bigint
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'net'
-AS $function$
-BEGIN
-  IF p_function_name IS NULL OR NOT EXISTS (
-    SELECT 1 FROM public.internal_edge_job_allowlist AS a
-    WHERE a.function_name = p_function_name
-  ) THEN
-    RAISE EXCEPTION 'internal_edge_job_not_allowed'
-      USING HINT = format('Inclua %L em public.internal_edge_job_allowlist.', p_function_name);
-  END IF;
-
-  RETURN public.post_internal_edge_job(p_function_name, 1, 3);
 END;
 $function$;
 
@@ -24163,67 +25003,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.upsert_client_from_quote(p_name text, p_email text, p_phone text, p_company text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_client_id UUID;
-BEGIN
-  IF p_email IS NOT NULL AND length(trim(p_email)) > 0 THEN
-    SELECT id INTO v_client_id
-    FROM public.clients
-    WHERE lower(email) = lower(trim(p_email))
-      AND deleted_at IS NULL
-    LIMIT 1;
-  END IF;
-
-  IF v_client_id IS NULL AND p_phone IS NOT NULL AND length(trim(p_phone)) > 0 THEN
-    SELECT id INTO v_client_id
-    FROM public.clients
-    WHERE regexp_replace(phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')
-      AND deleted_at IS NULL
-    LIMIT 1;
-  END IF;
-
-  IF v_client_id IS NULL THEN
-    BEGIN
-      INSERT INTO public.clients (name, email, phone, company, lead_source)
-      VALUES (
-        COALESCE(NULLIF(trim(p_name), ''), 'Cliente sem nome'),
-        NULLIF(trim(p_email), ''),
-        NULLIF(trim(p_phone), ''),
-        NULLIF(trim(p_company), ''),
-        'gift_store_quote'
-      )
-      RETURNING id INTO v_client_id;
-    EXCEPTION WHEN unique_violation THEN
-      -- Corrida: outra transação inseriu o mesmo e-mail primeiro.
-      SELECT id INTO v_client_id
-      FROM public.clients
-      WHERE lower(email) = lower(trim(p_email))
-        AND deleted_at IS NULL
-      LIMIT 1;
-      IF v_client_id IS NULL THEN
-        RAISE; -- violação em outra constraint: propaga o erro original
-      END IF;
-    END;
-  ELSE
-    UPDATE public.clients
-    SET
-      name = COALESCE(NULLIF(trim(p_name), ''), name),
-      phone = COALESCE(NULLIF(trim(p_phone), ''), phone),
-      company = COALESCE(NULLIF(trim(p_company), ''), company),
-      last_interaction_at = now()
-    WHERE id = v_client_id;
-  END IF;
-
-  RETURN v_client_id;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.upsert_semantic_entry(_entity_type text, _entity_id uuid, _salesperson_id uuid, _content text, _embedding vector, _metadata jsonb DEFAULT '{}'::jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -24270,19 +25049,246 @@ AS $function$
     )
 $function$;
 
-CREATE OR REPLACE FUNCTION public.user_owns_sequence_step(_step_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT EXISTS (
-    SELECT 1 FROM public.sequence_steps st
-    JOIN public.sequences s ON s.id = st.sequence_id
-    WHERE st.id = _step_id
-      AND (s.owner_id = auth.uid() OR public.is_admin_or_manager(auth.uid()))
-  )
-$function$;
+CREATE OR REPLACE VIEW public.v_active_activities AS
+ SELECT id,
+    sale_id,
+    salesperson_id,
+    activity_type,
+    outcome,
+    notes,
+    duration_minutes,
+    contact_name,
+    created_at,
+    client_id,
+    lead_status,
+    mql_qualified_at,
+    qualification_score,
+    deleted_at,
+    deleted_by,
+    delete_reason
+   FROM activities
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.v_active_clients AS
+ SELECT id,
+    name,
+    email,
+    phone,
+    company,
+    total_value,
+    created_at,
+    updated_at,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    lat,
+    lng,
+    user_id,
+    last_interaction_at,
+    lead_source,
+    email_verified,
+    phone_verified,
+    last_enrichment_id,
+    is_activated,
+    activated_at,
+    ramo_atividade
+   FROM clients
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.v_active_products AS
+ SELECT id,
+    name,
+    category,
+    price,
+    sales_count,
+    rating,
+    status,
+    created_at,
+    updated_at,
+    sku,
+    stock_quantity,
+    min_stock_level,
+    description,
+    default_cost,
+    cost_synced_at,
+    deleted_at,
+    deleted_by,
+    delete_reason
+   FROM products
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.v_active_suppliers AS
+ SELECT id,
+    name,
+    contact_name,
+    email,
+    phone,
+    address,
+    city,
+    state,
+    country,
+    cnpj,
+    category,
+    payment_terms,
+    lead_time_days,
+    reliability_score,
+    is_active,
+    notes,
+    created_at,
+    updated_at,
+    deleted_at,
+    deleted_by,
+    delete_reason
+   FROM suppliers
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.v_active_teams AS
+ SELECT id,
+    name,
+    sdr_id,
+    is_active,
+    inactivity_days,
+    created_at,
+    updated_at,
+    deleted_at,
+    deleted_by,
+    delete_reason
+   FROM teams
+  WHERE (deleted_at IS NULL);;
+
+CREATE OR REPLACE VIEW public.v_deleted_clients AS
+ SELECT c.id,
+    c.name,
+    c.email,
+    c.phone,
+    c.company,
+    c.total_value,
+    c.created_at,
+    c.updated_at,
+    c.deleted_at,
+    c.deleted_by,
+    c.delete_reason,
+    c.lat,
+    c.lng,
+    c.user_id,
+    c.last_interaction_at,
+    c.lead_source,
+    c.email_verified,
+    c.phone_verified,
+    c.last_enrichment_id,
+    c.is_activated,
+    c.activated_at,
+    c.ramo_atividade,
+    u.email AS deleted_by_email
+   FROM (clients c
+     LEFT JOIN auth.users u ON ((u.id = c.deleted_by)))
+  WHERE (c.deleted_at IS NOT NULL);;
+
+CREATE OR REPLACE VIEW public.v_pipeline_coverage_summary AS
+ SELECT DISTINCT ON (COALESCE((owner_id)::text, 'global'::text)) COALESCE((owner_id)::text, 'global'::text) AS owner_key,
+    owner_id,
+    period_start,
+    period_end,
+    sum(quota_amount) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_quota,
+    sum(weighted_pipeline) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_weighted,
+    avg(coverage_ratio) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS avg_ratio,
+    health,
+    calculated_at
+   FROM pipeline_coverage_snapshots
+  ORDER BY COALESCE((owner_id)::text, 'global'::text), calculated_at DESC;;
+
+CREATE OR REPLACE VIEW public.v_quote_conversion_history AS
+ SELECT a.id AS audit_id,
+    a.created_at AS occurred_at,
+    a.quote_id,
+    q.title AS quote_title,
+    q.client_name AS quote_client,
+    a.sale_id,
+    a.order_id,
+    a.order_number,
+    a.previous_status,
+    a.new_status,
+    a.reused_order,
+    a.idempotent,
+    a.success,
+    a.error_code,
+    a.error_message,
+    a.latency_ms,
+    a.request_id,
+    a.actor_user_id
+   FROM (quote_conversion_audit a
+     LEFT JOIN quotes q ON ((q.id = a.quote_id)));;
+
+CREATE OR REPLACE VIEW public.v_quote_conversion_metrics_daily AS
+ SELECT (date_trunc('day'::text, created_at))::date AS day,
+    count(*) AS attempts,
+    count(*) FILTER (WHERE success) AS successes,
+    count(*) FILTER (WHERE (NOT success)) AS failures,
+    count(*) FILTER (WHERE idempotent) AS idempotent_hits,
+    count(*) FILTER (WHERE reused_order) AS reused_orders,
+    round((((count(*) FILTER (WHERE success))::numeric / (NULLIF(count(*), 0))::numeric) * (100)::numeric), 2) AS success_rate_pct,
+    percentile_cont((0.50)::double precision) WITHIN GROUP (ORDER BY ((latency_ms)::double precision)) FILTER (WHERE (latency_ms IS NOT NULL)) AS latency_p50_ms,
+    percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY ((latency_ms)::double precision)) FILTER (WHERE (latency_ms IS NOT NULL)) AS latency_p95_ms,
+    max(latency_ms) AS latency_max_ms
+   FROM quote_conversion_audit
+  GROUP BY ((date_trunc('day'::text, created_at))::date)
+  ORDER BY ((date_trunc('day'::text, created_at))::date) DESC;;
+
+CREATE OR REPLACE VIEW public.v_quote_to_sale_invariants AS
+ WITH dup AS (
+         SELECT count(*) AS n
+           FROM ( SELECT orders.order_number
+                   FROM orders
+                  WHERE (orders.order_number IS NOT NULL)
+                  GROUP BY orders.order_number
+                 HAVING (count(*) > 1)) d
+        ), orphans AS (
+         SELECT count(*) AS n
+           FROM sales s
+          WHERE ((s.source = ANY (ARRAY['quote_conversion'::text, 'gift_store'::text])) AND (NOT (EXISTS ( SELECT 1
+                   FROM quotes q
+                  WHERE (q.sale_id = s.id)))))
+        ), multi AS (
+         SELECT count(*) AS n
+           FROM ( SELECT orders.quote_id
+                   FROM orders
+                  WHERE (orders.quote_id IS NOT NULL)
+                  GROUP BY orders.quote_id
+                 HAVING (count(*) > 1)) m
+        ), seq AS (
+         SELECT orders_conversion_seq.last_value AS seq_last
+           FROM orders_conversion_seq
+        ), maxorc AS (
+         SELECT COALESCE(max((NULLIF(split_part(orders.order_number, '-'::text, 3), ''::text))::bigint), (0)::bigint) AS max_suffix
+           FROM orders
+          WHERE (orders.order_number ~~ 'ORC-%'::text)
+        )
+ SELECT dup.n AS duplicate_order_numbers,
+    orphans.n AS orphan_sales,
+    multi.n AS quotes_with_multiple_orders,
+    seq.seq_last AS orders_conversion_seq_last,
+    maxorc.max_suffix AS max_orc_suffix,
+    GREATEST((maxorc.max_suffix - seq.seq_last), (0)::bigint) AS sequence_gap,
+    ((dup.n = 0) AND (orphans.n = 0) AND (multi.n = 0) AND (maxorc.max_suffix <= seq.seq_last)) AS all_ok,
+    now() AS checked_at
+   FROM dup,
+    orphans,
+    multi,
+    seq,
+    maxorc;;
+
+CREATE OR REPLACE VIEW public.v_rate_limit_blocked_sellers AS
+ SELECT identifier,
+    identifier_type,
+    action AS endpoint,
+    request_count,
+    window_start,
+    window_end AS blocked_until,
+    EXTRACT(epoch FROM (window_end - now())) AS seconds_until_unblock,
+    created_at
+   FROM rate_limit_logs
+  WHERE ((action = 'quote-sync-promo-champions'::text) AND (blocked = true) AND (window_end IS NOT NULL) AND (window_end > now()))
+  ORDER BY window_end DESC;;
 
 CREATE OR REPLACE FUNCTION public.validate_api_token(p_token text)
  RETURNS TABLE(token_id uuid, team_id uuid, company_name text)
@@ -24683,6 +25689,25 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
+ SELECT route,
+    metric,
+    count(*) AS samples,
+    percentile_cont((0.75)::double precision) WITHIN GROUP (ORDER BY value) AS p75,
+    percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY value) AS p95,
+    avg(value) AS avg_value,
+    ((sum(
+        CASE
+            WHEN (rating = 'poor'::text) THEN 1
+            ELSE 0
+        END))::double precision / (NULLIF(count(*), 0))::double precision) AS poor_ratio
+   FROM web_vitals_samples
+  WHERE (created_at > (now() - '7 days'::interval))
+  GROUP BY route, metric;;
+
+
+-- ==========================================================
+
 CREATE OR REPLACE FUNCTION public.win_rate_breakdown(_dimension text DEFAULT 'category'::text, _days integer DEFAULT 180)
  RETURNS TABLE(segment text, total_deals integer, won_deals integer, lost_deals integer, win_rate numeric, avg_deal_size numeric, total_revenue numeric)
  LANGUAGE plpgsql
@@ -24720,1025 +25745,7 @@ BEGIN
 END;
 $function$;
 
-
--- ==========================================================
--- 9. VIEWS (37)
--- ==========================================================
-CREATE OR REPLACE VIEW public.activities_active AS
- SELECT id,
-    sale_id,
-    salesperson_id,
-    activity_type,
-    outcome,
-    notes,
-    duration_minutes,
-    contact_name,
-    created_at,
-    client_id,
-    lead_status,
-    mql_qualified_at,
-    qualification_score,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM activities
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.bi_abc_janelas AS
- WITH ganhas AS (
-         SELECT s.amount,
-            COALESCE((s.client_id)::text,
-                CASE
-                    WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name)
-                    ELSE NULL::text
-                END) AS cliente_key,
-            s.client_name,
-            s.created_at
-           FROM sales s
-          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-        ), janelas AS (
-         SELECT 'recente'::text AS janela,
-            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio,
-            (max(ganhas.created_at) + '00:00:00.001'::interval) AS fim
-           FROM ganhas
-         HAVING (max(ganhas.created_at) IS NOT NULL)
-        UNION ALL
-         SELECT 'anterior'::text AS text,
-            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '730 days'::interval),
-            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval)
-           FROM ganhas
-         HAVING (max(ganhas.created_at) IS NOT NULL)
-        )
- SELECT j.janela,
-    g.cliente_key AS rotulo,
-    sum(COALESCE(g.amount, (0)::numeric)) AS receita,
-    count(*) AS vendas,
-    max(g.created_at) AS ultima_venda,
-    min(j.fim) FILTER (WHERE (j.janela = 'recente'::text)) AS ancora
-   FROM (janelas j
-     JOIN ganhas g ON (((g.created_at >= j.inicio) AND (g.created_at < j.fim))))
-  WHERE (g.cliente_key IS NOT NULL)
-  GROUP BY j.janela, g.cliente_key;;
-
-CREATE OR REPLACE VIEW public.bi_abc_vendas AS
- WITH ganhas AS (
-         SELECT s.amount,
-            s.product_name,
-            COALESCE((s.client_id)::text,
-                CASE
-                    WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name)
-                    ELSE NULL::text
-                END) AS cliente_key,
-            s.client_name,
-            s.created_at
-           FROM sales s
-          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-        )
- SELECT 'produto'::text AS eixo,
-    ganhas.product_name AS rotulo,
-    sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita,
-    count(*) AS vendas,
-    max(ganhas.created_at) AS ultima_venda
-   FROM ganhas
-  WHERE (ganhas.product_name IS NOT NULL)
-  GROUP BY ganhas.product_name
-UNION ALL
- SELECT 'cliente'::text AS eixo,
-    ganhas.cliente_key AS rotulo,
-    sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita,
-    count(*) AS vendas,
-    max(ganhas.created_at) AS ultima_venda
-   FROM ganhas
-  WHERE (ganhas.cliente_key IS NOT NULL)
-  GROUP BY ganhas.cliente_key;;
-
-CREATE OR REPLACE VIEW public.call_sentiment_summary AS
- SELECT recording_id,
-    count(*) AS segments_count,
-    (avg(score))::numeric(4,3) AS avg_score,
-    (avg(score) FILTER (WHERE (speaker = 'salesperson'::text)))::numeric(4,3) AS avg_score_salesperson,
-    (avg(score) FILTER (WHERE (speaker = 'client'::text)))::numeric(4,3) AS avg_score_client,
-    count(*) FILTER (WHERE (sentiment = ANY (ARRAY['positive'::text, 'very_positive'::text]))) AS positive_count,
-    count(*) FILTER (WHERE (sentiment = ANY (ARRAY['negative'::text, 'very_negative'::text]))) AS negative_count
-   FROM call_sentiment_timeline
-  GROUP BY recording_id;;
-
-CREATE OR REPLACE VIEW public.client_purchase_seasonality AS
- SELECT c.id AS client_id,
-    c.name AS client_name,
-    (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS month_of_year,
-    (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS day_of_week,
-    (count(*))::integer AS deal_count,
-    COALESCE(avg(s.amount), (0)::numeric) AS avg_revenue,
-    COALESCE(sum(s.amount), (0)::numeric) AS total_revenue
-   FROM (sales s
-     JOIN clients c ON ((c.name = s.client_name)))
-  WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-  GROUP BY c.id, c.name, (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))), (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)));;
-
-CREATE OR REPLACE VIEW public.clients_active AS
- SELECT id,
-    name,
-    email,
-    phone,
-    company,
-    total_value,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason,
-    lat,
-    lng,
-    user_id,
-    last_interaction_at,
-    lead_source,
-    email_verified,
-    phone_verified,
-    last_enrichment_id,
-    is_activated,
-    activated_at,
-    ramo_atividade
-   FROM clients
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.coaching_impact_metrics AS
- WITH base AS (
-         SELECT cs.id AS session_id,
-            cs.salesperson_id,
-            cs.coach_id,
-            cs.completed_at,
-            cs.focus_skills,
-            cs.outcome_rating
-           FROM coaching_sessions cs
-          WHERE ((cs.status = 'completed'::text) AND (cs.completed_at IS NOT NULL) AND (cs.salesperson_id IS NOT NULL))
-        ), score_pre AS (
-         SELECT b_1.session_id,
-            avg(s.overall_score) AS pre_avg_overall
-           FROM (base b_1
-             LEFT JOIN call_coaching_scorecards s ON (((s.salesperson_id = b_1.salesperson_id) AND (s.calculated_at >= (b_1.completed_at - '30 days'::interval)) AND (s.calculated_at < b_1.completed_at))))
-          GROUP BY b_1.session_id
-        ), score_post AS (
-         SELECT b_1.session_id,
-            avg(s.overall_score) AS post_avg_overall
-           FROM (base b_1
-             LEFT JOIN call_coaching_scorecards s ON (((s.salesperson_id = b_1.salesperson_id) AND (s.calculated_at > b_1.completed_at) AND (s.calculated_at <= (b_1.completed_at + '30 days'::interval)))))
-          GROUP BY b_1.session_id
-        ), sales_pre AS (
-         SELECT b_1.session_id,
-            ((count(*) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)))::numeric / (NULLIF(count(*), 0))::numeric) AS pre_conversion,
-            avg(sa.amount) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)) AS pre_ticket
-           FROM (base b_1
-             LEFT JOIN sales sa ON (((sa.salesperson_id = b_1.salesperson_id) AND (sa.created_at >= (b_1.completed_at - '30 days'::interval)) AND (sa.created_at < b_1.completed_at))))
-          GROUP BY b_1.session_id
-        ), sales_post AS (
-         SELECT b_1.session_id,
-            ((count(*) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)))::numeric / (NULLIF(count(*), 0))::numeric) AS post_conversion,
-            avg(sa.amount) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)) AS post_ticket
-           FROM (base b_1
-             LEFT JOIN sales sa ON (((sa.salesperson_id = b_1.salesperson_id) AND (sa.created_at > b_1.completed_at) AND (sa.created_at <= (b_1.completed_at + '30 days'::interval)))))
-          GROUP BY b_1.session_id
-        )
- SELECT b.session_id,
-    b.salesperson_id,
-    b.coach_id,
-    b.completed_at,
-    b.focus_skills,
-    b.outcome_rating,
-    COALESCE(sp.pre_avg_overall, (0)::numeric) AS pre_avg_overall,
-    COALESCE(spo.post_avg_overall, (0)::numeric) AS post_avg_overall,
-        CASE
-            WHEN (COALESCE(sp.pre_avg_overall, (0)::numeric) = (0)::numeric) THEN (0)::numeric
-            ELSE (((COALESCE(spo.post_avg_overall, (0)::numeric) - sp.pre_avg_overall) / sp.pre_avg_overall) * (100)::numeric)
-        END AS delta_overall,
-    COALESCE(sap.pre_conversion, (0)::numeric) AS pre_conversion,
-    COALESCE(sapo.post_conversion, (0)::numeric) AS post_conversion,
-        CASE
-            WHEN (COALESCE(sap.pre_conversion, (0)::numeric) = (0)::numeric) THEN (0)::numeric
-            ELSE (((COALESCE(sapo.post_conversion, (0)::numeric) - sap.pre_conversion) / sap.pre_conversion) * (100)::numeric)
-        END AS delta_conversion,
-    COALESCE(sap.pre_ticket, (0)::numeric) AS pre_ticket,
-    COALESCE(sapo.post_ticket, (0)::numeric) AS post_ticket,
-        CASE
-            WHEN (COALESCE(sap.pre_ticket, (0)::numeric) = (0)::numeric) THEN (0)::numeric
-            ELSE (((COALESCE(sapo.post_ticket, (0)::numeric) - sap.pre_ticket) / sap.pre_ticket) * (100)::numeric)
-        END AS delta_ticket
-   FROM ((((base b
-     LEFT JOIN score_pre sp ON ((sp.session_id = b.session_id)))
-     LEFT JOIN score_post spo ON ((spo.session_id = b.session_id)))
-     LEFT JOIN sales_pre sap ON ((sap.session_id = b.session_id)))
-     LEFT JOIN sales_post sapo ON ((sapo.session_id = b.session_id)));;
-
-CREATE OR REPLACE VIEW public.competitive_ranking AS
- SELECT id,
-    name,
-    avatar_url,
-    role,
-    total_sales,
-    deals_count,
-    leads_count,
-    rank
-   FROM mv_competitive_ranking;;
-
-CREATE OR REPLACE VIEW public.contact_best_send_window AS
- SELECT contact_id,
-    contact_type,
-    hour_of_day,
-    day_of_week,
-    opens,
-    clicks,
-    replies,
-    score,
-    rank
-   FROM ( SELECT p.id,
-            p.contact_id,
-            p.contact_type,
-            p.hour_of_day,
-            p.day_of_week,
-            p.opens,
-            p.clicks,
-            p.replies,
-            p.score,
-            p.updated_at,
-            row_number() OVER (PARTITION BY p.contact_id, p.contact_type ORDER BY p.score DESC, p.updated_at DESC) AS rank
-           FROM contact_send_time_profile p
-          WHERE (p.score > (0)::numeric)) ranked
-  WHERE (rank <= 3);;
-
-CREATE OR REPLACE VIEW public.conversation_insights_summary AS
- SELECT analyzed_by AS user_id,
-    (count(*))::integer AS total_analyses,
-    (count(*) FILTER (WHERE (sentiment = 'positive'::text)))::integer AS positive_count,
-    (count(*) FILTER (WHERE (sentiment = 'negative'::text)))::integer AS negative_count,
-    (count(*) FILTER (WHERE (sentiment = 'neutral'::text)))::integer AS neutral_count,
-    (count(*) FILTER (WHERE (sentiment = 'mixed'::text)))::integer AS mixed_count,
-    (COALESCE(avg(COALESCE(array_length(buying_signals, 1), 0)), (0)::numeric))::numeric(10,2) AS avg_buying_signals,
-    (COALESCE(avg(COALESCE(array_length(risk_signals, 1), 0)), (0)::numeric))::numeric(10,2) AS avg_risk_signals,
-    (COALESCE(avg(jsonb_array_length(objections)), (0)::numeric))::numeric(10,2) AS avg_objections,
-    max(created_at) AS last_analysis_at
-   FROM conversation_analyses ca
-  GROUP BY analyzed_by;;
-
-CREATE OR REPLACE VIEW public.engagement_score_leaderboard AS
- SELECT id,
-    contact_id,
-    contact_type,
-    score,
-    tier,
-    total_opens,
-    total_clicks,
-    total_replies,
-    last_signal_at,
-    updated_at,
-        CASE
-            WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.client_name
-               FROM sales
-              WHERE (sales.id = ces.contact_id))
-            WHEN (contact_type = 'client'::text) THEN ( SELECT clients.name
-               FROM clients
-              WHERE (clients.id = ces.contact_id))
-            ELSE NULL::text
-        END AS contact_name,
-        CASE
-            WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.salesperson_id
-               FROM sales
-              WHERE (sales.id = ces.contact_id))
-            WHEN (contact_type = 'client'::text) THEN ( SELECT client_portfolio.salesperson_id
-               FROM client_portfolio
-              WHERE (client_portfolio.client_id = ces.contact_id)
-             LIMIT 1)
-            ELSE NULL::uuid
-        END AS owner_salesperson_id
-   FROM contact_engagement_score ces
-  WHERE (last_signal_at >= (now() - '14 days'::interval));;
-
-CREATE OR REPLACE VIEW public.follow_up_audit_view AS
- SELECT al.id,
-    al.sale_id,
-    s.client_name AS lead_name,
-    al.user_id,
-    sp.name AS user_name,
-    al.action_type,
-    al.details,
-    al.status,
-    al.retry_count,
-    al.created_at
-   FROM ((follow_up_audit_logs al
-     LEFT JOIN sales s ON ((al.sale_id = s.id)))
-     LEFT JOIN salespeople sp ON ((al.user_id = sp.auth_user_id)));;
-
-CREATE OR REPLACE VIEW public.latest_briefing_view AS
- SELECT id,
-    briefing_date,
-    pulse_score,
-    headline,
-    narrative,
-    key_wins,
-    key_risks,
-    recommended_actions,
-    generated_by,
-    created_by,
-    created_at
-   FROM executive_briefings
-  ORDER BY briefing_date DESC, created_at DESC
- LIMIT 1;;
-
-CREATE OR REPLACE VIEW public.race_leaderboard_view AS
- WITH season_metrics AS (
-         SELECT rs.id AS season_id,
-            rs.role_type,
-            rs.start_date,
-            rs.end_date,
-            rs.goal_amount,
-            rc.id AS car_id,
-            rc.salesperson_id,
-            sp.name AS salesperson_name,
-            sp.avatar_url,
-            rc.car_number,
-            rc.primary_color,
-            rc.secondary_color,
-            rc.car_style,
-            rc.nickname,
-            COALESCE(sum(s.amount) FILTER (WHERE (s.deal_status = 'completed'::deal_status)), (0)::numeric) AS sales_value_raw,
-            (count(s.id) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS deals_count_raw,
-            (count(DISTINCT s.client_name) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS new_clients_raw,
-            ( SELECT (count(*))::numeric AS count
-                   FROM activities a
-                  WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL))) AS activities_raw,
-            ( SELECT (count(*))::numeric AS count
-                   FROM activities a
-                  WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL) AND (a.outcome = ANY (ARRAY['connected'::activity_outcome, 'qualified'::activity_outcome, 'scheduled'::activity_outcome, 'callback'::activity_outcome])))) AS conversations_raw
-           FROM (((race_seasons rs
-             CROSS JOIN race_cars rc)
-             JOIN salespeople sp ON ((sp.id = rc.salesperson_id)))
-             LEFT JOIN sales s ON (((s.salesperson_id = rc.salesperson_id) AND ((s.created_at)::date >= rs.start_date) AND ((s.created_at)::date <= rs.end_date))))
-          WHERE ((rs.status = 'active'::text) AND (((sp.role)::text = rs.role_type) OR ((sp.role)::text = 'hybrid'::text)))
-          GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname
-        ), scored AS (
-         SELECT sm.season_id,
-            sm.role_type,
-            sm.start_date,
-            sm.end_date,
-            sm.goal_amount,
-            sm.car_id,
-            sm.salesperson_id,
-            sm.salesperson_name,
-            sm.avatar_url,
-            sm.car_number,
-            sm.primary_color,
-            sm.secondary_color,
-            sm.car_style,
-            sm.nickname,
-            sm.sales_value_raw,
-            sm.deals_count_raw,
-            sm.new_clients_raw,
-            sm.activities_raw,
-            sm.conversations_raw,
-            COALESCE(( SELECT sum(((
-                        CASE rsr.metric_code
-                            WHEN 'sales_value'::text THEN sm.sales_value_raw
-                            WHEN 'sales_value_originated'::text THEN sm.sales_value_raw
-                            WHEN 'new_clients_activated'::text THEN sm.new_clients_raw
-                            WHEN 'stakeholders_captured'::text THEN sm.new_clients_raw
-                            WHEN 'routine_compliance'::text THEN sm.activities_raw
-                            WHEN 'conversations_initiated'::text THEN sm.conversations_raw
-                            WHEN 'markup_pct'::text THEN (sm.sales_value_raw * 0.3)
-                            ELSE (0)::numeric
-                        END * rsr.points_per_unit) * rsr.weight)) AS sum
-                   FROM race_scoring_rules rsr
-                  WHERE (rsr.season_id = sm.season_id)), sm.sales_value_raw) AS score_raw
-           FROM season_metrics sm
-        )
- SELECT season_id,
-    car_id,
-    salesperson_id,
-    salesperson_name,
-    avatar_url,
-    car_number,
-    primary_color,
-    secondary_color,
-    car_style,
-    nickname,
-    role_type,
-    sales_value_raw AS total_sales,
-    (deals_count_raw)::bigint AS deals_count,
-    new_clients_raw AS new_clients_count,
-    activities_raw AS activities_count,
-    conversations_raw AS conversations_count,
-    score_raw AS score,
-        CASE
-            WHEN (goal_amount > (0)::numeric) THEN LEAST(1.0, (score_raw / goal_amount))
-            ELSE (0)::numeric
-        END AS progress
-   FROM scored;;
-
-CREATE OR REPLACE VIEW public.race_rivalries_view AS
- WITH overtake_pairs AS (
-         SELECT race_events.season_id,
-            race_events.salesperson_id AS overtaker_id,
-            (COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid AS overtaken_id,
-            race_events.created_at
-           FROM race_events
-          WHERE ((race_events.event_type = 'overtake'::text) AND ((race_events.metadata ? 'overtaken_id'::text) OR (race_events.metadata ? 'overtaken'::text)) AND ((COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid IS NOT NULL))
-        ), normalized AS (
-         SELECT overtake_pairs.season_id,
-            LEAST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_a,
-            GREATEST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_b,
-            overtake_pairs.created_at
-           FROM overtake_pairs
-          WHERE (overtake_pairs.overtaker_id <> overtake_pairs.overtaken_id)
-        )
- SELECT season_id,
-    rival_a,
-    rival_b,
-    (count(*))::integer AS swap_count,
-    max(created_at) AS last_swap_at
-   FROM normalized
-  GROUP BY season_id, rival_a, rival_b
- HAVING (count(*) >= 3);;
-
-CREATE OR REPLACE VIEW public.race_spectator_view AS
- SELECT season_id,
-    car_id,
-    salesperson_id,
-    salesperson_name,
-    avatar_url,
-    car_number,
-    primary_color,
-    secondary_color,
-    car_style,
-    nickname,
-    role_type,
-    total_sales,
-    deals_count,
-    score,
-    progress
-   FROM race_leaderboard_view;;
-
-CREATE OR REPLACE VIEW public.revenue_forecast_view AS
- WITH open_deals AS (
-         SELECT s.id,
-            s.salesperson_id,
-            s.amount,
-            s.status,
-            s.forecast_category,
-            s.created_at,
-            s.updated_at,
-            sp.probability AS stage_probability
-           FROM (sales s
-             JOIN stage_probabilities sp ON ((sp.stage = s.status)))
-          WHERE ((sp.probability > (0)::numeric) AND (sp.probability < (1)::numeric))
-        ), category_agg AS (
-         SELECT open_deals.salesperson_id,
-            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'commit'::forecast_category)) AS commit_amount,
-            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'best_case'::forecast_category)) AS best_case_amount,
-            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'pipeline'::forecast_category)) AS pipeline_amount
-           FROM open_deals
-          GROUP BY open_deals.salesperson_id
-        ), closed_recent AS (
-         SELECT sales.salesperson_id,
-            count(*) AS won_count,
-            avg((EXTRACT(epoch FROM (COALESCE(sales.closed_at, sales.updated_at) - sales.created_at)) / 86400.0)) AS avg_cycle_days,
-            sum(sales.amount) AS won_amount_90d
-           FROM sales
-          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (now() - '90 days'::interval)))
-          GROUP BY sales.salesperson_id
-        ), goals_current AS (
-         SELECT DISTINCT ON (sales_goals.salesperson_id) sales_goals.salesperson_id,
-            sales_goals.goal_amount
-           FROM sales_goals
-          WHERE (sales_goals.month <= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)))::date)
-          ORDER BY sales_goals.salesperson_id, sales_goals.month DESC
-        )
- SELECT COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id) AS salesperson_id,
-    COALESCE(sum(od.amount), (0)::numeric) AS total_open_pipeline,
-    COALESCE(sum((od.amount * od.stage_probability)), (0)::numeric) AS weighted_forecast,
-    count(od.id) FILTER (WHERE (od.id IS NOT NULL)) AS open_deals_count,
-    COALESCE(max(cr.avg_cycle_days), (45)::numeric) AS avg_cycle_days,
-    COALESCE(max(cr.won_amount_90d), (0)::numeric) AS won_amount_90d,
-    COALESCE(max(cr.won_count), (0)::bigint) AS won_count_90d,
-    COALESCE(max(gc.goal_amount), (0)::numeric) AS monthly_goal,
-    COALESCE(max(ca.commit_amount), (0)::numeric) AS commit_amount,
-    COALESCE(max(ca.best_case_amount), (0)::numeric) AS best_case_amount,
-    COALESCE(max(ca.pipeline_amount), (0)::numeric) AS pipeline_amount,
-    COALESCE(max(COALESCE(ca.commit_amount, (0)::numeric)), (0)::numeric) AS pessimistic_30d,
-    COALESCE(max((COALESCE(ca.commit_amount, (0)::numeric) + (COALESCE(ca.best_case_amount, (0)::numeric) * 0.5))), (0)::numeric) AS realistic_30d,
-    COALESCE(max(((COALESCE(ca.commit_amount, (0)::numeric) + COALESCE(ca.best_case_amount, (0)::numeric)) + (COALESCE(ca.pipeline_amount, (0)::numeric) * 0.3))), (0)::numeric) AS optimistic_30d
-   FROM (((open_deals od
-     FULL JOIN closed_recent cr ON ((cr.salesperson_id = od.salesperson_id)))
-     FULL JOIN goals_current gc ON ((gc.salesperson_id = COALESCE(od.salesperson_id, cr.salesperson_id))))
-     LEFT JOIN category_agg ca ON ((ca.salesperson_id = COALESCE(od.salesperson_id, cr.salesperson_id))))
-  WHERE ((COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id) IS NULL) OR is_salesperson_active(COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id)))
-  GROUP BY COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id);;
-
-CREATE OR REPLACE VIEW public.sales_with_markup AS
- SELECT id,
-    client_id,
-    client_name,
-    product_id,
-    product_name,
-    sku,
-    amount,
-    status,
-    salesperson_id,
-    sdr_id,
-    closer_id,
-    created_at,
-    updated_at,
-    markup_pct,
-    cost_source,
-    cost_synced_at,
-        CASE
-            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN unit_cost
-            ELSE NULL::numeric
-        END AS unit_cost,
-        CASE
-            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN total_cost
-            ELSE NULL::numeric
-        END AS total_cost,
-        CASE
-            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN margin_amount
-            ELSE NULL::numeric
-        END AS margin_amount
-   FROM sales s
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.salespeople_public AS
- SELECT id,
-    name,
-    avatar_url,
-    role,
-    is_active
-   FROM salespeople
-  WHERE (is_active = true);;
-
-CREATE OR REPLACE VIEW public.sequence_variant_performance AS
- SELECT v.step_id,
-    v.id AS variant_id,
-    v.label,
-    (count(e.id))::integer AS sent,
-    (count(e.replied_at))::integer AS replied,
-        CASE
-            WHEN (count(e.id) > 0) THEN round(((100.0 * (count(e.replied_at))::numeric) / (count(e.id))::numeric), 2)
-            ELSE (0)::numeric
-        END AS reply_rate
-   FROM (sequence_step_variants v
-     LEFT JOIN sequence_step_executions e ON ((e.variant_id = v.id)))
-  GROUP BY v.step_id, v.id, v.label;;
-
-CREATE OR REPLACE VIEW public.tasks_active AS
- SELECT id,
-    title,
-    description,
-    salesperson_id,
-    sale_id,
-    priority,
-    status,
-    task_type,
-    due_date,
-    due_time,
-    completed_at,
-    created_at,
-    updated_at,
-    source_insight_id,
-    client_id,
-    deleted_at
-   FROM tasks
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_activities AS
- SELECT id,
-    sale_id,
-    salesperson_id,
-    activity_type,
-    outcome,
-    notes,
-    duration_minutes,
-    contact_name,
-    created_at,
-    client_id,
-    lead_status,
-    mql_qualified_at,
-    qualification_score,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM activities
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_clients AS
- SELECT id,
-    name,
-    email,
-    phone,
-    company,
-    total_value,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason,
-    lat,
-    lng,
-    user_id,
-    last_interaction_at,
-    lead_source,
-    email_verified,
-    phone_verified,
-    last_enrichment_id,
-    is_activated,
-    activated_at,
-    ramo_atividade
-   FROM clients
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_products AS
- SELECT id,
-    name,
-    category,
-    price,
-    sales_count,
-    rating,
-    status,
-    created_at,
-    updated_at,
-    sku,
-    stock_quantity,
-    min_stock_level,
-    description,
-    default_cost,
-    cost_synced_at,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM products
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_suppliers AS
- SELECT id,
-    name,
-    contact_name,
-    email,
-    phone,
-    address,
-    city,
-    state,
-    country,
-    cnpj,
-    category,
-    payment_terms,
-    lead_time_days,
-    reliability_score,
-    is_active,
-    notes,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM suppliers
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_teams AS
- SELECT id,
-    name,
-    sdr_id,
-    is_active,
-    inactivity_days,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM teams
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_deleted_clients AS
- SELECT c.id,
-    c.name,
-    c.email,
-    c.phone,
-    c.company,
-    c.total_value,
-    c.created_at,
-    c.updated_at,
-    c.deleted_at,
-    c.deleted_by,
-    c.delete_reason,
-    c.lat,
-    c.lng,
-    c.user_id,
-    c.last_interaction_at,
-    c.lead_source,
-    c.email_verified,
-    c.phone_verified,
-    c.last_enrichment_id,
-    c.is_activated,
-    c.activated_at,
-    c.ramo_atividade,
-    u.email AS deleted_by_email
-   FROM (clients c
-     LEFT JOIN auth.users u ON ((u.id = c.deleted_by)))
-  WHERE (c.deleted_at IS NOT NULL);;
-
-CREATE OR REPLACE VIEW public.v_pipeline_coverage_summary AS
- SELECT DISTINCT ON (COALESCE((owner_id)::text, 'global'::text)) COALESCE((owner_id)::text, 'global'::text) AS owner_key,
-    owner_id,
-    period_start,
-    period_end,
-    sum(quota_amount) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_quota,
-    sum(weighted_pipeline) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_weighted,
-    avg(coverage_ratio) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS avg_ratio,
-    health,
-    calculated_at
-   FROM pipeline_coverage_snapshots
-  ORDER BY COALESCE((owner_id)::text, 'global'::text), calculated_at DESC;;
-
-CREATE OR REPLACE VIEW public.v_platform_slo AS
- WITH days AS (
-         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
-        ), dispatch AS (
-         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
-            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
-            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
-           FROM winloss_webhook_deliveries wd
-          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
-        ), v4 AS (
-         SELECT v.day,
-            COALESCE(v.sent_ok, 0) AS ok,
-            COALESCE(v.failed, 0) AS ko,
-            COALESCE(v.exhausted, 0) AS exhausted
-           FROM v4_callback_metrics v
-          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
-        ), circuits AS (
-         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
-            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
-            count(*) AS total_events
-           FROM circuit_breaker_events cb
-          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
-        ), errors AS (
-         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
-            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
-            count(*) AS total_logs
-           FROM error_logs el
-          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
-        )
- SELECT d.day,
-        CASE
-            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
-        END AS webhook_success_ratio,
-    0.99 AS webhook_success_target,
-    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
-    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
-        CASE
-            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
-            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
-        END AS v4_callback_success_ratio,
-    0.99 AS v4_callback_success_target,
-    COALESCE(v4.ok, 0) AS v4_callback_ok,
-    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
-        CASE
-            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
-        END AS circuit_stability_ratio,
-    0.95 AS circuit_stability_target,
-    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
-    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
-        CASE
-            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
-        END AS error_free_ratio,
-    0.99 AS error_free_target,
-    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
-    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
-   FROM ((((days d
-     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
-     LEFT JOIN v4 ON ((v4.day = d.day)))
-     LEFT JOIN circuits c ON ((c.day = d.day)))
-     LEFT JOIN errors e ON ((e.day = d.day)))
-  ORDER BY d.day DESC;;
-
-CREATE OR REPLACE VIEW public.v_platform_wal_health AS
- SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty
-           FROM pg_ls_waldir() pg_ls_waldir(name, size, modification)) AS wal_dir_size,
-    ( SELECT pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty) AS db_size,
-    ( SELECT count(*) AS count
-           FROM pg_replication_slots
-          WHERE pg_replication_slots.active) AS active_slots,
-    ( SELECT count(*) AS count
-           FROM pg_replication_slots
-          WHERE (NOT pg_replication_slots.active)) AS inactive_slots,
-    ( SELECT pg_size_pretty(COALESCE(max(pg_wal_lsn_diff(pg_current_wal_lsn(), pg_replication_slots.restart_lsn)), (0)::numeric)) AS pg_size_pretty
-           FROM pg_replication_slots) AS max_slot_lag_bytes,
-    ( SELECT count(*) AS count
-           FROM pg_stat_activity
-          WHERE ((pg_stat_activity.state <> 'idle'::text) AND (pg_stat_activity.xact_start IS NOT NULL) AND ((now() - pg_stat_activity.xact_start) > '00:05:00'::interval))) AS long_running_tx_count,
-    ( SELECT (EXTRACT(epoch FROM (now() - min(pg_stat_activity.xact_start))))::integer AS "extract"
-           FROM pg_stat_activity
-          WHERE ((pg_stat_activity.state <> 'idle'::text) AND (pg_stat_activity.xact_start IS NOT NULL))) AS oldest_tx_age_seconds;;
-
-CREATE OR REPLACE VIEW public.v_quote_conversion_history AS
- SELECT a.id AS audit_id,
-    a.created_at AS occurred_at,
-    a.quote_id,
-    q.title AS quote_title,
-    q.client_name AS quote_client,
-    a.sale_id,
-    a.order_id,
-    a.order_number,
-    a.previous_status,
-    a.new_status,
-    a.reused_order,
-    a.idempotent,
-    a.success,
-    a.error_code,
-    a.error_message,
-    a.latency_ms,
-    a.request_id,
-    a.actor_user_id
-   FROM (quote_conversion_audit a
-     LEFT JOIN quotes q ON ((q.id = a.quote_id)));;
-
-CREATE OR REPLACE VIEW public.v_quote_conversion_metrics_daily AS
- SELECT (date_trunc('day'::text, created_at))::date AS day,
-    count(*) AS attempts,
-    count(*) FILTER (WHERE success) AS successes,
-    count(*) FILTER (WHERE (NOT success)) AS failures,
-    count(*) FILTER (WHERE idempotent) AS idempotent_hits,
-    count(*) FILTER (WHERE reused_order) AS reused_orders,
-    round((((count(*) FILTER (WHERE success))::numeric / (NULLIF(count(*), 0))::numeric) * (100)::numeric), 2) AS success_rate_pct,
-    percentile_cont((0.50)::double precision) WITHIN GROUP (ORDER BY ((latency_ms)::double precision)) FILTER (WHERE (latency_ms IS NOT NULL)) AS latency_p50_ms,
-    percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY ((latency_ms)::double precision)) FILTER (WHERE (latency_ms IS NOT NULL)) AS latency_p95_ms,
-    max(latency_ms) AS latency_max_ms
-   FROM quote_conversion_audit
-  GROUP BY ((date_trunc('day'::text, created_at))::date)
-  ORDER BY ((date_trunc('day'::text, created_at))::date) DESC;;
-
-CREATE OR REPLACE VIEW public.v_quote_to_sale_invariants AS
- WITH dup AS (
-         SELECT count(*) AS n
-           FROM ( SELECT orders.order_number
-                   FROM orders
-                  WHERE (orders.order_number IS NOT NULL)
-                  GROUP BY orders.order_number
-                 HAVING (count(*) > 1)) d
-        ), orphans AS (
-         SELECT count(*) AS n
-           FROM sales s
-          WHERE ((s.source = ANY (ARRAY['quote_conversion'::text, 'gift_store'::text])) AND (NOT (EXISTS ( SELECT 1
-                   FROM quotes q
-                  WHERE (q.sale_id = s.id)))))
-        ), multi AS (
-         SELECT count(*) AS n
-           FROM ( SELECT orders.quote_id
-                   FROM orders
-                  WHERE (orders.quote_id IS NOT NULL)
-                  GROUP BY orders.quote_id
-                 HAVING (count(*) > 1)) m
-        ), seq AS (
-         SELECT orders_conversion_seq.last_value AS seq_last
-           FROM orders_conversion_seq
-        ), maxorc AS (
-         SELECT COALESCE(max((NULLIF(split_part(orders.order_number, '-'::text, 3), ''::text))::bigint), (0)::bigint) AS max_suffix
-           FROM orders
-          WHERE (orders.order_number ~~ 'ORC-%'::text)
-        )
- SELECT dup.n AS duplicate_order_numbers,
-    orphans.n AS orphan_sales,
-    multi.n AS quotes_with_multiple_orders,
-    seq.seq_last AS orders_conversion_seq_last,
-    maxorc.max_suffix AS max_orc_suffix,
-    GREATEST((maxorc.max_suffix - seq.seq_last), (0)::bigint) AS sequence_gap,
-    ((dup.n = 0) AND (orphans.n = 0) AND (multi.n = 0) AND (maxorc.max_suffix <= seq.seq_last)) AS all_ok,
-    now() AS checked_at
-   FROM dup,
-    orphans,
-    multi,
-    seq,
-    maxorc;;
-
-CREATE OR REPLACE VIEW public.v_rate_limit_blocked_sellers AS
- SELECT identifier,
-    identifier_type,
-    action AS endpoint,
-    request_count,
-    window_start,
-    window_end AS blocked_until,
-    EXTRACT(epoch FROM (window_end - now())) AS seconds_until_unblock,
-    created_at
-   FROM rate_limit_logs
-  WHERE ((action = 'quote-sync-promo-champions'::text) AND (blocked = true) AND (window_end IS NOT NULL) AND (window_end > now()))
-  ORDER BY window_end DESC;;
-
-CREATE OR REPLACE VIEW public.v_security_definer_exposure AS
- SELECT n.nspname AS schema_name,
-    p.proname AS function_name,
-    pg_get_function_identity_arguments(p.oid) AS args,
-    has_function_privilege('anon'::name, p.oid, 'EXECUTE'::text) AS anon_can_execute,
-    has_function_privilege('authenticated'::name, p.oid, 'EXECUTE'::text) AS authenticated_can_execute,
-    has_function_privilege('service_role'::name, p.oid, 'EXECUTE'::text) AS service_role_can_execute,
-    ((p.proconfig IS NOT NULL) AND (EXISTS ( SELECT 1
-           FROM unnest(p.proconfig) c(c)
-          WHERE (c.c ~~ 'search_path=%'::text)))) AS has_search_path
-   FROM (pg_proc p
-     JOIN pg_namespace n ON ((n.oid = p.pronamespace)))
-  WHERE ((n.nspname = 'public'::name) AND p.prosecdef)
-  ORDER BY p.proname;;
-
-CREATE OR REPLACE VIEW public.v_web_vitals_p75 AS
- SELECT (date_trunc('day'::text, created_at))::date AS day,
-    COALESCE(NULLIF(route, ''::text), '/'::text) AS route,
-        CASE
-            WHEN (viewport_width IS NULL) THEN 'unknown'::text
-            WHEN (viewport_width < 768) THEN 'mobile'::text
-            WHEN (viewport_width < 1024) THEN 'tablet'::text
-            ELSE 'desktop'::text
-        END AS device_type,
-    metric AS metric_name,
-    (count(*))::integer AS samples,
-    (percentile_disc((0.50)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p50,
-    (percentile_disc((0.75)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p75,
-    (percentile_disc((0.95)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p95,
-        CASE metric
-            WHEN 'LCP'::text THEN (2500)::numeric
-            WHEN 'CLS'::text THEN 0.1
-            WHEN 'INP'::text THEN (200)::numeric
-            WHEN 'FCP'::text THEN (1800)::numeric
-            WHEN 'TTFB'::text THEN (800)::numeric
-            ELSE NULL::numeric
-        END AS budget_p75
-   FROM web_vitals_samples
-  WHERE (created_at >= (CURRENT_DATE - '30 days'::interval))
-  GROUP BY ((date_trunc('day'::text, created_at))::date), COALESCE(NULLIF(route, ''::text), '/'::text),
-        CASE
-            WHEN (viewport_width IS NULL) THEN 'unknown'::text
-            WHEN (viewport_width < 768) THEN 'mobile'::text
-            WHEN (viewport_width < 1024) THEN 'tablet'::text
-            ELSE 'desktop'::text
-        END, metric
-  ORDER BY ((date_trunc('day'::text, created_at))::date) DESC, COALESCE(NULLIF(route, ''::text), '/'::text),
-        CASE
-            WHEN (viewport_width IS NULL) THEN 'unknown'::text
-            WHEN (viewport_width < 768) THEN 'mobile'::text
-            WHEN (viewport_width < 1024) THEN 'tablet'::text
-            ELSE 'desktop'::text
-        END, metric;;
-
-CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
- SELECT route,
-    metric,
-    count(*) AS samples,
-    percentile_cont((0.75)::double precision) WITHIN GROUP (ORDER BY value) AS p75,
-    percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY value) AS p95,
-    avg(value) AS avg_value,
-    ((sum(
-        CASE
-            WHEN (rating = 'poor'::text) THEN 1
-            ELSE 0
-        END))::double precision / (NULLIF(count(*), 0))::double precision) AS poor_ratio
-   FROM web_vitals_samples
-  WHERE (created_at > (now() - '7 days'::interval))
-  GROUP BY route, metric;;
-
-
--- ==========================================================
--- 10. MATERIALIZED VIEWS (1)
--- ==========================================================
-CREATE MATERIALIZED VIEW IF NOT EXISTS public.mv_competitive_ranking AS
-WITH monthly_sales AS (
-         SELECT sales.salesperson_id,
-            sum(sales.amount) AS total_sales,
-            count(*) AS deals_count
-           FROM sales
-          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text)) AND (COALESCE(sales.closed_at, sales.updated_at) < ((date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) + '1 mon'::interval)))
-          GROUP BY sales.salesperson_id
-        ), monthly_leads AS (
-         SELECT sales.salesperson_id,
-            count(*) AS leads_count
-           FROM sales
-          WHERE (sales.status <> ALL (ARRAY['completed'::text, 'won'::text, 'closed'::text, 'lost'::text, 'cancelled'::text]))
-          GROUP BY sales.salesperson_id
-        )
- SELECT s.id,
-    s.name,
-    s.avatar_url,
-    s.role,
-    COALESCE(ms.total_sales, (0)::numeric) AS total_sales,
-    COALESCE(ms.deals_count, (0)::bigint) AS deals_count,
-    COALESCE(ml.leads_count, (0)::bigint) AS leads_count,
-    rank() OVER (ORDER BY COALESCE(ms.total_sales, (0)::numeric) DESC, COALESCE(ms.deals_count, (0)::bigint) DESC) AS rank
-   FROM ((salespeople s
-     LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
-     LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
-  WHERE (s.is_active = true);
-
-
--- ==========================================================
--- 11. TRIGGERS (307)
+-- 8. TRIGGERS (307)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -26049,7 +26056,7 @@ CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events F
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ==========================================================
--- 12. ROW LEVEL SECURITY
+-- 9. ROW LEVEL SECURITY
 -- ==========================================================
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
@@ -26474,7 +26481,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 13. POLICIES (1051)
+-- 10. POLICIES (1051)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -26899,6 +26906,7 @@ CREATE POLICY "Owners view own coverage" ON public.deal_committee_coverage AS PE
 CREATE POLICY "Service can upsert coverage" ON public.deal_committee_coverage AS PERMISSIVE FOR ALL TO public USING (((auth.uid() = owner_id) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK (((auth.uid() = owner_id) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Authenticated users can insert health history" ON public.deal_health_history AS PERMISSIVE FOR INSERT TO public WITH CHECK ((auth.uid() = owner_id));
 CREATE POLICY "deal_health_history_select_owner_or_manager" ON public.deal_health_history AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "Users see own deal health history" ON public.deal_health_history AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Insert health scores for accessible sales" ON public.deal_health_scores AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (EXISTS ( SELECT 1
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND (s.salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))))));
@@ -26913,6 +26921,7 @@ CREATE POLICY "Users can read own outcomes or admins all" ON public.deal_outcome
 CREATE POLICY "Users can update own outcomes" ON public.deal_outcomes AS PERMISSIVE FOR UPDATE TO public USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Admin/manager write deal scores" ON public.deal_probability_scores AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "deal_probability_scores_select_owner_or_manager" ON public.deal_probability_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id
+CREATE POLICY "Authenticated read deal scores" ON public.deal_probability_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
    FROM sales s
   WHERE (s.salesperson_id = get_current_salesperson_id())))));
 CREATE POLICY "Insert risk signals for accessible sales" ON public.deal_risk_signals AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (EXISTS ( SELECT 1
@@ -26935,6 +26944,7 @@ CREATE POLICY "Users can update own deal_stage_history" ON public.deal_stage_his
   WHERE (sales.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "admin manager write stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "deal_stage_transitions_select_owner_or_manager" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id
+CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
    FROM sales s
   WHERE (s.salesperson_id = get_current_salesperson_id())))));
 CREATE POLICY "Owners delete own stakeholders" ON public.deal_stakeholders AS PERMISSIVE FOR DELETE TO public USING (((auth.uid() = owner_id) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
@@ -27369,6 +27379,7 @@ CREATE POLICY "Authenticated users can read playbooks" ON public.playbooks AS PE
 CREATE POLICY "Admins can manage portfolio_settings" ON public.portfolio_settings AS PERMISSIVE FOR ALL TO public USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Admins can read all portfolio settings including credentials" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Authenticated users can read public portfolio settings" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_public = true));
+CREATE POLICY "Authenticated users can read non-sensitive portfolio settings" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING (((setting_key !~~* '%token%'::text) AND (setting_key !~~* '%secret%'::text) AND (setting_key !~~* '%webhook%'::text) AND (setting_key !~~* '%api_key%'::text) AND (setting_key !~~* '%password%'::text) AND (setting_key !~~* '%credential%'::text) AND (setting_key !~~* '%private%'::text)));
 CREATE POLICY "Admin and managers can update price_alerts" ON public.price_alerts AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can insert price_alerts" ON public.price_alerts AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can view price_alerts" ON public.price_alerts AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
@@ -27691,6 +27702,7 @@ CREATE POLICY "Admin/manager delete skill_assessments" ON public.skill_assessmen
 CREATE POLICY "Admin/manager insert skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin/manager update skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR UPDATE TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Dono ou gestor veem avaliacao de skill" ON public.skill_assessments AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "Authenticated read skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "Admin/manager delete skill_tracks" ON public.skill_development_tracks AS PERMISSIVE FOR DELETE TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin/manager insert skill_tracks" ON public.skill_development_tracks AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin/manager update skill_tracks" ON public.skill_development_tracks AS PERMISSIVE FOR UPDATE TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
@@ -27922,7 +27934,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 14. GRANTS (1705)
+-- 11. GRANTS (1705)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -29631,7 +29643,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 15. REVOKE EXECUTE DE PUBLIC (47)
+-- 12. REVOKE EXECUTE DE PUBLIC (47)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -29682,7 +29694,7 @@ REVOKE EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.update_2fa_updated_at() FROM PUBLIC;
 
 -- ==========================================================
--- 16. COMENTARIOS (4587)
+-- 13. COMENTARIOS (4587)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34289,7 +34301,7 @@ COMMENT ON FUNCTION public.trg_award_sale_xp() IS 'Credita XP de venda no servid
 COMMENT ON FUNCTION public.trg_sales_stamp_closed_at() IS 'Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.';
 
 -- ==========================================================
--- 17. ALTER DEFAULT PRIVILEGES (23)
+-- 14. ALTER DEFAULT PRIVILEGES (23)
 -- ==========================================================
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO postgres;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO authenticated;

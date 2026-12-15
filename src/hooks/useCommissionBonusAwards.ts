@@ -47,9 +47,7 @@ export function useCommissionBonusAwards(opts?: {
     queryFn: async (): Promise<AwardWithRefs[]> => {
       let q = supabase
         .from('commission_bonus_awards')
-        .select(
-          '*, commission_bonuses(name, bonus_amount), salespeople(name)'
-        )
+        .select('*, commission_bonuses(name, bonus_amount), salespeople(name)')
         .order('awarded_at', { ascending: false })
         .limit(500);
 
@@ -64,7 +62,9 @@ export function useCommissionBonusAwards(opts?: {
         ...(r as unknown as CommissionBonusAward),
         bonus_percentage:
           toNullableNumber(r.bonus_percentage) ??
-          toNullableNumber((r.commission_bonuses as { bonus_amount?: unknown } | null)?.bonus_amount),
+          toNullableNumber(
+            (r.commission_bonuses as { bonus_amount?: unknown } | null)?.bonus_amount
+          ),
         bonus_name:
           ((r.commission_bonuses as { name?: string } | null) ?? null)?.name ?? null,
         salesperson_name:
