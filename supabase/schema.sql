@@ -25737,8 +25737,6 @@ BEGIN
 END;
 $function$;
 
-$function$;
--- ==========================================================
 -- 8. TRIGGERS (307)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
