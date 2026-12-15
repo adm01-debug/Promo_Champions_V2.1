@@ -68,16 +68,10 @@ const ALLOWLIST: Array<{ path: string | RegExp; kind: string; reason: string }> 
     reason: "chave publishable de producao, publica por desenho (vai no bundle)",
   },
   {
-    path: "scripts/verify-dispatcher-request-id.sh",
+    path: /^supabase\/migrations\/(?:20260418124334_2874267c|20260512213243_8e4190b5|20260512214007_64196e26|20260726202421_0e6c60a8|20260726202545_ba25ae3a)\b/,
     kind: "anon",
     reason:
-      "JWT anon de projeto que nao e o oficial; aceita SUPABASE_ANON_KEY na env. Tratar na etapa 036 (rotacionar)",
-  },
-  {
-    path: /^supabase\/migrations\/\d+_.+\.sql$/,
-    kind: "anon",
-    reason:
-      "migration ja aplicada nao pode ser reescrita (etapa 010); JWT anon literal historico. Tratar na etapa 036",
+      "migration ja aplicada nao pode ser reescrita (etapa 010); as 5 unicas com JWT anon literal historico. Tratar na etapa 036",
   },
 ];
 
