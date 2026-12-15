@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { PIPELINE_STAGES, type PipelineStageId } from './usePipeline';
 import { moverEmMassaComContingencia } from './pipeline/moverEmMassaComContingencia';
+import { useRegistrarPerda } from './useRegistrarPerda';
 
 export interface BulkTransitionResult {
   p_updated: number;
@@ -57,11 +58,25 @@ export const useBulkTransitionSales = () => {
 /**
  * Estado do modo de seleção do kanban + aplicação do lote. Mora aqui (e não no
  * board) para o componente não passar dos limites de tamanho/complexidade.
+ *
+ * Perdido pelo lote também passa pelo motivo (D026). O movimento em massa ia
+ * direto para `transition_sale_status`, que só valida a transição: o lote
+ * furava a obrigatoriedade de `loss_reason` que o cartão único respeita. Como a
+ * obrigatoriedade é uma regra de negócio (não um CHECK no banco), o lote
+ * pergunta o motivo UMA vez, antes de mover, e o grava em cada venda que de
+ * fato foi para Perdido (`p_skipped` ficou de fora).
  */
 export const useBulkSelection = () => {
   const bulkTransition = useBulkTransitionSales();
+  const queryClient = useQueryClient();
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedDealIds, setSelectedDealIds] = useState<Set<string>>(() => new Set());
+  const [perdaEmMassa, setPerdaEmMassa] = useState<{
+    ids: string[];
+    motivo: string;
+    concorrente: string;
+    observacao: string;
+  } | null>(null);
 
   const toggleSelect = useCallback((dealId: string) => {
     setSelectedDealIds(prev => {
@@ -78,13 +93,31 @@ export const useBulkSelection = () => {
   }, []);
 
   const aplicarTransferencia = useCallback(
-    (stageId: string) => {
+    (stageId: string, motivo?: { motivo: string; concorrente: string; observacao: string }) => {
+      const ids = Array.from(selectedDealIds);
+      if (stageId === 'lost' && !motivo) {
+        if (ids.length > 0) setPerdaEmMassa({ ids, motivo: '', concorrente: '', observacao: '' });
+        return;
+      }
+      const registro = stageId === 'lost' ? motivo : undefined;
       bulkTransition.mutate(
-        { saleIds: Array.from(selectedDealIds), newStage: stageId as PipelineStageId },
-        { onSettled: () => setSelectedDealIds(new Set()) }
+        { saleIds: ids, newStage: stageId as PipelineStageId },
+        {
+          onSuccess: result => {
+            if (registro && result.p_skipped.length > 0) {
+              const ignoradas = new Set(result.p_skipped.map(s => s.sale_id));
+              void registrarPerda.mutateAsync({
+                dealIds: ids.filter(id => !ignoradas.has(id)),
+                ...registro,
+                notesAtuaisPorId: {},
+              });
+            }
+          },
+          onSettled: () => setSelectedDealIds(new Set()),
+        }
       );
     },
-    [bulkTransition, selectedDealIds]
+    [bulkTransition, registrarPerda, selectedDealIds]
   );
 
   return {
@@ -94,6 +127,20 @@ export const useBulkSelection = () => {
     toggleSelect,
     clearSelection,
     aplicarTransferencia,
+    /** Motivo pendente do lote para Perdido; `null` quando não há o que perguntar. */
+    perdaEmMassa,
+    confirmarMotivoEmMassa: (
+      motivo: string,
+      concorrente: string,
+      observacao: string
+    ) => {
+      const pendente = perdaEmMassa;
+      if (!pendente) return;
+      setPerdaEmMassa(null);
+      setSelectedDealIds(new Set(pendente.ids));
+      aplicarTransferencia('lost', { motivo, concorrente, observacao });
+    },
+    cancelarMotivoEmMassa: () => setPerdaEmMassa(null),
     isPending: bulkTransition.isPending,
     /** Já no formato das props do board: `undefined` quando fora do modo de seleção. */
     selectionProps: useMemo(
