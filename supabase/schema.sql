@@ -12141,14 +12141,29 @@ BEGIN
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
+    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
+    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
+    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
+    -- sobre toda venda criada no mes, de qualquer status e inclusive de
+    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
+    -- gravado (ou o contrario).
+    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
+    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
-      WHERE created_at >= _period_start AND deleted_at IS NULL
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
+      FROM public.sales s
+      WHERE status IN ('completed', 'won', 'closed')
+        AND deleted_at IS NULL
+        AND COALESCE(closed_at, updated_at) >= _period_start
+        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id;
+    WHERE salesperson_id = _sp_id AND _sp_id IN (
+      SELECT id FROM public.salespeople WHERE is_active = true
+    );
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
