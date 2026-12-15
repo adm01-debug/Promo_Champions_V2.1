@@ -76,7 +76,8 @@ for s in seqs: A("CREATE SEQUENCE IF NOT EXISTS %s.%s AS bigint INCREMENT BY %s 
 cols=q("""select n.nspname as sch, c.relname as tbl, a.attname as col,
   format_type(a.atttypid, a.atttypmod) as tipo,
   pg_get_expr(ad.adbin, ad.adrelid) as dflt,
-  a.attnotnull as nn, a.attidentity as ident, a.attgenerated as gen
+  a.attnotnull as nn, a.attidentity as ident, a.attgenerated as gen,
+  exists (select 1 from pg_constraint k where k.conrelid=c.oid and k.contype='p' and a.attnum = any(k.conkey)) as pk
 from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
 left join pg_attrdef ad on ad.adrelid=a.attrelid and ad.adnum=a.attnum
 where n.nspname in ('public','private') and c.relkind='r' and a.attnum>0 and not a.attisdropped
@@ -90,11 +91,21 @@ for c in cols:
     if c['gen']=='s': t+=' generated always as (%s) stored'%c['dflt']
     elif c['dflt'] is not None: t+=' default '+c['dflt']
     if c['nn']: t+=' not null'
+    if c['pk']: t+=' primary key'  # PK embutida na coluna sai da seção 5 (senao duplica)
     tab.setdefault((c['sch'],c['tbl']),[]).append('"%s" %s'%(c['col'],t))
-cons=q("select n.nspname as sch, c.relname as tbl, con.conname as nome, con.contype as tp, pg_get_constraintdef(con.oid) as def from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and con.contype in ('c','f','p','u','x') order by 1,2,3")
+cons=q("""select n.nspname as sch, c.relname as tbl, con.conname as nome, con.contype as tp,
+  pg_get_constraintdef(con.oid) as def,
+  (select count(*) from pg_attribute a where a.attrelid=con.conrelid and a.attnum=any(con.conkey) and a.attnum>0) > 0
+    and (select count(*) from pg_attribute a where a.attrelid=con.conrelid and a.attnum=any(con.conkey)) = 1
+    and exists (select 1 from pg_attribute a where a.attrelid=con.conrelid and a.attnum=any(con.conkey) and a.attnotnull
+                and exists (select 1 from pg_constraint k where k.conrelid=con.conrelid and k.contype='p' and k.conname=con.conname))
+    and false as _unused
+from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace
+where n.nspname in ('public','private') and con.contype in ('c','f','p','u','x') order by 1,2,3""")
 ct={}; cfk=[]
 for c in cons:
     if c['tp']=='f': cfk.append(c)
+    elif c['tp']=='p' and c['embutida']: pass  # PK ja emitida como constraint de coluna na secao 4
     else: ct.setdefault((c['sch'],c['tbl']),[]).append(c)
 A("\n-- ==========================================================\n-- 4. TABELAS (%d)\n-- ==========================================================\n"%len(tab))
 for (sch,tbl),cc in tab.items(): A('CREATE TABLE IF NOT EXISTS %s.%s (\n    %s\n);\n'%(sch,tbl,',\n    '.join(cc)))
