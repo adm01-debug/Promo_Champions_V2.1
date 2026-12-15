@@ -4,6 +4,7 @@ import { withRequestId } from '../_shared/request-id.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
+import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
 import { motivoCanonico } from '../_shared/motivos-de-perda.ts';
 import {
@@ -134,12 +135,25 @@ Deno.serve(
     });
     if (rl) return rl;
     try {
-      const caller = await getUserClient(req);
-
-      const admin = createClient(
-        Deno.env.get('SUPABASE_URL')!,
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-      );
+      // Dois chamadores: o botão do admin (JWT de usuário, exige admin/manager)
+      // e o cron analyze-win-loss-daily (service_role/anon + X-Cron-Secret).
+      // A allowlist de trigger_internal_edge_job já restringe quem agenda.
+      let caller: Awaited<ReturnType<typeof getUserClient>> | null = null;
+      try {
+        caller = await getUserClient(req);
+      } catch (e) {
+        if (!(e instanceof UnauthorizedError)) throw e;
+        const autorizadoCron = await isAuthorizedCronRequest(req, async () => {
+          const { data, error } = await admin
+            .from('_internal_secrets')
+            .select('value')
+            .eq('key', 'coaching_cron_secret')
+            .maybeSingle();
+          if (error) throw error;
+          return (data as { value?: string | null } | null)?.value;
+        });
+        if (!autorizadoCron) throw e;
+      }
 
       // Mode: explain — returns AI explanation for a single insight, no DB writes.
       let body: {
@@ -203,17 +217,19 @@ Deno.serve(
       }
 
       // Recompute win/loss de todas as vendas da organização + escrita em
-      // win_loss_analyses: restrito a admin/manager.
-      const { data: isManager, error: roleError } = await caller.client.rpc(
-        'is_admin_or_manager' as never,
-        { _user_id: caller.userId } as never
-      );
-      if (roleError) throw roleError;
-      if (!isManager) {
-        return new Response(JSON.stringify({ error: 'forbidden' }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+      // win_loss_analyses: restrito a admin/manager quando vem de usuário.
+      if (caller) {
+        const { data: isManager, error: roleError } = await caller.client.rpc(
+          'is_admin_or_manager' as never,
+          { _user_id: caller.userId } as never
+        );
+        if (roleError) throw roleError;
+        if (!isManager) {
+          return new Response(JSON.stringify({ error: 'forbidden' }), {
+            status: 403,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
       }
 
       const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
