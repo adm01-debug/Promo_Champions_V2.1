@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "51d91118f0f969d36d089d1628cb6e1daad91b8e",
+  "sha": "eb7d7c2a4ffddf88bfc5b4490ced9514615912fd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 06:58 UTC",
-  "files_total": 4708,
-  "code_files": 4282,
-  "code_lines": 601497
+  "generated_at": "2026-12-15 07:43 UTC",
+  "files_total": 4709,
+  "code_files": 4283,
+  "code_lines": 601812
  },
  "version": "1.3.2",
- "facts_hash": "b31d8161b6991413",
+ "facts_hash": "9a0218a3c7df130e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -448,7 +448,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1718,
-   ".ts": 1530,
+   ".ts": 1531,
    ".sql": 935,
    ".mjs": 88,
    ".js": 6,
@@ -104492,6 +104492,19 @@
    },
    {
     "path": "",
+    "file": "src/pages/DealsEsquecidos.tsx",
+    "component": "DealsEsquecidos",
+    "tables_transitive": [
+     "sales"
+    ],
+    "invokes_transitive": [
+     "create-stagnant-tasks"
+    ],
+    "rpc_transitive": [],
+    "deps_count": 15
+   },
+   {
+    "path": "",
     "file": "src/pages/Deduplication.tsx",
     "component": "Deduplication",
     "tables_transitive": [
@@ -106758,19 +106771,6 @@
      "mark_entity_for_reindex"
     ],
     "deps_count": 221
-   },
-   {
-    "path": "/deals-esquecidos",
-    "file": "src/pages/DealsEsquecidos.tsx",
-    "component": "DealsEsquecidos",
-    "tables_transitive": [
-     "sales"
-    ],
-    "invokes_transitive": [
-     "create-stagnant-tasks"
-    ],
-    "rpc_transitive": [],
-    "deps_count": 15
    },
    {
     "path": "/desafios",
@@ -113822,7 +113822,7 @@
    },
    {
     "path": "/deals-esquecidos",
-    "component": "DealsEsquecidos",
+    "component": "Manager",
     "guard": "",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -114806,7 +114806,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1525,
+  "components_count": 1526,
   "hooks": [
    {
     "name": "useContacts",
@@ -119670,8 +119670,8 @@
   },
   {
    "module": "src/components",
-   "files": 1525,
-   "lines": 230984,
+   "files": 1526,
+   "lines": 231086,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -119775,7 +119775,7 @@
     "PredictiveVelocity.tsx: PredictiveVelocity",
     "SDRAlertSettings.tsx: SDRAlertSettings",
     "activityConstants.ts: activityIcons, activityLabels, outcomeLabels, activityTypeOptions, outcomeOptions",
-    "duelo.ts: ViradaDoDuelo, viradaDoDuelo",
+    "duelo.ts: ViradaDoDuelo, SituacaoDoDuelo, situacaoDoDuelo, viradaDoDuelo",
     "exportUtils.ts: exportActivitiesToCSV, exportActivitiesToPDF",
     "AdminFilasTravadas.tsx: AdminFilasTravadas",
     "AdminQuickLinks.tsx: AdminQuickLinks",
@@ -120016,7 +120016,7 @@
   {
    "module": "src/hooks",
    "files": 744,
-   "lines": 87412,
+   "lines": 87543,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -120939,7 +120939,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2088,
+   "lines": 2097,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -121178,7 +121178,7 @@
   {
    "module": "supabase/functions",
    "files": 425,
-   "lines": 79814,
+   "lines": 79887,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -130951,6 +130951,7 @@
     "supabase/functions/send-multichannel-message/index.ts"
    ],
    "is_webhook_host_allowed": [
+    "supabase/functions/dispatch-webhook/index.ts",
     "supabase/functions/winloss-webhook-dispatcher/index.ts"
    ],
    "log_audit_event": [
@@ -133087,6 +133088,11 @@
    }
   ],
   "enums": [
+   {
+    "file": "src/components/activities/duelo.ts",
+    "name": "SituacaoDoDuelo",
+    "values": "atras | empatado | a_frente"
+   },
    {
     "file": "src/components/admin/filasTravadas.ts",
     "name": "Severidade",
@@ -142037,6 +142043,10 @@
    },
    {
     "file": "supabase/functions/dispatch-webhook/index.ts",
+    "text": "Falha na checagem fecha a porta: webhook nao pode sair sem allowlist."
+   },
+   {
+    "file": "supabase/functions/dispatch-webhook/index.ts",
     "text": "Legado: HMAC do corpo apenas, mantido para receptores ja integrados."
    },
    {
@@ -142366,6 +142376,10 @@
    {
     "file": "supabase/functions/receive-catalog-sync/index.ts",
     "text": "`scripts/lint-input-validation.ts` exige esta checagem explicita."
+   },
+   {
+    "file": "supabase/functions/receive-catalog-sync/index.ts",
+    "text": "o lote inteiro com 500. Recusa na validação, com o SKU apontado."
    },
    {
     "file": "supabase/functions/receive-design-sync/mapping.ts",
@@ -167714,6 +167728,18 @@
     "kind": "escreve"
    },
    {
+    "file": "src/components/activities/ActivityVersusDuel.tsx",
+    "field": "situacao",
+    "value": "empatado",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/activities/ActivityVersusDuel.tsx",
+    "field": "situacao",
+    "value": "a_frente",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/activities/ArenaPulseFeed.tsx",
     "field": "type",
     "value": "victory",
@@ -187808,6 +187834,18 @@
     "name": "não inventa fator 1.5 nem janela de 2h"
    },
    {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "situacaoDoDuelo"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "reconhece o empate no percentual geral"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "reconhece quem está atrás e quem passou"
+   },
+   {
     "file": "src/components/activities/paineisDeAtividade.test.tsx",
     "name": "paineis de atividade na falha de leitura"
    },
@@ -190458,6 +190496,18 @@
    {
     "file": "src/components/intelligence/PipelineStrategicReview.test.tsx",
     "name": "calcula indicadores a partir da inspeção e do win rate reais"
+   },
+   {
+    "file": "src/components/multichannel/multichannelHelpers.test.ts",
+    "name": "provedores do multichannel"
+   },
+   {
+    "file": "src/components/multichannel/multichannelHelpers.test.ts",
+    "name": "todo provedor selecionável tem case no envio da edge"
+   },
+   {
+    "file": "src/components/multichannel/multichannelHelpers.test.ts",
+    "name": "messagebird continua com rótulo, mas não é selecionável"
    },
    {
     "file": "src/components/navigation/BackButton.test.tsx",
@@ -194021,6 +194071,18 @@
    },
    {
     "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "nao inventa crescimento quando o periodo anterior esta zerado"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "devolve null quando o periodo atual nao fechou nada"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "calcula a variacao a partir dos numeros exibidos"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
     "name": "mensagemDeErro"
    },
    {
@@ -196622,6 +196684,14 @@
    {
     "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
     "name": "propaga erro de transporte"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "lê o motivo real do corpo quando a resposta vem não-2xx"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "usa a mensagem de transporte quando o corpo não é JSON"
    },
    {
     "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
@@ -232014,6 +232084,40 @@
       "escreve:supabase/functions/whatsapp-inbound-webhook/index.ts"
      ]
     },
+    "situacao": {
+     "empatado": [
+      "compara:src/components/activities/ActivityVersusDuel.tsx"
+     ],
+     "a_frente": [
+      "compara:src/components/activities/ActivityVersusDuel.tsx"
+     ],
+     "ok": [
+      "compara:src/components/admin/saude-operacional/MigracoesTab.tsx"
+     ],
+     "falha": [
+      "compara:src/components/admin/saude-operacional/MigracoesTab.tsx"
+     ],
+     "todas": [
+      "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
+     ],
+     "falhas": [
+      "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
+     ],
+     "aberto": [
+      "compara:src/components/experiments/RegistroDeDecisoesCard.tsx"
+     ],
+     "abaixo": [
+      "compara:src/pages/ClosingTimePage.tsx"
+     ],
+     "na_media": [
+      "compara:src/pages/ClosingTimePage.tsx"
+     ],
+     "acima": [
+      "compara:src/pages/ClosingTimePage.tsx",
+      "compara:src/pages/cicloDeVendas.ts",
+      "escreve:src/pages/cicloDeVendas.ts"
+     ]
+    },
     "last_status": {
      "succeeded": [
       "compara:src/components/admin/AdminSystemStatus.tsx"
@@ -233095,34 +233199,6 @@
      ],
      "closed": [
       "compara:supabase/migrations/20260105000004_performance_indexes.sql"
-     ]
-    },
-    "situacao": {
-     "ok": [
-      "compara:src/components/admin/saude-operacional/MigracoesTab.tsx"
-     ],
-     "falha": [
-      "compara:src/components/admin/saude-operacional/MigracoesTab.tsx"
-     ],
-     "todas": [
-      "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
-     ],
-     "falhas": [
-      "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
-     ],
-     "aberto": [
-      "compara:src/components/experiments/RegistroDeDecisoesCard.tsx"
-     ],
-     "abaixo": [
-      "compara:src/pages/ClosingTimePage.tsx"
-     ],
-     "na_media": [
-      "compara:src/pages/ClosingTimePage.tsx"
-     ],
-     "acima": [
-      "compara:src/pages/ClosingTimePage.tsx",
-      "compara:src/pages/cicloDeVendas.ts",
-      "escreve:src/pages/cicloDeVendas.ts"
      ]
     },
     "tipo": {
@@ -267400,6 +267476,43 @@
   "issues": [
    {
     "kind": "status",
+    "msg": "valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClosingTimePage.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClosingTimePage.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClosingTimePage.tsx",
+     "compara:src/pages/cicloDeVendas.ts",
+     "escreve:src/pages/cicloDeVendas.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `inativo` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/admin/AdminSystemStatus.tsx"
@@ -267847,43 +267960,6 @@
     "msg": "valor `initiated` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/twilio-click-to-call/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/admin/saude-operacional/WebhooksTab.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/pages/ClosingTimePage.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/pages/ClosingTimePage.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/pages/ClosingTimePage.tsx",
-     "compara:src/pages/cicloDeVendas.ts",
-     "escreve:src/pages/cicloDeVendas.ts"
     ]
    },
    {
@@ -272630,9 +272706,21 @@
   },
   "src/components/activities/ActivityVersusDuel.tsx": {
    "path": "src/components/activities/ActivityVersusDuel.tsx",
-   "lines": 165,
+   "lines": 170,
    "exports": [
     "const ActivityVersusDuel"
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "empatado",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "a_frente",
+     "kind": "compara"
+    }
    ]
   },
   "src/components/activities/ArenaAITips.tsx": {
@@ -272781,7 +272869,7 @@
   },
   "src/components/activities/duelo.test.ts": {
    "path": "src/components/activities/duelo.test.ts",
-   "lines": 129,
+   "lines": 147,
    "is_test": true,
    "rule_comments": [
     "Diferença 100 pontos; cada meta zerada vale no máximo 50."
@@ -272794,15 +272882,26 @@
     "devolve null quando nenhuma meta pendente fecha a diferença sozinha",
     "devolve null quando o desafiante já empatou ou passou",
     "devolve null quando o desafiante não tem meta ativa",
-    "não inventa fator 1.5 nem janela de 2h"
+    "não inventa fator 1.5 nem janela de 2h",
+    "situacaoDoDuelo",
+    "reconhece o empate no percentual geral",
+    "reconhece quem está atrás e quem passou"
    ]
   },
   "src/components/activities/duelo.ts": {
    "path": "src/components/activities/duelo.ts",
-   "lines": 57,
+   "lines": 78,
    "exports": [
     "type ViradaDoDuelo",
+    "type SituacaoDoDuelo",
+    "function situacaoDoDuelo",
     "function viradaDoDuelo"
+   ],
+   "enums": [
+    {
+     "name": "SituacaoDoDuelo",
+     "values": "atras | empatado | a_frente"
+    }
    ]
   },
   "src/components/activities/exportUtils.ts": {
@@ -274996,7 +275095,7 @@
   },
   "src/components/analytics/ComparativoPeriodoCard.tsx": {
    "path": "src/components/analytics/ComparativoPeriodoCard.tsx",
-   "lines": 119,
+   "lines": 127,
    "exports": [
     "const ComparativoPeriodoCard"
    ]
@@ -284388,7 +284487,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 511,
+   "lines": 510,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -284891,12 +284990,27 @@
     "function TestSendButton"
    ]
   },
+  "src/components/multichannel/multichannelHelpers.test.ts": {
+   "path": "src/components/multichannel/multichannelHelpers.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "rule_comments": [
+    "* F3098 — o formulário não pode oferecer provedor que a edge não entrega."
+   ],
+   "doc": "F3098 — o formulário não pode oferecer provedor que a edge não entrega. O switch de `send-multichannel-message` devolve `provider_not_supported` para qualquer case ausente. Se a UI listar um provedor sem case, o usuário configura credenciais e o envio falha sempre.",
+   "tests": [
+    "provedores do multichannel",
+    "todo provedor selecionável tem case no envio da edge",
+    "messagebird continua com rótulo, mas não é selecionável"
+   ]
+  },
   "src/components/multichannel/multichannelHelpers.ts": {
    "path": "src/components/multichannel/multichannelHelpers.ts",
-   "lines": 82,
+   "lines": 96,
    "exports": [
     "const CHANNEL_LABEL",
     "const PROVIDER_LABEL",
+    "const SELECTABLE_PROVIDERS",
     "const STATUS_LABEL",
     "const statusVariant",
     "const normalizePhone",
@@ -304829,8 +304943,11 @@
   },
   "src/hooks/analytics/useHistoricalBenchmark.test.tsx": {
    "path": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
-   "lines": 113,
+   "lines": 155,
    "is_test": true,
+   "rule_comments": [
+    "Sem isso o estado vazio do card (\"Nenhum negocio fechado\") era inalcancavel."
+   ],
    "tests": [
     "useHistoricalBenchmark",
     "converte o jsonb da RPC em receita, negócios e variação",
@@ -304839,13 +304956,16 @@
     "interpretarComparativo",
     "devolve null quando a RPC não retorna objeto",
     "zera campos ausentes em vez de produzir NaN",
+    "nao inventa crescimento quando o periodo anterior esta zerado",
+    "devolve null quando o periodo atual nao fechou nada",
+    "calcula a variacao a partir dos numeros exibidos",
     "mensagemDeErro",
     "usa mensagem genérica para falhas que não são de permissão"
    ]
   },
   "src/hooks/analytics/useHistoricalBenchmark.ts": {
    "path": "src/hooks/analytics/useHistoricalBenchmark.ts",
-   "lines": 73,
+   "lines": 96,
    "exports": [
     "interface ComparativoDePeriodo",
     "function mensagemDeErro",
@@ -319616,7 +319736,7 @@
   },
   "src/hooks/voice/transcricaoNoServidor.test.ts": {
    "path": "src/hooks/voice/transcricaoNoServidor.test.ts",
-   "lines": 91,
+   "lines": 129,
    "is_test": true,
    "tests": [
     "base64DeBytes",
@@ -319629,13 +319749,15 @@
     "transcreverNoServidor",
     "manda o áudio em base64 para elevenlabs-stt e devolve o texto",
     "propaga erro de transporte",
+    "lê o motivo real do corpo quando a resposta vem não-2xx",
+    "usa a mensagem de transporte quando o corpo não é JSON",
     "propaga erro devolvido no corpo com status 200",
     "devolve string vazia quando a resposta não traz texto"
    ]
   },
   "src/hooks/voice/transcricaoNoServidor.ts": {
    "path": "src/hooks/voice/transcricaoNoServidor.ts",
-   "lines": 56,
+   "lines": 84,
    "exports": [
     "function formatoDeGravacaoSuportado",
     "function base64DeBytes",
@@ -329567,7 +329689,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1260,
+   "lines": 1267,
    "exports": [
     "function AppRoutes"
    ],
@@ -329730,7 +329852,7 @@
     },
     {
      "path": "/deals-esquecidos",
-     "component": "DealsEsquecidos",
+     "component": "Manager",
      "guard": "",
      "roles": []
     },
@@ -330819,7 +330941,7 @@
   },
   "src/routes/routeAccess.test.ts": {
    "path": "src/routes/routeAccess.test.ts",
-   "lines": 195,
+   "lines": 196,
    "is_test": true,
    "rule_comments": [
     "Achado A-69 / etapa 173: a regra de negócio adotada foi não tirar acesso de"
@@ -330850,7 +330972,7 @@
   },
   "src/routes/routeAccess.ts": {
    "path": "src/routes/routeAccess.ts",
-   "lines": 175,
+   "lines": 176,
    "exports": [
     "const adminOnlyRoutes",
     "const managerOnlyRoutes",
@@ -339579,7 +339701,7 @@
   },
   "supabase/functions/dispatch-webhook/index.ts": {
    "path": "supabase/functions/dispatch-webhook/index.ts",
-   "lines": 293,
+   "lines": 317,
    "tables": [
     {
      "table": "webhooks",
@@ -339605,7 +339727,8 @@
     ]
    },
    "rpc": [
-    "is_admin_or_manager"
+    "is_admin_or_manager",
+    "is_webhook_host_allowed"
    ],
    "errors": [
     "webhook_http_${r.status}"
@@ -339613,6 +339736,7 @@
    "rule_comments": [
     "(b) `webhook-outbox-drain`, que entrega os nove eventos de negócio da",
     "mesma regra antes de usar service_role e disparar destinos externos.",
+    "Falha na checagem fecha a porta: webhook nao pode sair sem allowlist.",
     "Legado: HMAC do corpo apenas, mantido para receptores ja integrados."
    ],
    "pagination": [
@@ -345055,7 +345179,7 @@
   },
   "supabase/functions/publish-client-to-singu/index.ts": {
    "path": "supabase/functions/publish-client-to-singu/index.ts",
-   "lines": 195,
+   "lines": 209,
    "env": [
     "SINGU_API_KEY",
     "SINGU_API_URL"
@@ -345622,7 +345746,7 @@
   },
   "supabase/functions/receive-catalog-sync/index.ts": {
    "path": "supabase/functions/receive-catalog-sync/index.ts",
-   "lines": 212,
+   "lines": 226,
    "exports": [
     "interface UpsertRow",
     "function toRow"
@@ -345654,13 +345778,14 @@
     }
    ],
    "rule_comments": [
-    "`scripts/lint-input-validation.ts` exige esta checagem explicita."
+    "`scripts/lint-input-validation.ts` exige esta checagem explicita.",
+    "o lote inteiro com 500. Recusa na validação, com o SKU apontado."
    ],
    "doc": "receive-catalog-sync — espelho do catalogo do Promo Gifts V4 no Champions. Fonte da verdade dos produtos e das tecnicas de personalizacao e o ERP Promo Gifts V4 (doufsxqlfjyuvxuezpln). O Champions so replica, exatamente como o Singu ja faz em `sync-product-catalog`: sem isso a tela de produtos e a r …"
   },
   "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts": {
    "path": "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
-   "lines": 54
+   "lines": 75
   },
   "supabase/functions/receive-credit-decision/contract.test.ts": {
    "path": "supabase/functions/receive-credit-decision/contract.test.ts",
@@ -358912,10 +359037,94 @@
   }
  },
  "git": {
-  "sha": "51d91118f0f969d36d089d1628cb6e1daad91b8e",
+  "sha": "eb7d7c2a4ffddf88bfc5b4490ced9514615912fd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "eb7d7c2",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)",
+    "files": [
+     "supabase/functions/receive-catalog-sync/index.ts",
+     "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts"
+    ]
+   },
+   {
+    "sha": "c2f34c4",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)",
+    "files": [
+     "supabase/functions/publish-client-to-singu/index.ts",
+     "supabase/functions/receive-catalog-sync/index.ts"
+    ]
+   },
+   {
+    "sha": "3a3bab1",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(webhooks): entrega respeita a lista de dominios liberados (#1518)",
+    "files": [
+     "supabase/functions/dispatch-webhook/index.ts"
+    ]
+   },
+   {
+    "sha": "85ed74b",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(multicanal): nao oferece provedor que a edge nao entrega (#1517)",
+    "files": [
+     "src/components/multichannel/ProviderConnectionDialog.tsx",
+     "src/components/multichannel/multichannelHelpers.test.ts",
+     "src/components/multichannel/multichannelHelpers.ts"
+    ]
+   },
+   {
+    "sha": "6a7a200",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)",
+    "files": [
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/routeAccess.test.ts",
+     "src/routes/routeAccess.ts"
+    ]
+   },
+   {
+    "sha": "c843d36",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(duelo): mostra empate real em vez de pedir mais metas (#1515)",
+    "files": [
+     "src/components/activities/ActivityVersusDuel.tsx",
+     "src/components/activities/duelo.test.ts",
+     "src/components/activities/duelo.ts"
+    ]
+   },
+   {
+    "sha": "1dd0682",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(voz): mostra em portugues o motivo real da recusa do ditado (#1514)",
+    "files": [
+     "src/hooks/voice/transcricaoNoServidor.test.ts",
+     "src/hooks/voice/transcricaoNoServidor.ts"
+    ]
+   },
+   {
+    "sha": "22e5719",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(relatorios): comparativo com o periodo anterior sem crescimento inventado (#1513)",
+    "files": [
+     "src/components/analytics/ComparativoPeriodoCard.tsx",
+     "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+     "src/hooks/analytics/useHistoricalBenchmark.ts"
+    ]
+   },
    {
     "sha": "51d9111",
     "date": "2026-12-15",
@@ -359421,86 +359630,6 @@
      "src/integrations/supabase/types.ts",
      "supabase/migrations/20261219630000_relatorio_atividades_agregado_no_banco.sql"
     ]
-   },
-   {
-    "sha": "d7cf01e",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): callback de status do orcamento sai no contrato do Gifts (#1480)",
-    "files": [
-     "supabase/migrations/20261219760000_v4_callback_no_contrato_do_gifts.sql",
-     "supabase/tests/v4_callback_contrato_gifts_assertions.sql"
-    ]
-   },
-   {
-    "sha": "fce7cd7",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(vendas): excluir venda com restauração pela Lixeira (#1473)",
-    "files": [
-     "src/components/sales/DeleteSaleDialog.tsx",
-     "src/components/sales/SaleHUDCard.tsx",
-     "src/hooks/admin/useDeletedRecords.ts",
-     "src/hooks/sales/useSalesData.ts",
-     "src/services/salesService.softDelete.test.ts",
-     "src/services/salesService.ts",
-     "supabase/migrations/20261221007000_lixeira_aceita_vendas.sql"
-    ]
-   },
-   {
-    "sha": "d5cd750",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "perf: cria indices para FKs sem cobertura (#1420)",
-    "files": [
-     "supabase/migrations/20261220241000_indices_fk_sem_cobertura.sql"
-    ]
-   },
-   {
-    "sha": "09ab109",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix: revoga grant anon na view competitive_ranking (#1419)",
-    "files": [
-     "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
-    ]
-   },
-   {
-    "sha": "af7c560",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): reaplica security_invoker=true em 4 views regredidas (#1418)",
-    "files": [
-     "supabase/migrations/20261220231500_reaplica_security_invoker_views_clientes.sql"
-    ]
-   },
-   {
-    "sha": "53e51de",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): restaura gatilho de updated_at em sequences (#1411)",
-    "files": [
-     "supabase/migrations/20261220230000_restaura_gatilho_updated_at_sequences.sql"
-    ]
-   },
-   {
-    "sha": "03b26c9",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(db): vendas antigas da fila do Finance ficam como histórico, sem envio (#1396)",
-    "files": [
-     "supabase/migrations/20261219640000_sales_outbox_vendas_antigas_historico.sql"
-    ]
-   },
-   {
-    "sha": "fb41f2a",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(db): item do orçamento e do pedido guardam o SKU do Gifts e o supply_outbox leva produto_sku [DDL] (#1391)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261219730000_sku_gifts_no_item_do_pedido.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -359513,8 +359642,16 @@
     8
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
+    "supabase/functions/receive-catalog-sync/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/dispatch-webhook/index.ts",
+    2
+   ],
+   [
+    "src/routes/routeAccess.test.ts",
+    2
    ],
    [
     "src/contexts/GamificationContext.tsx",
@@ -359561,10 +359698,6 @@
     2
    ],
    [
-    "src/services/salesService.ts",
-    2
-   ],
-   [
     "supabase/functions/receive-quote-webhook/index.ts",
     2
    ],
@@ -359573,15 +359706,11 @@
     2
    ],
    [
-    "src/components/activities/EmojiParticles.tsx",
-    1
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
-    "src/components/signature/statusBadge.tsx",
-    1
-   ],
-   [
-    "src/lib/sdrExport.ts",
+    "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
     1
    ]
   ]

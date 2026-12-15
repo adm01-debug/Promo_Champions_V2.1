@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51d91118f0` · branch `main` · 2026-12-15 06:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `eb7d7c2a4f` · branch `main` · 2026-12-15 07:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `rate_limit_settings` | Limites de requisições e duração de bloqueio configurados por ação. | 8 colunas | migration |
 | `reauthentication_requests` | Solicitações temporárias de reautenticação para ações sensíveis. | 9 colunas | migration |
 | `renewals` | Contratos de contas empresariais acompanhados para renovação. | 12 colunas | migration |
-| … +450 linhas — lista completa em `context.json` | | | |
+| … +451 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -331,6 +331,11 @@
 
 | Tipo | Problema | Onde |
 |---|---|---|
+| status | valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| status | valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
+| status | valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
+| status | valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx`<br>`compara:src/pages/cicloDeVendas.ts`<br>`escreve:src/pages/cicloDeVendas.ts` |
 | status | valor `inativo` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/AdminSystemStatus.tsx` |
 | status | valor `fail` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/SmokeTestChecklist.tsx`<br>`compara:src/components/admin/connections/smokeTestHelpers.ts`<br>`escreve:src/components/admin/connections/SmokeTestChecklist.tsx` |
 | status | valor `online` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/arena/ArenaStatusBadge.tsx` |
@@ -393,11 +398,6 @@
 | status | valor `transcribed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/transcribe-call-recording/index.ts` |
 | status | valor `no-answer` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/twilio-call-status/index.ts` |
 | status | valor `initiated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/twilio-click-to-call/index.ts` |
-| status | valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
-| status | valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
-| status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
-| status | valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
-| status | valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx`<br>`compara:src/pages/cicloDeVendas.ts`<br>`escreve:src/pages/cicloDeVendas.ts` |
 | status | valor `Qualificação` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx` |
 | status | valor `Proposta` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx`<br>`escreve:src/hooks/bi/useBISDRTransformers.ts`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useCloserMetrics.ts` |
 | status | valor `Negociação` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useCloserMetrics.ts` |

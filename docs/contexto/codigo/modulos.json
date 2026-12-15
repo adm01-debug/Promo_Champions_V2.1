@@ -131,7 +131,7 @@
    "modulo": "components/activities",
    "arquivos": 24,
    "testes": 6,
-   "linhas": 5015,
+   "linhas": 5041,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -666,7 +666,7 @@
    "modulo": "components/analytics",
    "arquivos": 56,
    "testes": 16,
-   "linhas": 11344,
+   "linhas": 11352,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4771,7 +4771,7 @@
    "modulo": "components/layout",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 548,
+   "linhas": 547,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5170,8 +5170,8 @@
   {
    "modulo": "components/multichannel",
    "arquivos": 11,
-   "testes": 0,
-   "linhas": 1254,
+   "testes": 1,
+   "linhas": 1268,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13965,7 +13965,7 @@
    "modulo": "hooks/analytics",
    "arquivos": 1,
    "testes": 1,
-   "linhas": 73,
+   "linhas": 96,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14004,7 +14004,8 @@
     "integrations/supabase"
    ],
    "pacotes_externos": [
-    "@tanstack/react-query"
+    "@tanstack/react-query",
+    "date-fns"
    ]
   },
   {
@@ -18821,7 +18822,7 @@
    "modulo": "hooks/voice",
    "arquivos": 1,
    "testes": 1,
-   "linhas": 56,
+   "linhas": 84,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -22880,7 +22881,7 @@
    "modulo": "routes",
    "arquivos": 4,
    "testes": 1,
-   "linhas": 1893,
+   "linhas": 1901,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

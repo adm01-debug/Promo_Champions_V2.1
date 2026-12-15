@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (522)",
+   "co-localizado (*.test) (523)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(lint): baixa o ratchet de warnings de 135 para 131",
-   "fix(ci): destrava guards de edge (webauthn 14.2.0 + allowlist legada)",
-   "docs(auditoria): audita as 219 PRs fechadas sem merge contra a main (#1503)",
-   "docs(integracoes): plano de adocao da outbox do kit pelo Champions (#1502)",
-   "fix(db): devolve as 9 migrations de revoke anon ao repositorio (#1497)"
+   "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)",
+   "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)",
+   "fix(webhooks): entrega respeita a lista de dominios liberados (#1518)",
+   "fix(multicanal): nao oferece provedor que a edge nao entrega (#1517)",
+   "fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

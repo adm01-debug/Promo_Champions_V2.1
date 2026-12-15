@@ -2,11 +2,51 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "51d91118f0f969d36d089d1628cb6e1daad91b8e",
+  "commit": "eb7d7c2a4ffddf88bfc5b4490ced9514615912fd",
   "branch": "main",
-  "data_commit": "2026-12-15T03:03:59-03:00",
+  "data_commit": "2026-12-15T04:15:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "eb7d7c2",
+    "data": "2026-12-15",
+    "assunto": "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)"
+   },
+   {
+    "sha": "c2f34c4",
+    "data": "2026-12-15",
+    "assunto": "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)"
+   },
+   {
+    "sha": "3a3bab1",
+    "data": "2026-12-15",
+    "assunto": "fix(webhooks): entrega respeita a lista de dominios liberados (#1518)"
+   },
+   {
+    "sha": "85ed74b",
+    "data": "2026-12-15",
+    "assunto": "fix(multicanal): nao oferece provedor que a edge nao entrega (#1517)"
+   },
+   {
+    "sha": "6a7a200",
+    "data": "2026-12-15",
+    "assunto": "fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)"
+   },
+   {
+    "sha": "c843d36",
+    "data": "2026-12-15",
+    "assunto": "fix(duelo): mostra empate real em vez de pedir mais metas (#1515)"
+   },
+   {
+    "sha": "1dd0682",
+    "data": "2026-12-15",
+    "assunto": "fix(voz): mostra em portugues o motivo real da recusa do ditado (#1514)"
+   },
+   {
+    "sha": "22e5719",
+    "data": "2026-12-15",
+    "assunto": "fix(relatorios): comparativo com o periodo anterior sem crescimento inventado (#1513)"
+   },
    {
     "sha": "51d9111",
     "data": "2026-12-15",
@@ -91,49 +131,9 @@
     "sha": "7bbe9a9",
     "data": "2026-12-14",
     "assunto": "chore(deps-dev): bump the build-tools group across 1 directory with 2 updates (#1486)"
-   },
-   {
-    "sha": "13a9d07",
-    "data": "2026-12-14",
-    "assunto": "chore(deps): bump the radix-ui group across 1 directory with 27 updates (#1436)"
-   },
-   {
-    "sha": "76b3373",
-    "data": "2026-12-14",
-    "assunto": "chore(main): release 1.15.0 (#1307)"
-   },
-   {
-    "sha": "0df7f79",
-    "data": "2026-12-14",
-    "assunto": "fix(db): CHECK de sales_outbox aceita quarentena e historico (#1485)"
-   },
-   {
-    "sha": "82bf8e3",
-    "data": "2026-12-14",
-    "assunto": "fix(db): renumera migrations colidentes e recupera a RN-24 do orçamento (#1484)"
-   },
-   {
-    "sha": "3b2b435",
-    "data": "2026-12-14",
-    "assunto": "fix: relatorio de atividades da equipe conta no banco (#1481)"
-   },
-   {
-    "sha": "d7cf01e",
-    "data": "2026-12-14",
-    "assunto": "fix(db): callback de status do orcamento sai no contrato do Gifts (#1480)"
-   },
-   {
-    "sha": "fce7cd7",
-    "data": "2026-12-14",
-    "assunto": "feat(vendas): excluir venda com restauração pela Lixeira (#1473)"
-   },
-   {
-    "sha": "d5cd750",
-    "data": "2026-12-14",
-    "assunto": "perf: cria indices para FKs sem cobertura (#1420)"
    }
   ],
-  "arquivos_mudados_7d": 941,
+  "arquivos_mudados_7d": 952,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 102
+    "mudancas": 99
    },
    {
     "pasta": "src/components/conversational",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 84
+    "mudancas": 85
    },
    {
     "pasta": "src/components/dashboard",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 42
+    "mudancas": 41
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 42
+    "mudancas": 41
    },
    {
     "arquivo": "package-lock.json",
@@ -211,23 +211,23 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 23
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 18
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 11
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 10
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 9
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
@@ -235,10 +235,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/config.toml",
     "mudancas": 7
    },
    {
@@ -286,6 +282,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 5
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 263
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 9
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4703,
-  "arquivos_codigo": 3347,
-  "linhas_codigo": 543383,
+  "arquivos_total": 4704,
+  "arquivos_codigo": 3348,
+  "linhas_codigo": 543698,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 431,
   "migrations": 893,
   "cron_jobs": 70,
-  "testes": 646,
+  "testes": 647,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1525,
-   "linhas": 230985
+   "arquivos": 1526,
+   "linhas": 231087
   },
   "src/config": {
    "arquivos": 7,
@@ -664,7 +664,7 @@
   },
   "src/hooks": {
    "arquivos": 744,
-   "linhas": 87412
+   "linhas": 87543
   },
   "src/integrations": {
    "arquivos": 5,
@@ -684,7 +684,7 @@
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2088
+   "linhas": 2097
   },
   "src/services": {
    "arquivos": 10,
@@ -704,7 +704,7 @@
   },
   "supabase/functions": {
    "arquivos": 425,
-   "linhas": 79814
+   "linhas": 79887
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -758,7 +758,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1260
+   "linhas": 1267
   },
   {
    "arquivo": "src/lib/winloss/atRiskFixtures.ts",

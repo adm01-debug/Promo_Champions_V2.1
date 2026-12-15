@@ -2507,7 +2507,7 @@
    "nome": "dispatch-webhook",
    "entrada": "supabase/functions/dispatch-webhook/index.ts",
    "arquivos": 2,
-   "linhas": 345,
+   "linhas": 369,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2518,7 +2518,8 @@
     "webhooks"
    ],
    "rpcs": [
-    "is_admin_or_manager"
+    "is_admin_or_manager",
+    "is_webhook_host_allowed"
    ],
    "env": [],
    "buckets": [],
@@ -4726,7 +4727,7 @@
    "nome": "publish-client-to-singu",
    "entrada": "supabase/functions/publish-client-to-singu/index.ts",
    "arquivos": 1,
-   "linhas": 195,
+   "linhas": 209,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -4745,6 +4746,7 @@
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -4989,7 +4991,7 @@
    "nome": "receive-catalog-sync",
    "entrada": "supabase/functions/receive-catalog-sync/index.ts",
    "arquivos": 2,
-   "linhas": 266,
+   "linhas": 301,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5008,6 +5010,7 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-body.ts",
     "request-id.ts",
     "validation.ts"

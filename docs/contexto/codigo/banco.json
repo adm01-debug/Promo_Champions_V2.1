@@ -59923,7 +59923,7 @@
   {
    "nome": "is_webhook_host_allowed",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "log_audit_event",

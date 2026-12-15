@@ -7446,7 +7446,9 @@
   },
   {
    "protegida": false,
-   "wrappers": [],
+   "wrappers": [
+    "Manager"
+   ],
    "pai": null,
    "indice": false,
    "lazy": true,

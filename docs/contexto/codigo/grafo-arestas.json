@@ -15160,6 +15160,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/purchase-intelligence-forecast/index.ts": [
@@ -15215,11 +15216,13 @@
   "supabase/functions/receive-catalog-sync/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-body.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts": [
+   "supabase/functions/_shared/validation.ts",
    "supabase/functions/receive-catalog-sync/index.ts"
   ],
   "supabase/functions/receive-credit-decision/index.ts": [

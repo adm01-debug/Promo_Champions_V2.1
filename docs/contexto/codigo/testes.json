@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 646,
+ "total": 647,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 540
+  "unit": 541
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 522
+   "arquivos": 523
   },
   {
    "padrao": "tests/",
@@ -347,12 +347,12 @@
   {
    "arquivo": "src/components/activities/duelo.test.ts",
    "tipo": "unit",
-   "linhas": 129,
+   "linhas": 147,
    "testa": [
     "src/components/activities/duelo.ts",
     "src/hooks/activities/useActivityGoals.ts"
    ],
-   "casos": 7
+   "casos": 9
   },
   {
    "arquivo": "src/components/activities/paineisDeAtividade.test.tsx",
@@ -1334,6 +1334,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/components/multichannel/multichannelHelpers.test.ts",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [
+    "src/components/multichannel/multichannelHelpers.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/navigation/BackButton.test.tsx",
    "tipo": "unit",
    "linhas": 90,
@@ -2196,11 +2205,11 @@
   {
    "arquivo": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
    "tipo": "unit",
-   "linhas": 113,
+   "linhas": 155,
    "testa": [
     "src/hooks/analytics/useHistoricalBenchmark.ts"
    ],
-   "casos": 6
+   "casos": 9
   },
   {
    "arquivo": "src/hooks/assistant/usePersonalAssistantHelpers.test.ts",
@@ -3452,11 +3461,11 @@
   {
    "arquivo": "src/hooks/voice/transcricaoNoServidor.test.ts",
    "tipo": "unit",
-   "linhas": 91,
+   "linhas": 129,
    "testa": [
     "src/hooks/voice/transcricaoNoServidor.ts"
    ],
-   "casos": 8
+   "casos": 10
   },
   {
    "arquivo": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
@@ -4558,7 +4567,7 @@
   {
    "arquivo": "src/routes/routeAccess.test.ts",
    "tipo": "unit",
-   "linhas": 195,
+   "linhas": 196,
    "testa": [
     "src/components/layout/sidebar/sidebarMenuData.ts",
     "src/routes/routeAccess.ts"
@@ -5605,6 +5614,7 @@
   "src/components/goals/TeamGoalProgress.tsx": 1,
   "src/components/intelligence/PipelineStrategicReview.tsx": 1,
   "src/components/layout/sidebar/sidebarMenuData.ts": 1,
+  "src/components/multichannel/multichannelHelpers.ts": 1,
   "src/components/navigation/BackButton.tsx": 1,
   "src/components/pipeline-pulse/CriticalAlertsFeed.tsx": 1,
   "src/components/pipeline-pulse/ModuleDrillCards.tsx": 1,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51d91118f0` · branch `main` · 2026-12-15 06:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `eb7d7c2a4f` · branch `main` · 2026-12-15 07:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1545,6 +1545,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `win_factor` | compara | `src/lib/winloss/riskSeverity.ts`<br>`supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts` |
 | `type` | `window` | escreve | `public/sw.js` |
 | `type` | `xp` | escreve | `src/components/gamification/XPToast.tsx` |
+| `situacao` | `a_frente` | compara | `src/components/activities/ActivityVersusDuel.tsx` |
+| `situacao` | `abaixo` | compara | `src/pages/ClosingTimePage.tsx` |
+| `situacao` | `aberto` | compara | `src/components/experiments/RegistroDeDecisoesCard.tsx` |
+| `situacao` | `acima` | compara, escreve | `src/pages/ClosingTimePage.tsx`<br>`src/pages/cicloDeVendas.ts` |
+| `situacao` | `empatado` | compara | `src/components/activities/ActivityVersusDuel.tsx` |
+| `situacao` | `falha` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
+| `situacao` | `falhas` | compara | `src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| `situacao` | `na_media` | compara | `src/pages/ClosingTimePage.tsx` |
+| `situacao` | `ok` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
+| `situacao` | `todas` | compara | `src/components/admin/saude-operacional/WebhooksTab.tsx` |
 | `last_status` | `succeeded` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `Blocked` | compara | `src/components/purchase-intelligence/DuplicateBlockAudit.tsx` |
 | `status` | `CHANNEL_ERROR` | compara | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
@@ -1643,17 +1653,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `negotiation` | compara, escreve | `src/components/pipeline/DealSummaryCard.tsx`<br>`src/components/sdr/SDRConversionRanking.tsx`<br>`src/hooks/useCloserMetrics.ts`<br>`src/lib/winloss/atRiskFixtures.ts`<br>`src/pages/VendedorDashboard.tsx`<br>… +8 |
 | `status` | `new` | compara, escreve, filtra | `src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx`<br>`supabase/functions/calculate-deal-health/index.ts`<br>`supabase/functions/detect-critical-moments/index.ts` |
 | `status` | `no-answer` | compara | `supabase/functions/twilio-call-status/index.ts` |
-| `status` | `no-data` | compara, escreve | `src/components/race/GhostCar.tsx`<br>`src/components/race/GhostStatusBadge.tsx`<br>`src/hooks/race/useGhostCar.ts` |
-| `status` | `offline` | compara | `src/components/arena/ArenaStatusBadge.tsx` |
-| `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +9 |
-| `status` | `online` | escreve | `src/components/arena/ArenaStatusBadge.tsx` |
-| `status` | `open` | compara, escreve, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts`<br>`supabase/functions/helpdesk-sync/vinculo_test.ts` |
-| `status` | `overdue` | escreve | `src/components/bi/ChurnTaskCompletionCard.tsx` |
-| `status` | `overloaded` | compara | `supabase/functions/territory-optimization/index.ts` |
-| `status` | `paid` | compara, escreve | `src/components/customer-success/cs360HubUtils.ts`<br>`src/hooks/useCommissionBonusAwards.ts`<br>`src/hooks/useCommissions.ts`<br>`src/lib/comissoesTotais.ts`<br>`src/pages/AdminAuditoriaPremiacoes.tsx`<br>… +3 |
-| `status` | `partial` | compara | `src/hooks/useWorkflows.ts`<br>`src/pages/WorkflowsPage.tsx` |
-| `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
-| … +198 linhas — lista completa em `context.json` | | | |
+| … +200 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1684,6 +1684,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | renewal_status | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | banco |
 | support_ticket_priority | `low`, `normal`, `high`, `urgent` | banco |
 | support_ticket_status | `open`, `pending`, `resolved`, `closed` | banco |
+| SituacaoDoDuelo | atras \| empatado \| a_frente | `src/components/activities/duelo.ts` |
 | Severidade | morta \| atrasada \| processando \| na_fila | `src/components/admin/filasTravadas.ts` |
 | CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
 | HealthStatusFilter | all \| healthy \| warning \| failing | `src/components/admin/connections/CredentialsSourceContext.ts` |
@@ -1958,8 +1959,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
 | SuppressionReason | hard_bounce \| complaint \| unsubscribe | `supabase/functions/_shared/unsubscribe.ts` |
 | NormalizedMessageStatus | sent \| delivered \| read \| failed | `supabase/functions/_shared/webhook-integrity.ts` |
-| InboundEmailProvider | resend \| sendgrid \| generic | `supabase/functions/_shared/webhook-integrity.ts` |
-| … +23 linhas — lista completa em `context.json` | | |
+| … +24 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4802,7 +4802,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4210 testes em 573 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4221 testes em 574 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4863,6 +4863,7 @@ _nenhum item encontrado_
 | `src/components/sales/territorioDaVenda.test.ts` | 14 | sugerirTerritorio · casa pelo nome do produto · ignora acento, caixa e espaco em volta · cai para a categoria quando o produto nao casa … |
 | `src/hooks/useQuoteApprovalEvidence.test.tsx` | 14 | useQuoteApprovalEvidences · lista as provas do orçamento · sem orçamento não consulta · useUploadQuoteApprovalEvidence … |
 | `src/hooks/customer-success/useExpansionPlaybooks.test.tsx` | 14 | useExpansionPlaybooks · lê os playbooks cadastrados · useAccountTiers · devolve as faixas distintas das contas, ordenadas e sem vazio … |
+| `src/hooks/voice/transcricaoNoServidor.test.ts` | 14 | base64DeBytes · codifica os bytes como base64 · formatoDeGravacaoSuportado · devolve o primeiro formato que o navegador aceita … |
 | `src/lib/pipeline/qualificacaoMql.test.ts` | 14 | textoParaLista · separa por linha/vírgula, apara e remove duplicados sem diferenciar caixa · pontuarBant · conta as dimensões respondidas … |
 | `src/lib/quotes/emailDeAprovacao.test.ts` | 14 | lerCabecalhosDoEml · extrai remetente, ids, assunto, data e autenticação do arquivo · arquivo sem cabeçalho útil devolve nulos, sem quebrar · decodifica RFC 2047 em base64 e quoted-printable … |
 | `src/lib/security/ipGate.test.ts` | 14 | ipUtilizavel · aceita IPv4 preenchido · recusa vazio, desconhecido e nao-string · decidirBloqueioDeIp … |
@@ -4890,8 +4891,8 @@ _nenhum item encontrado_
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
 | `src/hooks/admin/useApprovalWorkflows.test.tsx` | 12 | CRUD de workflows de aprovação · atualiza os campos editáveis do workflow · ativa/desativa via is_active e falha quando RLS não altera nenhuma linha · exclui workflow sem solicitações vinculadas … |
+| `src/hooks/analytics/useHistoricalBenchmark.test.tsx` | 12 | useHistoricalBenchmark · converte o jsonb da RPC em receita, negócios e variação · não consulta enquanto o período não estiver completo · propaga o erro de RLS para a mensagem de permissão … |
 | `src/hooks/race/checkinStreak.test.ts` | 12 | calcularSequencia · conta dias seguidos terminando hoje · sem check-in hoje, segue viva contando de ontem · um dia perdido quebra a sequência … |
-| `src/hooks/voice/transcricaoNoServidor.test.ts` | 12 | base64DeBytes · codifica os bytes como base64 · formatoDeGravacaoSuportado · devolve o primeiro formato que o navegador aceita … |
 | `src/lib/cadenciaHorasUteis.test.ts` | 12 | rotuloDoPrazo · mostra horas úteis quando o passo tem prazo em horas · mantém  · prioridadeOuPadrao … |
 | `src/lib/log/pii.test.ts` | 12 | maskEmail · preserva primeira e última letra do local + domínio · retorna vazio para entrada nula e *** para formato inválido · maskPhone … |
 | `src/lib/pipeline/riscoDoDeal.test.ts` | 12 | lerResultadoDoRisco · normaliza o jsonb do RPC · devolve null para retorno inválido e nível desconhecido vira low · limita o score a 0-100 … |
@@ -4901,6 +4902,7 @@ _nenhum item encontrado_
 | `scripts/check-migrations.test.mjs` | 11 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `scripts/check-public-surface.test.mjs` | 11 | parseConfigFunctions lê blocos e respeita o default do CLI (verify_jwt=true) · classifyGateway só chama de fechada o 401 do gateway · diffSurface acusa aberta não declarada e declarada que está fechada · diffSurface não acusa nada quando declaração bate com a realidade … |
 | `scripts/lib/seguranca-processo.test.mjs` | 11 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
+| `src/components/activities/duelo.test.ts` | 11 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/analytics/emailEngagementFunnel.test.ts` | 11 | etapasDeEngajamento · usa as taxas reais nas tres etapas, na ordem do funil · nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro · zera tudo quando nenhum e-mail foi enviado … |
 | `src/components/dashboard/widgets/pipelineFunnel.test.ts` | 11 | etapasDoFunil · devolve as etapas na ordem do funil, nao por volume · soma quantidade e valor por etapa · status nulo entra como pending em vez de virar etapa vazia … |
 | `src/hooks/useRunRateProjection.test.ts` | 11 | computeRunRateProjection · primeiro dia do mês: paceDaily = mtd, projeta para todos os dias do mês · meio do mês com bom ritmo: confidence media, projeção acima da meta · gap grande: dailyPaceRequired calculado corretamente … |
@@ -4950,7 +4952,6 @@ _nenhum item encontrado_
 | `src/hooks/useBackNavigation.test.ts` | 9 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
 | `src/hooks/useEligibleBonuses.test.ts` | 9 | evaluateBonus · rejects inactive · rejects individual bonus for other salesperson · milestone: achieved when mtdRevenue >= threshold … |
 | `src/hooks/useLoginRateLimiter.test.tsx` | 9 | useLoginRateLimiter · consome somente o resumo agregado e normaliza o e-mail · bloqueia enquanto lockout_until estiver no futuro · falha aberta quando o resumo não está disponível … |
-| `src/hooks/analytics/useHistoricalBenchmark.test.tsx` | 9 | useHistoricalBenchmark · converte o jsonb da RPC em receita, negócios e variação · não consulta enquanto o período não estiver completo · propaga o erro de RLS para a mensagem de permissão … |
 | `src/hooks/bi/useClientVsIndustry.test.ts` | 9 | combinar — cliente x setor a partir da mesma RPC · cruza as metricas pelo nome e calcula o insight com a diferenca real · descarta metrica que existe num lado e nao no outro · descarta linha com valor nulo ou nao numerico em vez de virar NaN na tela … |
 | `src/hooks/gamification/useIncrementGoalProgress.test.tsx` | 9 | avancoValido · aceita só inteiro de 1 a 100 · mensagemDeErro · traduz a recusa da guarda da RPC … |
 | `src/hooks/sdr/sdrPerformanceSettingsHelpers.test.ts` | 9 | limiteDeRejeicaoValido · aceita 1..100 e vírgula decimal · recusa fora da faixa e lixo · preferenciasEfetivas … |
@@ -4964,7 +4965,6 @@ _nenhum item encontrado_
 | `tests/e2e/auth-navigation.spec.ts` | 9 | Authentication and Navigation Flows · should redirect unauthenticated users from /dashboard to /auth · should allow a user to login and see the dashboard · should navigate between pages after login … |
 | `scripts/check-edge-public-surface.test.mjs` | 8 | le so as secoes com verify_jwt = false · verify_jwt = false comentado nao conta como aberto · aberta sem credencial propria e violacao · aberta com credencial propria passa … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
-| `src/components/activities/duelo.test.ts` | 8 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/admin/JsonbPiiScanPanel.test.tsx` | 8 | JsonbPiiScanPanel · só libera a varredura depois de um identificador · a prévia mostra por tabela e deixa claro que nada foi alterado · não oferece aplicar sem prévia, e só aplica após confirmar … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
@@ -5106,7 +5106,7 @@ _nenhum item encontrado_
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
 | `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/components/quotes/rejeicaoDeOrcamento.test.ts` | 5 | rejeicaoValida · rejeitar sem motivo falha · rejeitar com texto fora da lista do dono falha · rejeitar com motivo da lista passa … |
-| … +273 linhas — lista completa em `context.json` | | |
+| … +274 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5701,4 +5701,4 @@ _nenhum item encontrado_
 | * Regras de negócio da tela /admin/saude-operacional (módulo puro, sem I/O). | `src/lib/ops/saudeOperacional.ts` |
 | * Limiares da tela. Mudou a regra de negócio? Muda aqui e no teste. */ | `src/lib/ops/saudeOperacional.ts` |
 | * Uso do rate limit da assinatura (disparos/min contra o limite). */ | `src/lib/ops/saudeOperacional.ts` |
-| … +497 linhas — lista completa em `context.json` | |
+| … +499 linhas — lista completa em `context.json` | |

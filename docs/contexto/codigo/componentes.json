@@ -424,7 +424,7 @@
     "ActivityVersusDuel"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 170,
    "dominio": "components/activities",
    "hooks_locais": [],
    "tabelas": [],
@@ -2288,7 +2288,7 @@
     "ComparativoPeriodoCard"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 127,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useHistoricalBenchmark"
@@ -22780,7 +22780,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1260,
+   "linhas": 1267,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],
