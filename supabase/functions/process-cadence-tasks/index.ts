@@ -32,6 +32,8 @@ interface CadenceStep {
 }
 
 interface Client {
+  id: string;
+  name: string | null;
   email: string | null;
   phone: string | null;
 }
@@ -335,6 +337,49 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
       regrasPorVendedor.clear();
     }
 
+    interface FalhaDeEnvio {
+      taskId: string;
+      vendedorId: string | null;
+      sale: Sale | null;
+      client: Client;
+      step: { title: string; action_type: string };
+      erro: unknown;
+    }
+
+    /**
+     * Falha de envio não pode morrer num `status='failed'` que ninguém abre:
+     * abre uma tarefa para o vendedor resolver e devolve a nota gravada no toque.
+     */
+    async function registrarFalhaVisivel(falha: FalhaDeEnvio): Promise<string> {
+      const erro = falha.erro instanceof Error ? falha.erro.message : String(falha.erro ?? "envio_falhou");
+      const nota = `Falha ao enviar ${falha.step.action_type}: ${erro}`;
+      if (!falha.vendedorId) return nota;
+
+      try {
+        const { data, error } = await supabase
+          .from("tasks")
+          .insert({
+            title: `Cadência: falha ao enviar ${falha.step.action_type === "email" ? "e-mail" : "WhatsApp"}`,
+            description:
+              `O toque "${falha.step.title}" não saiu para ${falha.client.name ?? "o cliente"}.\n` +
+              `Erro: ${erro}\n` +
+              `Cliente ID: ${falha.client.id}`,
+            salesperson_id: falha.vendedorId,
+            sale_id: falha.sale?.id ?? null,
+            client_id: falha.client.id,
+            priority: "high",
+            task_type: "follow_up",
+            due_date: toBusinessDate(new Date()),
+          })
+          .select("id")
+          .single();
+        if (error) return `${nota} (não foi possível abrir tarefa: ${error.message})`;
+        return `${nota} Tarefa aberta para o vendedor (${data?.id ?? "sem id"}).`;
+      } catch (e) {
+        return `${nota} (não foi possível abrir tarefa: ${e instanceof Error ? e.message : String(e)})`;
+      }
+    }
+
     interface TaskOutcome {
       id: string;
       status: "completed" | "failed" | "skipped" | "pending";
@@ -358,6 +403,50 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
         taskOutcomes.push({ id: task.id, status: "skipped", notes: "Cadence is not active." });
         results.push({ task_id: task.id, status: "skipped", reason: "cadence_inactive" });
         continue;
+      }
+
+      // Parada de negócio: ganhou/perdeu/descadastrou/pediu para parar.
+      // A função também pausa a inscrição; aqui o toque é descartado com o motivo.
+      try {
+        const { data: motivoParada, error: motivoErr } = await supabase.rpc("cadencia_motivo_de_parada", {
+          _prospect_cadence_id: prospectCadence.id,
+        });
+        if (motivoErr) {
+          console.warn("process-cadence-tasks: motivo de parada indisponível", motivoErr.message);
+        } else if (motivoParada) {
+          if (["ganhou", "perdeu", "descadastrou"].includes(String(motivoParada))) {
+            const { error: pararErr } = await supabase.rpc("cadencia_parar_por_motivo", {
+              _prospect_cadence_id: prospectCadence.id,
+              _motivo: String(motivoParada),
+            });
+            if (pararErr) {
+              console.warn("process-cadence-tasks: falha ao encerrar inscrição", pararErr.message);
+            }
+          }
+          taskOutcomes.push({
+            id: task.id,
+            status: "skipped",
+            notes: `Cadência encerrada: ${String(motivoParada)}.`,
+          });
+          results.push({ task_id: task.id, status: "skipped", reason: String(motivoParada) });
+          continue;
+        }
+      } catch (e) {
+        console.warn("process-cadence-tasks: motivo de parada falhou", e);
+      }
+
+      if (foraDaJanelaDaCadencia(prospectCadence.cadence, agora)) {
+        const quando = proximoInstanteDaJanela(prospectCadence.cadence, agora);
+        if (quando) {
+          taskOutcomes.push({
+            id: task.id,
+            status: "pending",
+            notes: `Fora da janela de envio da cadência. Reagendada para ${quando}.`,
+            nextAt: quando,
+          });
+          results.push({ task_id: task.id, status: "reagendado", reason: "fora_da_janela_da_cadencia" });
+          continue;
+        }
       }
 
       if (!client || !step) {
@@ -450,7 +539,18 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
           taskOutcomes.push({ id: task.id, status: "completed", notes: "Executado automaticamente pelo motor de cadência." });
           results.push({ task_id: task.id, status: "success" });
         } else {
-          taskOutcomes.push({ id: task.id, status: "failed", notes: String(sendError) });
+          taskOutcomes.push({
+            id: task.id,
+            status: "failed",
+            notes: await registrarFalhaVisivel({
+              taskId: task.id,
+              vendedorId,
+              sale,
+              client,
+              step,
+              erro: sendError,
+            }),
+          });
           results.push({
             task_id: task.id,
             status: "failed",

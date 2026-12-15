@@ -257,6 +257,90 @@ BEGIN
 END;
 $$;
 
+-- O claim só entrega toque COM instante marcado pelo motor.
+-- Antes aceitava `scheduled_at IS NULL`, que agora é o estado "ainda sem agenda"
+-- (todo passo nasce assim em `enroll_quote_in_cadence`): aceitar NULL enviava
+-- na hora justamente o toque que a agenda tinha deixado de fora do prazo.
+CREATE OR REPLACE FUNCTION public.claim_pending_cadence_tasks(p_today date, p_limit integer DEFAULT 20)
+ RETURNS TABLE(task_id uuid)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RETURN QUERY
+  WITH claimed AS (
+    SELECT ct.id
+    FROM public.cadence_tasks ct
+    JOIN public.prospect_cadences pc ON pc.id = ct.prospect_cadence_id
+    WHERE ct.status     = 'pending'
+      AND ct.task_type  = 'automatic'
+      AND pc.status     = 'active'
+      AND ct.scheduled_at IS NOT NULL
+      AND ct.scheduled_at <= now()
+    ORDER BY ct.scheduled_at ASC
+    LIMIT p_limit
+    FOR UPDATE OF ct SKIP LOCKED
+  )
+  UPDATE public.cadence_tasks
+  SET    status = 'processing',
+         updated_at = now()
+  FROM   claimed
+  WHERE  cadence_tasks.id = claimed.id
+  RETURNING cadence_tasks.id AS task_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.claim_pending_cadence_tasks(date, integer)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_pending_cadence_tasks(date, integer)
+  TO service_role;
+
+COMMENT ON FUNCTION public.claim_pending_cadence_tasks(date, integer) IS
+  'Entrega no máximo p_limit toques pendentes com instante já marcado pelo motor (scheduled_at <= now()). '
+  'Toque sem instante fica fora: quem marca o instante é a agenda do motor, respeitando janela, dias e vencimento.';
+
+-- Encerramento por motivo de negócio (ganhou/perdeu/descadastrou/pediu para parar).
+-- O motor chama esta função quando `cadencia_motivo_de_parada` devolve um motivo final,
+-- para que a inscrição e os toques pendentes não fiquem vivos depois do desfecho.
+CREATE OR REPLACE FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_status text;
+BEGIN
+  SELECT status INTO v_status FROM public.prospect_cadences WHERE id = _prospect_cadence_id;
+  IF NOT FOUND OR v_status <> 'active' THEN
+    RETURN;
+  END IF;
+
+  UPDATE public.prospect_cadences
+     SET status = 'completed',
+         completed_at = now(),
+         paused_reason = coalesce(nullif(_motivo, ''), 'concluida'),
+         next_action_date = NULL,
+         updated_at = now()
+   WHERE id = _prospect_cadence_id
+     AND status = 'active';
+
+  UPDATE public.cadence_tasks
+     SET status = 'skipped',
+         notes = trim(coalesce(notes, '') || ' Cadência encerrada: ' || coalesce(nullif(_motivo, ''), 'concluida') || '.')
+   WHERE prospect_cadence_id = _prospect_cadence_id
+     AND status IN ('pending', 'scheduled');
+END;
+$$;
+
+COMMENT ON FUNCTION public.cadencia_parar_por_motivo(uuid, text) IS
+  'Encerra a inscrição com o motivo do desfecho (ganhou, perdeu, descadastrou, pediu_para_parar) e descarta os toques pendentes. '
+  'Idempotente: só age em inscrição ativa.';
+
+REVOKE ALL ON FUNCTION public.cadencia_parar_por_motivo(uuid, text) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.cadencia_parar_por_motivo(uuid, text) TO authenticated, service_role;
+
 COMMENT ON FUNCTION public.cadencia_motivo_de_parada(uuid) IS
   'Motivo para o motor não enviar o próximo toque de uma inscrição (status da cadência, ganhou, perdeu, descadastrou). '
   'NULL = pode enviar. A decisão de parar é do dono da cadência, campo a campo (stop_on_*).';
