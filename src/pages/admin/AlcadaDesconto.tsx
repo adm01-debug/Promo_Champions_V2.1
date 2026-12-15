@@ -277,6 +277,56 @@ function FormularioAlcada({
   );
 }
 
+type DecidirLinha = (
+  linha: FilaDescontoLinha,
+  decisao: "approved" | "rejected",
+  percentualConcedido: number,
+  comentario: string,
+) => void;
+
+function ConteudoFila({
+  podeDecidir,
+  carregando,
+  fila,
+  decidindo,
+  onDecidir,
+}: {
+  podeDecidir: boolean;
+  carregando: boolean;
+  fila: FilaDescontoLinha[] | undefined;
+  decidindo: boolean;
+  onDecidir: DecidirLinha;
+}) {
+  return (
+    <>
+      {!podeDecidir && (
+        <p className="text-sm text-muted-foreground">
+          Somente admin, gestor ou Coordenador Comercial veem a fila.
+        </p>
+      )}
+      {podeDecidir && carregando && (
+        <p className="text-sm text-muted-foreground">Carregando…</p>
+      )}
+      {podeDecidir && !carregando && (fila ?? []).length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Nenhum pedido pendente — nenhum vendedor passou da alcada.
+        </p>
+      )}
+      {podeDecidir &&
+        (fila ?? []).map(linha => (
+          <LinhaFila
+            key={linha.request_id}
+            linha={linha}
+            salvando={decidindo}
+            onDecidir={(decisao, percentualConcedido, comentario) =>
+              onDecidir(linha, decisao, percentualConcedido, comentario)
+            }
+          />
+        ))}
+    </>
+  );
+}
+
 export default function AlcadaDesconto() {
   const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
 
@@ -318,6 +368,15 @@ export default function AlcadaDesconto() {
       vigenciaFim: fim || null,
     });
   };
+
+  const decidirLinha: DecidirLinha = (linha, decisao, percentualConcedido, comentario) =>
+    decidir.mutate({
+      requestId: linha.request_id,
+      decisao,
+      comentario: comentario || null,
+      percentualConcedido: Number.isNaN(percentualConcedido) ? null : percentualConcedido,
+      margemExibida: linha.margem_valor,
+    });
 
   return (
     <div className="space-y-6 p-6">
@@ -429,38 +488,13 @@ export default function AlcadaDesconto() {
         </TabsContent>
 
         <TabsContent value="fila" className="space-y-3">
-          {!podeDecidir && (
-            <p className="text-sm text-muted-foreground">
-              Somente admin, gestor ou Coordenador Comercial veem a fila.
-            </p>
-          )}
-          {podeDecidir && carregandoFila && (
-            <p className="text-sm text-muted-foreground">Carregando…</p>
-          )}
-          {podeDecidir && !carregandoFila && (fila ?? []).length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nenhum pedido pendente — nenhum vendedor passou da alcada.
-            </p>
-          )}
-          {podeDecidir &&
-            (fila ?? []).map(linha => (
-              <LinhaFila
-                key={linha.request_id}
-                linha={linha}
-                salvando={decidir.isPending}
-                onDecidir={(decisao, percentualConcedido, comentario) =>
-                  decidir.mutate({
-                    requestId: linha.request_id,
-                    decisao,
-                    comentario: comentario || null,
-                    percentualConcedido: Number.isNaN(percentualConcedido)
-                      ? null
-                      : percentualConcedido,
-                    margemExibida: linha.margem_valor,
-                  })
-                }
-              />
-            ))}
+          <ConteudoFila
+            podeDecidir={podeDecidir}
+            carregando={carregandoFila}
+            fila={fila}
+            decidindo={decidir.isPending}
+            onDecidir={decidirLinha}
+          />
         </TabsContent>
 
         <TabsContent value="historico">
