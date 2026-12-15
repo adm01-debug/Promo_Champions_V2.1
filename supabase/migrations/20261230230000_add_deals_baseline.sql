@@ -19,7 +19,10 @@ CREATE TABLE IF NOT EXISTS public.deals (
   pipeline_id uuid,
   expected_close_date date,
   probability integer,
+  is_admin boolean DEFAULT false,
   description text,
+  assigned_to uuid,
+  created_by uuid,
   metadata jsonb DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
