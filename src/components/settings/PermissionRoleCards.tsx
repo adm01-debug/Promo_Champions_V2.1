@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { AppRole } from '@/hooks/useUserRoles';
-import { Crown, UserCheck, Users } from 'lucide-react';
+import { Crown, Target, UserCheck, Users } from 'lucide-react';
 
 interface RoleConfig {
   label: string;
@@ -22,6 +22,12 @@ export const roleConfig: Record<AppRole, RoleConfig> = {
     icon: <UserCheck className="h-4 w-4" />,
     color: 'bg-primary text-primary-foreground',
     description: 'Gerencia equipes e relatórios',
+  },
+  coordenador_comercial: {
+    label: 'Coordenador Comercial',
+    icon: <Target className="h-4 w-4" />,
+    color: 'bg-accent text-accent-foreground',
+    description: 'Gere a regra comercial de frete e prazo',
   },
   salesperson: {
     label: 'Vendedor',

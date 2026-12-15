@@ -243,7 +243,7 @@ export function PermissionMatrix() {
     );
   }
 
-  const roles: AppRole[] = ['admin', 'manager', 'salesperson'];
+  const roles: AppRole[] = ['admin', 'manager', 'coordenador_comercial', 'salesperson'];
 
   return (
     <div className="space-y-6">

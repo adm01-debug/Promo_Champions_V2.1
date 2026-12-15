@@ -298,6 +298,12 @@ BEGIN
       'cobrado', NULL, 'assumido', NULL, 'versao_id', NULL, 'regra_indice', NULL,
       'texto', 'Frete a combinar — nenhuma política de frete publicada.',
       'alerta', NULL, 'exige_aprovacao', false);
+    -- Sem regra publicada a resposta também é uma avaliação: entra na trilha.
+    IF _gravar THEN
+      INSERT INTO public.comercial_politica_avaliacao (
+        tipo, versao_id, referencia_id, regra_indice, fatos, resultado, solicitado_por
+      ) VALUES ('frete', NULL, _referencia_id, NULL, _fatos, v_resultado, auth.uid());
+    END IF;
     RETURN v_resultado;
   END IF;
 
@@ -602,9 +608,10 @@ SELECT p.id, 'frete', 1, 'rascunho', '[
    "saidas": {"quem_paga": "a_combinar",
               "texto": "Frete a combinar.", "alerta_pct_venda": 20}}
 ]'::jsonb
-WHERE NOT EXISTS (
-  SELECT 1 FROM public.comercial_politica_versao v
-  WHERE v.politica_id IN (SELECT id FROM public.comercial_politica WHERE tipo = 'frete')
-);
+FROM public.comercial_politica p
+WHERE p.tipo = 'frete'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.comercial_politica_versao v WHERE v.politica_id = p.id
+  );
 
 COMMIT;
