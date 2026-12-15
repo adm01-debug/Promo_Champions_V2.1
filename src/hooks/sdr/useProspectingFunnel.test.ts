@@ -24,9 +24,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const { useProspectingFunnel } = await import(
-  './useProspectingFunnel'
-);
+const { useProspectingFunnel } = await import('./useProspectingFunnel');
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -44,9 +42,9 @@ describe('useProspectingFunnel — fonte unica (etapa 134)', () => {
 
     // Etapa 134: o funil e a foto do pipeline agora. A janela movel de 90 dias
     // cortava negociacao de ciclo longo e fazia "Fechados" desaparecer da tela.
-    expect(chamadas.filter(c => c.tabela === 'sales' && c.coluna === 'created_at')).toHaveLength(
-      0
-    );
+    expect(
+      chamadas.filter(c => c.tabela === 'sales' && c.coluna === 'created_at')
+    ).toHaveLength(0);
     const etapas = result.current.data?.map(etapa => etapa.stage);
     expect(etapas).toHaveLength(5);
     expect(etapas?.[0]).toBe('Leads');

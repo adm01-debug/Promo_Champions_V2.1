@@ -6,7 +6,11 @@ import {
   weightedMarkupPct,
 } from '@/lib/markupHelpers';
 import { aggregateMarkupOverview } from '@/lib/bi/markupOverviewHelpers';
-import { buildKpis, buildMarkupRanking, type SaleRow } from '@/hooks/reports/salesReportHelpers';
+import {
+  buildKpis,
+  buildMarkupRanking,
+  type SaleRow,
+} from '@/hooks/reports/salesReportHelpers';
 
 /**
  * Etapa 073 — markup agregado é receita sobre custo, não média de percentuais.
@@ -139,7 +143,12 @@ describe('relatório de vendas', () => {
       [
         sale({ salesperson_id: 'ana', ...pequena, total_cost: 50 }),
         sale({ salesperson_id: 'ana', ...grande, total_cost: 200000 / 1.08 }),
-        sale({ salesperson_id: 'bruno', amount: 1000, markup_pct: 50, total_cost: 1000 / 1.5 }),
+        sale({
+          salesperson_id: 'bruno',
+          amount: 1000,
+          markup_pct: 50,
+          total_cost: 1000 / 1.5,
+        }),
       ],
       salespeople
     );

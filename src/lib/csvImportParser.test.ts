@@ -47,7 +47,9 @@ describe('parseImportCsv (etapa 129 / A-129)', () => {
   });
 
   it('mantem a coluna que veio sem cabecalho, em vez de descartar o dado', () => {
-    const { headers, rows } = parseImportCsv('nome,,telefone\nAcme,obs,(11) 98765-4321\n');
+    const { headers, rows } = parseImportCsv(
+      'nome,,telefone\nAcme,obs,(11) 98765-4321\n'
+    );
 
     expect(headers).toEqual(['nome', 'coluna 2', 'telefone']);
     expect(rows[0]['coluna 2']).toBe('obs');
@@ -66,9 +68,7 @@ describe('parseImportCsv (etapa 129 / A-129)', () => {
 
     const { rows } = parseImportCsv(csv);
 
-    expect(rows).toEqual([
-      { nome: 'Acme', email: 'contato@acme.com', telefone: '' },
-    ]);
+    expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com', telefone: '' }]);
   });
 
   it('ignora linha so com separadores', () => {

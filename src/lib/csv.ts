@@ -158,7 +158,9 @@ function tokenizeCsv(text: string, delimiter: CsvDelimiter): string[][] {
  */
 export function parseCsvText(text: string): ParsedCsv {
   const delimiter = detectCsvDelimiter(text);
-  const raw = tokenizeCsv(text, delimiter).filter(line => line.some(c => c.trim() !== ''));
+  const raw = tokenizeCsv(text, delimiter).filter(line =>
+    line.some(c => c.trim() !== '')
+  );
   if (raw.length === 0) return { headers: [], rows: [], delimiter };
 
   const seen = new Map<string, number>();

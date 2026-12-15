@@ -401,7 +401,10 @@ export const PipelineBoard = () => {
         {/* Única entrada de sales.loss_reason / competitor_name no sistema.
             Abre depois da transição, então fechar sem responder não trava nada.
             O lote do kanban usa o mesmo diálogo antes de mover (D026). */}
-        <MotivoDePerdaUnico perda={perdaPendente} onFechar={() => setPerdaPendente(null)} />
+        <MotivoDePerdaUnico
+          perda={perdaPendente}
+          onFechar={() => setPerdaPendente(null)}
+        />
       </div>
     </TooltipProvider>
   );

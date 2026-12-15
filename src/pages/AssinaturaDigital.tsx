@@ -56,7 +56,6 @@ import { SignatureStatsCards } from '@/components/signature/SignatureStatsCards'
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { getStatusBadge } from '@/components/signature/statusBadge';
 
-
 export default function AssinaturaDigital() {
   const {
     documents,

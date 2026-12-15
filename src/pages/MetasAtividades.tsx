@@ -77,7 +77,6 @@ const TeamAvatars = ({ members }: { members: ActivityGoalProgress[] }) => {
   );
 };
 
-
 export default function MetasAtividades() {
   const { data: progressData, isLoading } = useActivityGoalProgress();
   const { data: salespeople } = useSalespeople();

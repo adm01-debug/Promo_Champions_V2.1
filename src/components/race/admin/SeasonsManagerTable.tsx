@@ -199,7 +199,11 @@ export function SeasonsManagerTable() {
                       asChild
                       title="Abrir modo espectador (TV do escritório)"
                     >
-                      <Link to={`/race-arena/spectator/${s.id}`} target="_blank" rel="noopener noreferrer">
+                      <Link
+                        to={`/race-arena/spectator/${s.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <Eye className="w-4 h-4" />
                       </Link>
                     </Button>

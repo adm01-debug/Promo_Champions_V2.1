@@ -26,13 +26,15 @@ describe('normalizarTelefoneHello', () => {
 describe('buildHelloChamadaUrl', () => {
   it('monta a rota do softphone com origem champions', () => {
     expect(buildHelloChamadaUrl('(11) 98888-7777')).toBe(
-      'https://hello-v3.vercel.app/calls?tel=5511988887777&origem=champions',
+      'https://hello-v3.vercel.app/calls?tel=5511988887777&origem=champions'
     );
   });
 
   it('leva o cliente de origem em ref e o nome no rotulo', () => {
-    expect(buildHelloChamadaUrl('11988887777', { ref: 'cli-1', nome: 'Alfa & Cia' })).toBe(
-      'https://hello-v3.vercel.app/calls?tel=5511988887777&origem=champions&ref=cli-1&nome=Alfa+%26+Cia',
+    expect(
+      buildHelloChamadaUrl('11988887777', { ref: 'cli-1', nome: 'Alfa & Cia' })
+    ).toBe(
+      'https://hello-v3.vercel.app/calls?tel=5511988887777&origem=champions&ref=cli-1&nome=Alfa+%26+Cia'
     );
   });
 

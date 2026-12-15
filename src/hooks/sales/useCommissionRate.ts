@@ -50,7 +50,10 @@ export const useCommissionRates = (ids: string[]) => {
       });
       if (error) throw error;
       const mapa = new Map<string, number>();
-      for (const row of (data ?? []) as { salesperson_id: string; percentage: number }[]) {
+      for (const row of (data ?? []) as {
+        salesperson_id: string;
+        percentage: number;
+      }[]) {
         mapa.set(row.salesperson_id, Number(row.percentage));
       }
       return mapa;

@@ -211,9 +211,7 @@ function ProfileHero({
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 pt-2">
             <div className="flex items-center gap-2">
               <Star className="h-5 w-5 text-accent animate-pulse" />
-              <span className="text-xl font-bold font-display">
-                {totalXP} XP
-              </span>
+              <span className="text-xl font-bold font-display">{totalXP} XP</span>
             </div>
             <div className="flex items-center gap-2">
               <Flame className="h-5 w-5 text-status-error" />
@@ -234,7 +232,9 @@ function ProfileHero({
       <div className="mt-8 relative z-10 max-w-2xl">
         <div className="flex justify-between text-sm mb-2">
           <span className="text-muted-foreground font-semibold">Próximo Nível</span>
-          <span className="text-primary font-bold">{faixa.xpInLevel} / {faixa.xpToNext} XP</span>
+          <span className="text-primary font-bold">
+            {faixa.xpInLevel} / {faixa.xpToNext} XP
+          </span>
         </div>
         <Progress value={faixa.progress} className="h-3 bg-primary/10" />
       </div>

@@ -88,7 +88,10 @@ export const useBulkSelection = () => {
   }, []);
 
   const aplicarTransferencia = useCallback(
-    (stageId: string, motivo?: { motivo: string; concorrente: string; observacao: string }) => {
+    (
+      stageId: string,
+      motivo?: { motivo: string; concorrente: string; observacao: string }
+    ) => {
       const ids = Array.from(selectedDealIds);
       if (stageId === 'lost' && !motivo) {
         if (ids.length > 0) setPerdaEmMassa({ ids });

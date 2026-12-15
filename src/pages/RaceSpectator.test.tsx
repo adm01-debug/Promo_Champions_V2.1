@@ -4,12 +4,13 @@ import { HelmetProvider } from 'react-helmet-async';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const removeChannel = vi.fn();
-const loadRows = vi.fn(
-  async (): Promise<{ data: unknown; error: unknown }> => ({ data: [], error: null })
-);
-const getSession = vi.fn(
-  async (): Promise<{ data: { session: unknown } }> => ({ data: { session: null } })
-);
+const loadRows = vi.fn(async (): Promise<{ data: unknown; error: unknown }> => ({
+  data: [],
+  error: null,
+}));
+const getSession = vi.fn(async (): Promise<{ data: { session: unknown } }> => ({
+  data: { session: null },
+}));
 
 vi.mock('@/integrations/supabase/client', () => {
   const channel = {

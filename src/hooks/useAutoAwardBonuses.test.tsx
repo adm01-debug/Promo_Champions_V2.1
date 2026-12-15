@@ -81,8 +81,8 @@ describe('useAutoAwardBonuses', () => {
       _bonus_kind: 'fixed',
     });
     const enviados: Array<Record<string, unknown>> = rpc.mock.calls
-      .map((call) => call as unknown[])
-      .map((call) => call[1] as Record<string, unknown>);
+      .map(call => call as unknown[])
+      .map(call => call[1] as Record<string, unknown>);
     expect(enviados.some(a => 'salesperson_id' in a)).toBe(false);
     expect(enviados.some(a => 'status' in a)).toBe(false);
   });

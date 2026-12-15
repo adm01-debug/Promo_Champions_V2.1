@@ -72,8 +72,14 @@ export function triageImportRows(rows: Record<string, string>[]): ImportTriage {
 const ALIASES: { value: string; aliases: string[] }[] = [
   { value: 'name', aliases: ['name', 'nome', 'cliente', 'razão social', 'razao social'] },
   { value: 'email', aliases: ['email', 'e-mail', 'mail'] },
-  { value: 'phone', aliases: ['phone', 'telefone', 'fone', 'celular', 'whatsapp', 'tel'] },
-  { value: 'company', aliases: ['company', 'empresa', 'organização', 'organizacao', 'org'] },
+  {
+    value: 'phone',
+    aliases: ['phone', 'telefone', 'fone', 'celular', 'whatsapp', 'tel'],
+  },
+  {
+    value: 'company',
+    aliases: ['company', 'empresa', 'organização', 'organizacao', 'org'],
+  },
 ];
 
 export function suggestTarget(header: string): string {
