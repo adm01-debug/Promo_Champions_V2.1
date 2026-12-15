@@ -4879,7 +4879,7 @@
   {
    "arquivo": "supabase/functions/analyze-win-loss/decide-caller.test.ts",
    "tipo": "unit",
-   "linhas": 71,
+   "linhas": 83,
    "testa": [
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/analyze-win-loss/index.ts"
@@ -4926,7 +4926,7 @@
   {
    "arquivo": "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
    "tipo": "unit",
-   "linhas": 71,
+   "linhas": 83,
    "testa": [
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/mine-win-loss-patterns/index.ts"

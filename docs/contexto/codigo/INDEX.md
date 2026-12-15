@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a61219b5674d04b2b3e180ac614ae9382db9ebb0` (2026-12-15T12:12:47-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6ddf85b3c18cca3716b79384abf565ab5e66b0ea` (2026-12-15T12:23:11-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4711 |
 | arquivos_codigo | 3354 |
-| linhas_codigo | 544608 |
+| linhas_codigo | 544660 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -659,8 +659,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33102 nós · 93809 arestas · 1562 comunidades · grafo do commit `a61219b5`
-- comunidades maiores: react (915), Button (878), Card (840), schema.sql (535), Parcial (501) (495), getCorsHeaders (380), @tanstack/react-query (360), public (332), Parcial (325) (323), ScrollArea (310), public.sales (249), useUserRoles (240)
+- 33106 nós · 93815 arestas · 1533 comunidades · grafo do commit `6ddf85b3`
+- comunidades maiores: schema.sql (515), Parcial (501) (495), CardDescription (437), Input (428), getCorsHeaders (387), SelectContent (376), cn (335), public (333), Parcial (325) (323), @tanstack/react-query (315), CardContent (292), lucide-react (290)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -861,6 +861,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `6ddf85b` fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)
 - 2026-12-15 `a61219b` fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)
 - 2026-12-15 `1034234` chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)
 - 2026-12-15 `42cdab9` fix(schema): schema.sql restaura numa base vazia (D075) (#1532)
@@ -875,7 +876,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `eb7d7c2` fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)
 - 2026-12-15 `c2f34c4` fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)
 - 2026-12-15 `3a3bab1` fix(webhooks): entrega respeita a lista de dominios liberados (#1518)
-- 2026-12-15 `85ed74b` fix(multicanal): nao oferece provedor que a edge nao entrega (#1517)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

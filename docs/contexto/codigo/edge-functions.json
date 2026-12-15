@@ -922,7 +922,7 @@
    "nome": "analyze-win-loss",
    "entrada": "supabase/functions/analyze-win-loss/index.ts",
    "arquivos": 1,
-   "linhas": 328,
+   "linhas": 341,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3868,7 +3868,7 @@
    "nome": "mine-win-loss-patterns",
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
    "arquivos": 6,
-   "linhas": 683,
+   "linhas": 698,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
