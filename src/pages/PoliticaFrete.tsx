@@ -99,9 +99,7 @@ export default function PoliticaFrete() {
 
   const removerRegra = (index: number) => {
     setRegras(
-      regrasAtuais
-        .filter((_, i) => i !== index)
-        .map((r, i) => ({ ...r, ordem: i + 1 }))
+      regrasAtuais.filter((_, i) => i !== index).map((r, i) => ({ ...r, ordem: i + 1 }))
     );
   };
 
@@ -284,7 +282,10 @@ export default function PoliticaFrete() {
                     ) : (
                       <div className="mt-2 space-y-2">
                         {regra.condicoes.map((cond, ci) => (
-                          <div key={`cond-${i}-${ci}`} className="flex items-center gap-2">
+                          <div
+                            key={`cond-${i}-${ci}`}
+                            className="flex items-center gap-2"
+                          >
                             <Select
                               value={cond.campo}
                               disabled={!editavel}
@@ -366,7 +367,11 @@ export default function PoliticaFrete() {
 
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {editavel && (
-                        <Button size="sm" variant="ghost" onClick={() => adicionarCondicao(i)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => adicionarCondicao(i)}
+                        >
                           <Plus className="mr-1 h-4 w-4" /> Condição
                         </Button>
                       )}
@@ -387,7 +392,11 @@ export default function PoliticaFrete() {
                         </SelectContent>
                       </Select>
                       <Input
-                        value={regra.saidas.teto_reais != null ? String(regra.saidas.teto_reais) : ''}
+                        value={
+                          regra.saidas.teto_reais != null
+                            ? String(regra.saidas.teto_reais)
+                            : ''
+                        }
                         disabled={!editavel}
                         onChange={e => atualizarSaida(i, 'teto_reais', e.target.value)}
                         placeholder="Teto R$"
