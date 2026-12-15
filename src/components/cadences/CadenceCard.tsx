@@ -9,18 +9,22 @@ import {
   MessageCircle,
   Users,
   MoreHorizontal,
-  Trash2,
+  Archive,
+  Undo2,
   ChevronDown,
   ChevronUp,
   ListTodo,
   Pencil,
   Power,
   CheckSquare,
+  Settings2,
+  History,
+  Copy,
 } from 'lucide-react';
 import { Linkedin } from '@/components/icons/Linkedin';
 import { useState } from 'react';
 import { EditCadenceDialog } from './EditCadenceDialog';
-import { DeleteCadenceDialog } from './DeleteCadenceDialog';
+import { ArchiveCadenceDialog } from './ArchiveCadenceDialog';
 import { rotuloDoPrazo } from '@/lib/cadenciaHorasUteis';
 
 const actionIcons: Record<ActionType, typeof Phone> = {
@@ -59,23 +63,35 @@ const actionColors: Record<ActionType, string> = {
 interface CadenceCardProps {
   cadence: Cadence;
   steps: CadenceStep[];
-  onDelete?: () => void;
+  onArchive?: () => void;
+  onRestore?: () => void;
   onSelect?: () => void;
   isSelected?: boolean;
-  isDeleting?: boolean;
+  isArchiving?: boolean;
+  isRestoring?: boolean;
+  onDuplicate?: () => void;
+  onHistory?: () => void;
+  onRules?: () => void;
+  isDuplicating?: boolean;
 }
 
 function CadenceCardImpl({
   cadence,
   steps,
-  onDelete,
+  onArchive,
+  onRestore,
   onSelect,
   isSelected,
-  isDeleting,
+  isArchiving,
+  isRestoring,
+  onDuplicate,
+  onHistory,
+  onRules,
+  isDuplicating,
 }: CadenceCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   return (
     <>
@@ -109,6 +125,13 @@ function CadenceCardImpl({
                   className="text-[10px] bg-linear-to-r from-primary/20 to-primary/10 text-primary border-primary/30 font-medium shadow-sm"
                 >
                   {steps.length} etapas
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="text-[10px] bg-muted/40 text-muted-foreground border-border/50"
+                  title="Cada edicao cria uma versao nova"
+                >
+                  v{cadence.version ?? 1}
                 </Badge>
                 {!cadence.is_active && (
                   <Badge
@@ -155,24 +178,95 @@ function CadenceCardImpl({
                   <ChevronDown className="h-4 w-4" />
                 )}
               </Button>
-              {onDelete && (
+              {onRules && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Expandir"
-                  className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10 transition-all duration-200 hover:scale-110"
+                  aria-label="Regras de parada e horario"
+                  title="Regras de parada e horario"
+                  className="h-7 w-7 hover:bg-primary/10 hover:text-primary transition-all duration-200 hover:scale-110"
                   onClick={e => {
                     e.stopPropagation();
-                    setDeleteOpen(true);
+                    onRules();
                   }}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Settings2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {onHistory && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Historico de versoes"
+                  title="Historico de versoes"
+                  className="h-7 w-7 hover:bg-primary/10 hover:text-primary transition-all duration-200 hover:scale-110"
+                  onClick={e => {
+                    e.stopPropagation();
+                    onHistory();
+                  }}
+                >
+                  <History className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {onDuplicate && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Duplicar cadencia"
+                  title="Duplicar cadencia"
+                  className="h-7 w-7 hover:bg-primary/10 hover:text-primary transition-all duration-200 hover:scale-110"
+                  disabled={isDuplicating}
+                  onClick={e => {
+                    e.stopPropagation();
+                    onDuplicate();
+                  }}
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {/* Arquivar no lugar de excluir: nada e apagado, o historico do
+                  lead e as versoes da cadencia continuam disponiveis. */}
+              {onArchive && !cadence.arquivada_em && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Arquivar cadência"
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all duration-200 hover:scale-110"
+                  onClick={e => {
+                    e.stopPropagation();
+                    setArchiveOpen(true);
+                  }}
+                >
+                  <Archive className="h-4 w-4" />
+                </Button>
+              )}
+              {onRestore && cadence.arquivada_em && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Devolver ao uso"
+                  className="h-7 w-7 text-primary hover:bg-primary/10 transition-all duration-200 hover:scale-110"
+                  onClick={e => {
+                    e.stopPropagation();
+                    onRestore();
+                  }}
+                  disabled={isRestoring}
+                >
+                  <Undo2 className="h-4 w-4" />
                 </Button>
               )}
             </div>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
+          {cadence.arquivada_em && (
+            <Badge
+              variant="outline"
+              className="text-[9px] h-4 mb-2 bg-muted/40 text-muted-foreground border-border/50"
+            >
+              Arquivada — fora da lista ativa
+            </Badge>
+          )}
           {/* Step summary */}
           <div className="flex flex-wrap gap-1.5 mb-2">
             {steps.slice(0, 5).map((step, index) => {
@@ -271,15 +365,15 @@ function CadenceCardImpl({
       </Card>
 
       <EditCadenceDialog cadence={cadence} open={editOpen} onOpenChange={setEditOpen} />
-      <DeleteCadenceDialog
+      <ArchiveCadenceDialog
         cadenceName={cadence.name}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        open={archiveOpen}
+        onOpenChange={setArchiveOpen}
         onConfirm={() => {
-          onDelete?.();
-          setDeleteOpen(false);
+          onArchive?.();
+          setArchiveOpen(false);
         }}
-        isPending={isDeleting}
+        isPending={isArchiving}
       />
     </>
   );

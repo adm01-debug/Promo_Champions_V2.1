@@ -17,7 +17,8 @@ vi.mock('@/hooks/useCadences', () => ({
     data: estado.isErrorStats ? undefined : { prospectsInCadence: 7 },
     isError: estado.isErrorStats,
   }),
-  useDeleteCadence: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useArchiveCadence: () => ({ mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false }),
+  useRestoreCadence: () => ({ mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/hooks/cadences/useCadenceQueries', () => ({

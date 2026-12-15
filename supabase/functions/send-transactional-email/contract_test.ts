@@ -114,3 +114,22 @@ Deno.test("send-transactional-email falha fechado e preserva supressões de outr
     "configuração ausente deve falhar fechada",
   );
 });
+
+// Reexame da #1504: o cliente tem de ver quem escreveu e responder para ele.
+// O domínio verificado continua remetente; nome e resposta são do vendedor.
+Deno.test("remetente do vendedor: reply_to e nome no fluxo comercial", async () => {
+  const source = await read("./index.ts");
+
+  assert(
+    source.includes("reply_to: payload.replyTo"),
+    "o payload ao Resend precisa levar reply_to quando o vendedor tem e-mail",
+  );
+  assert(
+    source.includes("${payload.fromName} <${from}>"),
+    "o cabeçalho De: precisa levar o nome do vendedor junto do domínio verificado",
+  );
+  assert(
+    source.includes('payload.purpose === "transactional" && (payload.replyTo || payload.fromName)'),
+    "o caminho transacional interno não pode aceitar reply_to nem nome de terceiro",
+  );
+});
