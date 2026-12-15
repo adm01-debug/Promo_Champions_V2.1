@@ -914,3 +914,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261230230000 | [comissao_provisoria_firme_em_15_dias](migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql) | 44 |
 | 20270101000000 | [promo_eventos_receptor](migrations/20270101000000_promo_eventos_receptor.sql) | 62 |
 | 20270101000100 | [evento_destino_zapp](migrations/20270101000100_evento_destino_zapp.sql) | 2 |
+| 20270102000000 | [eams_policy_deixa_de_ser_permissiva](migrations/20270102000000_eams_policy_deixa_de_ser_permissiva.sql) | 0 |
+| 20270102000100 | [sp_violation_reports_so_leitura](migrations/20270102000100_sp_violation_reports_so_leitura.sql) | 0 |

@@ -62,6 +62,16 @@
 
 ## Policies (RLS)
 
+### `Admin e gestor leem os times`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
 ### `Admins and managers can insert teams`
 
 | campo | valor |
@@ -80,16 +90,6 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING | `is_admin_or_manager(auth.uid())` |
-| WITH CHECK |  |
-
-### `Authenticated users can read teams`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `true` |
 | WITH CHECK |  |
 
 ### `admin_delete_teams`

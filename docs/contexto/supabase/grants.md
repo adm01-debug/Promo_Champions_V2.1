@@ -258,7 +258,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.cs_tickets | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.csat_ces_surveys | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.csat_ces_surveys | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.csp_violation_reports | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.csp_violation_reports | authenticated | SELECT |
 | public.csp_violation_reports | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.custom_reports | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.custom_reports | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

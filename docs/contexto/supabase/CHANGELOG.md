@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-15 22:27 UTC
+
+- **grants** alterado (1): `public.csp_violation_reports:authenticated`
+- **lints** adicionado (1): `policy_auth_fn_not_wrapped:public.teams.Admin e gestor leem os times`
+- **migrations** adicionado (2): `20270102000000_eams_policy_deixa_de_ser_permissiva`, `20270102000100_sp_violation_reports_so_leitura`
+- **policies (RLS)** adicionado (1): `public.teams.Admin e gestor leem os times`
+- **policies (RLS)** removido (1): `public.teams.Authenticated users can read teams`
+
 ## 2026-12-15 21:38 UTC
 
 - **functions** alterado (3): `public.eventos_finalizar(p_evento_id uuid, p_destino text, p_ok boolean, p_erro text)`, `public.eventos_receber(p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb)`, `public.eventos_reservar_lote(p_limite integer)`

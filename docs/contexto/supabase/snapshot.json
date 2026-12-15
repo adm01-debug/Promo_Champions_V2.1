@@ -112218,7 +112218,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "SELECT",
           "schema": "public",
           "table": "csp_violation_reports"
         },
@@ -142541,6 +142541,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.teams.Admin e gestor leem os times",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.teams.Admins and managers can insert teams",
         "severity": "BAIXA"
       },
@@ -148185,6 +148191,16 @@
         "statements": 2,
         "statements_sha": "f9092638df258fe6",
         "version": "20270101000100"
+      },
+      {
+        "name": "eams_policy_deixa_de_ser_permissiva",
+        "statements": null,
+        "version": "20270102000000"
+      },
+      {
+        "name": "sp_violation_reports_so_leitura",
+        "statements": null,
+        "version": "20270102000100"
       }
     ],
     "policies": [
@@ -159460,6 +159476,18 @@
         "with_check": null
       },
       {
+        "cmd": "SELECT",
+        "name": "Admin e gestor leem os times",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "teams",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
         "cmd": "INSERT",
         "name": "Admins and managers can insert teams",
         "permissive": "PERMISSIVE",
@@ -159481,18 +159509,6 @@
         "schema": "public",
         "table": "teams",
         "using": "is_admin_or_manager(auth.uid())",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Authenticated users can read teams",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "teams",
-        "using": "true",
         "with_check": null
       },
       {

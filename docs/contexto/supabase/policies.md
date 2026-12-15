@@ -944,9 +944,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.team_closers | Authenticated can view team closers | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.team_custom_fields | Admins can manage custom fields | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.team_custom_fields | Authenticated can view custom fields | SELECT | PERMISSIVE | authenticated | `is_authenticated()` |  |
+| public.teams | Admin e gestor leem os times | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.teams | Admins and managers can insert teams | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.teams | Admins and managers can update teams | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
-| public.teams | Authenticated users can read teams | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.teams | admin_delete_teams | DELETE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.territories | Anyone can view territories | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.territory_history | Admins can insert territory_history | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
