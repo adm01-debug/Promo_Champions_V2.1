@@ -46,6 +46,7 @@ DECLARE
   v_antes timestamptz := v_base + interval '2 days';
   -- vendedores sinteticos
   u_a uuid := gen_random_uuid(); sp_a uuid := gen_random_uuid();
+  u_b uuid := gen_random_uuid(); sp_b uuid := gen_random_uuid();
   u_c uuid := gen_random_uuid(); sp_c uuid := gen_random_uuid();
   u_d uuid := gen_random_uuid(); sp_d uuid := gen_random_uuid();
   sp_e uuid := gen_random_uuid();

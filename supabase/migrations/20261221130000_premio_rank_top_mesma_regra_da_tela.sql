@@ -144,8 +144,9 @@ BEGIN
     -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, s.amount)) DESC) AS pos
+      FROM public.sales s
       WHERE status IN ('completed', 'won', 'closed')
         AND deleted_at IS NULL
         AND COALESCE(closed_at, updated_at) >= _period_start
