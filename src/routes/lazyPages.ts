@@ -384,6 +384,9 @@ export const AdminComercial = lazyWithPrefetch(
   () => import('@/pages/admin/AdminComercial')
 );
 export const Competencias = lazyWithPrefetch(() => import('@/pages/Competencias'));
+export const AlcadaDesconto = lazyWithPrefetch(
+  () => import('@/pages/admin/AlcadaDesconto')
+);
 
 // ─── Special Pages (no MainLayout) ──────────────────────────────────
 export const RaceSpectator = lazyWithPrefetch(() => import('@/pages/RaceSpectator'));
