@@ -602,9 +602,10 @@ SELECT p.id, 'frete', 1, 'rascunho', '[
    "saidas": {"quem_paga": "a_combinar",
               "texto": "Frete a combinar.", "alerta_pct_venda": 20}}
 ]'::jsonb
-WHERE NOT EXISTS (
-  SELECT 1 FROM public.comercial_politica_versao v
-  WHERE v.politica_id IN (SELECT id FROM public.comercial_politica WHERE tipo = 'frete')
-);
+FROM public.comercial_politica p
+WHERE p.tipo = 'frete'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.comercial_politica_versao v WHERE v.politica_id = p.id
+  );
 
 COMMIT;
