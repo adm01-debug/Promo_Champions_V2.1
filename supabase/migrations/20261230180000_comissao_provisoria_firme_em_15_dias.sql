@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Comissão: provisória na formalização, FIRME 15 dias depois do pedido,
 -- estorno só por cancelamento, com as três travas antifraude.
 --
