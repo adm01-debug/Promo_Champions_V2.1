@@ -43,6 +43,9 @@ ALTER TABLE public.cadence_versions
   FOREIGN KEY (cadence_id) REFERENCES public.cadences(id) ON DELETE RESTRICT;
 
 -- 3. Quem gere cadência: admin, gestor e Coordenador Comercial.
+--    O papel precisa existir no enum para ser atribuído em user_roles.
+ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'coordenador_comercial';
+
 CREATE OR REPLACE FUNCTION public.pode_gerir_cadencias(_user_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -60,10 +63,25 @@ AS $$
 $$;
 
 COMMENT ON FUNCTION public.pode_gerir_cadencias(uuid) IS
-  'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial.';
+  'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. '
+  'Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as '
+  'policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';
 
 REVOKE ALL ON FUNCTION public.pode_gerir_cadencias(uuid) FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.pode_gerir_cadencias(uuid) TO authenticated, service_role;
+
+-- 3.2. Escrita em cadences e cadence_steps passa a aceitar o Coordenador Comercial
+--      (as policies antigas chamavam is_admin_or_manager, que não conhece o papel).
+DROP POLICY IF EXISTS "Admins and managers can insert cadences" ON public.cadences;
+CREATE POLICY "Quem gere cadencias insere cadences"
+  ON public.cadences FOR INSERT TO authenticated
+  WITH CHECK (public.pode_gerir_cadencias(auth.uid()));
+
+DROP POLICY IF EXISTS "Admins and managers can update cadences" ON public.cadences;
+CREATE POLICY "Quem gere cadencias atualiza cadences"
+  ON public.cadences FOR UPDATE TO authenticated
+  USING (public.pode_gerir_cadencias(auth.uid()))
+  WITH CHECK (public.pode_gerir_cadencias(auth.uid()));
 
 DROP POLICY IF EXISTS "Admins e gestores leem o historico de cadencias" ON public.cadence_versions;
 CREATE POLICY "Admins e gestores leem o historico de cadencias"
