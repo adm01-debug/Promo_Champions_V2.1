@@ -33,6 +33,7 @@ import {
   Cadencias,
   QuoteCadencias,
   PoliticaFrete,
+  PoliticaPrazo,
   Tarefas,
   DealsEsquecidos,
   ICP,
@@ -302,6 +303,14 @@ export function AppRoutes() {
                           element={
                             <Manager>
                               <PoliticaFrete />
+                            </Manager>
+                          }
+                        />
+                        <Route
+                          path="/politica-prazo"
+                          element={
+                            <Manager>
+                              <PoliticaPrazo />
                             </Manager>
                           }
                         />

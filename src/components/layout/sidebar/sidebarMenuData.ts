@@ -114,6 +114,7 @@ const gestaoMainItems: MenuItem[] = [
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Relatórios', url: '/relatorios', icon: LineChart },
   { title: 'Política de frete', url: '/politica-frete', icon: Truck },
+  { title: 'Política de prazo', url: '/politica-prazo', icon: CalendarClock },
   { title: 'Race Circuito 🏎️', url: '/race-arena', icon: Flag },
 ];
 

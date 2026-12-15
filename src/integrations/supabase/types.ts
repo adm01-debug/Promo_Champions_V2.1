@@ -4555,6 +4555,33 @@ export type Database = {
         }
         Relationships: []
       }
+      calendario_feriado: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          nome: string
+          origem: string
+          uf: string | null
+        }
+        Insert: {
+          created_at?: string
+          data: string
+          id?: string
+          nome: string
+          origem?: string
+          uf?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          nome?: string
+          origem?: string
+          uf?: string | null
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           activated_at: string | null
@@ -12245,6 +12272,10 @@ export type Database = {
           metadata: Json | null
           notes: string | null
           order_number: string
+          prazo_avaliacao_id: string | null
+          prazo_prometido: string | null
+          inicio_contagem: string | null
+          prioridade_producao: string | null
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
@@ -12268,6 +12299,10 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number: string
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          inicio_contagem?: string | null
+          prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
@@ -12290,6 +12325,10 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number?: string
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          inicio_contagem?: string | null
+          prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
@@ -26297,6 +26336,34 @@ export type Database = {
       }
       prazo_politica_simular: {
         Args: { _fatos: Json }
+        Returns: Json
+      }
+      calendario_feriado_importar: {
+        Args: { _feriados: Json; _origem?: string }
+        Returns: number
+      }
+      eh_dia_util: {
+        Args: { _data: string; _uf?: string }
+        Returns: boolean
+      }
+      dias_uteis_somar: {
+        Args: { _inicio: string; _dias: number; _uf?: string }
+        Returns: string
+      }
+      dias_uteis_subtrair: {
+        Args: { _fim: string; _dias: number; _uf?: string }
+        Returns: string
+      }
+      dias_uteis_entre: {
+        Args: { _de: string; _ate: string; _uf?: string }
+        Returns: number
+      }
+      pedido_prazo_registrar: {
+        Args: { _order_id: string; _avaliacao_id: string }
+        Returns: Json
+      }
+      prazo_pontualidade_painel: {
+        Args: { _dias?: number }
         Returns: Json
       }
       get_cadence_metrics: {

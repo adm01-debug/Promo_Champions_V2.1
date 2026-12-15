@@ -192,3 +192,128 @@ export function useSimularPrazo() {
     },
   });
 }
+
+export interface PontualidadeResumo {
+  periodo_dias: number;
+  pedidos: number;
+  no_prazo: number;
+  atrasados: number;
+  em_aberto: number;
+  a_confirmar: number;
+  pct_no_prazo: number | null;
+  atraso_medio_uteis: number | null;
+  fornecedores: {
+    fornecedor: string;
+    pedidos: number;
+    no_prazo: number;
+    atraso_medio: number | null;
+  }[];
+  excecoes: Record<string, number>;
+}
+
+export function usePainelPontualidade(dias = 180) {
+  return useQuery({
+    queryKey: ['prazo-pontualidade', dias],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('prazo_pontualidade_painel', {
+        _dias: dias,
+      });
+      if (error) throw error;
+      return data as unknown as PontualidadeResumo;
+    },
+  });
+}
+
+export interface PeriodoPico {
+  id: string;
+  nome: string;
+  inicio: string;
+  fim: string;
+  folga_dias: number;
+  ativo: boolean;
+}
+
+export function usePeriodosPico() {
+  return useQuery({
+    queryKey: ['comercial-periodo-pico'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('comercial_periodo_pico')
+        .select('id, nome, inicio, fim, folga_dias, ativo')
+        .order('inicio', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as PeriodoPico[];
+    },
+  });
+}
+
+export function useSalvarPeriodoPico() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: Omit<PeriodoPico, 'id'> & { id?: string }) => {
+      const { error } = await supabase
+        .from('comercial_periodo_pico')
+        .upsert({ ...p, id: p.id ?? undefined }, { onConflict: 'id' });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['comercial-periodo-pico'] }),
+  });
+}
+
+export interface ExcecaoComercial {
+  id: string;
+  tipo: 'frete' | 'prazo' | 'desconto';
+  referencia_id: string | null;
+  motivo: string;
+  decisao: 'pendente' | 'aprovada' | 'recusada' | null;
+  decidido_em: string | null;
+  observacao: string | null;
+  created_at: string;
+}
+
+export function useExcecoes(tipo: 'frete' | 'prazo') {
+  return useQuery({
+    queryKey: ['comercial-excecoes', tipo],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('comercial_excecao')
+        .select(
+          'id, tipo, referencia_id, motivo, decisao, decidido_em, observacao, created_at'
+        )
+        .eq('tipo', tipo)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as ExcecaoComercial[];
+    },
+  });
+}
+
+export function useDecidirExcecao() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      decisao,
+      observacao,
+    }: {
+      id: string;
+      decisao: 'aprovada' | 'recusada';
+      observacao?: string;
+    }) => {
+      const { error } = await supabase
+        .from('comercial_excecao')
+        .update({
+          decisao,
+          decidido_em: new Date().toISOString(),
+          observacao: observacao ?? null,
+        })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['comercial-excecoes'] });
+      qc.invalidateQueries({ queryKey: ['prazo-pontualidade'] });
+    },
+  });
+}
