@@ -60,7 +60,10 @@ DECLARE
     'hard_delete_record',
     'restore_record',
     'trigger_internal_edge_job',
-    'claim_pending_cadence_tasks'
+    'claim_pending_cadence_tasks',
+    'registrar_versao_cadencia',
+    'incrementar_versao_cadencia_por_passo',
+    'registrar_historico_excecao'
   ];
   -- (4) executaveis por anon de proposito
   v_publicas text[] := ARRAY[
