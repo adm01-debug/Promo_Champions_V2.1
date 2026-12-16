@@ -159,8 +159,9 @@ DECLARE
   v_wf        uuid;
   v_req_a     uuid;
   v_req_b     uuid;
-  v_req_c     uuid;
   v_req_d     uuid;
+  v_req_c     uuid;
+  v_req_rej   uuid;
   v_ret       public.approval_requests;
   v_status    text;
   v_decisoes  integer;
@@ -327,11 +328,20 @@ BEGIN
 
   -- (9) Rejeicao encerra na hora, sem esperar quorum. Unica propriedade que
   -- vivia em approval_quorum_assertions.sql e que faltava aqui.
+  -- Fixture propria: v_req_b ja foi decidida como 'approved' no caso (6), e
+  -- redecidir a mesma solicitacao da already_decided -- nao e o que este caso
+  -- prova. O arquivo original tinha um v_req_b pendente aqui.
+  INSERT INTO public.approval_requests
+    (workflow_id, requester_id, requested_value, status, current_level, expires_at)
+  VALUES
+    (v_wf, v_requester, 1000, 'pending', 1, now() + interval '1 day')
+  RETURNING id INTO v_req_rej;
+
   PERFORM pg_temp.assumir(v_gerente1);
-  PERFORM public.decide_approval_request(v_req_b, 'rejected', 'sem condicao comercial');
+  PERFORM public.decide_approval_request(v_req_rej, 'rejected', 'sem condicao comercial');
   PERFORM pg_temp.voltar();
 
-  SELECT status INTO v_status FROM public.approval_requests WHERE id = v_req_b;
+  SELECT status INTO v_status FROM public.approval_requests WHERE id = v_req_rej;
   IF v_status <> 'rejected' THEN
     RAISE EXCEPTION 'FAIL(237.23): rejeicao com um voto deixou a solicitacao como %, esperado rejected', v_status;
   END IF;

@@ -78,6 +78,13 @@ BEGIN
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 100, 100);
+    -- RN-24 (20261221050000): a guarda tg_quotes_guard_client_approval exige
+    -- prova de aprovacao do cliente antes de qualquer transicao para won.
+    -- Sem isso o teste viola a regra e aborta com APPROVAL_EVIDENCE_REQUIRED.
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, sender_name, received_at)
+    VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
+            'Cliente Stress', now());
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;
 
@@ -90,7 +97,17 @@ BEGIN
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 200, 200);
-    UPDATE public.quotes SET status = 'approved' WHERE id = v_quote_id;
+    -- RN-24: mesma exigencia de prova para a transicao draft -> approved.
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, sender_name, received_at)
+    VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
+            'Cliente Stress', now());
+    UPDATE public.quotes
+       SET status = 'approved',
+           approval_evidence_id = (
+             SELECT id FROM public.quote_client_approval_evidence
+              WHERE quote_id = v_quote_id ORDER BY id DESC LIMIT 1)
+     WHERE id = v_quote_id;
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;
 
