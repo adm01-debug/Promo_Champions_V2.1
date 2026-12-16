@@ -1,35 +1,42 @@
 # Matriz de cobertura — suites SQL × tabelas public
 
-Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
+Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-16.
 
-- Tabelas `public.*` criadas em migrations: **427**
-- Tocadas por ao menos uma suite: **100**
-- Sem nenhuma referência nas suites: **327**
+- Tabelas `public.*` criadas em migrations: **445**
+- Tocadas por ao menos uma suite: **111**
+- Sem nenhuma referência nas suites: **334**
 
 ## Cobertura por suite
 
 | Suite | Tabelas referenciadas |
 | --- | ---: |
+| `supabase/tests/anon-grant-estado.sql` | 0 |
+| `supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql` | 7 |
 | `supabase/tests/auto_enroll_log_assertions.sql` | 1 |
-| `supabase/tests/award_bonus_if_eligible_assertions.sql` | 3 |
+| `supabase/tests/award_bonus_if_eligible_assertions.sql` | 4 |
 | `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql` | 1 |
 | `supabase/tests/cadence_tasks_status_check_assertions.sql` | 2 |
 | `supabase/tests/canonical_post_migration_assertions.sql` | 15 |
 | `supabase/tests/canonical_role_simulation.sql` | 4 |
 | `supabase/tests/comissao_reabertura_venda_assertions.sql` | 2 |
+| `supabase/tests/comissao_regras_resolucao_assertions.sql` | 2 |
 | `supabase/tests/commission_status_transitions_assertions.sql` | 2 |
 | `supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql` | 6 |
 | `supabase/tests/credenciais_grants_diagnostics.sql` | 10 |
 | `supabase/tests/cron_jobs_diagnostics.sql` | 0 |
+| `supabase/tests/csp_violation_reports_assertions.sql` | 1 |
 | `supabase/tests/dados_de_teste_diagnostics.sql` | 8 |
 | `supabase/tests/db01_default_acl_assertions.sql` | 0 |
+| `supabase/tests/dedup_updated_at_e_indices_assertions.sql` | 4 |
 | `supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql` | 19 |
+| `supabase/tests/grant_anon_views_telemetria_assertions.sql` | 0 |
 | `supabase/tests/hardening_catalogo_assertions.sql` | 2 |
 | `supabase/tests/internal_edge_job_allowlist_assertions.sql` | 1 |
 | `supabase/tests/jsonb_pii_varredura_assertions.sql` | 0 |
 | `supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql` | 16 |
+| `supabase/tests/premio_rank_top_mesma_regra_assertions.sql` | 4 |
 | `supabase/tests/quorum_aprovacao_assertions.sql` | 4 |
-| `supabase/tests/quote-to-sale-stress.sql` | 6 |
+| `supabase/tests/quote-to-sale-stress.sql` | 7 |
 | `supabase/tests/quote_to_sale_audit_failure_assertions.sql` | 5 |
 | `supabase/tests/retry_dispatcher_assertions.sql` | 2 |
 | `supabase/tests/revoga_anon_em_ddl_assertions.sql` | 0 |
@@ -39,8 +46,10 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `supabase/tests/role_helpers_matrix_assertions.sql` | 1 |
 | `supabase/tests/sales_trigger_profile_assertions.sql` | 1 |
 | `supabase/tests/supply_outbox_diagnostics.sql` | 3 |
-| `supabase/tests/supply_outbox_estado.sql` | 4 |
+| `supabase/tests/supply_outbox_estado.sql` | 5 |
 | `supabase/tests/sync_quote_rejection_loss_reason_assertions.sql` | 2 |
+| `supabase/tests/sync_quote_status_oficial_assertions.sql` | 4 |
+| `supabase/tests/v4_callback_contrato_gifts_assertions.sql` | 2 |
 
 ## Tabelas sem cobertura (ordem alfabética)
 
@@ -75,7 +84,9 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `cadence_funnel_rules`
 - `cadence_outcome_rules`
 - `cadence_steps`
+- `cadence_versions`
 - `cadences`
+- `calendario_feriado`
 - `call_critical_moments`
 - `call_intelligence_triggers`
 - `call_metric_benchmarks`
@@ -100,6 +111,14 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `cohort_analyses`
 - `collectible_badges`
 - `combo_tracking`
+- `comercial_alcada_desconto`
+- `comercial_alcada_desconto_historico`
+- `comercial_excecao`
+- `comercial_excecao_historico`
+- `comercial_periodo_pico`
+- `comercial_politica`
+- `comercial_politica_avaliacao`
+- `comercial_politica_versao`
 - `committee_coverage_history`
 - `committee_extraction_runs`
 - `competitive_chat_messages`
@@ -151,14 +170,17 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `email_tracking_events`
 - `engagement_score_history`
 - `enriched_company_intelligence`
+- `error_log_alerts`
 - `error_logs`
+- `evento_destinos`
+- `evento_inbox`
+- `evento_publicacao_falha`
 - `executive_briefings`
 - `expansion_opportunities`
 - `expansion_playbooks`
 - `experiment_assignments`
 - `experiment_variants`
 - `experiments`
-- `external_seller_map`
 - `feature_flags`
 - `feed_comments`
 - `feed_reactions`
@@ -194,7 +216,6 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `lead_score_explanations`
 - `lead_score_history`
 - `lead_score_trends`
-- `lead_scores`
 - `lead_source_configs`
 - `league_history`
 - `league_members`
@@ -212,6 +233,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `onboarding_journeys`
 - `onboarding_steps`
 - `outbound_messages`
+- `outbox_entregas`
 - `page_analytics`
 - `password_history`
 - `password_reset_requests`
@@ -297,8 +319,6 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `sequence_step_assignments`
 - `sequence_step_executions`
 - `sequence_step_variants`
-- `sequence_steps`
-- `sequences`
 - `session_activity`
 - `skill_development_tracks`
 - `sla_policies`
@@ -317,7 +337,6 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `supplier_orders`
 - `supplier_products`
 - `supplier_risk_assessments`
-- `support_tickets`
 - `task_assignments`
 - `task_catalog`
 - `team_closers`
@@ -335,7 +354,6 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `user_winloss_preferences`
 - `v4_callback_alert_settings`
 - `v4_callback_alerts`
-- `v4_callback_dead_letters`
 - `v4_callback_metrics`
 - `victory_feed`
 - `web_vitals_samples`
@@ -347,8 +365,6 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 - `webhook_inbound_dedupe`
 - `webhook_inbound_log`
 - `webhook_logs`
-- `webhook_outbox`
-- `webhooks`
 - `website_visitor_logs`
 - `weekly_challenges`
 - `weekly_matchups`
@@ -407,11 +423,12 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `coaching_opportunities` | rls_desempenho_por_papel_assertions<br>rls_test_suite |
 | `coaching_sessions` | conquista_territorio_e_conversao_coaching_assertions<br>rls_test_suite |
 | `commercial_approval_requests` | rls_desempenho_por_papel_assertions<br>rls_test_suite |
-| `commission_bonus_awards` | award_bonus_if_eligible_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>rls_cadeia_de_dinheiro_assertions |
-| `commission_bonuses` | award_bonus_if_eligible_assertions |
-| `commission_rules` | rls_test_suite |
-| `commissions` | comissao_reabertura_venda_assertions<br>commission_status_transitions_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>rls_cadeia_de_dinheiro_assertions<br>rls_test_suite |
+| `commission_bonus_awards` | award_bonus_if_eligible_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>premio_rank_top_mesma_regra_assertions<br>rls_cadeia_de_dinheiro_assertions |
+| `commission_bonuses` | award_bonus_if_eligible_assertions<br>premio_rank_top_mesma_regra_assertions |
+| `commission_rules` | comissao_regras_resolucao_assertions<br>rls_test_suite |
+| `commissions` | comissao_reabertura_venda_assertions<br>comissao_regras_resolucao_assertions<br>commission_status_transitions_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>rls_cadeia_de_dinheiro_assertions<br>rls_test_suite |
 | `contact_engagement_score` | rls_test_suite |
+| `csp_violation_reports` | csp_violation_reports_assertions |
 | `daily_challenge_progress` | rls_test_suite |
 | `daily_challenge_rotations` | grant_anon_nucleo_de_negocio_assertions |
 | `daily_challenges` | rls_test_suite |
@@ -423,6 +440,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `edge_retry_events` | retry_dispatcher_assertions<br>supply_outbox_diagnostics |
 | `embedded_report_tokens` | credenciais_grants_diagnostics |
 | `entity_versions` | rls_desempenho_por_papel_assertions |
+| `external_seller_map` | sync_quote_status_oficial_assertions |
 | `for` | canonical_role_simulation |
 | `forecast_accuracy` | rls_desempenho_por_papel_assertions |
 | `forecast_confidence_scores` | rls_desempenho_por_papel_assertions |
@@ -430,6 +448,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `integration_connections` | credenciais_grants_diagnostics |
 | `integration_secret_refs` | credenciais_grants_diagnostics |
 | `internal_edge_job_allowlist` | bitrix_fora_do_ecossistema_assertions<br>internal_edge_job_allowlist_assertions |
+| `lead_scores` | dedup_updated_at_e_indices_assertions |
 | `login_attempts` | canonical_post_migration_assertions<br>canonical_role_simulation<br>hardening_catalogo_assertions |
 | `maintenance_log` | canonical_post_migration_assertions<br>canonical_role_simulation<br>hardening_catalogo_assertions |
 | `notifications` | retry_dispatcher_assertions<br>supply_outbox_diagnostics |
@@ -437,6 +456,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `order_items` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>supply_outbox_estado |
 | `order_status_events` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions |
 | `orders` | dados_de_teste_diagnostics<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quote-to-sale-stress<br>rls_cadeia_de_dinheiro_assertions<br>supply_outbox_estado |
+| `outbox` | aprovacao_orcamento_email_rn24_assertions<br>supply_outbox_estado |
 | `prize_wheel_spins` | canonical_post_migration_assertions |
 | `products` | canonical_post_migration_assertions |
 | `prospect_cadences` | auto_enroll_log_assertions |
@@ -444,34 +464,41 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-12.
 | `quota_attainment_alerts` | rls_desempenho_por_papel_assertions |
 | `quota_attainment_forecasts` | rls_desempenho_por_papel_assertions |
 | `quota_attainment_predictions` | rls_desempenho_por_papel_assertions |
+| `quote_client_approval_evidence` | aprovacao_orcamento_email_rn24_assertions<br>quote-to-sale-stress |
 | `quote_conversion_audit` | grant_anon_nucleo_de_negocio_assertions |
 | `quote_items` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions |
 | `quote_sync_inbound_log` | grant_anon_nucleo_de_negocio_assertions |
-| `quotes` | dados_de_teste_diagnostics<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions<br>rls_cadeia_de_dinheiro_assertions<br>sync_quote_rejection_loss_reason_assertions |
+| `quotes` | aprovacao_orcamento_email_rn24_assertions<br>dados_de_teste_diagnostics<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions<br>rls_cadeia_de_dinheiro_assertions<br>sync_quote_rejection_loss_reason_assertions<br>sync_quote_status_oficial_assertions<br>v4_callback_contrato_gifts_assertions |
 | `quotes_inbound` | grant_anon_nucleo_de_negocio_assertions |
 | `race_cars` | rls_test_suite |
 | `race_daily_snapshots` | rls_test_suite |
 | `race_user_preferences` | rls_test_suite |
 | `report_embed_tokens` | credenciais_grants_diagnostics<br>grant_anon_nucleo_de_negocio_assertions |
 | `roles` | credenciais_grants_diagnostics |
-| `sales` | canonical_post_migration_assertions<br>comissao_reabertura_venda_assertions<br>conquista_territorio_e_conversao_coaching_assertions<br>dados_de_teste_diagnostics<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>rls_cadeia_de_dinheiro_assertions<br>sales_trigger_profile_assertions<br>sync_quote_rejection_loss_reason_assertions |
+| `sales` | award_bonus_if_eligible_assertions<br>canonical_post_migration_assertions<br>comissao_reabertura_venda_assertions<br>conquista_territorio_e_conversao_coaching_assertions<br>dados_de_teste_diagnostics<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>premio_rank_top_mesma_regra_assertions<br>rls_cadeia_de_dinheiro_assertions<br>sales_trigger_profile_assertions<br>sync_quote_rejection_loss_reason_assertions<br>sync_quote_status_oficial_assertions |
 | `sales_goals` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions |
-| `salespeople` | award_bonus_if_eligible_assertions<br>conquista_territorio_e_conversao_coaching_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quote-to-sale-stress<br>rls_cadeia_de_dinheiro_assertions |
+| `salespeople` | aprovacao_orcamento_email_rn24_assertions<br>award_bonus_if_eligible_assertions<br>conquista_territorio_e_conversao_coaching_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>premio_rank_top_mesma_regra_assertions<br>quote-to-sale-stress<br>rls_cadeia_de_dinheiro_assertions<br>sync_quote_status_oficial_assertions |
 | `salesperson_coaching_aggregates` | rls_desempenho_por_papel_assertions |
 | `salesperson_xp` | canonical_post_migration_assertions<br>dados_de_teste_diagnostics |
 | `sdr_alert_history` | rls_test_suite |
 | `sdr_performance_settings` | rls_test_suite |
+| `sequence_steps` | dedup_updated_at_e_indices_assertions |
+| `sequences` | dedup_updated_at_e_indices_assertions |
 | `skill_assessments` | rls_desempenho_por_papel_assertions |
 | `status_transitions` | commission_status_transitions_assertions |
 | `suppliers` | canonical_post_migration_assertions<br>policy_permissiva_tabela_sensivel_assertions |
 | `supply_outbox` | supply_outbox_diagnostics<br>supply_outbox_estado |
+| `support_tickets` | dedup_updated_at_e_indices_assertions |
 | `tasks` | cadence_tasks_status_check_assertions |
 | `teams` | canonical_post_migration_assertions<br>policy_permissiva_tabela_sensivel_assertions |
 | `territories` | conquista_territorio_e_conversao_coaching_assertions |
 | `territory_history` | conquista_territorio_e_conversao_coaching_assertions |
 | `to` | canonical_post_migration_assertions<br>conquista_territorio_e_conversao_coaching_assertions<br>quote-to-sale-stress<br>rls_test_suite |
-| `user_roles` | grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quorum_aprovacao_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions<br>role_helpers_matrix_assertions |
+| `user_roles` | aprovacao_orcamento_email_rn24_assertions<br>grant_anon_nucleo_de_negocio_assertions<br>policy_permissiva_tabela_sensivel_assertions<br>quorum_aprovacao_assertions<br>quote-to-sale-stress<br>quote_to_sale_audit_failure_assertions<br>role_helpers_matrix_assertions |
+| `v4_callback_dead_letters` | v4_callback_contrato_gifts_assertions |
 | `webauthn_credentials` | credenciais_grants_diagnostics |
+| `webhook_outbox` | aprovacao_orcamento_email_rn24_assertions |
+| `webhooks` | aprovacao_orcamento_email_rn24_assertions |
 | `win_loss_insights` | rls_test_suite |
 | `win_loss_patterns` | rls_test_suite |
 | `winloss_webhook_alerts` | rls_test_suite |

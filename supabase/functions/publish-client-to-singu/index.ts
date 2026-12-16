@@ -68,10 +68,13 @@ export function normalize(raw: unknown): NormalizeResult {
     };
   }
   const r = raw as Record<string, unknown>;
+  // `validateString` trata "" como ausente, nao "   ": o nome e aparado antes
+  // de validar para que so espacos conte como obrigatorio faltando.
+  const name = typeof r.name === "string" ? r.name.trim() : r.name;
   // Campos opcionais aceitam null/ausente: `validateString` so acusa o que foi
   // enviado com tipo ou tamanho invalido.
   const errors = collectErrors([
-    validateString(r.name, "name", { required: true, maxLength: NAME_MAX }),
+    validateString(name, "name", { required: true, maxLength: NAME_MAX }),
     validateString(r.email, "email", { maxLength: CONTACT_FIELD_MAX }),
     validateString(r.phone, "phone", { maxLength: CONTACT_FIELD_MAX }),
     validateString(r.company, "company", { maxLength: NAME_MAX }),
@@ -82,7 +85,7 @@ export function normalize(raw: unknown): NormalizeResult {
     typeof v === "string" && v.trim() ? v.trim() : null;
   return {
     client: {
-      name: (r.name as string).trim(),
+      name: (name as string),
       email: trim(r.email),
       phone: trim(r.phone),
       company: trim(r.company),
