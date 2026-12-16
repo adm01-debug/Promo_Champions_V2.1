@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dad7646df8dee3c7b70efbfddcc0681e364f12a3",
+  "commit": "d7e6520243b92aa64e5965a06c171d2f1f429134",
   "branch": "main",
-  "data_commit": "2026-12-16T09:34:09-03:00",
+  "data_commit": "2026-12-16T13:14:28Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d7e6520",
+    "data": "2026-12-16",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)"
+   },
    {
     "sha": "dad7646",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "6e87191",
     "data": "2026-12-15",
     "assunto": "fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)"
-   },
-   {
-    "sha": "96b93a0",
-    "data": "2026-12-15",
-    "assunto": "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)"
    }
   ],
   "arquivos_mudados_7d": 666,
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "deno.lock",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 264
+    "commits": 263
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 8
+    "commits": 9
    }
   ]
  },
  "contagens": {
   "arquivos_total": 4766,
   "arquivos_codigo": 3388,
-  "linhas_codigo": 553455,
+  "linhas_codigo": 553880,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "componentes": 1420,
   "hooks": 580,
   "edge_functions": 189,
-  "tabelas": 447,
+  "tabelas": 446,
   "migrations": 914,
   "cron_jobs": 71,
   "testes": 662,
@@ -668,7 +668,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 28518
+   "linhas": 28943
   },
   "src/lib": {
    "arquivos": 158,
@@ -734,7 +734,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28108
+   "linhas": 28533
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -977,39 +977,7 @@
   "tabelas_usadas_sem_definicao": [
    "table"
   ],
-  "tabelas_com_drift_migration_vs_types": [
-   "_internal_secrets",
-   "app_config",
-   "approval_requests",
-   "audit_log",
-   "audit_logs",
-   "cadence_steps",
-   "cadences",
-   "client_interactions",
-   "client_portfolio",
-   "comercial_politica",
-   "commissions",
-   "daily_challenges",
-   "feature_flags",
-   "forecast_accuracy",
-   "forecast_snapshots",
-   "integration_secret_refs",
-   "notification_preferences",
-   "notifications",
-   "pipeline_inspections",
-   "quota_attainment_predictions",
-   "quote_sync_logs",
-   "quotes",
-   "sales",
-   "sdr_alert_history",
-   "tasks",
-   "user_2fa",
-   "user_app_settings",
-   "user_roles",
-   "webhook_logs",
-   "webhooks",
-   "whatsapp_template_versions"
-  ],
+  "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [
    "bi_vendas_ganhas_por_cliente",
    "bi_vendas_por_status"

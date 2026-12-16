@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dad7646df8` · branch `main` · 2026-12-16 12:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d7e6520243` · branch `main` · 2026-12-16 14:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `current_level` | default 1 |
 | `salesperson_xp` | `xp_to_next_level` | default 100 |
 | `salesperson_xp` | `created_at` | default now() |
-| … +4019 linhas — lista completa em `context.json` | | |
+| … +4015 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1236,7 +1236,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sales` | `enrichment_status` | **livre (sem enum/CHECK)** | `pending` |
 | `sales` | `whatsapp_status` | **livre (sem enum/CHECK)** | `not_connected` |
 | `sales` | `stage` | **livre (sem enum/CHECK)** |  |
-| `sales` | `deal_status` | `pending`, `qualified`, `proposal`, `negotiation`, `completed`, `lost` |  |
+| `sales` | `deal_status` | **livre (sem enum/CHECK)** |  |
 | `deal_stage_history` | `stage` | **livre (sem enum/CHECK)** |  |
 | `tasks` | `status` | `pending`, `in_progress`, `completed`, `cancelled` | `pending` |
 | `playbooks` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1295,12 +1295,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sales_enablement_assets` | `funnel_stage` | **livre (sem enum/CHECK)** |  |
 | `pipeline_inspection_snapshots` | `stage` | **livre (sem enum/CHECK)** |  |
 | `pipeline_inspection_snapshots` | `days_in_stage` | **livre (sem enum/CHECK)** | `0` |
-| `support_tickets` | `status` | `open`, `pending`, `resolved`, `closed` | `open` |
-| `renewals` | `status` | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | `upcoming` |
-| `onboarding_journeys` | `status` | `not_started`, `in_progress`, `completed`, `stalled` | `not_started` |
+| `support_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
+| `renewals` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
+| `onboarding_journeys` | `status` | **livre (sem enum/CHECK)** | `not_started` |
 | `onboarding_journeys` | `current_step` | **livre (sem enum/CHECK)** | `0` |
 | `onboarding_steps` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `expansion_opportunities` | `status` | `identified`, `qualified`, `proposed`, `won`, `lost` | `identified` |
+| `expansion_opportunities` | `status` | **livre (sem enum/CHECK)** | `identified` |
 | `report_executions` | `status` | `failed`, `pending`, `running`, `success` | `pending` |
 | `scheduled_report_runs` | `status` | `failed`, `running`, `success` | `running` |
 | `sequence_steps` | `step_order` | **livre (sem enum/CHECK)** |  |
@@ -1722,17 +1722,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | integration_source | `db`, `env`, `secret` | banco |
 | integration_health_status | `success`, `failure`, `degraded`, `pending` | banco |
 | integration_trigger | `manual`, `auto` | banco |
-| cadence_type | `prospecting`, `quote_followup` | banco |
-| cs_survey_type | `csat`, `ces` | banco |
-| deal_status | `pending`, `qualified`, `proposal`, `negotiation`, `completed`, `lost` | banco |
-| expansion_opp_status | `identified`, `qualified`, `proposed`, `won`, `lost` | banco |
-| expansion_type | `upsell`, `cross_sell`, `expansion` | banco |
-| forecast_category | `commit`, `best_case`, `pipeline`, `omitted`, `closed` | banco |
-| onboarding_status | `not_started`, `in_progress`, `completed`, `stalled` | banco |
-| qbr_frequency | `monthly`, `quarterly`, `biannual`, `annual` | banco |
-| renewal_status | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | banco |
-| support_ticket_priority | `low`, `normal`, `high`, `urgent` | banco |
-| support_ticket_status | `open`, `pending`, `resolved`, `closed` | banco |
 | SituacaoDoDuelo | atras \| empatado \| a_frente | `src/components/activities/duelo.ts` |
 | Severidade | morta \| atrasada \| processando \| na_fila | `src/components/admin/filasTravadas.ts` |
 | CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
@@ -2008,7 +1997,18 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | WON_SALE_STATUSES | "completed", "won", "closed" | `supabase/functions/_shared/sale-statuses.ts` |
 | LOST_SALE_STATUSES | "lost", "cancelled" | `supabase/functions/_shared/sale-statuses.ts` |
 | OPEN_SALE_STATUSES | "lead", "prospecting", "qualified", "proposal", "negotiation", "pending", | `supabase/functions/_shared/sale-statuses.ts` |
-| … +35 linhas — lista completa em `context.json` | | |
+| SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
+| SuppressionReason | hard_bounce \| complaint \| unsubscribe | `supabase/functions/_shared/unsubscribe.ts` |
+| NormalizedMessageStatus | sent \| delivered \| read \| failed | `supabase/functions/_shared/webhook-integrity.ts` |
+| InboundEmailProvider | resend \| sendgrid \| generic | `supabase/functions/_shared/webhook-integrity.ts` |
+| InboundEventType | reply \| bounce \| complaint \| unsubscribe \| open \| click \| other | `supabase/functions/_shared/webhook-integrity.ts` |
+| RiskSeverity | low \| medium \| high \| critical | `supabase/functions/_shared/winloss-contract.ts` |
+| RiskReasonCode | STAGNATION_HIGH \| STAGNATION_LOW \| AMOUNT_ALIGNED \| STAGE_STUCK \| COMPETITOR_PRESSURE \| CROSSED_SIGNALS | `supabase/functions/_shared/winloss-contract.ts` |
+| RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
+| MotivoAssinatura | sem_segredo \| sem_assinatura \| carimbo_invalido \| fora_da_janela \| assinatura_invalida | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| Dialeto | kit \| corpo | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| ModoAssinatura | estrito \| transicao | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| … +24 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
