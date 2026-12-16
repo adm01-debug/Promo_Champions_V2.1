@@ -6,7 +6,15 @@
 DELETE FROM public.login_attempts
  WHERE created_at >= now() - interval '5 minutes';
 SET LOCAL ROLE anon;
-SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
+-- O visitante da tela de login nao tem sessao, mas o GoTrue ja entrega o e-mail
+-- no JWT de login: get_login_lockout_status(20270107000000) so responde sobre
+-- o e-mail do claim e recusa qualquer outro (not_authenticated).
+SELECT set_config(
+  'request.jwt.claims',
+  '{"role":"anon","email":"simulation@example.invalid"}',
+  true
+);
+
 SELECT set_config(
   'request.headers',
   '{"cf-connecting-ip":"203.0.113.10","user-agent":"canonical-simulation"}',
@@ -70,6 +78,11 @@ BEGIN
     RAISE EXCEPTION 'login_lockout_leaked_between_source_ips';
   END IF;
 
+  PERFORM set_config(
+    'request.jwt.claims',
+    '{"role":"anon","email":"invalid-ip-simulation@example.invalid"}',
+    true
+  );
   PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
   SELECT s.attempts INTO v_valid_before
     FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
@@ -116,6 +129,19 @@ BEGIN
   IF v_distributed_lockout IS NULL OR v_distributed_lockout <= now() THEN
     RAISE EXCEPTION 'distributed_email_attack_did_not_lock_new_source';
   END IF;
+
+  -- Enumeração: com JWT de simulation@example.invalid, consultar o lockout de
+  -- OUTRA conta tem de ser recusado -- senão a chave pública vira oráculo de
+  -- "esta conta está bloqueada?".
+  BEGIN
+    PERFORM s.attempts
+      FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
+    RAISE EXCEPTION 'lockout_status_enumerated_other_email';
+  EXCEPTION WHEN SQLSTATE '42501' THEN
+    IF SQLERRM <> 'not_authenticated' THEN
+      RAISE;
+    END IF;
+  END;
 
   BEGIN
     PERFORM public.record_failed_login_attempt(
