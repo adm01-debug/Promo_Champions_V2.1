@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBIFilters } from '@/hooks/bi/useBIFilters';
@@ -114,6 +115,60 @@ const BICloser = () => {
 
 export default BICloser;
 
+type SkeletonBIProps = {
+  isLoading: boolean;
+  children: ReactNode;
+};
+
+function SkeletonBI({ isLoading, children }: SkeletonBIProps) {
+  return (
+    <SkeletonTransition
+      isLoading={isLoading}
+      skeleton={<VendedorDashboardLoadingSkeleton />}
+      duration={400}
+    >
+      {children}
+    </SkeletonTransition>
+  );
+}
+
+type ComparativosBICloserProps = {
+  data: BICloserData;
+  previousPeriod: NonNullable<BICloserData['previousPeriod']>;
+  sameLastYear: NonNullable<BICloserData['sameLastYear']>;
+};
+
+function ComparativosBICloser({
+  data,
+  previousPeriod,
+  sameLastYear,
+}: ComparativosBICloserProps) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <BIComparisonCard
+        title="Faturamento"
+        currentValue={data?.totalRevenue || 0}
+        previousValue={previousPeriod.revenue || 0}
+        lastYearValue={sameLastYear.revenue || 0}
+        format="currency"
+      />
+      <BIComparisonCard
+        title="Deals Fechados"
+        currentValue={data?.completedDeals || 0}
+        previousValue={previousPeriod.deals || 0}
+        lastYearValue={sameLastYear.deals || 0}
+        format="number"
+      />
+      <BIComparisonCard
+        title="Taxa de Conversão"
+        currentValue={data?.conversionRate || 0}
+        previousValue={previousPeriod.conversionRate || 0}
+        lastYearValue={sameLastYear.conversionRate || 0}
+        format="percent"
+      />
+    </div>
+  );
+}
 type ConteudoBICloserProps = {
   data: BICloserData;
   previousPeriod: NonNullable<BICloserData['previousPeriod']>;
@@ -141,11 +196,7 @@ function ConteudoBICloser({
         <title>BI Closer | Promo Champions</title>
         <meta name="description" content="Business Intelligence para Closers" />
       </Helmet>
-      <SkeletonTransition
-        isLoading={isLoading}
-        skeleton={<VendedorDashboardLoadingSkeleton />}
-        duration={400}
-      >
+      <SkeletonBI isLoading={isLoading}>
         <PageTransition>
           <div className="min-h-screen bg-background">
             <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
@@ -346,30 +397,11 @@ function ConteudoBICloser({
                 </Card>
               </div>
 
-              {/* Comparison Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <BIComparisonCard
-                  title="Faturamento"
-                  currentValue={data?.totalRevenue || 0}
-                  previousValue={previousPeriod.revenue || 0}
-                  lastYearValue={sameLastYear.revenue || 0}
-                  format="currency"
-                />
-                <BIComparisonCard
-                  title="Deals Fechados"
-                  currentValue={data?.completedDeals || 0}
-                  previousValue={previousPeriod.deals || 0}
-                  lastYearValue={sameLastYear.deals || 0}
-                  format="number"
-                />
-                <BIComparisonCard
-                  title="Taxa de Conversão"
-                  currentValue={data?.conversionRate || 0}
-                  previousValue={previousPeriod.conversionRate || 0}
-                  lastYearValue={sameLastYear.conversionRate || 0}
-                  format="percent"
-                />
-              </div>
+              <ComparativosBICloser
+                data={data}
+                previousPeriod={previousPeriod}
+                sameLastYear={sameLastYear}
+              />
 
               <BICloserCharts
                 revenueByDay={data?.revenueByDay || []}
@@ -414,7 +446,7 @@ function ConteudoBICloser({
             </div>
           </div>
         </PageTransition>
-      </SkeletonTransition>
+      </SkeletonBI>
     </>
   );
 }
