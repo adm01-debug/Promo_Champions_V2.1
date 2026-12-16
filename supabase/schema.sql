@@ -5998,7 +5998,7 @@ ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_req
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES auth.users(id);
-ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.approval_requests ADD CONSTRAINT approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.approval_workflows ADD CONSTRAINT approval_workflows_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.asset_usage_logs ADD CONSTRAINT asset_usage_logs_asset_id_fkey FOREIGN KEY (asset_id) REFERENCES sales_enablement_assets(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.audit_log ADD CONSTRAINT audit_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -12828,7 +12828,7 @@ BEGIN
       'O orçamento ' || NEW.id::text || ' foi enviado sem cadência escolhida. '
         || 'A cadência padrão foi aplicada; confira se é a mais adequada.',
       v_salesperson_id,
-      'media',
+      'medium',
       'pending',
       'follow_up',
       (now() AT TIME ZONE 'America/Sao_Paulo')::date,
@@ -29763,7 +29763,6 @@ CREATE POLICY "Users can view decisions on their requests" ON public.approval_de
   WHERE ((ar.id = approval_decisions.request_id) AND ((ar.requester_id = auth.uid()) OR is_admin_or_manager(auth.uid()))))));
 CREATE POLICY "Admins and managers can update requests" ON public.approval_requests AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Coordenador comercial ve a fila de aprovacao" ON public.approval_requests AS PERMISSIVE FOR SELECT TO "authenticated" USING (pode_aprovar_comercial());
-CREATE POLICY "Users can create requests" ON public.approval_requests AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((requester_id = auth.uid()));
 CREATE POLICY "Users can view own requests" ON public.approval_requests AS PERMISSIVE FOR SELECT TO "authenticated" USING (((requester_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Admins and managers can manage workflows" ON public.approval_workflows AS PERMISSIVE FOR ALL TO "authenticated" USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Authenticated users can view active workflows" ON public.approval_workflows AS PERMISSIVE FOR SELECT TO "authenticated" USING ((is_active = true));
@@ -31209,7 +31208,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.app_config TO aut
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.app_config TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_decisions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_decisions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_requests TO authenticated;
+GRANT SELECT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_requests TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.approval_workflows TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.approval_workflows TO service_role;
