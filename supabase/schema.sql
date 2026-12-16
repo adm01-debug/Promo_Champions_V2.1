@@ -161,11 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 4. TABELAS (422)
-=======
 -- 4. TABELAS (437)
->>>>>>> origin/main
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
@@ -2976,9 +2972,6 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "quantity" integer default 1 not null,
     "unit_price" numeric(12,2) default 0 not null,
     "created_at" timestamp with time zone default now() not null,
-<<<<<<< HEAD
-    "sku" text
-=======
     "sku" text,
     "color_name" text,
     "tecnica" text,
@@ -2987,7 +2980,6 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "personalizacao" jsonb,
     "gifts_item_id" uuid,
     "total_price" numeric
->>>>>>> origin/main
 );
 CREATE TABLE IF NOT EXISTS public.order_status_events (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -3546,11 +3538,7 @@ CREATE TABLE IF NOT EXISTS public.quota_attainment_predictions (
     "calculated_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.quote_client_approval_evidence (
-<<<<<<< HEAD
-    "id" uuid default gen_random_uuid() not null,
-=======
     "id" uuid default gen_random_uuid() not null primary key,
->>>>>>> origin/main
     "quote_id" uuid not null,
     "source" text not null,
     "sender_email" text not null,
@@ -3683,12 +3671,8 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "prioridade" text,
     "approved_by" uuid,
     "approval_channel" text,
-<<<<<<< HEAD
-    "approval_evidence_id" uuid
-=======
     "approval_evidence_id" uuid,
     "cadencia_id" uuid
->>>>>>> origin/main
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -5795,12 +5779,6 @@ ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_appr
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_path_check CHECK (((storage_path IS NULL) OR (storage_path ~~ ((quote_id)::text || '/%'::text))));
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_sha256_check CHECK (((file_sha256 IS NULL) OR (file_sha256 ~ '^[0-9a-f]{64}$'::text)));
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_approval_evidence_source_check CHECK ((source = ANY (ARRAY['fuxico'::text, 'manual_upload'::text])));
-<<<<<<< HEAD
-ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_pkey PRIMARY KEY (id);
-=======
->>>>>>> origin/main
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_quantity_positive CHECK ((quantity > 0));
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_total_price_non_negative CHECK ((total_price >= (0)::numeric));
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_unit_price_non_negative CHECK ((unit_price >= (0)::numeric));
@@ -5808,14 +5786,7 @@ ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_payload_size CHECK ((pg_column_size(payload) <= 262144));
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])));
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_status_allowed CHECK ((status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])));
-<<<<<<< HEAD
-ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT quote_sync_inbound_log_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.quote_sync_logs ADD CONSTRAINT quote_sync_logs_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)));
-ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_pkey PRIMARY KEY (id);
-=======
-ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)));
->>>>>>> origin/main
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text]))));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))) NOT VALID;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_subtotal_non_negative CHECK (((subtotal IS NULL) OR (subtotal >= (0)::numeric)));
@@ -5869,13 +5840,7 @@ ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_category_check CHECK ((catego
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text]))));
 ALTER TABLE ONLY public.sales_goals ADD CONSTRAINT sales_goals_salesperson_id_month_key UNIQUE (salesperson_id, month);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_order_event_key UNIQUE (order_id, event);
-<<<<<<< HEAD
-ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text, 'quarentena'::text, 'historico'::text])));
-ALTER TABLE ONLY public.sales_streaks ADD CONSTRAINT sales_streaks_pkey PRIMARY KEY (id);
-=======
-ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text, 'quarentena'::text, 'historico'::text])));
->>>>>>> origin/main
 ALTER TABLE ONLY public.sales_streaks ADD CONSTRAINT sales_streaks_salesperson_id_key UNIQUE (salesperson_id);
 ALTER TABLE ONLY public.sales_territories ADD CONSTRAINT sales_territories_territory_type_check CHECK ((territory_type = ANY (ARRAY['segment'::text, 'region'::text, 'product'::text, 'niche'::text])));
 ALTER TABLE ONLY public.salespeople ADD CONSTRAINT salespeople_auth_user_id_key UNIQUE (auth_user_id);
@@ -6297,10 +6262,7 @@ ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_a
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_evidence_id_fkey FOREIGN KEY (approval_evidence_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT;
-<<<<<<< HEAD
-=======
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_cadencia_id_fkey FOREIGN KEY (cadencia_id) REFERENCES cadences(id) ON DELETE SET NULL;
->>>>>>> origin/main
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_created_by_fkey FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL;
@@ -6459,924 +6421,6 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 7. INDICES (911)
--- ==========================================================
-CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
-CREATE INDEX IF NOT EXISTS call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS geocode_cache_created_at_idx ON public.geocode_cache USING btree (created_at);
-CREATE INDEX IF NOT EXISTS idx_2fa_log_created ON public.user_2fa_log USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_2fa_log_user ON public.user_2fa_log USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ab_assignments_test ON public.cadence_ab_assignments USING btree (ab_test_id, variant);
-CREATE INDEX IF NOT EXISTS idx_ab_tests_cadence_ab_test ON public.ab_tests USING btree (cadence_ab_test_id) WHERE (cadence_ab_test_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_ab_tests_decided_by ON public.ab_tests USING btree (decided_by);
-CREATE INDEX IF NOT EXISTS idx_ab_tests_experiment ON public.ab_tests USING btree (experiment_id) WHERE (experiment_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_access_denied_created_at ON public.access_denied_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_access_denied_logs_user_id ON public.access_denied_logs USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_account_activities_account ON public.account_activities USING btree (account_id, occurred_at DESC);
-CREATE INDEX IF NOT EXISTS idx_account_activities_contact_id ON public.account_activities USING btree (contact_id);
-CREATE INDEX IF NOT EXISTS idx_account_activities_salesperson_id ON public.account_activities USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_account_contacts_account ON public.account_contacts USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_account_contacts_role ON public.account_contacts USING btree (buying_role);
-CREATE INDEX IF NOT EXISTS idx_account_contacts_sale_id ON public.account_contacts USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_account_plans_account_id ON public.account_plans USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_account_plans_created_by ON public.account_plans USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_accounts_owner ON public.accounts USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_accounts_parent ON public.accounts USING btree (parent_account_id);
-CREATE INDEX IF NOT EXISTS idx_accounts_tier ON public.accounts USING btree (tier);
-CREATE INDEX IF NOT EXISTS idx_achievements_date ON public.achievements USING btree (achievement_date DESC);
-CREATE INDEX IF NOT EXISTS idx_achievements_salesperson ON public.achievements USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_achievements_sp_type_date ON public.achievements USING btree (salesperson_id, achievement_type, achievement_date);
-CREATE INDEX IF NOT EXISTS idx_achievements_type ON public.achievements USING btree (achievement_type);
-CREATE INDEX IF NOT EXISTS idx_active_power_ups_active ON public.active_power_ups USING btree (is_active, expires_at);
-CREATE INDEX IF NOT EXISTS idx_active_power_ups_salesperson ON public.active_power_ups USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_active_sessions_activity ON public.active_sessions USING btree (last_activity);
-CREATE INDEX IF NOT EXISTS idx_active_sessions_user ON public.active_sessions USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_activities_active ON public.activities USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_activities_client_date ON public.activities USING btree (client_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_activities_client_id ON public.activities USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_activities_created_at ON public.activities USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_activities_created_brin ON public.activities USING brin (created_at);
-CREATE INDEX IF NOT EXISTS idx_activities_deleted_by_fk ON public.activities USING btree (deleted_by);
-CREATE INDEX IF NOT EXISTS idx_activities_outcome ON public.activities USING btree (outcome);
-CREATE INDEX IF NOT EXISTS idx_activities_sale_id ON public.activities USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_activities_salesperson_created ON public.activities USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_activities_salesperson_type ON public.activities USING btree (salesperson_id, activity_type);
-CREATE INDEX IF NOT EXISTS idx_activities_type ON public.activities USING btree (activity_type);
-CREATE INDEX IF NOT EXISTS idx_activity_audit_logs_activity_id ON public.activity_audit_logs USING btree (activity_id);
-CREATE INDEX IF NOT EXISTS idx_activity_audit_logs_changed_by ON public.activity_audit_logs USING btree (changed_by);
-CREATE INDEX IF NOT EXISTS idx_activity_goals_salesperson_id ON public.activity_goals USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_agenda_events_client_id ON public.agenda_events USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_agenda_events_sale ON public.agenda_events USING btree (sale_id) WHERE (sale_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_agenda_events_salesperson ON public.agenda_events USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_agenda_events_scheduled ON public.agenda_events USING btree (scheduled_at);
-CREATE INDEX IF NOT EXISTS idx_agenda_events_status ON public.agenda_events USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_ai_agent_actions_run ON public.ai_agent_actions USING btree (run_id, step_index);
-CREATE INDEX IF NOT EXISTS idx_ai_agent_runs_salesperson ON public.ai_agent_runs USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ai_agent_runs_status ON public.ai_agent_runs USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_ai_agent_runs_target ON public.ai_agent_runs USING btree (target_entity_type, target_entity_id);
-CREATE INDEX IF NOT EXISTS idx_ai_narrative_cache_expires ON public.ai_narrative_cache USING btree (expires_at);
-CREATE INDEX IF NOT EXISTS idx_ai_narrative_cache_key ON public.ai_narrative_cache USING btree (cache_key);
-CREATE INDEX IF NOT EXISTS idx_ai_narrative_cache_type ON public.ai_narrative_cache USING btree (narrative_type);
-CREATE INDEX IF NOT EXISTS idx_ai_sales_insights_sale_id ON public.ai_sales_insights USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_api_tokens_team_id ON public.api_tokens USING btree (team_id);
-CREATE INDEX IF NOT EXISTS idx_approval_decisions_approver_id ON public.approval_decisions USING btree (approver_id);
-CREATE INDEX IF NOT EXISTS idx_approval_decisions_request_id ON public.approval_decisions USING btree (request_id);
-CREATE INDEX IF NOT EXISTS idx_approval_requests_deal_id ON public.approval_requests USING btree (deal_id);
-CREATE INDEX IF NOT EXISTS idx_approval_requests_requester_id ON public.approval_requests USING btree (requester_id);
-CREATE INDEX IF NOT EXISTS idx_approval_requests_workflow_id ON public.approval_requests USING btree (workflow_id);
-CREATE INDEX IF NOT EXISTS idx_approval_workflows_created_by ON public.approval_workflows USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_audit_action ON public.audit_log USING btree (action);
-CREATE INDEX IF NOT EXISTS idx_audit_log_created_at ON public.audit_log USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_audit_log_created_brin ON public.audit_log USING brin (created_at);
-CREATE INDEX IF NOT EXISTS idx_audit_log_user_id ON public.audit_log USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON public.audit_logs USING btree (action);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_id ON public.audit_logs USING btree (actor_id);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_changed_by_changed ON public.audit_logs USING btree (actor_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON public.audit_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON public.audit_logs USING btree (entity_type, entity_id);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_record_id ON public.audit_logs USING btree (record_id);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_table_changed ON public.audit_logs USING btree (entity_type, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_table_name ON public.audit_logs USING btree (table_name, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_audit_record ON public.audit_log USING btree (record_id);
-CREATE INDEX IF NOT EXISTS idx_audit_table ON public.audit_log USING btree (table_name, record_id);
-CREATE INDEX IF NOT EXISTS idx_aul_asset ON public.asset_usage_logs USING btree (asset_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_aul_user ON public.asset_usage_logs USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_automation_runs_status ON public.automation_runs USING btree (status, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_automation_runs_workflow ON public.automation_runs USING btree (workflow_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_automation_workflows_created_by ON public.automation_workflows USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_automation_workflows_trigger ON public.automation_workflows USING btree (trigger_type) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_autotest_jobs_started ON public.integration_autotest_jobs USING btree (started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_backup_codes_used ON public.user_2fa_backup_codes USING btree (used, user_id);
-CREATE INDEX IF NOT EXISTS idx_backup_codes_user ON public.user_2fa_backup_codes USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_battle_participants_battle_id ON public.battle_participants USING btree (battle_id);
-CREATE INDEX IF NOT EXISTS idx_bcm_sale ON public.buying_committee_members USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_bitrix24_sync_logs_created_at ON public.bitrix24_sync_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_blocked_ips_address ON public.blocked_ips USING btree (ip_address);
-CREATE INDEX IF NOT EXISTS idx_blocked_ips_blocked_by ON public.blocked_ips USING btree (blocked_by);
-CREATE INDEX IF NOT EXISTS idx_blocked_ips_expires ON public.blocked_ips USING btree (expires_at);
-CREATE INDEX IF NOT EXISTS idx_buying_committee_sale_id ON public.buying_committee USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_buying_signals_company_id ON public.buying_signals USING btree (company_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_ab_tests_variant_a_id ON public.cadence_ab_tests USING btree (variant_a_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_ab_tests_variant_b_id ON public.cadence_ab_tests USING btree (variant_b_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_advanced_stats_cadence_id ON public.cadence_advanced_stats USING btree (cadence_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_funnel_rules_cadence_id ON public.cadence_funnel_rules USING btree (cadence_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_outcome_rules_email_template_id ON public.cadence_outcome_rules USING btree (email_template_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_outcome_rules_outcome ON public.cadence_outcome_rules USING btree (outcome);
-CREATE INDEX IF NOT EXISTS idx_cadence_outcome_rules_push_template_id ON public.cadence_outcome_rules USING btree (push_template_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_steps_cadence ON public.cadence_steps USING btree (cadence_id, step_order);
-CREATE INDEX IF NOT EXISTS idx_cadence_tasks_cadence_step_id ON public.cadence_tasks USING btree (cadence_step_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_tasks_completed_at ON public.cadence_tasks USING btree (completed_at);
-CREATE INDEX IF NOT EXISTS idx_cadence_tasks_pendentes_sem_agenda ON public.cadence_tasks USING btree (prospect_cadence_id) WHERE ((status = 'pending'::text) AND (scheduled_at IS NULL));
-CREATE INDEX IF NOT EXISTS idx_cadence_tasks_prospect_cadence_id ON public.cadence_tasks USING btree (prospect_cadence_id);
-CREATE INDEX IF NOT EXISTS idx_cadence_tasks_status ON public.cadence_tasks USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_cadence_tasks_status_date ON public.cadence_tasks USING btree (status, scheduled_date);
-CREATE INDEX IF NOT EXISTS idx_cadences_type ON public.cadences USING btree (cadence_type);
-CREATE INDEX IF NOT EXISTS idx_call_critical_moments_salesperson_id ON public.call_critical_moments USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_call_intelligence_triggers_target_asset_id ON public.call_intelligence_triggers USING btree (target_asset_id);
-CREATE INDEX IF NOT EXISTS idx_call_logs_call_sid ON public.call_logs USING btree (call_sid);
-CREATE INDEX IF NOT EXISTS idx_call_logs_owner_created ON public.call_logs USING btree (owner_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_call_logs_queue_item_id ON public.call_logs USING btree (queue_item_id);
-CREATE INDEX IF NOT EXISTS idx_call_logs_sale ON public.call_logs USING btree (sale_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_call_objections_recording ON public.call_objections USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_call_objections_type ON public.call_objections USING btree (objection_type);
-CREATE INDEX IF NOT EXISTS idx_call_question_analysis_health ON public.call_question_analysis USING btree (health, calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_call_question_analysis_recording ON public.call_question_analysis USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_call_questions_category ON public.call_questions USING btree (category);
-CREATE INDEX IF NOT EXISTS idx_call_questions_recording ON public.call_questions USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_call_recording_ingest_jobs_status_updated ON public.call_recording_ingest_jobs USING btree (status, updated_at);
-CREATE INDEX IF NOT EXISTS idx_call_recordings_client_id ON public.call_recordings USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_call_recordings_recorded_at ON public.call_recordings USING btree (recorded_at DESC);
-CREATE INDEX IF NOT EXISTS idx_call_recordings_sale ON public.call_recordings USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_call_recordings_salesperson ON public.call_recordings USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_call_recordings_transcript_tsv ON public.call_recordings USING gin (transcript_tsv);
-CREATE INDEX IF NOT EXISTS idx_call_transcripts_recording ON public.call_transcripts USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_campaign_health_alerts_job_type ON public.campaign_health_alerts USING btree (job_id, alert_type, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_campaign_health_alerts_owner_created ON public.campaign_health_alerts USING btree (owner_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cba_salesperson_period ON public.commission_bonus_awards USING btree (salesperson_id, period_month DESC);
-CREATE INDEX IF NOT EXISTS idx_cba_status_pending ON public.commission_bonus_awards USING btree (status) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_cch_sale_snapshot ON public.committee_coverage_history USING btree (sale_id, snapshot_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ccm_health_calc ON public.call_conversation_metrics USING btree (health, calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ccm_owner_status_sev ON public.call_critical_moments USING btree (owner_id, status, severity, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ccm_recording ON public.call_critical_moments USING btree (recording_id, timestamp_sec);
-CREATE INDEX IF NOT EXISTS idx_ccs_recording ON public.call_coaching_scorecards USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_ccs_salesperson ON public.call_coaching_scorecards USING btree (salesperson_id, calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cer_recording ON public.committee_extraction_runs USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_cer_sale ON public.committee_extraction_runs USING btree (sale_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ces_contact ON public.contact_engagement_score USING btree (contact_id, contact_type);
-CREATE INDEX IF NOT EXISTS idx_ces_score_tier ON public.contact_engagement_score USING btree (tier, score DESC);
-CREATE INDEX IF NOT EXISTS idx_challenge_progress_challenge_id ON public.challenge_progress USING btree (challenge_id);
-CREATE INDEX IF NOT EXISTS idx_champ_battle_participants_salesperson_id ON public.battle_participants USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_cadence_ab_assignments_cadence_id ON public.cadence_ab_assignments USING btree (prospect_cadence_id);
-CREATE INDEX IF NOT EXISTS idx_champ_challenge_progress_salesperson_id ON public.challenge_progress USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_dialer_queue_items_sale_id ON public.dialer_queue_items USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_champ_external_seller_map_salesperson_id ON public.external_seller_map USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_feed_reactions_salesperson_id ON public.feed_reactions USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_playbook_progress_sale_id ON public.playbook_progress USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_champ_prospect_cadences_cadence_id ON public.prospect_cadences USING btree (cadence_id);
-CREATE INDEX IF NOT EXISTS idx_champ_race_badges_season_id ON public.race_badges USING btree (season_id);
-CREATE INDEX IF NOT EXISTS idx_champ_race_events_salesperson_id ON public.race_events USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_race_powerups_salesperson_id ON public.race_powerups USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_race_user_daily_checkins_season_id ON public.race_user_daily_checkins USING btree (season_id);
-CREATE INDEX IF NOT EXISTS idx_champ_role_permissions_permission_id ON public.role_permissions USING btree (permission_id);
-CREATE INDEX IF NOT EXISTS idx_champ_salesperson_badges_badge_id ON public.salesperson_badges USING btree (badge_id);
-CREATE INDEX IF NOT EXISTS idx_champ_salesperson_custom_field_values_field_id ON public.salesperson_custom_field_values USING btree (field_id);
-CREATE INDEX IF NOT EXISTS idx_champ_tournament_participants_salesperson_id ON public.tournament_participants USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_champ_v4_callback_dead_letters_quote_id ON public.v4_callback_dead_letters USING btree (quote_id);
-CREATE INDEX IF NOT EXISTS idx_channel_credentials_owner ON public.channel_credentials USING btree (owner_id, channel, enabled);
-CREATE INDEX IF NOT EXISTS idx_channel_interactions_channel ON public.channel_interactions USING btree (channel);
-CREATE INDEX IF NOT EXISTS idx_channel_interactions_created ON public.channel_interactions USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_channel_interactions_deal ON public.channel_interactions USING btree (deal_id) WHERE (deal_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_channel_interactions_salesperson ON public.channel_interactions USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_channel_interactions_template_id ON public.channel_interactions USING btree (template_id);
-CREATE INDEX IF NOT EXISTS idx_chat_conversations_salesperson ON public.chat_conversations USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_chat_messages_conversation ON public.chat_messages USING btree (conversation_id);
-CREATE INDEX IF NOT EXISTS idx_chat_messages_created ON public.chat_messages USING btree (created_at);
-CREATE INDEX IF NOT EXISTS idx_churn_alerts_state_salesperson ON public.client_churn_alerts_state USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_circuit_breaker_events_circuit_name ON public.circuit_breaker_events USING btree (circuit_name);
-CREATE INDEX IF NOT EXISTS idx_circuit_breaker_events_created_at ON public.circuit_breaker_events USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_circuit_breaker_events_event_type ON public.circuit_breaker_events USING btree (event_type);
-CREATE INDEX IF NOT EXISTS idx_client_churn_alerts_state_last_task_id_fk ON public.client_churn_alerts_state USING btree (last_task_id);
-CREATE INDEX IF NOT EXISTS idx_client_interactions_client_id ON public.client_interactions USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_client_interactions_user_id ON public.client_interactions USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_client_portfolio_assigned_by ON public.client_portfolio USING btree (assigned_by);
-CREATE INDEX IF NOT EXISTS idx_client_portfolio_client_id ON public.client_portfolio USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_client_portfolio_deleted_at ON public.client_portfolio USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_client_portfolio_last_purchase ON public.client_portfolio USING btree (last_purchase_date);
-CREATE INDEX IF NOT EXISTS idx_client_portfolio_salesperson_status ON public.client_portfolio USING btree (salesperson_id, status);
-CREATE INDEX IF NOT EXISTS idx_client_portfolio_status ON public.client_portfolio USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_client_renewals_client_id ON public.client_renewals USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_clients_active ON public.clients USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_clients_cnpj ON public.clients USING btree (cnpj) WHERE (cnpj IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_clients_company ON public.clients USING gin (to_tsvector('portuguese'::regconfig, company));
-CREATE INDEX IF NOT EXISTS idx_clients_deleted_by ON public.clients USING btree (deleted_by);
-CREATE INDEX IF NOT EXISTS idx_clients_email ON public.clients USING btree (email);
-CREATE INDEX IF NOT EXISTS idx_clients_email_trgm ON public.clients USING gin (email gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_clients_is_activated ON public.clients USING btree (is_activated);
-CREATE INDEX IF NOT EXISTS idx_clients_lat_lng ON public.clients USING btree (lat, lng) WHERE ((lat IS NOT NULL) AND (lng IS NOT NULL));
-CREATE INDEX IF NOT EXISTS idx_clients_name_search ON public.clients USING gin (to_tsvector('portuguese'::regconfig, name));
-CREATE INDEX IF NOT EXISTS idx_clients_name_trgm ON public.clients USING gin (name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_clients_phone ON public.clients USING btree (phone);
-CREATE INDEX IF NOT EXISTS idx_clients_total_value ON public.clients USING btree (total_value DESC);
-CREATE INDEX IF NOT EXISTS idx_clients_user_id ON public.clients USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_cmn_recipient ON public.critical_moment_notifications USING btree (recipient_user_id, read_at, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_coaching_actions_recording ON public.coaching_actions USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_coaching_actions_sp_status ON public.coaching_actions USING btree (salesperson_id, status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_coaching_opp_detected ON public.coaching_opportunities USING btree (detected_at DESC);
-CREATE INDEX IF NOT EXISTS idx_coaching_opp_salesperson ON public.coaching_opportunities USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_coaching_opp_severity ON public.coaching_opportunities USING btree (severity);
-CREATE INDEX IF NOT EXISTS idx_coaching_sessions_coach ON public.coaching_sessions USING btree (coach_id, scheduled_at DESC);
-CREATE INDEX IF NOT EXISTS idx_coaching_sessions_completed_sp ON public.coaching_sessions USING btree (salesperson_id, completed_at) WHERE ((status = 'completed'::text) AND (completed_at IS NOT NULL));
-CREATE INDEX IF NOT EXISTS idx_coaching_sessions_salesperson ON public.coaching_sessions USING btree (salesperson_id, scheduled_at DESC);
-CREATE INDEX IF NOT EXISTS idx_coaching_sessions_status ON public.coaching_sessions USING btree (status) WHERE (status = 'scheduled'::text);
-CREATE INDEX IF NOT EXISTS idx_cohort_analyses_owner ON public.cohort_analyses USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_combo_tracking_salesperson_id ON public.combo_tracking USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_commercial_approval_requests_approver_id ON public.commercial_approval_requests USING btree (approver_id);
-CREATE INDEX IF NOT EXISTS idx_commercial_approval_requests_requester_id ON public.commercial_approval_requests USING btree (requester_id);
-CREATE INDEX IF NOT EXISTS idx_commission_bonuses_active ON public.commission_bonuses USING btree (is_active, priority DESC) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_commission_bonuses_salesperson ON public.commission_bonuses USING btree (salesperson_id) WHERE (salesperson_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_commission_rules_category ON public.commission_rules USING btree (category) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_commission_rules_priority ON public.commission_rules USING btree (priority DESC) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_commission_rules_salesperson ON public.commission_rules USING btree (salesperson_id) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_commissions_created ON public.commissions USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_commissions_needs_review ON public.commissions USING btree (needs_review) WHERE (needs_review = true);
-CREATE INDEX IF NOT EXISTS idx_commissions_rule_id ON public.commissions USING btree (rule_id);
-CREATE INDEX IF NOT EXISTS idx_commissions_salesperson ON public.commissions USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_commissions_status ON public.commissions USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_committee_coverage_owner_tier ON public.deal_committee_coverage USING btree (owner_id, tier);
-CREATE INDEX IF NOT EXISTS idx_competitive_chat_messages_matchup_id ON public.competitive_chat_messages USING btree (matchup_id);
-CREATE INDEX IF NOT EXISTS idx_competitive_chat_messages_salesperson_id ON public.competitive_chat_messages USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_competitive_chat_messages_target_salesperson_id ON public.competitive_chat_messages USING btree (target_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_competitor_mentions_competitor ON public.competitor_mentions USING btree (competitor_id);
-CREATE INDEX IF NOT EXISTS idx_competitor_mentions_recording ON public.competitor_mentions USING btree (recording_id);
-CREATE INDEX IF NOT EXISTS idx_competitors_pricing_competitor_id ON public.competitors_pricing USING btree (competitor_id);
-CREATE INDEX IF NOT EXISTS idx_competitors_pricing_product_id ON public.competitors_pricing USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_competitors_registry_active ON public.competitors_registry USING btree (is_active);
-CREATE INDEX IF NOT EXISTS idx_consent_records_purpose ON public.consent_records USING btree (purpose, revoked_at);
-CREATE INDEX IF NOT EXISTS idx_consent_records_subject_client_id ON public.consent_records USING btree (subject_client_id);
-CREATE INDEX IF NOT EXISTS idx_consent_records_subject_email ON public.consent_records USING btree (lower(subject_email)) WHERE (revoked_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_consent_records_subject_id ON public.consent_records USING btree (subject_id) WHERE (revoked_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_conv_analyses_created ON public.conversation_analyses USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_conv_analyses_sale ON public.conversation_analyses USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_conv_analyses_sentiment ON public.conversation_analyses USING btree (sentiment);
-CREATE INDEX IF NOT EXISTS idx_conversation_analyses_analyzed_by ON public.conversation_analyses USING btree (analyzed_by);
-CREATE INDEX IF NOT EXISTS idx_conversation_analyses_created_at ON public.conversation_analyses USING btree (created_at);
-CREATE INDEX IF NOT EXISTS idx_credit_outbox_due ON public.credit_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_critical_moment_notifications_moment_id ON public.critical_moment_notifications USING btree (moment_id);
-CREATE INDEX IF NOT EXISTS idx_cron_failure_alerts_alerted_at ON public.cron_failure_alerts USING btree (alerted_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_failure_alerts_created_at ON public.cron_failure_alerts USING btree (created_at);
-CREATE INDEX IF NOT EXISTS idx_cron_failure_alerts_jobname_alerted ON public.cron_failure_alerts USING btree (jobname, alerted_at DESC) WHERE (jobname IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_cs_tickets_assigned_to ON public.cs_tickets USING btree (assigned_to);
-CREATE INDEX IF NOT EXISTS idx_cs_tickets_client_id ON public.cs_tickets USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_csatces_account ON public.csat_ces_surveys USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_csatces_type ON public.csat_ces_surveys USING btree (survey_type);
-CREATE INDEX IF NOT EXISTS idx_csp_violation_reports_directive ON public.csp_violation_reports USING btree (effective_directive);
-CREATE INDEX IF NOT EXISTS idx_csp_violation_reports_last_seen ON public.csp_violation_reports USING btree (last_seen_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cstp_contact ON public.contact_send_time_profile USING btree (contact_id, contact_type);
-CREATE INDEX IF NOT EXISTS idx_cstp_score ON public.contact_send_time_profile USING btree (contact_id, contact_type, score DESC);
-CREATE INDEX IF NOT EXISTS idx_custom_reports_owner ON public.custom_reports USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_custom_reports_shared ON public.custom_reports USING btree (is_shared) WHERE (is_shared = true);
-CREATE INDEX IF NOT EXISTS idx_daily_challenge_progress_challenge ON public.daily_challenge_progress USING btree (challenge_id);
-CREATE INDEX IF NOT EXISTS idx_daily_challenge_progress_completed ON public.daily_challenge_progress USING btree (salesperson_id, completed_at);
-CREATE INDEX IF NOT EXISTS idx_daily_challenge_progress_salesperson ON public.daily_challenge_progress USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_daily_challenges_active ON public.daily_challenges USING btree (is_active);
-CREATE INDEX IF NOT EXISTS idx_daily_challenges_date ON public.daily_challenges USING btree (challenge_date);
-CREATE INDEX IF NOT EXISTS idx_daily_challenges_date_active ON public.daily_challenges USING btree (challenge_date, is_active);
-CREATE INDEX IF NOT EXISTS idx_daily_metrics_date ON public.daily_metrics USING btree (date DESC);
-CREATE INDEX IF NOT EXISTS idx_daily_streak_achievements_salesperson ON public.daily_streak_achievements USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_data_access_log_created ON public.data_access_log USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_data_access_table ON public.data_access_log USING btree (table_name, created_at);
-CREATE INDEX IF NOT EXISTS idx_data_access_user ON public.data_access_log USING btree (user_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_data_subject_requests_subject_client_id ON public.data_subject_requests USING btree (subject_client_id);
-CREATE INDEX IF NOT EXISTS idx_data_subject_requests_subject_id ON public.data_subject_requests USING btree (subject_id);
-CREATE INDEX IF NOT EXISTS idx_db_rollback_snapshots_captured_at ON public.db_rollback_snapshots USING btree (captured_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deal_chat_history_created_at ON public.deal_chat_history USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deal_chat_history_deal_id ON public.deal_chat_history USING btree (deal_id);
-CREATE INDEX IF NOT EXISTS idx_deal_chat_history_question_type ON public.deal_chat_history USING btree (question_type);
-CREATE INDEX IF NOT EXISTS idx_deal_chat_history_salesperson_id ON public.deal_chat_history USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_deal_health_history_sale_time ON public.deal_health_history USING btree (sale_id, snapshot_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deal_health_sale ON public.deal_health_scores USING btree (sale_id, computed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deal_health_scores_owner_tier ON public.deal_health_scores USING btree (owner_id, tier, health_score);
-CREATE INDEX IF NOT EXISTS idx_deal_health_scores_sale ON public.deal_health_scores USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_deal_outcomes_created ON public.deal_outcomes USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deal_outcomes_sale ON public.deal_outcomes USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_deal_outcomes_salesperson ON public.deal_outcomes USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_deal_risk_signals_resolved_by ON public.deal_risk_signals USING btree (resolved_by);
-CREATE INDEX IF NOT EXISTS idx_deal_stage_history_entered_at ON public.deal_stage_history USING btree (entered_at) WHERE (stage = ANY (ARRAY['completed'::text, 'Fechado'::text]));
-CREATE INDEX IF NOT EXISTS idx_deal_stage_history_sale ON public.deal_stage_history USING btree (sale_id, entered_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deal_stage_history_sale_id ON public.deal_stage_history USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_deal_stakeholders_owner ON public.deal_stakeholders USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_deal_stakeholders_sale_role ON public.deal_stakeholders USING btree (sale_id, dmu_role);
-CREATE INDEX IF NOT EXISTS idx_demand_forecasts_date ON public.demand_forecasts USING btree (forecast_date);
-CREATE INDEX IF NOT EXISTS idx_demand_forecasts_product_id ON public.demand_forecasts USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_designs_inbound_product_sku ON public.designs_inbound USING btree (product_sku);
-CREATE INDEX IF NOT EXISTS idx_designs_inbound_received_at ON public.designs_inbound USING btree (received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_designs_inbound_seller_email ON public.designs_inbound USING btree (seller_email);
-CREATE INDEX IF NOT EXISTS idx_dialer_queue_items_queue_status_pos ON public.dialer_queue_items USING btree (queue_id, status, queue_position);
-CREATE INDEX IF NOT EXISTS idx_digital_signatures_created_by ON public.digital_signatures USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_digital_signatures_status ON public.digital_signatures USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_dlq_replay_audit_job_created ON public.dead_letter_replay_audit USING btree (job_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_document_signers_document ON public.document_signers USING btree (document_id);
-CREATE INDEX IF NOT EXISTS idx_document_signers_email ON public.document_signers USING btree (email);
-CREATE INDEX IF NOT EXISTS idx_dps_calculated_at ON public.deal_probability_scores USING btree (calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dps_sale_calculated ON public.deal_probability_scores USING btree (sale_id, calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dsr_status_due ON public.data_subject_requests USING btree (status, due_at);
-CREATE INDEX IF NOT EXISTS idx_dsr_subject_email ON public.data_subject_requests USING btree (lower(subject_email));
-CREATE INDEX IF NOT EXISTS idx_dst_open ON public.deal_stage_transitions USING btree (sale_id) WHERE (exited_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_dst_sale_entered ON public.deal_stage_transitions USING btree (sale_id, entered_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dst_to_stage ON public.deal_stage_transitions USING btree (to_stage);
-CREATE INDEX IF NOT EXISTS idx_dva_severity ON public.deal_velocity_alerts USING btree (severity, detected_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dva_stage ON public.deal_velocity_alerts USING btree (current_stage);
-CREATE INDEX IF NOT EXISTS idx_dvp_calculated_at ON public.deal_velocity_predictions USING btree (calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dvp_owner_status ON public.deal_velocity_predictions USING btree (owner_id, velocity_status);
-CREATE INDEX IF NOT EXISTS idx_edge_call_failures_created_at ON public.edge_call_failures USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_edge_retry_events_fn_created ON public.edge_retry_events USING btree (function_name, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_edge_retry_events_outcome_created ON public.edge_retry_events USING btree (outcome, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ees_score ON public.email_engagement_scores USING btree (score DESC);
-CREATE INDEX IF NOT EXISTS idx_ees_tier ON public.email_engagement_scores USING btree (tier);
-CREATE INDEX IF NOT EXISTS idx_eesh_sale_date ON public.email_engagement_score_history USING btree (sale_id, captured_at DESC);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_ever_failed ON public.email_bulk_drafts USING btree (job_id) WHERE (last_error_message IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_job ON public.email_bulk_drafts USING btree (job_id);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_job_sent_at ON public.email_bulk_drafts USING btree (job_id, sent_at) WHERE (sent_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_pending ON public.email_bulk_drafts USING btree (job_id) WHERE (sent_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_recovered ON public.email_bulk_drafts USING btree (job_id, recovered_at) WHERE (recovered_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_retry ON public.email_bulk_drafts USING btree (next_retry_at) WHERE ((sent_at IS NULL) AND (error IS NOT NULL));
-CREATE INDEX IF NOT EXISTS idx_email_bulk_drafts_sent_email ON public.email_bulk_drafts USING btree (job_id, lower(btrim(recipient_email))) WHERE (sent_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_jobs_owner ON public.email_bulk_jobs USING btree (owner_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_email_bulk_jobs_status ON public.email_bulk_jobs USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_email_logs_created_at ON public.email_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_email_logs_function_name ON public.email_logs USING btree (function_name);
-CREATE INDEX IF NOT EXISTS idx_email_logs_status ON public.email_logs USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_email_opt_outs_created_at ON public.email_opt_outs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_email_opt_outs_email_lower_created ON public.email_opt_outs USING btree (lower(btrim(email)), created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_email_opt_outs_source ON public.email_opt_outs USING btree (source);
-CREATE INDEX IF NOT EXISTS idx_email_tracking_events_sale_id ON public.email_tracking_events USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_email_tracking_events_salesperson_id ON public.email_tracking_events USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_embedded_tokens_report ON public.embedded_report_tokens USING btree (report_id);
-CREATE INDEX IF NOT EXISTS idx_embedded_tokens_token ON public.embedded_report_tokens USING btree (public_token);
-CREATE INDEX IF NOT EXISTS idx_enrollment_rules_active ON public.cadence_enrollment_rules USING btree (is_active, priority) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_enrollment_rules_cadence ON public.cadence_enrollment_rules USING btree (cadence_id);
-CREATE INDEX IF NOT EXISTS idx_entity_versions_changed_by ON public.entity_versions USING btree (changed_by);
-CREATE INDEX IF NOT EXISTS idx_error_log_alerts_alerted_at ON public.error_log_alerts USING btree (alerted_at DESC);
-CREATE INDEX IF NOT EXISTS idx_error_logs_created_at ON public.error_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_error_logs_severity_created_at ON public.error_logs USING btree (severity, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_error_logs_user_created ON public.error_logs USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_esh_contact_date ON public.engagement_score_history USING btree (contact_id, contact_type, captured_at DESC);
-CREATE INDEX IF NOT EXISTS idx_executive_briefings_date_desc ON public.executive_briefings USING btree (briefing_date DESC);
-CREATE INDEX IF NOT EXISTS idx_expansion_opp_account ON public.expansion_opportunities USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_expansion_opp_status ON public.expansion_opportunities USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_expansion_opportunities_owner_salesperson_id ON public.expansion_opportunities USING btree (owner_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_expansion_opportunities_playbook_id ON public.expansion_opportunities USING btree (playbook_id);
-CREATE INDEX IF NOT EXISTS idx_experiment_assignments_experiment_id_fk ON public.experiment_assignments USING btree (experiment_id);
-CREATE INDEX IF NOT EXISTS idx_experiment_assignments_variant_id_fk ON public.experiment_assignments USING btree (variant_id);
-CREATE INDEX IF NOT EXISTS idx_experiment_variants_experiment_id_fk ON public.experiment_variants USING btree (experiment_id);
-CREATE INDEX IF NOT EXISTS idx_fcs_owner ON public.forecast_confidence_scores USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_fcs_source ON public.forecast_confidence_scores USING btree (source);
-CREATE INDEX IF NOT EXISTS idx_feed_comments_feed_item_id ON public.feed_comments USING btree (feed_item_id);
-CREATE INDEX IF NOT EXISTS idx_feed_comments_salesperson_id ON public.feed_comments USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_feed_reactions_feed_item_id ON public.feed_reactions USING btree (feed_item_id);
-CREATE INDEX IF NOT EXISTS idx_fnd_dlq_created ON public.forecast_narrative_dead_letters USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_fnd_dlq_reason ON public.forecast_narrative_dead_letters USING btree (reason, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_follow_up_audit_logs_sale_id ON public.follow_up_audit_logs USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_audit_logs_user_id ON public.follow_up_audit_logs USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_notifications_audit_log_id ON public.follow_up_notifications USING btree (audit_log_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_notifications_sale_id ON public.follow_up_notifications USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_notifications_user_id ON public.follow_up_notifications USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_settings_current_whatsapp_version_id ON public.follow_up_settings USING btree (current_whatsapp_version_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_templates_created_by ON public.follow_up_templates USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_follow_up_territory_rules_salesperson_id ON public.follow_up_territory_rules USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_follow_up_territory_rules_whatsapp_template_id ON public.follow_up_territory_rules USING btree (whatsapp_template_id);
-CREATE INDEX IF NOT EXISTS idx_forecast_accuracy_bias ON public.forecast_accuracy USING btree (bias);
-CREATE INDEX IF NOT EXISTS idx_forecast_contrib_forecast ON public.forecast_deal_contributions USING btree (forecast_id, category);
-CREATE INDEX IF NOT EXISTS idx_forecast_contrib_sale ON public.forecast_deal_contributions USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_forecast_snapshots_owner ON public.forecast_snapshots USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_forecast_snapshots_period ON public.forecast_snapshots USING btree (period_start, period_end);
-CREATE INDEX IF NOT EXISTS idx_forecast_snapshots_source ON public.forecast_snapshots USING btree (source);
-CREATE INDEX IF NOT EXISTS idx_geo_access_logs_country_code ON public.geo_access_logs USING btree (country_code);
-CREATE INDEX IF NOT EXISTS idx_geo_access_logs_created_at ON public.geo_access_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_geo_blocked_regions_blocked_by ON public.geo_blocked_regions USING btree (blocked_by);
-CREATE INDEX IF NOT EXISTS idx_geo_blocked_regions_country_code ON public.geo_blocked_regions USING btree (country_code);
-CREATE INDEX IF NOT EXISTS idx_health_conn_time ON public.integration_health_checks USING btree (connection_id, checked_at DESC);
-CREATE INDEX IF NOT EXISTS idx_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id);
-CREATE INDEX IF NOT EXISTS idx_icp_data_client_id ON public.icp_data USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_icp_data_grupo ON public.icp_data USING btree (grupo_nicho);
-CREATE INDEX IF NOT EXISTS idx_icp_data_ramo ON public.icp_data USING btree (ramo_atividade);
-CREATE INDEX IF NOT EXISTS idx_inbound_reply_events_from_email ON public.inbound_reply_events USING btree (lower(from_email));
-CREATE INDEX IF NOT EXISTS idx_inbound_reply_events_matched_enrollment_id ON public.inbound_reply_events USING btree (matched_enrollment_id);
-CREATE INDEX IF NOT EXISTS idx_inbound_reply_events_received_at ON public.inbound_reply_events USING btree (received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_integration_connections_enabled ON public.integration_connections USING btree (enabled);
-CREATE INDEX IF NOT EXISTS idx_integration_connections_kind ON public.integration_connections USING btree (kind);
-CREATE INDEX IF NOT EXISTS idx_integration_logs_status ON public.integration_logs USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_integration_logs_timestamp ON public.integration_logs USING btree ("timestamp" DESC);
-CREATE INDEX IF NOT EXISTS idx_integration_logs_type ON public.integration_logs USING btree (integration_type);
-CREATE INDEX IF NOT EXISTS idx_integration_logs_type_ts ON public.integration_logs USING btree (integration_type, "timestamp" DESC);
-CREATE INDEX IF NOT EXISTS idx_integration_secret_refs_credential ON public.integration_secret_refs USING btree (credential_id);
-CREATE INDEX IF NOT EXISTS idx_integration_secret_refs_owner ON public.integration_secret_refs USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_intent_audit_logs_lead_id ON public.intent_audit_logs USING btree (lead_id);
-CREATE INDEX IF NOT EXISTS idx_inventory_levels_product_id ON public.inventory_levels USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_ip_whitelist_added_by ON public.ip_whitelist USING btree (added_by);
-CREATE INDEX IF NOT EXISTS idx_known_devices_fingerprint ON public.known_devices USING btree (device_fingerprint);
-CREATE INDEX IF NOT EXISTS idx_known_devices_user ON public.known_devices USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_kudos_from_salesperson_id ON public.kudos USING btree (from_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_kudos_to_salesperson_id ON public.kudos USING btree (to_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_lead_assignments_at ON public.lead_assignments USING btree (assigned_at DESC);
-CREATE INDEX IF NOT EXISTS idx_lead_assignments_rule_id ON public.lead_assignments USING btree (rule_id);
-CREATE INDEX IF NOT EXISTS idx_lead_assignments_sale ON public.lead_assignments USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_lead_assignments_sp ON public.lead_assignments USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_lead_detailed_logs_client_id ON public.lead_detailed_logs USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_lead_detailed_logs_created_by ON public.lead_detailed_logs USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_lead_routing_log_client_id ON public.lead_routing_log USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_lead_routing_log_from_salesperson_id ON public.lead_routing_log USING btree (from_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_lead_routing_log_to_salesperson_id ON public.lead_routing_log USING btree (to_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_lead_score_explanations_calculated ON public.lead_score_explanations USING btree (calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_lead_score_explanations_sale ON public.lead_score_explanations USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_lead_score_history_sale_time ON public.lead_score_history USING btree (sale_id, recorded_at DESC);
-CREATE INDEX IF NOT EXISTS idx_lead_scores_sale_id ON public.lead_scores USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_league_history_league_id ON public.league_history USING btree (league_id);
-CREATE INDEX IF NOT EXISTS idx_league_history_salesperson_id ON public.league_history USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_league_members_league_id ON public.league_members USING btree (league_id);
-CREATE INDEX IF NOT EXISTS idx_login_alerts_user ON public.login_alerts USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_login_attempts_created ON public.login_attempts USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_login_attempts_email ON public.login_attempts USING btree (email);
-CREATE INDEX IF NOT EXISTS idx_login_attempts_email_created ON public.login_attempts USING btree (email, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON public.login_attempts USING btree (ip_address);
-CREATE INDEX IF NOT EXISTS idx_maintenance_log_job_started ON public.maintenance_log USING btree (job_name, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_maintenance_log_started_at ON public.maintenance_log USING btree (started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_maintenance_log_status ON public.maintenance_log USING btree (status) WHERE (status = ANY (ARRAY['running'::text, 'failed'::text]));
-CREATE INDEX IF NOT EXISTS idx_message_templates_channel ON public.message_templates USING btree (channel);
-CREATE INDEX IF NOT EXISTS idx_message_templates_salesperson ON public.message_templates USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_message_templates_stage ON public.message_templates USING btree (pipeline_stage) WHERE (pipeline_stage IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_mfa_attempts_user ON public.mfa_verification_attempts USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_mfa_settings_user ON public.user_mfa_settings USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_mood_entries_salesperson_id ON public.mood_entries USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_mql_qualifications_qualified_by ON public.mql_qualifications USING btree (qualified_by);
-CREATE INDEX IF NOT EXISTS idx_mql_qualifications_sale_id ON public.mql_qualifications USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_notification_preferences_user ON public.notification_preferences USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_notifications_category ON public.notifications USING btree (user_id, category, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_notifications_user ON public.notifications USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON public.notifications USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON public.notifications USING btree (user_id, read_at, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_nps_surveys_sale_id ON public.nps_surveys USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_nps_surveys_salesperson_id ON public.nps_surveys USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_objection_library_best_response_recording_id ON public.objection_library USING btree (best_response_recording_id);
-CREATE INDEX IF NOT EXISTS idx_objection_library_type_seen ON public.objection_library USING btree (objection_type, last_seen_at DESC);
-CREATE INDEX IF NOT EXISTS idx_objections_library_created_by ON public.objections_library USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_objections_library_tags ON public.objections_library USING gin (tags);
-CREATE INDEX IF NOT EXISTS idx_onboarding_account ON public.onboarding_journeys USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_onboarding_journeys_owner_salesperson_id ON public.onboarding_journeys USING btree (owner_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_onboarding_status ON public.onboarding_journeys USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_onboarding_steps_journey ON public.onboarding_steps USING btree (journey_id, order_index);
-CREATE INDEX IF NOT EXISTS idx_order_items_order ON public.order_items USING btree (order_id);
-CREATE INDEX IF NOT EXISTS idx_order_status_events_order ON public.order_status_events USING btree (order_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_orders_client_id ON public.orders USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_orders_credit_status ON public.orders USING btree (credit_status) WHERE (credit_status = 'aguardando_credito'::text);
-CREATE INDEX IF NOT EXISTS idx_orders_salesperson_id ON public.orders USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.orders USING btree (status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_orders_user ON public.orders USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_outbound_messages_enrollment ON public.outbound_messages USING btree (enrollment_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_outbound_messages_owner ON public.outbound_messages USING btree (owner_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_outbound_messages_provider_msg ON public.outbound_messages USING btree (provider_message_id) WHERE (provider_message_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_outbound_messages_step_id ON public.outbound_messages USING btree (step_id);
-CREATE INDEX IF NOT EXISTS idx_pa_nudges_feedback ON public.personal_assistant_nudges USING btree (feedback) WHERE (feedback <> 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_pa_nudges_sp_created ON public.personal_assistant_nudges USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_pab_salesperson_date_desc ON public.personal_assistant_briefings USING btree (salesperson_id, briefing_date DESC);
-CREATE INDEX IF NOT EXISTS idx_page_analytics_entered ON public.page_analytics USING btree (entered_at DESC);
-CREATE INDEX IF NOT EXISTS idx_page_analytics_route ON public.page_analytics USING btree (route);
-CREATE INDEX IF NOT EXISTS idx_page_analytics_salesperson ON public.page_analytics USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_page_analytics_salesperson_route ON public.page_analytics USING btree (salesperson_id, route, entered_at DESC);
-CREATE INDEX IF NOT EXISTS idx_password_history_user ON public.password_history USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_password_reset_requests_status ON public.password_reset_requests USING btree (status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_password_reset_requests_user_id ON public.password_reset_requests USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_pcr_priority ON public.pipeline_coverage_recommendations USING btree (priority, acted_on);
-CREATE INDEX IF NOT EXISTS idx_pcr_snapshot ON public.pipeline_coverage_recommendations USING btree (snapshot_id);
-CREATE INDEX IF NOT EXISTS idx_pcs_calculated_at ON public.pipeline_coverage_snapshots USING btree (calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_pcs_health ON public.pipeline_coverage_snapshots USING btree (health);
-CREATE INDEX IF NOT EXISTS idx_pcs_period_owner_stage ON public.pipeline_coverage_snapshots USING btree (period_start, owner_id, stage);
-CREATE INDEX IF NOT EXISTS idx_performance_bets_salesperson ON public.performance_bets USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_performance_bets_status ON public.performance_bets USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_pipeline_inspections_inspector_id ON public.pipeline_inspections USING btree (inspector_id);
-CREATE INDEX IF NOT EXISTS idx_pipeline_inspections_sale_id ON public.pipeline_inspections USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_pipeline_stages_pipeline_id ON public.pipeline_stages USING btree (pipeline_id);
-CREATE INDEX IF NOT EXISTS idx_pis_inspected ON public.pipeline_inspection_snapshots USING btree (inspected_at DESC);
-CREATE INDEX IF NOT EXISTS idx_pis_sale ON public.pipeline_inspection_snapshots USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_playbook_items_asset_id ON public.playbook_items USING btree (asset_id);
-CREATE INDEX IF NOT EXISTS idx_playbook_items_playbook_id ON public.playbook_items USING btree (playbook_id);
-CREATE INDEX IF NOT EXISTS idx_playbook_progress_completed_by ON public.playbook_progress USING btree (completed_by);
-CREATE INDEX IF NOT EXISTS idx_playbook_progress_playbook_item_id ON public.playbook_progress USING btree (playbook_item_id);
-CREATE INDEX IF NOT EXISTS idx_price_alerts_product ON public.price_alerts USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_price_alerts_supplier_id ON public.price_alerts USING btree (supplier_id);
-CREATE INDEX IF NOT EXISTS idx_price_alerts_unread ON public.price_alerts USING btree (is_read) WHERE (is_read = false);
-CREATE INDEX IF NOT EXISTS idx_price_history_product ON public.price_history USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_price_history_recorded_at ON public.price_history USING btree (recorded_at);
-CREATE INDEX IF NOT EXISTS idx_price_history_supplier_id ON public.price_history USING btree (supplier_id);
-CREATE INDEX IF NOT EXISTS idx_price_history_supplier_product ON public.price_history USING btree (supplier_product_id);
-CREATE INDEX IF NOT EXISTS idx_price_protection_rules_product_id ON public.price_protection_rules USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_pricing_rules_product_id ON public.pricing_rules USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_prize_wheel_prizes_ativos ON public.prize_wheel_prizes USING btree (sort_order, created_at, id) WHERE is_active;
-CREATE INDEX IF NOT EXISTS idx_prize_wheel_spins_salesperson_id ON public.prize_wheel_spins USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_product_stock_log_product_id ON public.product_stock_log USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_product_usage_client_id ON public.product_usage USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_products_active ON public.products USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_products_category ON public.products USING btree (category);
-CREATE INDEX IF NOT EXISTS idx_products_category_trgm ON public.products USING gin (category gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_products_deleted_by_fk ON public.products USING btree (deleted_by);
-CREATE INDEX IF NOT EXISTS idx_products_name ON public.products USING btree (name);
-CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON public.products USING gin (name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_products_sku ON public.products USING btree (sku);
-CREATE INDEX IF NOT EXISTS idx_progressive_goals_salesperson_id ON public.progressive_goals USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_prospect_cadences_active_status ON public.prospect_cadences USING btree (status, next_action_date) WHERE (status = 'active'::text);
-CREATE INDEX IF NOT EXISTS idx_prospect_cadences_enrolled_via_rule_id ON public.prospect_cadences USING btree (enrolled_via_rule_id);
-CREATE INDEX IF NOT EXISTS idx_prospect_cadences_quote_id ON public.prospect_cadences USING btree (quote_id);
-CREATE INDEX IF NOT EXISTS idx_prospect_cadences_sale_id ON public.prospect_cadences USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_prospect_cadences_salesperson_id ON public.prospect_cadences USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_prospect_cadences_status ON public.prospect_cadences USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_pue_account_time ON public.product_usage_events USING btree (account_id, occurred_at DESC);
-CREATE INDEX IF NOT EXISTS idx_pue_feature ON public.product_usage_events USING btree (feature_key);
-CREATE INDEX IF NOT EXISTS idx_qaa_salesperson ON public.quota_attainment_alerts USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_qaa_unack ON public.quota_attainment_alerts USING btree (acknowledged, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_qap_calculated ON public.quota_attainment_predictions USING btree (calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_qap_salesperson_period ON public.quota_attainment_predictions USING btree (salesperson_id, period_start DESC);
-CREATE INDEX IF NOT EXISTS idx_qbr_period ON public.qbr_reports USING btree (period_start DESC);
-CREATE INDEX IF NOT EXISTS idx_qbr_schedule_account ON public.qbr_schedule USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_qbr_schedule_next ON public.qbr_schedule USING btree (next_qbr_at);
-CREATE INDEX IF NOT EXISTS idx_qbr_schedule_owner_salesperson_id ON public.qbr_schedule USING btree (owner_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_qbr_sp ON public.qbr_reports USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_qs_inbound_log_correlation ON public.quote_sync_inbound_log USING btree (correlation_key);
-CREATE INDEX IF NOT EXISTS idx_qs_inbound_log_received_at ON public.quote_sync_inbound_log USING btree (received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_qs_inbound_log_source_status_time ON public.quote_sync_inbound_log USING btree (source, status, received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_qs_inbound_log_status ON public.quote_sync_inbound_log USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_query_telemetry_created_at ON public.query_telemetry USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_query_telemetry_severity ON public.query_telemetry USING btree (severity);
-CREATE INDEX IF NOT EXISTS idx_query_telemetry_table ON public.query_telemetry USING btree (table_name);
-CREATE INDEX IF NOT EXISTS idx_query_telemetry_table_created ON public.query_telemetry USING btree (table_name, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_query_telemetry_user_created ON public.query_telemetry USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_quota_actions_forecast ON public.quota_attainment_actions USING btree (forecast_id);
-CREATE INDEX IF NOT EXISTS idx_quota_actions_priority ON public.quota_attainment_actions USING btree (priority);
-CREATE INDEX IF NOT EXISTS idx_quota_attainment_alerts_prediction_id ON public.quota_attainment_alerts USING btree (prediction_id);
-CREATE INDEX IF NOT EXISTS idx_quota_forecasts_computed ON public.quota_attainment_forecasts USING btree (computed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_quota_forecasts_risk ON public.quota_attainment_forecasts USING btree (risk_level);
-CREATE INDEX IF NOT EXISTS idx_quota_forecasts_salesperson ON public.quota_attainment_forecasts USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_quote_approval_evidence_quote ON public.quote_client_approval_evidence USING btree (quote_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_created ON public.quote_conversion_audit USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_order_id ON public.quote_conversion_audit USING btree (order_id);
-CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_quote ON public.quote_conversion_audit USING btree (quote_id);
-CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_request ON public.quote_conversion_audit USING btree (request_id);
-CREATE INDEX IF NOT EXISTS idx_quote_conversion_audit_sale ON public.quote_conversion_audit USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_quote_items_product_id ON public.quote_items USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_quote_items_quote_id ON public.quote_items USING btree (quote_id);
-CREATE INDEX IF NOT EXISTS idx_quote_sync_logs_created_at ON public.quote_sync_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_quote_sync_logs_external_id ON public.quote_sync_logs USING btree (external_quote_id);
-CREATE INDEX IF NOT EXISTS idx_quote_sync_logs_source ON public.quote_sync_logs USING btree (source);
-CREATE INDEX IF NOT EXISTS idx_quotes_approval_evidence_id ON public.quotes USING btree (approval_evidence_id) WHERE (approval_evidence_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_quotes_client_id ON public.quotes USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_created_by ON public.quotes USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_quotes_deleted_at ON public.quotes USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_quotes_external_quote_id ON public.quotes USING btree (external_quote_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_external_seller_id ON public.quotes USING btree (external_seller_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_client_id ON public.quotes_inbound USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_event_at ON public.quotes_inbound USING btree (event_at DESC NULLS LAST);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_last_event ON public.quotes_inbound USING btree (last_event) WHERE (last_event IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_received_at ON public.quotes_inbound USING btree (received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_seller_email ON public.quotes_inbound USING btree (seller_email) WHERE (seller_email IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_source_status ON public.quotes_inbound USING btree (source, status);
-CREATE INDEX IF NOT EXISTS idx_quotes_inbound_status ON public.quotes_inbound USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_quotes_quote_number ON public.quotes USING btree (quote_number);
-CREATE INDEX IF NOT EXISTS idx_quotes_sale_id ON public.quotes USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_source ON public.quotes USING btree (source);
-CREATE INDEX IF NOT EXISTS idx_quotes_status ON public.quotes USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_quotes_sync_status ON public.quotes USING btree (sync_status);
-CREATE INDEX IF NOT EXISTS idx_quotes_valid_until ON public.quotes USING btree (valid_until);
-CREATE INDEX IF NOT EXISTS idx_race_badges_sp ON public.race_badges USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_race_daily_snapshots_lookup ON public.race_daily_snapshots USING btree (salesperson_id, season_id, snapshot_date DESC);
-CREATE INDEX IF NOT EXISTS idx_race_daily_snapshots_season_id ON public.race_daily_snapshots USING btree (season_id);
-CREATE INDEX IF NOT EXISTS idx_race_events_season ON public.race_events USING btree (season_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_race_overlay_telemetry_overlay ON public.race_overlay_telemetry USING btree (overlay_name, last_viewed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_race_overlay_telemetry_user ON public.race_overlay_telemetry USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_race_powerups_sp ON public.race_powerups USING btree (season_id, salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_race_reactions_season ON public.race_reactions USING btree (season_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_race_reactions_target_created ON public.race_reactions USING btree (target_car_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_race_rivalries_persistent_car ON public.race_rivalries_persistent USING btree (car_id);
-CREATE INDEX IF NOT EXISTS idx_race_rivalries_persistent_rival_car_id ON public.race_rivalries_persistent USING btree (rival_car_id);
-CREATE INDEX IF NOT EXISTS idx_race_rivalries_persistent_season ON public.race_rivalries_persistent USING btree (season_id);
-CREATE INDEX IF NOT EXISTS idx_race_scoring_rules_season ON public.race_scoring_rules USING btree (season_id);
-CREATE INDEX IF NOT EXISTS idx_race_seasons_role_status ON public.race_seasons USING btree (role_type, status);
-CREATE INDEX IF NOT EXISTS idx_race_seasons_status ON public.race_seasons USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_race_seasons_winner_id ON public.race_seasons USING btree (winner_id);
-CREATE INDEX IF NOT EXISTS idx_race_team_members_car ON public.race_team_members USING btree (car_id);
-CREATE INDEX IF NOT EXISTS idx_race_team_members_team ON public.race_team_members USING btree (team_id);
-CREATE INDEX IF NOT EXISTS idx_race_teams_season ON public.race_teams USING btree (season_id);
-CREATE INDEX IF NOT EXISTS idx_race_unlocks_user ON public.race_unlocks USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_race_user_daily_checkins_user ON public.race_user_daily_checkins USING btree (user_id, season_id, checkin_date DESC);
-CREATE INDEX IF NOT EXISTS idx_race_user_preferences_user ON public.race_user_preferences USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_rank_change_notifications_overtaken_by_id ON public.rank_change_notifications USING btree (overtaken_by_id);
-CREATE INDEX IF NOT EXISTS idx_rank_change_notifications_salesperson_id ON public.rank_change_notifications USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_ranking_notif_salesperson ON public.ranking_notifications USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ranking_notif_unread ON public.ranking_notifications USING btree (salesperson_id) WHERE (read_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_rate_limit_identifier ON public.rate_limit_logs USING btree (identifier, action);
-CREATE INDEX IF NOT EXISTS idx_rate_limit_window ON public.rate_limit_logs USING btree (window_start, window_end);
-CREATE INDEX IF NOT EXISTS idx_reauth_user ON public.reauthentication_requests USING btree (user_id, expires_at);
-CREATE INDEX IF NOT EXISTS idx_renewals_account ON public.renewals USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_renewals_date ON public.renewals USING btree (renewal_date);
-CREATE INDEX IF NOT EXISTS idx_renewals_owner_salesperson_id ON public.renewals USING btree (owner_salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_renewals_status ON public.renewals USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_report_embed_rate_token_ts ON public.report_embed_rate USING btree (token_id, hit_at DESC);
-CREATE INDEX IF NOT EXISTS idx_report_embed_tokens_report_id ON public.report_embed_tokens USING btree (report_id);
-CREATE INDEX IF NOT EXISTS idx_report_embed_tokens_token ON public.report_embed_tokens USING btree (token);
-CREATE INDEX IF NOT EXISTS idx_report_executions_report ON public.report_executions USING btree (report_id, executed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_report_executions_schedule ON public.report_executions USING btree (schedule_id, executed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_report_schedules_next_run ON public.report_schedules USING btree (next_run_at) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_report_schedules_report ON public.report_schedules USING btree (report_id);
-CREATE INDEX IF NOT EXISTS idx_revenue_forecasts_owner ON public.revenue_forecasts USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_revenue_forecasts_period ON public.revenue_forecasts USING btree (period_type, period_start DESC);
-CREATE INDEX IF NOT EXISTS idx_risk_signals_sale ON public.deal_risk_signals USING btree (sale_id, detected_at DESC);
-CREATE INDEX IF NOT EXISTS idx_risk_signals_unresolved ON public.deal_risk_signals USING btree (severity, detected_at DESC) WHERE (resolved_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_sale_notifications_audit_recipient_id ON public.sale_notifications_audit USING btree (recipient_id);
-CREATE INDEX IF NOT EXISTS idx_sale_notifications_audit_sale_id ON public.sale_notifications_audit USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_sale_notifications_audit_seller_id ON public.sale_notifications_audit USING btree (seller_id);
-CREATE INDEX IF NOT EXISTS idx_sales_account_id ON public.sales USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_sales_battles_created_by ON public.sales_battles USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_sales_battles_winner_id ON public.sales_battles USING btree (winner_id);
-CREATE INDEX IF NOT EXISTS idx_sales_client_id ON public.sales USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_sales_client_name_status ON public.sales USING btree (client_name, status);
-CREATE INDEX IF NOT EXISTS idx_sales_client_name_trgm ON public.sales USING gin (client_name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_sales_closer_id ON public.sales USING btree (closer_id);
-CREATE INDEX IF NOT EXISTS idx_sales_cost_source ON public.sales USING btree (cost_source);
-CREATE INDEX IF NOT EXISTS idx_sales_created_at ON public.sales USING btree (created_at);
-CREATE INDEX IF NOT EXISTS idx_sales_created_at_won ON public.sales USING btree (created_at) WHERE (status = 'won'::text);
-CREATE INDEX IF NOT EXISTS idx_sales_deal_status_created_at ON public.sales USING btree (deal_status, created_at);
-CREATE INDEX IF NOT EXISTS idx_sales_deleted_at ON public.sales USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_sales_goals_month ON public.sales_goals USING btree (month);
-CREATE INDEX IF NOT EXISTS idx_sales_goals_salesperson_id ON public.sales_goals USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_sales_goals_sp_month ON public.sales_goals USING btree (salesperson_id, month);
-CREATE INDEX IF NOT EXISTS idx_sales_lost_to_competitor_id ON public.sales USING btree (lost_to_competitor_id);
-CREATE INDEX IF NOT EXISTS idx_sales_markup_pct ON public.sales USING btree (markup_pct);
-CREATE INDEX IF NOT EXISTS idx_sales_outbox_due ON public.sales_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_sales_pipeline_id ON public.sales USING btree (pipeline_id);
-CREATE INDEX IF NOT EXISTS idx_sales_product_id ON public.sales USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_sales_product_name_trgm ON public.sales USING gin (product_name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_sales_salesperson_status ON public.sales USING btree (salesperson_id, status);
-CREATE INDEX IF NOT EXISTS idx_sales_sdr_id ON public.sales USING btree (sdr_id);
-CREATE INDEX IF NOT EXISTS idx_sales_source ON public.sales USING btree (source);
-CREATE INDEX IF NOT EXISTS idx_sales_sp_created_status ON public.sales USING btree (salesperson_id, created_at, status);
-CREATE INDEX IF NOT EXISTS idx_sales_status ON public.sales USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_sales_status_created_at ON public.sales USING btree (status, created_at);
-CREATE INDEX IF NOT EXISTS idx_sales_status_created_at_desc ON public.sales USING btree (status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_sales_status_is_first_sale ON public.sales USING btree (status, is_first_sale);
-CREATE INDEX IF NOT EXISTS idx_sales_territories_current_owner_id ON public.sales_territories USING btree (current_owner_id);
-CREATE INDEX IF NOT EXISTS idx_sales_territory_id ON public.sales USING btree (territory_id);
-CREATE INDEX IF NOT EXISTS idx_salespeople_active_role ON public.salespeople USING btree (is_active, role);
-CREATE INDEX IF NOT EXISTS idx_salespeople_auth_user_id ON public.salespeople USING btree (auth_user_id);
-CREATE INDEX IF NOT EXISTS idx_salespeople_lower_email ON public.salespeople USING btree (lower(email)) WHERE (email IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_salespeople_role ON public.salespeople USING btree (role);
-CREATE INDEX IF NOT EXISTS idx_salespeople_squad_id ON public.salespeople USING btree (squad_id);
-CREATE INDEX IF NOT EXISTS idx_salesperson_badges_salesperson_id ON public.salesperson_badges USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_salesperson_commission_configs_salesperson_id ON public.salesperson_commission_configs USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_salesperson_custom_field_values_salesperson_id ON public.salesperson_custom_field_values USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_salesperson_leagues_salesperson_id ON public.salesperson_leagues USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_saved_filters_default ON public.saved_filters USING btree (user_id, entity_type, is_default) WHERE (is_default = true);
-CREATE INDEX IF NOT EXISTS idx_saved_filters_entity_type ON public.saved_filters USING btree (entity_type);
-CREATE INDEX IF NOT EXISTS idx_saved_filters_user_id ON public.saved_filters USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_sca_avg_overall ON public.salesperson_coaching_aggregates USING btree (avg_overall DESC);
-CREATE INDEX IF NOT EXISTS idx_sca_salesperson ON public.salesperson_coaching_aggregates USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_sched_reports_created_by ON public.scheduled_reports USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_sched_reports_next_run ON public.scheduled_reports USING btree (next_run_at) WHERE (enabled = true);
-CREATE INDEX IF NOT EXISTS idx_sched_runs_schedule ON public.scheduled_report_runs USING btree (schedule_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_scheduled_reports_report_id ON public.scheduled_reports USING btree (report_id);
-CREATE INDEX IF NOT EXISTS idx_scheduled_sends_owner ON public.scheduled_sends USING btree (owner_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_scheduled_sends_pending ON public.scheduled_sends USING btree (status, scheduled_for) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_scheduled_sends_retry ON public.scheduled_sends USING btree (status, next_retry_at) WHERE (status = 'failed'::text);
-CREATE INDEX IF NOT EXISTS idx_scheduled_sends_sale_id ON public.scheduled_sends USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_score_change_logs_api_token_id ON public.score_change_logs USING btree (api_token_id);
-CREATE INDEX IF NOT EXISTS idx_score_change_logs_salesperson_id ON public.score_change_logs USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_sdr_alert_configs_user_id ON public.sdr_alert_configs USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_sdr_alert_history_created_at ON public.sdr_alert_history USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_sdr_performance_settings_user_id ON public.sdr_performance_settings USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_sea_category ON public.sales_enablement_assets USING btree (category) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_sea_funnel_stage ON public.sales_enablement_assets USING btree (funnel_stage) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_security_alert_history_created ON public.security_alert_history USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_security_events_severity ON public.security_events USING btree (severity, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_security_events_type ON public.security_events USING btree (event_type);
-CREATE INDEX IF NOT EXISTS idx_security_events_type_created ON public.security_events USING btree (event_type, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_security_events_user_created ON public.security_events USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_semantic_index_content_hash ON public.semantic_index USING btree (entity_type, entity_id, content_hash);
-CREATE INDEX IF NOT EXISTS idx_semantic_index_embedding_hnsw ON public.semantic_index USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64');
-CREATE INDEX IF NOT EXISTS idx_semantic_index_entity ON public.semantic_index USING btree (entity_type, entity_id);
-CREATE INDEX IF NOT EXISTS idx_semantic_index_salesperson ON public.semantic_index USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_sentiment_timeline_recording ON public.call_sentiment_timeline USING btree (recording_id, start_sec);
-CREATE INDEX IF NOT EXISTS idx_seq_enrollments_contact ON public.sequence_enrollments USING btree (contact_id, contact_type);
-CREATE INDEX IF NOT EXISTS idx_seq_enrollments_runner ON public.sequence_enrollments USING btree (status, next_action_at) WHERE (status = 'active'::text);
-CREATE INDEX IF NOT EXISTS idx_seq_enrollments_seq ON public.sequence_enrollments USING btree (sequence_id);
-CREATE INDEX IF NOT EXISTS idx_sequence_step_assignments_enrollment_id ON public.sequence_step_assignments USING btree (enrollment_id);
-CREATE INDEX IF NOT EXISTS idx_sequence_step_executions_step_id ON public.sequence_step_executions USING btree (step_id);
-CREATE INDEX IF NOT EXISTS idx_sequence_step_executions_variant ON public.sequence_step_executions USING btree (variant_id);
-CREATE INDEX IF NOT EXISTS idx_sequence_step_variants_step ON public.sequence_step_variants USING btree (step_id);
-CREATE INDEX IF NOT EXISTS idx_sequence_steps_seq ON public.sequence_steps USING btree (sequence_id, step_order);
-CREATE INDEX IF NOT EXISTS idx_sequences_enabled ON public.sequences USING btree (enabled) WHERE (enabled = true);
-CREATE INDEX IF NOT EXISTS idx_sequences_owner ON public.sequences USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_session_activity_user ON public.session_activity USING btree (user_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_session_activity_user_created ON public.session_activity USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_skill_assessments_assessed ON public.skill_assessments USING btree (last_assessed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_skill_assessments_score ON public.skill_assessments USING btree (score);
-CREATE INDEX IF NOT EXISTS idx_skill_assessments_skill ON public.skill_assessments USING btree (skill);
-CREATE INDEX IF NOT EXISTS idx_skill_assessments_sp ON public.skill_assessments USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_skill_tracks_created ON public.skill_development_tracks USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_skill_tracks_priority ON public.skill_development_tracks USING btree (priority);
-CREATE INDEX IF NOT EXISTS idx_skill_tracks_sp ON public.skill_development_tracks USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_sla_violations_detected ON public.sla_violations USING btree (detected_at DESC);
-CREATE INDEX IF NOT EXISTS idx_sla_violations_policy_id ON public.sla_violations USING btree (policy_id);
-CREATE INDEX IF NOT EXISTS idx_sla_violations_sale_id ON public.sla_violations USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_sla_violations_status ON public.sla_violations USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_slow_query_alerts_acknowledged_by_fk ON public.slow_query_alerts USING btree (acknowledged_by);
-CREATE INDEX IF NOT EXISTS idx_slow_query_alerts_last_detected ON public.slow_query_alerts USING btree (last_detected_at DESC);
-CREATE INDEX IF NOT EXISTS idx_sms_codes_user ON public.sms_verification_codes USING btree (user_id, expires_at);
-CREATE INDEX IF NOT EXISTS idx_sp_perf_telemetry_captured_at ON public.salesperson_performance_telemetry USING btree (captured_at);
-CREATE INDEX IF NOT EXISTS idx_sp_perf_telemetry_salesperson_captured ON public.salesperson_performance_telemetry USING btree (salesperson_id, captured_at DESC);
-CREATE INDEX IF NOT EXISTS idx_squad_members_squad_id ON public.squad_members USING btree (squad_id);
-CREATE INDEX IF NOT EXISTS idx_squad_members_user ON public.squad_members USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_ssa_step ON public.sequence_step_assignments USING btree (step_id);
-CREATE INDEX IF NOT EXISTS idx_ssa_variant ON public.sequence_step_assignments USING btree (variant_id);
-CREATE INDEX IF NOT EXISTS idx_stage_bottleneck_owner ON public.stage_bottleneck_insights USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_stage_bottleneck_severity ON public.stage_bottleneck_insights USING btree (severity);
-CREATE INDEX IF NOT EXISTS idx_stage_conversion_from ON public.stage_conversion_metrics USING btree (from_stage);
-CREATE INDEX IF NOT EXISTS idx_stage_conversion_owner ON public.stage_conversion_metrics USING btree (owner_id);
-CREATE INDEX IF NOT EXISTS idx_step_executions_enrollment ON public.sequence_step_executions USING btree (enrollment_id, executed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_stock_movements_created_at ON public.stock_movements USING btree (created_at);
-CREATE INDEX IF NOT EXISTS idx_stock_movements_product_id ON public.stock_movements USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_supplier_order_items_order_id ON public.supplier_order_items USING btree (order_id);
-CREATE INDEX IF NOT EXISTS idx_supplier_order_items_product_id ON public.supplier_order_items USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_supplier_orders_status ON public.supplier_orders USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_supplier_orders_supplier ON public.supplier_orders USING btree (supplier_id);
-CREATE INDEX IF NOT EXISTS idx_supplier_products_product ON public.supplier_products USING btree (product_id);
-CREATE INDEX IF NOT EXISTS idx_supplier_products_supplier ON public.supplier_products USING btree (supplier_id);
-CREATE INDEX IF NOT EXISTS idx_supplier_risk_assessments_supplier ON public.supplier_risk_assessments USING btree (supplier_id);
-CREATE INDEX IF NOT EXISTS idx_suppliers_active ON public.suppliers USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_suppliers_category ON public.suppliers USING btree (category);
-CREATE INDEX IF NOT EXISTS idx_suppliers_deleted_by_fk ON public.suppliers USING btree (deleted_by);
-CREATE INDEX IF NOT EXISTS idx_suppliers_is_active ON public.suppliers USING btree (is_active);
-CREATE INDEX IF NOT EXISTS idx_supply_outbox_due ON public.supply_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_supply_outbox_order ON public.supply_outbox USING btree (order_id);
-CREATE INDEX IF NOT EXISTS idx_support_tickets_account ON public.support_tickets USING btree (account_id);
-CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON public.support_tickets USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_svb_stage ON public.stage_velocity_baselines USING btree (stage);
-CREATE INDEX IF NOT EXISTS idx_task_assignments_assigned_to ON public.task_assignments USING btree (assigned_to);
-CREATE INDEX IF NOT EXISTS idx_task_assignments_catalog ON public.task_assignments USING btree (catalog_id);
-CREATE INDEX IF NOT EXISTS idx_task_assignments_parent_recurrence ON public.task_assignments USING btree (parent_recurrence_id);
-CREATE INDEX IF NOT EXISTS idx_task_assignments_squad ON public.task_assignments USING btree (squad_id);
-CREATE INDEX IF NOT EXISTS idx_task_assignments_status ON public.task_assignments USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_tasks_client_id ON public.tasks USING btree (client_id);
-CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON public.tasks USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_tasks_deleted_at ON public.tasks USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON public.tasks USING btree (due_date);
-CREATE INDEX IF NOT EXISTS idx_tasks_priority ON public.tasks USING btree (priority);
-CREATE INDEX IF NOT EXISTS idx_tasks_sale_id ON public.tasks USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_tasks_salesperson_created_at ON public.tasks USING btree (salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_tasks_salesperson_status ON public.tasks USING btree (salesperson_id, status, due_date);
-CREATE INDEX IF NOT EXISTS idx_tasks_salesperson_type ON public.tasks USING btree (salesperson_id, task_type);
-CREATE INDEX IF NOT EXISTS idx_tasks_source_insight_id ON public.tasks USING btree (source_insight_id);
-CREATE INDEX IF NOT EXISTS idx_tasks_status ON public.tasks USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_tasks_status_priority ON public.tasks USING btree (status, priority DESC);
-CREATE INDEX IF NOT EXISTS idx_team_closers_closer_id ON public.team_closers USING btree (closer_id);
-CREATE INDEX IF NOT EXISTS idx_team_closers_team_id ON public.team_closers USING btree (team_id);
-CREATE INDEX IF NOT EXISTS idx_team_custom_fields_team_id ON public.team_custom_fields USING btree (team_id);
-CREATE INDEX IF NOT EXISTS idx_teams_active ON public.teams USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_teams_deleted_by_fk ON public.teams USING btree (deleted_by);
-CREATE INDEX IF NOT EXISTS idx_teams_sdr_id ON public.teams USING btree (sdr_id);
-CREATE INDEX IF NOT EXISTS idx_territories_current_owner_id ON public.territories USING btree (current_owner_id);
-CREATE INDEX IF NOT EXISTS idx_territory_history_salesperson_id ON public.territory_history USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_territory_history_territory_id ON public.territory_history USING btree (territory_id);
-CREATE INDEX IF NOT EXISTS idx_tournament_matches_player1_id ON public.tournament_matches USING btree (player1_id);
-CREATE INDEX IF NOT EXISTS idx_tournament_matches_player2_id ON public.tournament_matches USING btree (player2_id);
-CREATE INDEX IF NOT EXISTS idx_tournament_matches_tournament_id ON public.tournament_matches USING btree (tournament_id);
-CREATE INDEX IF NOT EXISTS idx_tournament_matches_winner_id ON public.tournament_matches USING btree (winner_id);
-CREATE INDEX IF NOT EXISTS idx_tournament_participants_tournament_id ON public.tournament_participants USING btree (tournament_id);
-CREATE INDEX IF NOT EXISTS idx_tournaments_created_by ON public.tournaments USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_twilio_call_sessions_queue_item_id ON public.twilio_call_sessions USING btree (queue_item_id);
-CREATE INDEX IF NOT EXISTS idx_twilio_sessions_call_sid ON public.twilio_call_sessions USING btree (call_sid);
-CREATE INDEX IF NOT EXISTS idx_twilio_sessions_owner_created ON public.twilio_call_sessions USING btree (owner_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_twilio_sessions_sale ON public.twilio_call_sessions USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_user_2fa_enabled ON public.user_2fa USING btree (enabled);
-CREATE INDEX IF NOT EXISTS idx_user_2fa_user_id ON public.user_2fa USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_user_app_settings_user_key ON public.user_app_settings USING btree (user_id, key);
-CREATE INDEX IF NOT EXISTS idx_user_roles_user_id ON public.user_roles USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_v4_callback_alerts_fired_at ON public.v4_callback_alerts USING btree (fired_at DESC);
-CREATE INDEX IF NOT EXISTS idx_v4_dlq_external_quote ON public.v4_callback_dead_letters USING btree (external_quote_id);
-CREATE INDEX IF NOT EXISTS idx_v4_dlq_pending ON public.v4_callback_dead_letters USING btree (next_retry_at) WHERE (resolved_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_versions_date ON public.entity_versions USING btree (changed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_versions_entity ON public.entity_versions USING btree (entity_type, entity_id);
-CREATE INDEX IF NOT EXISTS idx_victory_feed_created ON public.victory_feed USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_victory_feed_salesperson_id ON public.victory_feed USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_web_vitals_created_at ON public.web_vitals_samples USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_web_vitals_route_metric_created ON public.web_vitals_samples USING btree (route, metric, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_web_vitals_user_created ON public.web_vitals_samples USING btree (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webauthn_challenges_expires ON public.webauthn_challenges USING btree (expires_at);
-CREATE INDEX IF NOT EXISTS idx_webauthn_challenges_user_id ON public.webauthn_challenges USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_webauthn_credentials_credential_id ON public.webauthn_credentials USING btree (credential_id);
-CREATE INDEX IF NOT EXISTS idx_webauthn_credentials_user_id ON public.webauthn_credentials USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_webhook_allowed_domains_created_by ON public.webhook_allowed_domains USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_webhook_dedupe_source_received ON public.webhook_inbound_dedupe USING btree (source, received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_created_at ON public.webhook_deliveries USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_reenvio_pendente ON public.webhook_deliveries USING btree (next_retry_at) WHERE ((success = false) AND (retry_exhausted = false) AND (next_retry_at IS NOT NULL));
-CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_webhook_id ON public.webhook_deliveries USING btree (webhook_id);
-CREATE INDEX IF NOT EXISTS idx_webhook_dispatch_rate_sub_ts ON public.webhook_dispatch_rate USING btree (subscription_id, dispatched_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_events_retry ON public.webhook_events USING btree (next_retry_at) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_webhook_events_status ON public.webhook_events USING btree (status) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_webhook_events_webhook_id ON public.webhook_events USING btree (webhook_id);
-CREATE INDEX IF NOT EXISTS idx_webhook_inbound_dedupe_received_at ON public.webhook_inbound_dedupe USING btree (received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_inbound_log_correlation_key ON public.webhook_inbound_log USING btree (correlation_key) WHERE (correlation_key IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_webhook_inbound_log_received_at ON public.webhook_inbound_log USING btree (received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_inbound_log_source_outcome_time ON public.webhook_inbound_log USING btree (source, outcome, received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_inbound_log_source_received ON public.webhook_inbound_log USING btree (source, received_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_logs_created_at ON public.webhook_logs USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_webhook_logs_status ON public.webhook_logs USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_webhook_logs_webhook_id ON public.webhook_logs USING btree (webhook_id);
-CREATE INDEX IF NOT EXISTS idx_webhook_outbox_due ON public.webhook_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_webhook_outbox_origem ON public.webhook_outbox USING btree (source_table, source_id);
-CREATE INDEX IF NOT EXISTS idx_webhooks_created_by ON public.webhooks USING btree (created_by);
-CREATE INDEX IF NOT EXISTS idx_webhooks_enabled ON public.webhooks USING btree (enabled);
-CREATE INDEX IF NOT EXISTS idx_website_visitor_logs_consent_record_id ON public.website_visitor_logs USING btree (consent_record_id);
-CREATE INDEX IF NOT EXISTS idx_website_visitor_logs_domain_identified ON public.website_visitor_logs USING btree (domain, identified_at DESC);
-CREATE INDEX IF NOT EXISTS idx_website_visitor_logs_retention ON public.website_visitor_logs USING btree (retention_expires_at) WHERE (consent_record_id IS NULL);
-CREATE INDEX IF NOT EXISTS idx_weekly_challenges_active ON public.weekly_challenges USING btree (is_active, start_date, end_date);
-CREATE INDEX IF NOT EXISTS idx_weekly_matchups_salesperson_a_id ON public.weekly_matchups USING btree (salesperson_a_id);
-CREATE INDEX IF NOT EXISTS idx_weekly_matchups_salesperson_b_id ON public.weekly_matchups USING btree (salesperson_b_id);
-CREATE INDEX IF NOT EXISTS idx_weekly_matchups_winner_id ON public.weekly_matchups USING btree (winner_id);
-CREATE INDEX IF NOT EXISTS idx_wf_exec_status ON public.workflow_executions USING btree (status);
-CREATE INDEX IF NOT EXISTS idx_wf_exec_workflow ON public.workflow_executions USING btree (workflow_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_audit_created ON public.winloss_webhook_replay_audit USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_audit_dead_letter ON public.winloss_webhook_replay_audit USING btree (dead_letter_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_audit_delivery ON public.winloss_webhook_replay_audit USING btree (delivery_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_audit_request ON public.winloss_webhook_replay_audit USING btree (request_id);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_inv_actor ON public.winloss_webhook_replay_invocations USING btree (actor_user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_inv_created ON public.winloss_webhook_replay_invocations USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wh_replay_inv_request ON public.winloss_webhook_replay_invocations USING btree (request_id);
-CREATE INDEX IF NOT EXISTS idx_whatsapp_conversations_sale_id ON public.whatsapp_conversations USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_whatsapp_conversations_sender_id ON public.whatsapp_conversations USING btree (sender_id);
-CREATE INDEX IF NOT EXISTS idx_win_calibration_buckets_stage_segment ON public.win_calibration_buckets USING btree (stage, segment);
-CREATE INDEX IF NOT EXISTS idx_winloss_alert_settings_updated_by ON public.winloss_alert_settings USING btree (updated_by);
-CREATE INDEX IF NOT EXISTS idx_winloss_dlq_status_created ON public.winloss_webhook_dead_letters USING btree (status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_dlq_subscription ON public.winloss_webhook_dead_letters USING btree (subscription_id);
-CREATE INDEX IF NOT EXISTS idx_winloss_outbox_due ON public.winloss_webhook_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text);
-CREATE INDEX IF NOT EXISTS idx_winloss_outbox_sale ON public.winloss_webhook_outbox USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_active ON public.winloss_webhook_subscriptions USING btree (active) WHERE (active = true);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_alerts_fired_at ON public.winloss_webhook_alerts USING btree (fired_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_alerts_request_id ON public.winloss_webhook_alerts USING btree (request_id);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_alerts_sub ON public.winloss_webhook_alerts USING btree (subscription_id, fired_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_alerts_sub_kind_fired ON public.winloss_webhook_alerts USING btree (subscription_id, kind, fired_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_deliveries_event ON public.winloss_webhook_deliveries USING btree (event, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_deliveries_request_id ON public.winloss_webhook_deliveries USING btree (request_id) WHERE (request_id IS NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_deliveries_sub ON public.winloss_webhook_deliveries USING btree (subscription_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_dispatch_metrics_event_created ON public.winloss_webhook_dispatch_metrics USING btree (event, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_dispatch_metrics_metric_created ON public.winloss_webhook_dispatch_metrics USING btree (metric, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_winloss_webhook_dlq_last_replay_request_id ON public.winloss_webhook_dead_letters USING btree (last_replay_request_id);
-CREATE INDEX IF NOT EXISTS idx_wl_insight_comments_insight ON public.win_loss_insight_comments USING btree (insight_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wla_analyzed_at ON public.win_loss_analyses USING btree (analyzed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wla_competitor ON public.win_loss_analyses USING btree (competitor);
-CREATE INDEX IF NOT EXISTS idx_wla_outcome ON public.win_loss_analyses USING btree (outcome);
-CREATE INDEX IF NOT EXISTS idx_wla_outcome_segment ON public.win_loss_analyses USING btree (outcome, segment);
-CREATE INDEX IF NOT EXISTS idx_wla_segment ON public.win_loss_analyses USING btree (segment);
-CREATE INDEX IF NOT EXISTS idx_wli_created ON public.win_loss_insights USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wli_severity ON public.win_loss_insights USING btree (severity);
-CREATE INDEX IF NOT EXISTS idx_wlp_freq ON public.win_loss_patterns USING btree (frequency DESC);
-CREATE INDEX IF NOT EXISTS idx_wlp_pattern_type ON public.win_loss_patterns USING btree (pattern_type, frequency DESC);
-CREATE INDEX IF NOT EXISTS idx_wlp_type ON public.win_loss_patterns USING btree (pattern_type);
-CREATE INDEX IF NOT EXISTS idx_workflow_rules_salesperson_id ON public.workflow_rules USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS idx_workflows_active ON public.workflows USING btree (is_active) WHERE (is_active = true);
-CREATE INDEX IF NOT EXISTS idx_workflows_trigger ON public.workflows USING btree (trigger_type);
-CREATE INDEX IF NOT EXISTS idx_wpc_calculated_at ON public.win_probability_calibrations USING btree (calculated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_wpc_scope_stage ON public.win_probability_calibrations USING btree (scope, scope_value, stage);
-CREATE INDEX IF NOT EXISTS idx_wpdc_flag ON public.win_probability_deal_calibrations USING btree (flag);
-CREATE INDEX IF NOT EXISTS idx_wpdc_sale ON public.win_probability_deal_calibrations USING btree (sale_id);
-CREATE INDEX IF NOT EXISTS idx_wpdc_stage_segment ON public.win_probability_deal_calibrations USING btree (stage, segment);
-CREATE INDEX IF NOT EXISTS idx_xp_adjustments_created ON public.xp_adjustments USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_xp_adjustments_related_assignment_id ON public.xp_adjustments USING btree (related_assignment_id);
-CREATE INDEX IF NOT EXISTS idx_xp_adjustments_user ON public.xp_adjustments USING btree (user_id);
-CREATE INDEX IF NOT EXISTS idx_xp_history_salesperson_id ON public.xp_history USING btree (salesperson_id);
-CREATE INDEX IF NOT EXISTS race_events_season_salesperson_idx ON public.race_events USING btree (season_id, salesperson_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
-CREATE INDEX IF NOT EXISTS webhook_inbound_log_outcome_idx ON public.webhook_inbound_log USING btree (outcome, received_at DESC);
-CREATE UNIQUE INDEX IF NOT EXISTS account_plans_account_id_key ON public.account_plans USING btree (account_id);
-CREATE UNIQUE INDEX IF NOT EXISTS accounts_name_lower_uniq ON public.accounts USING btree (lower(name));
-CREATE UNIQUE INDEX IF NOT EXISTS call_recordings_uniq_sp_audio ON public.call_recordings USING btree (salesperson_id, audio_url) WHERE (audio_url IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS coaching_opportunities_unique_per_day ON public.coaching_opportunities USING btree (salesperson_id, metric_key, (((detected_at AT TIME ZONE 'UTC'::text))::date));
-CREATE UNIQUE INDEX IF NOT EXISTS idx_call_insights_recording ON public.call_insights USING btree (recording_id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_deal_stakeholders_unique_name ON public.deal_stakeholders USING btree (sale_id, lower(name));
-CREATE UNIQUE INDEX IF NOT EXISTS idx_race_team_members_car_per_season ON public.race_team_members USING btree (car_id, team_id);
-CREATE UNIQUE INDEX IF NOT EXISTS mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
-CREATE UNIQUE INDEX IF NOT EXISTS prize_wheel_spins_salesperson_request_id_key ON public.prize_wheel_spins USING btree (salesperson_id, request_id) WHERE (request_id IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS race_events_sale_dedup_idx ON public.race_events USING btree (season_id, salesperson_id, event_type, ((metadata ->> 'sale_id'::text)), COALESCE((metadata ->> 'dedup_key'::text), ''::text)) WHERE ((metadata ->> 'sale_id'::text) IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS race_powerups_source_sale_dedup_idx ON public.race_powerups USING btree (season_id, salesperson_id, powerup_type, ((effect_data ->> 'source_sale_id'::text))) WHERE ((effect_data ->> 'source_sale_id'::text) IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS race_seasons_one_active_per_role ON public.race_seasons USING btree (role_type) WHERE (status = 'active'::text);
-CREATE UNIQUE INDEX IF NOT EXISTS revenue_forecasts_unique ON public.revenue_forecasts USING btree (COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid), period_type, period_start);
-CREATE UNIQUE INDEX IF NOT EXISTS slow_query_alerts_active_uk ON public.slow_query_alerts USING btree (query_hash) WHERE (acknowledged_at IS NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS stage_bottleneck_insights_unique ON public.stage_bottleneck_insights USING btree (stage, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid));
-CREATE UNIQUE INDEX IF NOT EXISTS stage_conversion_metrics_unique ON public.stage_conversion_metrics USING btree (from_stage, to_stage, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid), period_start);
-CREATE UNIQUE INDEX IF NOT EXISTS uniq_quote_approval_evidence_message ON public.quote_client_approval_evidence USING btree (quote_id, message_id) WHERE (message_id IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS uniq_quote_approval_evidence_sha ON public.quote_client_approval_evidence USING btree (quote_id, file_sha256) WHERE (file_sha256 IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS uniq_support_tickets_source_external ON public.support_tickets USING btree (source, external_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uniq_svb_stage_owner ON public.stage_velocity_baselines USING btree (stage, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid));
-CREATE UNIQUE INDEX IF NOT EXISTS uniq_webhook_outbox_evento_unico ON public.webhook_outbox USING btree (source_table, source_id, event) WHERE ((event <> 'deal.updated'::text) AND (event <> 'deal.stage_changed'::text));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_campaign_health_alerts_dedupe_bucket ON public.campaign_health_alerts USING btree (job_id, alert_type, dedupe_bucket) WHERE (dedupe_bucket IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_email_opt_outs_email ON public.email_opt_outs USING btree (lower(email));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_inbound_reply_events_provider_message_id ON public.inbound_reply_events USING btree (provider, message_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_pab_salesperson_date ON public.personal_assistant_briefings USING btree (salesperson_id, briefing_date);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_sla_violations_abertas ON public.sla_violations USING btree (sale_id, stage) WHERE (resolved_at IS NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_wlp_type_label ON public.win_loss_patterns USING btree (pattern_type, label);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_clients_email ON public.clients USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS ux_clients_phone ON public.clients USING btree (phone) WHERE ((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS ux_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_quote_id ON public.orders USING btree (quote_id) WHERE (quote_id IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_quotes_external_quote_id ON public.quotes USING btree (external_quote_id) WHERE (external_quote_id IS NOT NULL);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_quotes_quote_number_ativo ON public.quotes USING btree (quote_number) WHERE ((quote_number IS NOT NULL) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS ux_sales_source_external_deal ON public.sales USING btree (source, external_deal_id);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_suppliers_cnpj_ativo ON public.suppliers USING btree (cnpj) WHERE ((cnpj IS NOT NULL) AND (cnpj <> ''::text) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS ux_suppliers_email_ativo ON public.suppliers USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (email <> ''::text) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS ux_teams_name_ativo ON public.teams USING btree (name) WHERE ((name IS NOT NULL) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_allowed_domains_pattern ON public.webhook_allowed_domains USING btree (pattern);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
-
--- ==========================================================
--- 8. FUNCOES (466)
-=======
 -- 7. VIEWS (38)
 -- ==========================================================
 CREATE OR REPLACE VIEW public.activities_active AS
@@ -9340,7 +8384,6 @@ CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedu
 
 -- ==========================================================
 -- 8. FUNCOES (537)
->>>>>>> origin/main
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -10151,8 +9194,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION private.fn_alerta_comissao_sem_compra(p_comissao_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -10254,7 +9295,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid, p_category text DEFAULT NULL::text, p_amount numeric DEFAULT 0, p_month date DEFAULT NULL::date)
  RETURNS TABLE(rule_id uuid, percentage numeric)
  LANGUAGE sql
@@ -10295,8 +9335,6 @@ AS $function$
   SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer DEFAULT 15, p_agora timestamp with time zone DEFAULT now())
  RETURNS TABLE(firmadas integer, alertadas integer, travadas integer)
  LANGUAGE plpgsql
@@ -10515,7 +9553,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION private.guard_activity_soft_delete()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -13732,8 +12769,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.auto_enroll_quote_cadence()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -13839,7 +12874,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.auto_pause_enrollment(_enrollment_id uuid, _reason text)
  RETURNS void
  LANGUAGE plpgsql
@@ -15249,8 +14283,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text DEFAULT 'departamento_pessoal'::text)
  RETURNS integer
  LANGUAGE plpgsql
@@ -15280,7 +14312,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.canonical_phone_key(p_phone text)
  RETURNS text
  LANGUAGE sql
@@ -16190,8 +15221,6 @@ AS $function$
   GROUP BY category, severity, status
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.comercial_alcada_definir(p_percentual numeric, p_salesperson_id uuid DEFAULT NULL::uuid, p_vigencia_inicio date DEFAULT CURRENT_DATE, p_vigencia_fim date DEFAULT NULL::date, p_motivo text DEFAULT NULL::text)
  RETURNS comercial_alcada_desconto
  LANGUAGE plpgsql
@@ -16934,7 +15963,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.complete_agent_run(_run_id uuid, _result jsonb, _status text DEFAULT 'completed'::text, _error text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
@@ -18551,11 +17579,6 @@ BEGIN
       USING ERRCODE = 'P0002';
   END IF;
 
-<<<<<<< HEAD
-  -- Do navegador (auth.uid() presente): mesma regra da policy de UPDATE de
-  -- quotes. Gatilho de serviço (sem usuário) passa.
-=======
->>>>>>> origin/main
   IF auth.uid() IS NOT NULL
      AND NOT public.is_admin_or_manager(auth.uid())
      AND NOT EXISTS (
@@ -18586,14 +17609,6 @@ BEGIN
   )
   RETURNING id INTO v_enrollment_id;
 
-<<<<<<< HEAD
-  -- Passo em dia: dia 1 = hoje (convenção de sempre). Passo em horas úteis:
-  -- data provisória de hoje e scheduled_at NULL até a edge agendar.
-  INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date)
-  SELECT v_enrollment_id,
-         cs.id,
-         CASE WHEN cs.offset_hours IS NULL THEN v_hoje + (cs.day_number - 1) ELSE v_hoje END
-=======
   -- Data provisoria de hoje (a tela mostra algo) e scheduled_at NULL: o motor
   -- calcula o instante real em horas/dias uteis antes do primeiro toque.
   INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date, scheduled_at)
@@ -18601,7 +17616,6 @@ BEGIN
          cs.id,
          v_hoje,
          NULL
->>>>>>> origin/main
   FROM public.cadence_steps cs
   WHERE cs.cadence_id = _cadence_id
     AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))
@@ -20749,8 +19763,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.frete_politica_avaliar(_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -20891,7 +19903,6 @@ AS $function$
   SELECT public.frete_politica_avaliar(_fatos, NULL, false);
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.generate_api_token()
  RETURNS text
  LANGUAGE plpgsql
@@ -24152,8 +23163,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -24192,7 +23201,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.pick_step_variant(_step_id uuid)
  RETURNS TABLE(variant_id uuid, label text, subject text, body text)
  LANGUAGE plpgsql
@@ -24217,8 +23225,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.pode_aprovar_comercial()
  RETURNS boolean
  LANGUAGE sql
@@ -24256,7 +23262,6 @@ AS $function$
   ), false);
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer)
  RETURNS bigint
  LANGUAGE plpgsql
@@ -24306,8 +23311,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.prazo_politica_avaliar(_fatos jsonb, _referencia_id uuid DEFAULT NULL::uuid, _gravar boolean DEFAULT true)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -24502,7 +23505,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.process_audit_log()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27545,8 +26547,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.tg_estorno_comissao_no_cancelamento()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27724,7 +26724,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.tg_order_items_sku_gifts()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27771,8 +26770,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.tg_provisao_comissao_na_formalizacao()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27795,7 +26792,6 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.tg_quote_approval_evidence_before_insert()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27964,8 +26960,6 @@ BEGIN
 END;
 $function$;
 
-<<<<<<< HEAD
-=======
 CREATE OR REPLACE FUNCTION public.tg_supply_outbox_personalizacao()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -28009,7 +27003,6 @@ BEGIN
 END;
 $function$;
 
->>>>>>> origin/main
 CREATE OR REPLACE FUNCTION public.tg_supply_outbox_produto_sku()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -29903,1027 +28896,7 @@ $function$;
 
 
 -- ==========================================================
-<<<<<<< HEAD
--- 9. VIEWS (37)
--- ==========================================================
-CREATE OR REPLACE VIEW public.activities_active AS
- SELECT id,
-    sale_id,
-    salesperson_id,
-    activity_type,
-    outcome,
-    notes,
-    duration_minutes,
-    contact_name,
-    created_at,
-    client_id,
-    lead_status,
-    mql_qualified_at,
-    qualification_score,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM activities
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.bi_abc_janelas AS
- WITH ganhas AS (
-         SELECT s.amount,
-            COALESCE((s.client_id)::text,
-                CASE
-                    WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name)
-                    ELSE NULL::text
-                END) AS cliente_key,
-            s.client_name,
-            s.created_at
-           FROM sales s
-          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-        ), janelas AS (
-         SELECT 'recente'::text AS janela,
-            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio,
-            (max(ganhas.created_at) + '00:00:00.001'::interval) AS fim
-           FROM ganhas
-         HAVING (max(ganhas.created_at) IS NOT NULL)
-        UNION ALL
-         SELECT 'anterior'::text AS text,
-            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '730 days'::interval),
-            ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval)
-           FROM ganhas
-         HAVING (max(ganhas.created_at) IS NOT NULL)
-        )
- SELECT j.janela,
-    g.cliente_key AS rotulo,
-    sum(COALESCE(g.amount, (0)::numeric)) AS receita,
-    count(*) AS vendas,
-    max(g.created_at) AS ultima_venda,
-    min(j.fim) FILTER (WHERE (j.janela = 'recente'::text)) AS ancora
-   FROM (janelas j
-     JOIN ganhas g ON (((g.created_at >= j.inicio) AND (g.created_at < j.fim))))
-  WHERE (g.cliente_key IS NOT NULL)
-  GROUP BY j.janela, g.cliente_key;;
-
-CREATE OR REPLACE VIEW public.bi_abc_vendas AS
- WITH ganhas AS (
-         SELECT s.amount,
-            s.product_name,
-            COALESCE((s.client_id)::text,
-                CASE
-                    WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name)
-                    ELSE NULL::text
-                END) AS cliente_key,
-            s.client_name,
-            s.created_at
-           FROM sales s
-          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-        )
- SELECT 'produto'::text AS eixo,
-    ganhas.product_name AS rotulo,
-    sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita,
-    count(*) AS vendas,
-    max(ganhas.created_at) AS ultima_venda
-   FROM ganhas
-  WHERE (ganhas.product_name IS NOT NULL)
-  GROUP BY ganhas.product_name
-UNION ALL
- SELECT 'cliente'::text AS eixo,
-    ganhas.cliente_key AS rotulo,
-    sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita,
-    count(*) AS vendas,
-    max(ganhas.created_at) AS ultima_venda
-   FROM ganhas
-  WHERE (ganhas.cliente_key IS NOT NULL)
-  GROUP BY ganhas.cliente_key;;
-
-CREATE OR REPLACE VIEW public.call_sentiment_summary AS
- SELECT recording_id,
-    count(*) AS segments_count,
-    (avg(score))::numeric(4,3) AS avg_score,
-    (avg(score) FILTER (WHERE (speaker = 'salesperson'::text)))::numeric(4,3) AS avg_score_salesperson,
-    (avg(score) FILTER (WHERE (speaker = 'client'::text)))::numeric(4,3) AS avg_score_client,
-    count(*) FILTER (WHERE (sentiment = ANY (ARRAY['positive'::text, 'very_positive'::text]))) AS positive_count,
-    count(*) FILTER (WHERE (sentiment = ANY (ARRAY['negative'::text, 'very_negative'::text]))) AS negative_count
-   FROM call_sentiment_timeline
-  GROUP BY recording_id;;
-
-CREATE OR REPLACE VIEW public.client_purchase_seasonality AS
- SELECT c.id AS client_id,
-    c.name AS client_name,
-    (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS month_of_year,
-    (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)))::integer AS day_of_week,
-    (count(*))::integer AS deal_count,
-    COALESCE(avg(s.amount), (0)::numeric) AS avg_revenue,
-    COALESCE(sum(s.amount), (0)::numeric) AS total_revenue
-   FROM (sales s
-     JOIN clients c ON ((c.name = s.client_name)))
-  WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-  GROUP BY c.id, c.name, (EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))), (EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text)));;
-
-CREATE OR REPLACE VIEW public.clients_active AS
- SELECT id,
-    name,
-    email,
-    phone,
-    company,
-    total_value,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason,
-    lat,
-    lng,
-    user_id,
-    last_interaction_at,
-    lead_source,
-    email_verified,
-    phone_verified,
-    last_enrichment_id,
-    is_activated,
-    activated_at,
-    ramo_atividade
-   FROM clients
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.coaching_impact_metrics AS
- WITH base AS (
-         SELECT cs.id AS session_id,
-            cs.salesperson_id,
-            cs.coach_id,
-            cs.completed_at,
-            cs.focus_skills,
-            cs.outcome_rating
-           FROM coaching_sessions cs
-          WHERE ((cs.status = 'completed'::text) AND (cs.completed_at IS NOT NULL) AND (cs.salesperson_id IS NOT NULL))
-        ), score_pre AS (
-         SELECT b_1.session_id,
-            avg(s.overall_score) AS pre_avg_overall
-           FROM (base b_1
-             LEFT JOIN call_coaching_scorecards s ON (((s.salesperson_id = b_1.salesperson_id) AND (s.calculated_at >= (b_1.completed_at - '30 days'::interval)) AND (s.calculated_at < b_1.completed_at))))
-          GROUP BY b_1.session_id
-        ), score_post AS (
-         SELECT b_1.session_id,
-            avg(s.overall_score) AS post_avg_overall
-           FROM (base b_1
-             LEFT JOIN call_coaching_scorecards s ON (((s.salesperson_id = b_1.salesperson_id) AND (s.calculated_at > b_1.completed_at) AND (s.calculated_at <= (b_1.completed_at + '30 days'::interval)))))
-          GROUP BY b_1.session_id
-        ), sales_pre AS (
-         SELECT b_1.session_id,
-            ((count(*) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)))::numeric / (NULLIF(count(*), 0))::numeric) AS pre_conversion,
-            avg(sa.amount) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)) AS pre_ticket
-           FROM (base b_1
-             LEFT JOIN sales sa ON (((sa.salesperson_id = b_1.salesperson_id) AND (sa.created_at >= (b_1.completed_at - '30 days'::interval)) AND (sa.created_at < b_1.completed_at))))
-          GROUP BY b_1.session_id
-        ), sales_post AS (
-         SELECT b_1.session_id,
-            ((count(*) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)))::numeric / (NULLIF(count(*), 0))::numeric) AS post_conversion,
-            avg(sa.amount) FILTER (WHERE (sa.deal_status = 'completed'::deal_status)) AS post_ticket
-           FROM (base b_1
-             LEFT JOIN sales sa ON (((sa.salesperson_id = b_1.salesperson_id) AND (sa.created_at > b_1.completed_at) AND (sa.created_at <= (b_1.completed_at + '30 days'::interval)))))
-          GROUP BY b_1.session_id
-        )
- SELECT b.session_id,
-    b.salesperson_id,
-    b.coach_id,
-    b.completed_at,
-    b.focus_skills,
-    b.outcome_rating,
-    COALESCE(sp.pre_avg_overall, (0)::numeric) AS pre_avg_overall,
-    COALESCE(spo.post_avg_overall, (0)::numeric) AS post_avg_overall,
-        CASE
-            WHEN (COALESCE(sp.pre_avg_overall, (0)::numeric) = (0)::numeric) THEN (0)::numeric
-            ELSE (((COALESCE(spo.post_avg_overall, (0)::numeric) - sp.pre_avg_overall) / sp.pre_avg_overall) * (100)::numeric)
-        END AS delta_overall,
-    COALESCE(sap.pre_conversion, (0)::numeric) AS pre_conversion,
-    COALESCE(sapo.post_conversion, (0)::numeric) AS post_conversion,
-        CASE
-            WHEN (COALESCE(sap.pre_conversion, (0)::numeric) = (0)::numeric) THEN (0)::numeric
-            ELSE (((COALESCE(sapo.post_conversion, (0)::numeric) - sap.pre_conversion) / sap.pre_conversion) * (100)::numeric)
-        END AS delta_conversion,
-    COALESCE(sap.pre_ticket, (0)::numeric) AS pre_ticket,
-    COALESCE(sapo.post_ticket, (0)::numeric) AS post_ticket,
-        CASE
-            WHEN (COALESCE(sap.pre_ticket, (0)::numeric) = (0)::numeric) THEN (0)::numeric
-            ELSE (((COALESCE(sapo.post_ticket, (0)::numeric) - sap.pre_ticket) / sap.pre_ticket) * (100)::numeric)
-        END AS delta_ticket
-   FROM ((((base b
-     LEFT JOIN score_pre sp ON ((sp.session_id = b.session_id)))
-     LEFT JOIN score_post spo ON ((spo.session_id = b.session_id)))
-     LEFT JOIN sales_pre sap ON ((sap.session_id = b.session_id)))
-     LEFT JOIN sales_post sapo ON ((sapo.session_id = b.session_id)));;
-
-CREATE OR REPLACE VIEW public.competitive_ranking AS
- SELECT id,
-    name,
-    avatar_url,
-    role,
-    total_sales,
-    deals_count,
-    leads_count,
-    rank
-   FROM mv_competitive_ranking;;
-
-CREATE OR REPLACE VIEW public.contact_best_send_window AS
- SELECT contact_id,
-    contact_type,
-    hour_of_day,
-    day_of_week,
-    opens,
-    clicks,
-    replies,
-    score,
-    rank
-   FROM ( SELECT p.id,
-            p.contact_id,
-            p.contact_type,
-            p.hour_of_day,
-            p.day_of_week,
-            p.opens,
-            p.clicks,
-            p.replies,
-            p.score,
-            p.updated_at,
-            row_number() OVER (PARTITION BY p.contact_id, p.contact_type ORDER BY p.score DESC, p.updated_at DESC) AS rank
-           FROM contact_send_time_profile p
-          WHERE (p.score > (0)::numeric)) ranked
-  WHERE (rank <= 3);;
-
-CREATE OR REPLACE VIEW public.conversation_insights_summary AS
- SELECT analyzed_by AS user_id,
-    (count(*))::integer AS total_analyses,
-    (count(*) FILTER (WHERE (sentiment = 'positive'::text)))::integer AS positive_count,
-    (count(*) FILTER (WHERE (sentiment = 'negative'::text)))::integer AS negative_count,
-    (count(*) FILTER (WHERE (sentiment = 'neutral'::text)))::integer AS neutral_count,
-    (count(*) FILTER (WHERE (sentiment = 'mixed'::text)))::integer AS mixed_count,
-    (COALESCE(avg(COALESCE(array_length(buying_signals, 1), 0)), (0)::numeric))::numeric(10,2) AS avg_buying_signals,
-    (COALESCE(avg(COALESCE(array_length(risk_signals, 1), 0)), (0)::numeric))::numeric(10,2) AS avg_risk_signals,
-    (COALESCE(avg(jsonb_array_length(objections)), (0)::numeric))::numeric(10,2) AS avg_objections,
-    max(created_at) AS last_analysis_at
-   FROM conversation_analyses ca
-  GROUP BY analyzed_by;;
-
-CREATE OR REPLACE VIEW public.engagement_score_leaderboard AS
- SELECT id,
-    contact_id,
-    contact_type,
-    score,
-    tier,
-    total_opens,
-    total_clicks,
-    total_replies,
-    last_signal_at,
-    updated_at,
-        CASE
-            WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.client_name
-               FROM sales
-              WHERE (sales.id = ces.contact_id))
-            WHEN (contact_type = 'client'::text) THEN ( SELECT clients.name
-               FROM clients
-              WHERE (clients.id = ces.contact_id))
-            ELSE NULL::text
-        END AS contact_name,
-        CASE
-            WHEN (contact_type = 'lead'::text) THEN ( SELECT sales.salesperson_id
-               FROM sales
-              WHERE (sales.id = ces.contact_id))
-            WHEN (contact_type = 'client'::text) THEN ( SELECT client_portfolio.salesperson_id
-               FROM client_portfolio
-              WHERE (client_portfolio.client_id = ces.contact_id)
-             LIMIT 1)
-            ELSE NULL::uuid
-        END AS owner_salesperson_id
-   FROM contact_engagement_score ces
-  WHERE (last_signal_at >= (now() - '14 days'::interval));;
-
-CREATE OR REPLACE VIEW public.follow_up_audit_view AS
- SELECT al.id,
-    al.sale_id,
-    s.client_name AS lead_name,
-    al.user_id,
-    sp.name AS user_name,
-    al.action_type,
-    al.details,
-    al.status,
-    al.retry_count,
-    al.created_at
-   FROM ((follow_up_audit_logs al
-     LEFT JOIN sales s ON ((al.sale_id = s.id)))
-     LEFT JOIN salespeople sp ON ((al.user_id = sp.auth_user_id)));;
-
-CREATE OR REPLACE VIEW public.latest_briefing_view AS
- SELECT id,
-    briefing_date,
-    pulse_score,
-    headline,
-    narrative,
-    key_wins,
-    key_risks,
-    recommended_actions,
-    generated_by,
-    created_by,
-    created_at
-   FROM executive_briefings
-  ORDER BY briefing_date DESC, created_at DESC
- LIMIT 1;;
-
-CREATE OR REPLACE VIEW public.race_leaderboard_view AS
- WITH season_metrics AS (
-         SELECT rs.id AS season_id,
-            rs.role_type,
-            rs.start_date,
-            rs.end_date,
-            rs.goal_amount,
-            rc.id AS car_id,
-            rc.salesperson_id,
-            sp.name AS salesperson_name,
-            sp.avatar_url,
-            rc.car_number,
-            rc.primary_color,
-            rc.secondary_color,
-            rc.car_style,
-            rc.nickname,
-            COALESCE(sum(s.amount) FILTER (WHERE (s.deal_status = 'completed'::deal_status)), (0)::numeric) AS sales_value_raw,
-            (count(s.id) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS deals_count_raw,
-            (count(DISTINCT s.client_name) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS new_clients_raw,
-            ( SELECT (count(*))::numeric AS count
-                   FROM activities a
-                  WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL))) AS activities_raw,
-            ( SELECT (count(*))::numeric AS count
-                   FROM activities a
-                  WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL) AND (a.outcome = ANY (ARRAY['connected'::activity_outcome, 'qualified'::activity_outcome, 'scheduled'::activity_outcome, 'callback'::activity_outcome])))) AS conversations_raw
-           FROM (((race_seasons rs
-             CROSS JOIN race_cars rc)
-             JOIN salespeople sp ON ((sp.id = rc.salesperson_id)))
-             LEFT JOIN sales s ON (((s.salesperson_id = rc.salesperson_id) AND ((s.created_at)::date >= rs.start_date) AND ((s.created_at)::date <= rs.end_date))))
-          WHERE ((rs.status = 'active'::text) AND (((sp.role)::text = rs.role_type) OR ((sp.role)::text = 'hybrid'::text)))
-          GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname
-        ), scored AS (
-         SELECT sm.season_id,
-            sm.role_type,
-            sm.start_date,
-            sm.end_date,
-            sm.goal_amount,
-            sm.car_id,
-            sm.salesperson_id,
-            sm.salesperson_name,
-            sm.avatar_url,
-            sm.car_number,
-            sm.primary_color,
-            sm.secondary_color,
-            sm.car_style,
-            sm.nickname,
-            sm.sales_value_raw,
-            sm.deals_count_raw,
-            sm.new_clients_raw,
-            sm.activities_raw,
-            sm.conversations_raw,
-            COALESCE(( SELECT sum(((
-                        CASE rsr.metric_code
-                            WHEN 'sales_value'::text THEN sm.sales_value_raw
-                            WHEN 'sales_value_originated'::text THEN sm.sales_value_raw
-                            WHEN 'new_clients_activated'::text THEN sm.new_clients_raw
-                            WHEN 'stakeholders_captured'::text THEN sm.new_clients_raw
-                            WHEN 'routine_compliance'::text THEN sm.activities_raw
-                            WHEN 'conversations_initiated'::text THEN sm.conversations_raw
-                            WHEN 'markup_pct'::text THEN (sm.sales_value_raw * 0.3)
-                            ELSE (0)::numeric
-                        END * rsr.points_per_unit) * rsr.weight)) AS sum
-                   FROM race_scoring_rules rsr
-                  WHERE (rsr.season_id = sm.season_id)), sm.sales_value_raw) AS score_raw
-           FROM season_metrics sm
-        )
- SELECT season_id,
-    car_id,
-    salesperson_id,
-    salesperson_name,
-    avatar_url,
-    car_number,
-    primary_color,
-    secondary_color,
-    car_style,
-    nickname,
-    role_type,
-    sales_value_raw AS total_sales,
-    (deals_count_raw)::bigint AS deals_count,
-    new_clients_raw AS new_clients_count,
-    activities_raw AS activities_count,
-    conversations_raw AS conversations_count,
-    score_raw AS score,
-        CASE
-            WHEN (goal_amount > (0)::numeric) THEN LEAST(1.0, (score_raw / goal_amount))
-            ELSE (0)::numeric
-        END AS progress
-   FROM scored;;
-
-CREATE OR REPLACE VIEW public.race_rivalries_view AS
- WITH overtake_pairs AS (
-         SELECT race_events.season_id,
-            race_events.salesperson_id AS overtaker_id,
-            (COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid AS overtaken_id,
-            race_events.created_at
-           FROM race_events
-          WHERE ((race_events.event_type = 'overtake'::text) AND ((race_events.metadata ? 'overtaken_id'::text) OR (race_events.metadata ? 'overtaken'::text)) AND ((COALESCE((race_events.metadata ->> 'overtaken_id'::text), (race_events.metadata ->> 'overtaken'::text)))::uuid IS NOT NULL))
-        ), normalized AS (
-         SELECT overtake_pairs.season_id,
-            LEAST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_a,
-            GREATEST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_b,
-            overtake_pairs.created_at
-           FROM overtake_pairs
-          WHERE (overtake_pairs.overtaker_id <> overtake_pairs.overtaken_id)
-        )
- SELECT season_id,
-    rival_a,
-    rival_b,
-    (count(*))::integer AS swap_count,
-    max(created_at) AS last_swap_at
-   FROM normalized
-  GROUP BY season_id, rival_a, rival_b
- HAVING (count(*) >= 3);;
-
-CREATE OR REPLACE VIEW public.race_spectator_view AS
- SELECT season_id,
-    car_id,
-    salesperson_id,
-    salesperson_name,
-    avatar_url,
-    car_number,
-    primary_color,
-    secondary_color,
-    car_style,
-    nickname,
-    role_type,
-    total_sales,
-    deals_count,
-    score,
-    progress
-   FROM race_leaderboard_view;;
-
-CREATE OR REPLACE VIEW public.revenue_forecast_view AS
- WITH open_deals AS (
-         SELECT s.id,
-            s.salesperson_id,
-            s.amount,
-            s.status,
-            s.forecast_category,
-            s.created_at,
-            s.updated_at,
-            sp.probability AS stage_probability
-           FROM (sales s
-             JOIN stage_probabilities sp ON ((sp.stage = s.status)))
-          WHERE ((sp.probability > (0)::numeric) AND (sp.probability < (1)::numeric))
-        ), category_agg AS (
-         SELECT open_deals.salesperson_id,
-            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'commit'::forecast_category)) AS commit_amount,
-            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'best_case'::forecast_category)) AS best_case_amount,
-            sum(open_deals.amount) FILTER (WHERE (open_deals.forecast_category = 'pipeline'::forecast_category)) AS pipeline_amount
-           FROM open_deals
-          GROUP BY open_deals.salesperson_id
-        ), closed_recent AS (
-         SELECT sales.salesperson_id,
-            count(*) AS won_count,
-            avg((EXTRACT(epoch FROM (COALESCE(sales.closed_at, sales.updated_at) - sales.created_at)) / 86400.0)) AS avg_cycle_days,
-            sum(sales.amount) AS won_amount_90d
-           FROM sales
-          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (now() - '90 days'::interval)))
-          GROUP BY sales.salesperson_id
-        ), goals_current AS (
-         SELECT DISTINCT ON (sales_goals.salesperson_id) sales_goals.salesperson_id,
-            sales_goals.goal_amount
-           FROM sales_goals
-          WHERE (sales_goals.month <= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)))::date)
-          ORDER BY sales_goals.salesperson_id, sales_goals.month DESC
-        )
- SELECT COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id) AS salesperson_id,
-    COALESCE(sum(od.amount), (0)::numeric) AS total_open_pipeline,
-    COALESCE(sum((od.amount * od.stage_probability)), (0)::numeric) AS weighted_forecast,
-    count(od.id) FILTER (WHERE (od.id IS NOT NULL)) AS open_deals_count,
-    COALESCE(max(cr.avg_cycle_days), (45)::numeric) AS avg_cycle_days,
-    COALESCE(max(cr.won_amount_90d), (0)::numeric) AS won_amount_90d,
-    COALESCE(max(cr.won_count), (0)::bigint) AS won_count_90d,
-    COALESCE(max(gc.goal_amount), (0)::numeric) AS monthly_goal,
-    COALESCE(max(ca.commit_amount), (0)::numeric) AS commit_amount,
-    COALESCE(max(ca.best_case_amount), (0)::numeric) AS best_case_amount,
-    COALESCE(max(ca.pipeline_amount), (0)::numeric) AS pipeline_amount,
-    COALESCE(max(COALESCE(ca.commit_amount, (0)::numeric)), (0)::numeric) AS pessimistic_30d,
-    COALESCE(max((COALESCE(ca.commit_amount, (0)::numeric) + (COALESCE(ca.best_case_amount, (0)::numeric) * 0.5))), (0)::numeric) AS realistic_30d,
-    COALESCE(max(((COALESCE(ca.commit_amount, (0)::numeric) + COALESCE(ca.best_case_amount, (0)::numeric)) + (COALESCE(ca.pipeline_amount, (0)::numeric) * 0.3))), (0)::numeric) AS optimistic_30d
-   FROM (((open_deals od
-     FULL JOIN closed_recent cr ON ((cr.salesperson_id = od.salesperson_id)))
-     FULL JOIN goals_current gc ON ((gc.salesperson_id = COALESCE(od.salesperson_id, cr.salesperson_id))))
-     LEFT JOIN category_agg ca ON ((ca.salesperson_id = COALESCE(od.salesperson_id, cr.salesperson_id))))
-  WHERE ((COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id) IS NULL) OR is_salesperson_active(COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id)))
-  GROUP BY COALESCE(od.salesperson_id, cr.salesperson_id, gc.salesperson_id);;
-
-CREATE OR REPLACE VIEW public.sales_with_markup AS
- SELECT id,
-    client_id,
-    client_name,
-    product_id,
-    product_name,
-    sku,
-    amount,
-    status,
-    salesperson_id,
-    sdr_id,
-    closer_id,
-    created_at,
-    updated_at,
-    markup_pct,
-    cost_source,
-    cost_synced_at,
-        CASE
-            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN unit_cost
-            ELSE NULL::numeric
-        END AS unit_cost,
-        CASE
-            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN total_cost
-            ELSE NULL::numeric
-        END AS total_cost,
-        CASE
-            WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN margin_amount
-            ELSE NULL::numeric
-        END AS margin_amount
-   FROM sales s
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.salespeople_public AS
- SELECT id,
-    name,
-    avatar_url,
-    role,
-    is_active
-   FROM salespeople
-  WHERE (is_active = true);;
-
-CREATE OR REPLACE VIEW public.sequence_variant_performance AS
- SELECT v.step_id,
-    v.id AS variant_id,
-    v.label,
-    (count(e.id))::integer AS sent,
-    (count(e.replied_at))::integer AS replied,
-        CASE
-            WHEN (count(e.id) > 0) THEN round(((100.0 * (count(e.replied_at))::numeric) / (count(e.id))::numeric), 2)
-            ELSE (0)::numeric
-        END AS reply_rate
-   FROM (sequence_step_variants v
-     LEFT JOIN sequence_step_executions e ON ((e.variant_id = v.id)))
-  GROUP BY v.step_id, v.id, v.label;;
-
-CREATE OR REPLACE VIEW public.tasks_active AS
- SELECT id,
-    title,
-    description,
-    salesperson_id,
-    sale_id,
-    priority,
-    status,
-    task_type,
-    due_date,
-    due_time,
-    completed_at,
-    created_at,
-    updated_at,
-    source_insight_id,
-    client_id,
-    deleted_at
-   FROM tasks
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_activities AS
- SELECT id,
-    sale_id,
-    salesperson_id,
-    activity_type,
-    outcome,
-    notes,
-    duration_minutes,
-    contact_name,
-    created_at,
-    client_id,
-    lead_status,
-    mql_qualified_at,
-    qualification_score,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM activities
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_clients AS
- SELECT id,
-    name,
-    email,
-    phone,
-    company,
-    total_value,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason,
-    lat,
-    lng,
-    user_id,
-    last_interaction_at,
-    lead_source,
-    email_verified,
-    phone_verified,
-    last_enrichment_id,
-    is_activated,
-    activated_at,
-    ramo_atividade
-   FROM clients
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_products AS
- SELECT id,
-    name,
-    category,
-    price,
-    sales_count,
-    rating,
-    status,
-    created_at,
-    updated_at,
-    sku,
-    stock_quantity,
-    min_stock_level,
-    description,
-    default_cost,
-    cost_synced_at,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM products
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_suppliers AS
- SELECT id,
-    name,
-    contact_name,
-    email,
-    phone,
-    address,
-    city,
-    state,
-    country,
-    cnpj,
-    category,
-    payment_terms,
-    lead_time_days,
-    reliability_score,
-    is_active,
-    notes,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM suppliers
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_active_teams AS
- SELECT id,
-    name,
-    sdr_id,
-    is_active,
-    inactivity_days,
-    created_at,
-    updated_at,
-    deleted_at,
-    deleted_by,
-    delete_reason
-   FROM teams
-  WHERE (deleted_at IS NULL);;
-
-CREATE OR REPLACE VIEW public.v_deleted_clients AS
- SELECT c.id,
-    c.name,
-    c.email,
-    c.phone,
-    c.company,
-    c.total_value,
-    c.created_at,
-    c.updated_at,
-    c.deleted_at,
-    c.deleted_by,
-    c.delete_reason,
-    c.lat,
-    c.lng,
-    c.user_id,
-    c.last_interaction_at,
-    c.lead_source,
-    c.email_verified,
-    c.phone_verified,
-    c.last_enrichment_id,
-    c.is_activated,
-    c.activated_at,
-    c.ramo_atividade,
-    u.email AS deleted_by_email
-   FROM (clients c
-     LEFT JOIN auth.users u ON ((u.id = c.deleted_by)))
-  WHERE (c.deleted_at IS NOT NULL);;
-
-CREATE OR REPLACE VIEW public.v_pipeline_coverage_summary AS
- SELECT DISTINCT ON (COALESCE((owner_id)::text, 'global'::text)) COALESCE((owner_id)::text, 'global'::text) AS owner_key,
-    owner_id,
-    period_start,
-    period_end,
-    sum(quota_amount) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_quota,
-    sum(weighted_pipeline) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS total_weighted,
-    avg(coverage_ratio) OVER (PARTITION BY COALESCE((owner_id)::text, 'global'::text), calculated_at) AS avg_ratio,
-    health,
-    calculated_at
-   FROM pipeline_coverage_snapshots
-  ORDER BY COALESCE((owner_id)::text, 'global'::text), calculated_at DESC;;
-
-CREATE OR REPLACE VIEW public.v_platform_slo AS
- WITH days AS (
-         SELECT (generate_series((((CURRENT_DATE - '29 days'::interval))::date)::timestamp with time zone, (CURRENT_DATE)::timestamp with time zone, '1 day'::interval))::date AS day
-        ), dispatch AS (
-         SELECT (date_trunc('day'::text, wd.created_at))::date AS day,
-            count(*) FILTER (WHERE (wd.succeeded IS TRUE)) AS sent_ok,
-            count(*) FILTER (WHERE (wd.succeeded IS FALSE)) AS failed
-           FROM winloss_webhook_deliveries wd
-          WHERE (wd.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, wd.created_at))::date)
-        ), v4 AS (
-         SELECT v.day,
-            COALESCE(v.sent_ok, 0) AS ok,
-            COALESCE(v.failed, 0) AS ko,
-            COALESCE(v.exhausted, 0) AS exhausted
-           FROM v4_callback_metrics v
-          WHERE (v.day >= (CURRENT_DATE - '29 days'::interval))
-        ), circuits AS (
-         SELECT (date_trunc('day'::text, cb.created_at))::date AS day,
-            count(*) FILTER (WHERE (cb.event_type = 'opened'::text)) AS opened,
-            count(*) AS total_events
-           FROM circuit_breaker_events cb
-          WHERE (cb.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, cb.created_at))::date)
-        ), errors AS (
-         SELECT (date_trunc('day'::text, el.created_at))::date AS day,
-            count(*) FILTER (WHERE (el.severity = ANY (ARRAY['critical'::text, 'error'::text, 'high'::text]))) AS critical_errors,
-            count(*) AS total_logs
-           FROM error_logs el
-          WHERE (el.created_at >= (CURRENT_DATE - '29 days'::interval))
-          GROUP BY ((date_trunc('day'::text, el.created_at))::date)
-        )
- SELECT d.day,
-        CASE
-            WHEN (COALESCE((dp.sent_ok + dp.failed), (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((dp.sent_ok)::numeric / (NULLIF((dp.sent_ok + dp.failed), 0))::numeric)
-        END AS webhook_success_ratio,
-    0.99 AS webhook_success_target,
-    COALESCE(dp.sent_ok, (0)::bigint) AS webhook_sent_ok,
-    COALESCE(dp.failed, (0)::bigint) AS webhook_failed,
-        CASE
-            WHEN (COALESCE(((v4.ok + v4.ko) + v4.exhausted), 0) = 0) THEN NULL::numeric
-            ELSE ((v4.ok)::numeric / (NULLIF(((v4.ok + v4.ko) + v4.exhausted), 0))::numeric)
-        END AS v4_callback_success_ratio,
-    0.99 AS v4_callback_success_target,
-    COALESCE(v4.ok, 0) AS v4_callback_ok,
-    COALESCE((v4.ko + v4.exhausted), 0) AS v4_callback_failed,
-        CASE
-            WHEN (COALESCE(c.total_events, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((c.opened)::numeric / (NULLIF(c.total_events, 0))::numeric))
-        END AS circuit_stability_ratio,
-    0.95 AS circuit_stability_target,
-    COALESCE(c.opened, (0)::bigint) AS circuits_opened,
-    COALESCE(c.total_events, (0)::bigint) AS circuit_events_total,
-        CASE
-            WHEN (COALESCE(e.total_logs, (0)::bigint) = 0) THEN NULL::numeric
-            ELSE ((1)::numeric - ((e.critical_errors)::numeric / (NULLIF(e.total_logs, 0))::numeric))
-        END AS error_free_ratio,
-    0.99 AS error_free_target,
-    COALESCE(e.critical_errors, (0)::bigint) AS critical_error_count,
-    COALESCE(e.total_logs, (0)::bigint) AS total_log_count
-   FROM ((((days d
-     LEFT JOIN dispatch dp ON ((dp.day = d.day)))
-     LEFT JOIN v4 ON ((v4.day = d.day)))
-     LEFT JOIN circuits c ON ((c.day = d.day)))
-     LEFT JOIN errors e ON ((e.day = d.day)))
-  ORDER BY d.day DESC;;
-
-CREATE OR REPLACE VIEW public.v_platform_wal_health AS
- SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty
-           FROM pg_ls_waldir() pg_ls_waldir(name, size, modification)) AS wal_dir_size,
-    ( SELECT pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty) AS db_size,
-    ( SELECT count(*) AS count
-           FROM pg_replication_slots
-          WHERE pg_replication_slots.active) AS active_slots,
-    ( SELECT count(*) AS count
-           FROM pg_replication_slots
-          WHERE (NOT pg_replication_slots.active)) AS inactive_slots,
-    ( SELECT pg_size_pretty(COALESCE(max(pg_wal_lsn_diff(pg_current_wal_lsn(), pg_replication_slots.restart_lsn)), (0)::numeric)) AS pg_size_pretty
-           FROM pg_replication_slots) AS max_slot_lag_bytes,
-    ( SELECT count(*) AS count
-           FROM pg_stat_activity
-          WHERE ((pg_stat_activity.state <> 'idle'::text) AND (pg_stat_activity.xact_start IS NOT NULL) AND ((now() - pg_stat_activity.xact_start) > '00:05:00'::interval))) AS long_running_tx_count,
-    ( SELECT (EXTRACT(epoch FROM (now() - min(pg_stat_activity.xact_start))))::integer AS "extract"
-           FROM pg_stat_activity
-          WHERE ((pg_stat_activity.state <> 'idle'::text) AND (pg_stat_activity.xact_start IS NOT NULL))) AS oldest_tx_age_seconds;;
-
-CREATE OR REPLACE VIEW public.v_quote_conversion_history AS
- SELECT a.id AS audit_id,
-    a.created_at AS occurred_at,
-    a.quote_id,
-    q.title AS quote_title,
-    q.client_name AS quote_client,
-    a.sale_id,
-    a.order_id,
-    a.order_number,
-    a.previous_status,
-    a.new_status,
-    a.reused_order,
-    a.idempotent,
-    a.success,
-    a.error_code,
-    a.error_message,
-    a.latency_ms,
-    a.request_id,
-    a.actor_user_id
-   FROM (quote_conversion_audit a
-     LEFT JOIN quotes q ON ((q.id = a.quote_id)));;
-
-CREATE OR REPLACE VIEW public.v_quote_conversion_metrics_daily AS
- SELECT (date_trunc('day'::text, created_at))::date AS day,
-    count(*) AS attempts,
-    count(*) FILTER (WHERE success) AS successes,
-    count(*) FILTER (WHERE (NOT success)) AS failures,
-    count(*) FILTER (WHERE idempotent) AS idempotent_hits,
-    count(*) FILTER (WHERE reused_order) AS reused_orders,
-    round((((count(*) FILTER (WHERE success))::numeric / (NULLIF(count(*), 0))::numeric) * (100)::numeric), 2) AS success_rate_pct,
-    percentile_cont((0.50)::double precision) WITHIN GROUP (ORDER BY ((latency_ms)::double precision)) FILTER (WHERE (latency_ms IS NOT NULL)) AS latency_p50_ms,
-    percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY ((latency_ms)::double precision)) FILTER (WHERE (latency_ms IS NOT NULL)) AS latency_p95_ms,
-    max(latency_ms) AS latency_max_ms
-   FROM quote_conversion_audit
-  GROUP BY ((date_trunc('day'::text, created_at))::date)
-  ORDER BY ((date_trunc('day'::text, created_at))::date) DESC;;
-
-CREATE OR REPLACE VIEW public.v_quote_to_sale_invariants AS
- WITH dup AS (
-         SELECT count(*) AS n
-           FROM ( SELECT orders.order_number
-                   FROM orders
-                  WHERE (orders.order_number IS NOT NULL)
-                  GROUP BY orders.order_number
-                 HAVING (count(*) > 1)) d
-        ), orphans AS (
-         SELECT count(*) AS n
-           FROM sales s
-          WHERE ((s.source = ANY (ARRAY['quote_conversion'::text, 'gift_store'::text])) AND (NOT (EXISTS ( SELECT 1
-                   FROM quotes q
-                  WHERE (q.sale_id = s.id)))))
-        ), multi AS (
-         SELECT count(*) AS n
-           FROM ( SELECT orders.quote_id
-                   FROM orders
-                  WHERE (orders.quote_id IS NOT NULL)
-                  GROUP BY orders.quote_id
-                 HAVING (count(*) > 1)) m
-        ), seq AS (
-         SELECT orders_conversion_seq.last_value AS seq_last
-           FROM orders_conversion_seq
-        ), maxorc AS (
-         SELECT COALESCE(max((NULLIF(split_part(orders.order_number, '-'::text, 3), ''::text))::bigint), (0)::bigint) AS max_suffix
-           FROM orders
-          WHERE (orders.order_number ~~ 'ORC-%'::text)
-        )
- SELECT dup.n AS duplicate_order_numbers,
-    orphans.n AS orphan_sales,
-    multi.n AS quotes_with_multiple_orders,
-    seq.seq_last AS orders_conversion_seq_last,
-    maxorc.max_suffix AS max_orc_suffix,
-    GREATEST((maxorc.max_suffix - seq.seq_last), (0)::bigint) AS sequence_gap,
-    ((dup.n = 0) AND (orphans.n = 0) AND (multi.n = 0) AND (maxorc.max_suffix <= seq.seq_last)) AS all_ok,
-    now() AS checked_at
-   FROM dup,
-    orphans,
-    multi,
-    seq,
-    maxorc;;
-
-CREATE OR REPLACE VIEW public.v_rate_limit_blocked_sellers AS
- SELECT identifier,
-    identifier_type,
-    action AS endpoint,
-    request_count,
-    window_start,
-    window_end AS blocked_until,
-    EXTRACT(epoch FROM (window_end - now())) AS seconds_until_unblock,
-    created_at
-   FROM rate_limit_logs
-  WHERE ((action = 'quote-sync-promo-champions'::text) AND (blocked = true) AND (window_end IS NOT NULL) AND (window_end > now()))
-  ORDER BY window_end DESC;;
-
-CREATE OR REPLACE VIEW public.v_security_definer_exposure AS
- SELECT n.nspname AS schema_name,
-    p.proname AS function_name,
-    pg_get_function_identity_arguments(p.oid) AS args,
-    has_function_privilege('anon'::name, p.oid, 'EXECUTE'::text) AS anon_can_execute,
-    has_function_privilege('authenticated'::name, p.oid, 'EXECUTE'::text) AS authenticated_can_execute,
-    has_function_privilege('service_role'::name, p.oid, 'EXECUTE'::text) AS service_role_can_execute,
-    ((p.proconfig IS NOT NULL) AND (EXISTS ( SELECT 1
-           FROM unnest(p.proconfig) c(c)
-          WHERE (c.c ~~ 'search_path=%'::text)))) AS has_search_path
-   FROM (pg_proc p
-     JOIN pg_namespace n ON ((n.oid = p.pronamespace)))
-  WHERE ((n.nspname = 'public'::name) AND p.prosecdef)
-  ORDER BY p.proname;;
-
-CREATE OR REPLACE VIEW public.v_web_vitals_p75 AS
- SELECT (date_trunc('day'::text, created_at))::date AS day,
-    COALESCE(NULLIF(route, ''::text), '/'::text) AS route,
-        CASE
-            WHEN (viewport_width IS NULL) THEN 'unknown'::text
-            WHEN (viewport_width < 768) THEN 'mobile'::text
-            WHEN (viewport_width < 1024) THEN 'tablet'::text
-            ELSE 'desktop'::text
-        END AS device_type,
-    metric AS metric_name,
-    (count(*))::integer AS samples,
-    (percentile_disc((0.50)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p50,
-    (percentile_disc((0.75)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p75,
-    (percentile_disc((0.95)::double precision) WITHIN GROUP (ORDER BY value))::numeric(10,2) AS p95,
-        CASE metric
-            WHEN 'LCP'::text THEN (2500)::numeric
-            WHEN 'CLS'::text THEN 0.1
-            WHEN 'INP'::text THEN (200)::numeric
-            WHEN 'FCP'::text THEN (1800)::numeric
-            WHEN 'TTFB'::text THEN (800)::numeric
-            ELSE NULL::numeric
-        END AS budget_p75
-   FROM web_vitals_samples
-  WHERE (created_at >= (CURRENT_DATE - '30 days'::interval))
-  GROUP BY ((date_trunc('day'::text, created_at))::date), COALESCE(NULLIF(route, ''::text), '/'::text),
-        CASE
-            WHEN (viewport_width IS NULL) THEN 'unknown'::text
-            WHEN (viewport_width < 768) THEN 'mobile'::text
-            WHEN (viewport_width < 1024) THEN 'tablet'::text
-            ELSE 'desktop'::text
-        END, metric
-  ORDER BY ((date_trunc('day'::text, created_at))::date) DESC, COALESCE(NULLIF(route, ''::text), '/'::text),
-        CASE
-            WHEN (viewport_width IS NULL) THEN 'unknown'::text
-            WHEN (viewport_width < 768) THEN 'mobile'::text
-            WHEN (viewport_width < 1024) THEN 'tablet'::text
-            ELSE 'desktop'::text
-        END, metric;;
-
-CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
- SELECT route,
-    metric,
-    count(*) AS samples,
-    percentile_cont((0.75)::double precision) WITHIN GROUP (ORDER BY value) AS p75,
-    percentile_cont((0.95)::double precision) WITHIN GROUP (ORDER BY value) AS p95,
-    avg(value) AS avg_value,
-    ((sum(
-        CASE
-            WHEN (rating = 'poor'::text) THEN 1
-            ELSE 0
-        END))::double precision / (NULLIF(count(*), 0))::double precision) AS poor_ratio
-   FROM web_vitals_samples
-  WHERE (created_at > (now() - '7 days'::interval))
-  GROUP BY route, metric;;
-
-
--- ==========================================================
--- 10. MATERIALIZED VIEWS (1)
--- ==========================================================
-CREATE MATERIALIZED VIEW IF NOT EXISTS public.mv_competitive_ranking AS
-WITH monthly_sales AS (
-         SELECT sales.salesperson_id,
-            sum(sales.amount) AS total_sales,
-            count(*) AS deals_count
-           FROM sales
-          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text)) AND (COALESCE(sales.closed_at, sales.updated_at) < ((date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) + '1 mon'::interval)))
-          GROUP BY sales.salesperson_id
-        ), monthly_leads AS (
-         SELECT sales.salesperson_id,
-            count(*) AS leads_count
-           FROM sales
-          WHERE (sales.status <> ALL (ARRAY['completed'::text, 'won'::text, 'closed'::text, 'lost'::text, 'cancelled'::text]))
-          GROUP BY sales.salesperson_id
-        )
- SELECT s.id,
-    s.name,
-    s.avatar_url,
-    s.role,
-    COALESCE(ms.total_sales, (0)::numeric) AS total_sales,
-    COALESCE(ms.deals_count, (0)::bigint) AS deals_count,
-    COALESCE(ml.leads_count, (0)::bigint) AS leads_count,
-    rank() OVER (ORDER BY COALESCE(ms.total_sales, (0)::numeric) DESC, COALESCE(ms.deals_count, (0)::bigint) DESC) AS rank
-   FROM ((salespeople s
-     LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
-     LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
-  WHERE (s.is_active = true);
-
-
--- ==========================================================
--- 11. TRIGGERS (316)
-=======
 -- 9. TRIGGERS (336)
->>>>>>> origin/main
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -31109,10 +29082,7 @@ CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
 CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON public.win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern();
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-<<<<<<< HEAD
-=======
 CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
->>>>>>> origin/main
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -31154,10 +29124,7 @@ CREATE TRIGGER trg_squads_updated_at BEFORE UPDATE ON public.squads FOR EACH ROW
 CREATE TRIGGER trg_stage_inactivity_rules_updated BEFORE UPDATE ON public.stage_inactivity_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON public.stage_probabilities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_supply_enqueue_from_order_item AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_supply_enqueue_from_order_item();
-<<<<<<< HEAD
-=======
 CREATE TRIGGER trg_supply_outbox_personalizacao BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_personalizacao();
->>>>>>> origin/main
 CREATE TRIGGER trg_supply_outbox_produto_sku BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_produto_sku();
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -31269,11 +29236,7 @@ CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events F
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ==========================================================
-<<<<<<< HEAD
--- 12. ROW LEVEL SECURITY
-=======
 -- 10. ROW LEVEL SECURITY
->>>>>>> origin/main
 -- ==========================================================
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
@@ -31714,11 +29677,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 13. POLICIES (1055)
-=======
 -- 11. POLICIES (1077)
->>>>>>> origin/main
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -33198,18 +31157,9 @@ CREATE POLICY "Users can update their own avatar" ON storage.objects AS PERMISSI
 CREATE POLICY "owner can read own report snapshots" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text))));
 CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid()))));
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
-CREATE POLICY "Authenticated read deal scores" ON public.deal_probability_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
-CREATE POLICY "Authenticated read skill_assessments" ON public.skill_assessments AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
-CREATE POLICY "Authenticated users can read non-sensitive portfolio settings" ON public.portfolio_settings AS PERMISSIVE FOR SELECT TO "authenticated" USING (((setting_key !~~* '%token%'::text) AND (setting_key !~~* '%secret%'::text) AND (setting_key !~~* '%webhook%'::text) AND (setting_key !~~* '%api_key%'::text) AND (setting_key !~~* '%password%'::text) AND (setting_key !~~* '%credential%'::text) AND (setting_key !~~* '%private%'::text)));
-CREATE POLICY "Users see own deal health history" ON public.deal_health_history AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
-CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 
 -- ==========================================================
-<<<<<<< HEAD
--- 14. GRANTS (1718)
-=======
 -- 12. GRANTS (1869)
->>>>>>> origin/main
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -33307,14 +31257,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_funnel_ru
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_funnel_rules TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_outcome_rules TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_outcome_rules TO service_role;
-<<<<<<< HEAD
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_steps TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_steps TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadence_tasks TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_tasks TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.cadences TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO service_role;
-=======
 GRANT SELECT, INSERT, UPDATE, MAINTAIN ON TABLE public.cadence_steps TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadence_steps TO service_role;
 GRANT SELECT, INSERT, UPDATE, MAINTAIN ON TABLE public.cadence_tasks TO authenticated;
@@ -33325,7 +31267,6 @@ GRANT SELECT, INSERT, UPDATE, MAINTAIN ON TABLE public.cadences TO authenticated
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.cadences TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.calendario_feriado TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.calendario_feriado TO service_role;
->>>>>>> origin/main
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_coaching_scorecards TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.call_coaching_scorecards TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.call_conversation_metrics TO authenticated;
@@ -33408,8 +31349,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.collectible_badge
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.collectible_badges TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.combo_tracking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.combo_tracking TO service_role;
-<<<<<<< HEAD
-=======
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_alcada_desconto TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_alcada_desconto TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_alcada_desconto_historico TO authenticated;
@@ -33426,7 +31365,6 @@ GRANT SELECT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_politica_avalia
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_avaliacao TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_politica_versao TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_politica_versao TO service_role;
->>>>>>> origin/main
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commercial_approval_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.commercial_approval_requests TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.commission_bonus_awards TO authenticated;
@@ -33577,14 +31515,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON
 GRANT INSERT ON TABLE public.error_logs TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.error_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.error_logs TO service_role;
-<<<<<<< HEAD
-=======
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.evento_destinos TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.evento_fila_saude TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.evento_inbox TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.evento_publicacao_falha TO service_role;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.evento_publicacao_falha_id_seq TO service_role;
->>>>>>> origin/main
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.executive_briefings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.executive_briefings TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.expansion_opportunities TO authenticated;
@@ -33739,11 +31674,8 @@ GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO authenti
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.outbound_messages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.outbound_messages TO service_role;
-<<<<<<< HEAD
-=======
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.outbox TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.outbox_entregas TO service_role;
->>>>>>> origin/main
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.page_analytics TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.page_analytics TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_history TO authenticated;
@@ -33811,11 +31743,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.products TO authe
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.products TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.progressive_goals TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.progressive_goals TO service_role;
-<<<<<<< HEAD
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.prospect_cadences TO authenticated;
-=======
 GRANT SELECT, INSERT, UPDATE, MAINTAIN ON TABLE public.prospect_cadences TO authenticated;
->>>>>>> origin/main
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.prospect_cadences TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.push_subscriptions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.push_subscriptions TO service_role;
@@ -34856,11 +32784,8 @@ GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
-<<<<<<< HEAD
-=======
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO service_role;
->>>>>>> origin/main
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pode_aprovar_comercial() TO authenticated;
@@ -34988,18 +32913,12 @@ GRANT EXECUTE ON FUNCTION public.sync_total_xp() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_auto_assign_lead_on_sale() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_credit_enqueue_from_order() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_credit_enqueue_from_order() TO service_role;
-<<<<<<< HEAD
-GRANT EXECUTE ON FUNCTION public.tg_order_items_sku_gifts() TO service_role;
-GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role;
-=======
 GRANT EXECUTE ON FUNCTION public.tg_estorno_comissao_no_cancelamento() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_items_personalizacao_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_provisao_comissao_na_formalizacao() TO service_role;
->>>>>>> origin/main
 GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_items_sku_gifts() TO service_role;
@@ -35011,10 +32930,7 @@ GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO authentic
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO service_role;
-<<<<<<< HEAD
-=======
 GRANT EXECUTE ON FUNCTION public.tg_supply_outbox_personalizacao() TO service_role;
->>>>>>> origin/main
 GRANT EXECUTE ON FUNCTION public.tg_supply_outbox_produto_sku() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() TO service_role;
@@ -35116,11 +33032,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 15. REVOKE EXECUTE DE PUBLIC (49)
-=======
 -- 13. REVOKE EXECUTE DE PUBLIC (64)
->>>>>>> origin/main
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -35188,11 +33100,7 @@ REVOKE EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.update_2fa_updated_at() FROM PUBLIC;
 
 -- ==========================================================
-<<<<<<< HEAD
--- 16. COMENTARIOS (4604)
-=======
 -- 14. COMENTARIOS (4646)
->>>>>>> origin/main
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -37804,10 +35712,7 @@ COMMENT ON COLUMN public.order_items.product_name IS 'Coluna product_name da tab
 COMMENT ON COLUMN public.order_items.quantidade_personalizada IS 'Pecas personalizadas (a quantidade do item), nao a soma das gravacoes.';
 COMMENT ON COLUMN public.order_items.quantity IS 'Coluna quantity da tabela public.order_items. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 1.';
 COMMENT ON COLUMN public.order_items.sku IS 'SKU do Promo Gifts V4 do item vendido, copiado de quote_items.sku. Viaja ao Supply como payload.produto_sku.';
-<<<<<<< HEAD
-=======
 COMMENT ON COLUMN public.order_items.tecnica IS 'Tecnicas do orcamento em pares com o local: "Laser @ Peito + Silk @ Costas".';
->>>>>>> origin/main
 COMMENT ON COLUMN public.order_items.unit_price IS 'Coluna unit_price da tabela public.order_items. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.order_status_events.created_at IS 'Coluna created_at da tabela public.order_status_events. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_status_events.description IS 'Coluna description da tabela public.order_status_events. Tipo PostgreSQL: text. Aceita NULL.';
@@ -39762,10 +37667,6 @@ COMMENT ON COLUMN public.xp_history.source_type IS 'Tipo de evento ou origem que
 COMMENT ON COLUMN public.xp_history.xp_amount IS 'Quantidade de pontos de experiência do lançamento.';
 COMMENT ON FUNCTION private.auto_create_commission() IS 'Caminho legado (gatilho trg_auto_create_commission desabilitado). Usa a regra do mes, depois a taxa do vendedor e 5% so como ultimo recurso (R001).';
 COMMENT ON FUNCTION private.flag_commission_for_review() IS 'Etapa 068 do plano de QA: sinaliza (needs_review + review_reason) a comissao pending/approved de uma venda quando amount, status ou deleted_at mudam, sem apagar ou alterar valor/status. Nao sinaliza o evento de primeiro fechamento (criacao da comissao).';
-<<<<<<< HEAD
-COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) usando a regra do mes, depois a taxa do vendedor (salespeople.commission_rate) e 5% so como ultimo recurso (R001).';
-COMMENT ON FUNCTION private.sync_client_total_value() IS 'Mantem clients.total_value pela diferenca: estorna ao sair de fechada e ajusta pela variacao de amount (D003).';
-=======
 COMMENT ON FUNCTION private.fn_comissao_motivo_de_nao_firmar(p_comissao_id uuid) IS 'NULL quando a provisão pode virar firme; senão o motivo que a segura. Mesma ordem em que as travas são explicadas na tela.';
 COMMENT ON FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer, p_agora timestamp with time zone) IS 'Torna firme a comissão provisória que completou 15 dias e passou nas travas; alerta o Financeiro quando falta compra/NF. Roda 1x por dia.';
 COMMENT ON FUNCTION private.fn_email_corporativo(p_email text) IS 'true quando o e-mail é de domínio da empresa do cliente. Provedor gratuito não conta como formalização corporativa.';
@@ -39773,7 +37674,6 @@ COMMENT ON FUNCTION private.fn_provisiona_comissao_do_pedido(p_pedido_id uuid) I
 COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) usando a regra do mes, depois a taxa do vendedor (salespeople.commission_rate) e 5% so como ultimo recurso (R001).';
 COMMENT ON FUNCTION private.sync_client_total_value() IS 'Mantem clients.total_value pela diferenca: estorna ao sair de fechada e ajusta pela variacao de amount (D003).';
 COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements. Diferente dos jobs de cron, propaga a falha ao chamador (D080) depois de registrar em maintenance_log.';
->>>>>>> origin/main
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
 COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de auditoria: grava UPDATE/DELETE em public.audit_logs com sanitização.';
@@ -39831,10 +37731,7 @@ COMMENT ON FUNCTION public.handle_stock_management() IS 'Complemento de manage_s
 COMMENT ON FUNCTION public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid) IS 'Remove registro permanentemente (apenas admin, apenas se já soft deleted)';
 COMMENT ON FUNCTION public.increment_embed_view(p_token_id uuid) IS 'Incrementa o contador de visualizações do link público de forma atômica. Chamada pela edge report-embed-public com service role.';
 COMMENT ON FUNCTION public.internal_edge_job_timeout_ms(p_function_name text) IS 'Timeout do pg_net por funcao. Default 5000ms do net.http_post; elevado apenas para funcoes com custo real acima disso (embeddings) ou que sofreram timeout_dns medido em producao.';
-<<<<<<< HEAD
-=======
 COMMENT ON FUNCTION public.is_coordenador_comercial() IS 'Decisao 14/12/2026: o Coordenador Comercial aprova desconto acima da alcada do vendedor sem teto.';
->>>>>>> origin/main
 COMMENT ON FUNCTION public.is_free_email_domain(p_domain text) IS 'RN-24: true para domínio de e-mail gratuito (não formaliza aprovação de orçamento sem liberação do coordenador).';
 COMMENT ON FUNCTION public.is_webhook_host_allowed(p_host text) IS 'Recebe o HOSTNAME ja parseado (new URL(u).hostname no chamador), nunca a URL crua. Recusa literal de IP, loopback, metadata de nuvem e sufixos internos; depois exige match na allowlist. Allowlist vazia = false.';
 COMMENT ON FUNCTION public.jsonb_folhas(p_valor jsonb) IS 'F2720: achata jsonb em (caminho, chave, valor) de toda folha string dentro de objeto, em qualquer profundidade.';
@@ -39846,11 +37743,8 @@ COMMENT ON FUNCTION public.log_audit_event(_action text, _entity_type text, _ent
 COMMENT ON FUNCTION public.manage_stock_on_sale() IS 'Debita estoque uma unica vez, quando a venda fecha; edicao de venda ja fechada nao mexe em estoque (D004).';
 COMMENT ON FUNCTION public.match_weekly_players() IS 'Pareamento semanal idempotente e serializado; ordenação muda por semana.';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
-<<<<<<< HEAD
-=======
 COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
->>>>>>> origin/main
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
@@ -39873,11 +37767,7 @@ COMMENT ON FUNCTION public.trg_award_sale_xp() IS 'Credita XP de venda no servid
 COMMENT ON FUNCTION public.trg_sales_stamp_closed_at() IS 'Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.';
 
 -- ==========================================================
-<<<<<<< HEAD
--- 17. ALTER DEFAULT PRIVILEGES (23)
-=======
 -- 15. ALTER DEFAULT PRIVILEGES (23)
->>>>>>> origin/main
 -- ==========================================================
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO postgres;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO authenticated;

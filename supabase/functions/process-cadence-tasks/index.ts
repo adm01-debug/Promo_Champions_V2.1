@@ -376,11 +376,7 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
      * Falha de envio não pode morrer num `status='failed'` que ninguém abre:
      * abre uma tarefa para o vendedor resolver e devolve a nota gravada no toque.
      */
-<<<<<<< HEAD
-    async function registrarFalhaVisivel(falha: FalhaDeEnvio): Promise<string> {
-=======
     const registrarFalhaVisivel = async (falha: FalhaDeEnvio): Promise<string> => {
->>>>>>> origin/main
       const erro = falha.erro instanceof Error ? falha.erro.message : String(falha.erro ?? "envio_falhou");
       const nota = `Falha ao enviar ${falha.step.action_type}: ${erro}`;
       if (!falha.vendedorId) return nota;
@@ -408,11 +404,7 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
       } catch (e) {
         return `${nota} (não foi possível abrir tarefa: ${e instanceof Error ? e.message : String(e)})`;
       }
-<<<<<<< HEAD
-    }
-=======
     };
->>>>>>> origin/main
 
     interface TaskOutcome {
       id: string;
