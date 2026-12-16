@@ -173,22 +173,6 @@ BEGIN
     RAISE EXCEPTION 'distributed_email_attack_was_not_rate_limited';
   END IF;
 
-  -- Enumeração: com JWT de simulation@example.invalid, consultar o lockout de
-  -- OUTRA conta tem de ser recusado -- senão a chave pública vira oráculo de
-  -- "esta conta está bloqueada?".
-  DECLARE
-    v_enum record;
-  BEGIN
-    SELECT *
-      INTO v_enum
-      FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
-    RAISE EXCEPTION 'lockout_status_enumerated_other_email (tentativas=%)', v_enum.attempts;
-  EXCEPTION WHEN SQLSTATE '42501' THEN
-    IF SQLERRM <> 'not_authenticated' THEN
-      RAISE;
-    END IF;
-  END;
-
   BEGIN
     PERFORM 1 FROM public.login_attempts LIMIT 1;
     RAISE EXCEPTION 'anon_raw_login_select_unexpectedly_allowed';
@@ -237,6 +221,38 @@ BEGIN
     WHEN invalid_authorization_specification OR insufficient_privilege THEN
       NULL;
   END;
+END;
+$$;
+
+RESET ROLE;
+
+-- Enumeracao de contas: a chave publica nao pode responder sobre o lockout de
+-- uma conta que o visitante nao esta tentando acessar. Sem sessao, o unico
+-- vinculo possivel e o email do proprio JWT de login (20270107000000).
+DO $$
+DECLARE
+  v_attempts integer;
+BEGIN
+  PERFORM set_config('role', 'anon', true);
+  PERFORM set_config(
+    'request.jwt.claims',
+    '{"role":"anon","email":"enum-probe@example.invalid"}',
+    true
+  );
+
+  BEGIN
+    SELECT s.attempts INTO v_attempts
+      FROM public.get_login_lockout_status('vazamento@example.invalid') AS s;
+    RAISE EXCEPTION
+      'lockout_status_enumerated_other_email (respondeu % tentativas)',
+      COALESCE(v_attempts, -1);
+  EXCEPTION WHEN SQLSTATE '42501' THEN
+    IF SQLERRM <> 'not_authenticated' THEN
+      RAISE;
+    END IF;
+  END;
+
+  PERFORM set_config('request.jwt.claims', '{"role":"anon"}', true);
 END;
 $$;
 
