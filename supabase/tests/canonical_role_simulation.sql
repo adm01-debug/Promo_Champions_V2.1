@@ -176,10 +176,13 @@ BEGIN
   -- Enumeração: com JWT de simulation@example.invalid, consultar o lockout de
   -- OUTRA conta tem de ser recusado -- senão a chave pública vira oráculo de
   -- "esta conta está bloqueada?".
+  DECLARE
+    v_enum record;
   BEGIN
-    PERFORM s.attempts
+    SELECT *
+      INTO v_enum
       FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
-    RAISE EXCEPTION 'lockout_status_enumerated_other_email';
+    RAISE EXCEPTION 'lockout_status_enumerated_other_email (tentativas=%)', v_enum.attempts;
   EXCEPTION WHEN SQLSTATE '42501' THEN
     IF SQLERRM <> 'not_authenticated' THEN
       RAISE;
