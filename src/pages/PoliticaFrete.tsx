@@ -108,10 +108,10 @@ export default function PoliticaFrete() {
     condIndex: number,
     patch: Partial<PoliticaCondicao>
   ) => {
+    const regra = regrasAtuais[regraIndex];
+    if (!regra) return;
     atualizarRegra(regraIndex, {
-      condicoes: regrasAtuais[regraIndex].condicoes.map((c, i) =>
-        i === condIndex ? { ...c, ...patch } : c
-      ),
+      condicoes: regra.condicoes.map((c, i) => (i === condIndex ? { ...c, ...patch } : c)),
     });
   };
 
