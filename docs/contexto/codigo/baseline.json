@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d7e6520243b92aa64e5965a06c171d2f1f429134",
+  "commit": "5b31b45402f467403b3c8e432b408be3c47c774e",
   "branch": "main",
-  "data_commit": "2026-12-16T13:14:28Z",
+  "data_commit": "2026-12-16T16:37:08-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5b31b45",
+    "data": "2026-12-16",
+    "assunto": "[DDL] fix(db): envio de orçamento volta a funcionar sem cadência escolhida (#1550)"
+   },
    {
     "sha": "d7e6520",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "3a438fc",
     "data": "2026-12-15",
     "assunto": "fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)"
-   },
-   {
-    "sha": "6e87191",
-    "data": "2026-12-15",
-    "assunto": "fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)"
    }
   ],
-  "arquivos_mudados_7d": 666,
+  "arquivos_mudados_7d": 646,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -258,6 +258,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "inventario/estado/rotas.json",
     "mudancas": 6
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 5
-   },
-   {
-    "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4766,
+  "arquivos_total": 4767,
   "arquivos_codigo": 3388,
   "linhas_codigo": 553880,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 580,
   "edge_functions": 189,
   "tabelas": 446,
-  "migrations": 914,
+  "migrations": 915,
   "cron_jobs": 71,
   "testes": 662,
   "workflows": 32,

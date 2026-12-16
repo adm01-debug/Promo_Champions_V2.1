@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 914,
+ "migrations": 915,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -6065,12 +6065,6 @@
     {
      "nome": "Coordenador comercial ve a fila de aprovacao",
      "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Users can create requests",
-     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },

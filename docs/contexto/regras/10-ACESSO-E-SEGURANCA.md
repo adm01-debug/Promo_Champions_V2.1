@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d7e6520243` · branch `main` · 2026-12-16 14:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b31b45402` · branch `main` · 2026-12-16 19:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -37,7 +37,7 @@
 | `api_tokens` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
 | `app_config` | enabled | — | — | — | — |
 | `approval_decisions` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.approval_requests ar WHERE ar.id = request_id AND (ar.requester_id = auth.uid() OR public.is_ad | authenticated: public.is_admin_or_manager(auth.uid()) AND approver_id = auth.uid() | — | — |
-| `approval_requests` | enabled | authenticated: requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())<br>authenticated: public.pode_aprovar_comercial() | authenticated: requester_id = auth.uid() | authenticated: public.is_admin_or_manager(auth.uid()) | — |
+| `approval_requests` | enabled | authenticated: requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())<br>authenticated: public.pode_aprovar_comercial() | — | authenticated: public.is_admin_or_manager(auth.uid()) | — |
 | `approval_workflows` | enabled | authenticated: is_active = true<br>authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) |
 | `asset_usage_logs` | enabled | authenticated: user_id = auth.uid() OR public.is_admin_or_manager(auth.uid()) | authenticated: user_id = auth.uid() | — | — |
 | `audit_log` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role)<br>public: (auth.uid() = user_id) | — | — | — |
@@ -1034,11 +1034,11 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select, insert | `call_recording_ingest_jobs`, `quote_client_approval_evidence`, `comercial_politica_avaliacao`, `quote_client_approval_evidence` |
 | grant | authenticated | select, insert, update | `password_reset_requests`, `password_reset_requests`, `v4_callback_alerts`, `personal_assistant_nudges`, `comercial_excecao` |
 | grant | authenticated | select, insert, update, delete | `external_seller_map`, `v4_callback_dead_letters`, `v4_callback_alert_settings`, `personal_assistant_briefings`, `commission_bonuses`, `commission_bonus_awards`, `client_churn_alerts_state`, `prize_wheel_prizes`, `internal_edge_job_allowlist`, `error_log_alerts`, `csp_violation_reports`, `internal_edge_job_allowlist`, `public` |
-| grant | authenticated | select, insert, update, delete, maintain | `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events`, `ai_agent_actions` … +421 |
+| grant | authenticated | select, insert, update, delete, maintain | `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events`, `ai_agent_actions` … +420 |
 | grant | authenticated | select, insert, update, maintain | `cadence_steps`, `cadence_tasks`, `cadences`, `prospect_cadences` |
 | grant | authenticated | select, maintain | `available_spins`, `csp_violation_reports`, `login_attempts`, `maintenance_log` |
 | grant | authenticated | select, update | `slow_query_alerts` |
-| grant | authenticated | select, update, delete, maintain | `comercial_politica_avaliacao` |
+| grant | authenticated | select, update, delete, maintain | `approval_requests`, `comercial_politica_avaliacao` |
 | grant | authenticated | select, update, usage | `migration_log_id_seq`, `orders_conversion_seq`, `plan_rollback_ddl_id_seq` |
 | grant | authenticated, anon | execute | `get_current_salesperson_id` |
 | grant | authenticated, anon, service_role | execute | `fn_cron_expected_interval`, `fn_cron_stalled_threshold`, `fn_test_simulate_stalled_check`, `fn_test_cleanup_cron_alerts`, `fn_test_backdate_cron_alert`, `fn_test_mark_cron_failure` |
@@ -1063,6 +1063,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | PUBLIC, anon | execute | `fn_list_cron_jobs`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_get_orders_conversion_seq_last`, `fn_backfill_orders_conversion_seq`, `fn_admin_security_definer_exposure`, `fn_admin_wal_health`, `compute_salesperson_retention_cohort`, `compute_salesperson_retention_cohort` |
 | revoke | PUBLIC, anon, authenticated | all | `private.add_salesperson_xp`, `private.refresh_competitive_ranking`, `private.refresh_monthly_sales_summary`, `private.snapshot_race_daily`, `private.award_achievement_if_not_exists`, `private.check_is_first_activation`, `private.update_performance_bet_progress`, `private.update_territory_conquests`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health` … +148 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_battle_achievements`, `compute_scheduled_report_next_run`, `fn_calculate_icp_score`, `increment_asset_view_count`, `maintain_sales_streaks`, `manage_stock_on_sale`, `generate_mfa_backup_codes`, `get_current_user_email`, `record_engagement_signal`, `is_authenticated`, `backfill_orders_conversion_seq`, `fn_slo_burn_rate`, `fn_check_slo_burn_rate`, `increment_race_car_wins`, `increment_race_car_overtakes` … +6 |
+| revoke | PUBLIC, anon, authenticated | insert | `approval_requests` |
 | revoke | PUBLIC, anon, authenticated | insert, update, delete | `maintenance_log` |
 | revoke | anon | all | `salespeople_public`, `salespeople_public`, `salespeople_public`, `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `fn_cleanup_webhook_dedupe`, `edge_call_failures`, `webhook_allowed_domains`, `stage_conversion_metrics`, `v_platform_slo`, `increment_embed_view`, `sales`, `clients`, `client_portfolio`, `commissions` … +422 |
 | revoke | anon | execute | `public`, `public`, `get_current_salesperson_id`, `handle_sale_commissions`, `set_sdr_id_on_insert`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `log_audit_event`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `fn_auto_map_inbound_seller` |

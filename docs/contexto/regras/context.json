@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d7e6520243b92aa64e5965a06c171d2f1f429134",
+  "sha": "5b31b45402f467403b3c8e432b408be3c47c774e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-16 14:13 UTC",
-  "files_total": 4771,
-  "code_files": 4345,
-  "code_lines": 616484
+  "generated_at": "2026-12-16 19:43 UTC",
+  "files_total": 4772,
+  "code_files": 4346,
+  "code_lines": 616578
  },
  "version": "1.3.2",
- "facts_hash": "50e8b90beabdd076",
+ "facts_hash": "dc46c356f7e63578",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -449,7 +449,7 @@
   "languages": {
    ".tsx": 1727,
    ".ts": 1562,
-   ".sql": 957,
+   ".sql": 958,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -12586,7 +12586,7 @@
      {
       "name": "workflow_id",
       "type": "uuid not null",
-      "fk": "approval_workflows.id ON DELETE CASCADE",
+      "fk": "approval_workflows.id ON DELETE RESTRICT",
       "generated": "",
       "src": "supabase/schema.sql"
      },
@@ -12750,7 +12750,7 @@
      "constraint approval_requests_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES sales(id) ON DELETE SET NULL",
      "constraint approval_requests_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL",
      "constraint approval_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES auth.users(id)",
-     "constraint approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE"
+     "constraint approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE RESTRICT"
     ],
     "src": "supabase/schema.sql",
     "comment": "Tabela public.approval_requests. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), workflow_id uuid NOT NULL, requester_id uuid NOT NULL, deal_id uuid NULLABLE, deal_name text NULLABLE, requested_value numeric(12,2) NOT NULL, original_value numeric(12,2) NULLABLE, discount_percentage numeric(5,2) NULLABLE, justification text NULLABLE, status text NOT NULL DEFAULT 'pending'::text, current_level integer NOT NULL DEFAULT 1, expires_at timestamp with time zone NULLABLE, resolved_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: deal_id → public.sales(id); requester_id → auth.users(id); workflow_id → public.approval_workflows(id).",
@@ -39098,16 +39098,6 @@
     "mode": "permissive",
     "using": "requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())",
     "check": "",
-    "src": "supabase/migrations/20260416180351_66d853e8-c85a-4648-8a3b-316312dd6361.sql"
-   },
-   {
-    "name": "Users can create requests",
-    "table": "approval_requests",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "requester_id = auth.uid()",
     "src": "supabase/migrations/20260416180351_66d853e8-c85a-4648-8a3b-316312dd6361.sql"
    },
    {
@@ -75409,6 +75399,7 @@
    "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
    "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
    "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
+   "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -87676,6 +87667,14 @@
     "src": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "insert",
+    "object": "approval_requests",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -88021,7 +88020,7 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
+    "privs": "select, update, delete, maintain",
     "object": "approval_requests",
     "objkind": "table",
     "roles": "authenticated",
@@ -127254,8 +127253,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 914,
-   "lines": 85776,
+   "files": 915,
+   "lines": 85870,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -137970,10 +137969,6 @@
    ],
    "pipelines": [
     "pipeline_stages"
-   ],
-   "approval_workflows": [
-    "approval_requests",
-    "approval_decisions"
    ],
    "approval_requests": [
     "approval_decisions"
@@ -156528,7 +156523,7 @@
    {
     "table": "approval_requests",
     "column": "workflow_id",
-    "rule": "obrigatório; FK → approval_workflows.id ON DELETE CASCADE"
+    "rule": "obrigatório; FK → approval_workflows.id ON DELETE RESTRICT"
    },
    {
     "table": "approval_requests",
@@ -156593,7 +156588,7 @@
    {
     "table": "approval_requests",
     "column": "(tabela)",
-    "rule": "constraint approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE"
+    "rule": "constraint approval_requests_workflow_id_fkey FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE RESTRICT"
    },
    {
     "table": "approval_decisions",
@@ -213945,16 +213940,6 @@
     "src": "supabase/migrations/20260416180351_66d853e8-c85a-4648-8a3b-316312dd6361.sql"
    },
    {
-    "name": "Users can create requests",
-    "table": "approval_requests",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "requester_id = auth.uid()",
-    "src": "supabase/migrations/20260416180351_66d853e8-c85a-4648-8a3b-316312dd6361.sql"
-   },
-   {
     "name": "Admins and managers can update requests",
     "table": "approval_requests",
     "cmd": "UPDATE",
@@ -241902,9 +241887,7 @@
      "authenticated: requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())",
      "authenticated: public.pode_aprovar_comercial()"
     ],
-    "INSERT": [
-     "authenticated: requester_id = auth.uid()"
-    ],
+    "INSERT": [],
     "UPDATE": [
      "authenticated: public.is_admin_or_manager(auth.uid())"
     ],
@@ -260448,6 +260431,14 @@
     "src": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "insert",
+    "object": "approval_requests",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -260793,7 +260784,7 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
+    "privs": "select, update, delete, maintain",
     "object": "approval_requests",
     "objkind": "table",
     "roles": "authenticated",
@@ -368948,6 +368939,10 @@
    "lines": 43,
    "uses_service_role": true
   },
+  "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql": {
+   "path": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
+   "lines": 94
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -371318,10 +371313,21 @@
   }
  },
  "git": {
-  "sha": "d7e6520243b92aa64e5965a06c171d2f1f429134",
+  "sha": "5b31b45402f467403b3c8e432b408be3c47c774e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5b31b45",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(db): envio de orçamento volta a funcionar sem cadência escolhida (#1550)",
+    "files": [
+     "docs/estado/policies-snapshot.json",
+     "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "d7e6520",
     "date": "2026-12-16",
@@ -371790,22 +371796,12 @@
      "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
      "supabase/functions/mine-win-loss-patterns/index.ts"
     ]
-   },
-   {
-    "sha": "918bb60",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao (#1523)",
-    "files": [
-     "supabase/functions/_shared/webhook-validator.ts",
-     "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    13
+    14
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -371826,6 +371822,10 @@
    [
     "supabase/functions/analyze-win-loss/index.ts",
     3
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
+    2
    ],
    [
     "supabase/functions/notify-v4-quote-status/index.test.ts",
@@ -371877,10 +371877,6 @@
    ],
    [
     "supabase/config.toml",
-    2
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
     2
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d7e6520243` · branch `main` · 2026-12-16 14:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b31b45402` · branch `main` · 2026-12-16 19:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -290,7 +290,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `approval_workflows` | Authenticated users can view active workflows | SELECT | authenticated | permissive | `is_active = true` |  |
 | `approval_workflows` | Admins and managers can manage workflows | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
 | `approval_requests` | Users can view own requests | SELECT | authenticated | permissive | `requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())` |  |
-| `approval_requests` | Users can create requests | INSERT | authenticated | permissive |  | `requester_id = auth.uid()` |
 | `approval_requests` | Admins and managers can update requests | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `approval_decisions` | Users can view decisions on their requests | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.approval_requests ar WHERE ar.id = request_id AND (ar.requester_id = auth.uid() OR public.is_admin_or_manager(auth.uid())) )` |  |
 | `approval_decisions` | Admins and managers can create decisions | INSERT | authenticated | permissive |  | `public.is_admin_or_manager(auth.uid()) AND approver_id = auth.uid()` |
@@ -311,7 +310,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
 | `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
-| … +852 linhas — lista completa em `context.json` | | | | | | |
+| `cadence_enrollment_rules` | Admins/managers can manage enrollment rules | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
+| … +851 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
