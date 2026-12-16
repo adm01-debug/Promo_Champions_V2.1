@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `29b0c39b6f5ff160d14d0f418b57b68f0b1d324a` (2026-12-15T17:57:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `19bb0db5e6b7745096dd4b0f2344f321abe2acc3` (2026-12-15T23:50:37Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4762 |
 | arquivos_codigo | 3388 |
-| linhas_codigo | 553109 |
+| linhas_codigo | 553168 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -665,8 +665,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33703 nós · 95849 arestas · 1573 comunidades · grafo do commit `29b0c39b`
-- comunidades maiores: Card (659), schema.sql (615), Parcial (501) (496), Badge (440), @tanstack/react-query (411), DialogContent (359), Skeleton (343), public (327), Parcial (325) (323), TableRow (314), getUserClient (304), getCorsHeaders (304)
+- 33712 nós · 95889 arestas · 1593 comunidades · grafo do commit `19bb0db5`
+- comunidades maiores: schema.sql (1451), Card (741), public.sales (701), react (589), Parcial (501) (495), date-fns (426), Badge (385), getCorsHeaders (357), @tanstack/react-query (333), Parcial (325) (323), public.compute_customer_health_v2 (313), Button (286)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -867,6 +867,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `19bb0db` fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)
 - 2026-12-15 `29b0c39` fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)
 - 2026-12-15 `bc26504` feat(integracao): receptor do barramento de eventos do ecossistema (#1538)
 - 2026-12-15 `846ed08` feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)
@@ -881,7 +882,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `7f21a3f` feat(integracoes): recebe sinal "pode fechar" do Zapp e abre tarefa para o vendedor (#1509)
 - 2026-12-15 `8ff51e6` fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)
 - 2026-12-15 `6ddf85b` fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)
-- 2026-12-15 `a61219b` fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "29b0c39b6f5ff160d14d0f418b57b68f0b1d324a",
+  "sha": "19bb0db5e6b7745096dd4b0f2344f321abe2acc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-15 21:36 UTC",
+  "generated_at": "2026-12-15 23:58 UTC",
   "files_total": 4767,
   "code_files": 4341,
-  "code_lines": 616024
+  "code_lines": 616083
  },
  "version": "1.3.2",
- "facts_hash": "d0eba715e0601cce",
+ "facts_hash": "9c13feace239b774",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -115845,9 +115845,7 @@
      "PROMO_EVENTOS_ASSINATURA",
      "PROMO_EVENTOS_CONTRATO",
      "PROMO_EVENTOS_ENVELOPE",
-     "PROMO_EVENTOS_WEBHOOK_SECRETS",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
+     "PROMO_EVENTOS_WEBHOOK_SECRETS"
     ],
     "external": [],
     "invokes": [],
@@ -125734,7 +125732,7 @@
   {
    "module": "src/components",
    "files": 1532,
-   "lines": 231856,
+   "lines": 231858,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126079,7 +126077,7 @@
   {
    "module": "src/hooks",
    "files": 749,
-   "lines": 88753,
+   "lines": 88769,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126633,7 +126631,7 @@
   {
    "module": "src/lib",
    "files": 158,
-   "lines": 16924,
+   "lines": 16925,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126808,7 +126806,7 @@
   {
    "module": "src/pages",
    "files": 239,
-   "lines": 55806,
+   "lines": 55847,
    "tables": [
     "achievements",
     "activities",
@@ -127248,7 +127246,7 @@
   {
    "module": "supabase/functions",
    "files": 449,
-   "lines": 84756,
+   "lines": 84755,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -136195,7 +136193,6 @@
     "supabase/functions/email-bulk-send/index.ts",
     "supabase/functions/email-composer-bulk/index.ts",
     "supabase/functions/email-unsubscribe/index.ts",
-    "supabase/functions/eventos-inbox/index.ts",
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/extract-deal-stakeholders/index.ts",
     "supabase/functions/forecast-narrative/index.ts",
@@ -136305,7 +136302,6 @@
     "supabase/functions/email-bulk-send/index.ts",
     "supabase/functions/email-composer-bulk/index.ts",
     "supabase/functions/email-unsubscribe/index.ts",
-    "supabase/functions/eventos-inbox/index.ts",
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/extract-deal-stakeholders/index.ts",
     "supabase/functions/forecast-narrative/index.ts",
@@ -146780,6 +146776,10 @@
    {
     "file": "src/hooks/useDigitalSignatures.ts",
     "text": "RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão"
+   },
+   {
+    "file": "src/hooks/useEvolutionCurves.ts",
+    "text": "Gera todos os dias do período no fuso do negócio, o mesmo de"
    },
    {
     "file": "src/hooks/useFormDraft.ts",
@@ -250545,7 +250545,6 @@
    "supabase/functions/email-composer-bulk/index.ts",
    "supabase/functions/email-unsubscribe/index.ts",
    "supabase/functions/error-log-alerter/index.ts",
-   "supabase/functions/eventos-inbox/index.ts",
    "supabase/functions/external-db-bridge/index.ts",
    "supabase/functions/extract-committee-from-call/index.ts",
    "supabase/functions/extract-deal-stakeholders/index.ts",
@@ -298170,7 +298169,7 @@
   },
   "src/components/orders/OrderItemsCard.tsx": {
    "path": "src/components/orders/OrderItemsCard.tsx",
-   "lines": 50,
+   "lines": 52,
    "exports": [
     "function OrderItemsCard"
    ]
@@ -310363,7 +310362,7 @@
   },
   "src/hooks/useEvolutionCurves.ts": {
    "path": "src/hooks/useEvolutionCurves.ts",
-   "lines": 108,
+   "lines": 109,
    "exports": [
     "function useEvolutionCurves"
    ],
@@ -310390,6 +310389,9 @@
      "status"
     ]
    },
+   "rule_comments": [
+    "Gera todos os dias do período no fuso do negócio, o mesmo de"
+   ],
    "hooks": [
     "useEvolutionCurves"
    ]
@@ -313094,7 +313096,7 @@
   },
   "src/hooks/useQuotes.alcada.test.ts": {
    "path": "src/hooks/useQuotes.alcada.test.ts",
-   "lines": 31,
+   "lines": 35,
    "is_test": true,
    "rule_comments": [
     "* A trava de desconto do banco responde 42501 com `desconto_acima_da_alcada`."
@@ -313122,7 +313124,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 506,
+   "lines": 510,
    "exports": [
     "interface Quote",
     "interface QuoteItem",
@@ -319333,7 +319335,7 @@
   },
   "src/hooks/cadences/useCadenceChannelStats.test.ts": {
    "path": "src/hooks/cadences/useCadenceChannelStats.test.ts",
-   "lines": 124,
+   "lines": 130,
    "is_test": true,
    "tests": [
     "fetchCadenceChannelStats",
@@ -320671,7 +320673,7 @@
   },
   "src/hooks/comercial/useAlcadaDesconto.ts": {
    "path": "src/hooks/comercial/useAlcadaDesconto.ts",
-   "lines": 296,
+   "lines": 298,
    "exports": [
     "interface AlcadaVigente",
     "interface AlcadaLinha",
@@ -320761,7 +320763,7 @@
   },
   "src/hooks/comercial/useComercialPoliticas.test.ts": {
    "path": "src/hooks/comercial/useComercialPoliticas.test.ts",
-   "lines": 100,
+   "lines": 99,
    "is_test": true,
    "rule_comments": [
     "regra que casa, na ordem; regra padrão no fim. Se o front divergir, a tela",
@@ -335048,7 +335050,7 @@
   },
   "src/lib/comissaoProvisoria.ts": {
    "path": "src/lib/comissaoProvisoria.ts",
-   "lines": 24,
+   "lines": 25,
    "exports": [
     "const rotuloProvisao"
    ],
@@ -341264,7 +341266,7 @@
   },
   "src/pages/PoliticaFrete.tsx": {
    "path": "src/pages/PoliticaFrete.tsx",
-   "lines": 502,
+   "lines": 514,
    "exports": [
     "function PoliticaFrete"
    ],
@@ -341302,7 +341304,7 @@
   },
   "src/pages/PoliticaPrazo.tsx": {
    "path": "src/pages/PoliticaPrazo.tsx",
-   "lines": 487,
+   "lines": 506,
    "exports": [
     "function PoliticaPrazo"
    ],
@@ -343051,7 +343053,7 @@
   },
   "src/pages/admin/AlcadaDesconto.tsx": {
    "path": "src/pages/admin/AlcadaDesconto.tsx",
-   "lines": 453,
+   "lines": 463,
    "exports": [
     "function AlcadaDesconto"
    ],
@@ -354519,17 +354521,14 @@
   },
   "supabase/functions/eventos-inbox/index.ts": {
    "path": "supabase/functions/eventos-inbox/index.ts",
-   "lines": 36,
+   "lines": 35,
    "env": [
     "PROMO_EVENTOS_ASSINATURA",
     "PROMO_EVENTOS_CONTRATO",
     "PROMO_EVENTOS_ENVELOPE",
-    "PROMO_EVENTOS_WEBHOOK_SECRETS",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "PROMO_EVENTOS_WEBHOOK_SECRETS"
    ],
-   "doc": "Edge `eventos-inbox`: recebedor genérico da malha (grava em evento_inbox sem duplicar). Deploy com verify_jwt = false (a autenticação é a assinatura HMAC). Segredo: PROMO_EVENTOS_WEBHOOK_SECRETS — texto (vários por vírgula = rotação) ou chaves com nome: {\"ativa\":\"...\",\"proxima\":\"...\"} / {\"champions\" …",
-   "uses_service_role": true
+   "doc": "Edge `eventos-inbox`: recebedor genérico da malha (grava em evento_inbox sem duplicar). Deploy com verify_jwt = false (a autenticação é a assinatura HMAC). Segredo: PROMO_EVENTOS_WEBHOOK_SECRETS — texto (vários por vírgula = rotação) ou chaves com nome: {\"ativa\":\"...\",\"proxima\":\"...\"} / {\"champions\" …"
   },
   "supabase/functions/execute-workflow/actions.ts": {
    "path": "supabase/functions/execute-workflow/actions.ts",
@@ -373557,10 +373556,31 @@
   }
  },
  "git": {
-  "sha": "29b0c39b6f5ff160d14d0f418b57b68f0b1d324a",
+  "sha": "19bb0db5e6b7745096dd4b0f2344f321abe2acc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "19bb0db",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)",
+    "files": [
+     "src/components/orders/OrderItemsCard.test.tsx",
+     "src/components/orders/OrderItemsCard.tsx",
+     "src/hooks/cadences/useCadenceChannelStats.test.ts",
+     "src/hooks/comercial/useAlcadaDesconto.ts",
+     "src/hooks/comercial/useComercialPoliticas.test.ts",
+     "src/hooks/useEvolutionCurves.ts",
+     "src/hooks/useQuotes.alcada.test.ts",
+     "src/hooks/useQuotes.ts",
+     "src/lib/comissaoProvisoria.ts",
+     "src/pages/PoliticaFrete.tsx",
+     "src/pages/PoliticaPrazo.tsx",
+     "src/pages/admin/AlcadaDesconto.tsx",
+     "supabase/functions/eventos-inbox/index.ts"
+    ]
+   },
    {
     "sha": "29b0c39",
     "date": "2026-12-15",
@@ -374015,18 +374035,6 @@
      "src/components/multichannel/multichannelHelpers.test.ts",
      "src/components/multichannel/multichannelHelpers.ts"
     ]
-   },
-   {
-    "sha": "6a7a200",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(acesso): Deals Esquecidos passa a exigir gestor e aparece no menu de gestao (#1516)",
-    "files": [
-     "src/components/layout/sidebar/sidebarMenuData.ts",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/routeAccess.test.ts",
-     "src/routes/routeAccess.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -374043,16 +374051,52 @@
     3
    ],
    [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    3
-   ],
-   [
-    "src/routes/AppRoutes.tsx",
-    3
-   ],
-   [
     "supabase/functions/analyze-win-loss/index.ts",
     3
+   ],
+   [
+    "src/components/orders/OrderItemsCard.test.tsx",
+    2
+   ],
+   [
+    "src/components/orders/OrderItemsCard.tsx",
+    2
+   ],
+   [
+    "src/hooks/comercial/useAlcadaDesconto.ts",
+    2
+   ],
+   [
+    "src/hooks/comercial/useComercialPoliticas.test.ts",
+    2
+   ],
+   [
+    "src/hooks/useQuotes.alcada.test.ts",
+    2
+   ],
+   [
+    "src/hooks/useQuotes.ts",
+    2
+   ],
+   [
+    "src/lib/comissaoProvisoria.ts",
+    2
+   ],
+   [
+    "src/pages/PoliticaFrete.tsx",
+    2
+   ],
+   [
+    "src/pages/PoliticaPrazo.tsx",
+    2
+   ],
+   [
+    "src/pages/admin/AlcadaDesconto.tsx",
+    2
+   ],
+   [
+    "supabase/functions/eventos-inbox/index.ts",
+    2
    ],
    [
     "supabase/config.toml",
@@ -374067,47 +374111,11 @@
     2
    ],
    [
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    2
+   ],
+   [
     "src/components/molecules/UserRoleBadge.tsx",
-    2
-   ],
-   [
-    "src/components/settings/PermissionRoleCards.tsx",
-    2
-   ],
-   [
-    "src/components/settings/RoleManagement.tsx",
-    2
-   ],
-   [
-    "src/hooks/useUserRoles.ts",
-    2
-   ],
-   [
-    "src/routes/lazyPages.ts",
-    2
-   ],
-   [
-    "src/components/cadences/ArchiveCadenceDialog.tsx",
-    2
-   ],
-   [
-    "src/lib/cadenciaHorasUteis.ts",
-    2
-   ],
-   [
-    "src/pages/Cadencias.tsx",
-    2
-   ],
-   [
-    "supabase/functions/process-cadence-tasks/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/analyze-win-loss/decide-caller.test.ts",
-    2
-   ],
-   [
-    "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
     2
    ]
   ]

@@ -14892,6 +14892,7 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/eventos-inbox/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/envelope.ts",
    "supabase/functions/_shared/promo-tarefas/eventos.ts",

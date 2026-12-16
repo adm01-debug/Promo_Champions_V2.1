@@ -2334,7 +2334,7 @@
   {
    "arquivo": "src/hooks/cadences/useCadenceChannelStats.test.ts",
    "tipo": "unit",
-   "linhas": 124,
+   "linhas": 130,
    "testa": [
     "src/hooks/cadences/useCadenceChannelStats.ts"
    ],
@@ -2382,7 +2382,7 @@
   {
    "arquivo": "src/hooks/comercial/useComercialPoliticas.test.ts",
    "tipo": "unit",
-   "linhas": 100,
+   "linhas": 99,
    "testa": [
     "src/hooks/comercial/useComercialPoliticas.ts"
    ],
@@ -3376,7 +3376,7 @@
   {
    "arquivo": "src/hooks/useQuotes.alcada.test.ts",
    "tipo": "unit",
-   "linhas": 31,
+   "linhas": 35,
    "testa": [
     "src/hooks/useQuotes.ts"
    ],

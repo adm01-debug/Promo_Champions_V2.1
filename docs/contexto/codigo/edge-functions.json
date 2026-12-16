@@ -3054,7 +3054,7 @@
    "nome": "eventos-inbox",
    "entrada": "supabase/functions/eventos-inbox/index.ts",
    "arquivos": 1,
-   "linhas": 36,
+   "linhas": 35,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [],
@@ -3063,15 +3063,14 @@
     "PROMO_EVENTOS_ASSINATURA",
     "PROMO_EVENTOS_CONTRATO",
     "PROMO_EVENTOS_ENVELOPE",
-    "PROMO_EVENTOS_WEBHOOK_SECRETS",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "PROMO_EVENTOS_WEBHOOK_SECRETS"
    ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "assinatura.ts",
+    "auth-client.ts",
     "envelope.ts",
     "eventos.ts",
     "request-id.ts"

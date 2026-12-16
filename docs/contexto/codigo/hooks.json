@@ -2862,7 +2862,7 @@
     "useHistoricoAlcada",
     "useSolicitarDesconto"
    ],
-   "linhas": 296,
+   "linhas": 298,
    "dominio": "hooks/comercial",
    "tabelas": [
     "comercial_alcada_desconto"
@@ -10961,7 +10961,7 @@
    "hooks_exportados": [
     "useEvolutionCurves"
    ],
-   "linhas": 108,
+   "linhas": 109,
    "dominio": "hooks",
    "tabelas": [
     "sales",
@@ -12454,7 +12454,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 506,
+   "linhas": 510,
    "dominio": "hooks",
    "tabelas": [
     "quotes",

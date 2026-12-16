@@ -11032,7 +11032,7 @@
     "OrderItemsCard"
    ],
    "export_default": null,
-   "linhas": 50,
+   "linhas": 52,
    "dominio": "components/orders",
    "hooks_locais": [],
    "tabelas": [],
@@ -20002,7 +20002,7 @@
     "AlcadaDesconto"
    ],
    "export_default": "AlcadaDesconto",
-   "linhas": 453,
+   "linhas": 463,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlcadasVigentes",
@@ -21928,7 +21928,7 @@
     "PoliticaFrete"
    ],
    "export_default": "PoliticaFrete",
-   "linhas": 502,
+   "linhas": 514,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",
@@ -21949,7 +21949,7 @@
     "PoliticaPrazo"
    ],
    "export_default": "PoliticaPrazo",
-   "linhas": 487,
+   "linhas": 506,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",

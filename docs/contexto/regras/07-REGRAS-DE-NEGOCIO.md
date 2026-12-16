@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29b0c39b6f` · branch `main` · 2026-12-15 21:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19bb0db5e6` · branch `main` · 2026-12-15 23:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5615,6 +5615,7 @@ _nenhum item encontrado_
 | * Status de SLA de cada negocio aberto. Negocio em etapa sem prazo | `src/hooks/useDealSLAs.ts` |
 | RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão | `src/hooks/useDigitalSignatures.ts` |
 | RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão | `src/hooks/useDigitalSignatures.ts` |
+| Gera todos os dias do período no fuso do negócio, o mesmo de | `src/hooks/useEvolutionCurves.ts` |
 | - `clearDraft()` deve ser chamado após submit bem-sucedido. | `src/hooks/useFormDraft.ts` |
 | SEM .limit deliberadamente: Estoque.tsx calcula criticalCount/lowCount/ | `src/hooks/useInventory.ts` |
 | * Calcula somente uma sugestão para a interface. A atribuição persistente de | `src/hooks/useLeadAssignment.ts` |
@@ -5777,5 +5778,4 @@ _nenhum item encontrado_
 | * Datas de negócio (America/Sao_Paulo) para o frontend. | `src/lib/date.ts` |
 | * Re-exporta o contrato compartilhado `supabase/functions/_shared/business-date.ts` | `src/lib/date.ts` |
 | agregações e campos de negócio. | `src/lib/date.ts` |
-| Deve ser instalada uma única vez pelo `NavigationGuardBridge`. | `src/lib/navigationGuard.ts` |
-| … +532 linhas — lista completa em `context.json` | |
+| … +533 linhas — lista completa em `context.json` | |
