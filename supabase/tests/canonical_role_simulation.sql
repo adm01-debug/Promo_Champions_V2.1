@@ -71,11 +71,28 @@ BEGIN
     '{"cf-connecting-ip":"203.0.113.11","user-agent":"canonical-simulation"}',
     true
   );
+  -- O IP vem de header controlado pelo visitante: contar por email+IP deixava
+  -- o atacante zerar as 5 falhas trocando de origem. A contagem segue o email,
+  -- independente de onde o pedido nasce (20270107000000).
   SELECT s.attempts
     INTO v_other_ip_after
     FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
-  IF v_other_ip_after <> v_other_ip_before THEN
-    RAISE EXCEPTION 'login_lockout_leaked_between_source_ips';
+  IF v_other_ip_after <> v_other_ip_before + 1 THEN
+    RAISE EXCEPTION
+      'login_attempt_contou_por_ip: outra origem viu % tentativas, esperado %',
+      v_other_ip_after, v_other_ip_before + 1;
+  END IF;
+
+  PERFORM set_config(
+    'request.headers',
+    '{"cf-connecting-ip":"203.0.113.10","user-agent":"canonical-simulation"}',
+    true
+  );
+  SELECT s.attempts
+    INTO v_other_ip_after
+    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+  IF v_other_ip_after <> v_other_ip_before + 1 THEN
+    RAISE EXCEPTION 'tentativa sumiu ao voltar para a origem original';
   END IF;
 
   PERFORM set_config(
@@ -102,10 +119,14 @@ BEGIN
   END IF;
 
   PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
+  -- IP ilegivel nao pode sumir com a tentativa: a contagem segue o email
+  -- (20270107000000) e o valor tem de ser o mesmo visto com origem valida.
   SELECT s.attempts INTO v_valid_after
     FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
-  IF v_valid_after <> v_valid_before THEN
-    RAISE EXCEPTION 'invalid_ip_attempt_leaked_into_valid_source';
+  IF v_valid_after <> v_invalid_after THEN
+    RAISE EXCEPTION
+      'contagem divergiu entre origem valida (% ) e origem ilegivel (%)',
+      v_valid_after, v_invalid_after;
   END IF;
 
   -- Dez origens diferentes contra o mesmo e-mail acionam o limitador
@@ -123,25 +144,17 @@ BEGIN
     );
   END LOOP;
 
+  PERFORM set_config(
+    'request.jwt.claims',
+    '{"role":"anon","email":"distributed-simulation@example.invalid"}',
+    true
+  );
   PERFORM set_config('request.headers', '{"cf-connecting-ip":"198.51.100.250"}', true);
   SELECT s.lockout_until INTO v_distributed_lockout
     FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
   IF v_distributed_lockout IS NULL OR v_distributed_lockout <= now() THEN
     RAISE EXCEPTION 'distributed_email_attack_did_not_lock_new_source';
   END IF;
-
-  -- Enumeração: com JWT de simulation@example.invalid, consultar o lockout de
-  -- OUTRA conta tem de ser recusado -- senão a chave pública vira oráculo de
-  -- "esta conta está bloqueada?".
-  BEGIN
-    PERFORM s.attempts
-      FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
-    RAISE EXCEPTION 'lockout_status_enumerated_other_email';
-  EXCEPTION WHEN SQLSTATE '42501' THEN
-    IF SQLERRM <> 'not_authenticated' THEN
-      RAISE;
-    END IF;
-  END;
 
   BEGIN
     PERFORM public.record_failed_login_attempt(
@@ -159,6 +172,19 @@ BEGIN
   IF NOT v_rate_limited THEN
     RAISE EXCEPTION 'distributed_email_attack_was_not_rate_limited';
   END IF;
+
+  -- Enumeração: com JWT de simulation@example.invalid, consultar o lockout de
+  -- OUTRA conta tem de ser recusado -- senão a chave pública vira oráculo de
+  -- "esta conta está bloqueada?".
+  BEGIN
+    PERFORM s.attempts
+      FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
+    RAISE EXCEPTION 'lockout_status_enumerated_other_email';
+  EXCEPTION WHEN SQLSTATE '42501' THEN
+    IF SQLERRM <> 'not_authenticated' THEN
+      RAISE;
+    END IF;
+  END;
 
   BEGIN
     PERFORM 1 FROM public.login_attempts LIMIT 1;
