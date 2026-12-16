@@ -12,7 +12,7 @@
 --     JOIN pg_class c ON c.oid = t.tgrelid
 --     JOIN pg_namespace n ON n.oid = c.relnamespace
 --     JOIN pg_proc p ON p.oid = t.tgfoid
---     WHERE NOT t.tgisinternal AND n.nspname = 'public' AND t.p.prosrc ILIKE '%updated_at%'
+--     WHERE NOT t.tgisinternal AND n.nspname = 'public' AND p.prosrc ILIKE '%updated_at%'
 --     GROUP BY 1, t.tgtype, md5(regexp_replace(
 --       replace(replace(lower(regexp_replace(p.prosrc, '\s+', '', 'g')),
 --               'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'))
@@ -42,7 +42,7 @@ BEGIN
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
     JOIN pg_proc p ON p.oid = t.tgfoid
-    WHERE NOT t.tgisinternal AND n.nspname = 'public' AND t.p.prosrc ILIKE '%updated_at%'
+    WHERE NOT t.tgisinternal AND n.nspname = 'public' AND p.prosrc ILIKE '%updated_at%'
     GROUP BY 1, t.tgtype, pg_temp.sig_updated_at(p.prosrc)
     HAVING count(*) > 1
   ) x;
@@ -62,9 +62,18 @@ BEGIN
   -- citadas antes incluem contacts/companies/landing_pages/whatsapp_messages,
   -- que nunca existiram neste projeto -- ele usa accounts/account_contacts).
   FOREACH v_tab IN ARRAY ARRAY['lead_scores','sequence_steps','sequences','support_tickets'] LOOP
+    -- sequence_steps nunca teve a coluna updated_at (nunca teve trigger de updated_at):
+    -- pular pela coluna, nao pela existencia da tabela.
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = v_tab AND column_name = 'updated_at');
     SELECT count(*) INTO v_n FROM pg_trigger
     WHERE tgrelid = ('public.' || quote_ident(v_tab))::regclass
-      AND NOT tgisinternal AND p.prosrc ILIKE '%updated_at%';
+      AND NOT tgisinternal
+      -- o nome do gatilho nao diz o que ele faz (trg_support_tickets_uat faz
+      -- exatamente o mesmo que trg_*_updated_at); o efeito esta no corpo.
+      AND EXISTS (SELECT 1 FROM pg_proc p WHERE p.oid = pg_trigger.tgfoid
+                   AND p.prosrc ILIKE '%updated_at%');
     IF v_n = 0 THEN
       RAISE EXCEPTION 'updated_at_ausente: tabela % ficou sem gatilho', v_tab;
     END IF;
