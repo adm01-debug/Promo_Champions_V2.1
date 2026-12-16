@@ -121,7 +121,7 @@ type ConteudoBICloserProps = {
   isLoading: boolean;
   onRefresh: () => void;
   filtros: RetornoFiltros;
-  vendedor: VendedorCloser;
+  vendedor: VendedorCloser | null;
 };
 
 function ConteudoBICloser({
@@ -132,7 +132,7 @@ function ConteudoBICloser({
   onRefresh,
   filtros,
   vendedor,
-}) {
+}: ConteudoBICloserProps) {
   const filters = filtros;
   const salesperson = vendedor;
   return (
@@ -165,7 +165,7 @@ function ConteudoBICloser({
                 onReset={filters.resetFilters}
                 hasActiveFilters={filters.hasActiveFilters}
                 isLoading={isLoading}
-                onRefresh={() => refetch()}
+                onRefresh={onRefresh}
               />
 
               <StaggeredContainer delay={0.1}>
