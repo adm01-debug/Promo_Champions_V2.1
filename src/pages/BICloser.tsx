@@ -242,9 +242,15 @@ function ClientesBICloser({ data }: ClientesBICloserProps) {
 
 type MetricasPrincipaisBICloserProps = {
   data: BICloserData;
+  previousPeriod: NonNullable<BICloserData['previousPeriod']>;
+  sameLastYear: NonNullable<BICloserData['sameLastYear']>;
 };
 
-function MetricasPrincipaisBICloser({ data }: MetricasPrincipaisBICloserProps) {
+function MetricasPrincipaisBICloser({
+  data,
+  previousPeriod,
+  sameLastYear,
+}: MetricasPrincipaisBICloserProps) {
   return (
     <BIMetricsGrid cols={6}>
       <BIMetricCard
@@ -318,6 +324,72 @@ function MetricasPrincipaisBICloser({ data }: MetricasPrincipaisBICloserProps) {
     </BIMetricsGrid>
   );
 }
+
+type ProjecaoPipelineBICloserProps = {
+  data: BICloserData;
+};
+
+function ProjecaoPipelineBICloser({ data }: ProjecaoPipelineBICloserProps) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <BIProjectionCard
+        title="Projeção de Faturamento"
+        currentValue={data?.totalRevenue || 0}
+        projectedValue={data?.projectedRevenue || 0}
+        goalValue={data?.revenueGoal || 0}
+        daysRemaining={data?.daysRemaining || 0}
+        dailyRequired={data?.dailyRevenueNeeded || 0}
+        format="currency"
+      />
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle className="text-section-title flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-linear-to-br from-primary to-primary-glow">
+              <Briefcase className="h-4 w-4 text-primary-foreground" />
+            </div>
+            Pipeline de Vendas
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-3 gap-4 text-center">
+            <div className="p-3 rounded-xl glass">
+              <p className="text-lg font-bold gradient-text">
+                {data?.pipelineCount || 0}
+              </p>
+              <p className="text-xs text-muted-foreground">Deals</p>
+            </div>
+            <div className="p-3 rounded-xl glass">
+              <p className="text-lg font-bold">{formatBRL(data?.pipelineValue || 0)}</p>
+              <p className="text-xs text-muted-foreground">Total</p>
+            </div>
+            <div className="p-3 rounded-xl bg-success/10 border border-success/20">
+              <p className="text-lg font-bold text-success">
+                {formatBRL(data?.weightedPipeline || 0)}
+              </p>
+              <p className="text-xs text-muted-foreground">Ponderado</p>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {data?.pipelineByStage?.map(stage => (
+              <div key={stage.stage}>
+                <div className="flex items-center justify-between text-sm mb-1">
+                  <span className="font-medium">
+                    {STAGE_LABELS[stage.stage] || stage.stage}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {stage.count} • {formatBRL(stage.value)} (
+                    {(stage.probability * 100).toFixed(0)}%)
+                  </span>
+                </div>
+                <Progress value={stage.probability * 100} className="h-2" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 type SkeletonBIProps = {
   isLoading: boolean;
   children: ReactNode;
@@ -386,71 +458,16 @@ function ConteudoBICloser({
               />
 
               <StaggeredContainer delay={0.1}>
-                <MetricasPrincipaisBICloser data={data} />
+                <MetricasPrincipaisBICloser
+                  data={data}
+                  previousPeriod={previousPeriod}
+                  sameLastYear={sameLastYear}
+                />
               </StaggeredContainer>
 
               <MetricasSecundariasBICloser data={data} />
 
-              {/* Projection & Pipeline */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <BIProjectionCard
-                  title="Projeção de Faturamento"
-                  currentValue={data?.totalRevenue || 0}
-                  projectedValue={data?.projectedRevenue || 0}
-                  goalValue={data?.revenueGoal || 0}
-                  daysRemaining={data?.daysRemaining || 0}
-                  dailyRequired={data?.dailyRevenueNeeded || 0}
-                  format="currency"
-                />
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="text-section-title flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-linear-to-br from-primary to-primary-glow">
-                        <Briefcase className="h-4 w-4 text-primary-foreground" />
-                      </div>
-                      Pipeline de Vendas
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-3 gap-4 text-center">
-                      <div className="p-3 rounded-xl glass">
-                        <p className="text-lg font-bold gradient-text">
-                          {data?.pipelineCount || 0}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Deals</p>
-                      </div>
-                      <div className="p-3 rounded-xl glass">
-                        <p className="text-lg font-bold">
-                          {formatBRL(data?.pipelineValue || 0)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Total</p>
-                      </div>
-                      <div className="p-3 rounded-xl bg-success/10 border border-success/20">
-                        <p className="text-lg font-bold text-success">
-                          {formatBRL(data?.weightedPipeline || 0)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Ponderado</p>
-                      </div>
-                    </div>
-                    <div className="space-y-3">
-                      {data?.pipelineByStage?.map(stage => (
-                        <div key={stage.stage}>
-                          <div className="flex items-center justify-between text-sm mb-1">
-                            <span className="font-medium">
-                              {STAGE_LABELS[stage.stage] || stage.stage}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {stage.count} • {formatBRL(stage.value)} (
-                              {(stage.probability * 100).toFixed(0)}%)
-                            </span>
-                          </div>
-                          <Progress value={stage.probability * 100} className="h-2" />
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+              <ProjecaoPipelineBICloser data={data} />
 
               <ComparativosBICloser
                 data={data}
