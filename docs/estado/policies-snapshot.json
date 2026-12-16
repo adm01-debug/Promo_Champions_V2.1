@@ -642,16 +642,6 @@
   {
     "schema": "public",
     "tabela": "approval_requests",
-    "nome": "Users can create requests",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "(requester_id = auth.uid())"
-  },
-  {
-    "schema": "public",
-    "tabela": "approval_requests",
     "nome": "Users can view own requests",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
