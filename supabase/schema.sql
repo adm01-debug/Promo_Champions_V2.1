@@ -33032,13 +33032,11 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (64)
+-- 13. REVOKE EXECUTE DE PUBLIC (49)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.audit_scrub(p_data jsonb) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.auto_enroll_quote_cadence() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.auto_pause_cadence_on_response() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_atividades_por_vendedor(p_desde timestamp with time zone, p_ate timestamp with time zone) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_benchmark_do_ramo(p_ramo text, p_cliente uuid, p_days integer, p_minimo integer) FROM PUBLIC;
@@ -33052,7 +33050,6 @@ REVOKE EXECUTE ON FUNCTION public.bloquear_mudanca_avaliacao_comercial() FROM PU
 REVOKE EXECUTE ON FUNCTION public.bloquear_mudanca_historico_cadencia() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bloquear_mudanca_versao_publicada() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bump_row_version() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.channel_credentials_limpa_segredos() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.check_failed_attempts(p_email text, p_minutes integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text) FROM PUBLIC;
@@ -33064,7 +33061,6 @@ REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM
 REVOKE EXECUTE ON FUNCTION public.fn_normalize_quotes_inbound() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.incrementar_versao_cadencia() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
@@ -33075,25 +33071,14 @@ REVOKE EXECUTE ON FUNCTION public.race_cars_guard_counters() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.recusar_edicao_historico_excecao() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.recusar_exclusao_cadencia() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.recusar_exclusao_regra_comercial() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.registrar_historico_excecao() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.registrar_versao_cadencia() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.set_designs_inbound_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.set_quotes_inbound_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.set_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.sync_product_stock_from_log() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_credit_enqueue_from_order() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_webhook_outbox_from_client() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_webhook_outbox_from_sale() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_webhook_outbox_from_task() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_webhook_outbox_touch_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_winloss_enqueue_from_sale() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_winloss_outbox_touch_updated_at() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.track_bulk_draft_recovery() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() FROM PUBLIC;
