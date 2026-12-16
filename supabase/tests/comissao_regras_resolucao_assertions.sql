@@ -12,7 +12,11 @@ BEGIN
   SELECT pg_get_functiondef('private.handle_sale_commissions()'::regprocedure) INTO v_def;
 
   -- Caso 1: com regra casando, o percentual vem de commission_rules.
-  IF position('FROM public.commission_rules' in v_def) = 0
+  -- A resolucao saiu de "FROM public.commission_rules" e virou
+  -- private.fn_commission_rule_for(...) na etapa 120, para a taxa do vendedor
+  -- vencer as regras genericas. O contrato e o mesmo: a comissao tem que sair
+  -- de uma regra, nunca de um percentual escrito na mao.
+  IF position('fn_commission_rule_for' in v_def) = 0
      OR position('v_rule_percentage' in v_def) = 0 THEN
     RAISE EXCEPTION 'comissao_ignora_commission_rules';
   END IF;
