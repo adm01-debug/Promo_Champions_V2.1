@@ -119,14 +119,6 @@ for (sch,tbl),itens in ct.items():
     for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
 A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
 for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
-# Views e MVs ANTES das funcoes e ANTES dos indices:
-#  - ha indice sobre MV (mv_competitive_ranking_id_idx) e ha view que le a MV
-#    (competitive_ranking), entao a MV precisa existir antes de ambos;
-#  - ha funcao com RETURNS SETOF de view, entao a view precisa existir antes dela.
-# Views e MVs ANTES das funcoes e ANTES dos indices:
-#  - ha indice sobre MV (mv_competitive_ranking_id_idx) e view que le a MV
-#    (competitive_ranking), entao a MV precisa existir antes de ambos;
-#  - ha funcao com RETURNS SETOF de view, entao a view precisa existir antes dela.
 views=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='v' order by 1,2")
 mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
 L1="\n-- ==========================================================\n-- %s\n-- ==========================================================\n"
@@ -134,6 +126,10 @@ A(L1 % ('7. VIEWS (%d)' % len(views)))
 for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
 A(L1 % ('7.1 MATERIALIZED VIEWS (%d)' % len(mvs)))
 for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
+idx=q("select pg_get_indexdef(i.indexrelid) as def from pg_index i join pg_class c on c.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relname not in (select conname from pg_constraint) order by 1")
+A(L1 % ('7.2 INDEXES (%d)' % len(idx)))
+for i in idx: A('%s;\n'%i['def'])
+
 fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
 A(L1 % ('8. FUNCOES (%d)' % len(fns)))
 for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
@@ -144,7 +140,8 @@ rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespa
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 A("\n-- ==========================================================\n-- 10. ROW LEVEL SECURITY\n-- ==========================================================\n")
 for r in rls: A('ALTER TABLE IF EXISTS %s.%s ENABLE ROW LEVEL SECURITY;\n'%(r['sch'],r['tbl']))
-pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private','storage','realtime','cron') order by 1,2,3")
+pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private','storage','realtime','cron') order by 1,2,3, cmd")
+pol.sort(key=lambda p:(p['sch'],p['tbl'],p['nome']))  # CREATE POLICY nao aceita OR; a ordem so precisa ser estavel
 A("\n-- ==========================================================\n-- 11. POLICIES (%d)\n-- ==========================================================\n"%len(pol))
 for p in pol:
     r=p['roles'].strip('{}')
