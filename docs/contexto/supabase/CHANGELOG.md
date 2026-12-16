@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 22:41 UTC
+
+- **functions** alterado (2): `public.fn_csp_reports_purge(_dias integer)`, `public.get_login_lockout_status(p_email text)`
+- **lints** adicionado (1): `rpc_anon_executable:public.get_login_lockout_status(p_email text)`
+- **migrations** adicionado (2): `20270107000000_lockout_por_email_do_jwt`, `20270108000000_corrige_purge_de_csp_no_cron`
+
 ## 2026-12-16 21:13 UTC
 
 - **functions** alterado (2): `public.get_login_lockout_status(p_email text)`, `public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text)`

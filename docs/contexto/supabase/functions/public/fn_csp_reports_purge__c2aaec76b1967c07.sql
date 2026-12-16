@@ -7,7 +7,10 @@ AS $function$
 DECLARE
   _removidas INTEGER;
 BEGIN
-  IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role'
+  -- Cron (postgres/superusuario) e service_role passam; qualquer outro role
+  -- continua barrado aqui alem do GRANT.
+  IF current_user NOT IN ('postgres', 'supabase_admin', 'service_role')
+     AND COALESCE(auth.role(), 'anon') <> 'service_role'
      AND NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied' USING ERRCODE = '42501';
   END IF;

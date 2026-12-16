@@ -98566,7 +98566,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "c4f0f4e26987bcce",
+        "definition_sha": "020337aae05c34c0",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100777,8 +100777,8 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "33074d79b19c082d",
-        "execute_api_roles": "authenticated, service_role",
+        "definition_sha": "a7c37aeb00977688",
+        "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -143553,6 +143553,12 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.get_login_lockout_status(p_email text)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.get_user_role(_user_id uuid)",
         "severity": "INFO"
       },
@@ -148229,6 +148235,16 @@
         "statements": 2,
         "statements_sha": "c0715e267e48e0b7",
         "version": "20270106000000"
+      },
+      {
+        "name": "lockout_por_email_do_jwt",
+        "statements": null,
+        "version": "20270107000000"
+      },
+      {
+        "name": "corrige_purge_de_csp_no_cron",
+        "statements": null,
+        "version": "20270108000000"
       }
     ],
     "policies": [
