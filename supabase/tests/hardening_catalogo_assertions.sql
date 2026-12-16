@@ -63,7 +63,19 @@ DECLARE
     'claim_pending_cadence_tasks',
     'registrar_versao_cadencia',
     'incrementar_versao_cadencia_por_passo',
-    'registrar_historico_excecao'
+    'registrar_historico_excecao',
+    'tg_credit_enqueue_from_order',
+    'tg_order_marca_primeira_venda',
+    'tg_sales_outbox_from_order',
+    'tg_supply_enqueue_from_order_item',
+    'tg_webhook_outbox_from_approval',
+    'tg_webhook_outbox_from_client',
+    'tg_webhook_outbox_from_sale',
+    'tg_webhook_outbox_from_task',
+    'tg_winloss_enqueue_from_sale',
+    'channel_credentials_limpa_segredos',
+    'auto_enroll_quote_cadence',
+    'auto_pause_cadence_on_response'
   ];
   -- (4) executaveis por anon de proposito
   v_publicas text[] := ARRAY[

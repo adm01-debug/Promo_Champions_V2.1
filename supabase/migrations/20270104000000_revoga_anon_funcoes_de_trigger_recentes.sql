@@ -8,12 +8,20 @@
 -- executa no disparo do trigger. Fechar para anon e public nao muda nada no
 -- fluxo, so impede a chamada direta.
 
-REVOKE ALL ON FUNCTION public.registrar_versao_cadencia() FROM public, anon;
-REVOKE ALL ON FUNCTION public.incrementar_versao_cadencia_por_passo() FROM public, anon;
-REVOKE ALL ON FUNCTION public.registrar_historico_excecao() FROM public, anon;
-
--- Ainda pode haver consumidor interno chamando como authenticated (postgrest
--- resolve o papel da sessao): mantem o acesso explicito para nao quebrar nada.
-GRANT EXECUTE ON FUNCTION public.registrar_versao_cadencia() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.registrar_historico_excecao() TO authenticated, service_role;
+-- O lote seguinte (20270104000100) revoga as mesmas tres funcoes; o DO block
+-- deixa a repeticao inofensiva, entao a ordem de aplicacao nao importa.
+DO $$
+DECLARE
+  fn text;
+BEGIN
+  FOREACH fn IN ARRAY ARRAY[
+    'registrar_versao_cadencia',
+    'incrementar_versao_cadencia_por_passo',
+    'registrar_historico_excecao'
+  ]
+  LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM public, anon', fn);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated, service_role', fn);
+  END LOOP;
+END
+$$;
