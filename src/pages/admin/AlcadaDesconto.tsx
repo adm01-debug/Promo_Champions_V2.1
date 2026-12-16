@@ -173,45 +173,55 @@ function LinhaFila({
   );
 }
 
-function FilaDeAprovacao({ podeDecidir }: { podeDecidir: boolean }) {
-  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
+/** Fila de pedidos que passaram da alcada. */
+function AbaFila({
+  podeDecidir,
+  fila,
+  carregandoFila,
+}: {
+  podeDecidir: boolean;
+  fila: FilaDescontoLinha[] | undefined;
+  carregandoFila: boolean;
+}) {
   const decidir = useDecidirDesconto();
 
+  if (!podeDecidir) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Somente admin, gestor ou Coordenador Comercial veem a fila.
+      </p>
+    );
+  }
+  if (carregandoFila) return <p className="text-sm text-muted-foreground">Carregando…</p>;
+  if ((fila ?? []).length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Nenhum pedido pendente — nenhum vendedor passou da alcada.
+      </p>
+    );
+  }
+
   return (
-    <>
-      {!podeDecidir && (
-        <p className="text-sm text-muted-foreground">
-          Somente admin, gestor ou Coordenador Comercial veem a fila.
-        </p>
-      )}
-      {podeDecidir && carregandoFila && (
-        <p className="text-sm text-muted-foreground">Carregando…</p>
-      )}
-      {podeDecidir && !carregandoFila && (fila ?? []).length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          Nenhum pedido pendente — nenhum vendedor passou da alcada.
-        </p>
-      )}
-      {podeDecidir &&
-        (fila ?? []).map(linha => (
-          <LinhaFila
-            key={linha.request_id}
-            linha={linha}
-            salvando={decidir.isPending}
-            onDecidir={(decisao, percentualConcedido, comentario) =>
-              decidir.mutate({
-                requestId: linha.request_id,
-                decisao,
-                comentario: comentario || null,
-                percentualConcedido: Number.isNaN(percentualConcedido)
-                  ? null
-                  : percentualConcedido,
-                margemExibida: linha.margem_valor,
-              })
-            }
-          />
-        ))}
-    </>
+    <div className="space-y-3">
+      {(fila ?? []).map(linha => (
+        <LinhaFila
+          key={linha.request_id}
+          linha={linha}
+          salvando={decidir.isPending}
+          onDecidir={(decisao, percentualConcedido, comentario) =>
+            decidir.mutate({
+              requestId: linha.request_id,
+              decisao,
+              comentario: comentario || null,
+              percentualConcedido: Number.isNaN(percentualConcedido)
+                ? null
+                : percentualConcedido,
+              margemExibida: linha.margem_valor,
+            })
+          }
+        />
+      ))}
+    </div>
   );
 }
 
