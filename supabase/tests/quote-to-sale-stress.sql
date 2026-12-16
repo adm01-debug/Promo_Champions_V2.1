@@ -82,10 +82,14 @@ BEGIN
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 100, 100);
+    -- manual_upload exige o par arquivo+hash (CHECK quote_approval_evidence_arquivo_check)
+    -- e o arquivo mora na pasta do proprio orcamento (CHECK ..._path_check).
     INSERT INTO public.quote_client_approval_evidence
-      (quote_id, source, sender_email, sender_name, received_at)
+      (quote_id, source, sender_email, sender_name, received_at, storage_path, file_sha256,
+       file_name, mime_type)
     VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
-            'Cliente Stress', now());
+            'Cliente Stress', now(), v_quote_id::text || '/aprovacao.eml', repeat('a', 64),
+            'aprovacao.eml', 'message/rfc822');
     UPDATE public.quotes
        SET status = 'won',
            approval_evidence_id = (
@@ -105,10 +109,14 @@ BEGIN
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 200, 200);
     -- RN-24: mesma exigencia de prova para a transicao draft -> approved.
+    -- manual_upload exige o par arquivo+hash (CHECK quote_approval_evidence_arquivo_check)
+    -- e o arquivo mora na pasta do proprio orcamento (CHECK ..._path_check).
     INSERT INTO public.quote_client_approval_evidence
-      (quote_id, source, sender_email, sender_name, received_at)
+      (quote_id, source, sender_email, sender_name, received_at, storage_path, file_sha256,
+       file_name, mime_type)
     VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
-            'Cliente Stress', now());
+            'Cliente Stress', now(), v_quote_id::text || '/aprovacao.eml', repeat('a', 64),
+            'aprovacao.eml', 'message/rfc822');
     UPDATE public.quotes
        SET status = 'approved',
            approval_evidence_id = (
