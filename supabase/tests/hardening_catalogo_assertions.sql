@@ -77,11 +77,14 @@ DECLARE
     'auto_enroll_quote_cadence',
     'auto_pause_cadence_on_response'
   ];
-  -- (4) executaveis por anon de proposito
+  -- (4) executaveis por anon de proposito.
+  -- record_successful_login_attempt NAO entra aqui: ela exige auth.uid() (linha
+  -- "IF auth.uid() IS NULL ... not_authenticated") e por isso o EXECUTE e so de
+  -- authenticated/service_role desde 20260831130000:349 — o mesmo que
+  -- canonical_post_migration_assertions.sql exige.
   v_publicas text[] := ARRAY[
     'get_login_lockout_status',
-    'record_failed_login_attempt',
-    'record_successful_login_attempt'
+    'record_failed_login_attempt'
   ];
   -- (6) idempotencia: sem estes unicos, webhook repetido duplica linha
   v_indices text[] := ARRAY[
