@@ -20002,7 +20002,7 @@
     "AlcadaDesconto"
    ],
    "export_default": "AlcadaDesconto",
-   "linhas": 463,
+   "linhas": 514,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlcadasVigentes",
@@ -20596,7 +20596,7 @@
     "BICloser"
    ],
    "export_default": "BICloser",
-   "linhas": 332,
+   "linhas": 548,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -21928,7 +21928,7 @@
     "PoliticaFrete"
    ],
    "export_default": "PoliticaFrete",
-   "linhas": 514,
+   "linhas": 519,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19bb0db5e6` · branch `main` · 2026-12-15 23:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `61393bebbf` · branch `main` · 2026-12-16 02:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -476,6 +476,7 @@
 | tabela | tabela `user_permissions_cache` usada no código não existe nas migrations/types do repo | `supabase/migrations/20251228000002_advanced_permissions.sql` |
 | tabela | tabela `users` usada no código não existe nas migrations/types do repo | `scripts/graphify/static-contracts.test.mjs` |
 | rls | `app_config`: RLS ligado sem nenhuma política → só service_role acessa |  |
+| rls | `cadence_steps`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/hooks/cadences/useCadenceMutations.ts` |
 | rls | `client_portfolio`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/crm/useClientPortfolio.ts` |
 | rls | `comercial_alcada_desconto`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | rls | `status_transitions`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/pipeline/moverEmMassaComContingencia.ts` |

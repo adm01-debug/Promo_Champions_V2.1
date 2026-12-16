@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19bb0db5e6` · branch `main` · 2026-12-15 23:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `61393bebbf` · branch `main` · 2026-12-16 02:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,13 +311,13 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Admins view all executions | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR triggered_by = auth.uid()` |  |
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
-| … +858 linhas — lista completa em `context.json` | | | | | | |
+| … +852 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
-| `saved_filters` | `id` | default gen_random_uuid() |
+| `saved_filters` | `id` | PK; default gen_random_uuid() |
 | `saved_filters` | `user_id` | obrigatório; FK → users.id ON DELETE CASCADE |
 | `saved_filters` | `entity_type` | obrigatório |
 | `saved_filters` | `name` | obrigatório |
@@ -325,29 +325,26 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `saved_filters` | `is_default` | default false |
 | `saved_filters` | `created_at` | default now() |
 | `saved_filters` | `updated_at` | default now() |
-| `saved_filters` | `(tabela)` | constraint saved_filters_pkey PRIMARY KEY (id) |
 | `saved_filters` | `(tabela)` | constraint unique_filter_name_per_user_entity UNIQUE (user_id, entity_type, name) |
 | `saved_filters` | `(tabela)` | constraint saved_filters_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE |
-| `entity_versions` | `id` | default gen_random_uuid() |
+| `entity_versions` | `id` | PK; default gen_random_uuid() |
 | `entity_versions` | `entity_type` | obrigatório |
 | `entity_versions` | `entity_id` | obrigatório |
 | `entity_versions` | `version_number` | obrigatório |
 | `entity_versions` | `data` | default '{}'::jsonb |
 | `entity_versions` | `changed_by` | FK → users.id ON DELETE SET NULL |
 | `entity_versions` | `changed_at` | default now() |
-| `entity_versions` | `(tabela)` | constraint entity_versions_pkey PRIMARY KEY (id) |
 | `entity_versions` | `(tabela)` | constraint unique_entity_version UNIQUE (entity_type, entity_id, version_number) |
 | `entity_versions` | `(tabela)` | constraint entity_versions_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES auth.users(id) ON DELETE SET NULL |
-| `audit_log` | `id` | default gen_random_uuid() |
+| `audit_log` | `id` | PK; default gen_random_uuid() |
 | `audit_log` | `table_name` | obrigatório |
 | `audit_log` | `record_id` | obrigatório |
 | `audit_log` | `action` | obrigatório |
 | `audit_log` | `user_id` | FK → users.id ON DELETE SET NULL |
 | `audit_log` | `created_at` | default now() |
 | `audit_log` | `(tabela)` | constraint audit_log_action_check CHECK ((action = ANY (ARRAY['INSERT'::text, 'UPDATE'::text, 'DELETE'::text]))) |
-| `audit_log` | `(tabela)` | constraint audit_log_pkey PRIMARY KEY (id) |
 | `audit_log` | `(tabela)` | constraint audit_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL |
-| `sales` | `id` | default gen_random_uuid() |
+| `sales` | `id` | PK; default gen_random_uuid() |
 | `sales` | `client_name` | obrigatório |
 | `sales` | `product_name` | obrigatório |
 | `sales` | `amount` | obrigatório |
@@ -375,7 +372,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `sales` | `(tabela)` | constraint sales_amount_positive CHECK ((amount >= (0)::numeric)) |
 | `sales` | `(tabela)` | constraint sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text]))) |
 | `sales` | `(tabela)` | constraint sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text])))) |
-| `sales` | `(tabela)` | constraint sales_pkey PRIMARY KEY (id) |
 | `sales` | `(tabela)` | constraint sales_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL |
 | `sales` | `(tabela)` | constraint sales_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL |
 | `sales` | `(tabela)` | constraint sales_closer_id_fkey FOREIGN KEY (closer_id) REFERENCES salespeople(id) ON DELETE SET NULL |
@@ -385,7 +381,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `sales` | `(tabela)` | constraint sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `sales` | `(tabela)` | constraint sales_sdr_id_fkey FOREIGN KEY (sdr_id) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `sales` | `(tabela)` | constraint sales_territory_id_fkey FOREIGN KEY (territory_id) REFERENCES territories(id) ON DELETE SET NULL |
-| `daily_metrics` | `id` | default gen_random_uuid() |
+| `daily_metrics` | `id` | PK; default gen_random_uuid() |
 | `daily_metrics` | `date` | obrigatório |
 | `daily_metrics` | `revenue` | default 0 |
 | `daily_metrics` | `revenue_goal` | default 0 |
@@ -395,15 +391,13 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `daily_metrics` | `avg_ticket` | default 0 |
 | `daily_metrics` | `created_at` | default now() |
 | `daily_metrics` | `(tabela)` | constraint daily_metrics_date_key UNIQUE (date) |
-| `daily_metrics` | `(tabela)` | constraint daily_metrics_pkey PRIMARY KEY (id) |
-| `category_metrics` | `id` | default gen_random_uuid() |
+| `category_metrics` | `id` | PK; default gen_random_uuid() |
 | `category_metrics` | `date` | obrigatório |
 | `category_metrics` | `category` | obrigatório |
 | `category_metrics` | `percentage` | default 0 |
 | `category_metrics` | `created_at` | default now() |
 | `category_metrics` | `(tabela)` | constraint category_metrics_date_category_key UNIQUE (date, category) |
-| `category_metrics` | `(tabela)` | constraint category_metrics_pkey PRIMARY KEY (id) |
-| `salespeople` | `id` | default gen_random_uuid() |
+| `salespeople` | `id` | PK; default gen_random_uuid() |
 | `salespeople` | `name` | obrigatório |
 | `salespeople` | `commission_rate` | default 10.00 |
 | `salespeople` | `is_active` | default true |
@@ -416,34 +410,30 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salespeople` | `notify_sales_email` | default false |
 | `salespeople` | `(tabela)` | constraint salespeople_auth_user_id_key UNIQUE (auth_user_id) |
 | `salespeople` | `(tabela)` | constraint salespeople_email_key UNIQUE (email) |
-| `salespeople` | `(tabela)` | constraint salespeople_pkey PRIMARY KEY (id) |
 | `salespeople` | `(tabela)` | constraint salespeople_squad_id_fkey FOREIGN KEY (squad_id) REFERENCES squads(id) ON DELETE SET NULL |
-| `sales_goals` | `id` | default gen_random_uuid() |
+| `sales_goals` | `id` | PK; default gen_random_uuid() |
 | `sales_goals` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
 | `sales_goals` | `month` | obrigatório |
 | `sales_goals` | `goal_amount` | default 0 |
 | `sales_goals` | `created_at` | default now() |
-| `sales_goals` | `(tabela)` | constraint sales_goals_pkey PRIMARY KEY (id) |
 | `sales_goals` | `(tabela)` | constraint sales_goals_salesperson_id_month_key UNIQUE (salesperson_id, month) |
 | `sales_goals` | `(tabela)` | constraint sales_goals_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
-| `deal_outcomes` | `id` | default gen_random_uuid() |
+| `deal_outcomes` | `id` | PK; default gen_random_uuid() |
 | `deal_outcomes` | `sale_id` | FK → sales.id ON DELETE CASCADE |
 | `deal_outcomes` | `salesperson_id` | FK → salespeople.id ON DELETE CASCADE |
 | `deal_outcomes` | `outcome` | obrigatório |
 | `deal_outcomes` | `reason` | obrigatório |
 | `deal_outcomes` | `created_at` | default now() |
 | `deal_outcomes` | `(tabela)` | constraint deal_outcomes_outcome_check CHECK ((outcome = ANY (ARRAY['won'::text, 'lost'::text]))) |
-| `deal_outcomes` | `(tabela)` | constraint deal_outcomes_pkey PRIMARY KEY (id) |
 | `deal_outcomes` | `(tabela)` | constraint deal_outcomes_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
 | `deal_outcomes` | `(tabela)` | constraint deal_outcomes_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE |
-| `deal_stage_history` | `id` | default gen_random_uuid() |
+| `deal_stage_history` | `id` | PK; default gen_random_uuid() |
 | `deal_stage_history` | `sale_id` | FK → sales.id ON DELETE CASCADE |
 | `deal_stage_history` | `stage` | obrigatório |
 | `deal_stage_history` | `entered_at` | default now() |
 | `deal_stage_history` | `is_backfilled` | default false |
-| `deal_stage_history` | `(tabela)` | constraint deal_stage_history_pkey PRIMARY KEY (id) |
 | `deal_stage_history` | `(tabela)` | constraint deal_stage_history_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
-| `objections_library` | `id` | default gen_random_uuid() |
+| `objections_library` | `id` | PK; default gen_random_uuid() |
 | `objections_library` | `objection` | obrigatório |
 | `objections_library` | `response` | obrigatório |
 | `objections_library` | `category` | default 'general'::text |
@@ -453,9 +443,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `objections_library` | `created_at` | default now() |
 | `objections_library` | `updated_at` | default now() |
 | `objections_library` | `tags` | default '{}'::text[] |
-| `objections_library` | `(tabela)` | constraint objections_library_pkey PRIMARY KEY (id) |
 | `objections_library` | `(tabela)` | constraint objections_library_created_by_fkey FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL |
-| `notification_preferences` | `id` | default gen_random_uuid() |
+| `notification_preferences` | `id` | PK; default gen_random_uuid() |
 | `notification_preferences` | `email` | obrigatório |
 | `notification_preferences` | `is_active` | default true |
 | `notification_preferences` | `frequency` | default 'daily'::text |
@@ -468,9 +457,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `notification_preferences` | `created_at` | default now() |
 | `notification_preferences` | `updated_at` | default now() |
 | `notification_preferences` | `consecutive_days_threshold` | default 3 |
-| `notification_preferences` | `(tabela)` | constraint notification_preferences_pkey PRIMARY KEY (id) |
 | `notification_preferences` | `(tabela)` | constraint valid_frequency CHECK ((frequency = ANY (ARRAY['realtime'::text, 'daily'::text, 'weekly'::text]))) |
-| `tasks` | `id` | default gen_random_uuid() |
+| `tasks` | `id` | PK; default gen_random_uuid() |
 | `tasks` | `title` | obrigatório |
 | `tasks` | `salesperson_id` | FK → salespeople.id ON DELETE CASCADE |
 | `tasks` | `sale_id` | FK → sales.id ON DELETE SET NULL |
@@ -483,18 +471,16 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `tasks` | `source_insight_id` | FK → win_loss_insights.id ON DELETE SET NULL |
 | `tasks` | `client_id` | FK → clients.id ON DELETE CASCADE |
 | `tasks` | `(tabela)` | constraint tasks_due_date_check CHECK ((due_date >= '2020-01-01'::date)) |
-| `tasks` | `(tabela)` | constraint tasks_pkey PRIMARY KEY (id) |
 | `tasks` | `(tabela)` | constraint tasks_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE |
 | `tasks` | `(tabela)` | constraint tasks_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL |
 | `tasks` | `(tabela)` | constraint tasks_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE |
 | `tasks` | `(tabela)` | constraint tasks_source_insight_id_fkey FOREIGN KEY (source_insight_id) REFERENCES win_loss_insights(id) ON DELETE SET NULL |
-| `playbooks` | `id` | default gen_random_uuid() |
+| `playbooks` | `id` | PK; default gen_random_uuid() |
 | `playbooks` | `stage` | obrigatório |
 | `playbooks` | `title` | obrigatório |
 | `playbooks` | `created_at` | default now() |
 | `playbooks` | `updated_at` | default now() |
-| `playbooks` | `(tabela)` | constraint playbooks_pkey PRIMARY KEY (id) |
-| `playbook_items` | `id` | default gen_random_uuid() |
+| `playbook_items` | `id` | PK; default gen_random_uuid() |
 | `playbook_items` | `playbook_id` | obrigatório; FK → playbooks.id ON DELETE CASCADE |
 | `playbook_items` | `content` | obrigatório |
 | `playbook_items` | `item_order` | default 0 |
@@ -502,31 +488,28 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `playbook_items` | `item_type` | default 'checklist'::text |
 | `playbook_items` | `created_at` | default now() |
 | `playbook_items` | `asset_id` | FK → sales_enablement_assets.id ON DELETE SET NULL |
-| `playbook_items` | `(tabela)` | constraint playbook_items_pkey PRIMARY KEY (id) |
 | `playbook_items` | `(tabela)` | constraint playbook_items_asset_id_fkey FOREIGN KEY (asset_id) REFERENCES sales_enablement_assets(id) ON DELETE SET NULL |
 | `playbook_items` | `(tabela)` | constraint playbook_items_playbook_id_fkey FOREIGN KEY (playbook_id) REFERENCES playbooks(id) ON DELETE CASCADE |
-| `playbook_progress` | `id` | default gen_random_uuid() |
+| `playbook_progress` | `id` | PK; default gen_random_uuid() |
 | `playbook_progress` | `playbook_item_id` | obrigatório; FK → playbook_items.id ON DELETE CASCADE |
 | `playbook_progress` | `sale_id` | obrigatório; FK → sales.id ON DELETE CASCADE |
 | `playbook_progress` | `completed_at` | default now() |
 | `playbook_progress` | `completed_by` | FK → salespeople.id ON DELETE SET NULL |
-| `playbook_progress` | `(tabela)` | constraint playbook_progress_pkey PRIMARY KEY (id) |
 | `playbook_progress` | `(tabela)` | constraint playbook_progress_playbook_item_id_sale_id_key UNIQUE (playbook_item_id, sale_id) |
 | `playbook_progress` | `(tabela)` | constraint playbook_progress_completed_by_fkey FOREIGN KEY (completed_by) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `playbook_progress` | `(tabela)` | constraint playbook_progress_playbook_item_id_fkey FOREIGN KEY (playbook_item_id) REFERENCES playbook_items(id) ON DELETE CASCADE |
 | `playbook_progress` | `(tabela)` | constraint playbook_progress_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
-| `lead_scores` | `id` | default gen_random_uuid() |
+| `lead_scores` | `id` | PK; default gen_random_uuid() |
 | `lead_scores` | `sale_id` | obrigatório; FK → sales.id ON DELETE CASCADE |
 | `lead_scores` | `score` | default 0 |
 | `lead_scores` | `factors` | default '{}'::jsonb |
 | `lead_scores` | `calculated_at` | default now() |
 | `lead_scores` | `created_at` | default now() |
 | `lead_scores` | `updated_at` | default now() |
-| `lead_scores` | `(tabela)` | constraint lead_scores_pkey PRIMARY KEY (id) |
 | `lead_scores` | `(tabela)` | constraint lead_scores_sale_id_key UNIQUE (sale_id) |
 | `lead_scores` | `(tabela)` | constraint lead_scores_score_range CHECK (((score IS NULL) OR ((score >= 0) AND (score <= 100)))) |
 | `lead_scores` | `(tabela)` | constraint lead_scores_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
-| `activities` | `id` | default gen_random_uuid() |
+| `activities` | `id` | PK; default gen_random_uuid() |
 | `activities` | `sale_id` | FK → sales.id ON DELETE SET NULL |
 | `activities` | `salesperson_id` | FK → salespeople.id ON DELETE SET NULL |
 | `activities` | `activity_type` | obrigatório |
@@ -537,29 +520,29 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `activities` | `qualification_score` | default 0 |
 | `activities` | `deleted_by` | FK → users.id |
 | `activities` | `(tabela)` | constraint activities_duration_positive CHECK (((duration_minutes IS NULL) OR (duration_minutes >= 0))) |
-| `activities` | `(tabela)` | constraint activities_pkey PRIMARY KEY (id) |
 | `activities` | `(tabela)` | constraint activities_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL |
 | `activities` | `(tabela)` | constraint activities_deleted_by_fkey FOREIGN KEY (deleted_by) REFERENCES auth.users(id) |
 | `activities` | `(tabela)` | constraint activities_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL |
 | `activities` | `(tabela)` | constraint activities_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
-| `cadences` | `id` | default gen_random_uuid() |
+| `cadences` | `id` | PK; default gen_random_uuid() |
 | `cadences` | `name` | obrigatório |
 | `cadences` | `is_active` | default true |
 | `cadences` | `created_at` | default now() |
 | `cadences` | `updated_at` | default now() |
 | `cadences` | `cadence_type` | default 'prospecting'::cadence_type |
-| `cadences` | `allowed_end` | obrigatório |
-| `cadences` | `allowed_start` | obrigatório |
-| `cadences` | `allowed_weekdays` | obrigatório |
-| `cadences` | `stop_on_lost` | obrigatório |
-| `cadences` | `stop_on_reply` | obrigatório |
-| `cadences` | `stop_on_unsubscribe` | obrigatório |
-| `cadences` | `stop_on_won` | obrigatório |
-| `cadences` | `timezone` | obrigatório |
-| `cadences` | `version` | obrigatório |
-| `cadences` | `(tabela)` | constraint cadences_pkey PRIMARY KEY (id) |
-| `cadence_steps` | `id` | default gen_random_uuid() |
-| `cadence_steps` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE CASCADE |
+| `cadences` | `version` | default 1 |
+| `cadences` | `origem_id` | FK → cadences.id ON DELETE SET NULL |
+| `cadences` | `stop_on_reply` | default true |
+| `cadences` | `stop_on_won` | default true |
+| `cadences` | `stop_on_lost` | default true |
+| `cadences` | `stop_on_unsubscribe` | default true |
+| `cadences` | `allowed_start` | default '08:00:00'::time |
+| `cadences` | `allowed_end` | default '18:00:00'::time |
+| `cadences` | `allowed_weekdays` | default '{1 |
+| `cadences` | `timezone` | default 'America/Sao_Paulo'::text |
+| `cadences` | `(tabela)` | constraint cadences_origem_id_fkey FOREIGN KEY (origem_id) REFERENCES cadences(id) ON DELETE SET NULL |
+| `cadence_steps` | `id` | PK; default gen_random_uuid() |
+| `cadence_steps` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE RESTRICT |
 | `cadence_steps` | `day_number` | default 1 |
 | `cadence_steps` | `action_type` | obrigatório |
 | `cadence_steps` | `title` | obrigatório |
@@ -569,15 +552,15 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_steps` | `singu_variables` | default '[]'::jsonb |
 | `cadence_steps` | `task_type` | default 'manual'::text |
 | `cadence_steps` | `encerra_cadencia` | default false |
-| `cadence_steps` | `ancora` | obrigatório |
+| `cadence_steps` | `ancora` | default 'depois_do_envio'::text |
 | `cadence_steps` | `(tabela)` | constraint cadence_steps_action_type_check CHECK ((action_type = ANY (ARRAY['email'::text, 'call'::text, 'linkedin'::text, 'whatsapp'::text, 'meeting'::text, 'other'::text]))) |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_ancora_check CHECK ((ancora = ANY (ARRAY['depois_do_envio'::text, 'antes_do_vencimento'::text]))) |
 | `cadence_steps` | `(tabela)` | constraint cadence_steps_offset_hours_check CHECK (((offset_hours IS NULL) OR ((offset_hours > (0)::numeric) AND (offset_hours <= (2000)::numeric)))) |
-| `cadence_steps` | `(tabela)` | constraint cadence_steps_pkey PRIMARY KEY (id) |
 | `cadence_steps` | `(tabela)` | constraint cadence_steps_prioridades_check CHECK (((prioridades IS NULL) OR (prioridades <@ ARRAY['alta'::text, 'media'::text, 'baixa'::text]))) |
-| `cadence_steps` | `(tabela)` | constraint cadence_steps_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE |
-| `prospect_cadences` | `id` | default gen_random_uuid() |
+| `cadence_steps` | `(tabela)` | constraint cadence_steps_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT |
+| `prospect_cadences` | `id` | PK; default gen_random_uuid() |
 | `prospect_cadences` | `sale_id` | FK → sales.id ON DELETE CASCADE |
-| `prospect_cadences` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE CASCADE |
+| `prospect_cadences` | `cadence_id` | obrigatório; FK → cadences.id ON DELETE RESTRICT |
 | `prospect_cadences` | `salesperson_id` | FK → salespeople.id ON DELETE SET NULL |
 | `prospect_cadences` | `status` | default 'active'::text |
 | `prospect_cadences` | `started_at` | default now() |
@@ -589,35 +572,52 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `prospect_cadences` | `quote_id` | FK → quotes.id ON DELETE CASCADE |
 | `prospect_cadences` | `funnel_stage` | default 'new'::text |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_funnel_stage_check CHECK ((funnel_stage = ANY (ARRAY['new'::text, 'high_interest'::text, 'waiting_approval'::text, 'scheduled'::text]))) |
-| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_pkey PRIMARY KEY (id) |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))) |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_sale_id_cadence_id_key UNIQUE (sale_id, cadence_id) |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_status_check CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text, 'cancelled'::text]))) |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_target_check CHECK (((sale_id IS NOT NULL) OR (quote_id IS NOT NULL))) |
-| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE |
+| `prospect_cadences` | `(tabela)` | constraint prospect_cadences_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_enrolled_via_rule_id_fkey FOREIGN KEY (enrolled_via_rule_id) REFERENCES cadence_enrollment_rules(id) ON DELETE SET NULL |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
-| `cadence_tasks` | `id` | default gen_random_uuid() |
-| `cadence_tasks` | `prospect_cadence_id` | obrigatório; FK → prospect_cadences.id ON DELETE CASCADE |
-| `cadence_tasks` | `cadence_step_id` | obrigatório; FK → cadence_steps.id ON DELETE CASCADE |
+| `cadence_tasks` | `id` | PK; default gen_random_uuid() |
+| `cadence_tasks` | `prospect_cadence_id` | obrigatório; FK → prospect_cadences.id ON DELETE RESTRICT |
+| `cadence_tasks` | `cadence_step_id` | obrigatório; FK → cadence_steps.id ON DELETE RESTRICT |
 | `cadence_tasks` | `scheduled_date` | obrigatório |
 | `cadence_tasks` | `status` | default 'pending'::text |
 | `cadence_tasks` | `created_at` | default now() |
 | `cadence_tasks` | `priority` | default 'normal'::text |
 | `cadence_tasks` | `task_type` | default 'manual'::text |
 | `cadence_tasks` | `updated_at` | default now() |
-| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_pkey PRIMARY KEY (id) |
 | `cadence_tasks` | `(tabela)` | constraint cadence_tasks_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text]))) |
-| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_cadence_step_id_fkey FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE CASCADE |
-| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE |
-| `activity_goals` | `id` | default gen_random_uuid() |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_cadence_step_id_fkey FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE RESTRICT |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT |
+| `activity_goals` | `id` | PK; default gen_random_uuid() |
 | `activity_goals` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
 | `activity_goals` | `calls_goal` | default 30 |
 | `activity_goals` | `emails_goal` | default 20 |
 | `activity_goals` | `meetings_goal` | default 3 |
-| … +4441 linhas — lista completa em `context.json` | | |
+| `activity_goals` | `linkedin_goal` | default 10 |
+| `activity_goals` | `whatsapp_goal` | default 15 |
+| `activity_goals` | `created_at` | default now() |
+| `activity_goals` | `updated_at` | default now() |
+| `activity_goals` | `(tabela)` | constraint activity_goals_salesperson_id_key UNIQUE (salesperson_id) |
+| `activity_goals` | `(tabela)` | constraint activity_goals_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
+| `achievements` | `id` | PK; default gen_random_uuid() |
+| `achievements` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
+| `achievements` | `achievement_type` | default 'daily_goal'::text |
+| `achievements` | `achievement_date` | default CURRENT_DATE |
+| `achievements` | `details` | default '{}'::jsonb |
+| `achievements` | `created_at` | default now() |
+| `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
+| `salesperson_xp` | `id` | PK; default gen_random_uuid() |
+| `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
+| `salesperson_xp` | `total_xp` | default 0 |
+| `salesperson_xp` | `current_level` | default 1 |
+| `salesperson_xp` | `xp_to_next_level` | default 100 |
+| `salesperson_xp` | `created_at` | default now() |
+| … +4019 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,11 +634,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| trg_cadence_versions_append_only | BEFORE UPDATE OR DELETE | `cadence_versions` | `bloquear_mudanca_historico_cadencia` |  |
-| trg_cadences_incrementa_versao | BEFORE UPDATE | `cadences` | `incrementar_versao_cadencia` |  |
-| trg_cadences_registra_versao | AFTER INSERT OR UPDATE | `cadences` | `registrar_versao_cadencia` |  |
-| trg_cadence_steps_nova_versao | AFTER INSERT OR UPDATE OR DELETE | `cadence_steps` | `incrementar_versao_cadencia_por_passo` |  |
-| trg_cadences_sem_exclusao | BEFORE DELETE | `cadences` | `recusar_exclusao_cadencia` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -756,6 +751,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
 | trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
 | trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
+| trg_cadence_steps_nova_versao | AFTER INSERT OR DELETE OR UPDATE | `cadence_steps` | `incrementar_versao_cadencia_por_passo` |  |
+| trg_cadence_versions_append_only | BEFORE DELETE OR UPDATE | `cadence_versions` | `bloquear_mudanca_historico_cadencia` |  |
+| trg_cadences_incrementa_versao | BEFORE UPDATE | `cadences` | `incrementar_versao_cadencia` |  |
+| trg_cadences_registra_versao | AFTER INSERT OR UPDATE | `cadences` | `registrar_versao_cadencia` |  |
+| trg_cadences_sem_exclusao | BEFORE DELETE | `cadences` | `recusar_exclusao_cadencia` |  |
 | trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
 | trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
 | trg_channel_credentials_limpa_segredos | AFTER DELETE | `channel_credentials` | `channel_credentials_limpa_segredos` |  |
@@ -929,17 +929,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `bloquear_mudanca_historico_cadencia` | historico_de_cadencia_so_aceita_acrescimo | `supabase/migrations/20261230120000_cadencias_versao_historico_e_api_gifts.sql` |
-| `duplicar_cadencia` | sem_permissao_para_duplicar_cadencia | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
-| `duplicar_cadencia` | cadencia_inexistente | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
-| `arquivar_cadencia` | sem_permissao_para_arquivar_cadencia | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
-| `arquivar_cadencia` | cadencia_inexistente | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
-| `devolver_cadencia_ao_uso` | sem_permissao_para_devolver_cadencia | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
-| `devolver_cadencia_ao_uso` | cadencia_inexistente | `supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql` |
-| `recusar_exclusao_cadencia` | cadencia_nao_se_exclui_arquive | `supabase/migrations/20261230120500_cadencias_reexame_duro.sql` |
-| `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
-| `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
-| `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
@@ -961,6 +950,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `append_agent_step` | Not authorized | `supabase/schema.sql` |
 | `approve_agent_run` | Run not found | `supabase/schema.sql` |
 | `approve_agent_run` | Not authorized | `supabase/schema.sql` |
+| `arquivar_cadencia` | sem_permissao_para_arquivar_cadencia | `supabase/schema.sql` |
+| `arquivar_cadencia` | cadencia_inexistente | `supabase/schema.sql` |
 | `assign_cadence_variant` | autenticação obrigatória | `supabase/schema.sql` |
 | `assign_task_to_squad` | Only admins can assign tasks to squads | `supabase/schema.sql` |
 | `auto_assign_lead` | Apenas administradores e gestores podem atribuir leads | `supabase/schema.sql` |
@@ -976,6 +967,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `award_sale_xp` | Venda não encontrada | `supabase/schema.sql` |
 | `award_salesperson_xp` | forbidden: award_salesperson_xp é interno (service_role) | `supabase/schema.sql` |
 | `bloquear_mudanca_avaliacao_comercial` | avaliacao_de_politica_so_aceita_acrescimo | `supabase/schema.sql` |
+| `bloquear_mudanca_historico_cadencia` | historico_de_cadencia_so_aceita_acrescimo | `supabase/schema.sql` |
 | `bloquear_mudanca_versao_publicada` | versao_publicada_nao_muda_crie_outra | `supabase/schema.sql` |
 | `bulk_approve_assignments` | Only admins can bulk approve | `supabase/schema.sql` |
 | `bulk_transition_sale_status` | p_new_status obrigatorio | `supabase/schema.sql` |
@@ -1049,10 +1041,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `declare_step_winner` | Not authorized | `supabase/schema.sql` |
 | `declare_step_winner` | Variant not found | `supabase/schema.sql` |
 | `detect_slow_queries` | thresholds_must_be_positive | `supabase/schema.sql` |
+| `devolver_cadencia_ao_uso` | sem_permissao_para_devolver_cadencia | `supabase/schema.sql` |
+| `devolver_cadencia_ao_uso` | cadencia_inexistente | `supabase/schema.sql` |
+| `duplicar_cadencia` | sem_permissao_para_duplicar_cadencia | `supabase/schema.sql` |
+| `duplicar_cadencia` | cadencia_inexistente | `supabase/schema.sql` |
 | `enforce_status_transition` | Transição de status inválida em %: % → % | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
+| `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
+| `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
+| `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -1146,6 +1145,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_failed_login_attempt` | rate_limit_exceeded | `supabase/schema.sql` |
 | `record_successful_login_attempt` | not_authenticated | `supabase/schema.sql` |
 | `recusar_edicao_historico_excecao` | historico_de_excecao_so_cresce | `supabase/schema.sql` |
+| `recusar_exclusao_cadencia` | cadencia_nao_se_exclui_arquive | `supabase/schema.sql` |
 | `recusar_exclusao_regra_comercial` | regra_comercial_nao_se_exclui_arquive | `supabase/schema.sql` |
 | `refresh_cadence_advanced_stats` | Sem permissão para atualizar estatísticas de cadência | `supabase/schema.sql` |
 | `register_quote_client_approval` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
@@ -2319,7 +2319,7 @@ _nenhum item encontrado_
 | `mv_competitive_ranking` | `WITH monthly_sales AS ( SELECT salesperson_id, SUM(amount) as total_sales, COUNT(*) as deals_count FROM public.sales WHERE status IN ('completed', 'won', 'closed') AND COALESCE(closed_at, updated_at) >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo' AND …` |
 | `bi_abc_vendas` | `WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'clos …` |
 | `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
-| `evento_fila_saude` | `select d.nome as destino, d.ativo, count(*) filter (where e.status = 'pendente') as pendentes, count(*) filter (where e.status in ('erro', 'enviando') and e.ultimo_erro is not null) as com_erro, count(*) filter (where e.status = 'morto') as mortos, (select count(*) from public.evento_publicacao_falh …` |
+| `evento_fila_saude` | `SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELEC …` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -3046,6 +3046,14 @@ _nenhum item encontrado_
 - **computeRanking(rankingData: Array<{ salesperson_id?: string | null; amount: number }>, salespersonId: string, totalSalespeople: number)** — `src/utils/bi-helpers.ts`
   ```
   const salesBySp: Record<string, number> = {}; rankingData.forEach(sale => { if (sale.salesperson_id) { salesBySp[sale.salesperson_id] = (salesBySp[sale.salesperson_id] || 0) + Number(sale.amount); } }); const rankings = Object.entries(salesBySp) .sort((a, b) => b[1] - a[1]) .map(([id], index) => ({ id, rank: index + 1 })); return rankings.find(r => r.id === salespersonId)?.rank || totalSalespeople;
+  ```
+- **computeDailyRequired(goal: number, revenue: number, daysRemaining: number)** — `src/utils/bi-helpers.ts`
+  ```
+  if (goal <= 0 || daysRemaining <= 0) return 0; return Math.max(0, (goal - revenue) / daysRemaining);
+  ```
+- **computeActivityGoals(goals: { calls_goal: number; emails_goal: number; meetings_goal: number; linkedin_goal: number; whatsapp_goal: number; })** — `src/utils/bi-helpers.ts`
+  ```
+  if (!goals) return { totalGoalToday: 0 }; const totalGoalToday = goals.calls_goal + goals.emails_goal + goals.meetings_goal + goals.linkedin_goal + goals.whatsapp_goal; return { totalGoalToday };
   ```
 - **computeActivitiesByType(activities: ActivityRecord[])** — `src/utils/bi-helpers.ts`
   ```
