@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "61393bebbf509a76a04729c12b955cc8b9589148",
+  "commit": "64162bd129115e1aa632c3cd00db274da9b12952",
   "branch": "main",
-  "data_commit": "2026-12-15T23:05:27-03:00",
+  "data_commit": "2026-12-15T23:43:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "64162bd",
+    "data": "2026-12-15",
+    "assunto": "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)"
+   },
+   {
+    "sha": "a027778",
+    "data": "2026-12-15",
+    "assunto": "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)"
+   },
    {
     "sha": "61393be",
     "data": "2026-12-15",
@@ -121,16 +131,6 @@
     "sha": "5315861",
     "data": "2026-12-15",
     "assunto": "fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)"
-   },
-   {
-    "sha": "21c33fe",
-    "data": "2026-12-15",
-    "assunto": "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)"
-   },
-   {
-    "sha": "6e34a06",
-    "data": "2026-12-15",
-    "assunto": "fix(winloss): cron diario de win/loss deixa de levar 401 e passa a rodar (#1525)"
    }
   ],
   "arquivos_mudados_7d": 916,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "61393bebbf509a76a04729c12b955cc8b9589148",
+  "sha": "64162bd129115e1aa632c3cd00db274da9b12952",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-16 02:08 UTC",
+  "generated_at": "2026-12-16 02:44 UTC",
   "files_total": 4767,
   "code_files": 4341,
   "code_lines": 616370
  },
  "version": "1.3.2",
- "facts_hash": "d6071b38014fb62b",
+ "facts_hash": "b13dee53f611aaef",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -208392,7 +208392,7 @@
    },
    {
     "file": "supabase/functions/notify-v4-quote-status/index.test.ts",
-    "name": "V4_CALLBACK_API_KEY tem preced?ncia sobre o nome do barramento"
+    "name": "V4_CALLBACK_API_KEY tem precedência sobre o nome do barramento"
    },
    {
     "file": "supabase/functions/notify-v4-quote-status/index.test.ts",
@@ -355967,7 +355967,7 @@
     "guarda: sem URL/API_KEY o dispatcher deve marcar callback como desligado",
     "exhausted é calculado quando attempts+1 >= MAX_ATTEMPTS",
     "credencial aceita o nome do barramento quando V4_CALLBACK_API_KEY falta",
-    "V4_CALLBACK_API_KEY tem preced?ncia sobre o nome do barramento",
+    "V4_CALLBACK_API_KEY tem precedência sobre o nome do barramento",
     "sem nenhum dos dois nomes a credencial fica vazia (callback desligado)"
    ]
   },
@@ -371905,10 +371905,26 @@
   }
  },
  "git": {
-  "sha": "61393bebbf509a76a04729c12b955cc8b9589148",
+  "sha": "64162bd129115e1aa632c3cd00db274da9b12952",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "64162bd",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)",
+    "files": [
+     "supabase/functions/notify-v4-quote-status/index.test.ts"
+    ]
+   },
+   {
+    "sha": "a027778",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)",
+    "files": []
+   },
    {
     "sha": "61393be",
     "date": "2026-12-15",
@@ -372372,25 +372388,6 @@
      "supabase/functions/receive-catalog-sync/index.ts",
      "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts"
     ]
-   },
-   {
-    "sha": "c2f34c4",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(edge): receive-catalog-sync e publish-client-to-singu usam o envelope HTTP (#1519)",
-    "files": [
-     "supabase/functions/publish-client-to-singu/index.ts",
-     "supabase/functions/receive-catalog-sync/index.ts"
-    ]
-   },
-   {
-    "sha": "3a3bab1",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(webhooks): entrega respeita a lista de dominios liberados (#1518)",
-    "files": [
-     "supabase/functions/dispatch-webhook/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -372417,6 +372414,10 @@
    [
     "supabase/functions/analyze-win-loss/index.ts",
     3
+   ],
+   [
+    "supabase/functions/notify-v4-quote-status/index.test.ts",
+    2
    ],
    [
     "scripts/db/generate-schema-sql.py",
@@ -372468,10 +372469,6 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    2
-   ],
-   [
-    "graphify-out/manifest.json",
     2
    ]
   ]

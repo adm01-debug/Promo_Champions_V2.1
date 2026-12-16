@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)",
+   "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)",
    "fix: limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto (#1553)",
    "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)",
-   "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)",
-   "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)",
-   "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)"
+   "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

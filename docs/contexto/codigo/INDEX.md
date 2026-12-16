@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `61393bebbf509a76a04729c12b955cc8b9589148` (2026-12-15T23:05:27-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `64162bd129115e1aa632c3cd00db274da9b12952` (2026-12-15T23:43:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -665,7 +665,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33759 nós · 95841 arestas · 1596 comunidades · grafo do commit `61393beb`
+- 33759 nós · 95841 arestas · 1596 comunidades · grafo do commit `64162bd1`
 - comunidades maiores: Button (1078), Card (1046), lucide-react (664), schema.sql (570), Badge (549), Parcial (501) (495), Índice (395), getCorsHeaders (348), public (333), Parcial (325) (323), @tanstack/react-query (322), vitest (262)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -867,6 +867,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-15 `64162bd` test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)
+- 2026-12-15 `a027778` feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)
 - 2026-12-15 `61393be` fix: limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto (#1553)
 - 2026-12-15 `19bb0db` fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)
 - 2026-12-15 `29b0c39` fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)
@@ -880,8 +882,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `183d9c4` feat(cadencias): versao, historico append-only e regras de parada (#1504)
 - 2026-12-15 `64d6a43` fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)
 - 2026-12-15 `26d2f4e` fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)
-- 2026-12-15 `7f21a3f` feat(integracoes): recebe sinal "pode fechar" do Zapp e abre tarefa para o vendedor (#1509)
-- 2026-12-15 `8ff51e6` fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
