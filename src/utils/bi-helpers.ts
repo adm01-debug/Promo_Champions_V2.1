@@ -266,6 +266,25 @@ export function computeRanking(
   return rankings.find(r => r.id === salespersonId)?.rank || totalSalespeople;
 }
 
+export function computeActivityGoals(
+  goals: {
+    calls_goal: number;
+    emails_goal: number;
+    meetings_goal: number;
+    linkedin_goal: number;
+    whatsapp_goal: number;
+  } | null
+) {
+  if (!goals) return { totalGoalToday: 0 };
+  const totalGoalToday =
+    goals.calls_goal +
+    goals.emails_goal +
+    goals.meetings_goal +
+    goals.linkedin_goal +
+    goals.whatsapp_goal;
+  return { totalGoalToday };
+}
+
 export function computeActivitiesByType(activities: ActivityRecord[]) {
   const counts: Record<string, number> = {};
   activities.forEach(a => {

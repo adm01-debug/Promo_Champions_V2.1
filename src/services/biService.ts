@@ -300,17 +300,18 @@ export const biService = {
     ]);
     if (erroDoVendedor) throw erroDoVendedor;
 
-    const currentSales = currentSalesRes.data || [];
-    const previousSales = previousSalesRes.data || [];
-    const allSales = allSalesRes.data || [];
-    const goal = goalRes.data?.goal_amount || 0;
-    const activities = activitiesRes.data || [];
+    const currentSales = currentSalesRes.data ?? [];
+    const previousSales = previousSalesRes.data ?? [];
+    const allSales = allSalesRes.data ?? [];
+    const goal = goalRes.data?.goal_amount ?? 0;
+    const activities = activitiesRes.data ?? [];
+    const streakRows = (streakRes.data ?? []) as { achievement_date: string }[];
     const activityGoals = activityGoalsRes.data;
-    const achievements = achievementsRes.data || [];
-    const allSalespeople = allSalespeopleRes.data || [];
-    const pipelineDeals = pipelineRes.data || [];
+    const achievements = achievementsRes.data ?? [];
+    const allSalespeople = allSalespeopleRes.data ?? [];
+    const pipelineDeals = pipelineRes.data ?? [];
     /* eslint-disable no-restricted-syntax */
-    const convAnalyses = (convRes.data || []) as unknown as ConversationAnalysis[];
+    const convAnalyses = (convRes.data ?? []) as unknown as ConversationAnalysis[];
     /* eslint-enable no-restricted-syntax */
 
     // Etapa 042 (A-122): a comissao do painel do vendedor passa a usar a taxa
@@ -331,7 +332,7 @@ export const biService = {
     const { pipelineValue, dealsByStage, avgDaysInPipeline } =
       helpers.computePipelineByStage(pipelineDeals, now);
     const currentRank = helpers.computeRanking(
-      rankingDataRes.data || [],
+      rankingDataRes.data ?? [],
       salesperson.id,
       allSalespeople.length
     );
@@ -340,18 +341,10 @@ export const biService = {
     const todayActivities = activities.filter(
       a => a.created_at && format(new Date(a.created_at), 'yyyy-MM-dd') === today
     ).length;
-    const totalGoalToday = activityGoals
-      ? activityGoals.calls_goal +
-        activityGoals.emails_goal +
-        activityGoals.meetings_goal +
-        activityGoals.linkedin_goal +
-        activityGoals.whatsapp_goal
-      : 0;
+    const { totalGoalToday } = helpers.computeActivityGoals(activityGoals);
 
     const { currentStreak, bestStreak } = helpers.computeStreak(
-      ((streakRes.data || []) as { achievement_date: string }[]).map(
-        a => a.achievement_date
-      ),
+      streakRows.map(a => a.achievement_date),
       now
     );
 
