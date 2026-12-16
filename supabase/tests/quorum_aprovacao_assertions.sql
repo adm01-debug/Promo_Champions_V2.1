@@ -328,9 +328,11 @@ BEGIN
 
   -- (9) Rejeicao encerra na hora, sem esperar quorum. Unica propriedade que
   -- vivia em approval_quorum_assertions.sql e que faltava aqui.
-  -- Fixture propria: v_req_b ja foi decidida como 'approved' no caso (6), e
-  -- redecidir a mesma solicitacao da already_decided -- nao e o que este caso
-  -- prova. O arquivo original tinha um v_req_b pendente aqui.
+  -- Fixture propria: decide_approval_request recusa 'already_decided' quando
+  -- aquele mesmo aprovador ja votou naquela solicitacao (guarda por
+  -- approval_decisions, nao por status). v_gerente1 ja votou em v_req_b no
+  -- caso (6), entao reusar v_req_b aqui prova a guarda errada. O arquivo
+  -- original tinha uma requisicao pendente e sem voto neste ponto.
   INSERT INTO public.approval_requests
     (workflow_id, requester_id, requested_value, status, current_level, expires_at)
   VALUES

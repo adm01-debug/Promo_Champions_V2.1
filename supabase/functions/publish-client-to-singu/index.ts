@@ -26,6 +26,12 @@ import {
 } from "../_shared/auth-client.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { withRequestId, logWithRequestId } from "../_shared/request-id.ts";
+import {
+  collectErrors,
+  type ValidationError,
+  validateString,
+  validationErrorResponse,
+} from "../_shared/validation.ts";
 
 const SINGU_TIMEOUT_MS = 15_000;
 const MAX_RECORDS = 2_000;
@@ -46,18 +52,43 @@ interface PublishResult {
   mirrorError?: string;
 }
 
-export function normalize(raw: unknown): IncomingClient | null {
-  if (raw === null || typeof raw !== "object") return null;
+export const NAME_MAX = 200;
+export const CONTACT_FIELD_MAX = 254;
+
+export interface NormalizeResult {
+  client: IncomingClient | null;
+  errors: ValidationError[];
+}
+
+export function normalize(raw: unknown): NormalizeResult {
+  if (raw === null || typeof raw !== "object") {
+    return {
+      client: null,
+      errors: [{ field: "records", message: "registro deve ser um objeto" }],
+    };
+  }
   const r = raw as Record<string, unknown>;
-  const name = typeof r.name === "string" ? r.name.trim() : "";
-  if (!name) return null;
-  const pick = (k: string): string | null => {
-    const v = r[k];
-    if (typeof v !== "string") return null;
-    const t = v.trim();
-    return t ? t : null;
+  // Campos opcionais aceitam null/ausente: `validateString` so acusa o que foi
+  // enviado com tipo ou tamanho invalido.
+  const errors = collectErrors([
+    validateString(r.name, "name", { required: true, maxLength: NAME_MAX }),
+    validateString(r.email, "email", { maxLength: CONTACT_FIELD_MAX }),
+    validateString(r.phone, "phone", { maxLength: CONTACT_FIELD_MAX }),
+    validateString(r.company, "company", { maxLength: NAME_MAX }),
+  ]);
+  if (errors.length > 0) return { client: null, errors };
+
+  const trim = (v: unknown): string | null =>
+    typeof v === "string" && v.trim() ? v.trim() : null;
+  return {
+    client: {
+      name: (r.name as string).trim(),
+      email: trim(r.email),
+      phone: trim(r.phone),
+      company: trim(r.company),
+    },
+    errors: [],
   };
-  return { name, email: pick("email"), phone: pick("phone"), company: pick("company") };
 }
 
 /**
@@ -195,7 +226,14 @@ Deno.serve(withRequestId("publish-client-to-singu", async (req, ctx) => {
     });
   }
 
-  const clients = rawList.map(normalize).filter((c): c is IncomingClient => c !== null);
+  const normalized = rawList.map(normalize);
+  const fieldErrors = normalized.flatMap((n) => n.errors);
+  if (fieldErrors.length > 0) {
+    return validationErrorResponse(fieldErrors.slice(0, 20), getCorsHeaders(req));
+  }
+  const clients = normalized
+    .map((n) => n.client)
+    .filter((c): c is IncomingClient => c !== null);
   const skipped = rawList.length - clients.length;
   if (clients.length === 0) {
     return errorEnvelope("BAD_REQUEST", "no_valid_records", {
