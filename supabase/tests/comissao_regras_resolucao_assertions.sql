@@ -8,21 +8,31 @@
 DO $t$
 DECLARE
   v_def text;
+  v_rule_def text;
 BEGIN
   SELECT pg_get_functiondef('private.handle_sale_commissions()'::regprocedure) INTO v_def;
 
-  -- Caso 1: com regra casando, o percentual vem de commission_rules.
-  IF position('FROM public.commission_rules' in v_def) = 0
+  -- Caso 1: com regra casando, o percentual vem de commission_rules -- via
+  -- private.fn_commission_rule_for desde a etapa 120 (o gatilho nao le a
+  -- tabela direto mais, entao a prova e o resolvedor ser chamado e o valor
+  -- dele alimentar v_rule_percentage).
+  IF position('private.fn_commission_rule_for(' in v_def) = 0
      OR position('v_rule_percentage' in v_def) = 0 THEN
     RAISE EXCEPTION 'comissao_ignora_commission_rules';
   END IF;
 
-  -- Caso 1 (prioridade): regra do vendedor vence global, categoria vence sem
-  -- categoria, e priority desempata.
-  IF position('(salesperson_id = v_target_closer_id) DESC' in v_def) = 0
-     OR position('(category IS NOT NULL) DESC' in v_def) = 0
-     OR position('priority DESC' in v_def) = 0 THEN
+  -- Caso 1 (prioridade e faixa): desde a etapa 120 a ordenacao e o filtro por
+  -- faixa vivem em private.fn_commission_rule_for -- a funcao do gatilho so
+  -- consome o resolvedor. Conferir isso no corpo do gatilho testaria o vazio.
+  SELECT pg_get_functiondef('private.fn_commission_rule_for(uuid,text,numeric,date)'::regprocedure)
+    INTO v_rule_def;
+  IF position('(r.salesperson_id = p_salesperson_id) DESC' in v_rule_def) = 0
+     OR position('(r.category IS NOT NULL) DESC' in v_rule_def) = 0
+     OR position('r.priority DESC' in v_rule_def) = 0 THEN
     RAISE EXCEPTION 'comissao_perdeu_prioridade_da_regra';
+  END IF;
+  IF position('min_amount' in v_rule_def) = 0 OR position('max_amount' in v_rule_def) = 0 THEN
+    RAISE EXCEPTION 'comissao_ignora_faixa_de_valor_da_regra';
   END IF;
 
   -- Caso 1 (faixa): amount respeita min_amount/max_amount da regra.
@@ -41,7 +51,9 @@ BEGIN
   IF position('NEW.sdr_id != v_target_closer_id' in v_def) = 0 THEN
     RAISE EXCEPTION 'comissao_do_sdr_nao_e_separada_do_closer';
   END IF;
-  IF position('(salesperson_id = NEW.sdr_id) DESC' in v_def) = 0 THEN
+  -- O SDR e resolvido passando NEW.sdr_id para o resolvedor (a ordenacao por
+  -- salesperson_id fica dentro de fn_commission_rule_for).
+  IF position('NEW.sdr_id, NEW.category, NEW.amount' in v_def) = 0 THEN
     RAISE EXCEPTION 'comissao_do_sdr_usa_regra_do_closer';
   END IF;
   IF position('NEW.sdr_id, v_sdr_rule_id' in v_def) = 0 THEN

@@ -2,13 +2,13 @@
 -- não só em quotes.rejection_reason — senão a venda cancelada fica fora de
 -- analyze-win-loss, ObjectionsLibraryPage e do webhook win/loss, que só leem
 -- sales.loss_reason.
--- pre-migration: SELECT CASE WHEN position('rejection_reason' in pg_get_functiondef('public.sync_quote_to_sale_status'::regprocedure)) > 0 THEN 1 ELSE 0 END
+-- pre-migration: SELECT CASE WHEN position('rejection_reason' in pg_get_functiondef('public.sync_quote_to_sale_status()'::regprocedure)) > 0 THEN 1 ELSE 0 END
 -- Somente leitura: não cria, altera nem apaga linha nenhuma. Qualquer divergência aborta.
 DO $$
 DECLARE
   v_def text;
 BEGIN
-  v_def := pg_get_functiondef('public.sync_quote_to_sale_status'::regprocedure);
+  v_def := pg_get_functiondef('public.sync_quote_to_sale_status()'::regprocedure);
 
   -- 1. A gravação do motivo de rejeição em sales.loss_reason não pode sair
   --    de novo da função (regressão do EX-07).
