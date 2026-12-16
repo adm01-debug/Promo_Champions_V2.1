@@ -153,6 +153,171 @@ function ComparativosBICloser({
   );
 }
 
+type MetricasSecundariasBICloserProps = {
+  data: BICloserData;
+};
+
+function MetricasSecundariasBICloser({ data }: MetricasSecundariasBICloserProps) {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {[
+        {
+          icon: CheckCircle,
+          color: 'success',
+          value: data?.wonDeals || 0,
+          label: 'Ganhos',
+        },
+        {
+          icon: XCircle,
+          color: 'destructive',
+          value: data?.lostDeals || 0,
+          label: 'Perdidos',
+        },
+        {
+          icon: TrendingUp,
+          color: 'primary',
+          value: `${(data?.winRate || 0).toFixed(0)}%`,
+          label: 'Win Rate',
+        },
+        {
+          icon: Clock,
+          color: 'warning',
+          value: `${(data?.avgDaysToClose || 0).toFixed(0)}d`,
+          label: 'Tempo p/ Fechar',
+        },
+      ].map(m => (
+        <Card key={m.label} className="glass-card">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className={`p-3 rounded-xl bg-${m.color}/15`}>
+              <m.icon className={`h-5 w-5 text-${m.color}`} />
+            </div>
+            <div>
+              <p className="text-metric">{m.value}</p>
+              <p className="text-xs text-muted-foreground">{m.label}</p>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+type ClientesBICloserProps = {
+  data: BICloserData;
+};
+
+function ClientesBICloser({ data }: ClientesBICloserProps) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <BIClientList
+        title="Top Clientes por Valor"
+        clients={
+          data?.topClients?.map(c => ({
+            name: c.name,
+            company: c.company,
+            totalValue: c.totalValue,
+            dealsCount: c.dealsCount,
+            avgTicket: c.avgTicket,
+          })) || []
+        }
+        type="top-value"
+        maxItems={10}
+      />
+      <BIClientList
+        title="Maior Ticket Médio"
+        clients={
+          data?.highestTicketClients?.map(c => ({
+            name: c.name,
+            totalValue: 0,
+            avgTicket: c.avgTicket,
+            dealsCount: c.totalPurchases,
+          })) || []
+        }
+        type="top-ticket"
+        maxItems={10}
+      />
+    </div>
+  );
+}
+
+type MetricasPrincipaisBICloserProps = {
+  data: BICloserData;
+};
+
+function MetricasPrincipaisBICloser({ data }: MetricasPrincipaisBICloserProps) {
+  return (
+    <BIMetricsGrid cols={6}>
+      <BIMetricCard
+        title="Faturamento"
+        value={data?.totalRevenue || 0}
+        icon={DollarSign}
+        variant="primary"
+        format="currency"
+        comparison={{
+          previousPeriod: {
+            value: previousPeriod.revenue || 0,
+            label: 'Período Anterior',
+          },
+          lastYear: {
+            value: sameLastYear.revenue || 0,
+            label: 'Mesmo Período Ano Anterior',
+          },
+          goal: { value: data?.revenueGoal || 0, label: 'Meta' },
+        }}
+        delay={0}
+      />
+      <BIMetricCard
+        title="Meta"
+        value={data?.revenueGoal || 0}
+        icon={Target}
+        format="currency"
+        delay={1}
+      />
+      <BIMetricCard
+        title="Comissão"
+        value={data?.commission || 0}
+        icon={Award}
+        variant="success"
+        format="currency"
+        delay={2}
+      />
+      <BIMetricCard
+        title="Ticket Médio"
+        value={data?.avgTicket || 0}
+        icon={ShoppingBag}
+        format="currency"
+        comparison={{
+          previousPeriod: {
+            value: previousPeriod.avgTicket || 0,
+            label: 'Período Anterior',
+          },
+        }}
+        delay={3}
+      />
+      <BIMetricCard
+        title="Conversão"
+        value={data?.conversionRate || 0}
+        icon={Percent}
+        format="percent"
+        comparison={{
+          previousPeriod: {
+            value: previousPeriod.conversionRate || 0,
+            label: 'Período Anterior',
+          },
+        }}
+        delay={4}
+      />
+      <BIMetricCard
+        title="Ranking"
+        value={`#${data?.currentRank || '-'}`}
+        icon={Trophy}
+        variant={data && (data.currentRank ?? 999) <= 3 ? 'success' : 'default'}
+        subtitle={`de ${data?.totalClosers || 0} Closers`}
+        delay={5}
+      />
+    </BIMetricsGrid>
+  );
+}
 type SkeletonBIProps = {
   isLoading: boolean;
   children: ReactNode;
@@ -221,78 +386,7 @@ function ConteudoBICloser({
               />
 
               <StaggeredContainer delay={0.1}>
-                <BIMetricsGrid cols={6}>
-                  <BIMetricCard
-                    title="Faturamento"
-                    value={data?.totalRevenue || 0}
-                    icon={DollarSign}
-                    variant="primary"
-                    format="currency"
-                    comparison={{
-                      previousPeriod: {
-                        value: previousPeriod.revenue || 0,
-                        label: 'Período Anterior',
-                      },
-                      lastYear: {
-                        value: sameLastYear.revenue || 0,
-                        label: 'Mesmo Período Ano Anterior',
-                      },
-                      goal: { value: data?.revenueGoal || 0, label: 'Meta' },
-                    }}
-                    delay={0}
-                  />
-                  <BIMetricCard
-                    title="Meta"
-                    value={data?.revenueGoal || 0}
-                    icon={Target}
-                    format="currency"
-                    delay={1}
-                  />
-                  <BIMetricCard
-                    title="Comissão"
-                    value={data?.commission || 0}
-                    icon={Award}
-                    variant="success"
-                    format="currency"
-                    delay={2}
-                  />
-                  <BIMetricCard
-                    title="Ticket Médio"
-                    value={data?.avgTicket || 0}
-                    icon={ShoppingBag}
-                    format="currency"
-                    comparison={{
-                      previousPeriod: {
-                        value: previousPeriod.avgTicket || 0,
-                        label: 'Período Anterior',
-                      },
-                    }}
-                    delay={3}
-                  />
-                  <BIMetricCard
-                    title="Conversão"
-                    value={data?.conversionRate || 0}
-                    icon={Percent}
-                    format="percent"
-                    comparison={{
-                      previousPeriod: {
-                        value: previousPeriod.conversionRate || 0,
-                        label: 'Período Anterior',
-                      },
-                    }}
-                    delay={4}
-                  />
-                  <BIMetricCard
-                    title="Ranking"
-                    value={`#${data?.currentRank || '-'}`}
-                    icon={Trophy}
-                    variant={
-                      data && (data.currentRank ?? 999) <= 3 ? 'success' : 'default'
-                    }
-                    subtitle={`de ${data?.totalClosers || 0} Closers`}
-                    delay={5}
-                  />
-                </BIMetricsGrid>
+                <MetricasPrincipaisBICloser data={data} />
               </StaggeredContainer>
 
               <MetricasSecundariasBICloser data={data} />
