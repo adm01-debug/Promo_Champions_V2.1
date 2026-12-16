@@ -27,7 +27,7 @@ import {
 import { fetchStageProbabilities } from '@/lib/stageProbabilities';
 import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
-interface BICloserData {
+export interface BICloserData {
   totalRevenue: number;
   avgTicket: number;
   totalDeals: number;
