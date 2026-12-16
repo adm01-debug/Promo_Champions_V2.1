@@ -253,12 +253,16 @@ function MetricasPrincipaisBICloser({
 }: MetricasPrincipaisBICloserProps) {
   return (
     <BIMetricsGrid cols={6}>
-      <MetricaFaturamentoBICloser />
-      <MetricaMetaBICloser />
-      <MetricaComissaoBICloser />
-      <MetricaTicketBICloser />
-      <MetricaConversaoBICloser />
-      <MetricaRankingBICloser />
+      <MetricaFaturamentoBICloser
+        data={data}
+        previousPeriod={previousPeriod}
+        sameLastYear={sameLastYear}
+      />
+      <MetricaMetaBICloser data={data} />
+      <MetricaComissaoBICloser data={data} />
+      <MetricaTicketBICloser data={data} previousPeriod={previousPeriod} />
+      <MetricaConversaoBICloser data={data} previousPeriod={previousPeriod} />
+      <MetricaRankingBICloser data={data} />
     </BIMetricsGrid>
   );
 }
@@ -329,7 +333,11 @@ function ProjecaoPipelineBICloser({ data }: ProjecaoPipelineBICloserProps) {
   );
 }
 
-function MetricaFaturamentoBICloser() {
+function MetricaFaturamentoBICloser({
+  data,
+  previousPeriod,
+  sameLastYear,
+}: Pick<MetricasPrincipaisBICloserProps, 'data' | 'previousPeriod' | 'sameLastYear'>) {
   return (
     <BIMetricCard
       title="Faturamento"
@@ -353,7 +361,7 @@ function MetricaFaturamentoBICloser() {
   );
 }
 
-function MetricaMetaBICloser() {
+function MetricaMetaBICloser({ data }: Pick<MetricasPrincipaisBICloserProps, 'data'>) {
   return (
     <BIMetricCard
       title="Meta"
@@ -365,7 +373,9 @@ function MetricaMetaBICloser() {
   );
 }
 
-function MetricaComissaoBICloser() {
+function MetricaComissaoBICloser({
+  data,
+}: Pick<MetricasPrincipaisBICloserProps, 'data'>) {
   return (
     <BIMetricCard
       title="Comissão"
@@ -378,7 +388,10 @@ function MetricaComissaoBICloser() {
   );
 }
 
-function MetricaTicketBICloser() {
+function MetricaTicketBICloser({
+  data,
+  previousPeriod,
+}: Pick<MetricasPrincipaisBICloserProps, 'data' | 'previousPeriod'>) {
   return (
     <BIMetricCard
       title="Ticket Médio"
@@ -396,7 +409,10 @@ function MetricaTicketBICloser() {
   );
 }
 
-function MetricaConversaoBICloser() {
+function MetricaConversaoBICloser({
+  data,
+  previousPeriod,
+}: Pick<MetricasPrincipaisBICloserProps, 'data' | 'previousPeriod'>) {
   return (
     <BIMetricCard
       title="Conversão"
@@ -414,7 +430,7 @@ function MetricaConversaoBICloser() {
   );
 }
 
-function MetricaRankingBICloser() {
+function MetricaRankingBICloser({ data }: Pick<MetricasPrincipaisBICloserProps, 'data'>) {
   return (
     <BIMetricCard
       title="Ranking"
