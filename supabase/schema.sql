@@ -31158,7 +31158,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1869)
+-- 12. GRANTS (1868)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32638,7 +32638,6 @@ GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _
 GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO anon;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_mfa_status() TO authenticated;
