@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   LineChart,
+  Truck,
   Building2,
   Sparkles,
   FileText,
@@ -110,8 +111,11 @@ const closerMainItems: MenuItem[] = [
 const gestaoMainItems: MenuItem[] = [
   { title: 'Vendedores', url: '/vendedores', icon: Users },
   { title: 'Metas', url: '/metas', icon: Target },
+  { title: 'Alcada de desconto', url: '/admin/alcada-desconto', icon: Percent },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Relatórios', url: '/relatorios', icon: LineChart },
+  { title: 'Política de frete', url: '/politica-frete', icon: Truck },
+  { title: 'Política de prazo', url: '/politica-prazo', icon: CalendarClock },
   { title: 'Race Circuito 🏎️', url: '/race-arena', icon: Flag },
 ];
 

@@ -181,7 +181,7 @@ Deno.serve(
       );
 
       // A allowlist de trigger_internal_edge_job já restringe quem agenda o cron.
-      const { caller, erro } = await decideCaller(req, admin);
+      const { caller, erro } = await decideCaller(req, admin as unknown as AdminSecretReader);
       if (erro === 'unauthorized') throw new UnauthorizedError('invalid_or_expired_token');
 
       // Mode: explain — returns AI explanation for a single insight, no DB writes.

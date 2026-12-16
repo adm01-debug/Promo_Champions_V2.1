@@ -32,6 +32,8 @@ import {
   Atividades,
   Cadencias,
   QuoteCadencias,
+  PoliticaFrete,
+  PoliticaPrazo,
   Tarefas,
   DealsEsquecidos,
   ICP,
@@ -188,6 +190,7 @@ import {
   AdminWebVitalsPage,
   AdminRankingApiPlaygroundPage,
   AdminComercial,
+  AlcadaDesconto,
   UsageAnalytics,
   Competencias,
   CustomerSuccessHubPage,
@@ -215,6 +218,19 @@ const Manager = React.memo(({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute requireAdminOrManager>{children}</ProtectedRoute>
 ));
 Manager.displayName = 'ManagerWrapper';
+
+// Regra comercial (frete, prazo): gestor e Coordenador Comercial.
+const GestorComercial = React.memo(({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute requiredRole={['admin', 'manager', 'coordenador_comercial']}>
+    {children}
+  </ProtectedRoute>
+));
+GestorComercial.displayName = 'GestorComercialWrapper';
+// Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto).
+const ComercialApprover = React.memo(({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute requireCommercialApproval>{children}</ProtectedRoute>
+));
+ComercialApprover.displayName = 'ComercialApproverWrapper';
 
 // Redireciona links legados /contas/:id para o detalhe de conta canônico.
 const LegacyAccountRedirect = () => {
@@ -295,6 +311,22 @@ export function AppRoutes() {
                         <Route
                           path="/cadencias-orcamentos"
                           element={<QuoteCadencias />}
+                        />
+                        <Route
+                          path="/politica-frete"
+                          element={
+                            <GestorComercial>
+                              <PoliticaFrete />
+                            </GestorComercial>
+                          }
+                        />
+                        <Route
+                          path="/politica-prazo"
+                          element={
+                            <GestorComercial>
+                              <PoliticaPrazo />
+                            </GestorComercial>
+                          }
                         />
                         <Route path="/tarefas" element={<Tarefas />} />
                         <Route
@@ -1142,6 +1174,14 @@ export function AppRoutes() {
                             <Manager>
                               <AdminComercial />
                             </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/alcada-desconto"
+                          element={
+                            <ComercialApprover>
+                              <AlcadaDesconto />
+                            </ComercialApprover>
                           }
                         />
                         <Route

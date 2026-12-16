@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { CONFIG_QUERY_OPTIONS } from '@/config/queryOptions';
 
-export type AppRole = 'admin' | 'manager' | 'salesperson';
+export type AppRole = 'admin' | 'manager' | 'coordenador_comercial' | 'salesperson';
 
 export interface UserRole {
   id: string;
@@ -20,7 +20,12 @@ export interface UserRole {
  * coincide com privilégio por acidente ('admin' < 'manager' < 'salesperson').
  * Com um papel cujo nome venha antes de 'admin', o usuário perderia o acesso.
  */
-const ROLE_PRECEDENCE: readonly AppRole[] = ['admin', 'manager', 'salesperson'];
+const ROLE_PRECEDENCE: readonly AppRole[] = [
+  'admin',
+  'manager',
+  'coordenador_comercial',
+  'salesperson',
+];
 
 /** Devolve a linha de maior privilégio; `null` para papel desconhecido (fail-closed). */
 export function pickHighestRole<T extends { role: AppRole }>(
@@ -164,6 +169,10 @@ export function useUserRoles() {
   const isCloser = salesperson?.role === 'closer';
   const isHybrid = salesperson?.role === 'hybrid';
   const isAdminOrManager = isAdmin || isManager;
+  // Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada.
+  const isCoordenadorComercial = currentUserRole?.role === 'coordenador_comercial';
+  const canManageCommercialPolicy = isAdminOrManager || isCoordenadorComercial;
+  const canApproveCommercialDiscount = isAdminOrManager || isCoordenadorComercial;
 
   const hasRole = (role: AppRole) => currentUserRole?.role === role;
 
@@ -185,6 +194,9 @@ export function useUserRoles() {
     isCloser,
     isHybrid,
     isAdminOrManager,
+    isCoordenadorComercial,
+    canManageCommercialPolicy,
+    canApproveCommercialDiscount,
     hasRole,
     canManageRoles,
     canViewReports,
