@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "be7e56156a91e887410d0275d96b0c4f52f25fb9",
+  "commit": "1ea0abef5140483b6d4a05d471e8f6f33d7038d2",
   "branch": "main",
-  "data_commit": "2026-12-16T17:14:10-03:00",
+  "data_commit": "2026-12-16T20:36:02Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1ea0abe",
+    "data": "2026-12-16",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)"
+   },
    {
     "sha": "be7e561",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "a61219b",
     "data": "2026-12-15",
     "assunto": "fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)"
-   },
-   {
-    "sha": "1034234",
-    "data": "2026-12-15",
-    "assunto": "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)"
    }
   ],
   "arquivos_mudados_7d": 647,
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 11
    }
   ]
  },

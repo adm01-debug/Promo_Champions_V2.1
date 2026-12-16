@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `be7e56156a` · branch `main` · 2026-12-16 20:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1ea0abef51` · branch `main` · 2026-12-16 21:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -1017,7 +1017,7 @@ Middleware matcher (Next.js): nenhum
 
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
-| grant | anon | execute | `fn_test_cleanup_dedupe_privileges`, `get_current_salesperson_id`, `get_user_role`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `get_login_lockout_status`, `get_user_role`, `has_role`, `is_admin_or_manager`, `is_admin_or_manager`, `record_failed_login_attempt` |
+| grant | anon | execute | `fn_test_cleanup_dedupe_privileges`, `get_current_salesperson_id`, `get_user_role`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `get_user_role`, `has_role`, `is_admin_or_manager`, `is_admin_or_manager`, `record_failed_login_attempt` |
 | grant | anon | insert | `error_logs`, `error_logs` |
 | grant | anon | select | `salespeople_public`, `salespeople_public` |
 | grant | anon | select, update, usage | `migration_log_id_seq`, `plan_rollback_ddl_id_seq` |

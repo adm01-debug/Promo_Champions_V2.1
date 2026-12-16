@@ -100760,9 +100760,13 @@
             {
               "file": "supabase/migrations/20261202150000_fecha_escrita_de_giro_e_forja_de_login.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -100774,7 +100778,7 @@
         ],
         "definition": null,
         "definition_sha": "33074d79b19c082d",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -105215,9 +105219,13 @@
             {
               "file": "src/hooks/useSecurityMonitoring.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -143545,12 +143553,6 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_login_lockout_status(p_email text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.get_user_role(_user_id uuid)",
         "severity": "INFO"
       },
@@ -148221,6 +148223,12 @@
         "statements": 8,
         "statements_sha": "41f3281fa81f21aa",
         "version": "20270105000000"
+      },
+      {
+        "name": "revoga_anon_consulta_de_lockout",
+        "statements": 2,
+        "statements_sha": "c0715e267e48e0b7",
+        "version": "20270106000000"
       }
     ],
     "policies": [

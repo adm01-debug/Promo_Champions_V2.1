@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)",
    "fix(db): fecha a consulta anônima do lockout de login (#1559)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)",
    "[DDL] fix(db): envio de orçamento volta a funcionar sem cadência escolhida (#1550)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)",
-   "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

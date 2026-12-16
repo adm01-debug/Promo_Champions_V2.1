@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 21:13 UTC
+
+- **functions** alterado (2): `public.get_login_lockout_status(p_email text)`, `public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text)`
+- **lints** removido (1): `rpc_anon_executable:public.get_login_lockout_status(p_email text)`
+- **migrations** adicionado (1): `20270106000000_revoga_anon_consulta_de_lockout`
+
 ## 2026-12-16 20:14 UTC
 
 - **constraints** alterado (1): `public.approval_requests.approval_requests_workflow_id_fkey`

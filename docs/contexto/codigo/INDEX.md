@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be7e56156a91e887410d0275d96b0c4f52f25fb9` (2026-12-16T17:14:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1ea0abef5140483b6d4a05d471e8f6f33d7038d2` (2026-12-16T20:36:02Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -665,7 +665,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33766 nós · 95852 arestas · 1611 comunidades · grafo do commit `be7e5615`
+- 33766 nós · 95852 arestas · 1611 comunidades · grafo do commit `1ea0abef`
 - comunidades maiores: Button (810), lucide-react (775), Card (742), schema.sql (597), Parcial (501) (496), Badge (437), Índice (395), @tanstack/react-query (388), Parcial (325) (323), public (320), CardContent (298), public.sales (293)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -676,7 +676,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (33)
 - src/integrations/supabase/types.ts (26)
 - deno.lock (19)
-- supabase/schema.sql (18)
+- supabase/schema.sql (19)
 - scripts/automation.config.json (9)
 - .github/workflows/pr-checks.yml (8)
 - scripts/run-sql-tests.sh (8)
@@ -867,6 +867,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-16 `1ea0abe` chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)
 - 2026-12-16 `be7e561` fix(db): fecha a consulta anônima do lockout de login (#1559)
 - 2026-12-16 `050c36c` chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)
 - 2026-12-16 `5b31b45` [DDL] fix(db): envio de orçamento volta a funcionar sem cadência escolhida (#1550)
@@ -881,7 +882,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `846ed08` feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)
 - 2026-12-15 `4e8c935` feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)
 - 2026-12-15 `8220d5c` feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)
-- 2026-12-15 `75371ba` fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
