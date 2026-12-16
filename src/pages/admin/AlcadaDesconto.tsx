@@ -22,6 +22,7 @@ import {
   useFilaDesconto,
   useDecidirDesconto,
   type FilaDescontoLinha,
+  type AlcadaLinha,
 } from '@/hooks/comercial/useAlcadaDesconto';
 import { Percent, Clock, AlertTriangle, Check, X, ShieldCheck } from 'lucide-react';
 
@@ -173,55 +174,21 @@ function LinhaFila({
   );
 }
 
-function FilaDeAprovacao({ podeDecidir }: { podeDecidir: boolean }) {
-  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
-  const decidir = useDecidirDesconto();
-
-  return (
-    <>
-      {!podeDecidir && (
-        <p className="text-sm text-muted-foreground">
-          Somente admin, gestor ou Coordenador Comercial veem a fila.
-        </p>
-      )}
-      {podeDecidir && carregandoFila && (
-        <p className="text-sm text-muted-foreground">Carregando…</p>
-      )}
-      {podeDecidir && !carregandoFila && (fila ?? []).length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          Nenhum pedido pendente — nenhum vendedor passou da alcada.
-        </p>
-      )}
-      {podeDecidir &&
-        (fila ?? []).map(linha => (
-          <LinhaFila
-            key={linha.request_id}
-            linha={linha}
-            salvando={decidir.isPending}
-            onDecidir={(decisao, percentualConcedido, comentario) =>
-              decidir.mutate({
-                requestId: linha.request_id,
-                decisao,
-                comentario: comentario || null,
-                percentualConcedido: Number.isNaN(percentualConcedido)
-                  ? null
-                  : percentualConcedido,
-                margemExibida: linha.margem_valor,
-              })
-            }
-          />
-        ))}
-    </>
-  );
-}
-
-export default function AlcadaDesconto() {
-  const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
-
-  const { data: vendedores } = useSalespeople();
-  const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
-  const { data: historico } = useHistoricoAlcada(100);
-  const { data: fila } = useFilaDesconto('pending');
+function AbaParametros({
+  podeDecidir,
+  vendedores,
+  vigentes,
+  carregandoAlcadas,
+  alcadaGeral,
+  porVendedor,
+}: {
+  podeDecidir: boolean;
+  vendedores: { id: string; name: string }[] | undefined;
+  vigentes: AlcadaLinha[] | undefined;
+  carregandoAlcadas: boolean;
+  alcadaGeral: number;
+  porVendedor: AlcadaLinha[];
+}) {
   const definir = useDefinirAlcada();
   const encerrar = useEncerrarAlcada();
 
@@ -230,16 +197,6 @@ export default function AlcadaDesconto() {
   const [inicio, setInicio] = useState(new Date().toISOString().slice(0, 10));
   const [fim, setFim] = useState('');
   const [motivo, setMotivo] = useState('');
-
-  const geral = useMemo(
-    () => (vigentes ?? []).filter(a => a.salesperson_id === null),
-    [vigentes]
-  );
-  const porVendedor = useMemo(
-    () => (vigentes ?? []).filter(a => a.salesperson_id !== null),
-    [vigentes]
-  );
-  const alcadaGeral = geral[0]?.percentual ?? PADRAO_DO_DONO;
 
   const nomeVendedor = (id: string | null) =>
     id ? (vendedores?.find(v => v.id === id)?.name ?? id) : 'Padrao geral';
@@ -255,6 +212,250 @@ export default function AlcadaDesconto() {
       vigenciaFim: fim || null,
     });
   };
+
+  return (
+    <div className="space-y-4">
+      {podeDecidir && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Definir alcada</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-5">
+            <div>
+              <Label>Vale para</Label>
+              <Select value={escopo} onValueChange={setEscopo}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="geral">Padrao geral</SelectItem>
+                  {(vendedores ?? []).map(v => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="percentual">Percentual maximo</Label>
+              <Input
+                id="percentual"
+                type="number"
+                min={0}
+                max={100}
+                step={0.5}
+                value={percentual}
+                onChange={e => setPercentual(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="inicio">A partir de</Label>
+              <Input
+                id="inicio"
+                type="date"
+                value={inicio}
+                onChange={e => setInicio(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="fim">Ate (opcional)</Label>
+              <Input
+                id="fim"
+                type="date"
+                value={fim}
+                onChange={e => setFim(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="motivo">Motivo</Label>
+              <Input
+                id="motivo"
+                value={motivo}
+                placeholder="Ex.: campanha de fim de ano"
+                onChange={e => setMotivo(e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-5">
+              <Button onClick={salvar} disabled={definir.isPending}>
+                Salvar alcada
+              </Button>
+              <p className="mt-2 text-xs text-muted-foreground">
+                A alcada anterior e encerrada no dia anterior, nunca apagada. Duas alcadas
+                do mesmo escopo nao podem valer no mesmo periodo.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Alcadas em vigor</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {carregandoAlcadas && (
+            <p className="text-sm text-muted-foreground">Carregando…</p>
+          )}
+          {!carregandoAlcadas && (vigentes ?? []).length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Nenhum parametro gravado ainda: vale o padrao do dono, {PADRAO_DO_DONO}
+              %.
+            </p>
+          )}
+          {(vigentes ?? []).map(linha => (
+            <div
+              key={linha.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+            >
+              <div>
+                <p className="font-medium">{nomeVendedor(linha.salesperson_id)}</p>
+                <p className="text-sm text-muted-foreground">
+                  desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
+                  {linha.vigencia_fim
+                    ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
+                    : ''}
+                  {linha.motivo ? ` · ${linha.motivo}` : ''}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant="outline" className="text-base">
+                  {pct(linha.percentual)}
+                </Badge>
+                {podeDecidir && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={encerrar.isPending}
+                    onClick={() =>
+                      encerrar.mutate({
+                        id: linha.id,
+                        vigenciaFim: new Date().toISOString().slice(0, 10),
+                        motivo: 'encerrada pela tela de alcada',
+                      })
+                    }
+                  >
+                    Encerrar hoje
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+          {porVendedor.length > 0 && (
+            <p className="pt-2 text-xs text-muted-foreground">
+              Excecao por vendedor vence o padrao geral. Sem excecao, o vendedor usa{' '}
+              {pct(alcadaGeral)}.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+/** Fila de pedidos que passaram da alcada. */
+function AbaFila({
+  podeDecidir,
+  fila,
+  carregandoFila,
+}: {
+  podeDecidir: boolean;
+  fila: FilaDescontoLinha[] | undefined;
+  carregandoFila: boolean;
+}) {
+  const decidir = useDecidirDesconto();
+
+  if (!podeDecidir) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Somente admin, gestor ou Coordenador Comercial veem a fila.
+      </p>
+    );
+  }
+  if (carregandoFila) return <p className="text-sm text-muted-foreground">Carregando…</p>;
+  if ((fila ?? []).length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Nenhum pedido pendente — nenhum vendedor passou da alcada.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {(fila ?? []).map(linha => (
+        <LinhaFila
+          key={linha.request_id}
+          linha={linha}
+          salvando={decidir.isPending}
+          onDecidir={(decisao, percentualConcedido, comentario) =>
+            decidir.mutate({
+              requestId: linha.request_id,
+              decisao,
+              comentario: comentario || null,
+              percentualConcedido: Number.isNaN(percentualConcedido)
+                ? null
+                : percentualConcedido,
+              margemExibida: linha.margem_valor,
+            })
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Historico imutavel de mudancas de alcada. */
+function AbaHistorico() {
+  const { data: historico } = useHistoricoAlcada(100);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Historico (nada e apagado)</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {(historico ?? []).length === 0 && (
+          <p className="text-sm text-muted-foreground">Sem mudancas registradas.</p>
+        )}
+        {(historico ?? []).map(h => (
+          <div
+            key={h.id}
+            className="flex flex-wrap items-center gap-3 border-b pb-2 text-sm"
+          >
+            <Badge variant="secondary">{h.acao}</Badge>
+            <span className="font-medium">{h.vendedor}</span>
+            <span>
+              {pct(h.percentual_anterior)} → {pct(h.percentual)}
+            </span>
+            <span className="text-muted-foreground">
+              {new Date(h.registrado_em).toLocaleString('pt-BR')}
+              {h.ator ? ` · ${h.ator}` : ''}
+            </span>
+            {h.motivo && <span className="text-muted-foreground">· {h.motivo}</span>}
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function AlcadaDesconto() {
+  const { canApproveCommercialDiscount: podeDecidir } = useUserRoles();
+
+  const { data: vendedores } = useSalespeople();
+  const { data: vigentes, isLoading: carregandoAlcadas } = useAlcadasVigentes();
+  const { data: fila, isLoading: carregandoFila } = useFilaDesconto('pending');
+
+  const alcadaGeral = useMemo(
+    () =>
+      (vigentes ?? []).find(a => a.salesperson_id === null)?.percentual ?? PADRAO_DO_DONO,
+    [vigentes]
+  );
+  const porVendedor = useMemo(
+    () => (vigentes ?? []).filter(a => a.salesperson_id !== null),
+    [vigentes]
+  );
 
   return (
     <div className="space-y-6 p-6">
@@ -284,177 +485,27 @@ export default function AlcadaDesconto() {
           <TabsTrigger value="historico">Historico</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="parametros" className="space-y-4">
-          {podeDecidir && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Definir alcada</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-3 sm:grid-cols-5">
-                <div>
-                  <Label>Vale para</Label>
-                  <Select value={escopo} onValueChange={setEscopo}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="geral">Padrao geral</SelectItem>
-                      {(vendedores ?? []).map(v => (
-                        <SelectItem key={v.id} value={v.id}>
-                          {v.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="percentual">Percentual maximo</Label>
-                  <Input
-                    id="percentual"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={percentual}
-                    onChange={e => setPercentual(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="inicio">A partir de</Label>
-                  <Input
-                    id="inicio"
-                    type="date"
-                    value={inicio}
-                    onChange={e => setInicio(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="fim">Ate (opcional)</Label>
-                  <Input
-                    id="fim"
-                    type="date"
-                    value={fim}
-                    onChange={e => setFim(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="motivo">Motivo</Label>
-                  <Input
-                    id="motivo"
-                    value={motivo}
-                    placeholder="Ex.: campanha de fim de ano"
-                    onChange={e => setMotivo(e.target.value)}
-                  />
-                </div>
-                <div className="sm:col-span-5">
-                  <Button onClick={salvar} disabled={definir.isPending}>
-                    Salvar alcada
-                  </Button>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    A alcada anterior e encerrada no dia anterior, nunca apagada. Duas
-                    alcadas do mesmo escopo nao podem valer no mesmo periodo.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Alcadas em vigor</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {carregandoAlcadas && (
-                <p className="text-sm text-muted-foreground">Carregando…</p>
-              )}
-              {!carregandoAlcadas && (vigentes ?? []).length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Nenhum parametro gravado ainda: vale o padrao do dono, {PADRAO_DO_DONO}
-                  %.
-                </p>
-              )}
-              {(vigentes ?? []).map(linha => (
-                <div
-                  key={linha.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
-                >
-                  <div>
-                    <p className="font-medium">{nomeVendedor(linha.salesperson_id)}</p>
-                    <p className="text-sm text-muted-foreground">
-                      desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
-                      {linha.vigencia_fim
-                        ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
-                        : ''}
-                      {linha.motivo ? ` · ${linha.motivo}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Badge variant="outline" className="text-base">
-                      {pct(linha.percentual)}
-                    </Badge>
-                    {podeDecidir && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={encerrar.isPending}
-                        onClick={() =>
-                          encerrar.mutate({
-                            id: linha.id,
-                            vigenciaFim: new Date().toISOString().slice(0, 10),
-                            motivo: 'encerrada pela tela de alcada',
-                          })
-                        }
-                      >
-                        Encerrar hoje
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {porVendedor.length > 0 && (
-                <p className="pt-2 text-xs text-muted-foreground">
-                  Excecao por vendedor vence o padrao geral. Sem excecao, o vendedor usa{' '}
-                  {pct(alcadaGeral)}.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+        <TabsContent value="parametros">
+          <AbaParametros
+            podeDecidir={podeDecidir}
+            vendedores={vendedores}
+            vigentes={vigentes}
+            carregandoAlcadas={carregandoAlcadas}
+            alcadaGeral={alcadaGeral}
+            porVendedor={porVendedor}
+          />
         </TabsContent>
 
-        <TabsContent value="fila" className="space-y-3">
-          <FilaDeAprovacao podeDecidir={podeDecidir} />
+        <TabsContent value="fila">
+          <AbaFila
+            podeDecidir={podeDecidir}
+            fila={fila}
+            carregandoFila={carregandoFila}
+          />
         </TabsContent>
 
         <TabsContent value="historico">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Historico (nada e apagado)</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {(historico ?? []).length === 0 && (
-                <p className="text-sm text-muted-foreground">Sem mudancas registradas.</p>
-              )}
-              {(historico ?? []).map(h => (
-                <div
-                  key={h.id}
-                  className="flex flex-wrap items-center gap-3 border-b pb-2 text-sm"
-                >
-                  <Badge variant="secondary">{h.acao}</Badge>
-                  <span className="font-medium">{h.vendedor}</span>
-                  <span>
-                    {pct(h.percentual_anterior)} → {pct(h.percentual)}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {new Date(h.registrado_em).toLocaleString('pt-BR')}
-                    {h.ator ? ` · ${h.ator}` : ''}
-                  </span>
-                  {h.motivo && (
-                    <span className="text-muted-foreground">· {h.motivo}</span>
-                  )}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <AbaHistorico />
         </TabsContent>
       </Tabs>
     </div>
