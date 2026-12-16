@@ -266,6 +266,15 @@ export function computeRanking(
   return rankings.find(r => r.id === salespersonId)?.rank || totalSalespeople;
 }
 
+export function computeDailyRequired(
+  goal: number,
+  revenue: number,
+  daysRemaining: number
+) {
+  if (goal <= 0 || daysRemaining <= 0) return 0;
+  return Math.max(0, (goal - revenue) / daysRemaining);
+}
+
 export function computeActivityGoals(
   goals: {
     calls_goal: number;

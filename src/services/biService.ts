@@ -362,10 +362,7 @@ export const biService = {
       currentGoal: goal,
       goalProgress: goal > 0 ? (totalRevenue / goal) * 100 : 0,
       daysRemaining,
-      dailyRequired:
-        goal > 0 && daysRemaining > 0
-          ? Math.max(0, (goal - totalRevenue) / daysRemaining)
-          : 0,
+      dailyRequired: helpers.computeDailyRequired(goal, totalRevenue, daysRemaining),
       commission: totalRevenue * (effectiveCommissionRate / 100),
       commissionRate: effectiveCommissionRate,
       pipelineValue,
