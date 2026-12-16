@@ -140,7 +140,8 @@ rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespa
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 A("\n-- ==========================================================\n-- 10. ROW LEVEL SECURITY\n-- ==========================================================\n")
 for r in rls: A('ALTER TABLE IF EXISTS %s.%s ENABLE ROW LEVEL SECURITY;\n'%(r['sch'],r['tbl']))
-pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private','storage','realtime','cron') order by 1,2,3")
+pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private','storage','realtime','cron') order by 1,2,3, cmd")
+pol.sort(key=lambda p:(p['sch'],p['tbl'],p['nome']))  # CREATE POLICY nao aceita OR; a ordem so precisa ser estavel
 A("\n-- ==========================================================\n-- 11. POLICIES (%d)\n-- ==========================================================\n"%len(pol))
 for p in pol:
     r=p['roles'].strip('{}')
