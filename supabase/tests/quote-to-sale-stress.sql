@@ -73,18 +73,25 @@ BEGIN
 
   -- 50 conversões won → ORC-*
   FOR i IN 1..50 LOOP
+    -- RN-24 (20261221050000): tg_quotes_guard_client_approval exige a prova de
+    -- aprovacao ANTES de qualquer transicao para won. Nascer em 'won' e sem
+    -- approval_evidence_id aborta o lote inteiro (APPROVAL_EVIDENCE_REQUIRED),
+    -- entao o orcamento nasce 'draft' e so entao e levado a 'won'.
     INSERT INTO public.quotes (client_name, title, total_value, subtotal, status, source, created_by)
-    VALUES ('stress-won-' || i, 'stress-won-' || i, 100, 100, 'won', 'manual', v_sp)
+    VALUES ('stress-won-' || i, 'stress-won-' || i, 100, 100, 'draft', 'manual', v_sp)
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 100, 100);
-    -- RN-24 (20261221050000): a guarda tg_quotes_guard_client_approval exige
-    -- prova de aprovacao do cliente antes de qualquer transicao para won.
-    -- Sem isso o teste viola a regra e aborta com APPROVAL_EVIDENCE_REQUIRED.
     INSERT INTO public.quote_client_approval_evidence
       (quote_id, source, sender_email, sender_name, received_at)
     VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
             'Cliente Stress', now());
+    UPDATE public.quotes
+       SET status = 'won',
+           approval_evidence_id = (
+             SELECT id FROM public.quote_client_approval_evidence
+              WHERE quote_id = v_quote_id ORDER BY id DESC LIMIT 1)
+     WHERE id = v_quote_id;
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;
 
