@@ -916,3 +916,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270101000100 | [evento_destino_zapp](migrations/20270101000100_evento_destino_zapp.sql) | 2 |
 | 20270102000000 | [eams_policy_deixa_de_ser_permissiva](migrations/20270102000000_eams_policy_deixa_de_ser_permissiva.sql) | 0 |
 | 20270102000100 | [sp_violation_reports_so_leitura](migrations/20270102000100_sp_violation_reports_so_leitura.sql) | 0 |
+| 20270104000000 | [revoga_anon_funcoes_de_trigger_recentes](migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql) | 1 |
+| 20270104000100 | [revoga_anon_funcoes_de_trigger_restantes](migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql) | 1 |

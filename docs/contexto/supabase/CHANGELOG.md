@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 13:17 UTC
+
+- **functions** alterado (18): `public.auto_enroll_quote_cadence()`, `public.auto_pause_cadence_on_response()`, `public.channel_credentials_limpa_segredos()`, `public.fn_csp_report_ingest(p_payload jsonb)`, `public.incrementar_versao_cadencia_por_passo()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.registrar_historico_excecao()`, `public.registrar_versao_cadencia()`, `public.tg_credit_enqueue_from_order()`, `public.tg_order_marca_primeira_venda()`, `public.tg_sales_outbox_from_order()`, `public.tg_supply_enqueue_from_order_item()`, `public.tg_webhook_outbox_from_approval()`, `public.tg_webhook_outbox_from_client()`, `public.tg_webhook_outbox_from_sale()`, `public.tg_webhook_outbox_from_task()`, `public.tg_winloss_enqueue_from_sale()`
+- **migrations** adicionado (2): `20270104000000_revoga_anon_funcoes_de_trigger_recentes`, `20270104000100_revoga_anon_funcoes_de_trigger_restantes`
+
 ## 2026-12-15 22:27 UTC
 
 - **grants** alterado (1): `public.csp_violation_reports:authenticated`
