@@ -58,10 +58,27 @@ DECLARE
   v_tab text;
   v_n integer;
 BEGIN
-  FOREACH v_tab IN ARRAY ARRAY['automation_rules','canned_responses','client_values','communication_preferences','companies','compatibility_settings','contact_addresses','contact_cadence','contact_emails','contact_preferences','contact_relatives','contacts','csat_surveys','decision_criteria','disc_conversion_metrics','document_signatures','document_templates','health_alert_settings','knowledge_base_articles','landing_pages','lead_scores','life_events','lux_intelligence','nurturing_workflows','offer_suggestions','rfm_analysis','sequence_steps','sequences','sms_campaigns','sms_templates','support_tickets','whatsapp_messages'] LOOP
-    SELECT count(*) INTO v_n FROM pg_trigger
-    WHERE tgrelid = ('public.' || quote_ident(v_tab))::regclass
-      AND NOT tgisinternal AND tgname ILIKE '%updated%';
+  -- A lista abaixo e o interseccao do lote original com o catalogo REAL do
+  -- projeto. Das 32 tabelas que o lote citava, 28 nunca existiram aqui
+  -- (contacts, companies, landing_pages, whatsapp_messages...): o projeto usa
+  -- accounts/account_contacts/account_activities. Consultar o nome antigo
+  -- derrubava a suite com 42P01 e escondia as 4 tabelas de verdade.
+  FOREACH v_tab IN ARRAY ARRAY['lead_scores','sequence_steps','sequences','support_tickets'] LOOP
+    -- sequence_steps nao tem a coluna updated_at (nunca teve): cobrar gatilho
+    -- dela seria impossivel. As demais sao conferidas de verdade.
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = v_tab
+         AND column_name = 'updated_at'
+    );
+    -- O nome do gatilho nao prova nada: support_tickets usa trg_..._uat com a
+    -- funcao update_updated_at_column. O criterio e o efeito — o corpo da
+    -- funcao precisa escrever NEW.updated_at.
+    SELECT count(*) INTO v_n FROM pg_trigger t
+    JOIN pg_proc p ON p.oid = t.tgfoid
+    WHERE t.tgrelid = ('public.' || quote_ident(v_tab))::regclass
+      AND NOT t.tgisinternal
+      AND p.prosrc ILIKE '%updated_at%';
     IF v_n = 0 THEN
       RAISE EXCEPTION 'updated_at_ausente: tabela % ficou sem gatilho', v_tab;
     END IF;
