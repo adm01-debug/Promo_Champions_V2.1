@@ -14,6 +14,8 @@ BEGIN;
 INSERT INTO public.quotes (id, client_name, title, status, external_quote_id, quote_number, total_value, rejection_reason)
 VALUES ('11111111-1111-4111-8111-111111111111', 'Cliente Teste', 'Orçamento teste', 'draft',
         '22222222-2222-4222-8222-222222222222', 'ORC-T1', 1500.50, 'preço acima do orçado');
+INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email) VALUES
+  ('11111111-1111-4111-8111-111111111111', 'fuxico', 'cliente@empresa.com.br');
 
 -- T1: cada status gera o event_type aceito pelo Gifts, com occurred_at ISO UTC.
 DO $$
@@ -34,7 +36,13 @@ DECLARE
 BEGIN
   FOR i IN 1 .. array_length(v_casos, 1) LOOP
     SELECT count(*) INTO v_antes FROM public.v4_callback_dead_letters;
-    UPDATE public.quotes SET status = v_casos[i][1] WHERE id = '11111111-1111-4111-8111-111111111111';
+    IF v_casos[i][1] = ANY (ARRAY['approved','accepted','won']) THEN
+      UPDATE public.quotes SET status = v_casos[i][1],
+             approval_evidence_id = (SELECT id FROM public.quote_client_approval_evidence WHERE quote_id = '11111111-1111-4111-8111-111111111111' ORDER BY created_at DESC LIMIT 1)
+       WHERE id = '11111111-1111-4111-8111-111111111111';
+    ELSE
+      UPDATE public.quotes SET status = v_casos[i][1] WHERE id = '11111111-1111-4111-8111-111111111111';
+    END IF;
 
     SELECT * INTO d FROM public.v4_callback_dead_letters ORDER BY created_at DESC, id DESC LIMIT 1;
     IF (SELECT count(*) FROM public.v4_callback_dead_letters) <> v_antes + 1 THEN
@@ -73,7 +81,9 @@ BEGIN
   UPDATE public.quotes SET status = 'draft' WHERE id = '11111111-1111-4111-8111-111111111111';
   INSERT INTO public.quotes (id, client_name, title, status)
   VALUES ('33333333-3333-4333-8333-333333333333', 'Manual', 'Sem Gifts', 'draft');
-  UPDATE public.quotes SET status = 'approved' WHERE id = '33333333-3333-4333-8333-333333333333';
+  INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
+  VALUES ('33333333-3333-4333-8333-333333333333', 'fuxico', 'cliente@empresa.com.br');
+  UPDATE public.quotes SET status = 'approved', approval_evidence_id = (SELECT id FROM public.quote_client_approval_evidence WHERE quote_id = '33333333-3333-4333-8333-333333333333' ORDER BY created_at DESC LIMIT 1) WHERE id = '33333333-3333-4333-8333-333333333333';
   IF (SELECT count(*) FROM public.v4_callback_dead_letters) <> v_antes THEN
     RAISE EXCEPTION 'T2: enfileirou evento indevido';
   END IF;
@@ -84,7 +94,9 @@ END $$;
 DO $$
 DECLARE a record; b record;
 BEGIN
-  UPDATE public.quotes SET status = 'approved'  WHERE id = '11111111-1111-4111-8111-111111111111';
+  UPDATE public.quotes SET status = 'approved',
+         approval_evidence_id = (SELECT id FROM public.quote_client_approval_evidence WHERE quote_id = '11111111-1111-4111-8111-111111111111' ORDER BY created_at DESC LIMIT 1)
+   WHERE id = '11111111-1111-4111-8111-111111111111';
   UPDATE public.quotes SET status = 'converted' WHERE id = '11111111-1111-4111-8111-111111111111';
   SELECT * INTO b FROM public.v4_callback_dead_letters ORDER BY created_at DESC LIMIT 1;
   SELECT * INTO a FROM public.v4_callback_dead_letters ORDER BY created_at DESC OFFSET 1 LIMIT 1;
@@ -98,9 +110,15 @@ END $$;
 
 -- T4: reprocessamento das linhas legadas (quote_status_changed), sem apagar nada.
 INSERT INTO public.quotes (id, client_name, title, status, external_quote_id, quote_number, total_value) VALUES
-  ('a0000000-0000-4000-8000-000000000001', 'A', 'regera',       'approved', 'b0000000-0000-4000-8000-000000000001', 'ORC-A', 10),
+  ('a0000000-0000-4000-8000-000000000001', 'A', 'regera',       'draft',    'b0000000-0000-4000-8000-000000000001', 'ORC-A', 10),
   ('a0000000-0000-4000-8000-000000000002', 'B', 'status mudou', 'draft',    'b0000000-0000-4000-8000-000000000002', 'ORC-B', 20),
   ('a0000000-0000-4000-8000-000000000003', 'C', 'já tem novo',  'rejected', 'b0000000-0000-4000-8000-000000000003', 'ORC-C', 30);
+INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email) VALUES
+  ('a0000000-0000-4000-8000-000000000001', 'fuxico', 'cliente.a@empresa.com.br');
+UPDATE public.quotes SET status = 'approved',
+       approval_evidence_id = (SELECT id FROM public.quote_client_approval_evidence
+                                WHERE quote_id = 'a0000000-0000-4000-8000-000000000001' LIMIT 1)
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
 INSERT INTO public.v4_callback_dead_letters (id, external_quote_id, quote_id, event_type, payload, attempts, created_at, last_error) VALUES
   -- A: duas legadas; a mais velha é superada, a mais nova é regerada
   ('c0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'quote_status_changed',
