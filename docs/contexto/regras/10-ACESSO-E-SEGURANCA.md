@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `64162bd129` · branch `main` · 2026-12-16 02:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dad7646df8` · branch `main` · 2026-12-16 12:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 449 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 452 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/scheduled-report-trigger/index.ts`
 - `supabase/functions/scheduled-reports-runner/entidade.ts`
 - `supabase/functions/scheduled-reports-runner/index.ts`
-- … +299 (lista completa em `context.json`)
+- … +302 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1028,7 +1028,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +432 |
 | grant | authenticated | insert | `email_opt_outs` |
 | grant | authenticated | insert, update, delete, maintain | `channel_credentials` |
-| grant | authenticated | select | `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `client_purchase_seasonality`, `coaching_impact_metrics`, `revenue_forecast_view`, `conversation_insights_summary`, `race_rivalries_view`, `mv_competitive_ranking`, `competitive_ranking`, `web_vitals_samples`, `web_vitals_p75_last7d` … +71 |
+| grant | authenticated | select | `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `client_purchase_seasonality`, `coaching_impact_metrics`, `revenue_forecast_view`, `conversation_insights_summary`, `race_rivalries_view`, `mv_competitive_ranking`, `competitive_ranking`, `web_vitals_samples`, `web_vitals_p75_last7d` … +72 |
 | grant | authenticated | select, delete | `email_opt_outs` |
 | grant | authenticated | select, delete, maintain | `quotes_inbound` |
 | grant | authenticated | select, insert | `call_recording_ingest_jobs`, `quote_client_approval_evidence`, `comercial_politica_avaliacao`, `quote_client_approval_evidence` |
@@ -1075,6 +1075,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated | all | `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `fn_cleanup_webhook_dedupe`, `increment_embed_view`, `_internal_secrets`, `daily_challenge_rotations`, `post_internal_edge_job` |
 | revoke | authenticated | execute | `log_audit_event`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_auto_map_inbound_seller` |
 | revoke | authenticated | insert | `comercial_politica_avaliacao` |
+| revoke | authenticated | insert, update, delete | `csp_violation_reports` |
 | revoke | authenticated | insert, update, delete, truncate, references, trigger | `maintenance_log`, `login_attempts` |
 | revoke | authenticated | trigger, references | `webhook_allowed_domains` |
 | revoke | authenticated, anon | delete | `cadences`, `cadence_steps`, `prospect_cadences`, `cadence_tasks` |

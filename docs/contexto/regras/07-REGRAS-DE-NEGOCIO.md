@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `64162bd129` · branch `main` · 2026-12-16 02:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dad7646df8` · branch `main` · 2026-12-16 12:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -182,7 +182,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `daily_streak_achievements` | Users can read own daily_streak_achievements | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
 | `challenge_progress` | Users can read own challenge_progress | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
 | `daily_challenge_progress` | Users can read own daily_challenge_progress | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
-| `teams` | Authenticated users can read teams | SELECT | authenticated | permissive | `true` |  |
 | `price_alerts` | Admin and managers can update price_alerts | UPDATE | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `deal_chat_history` | Users can insert own deal_chat_history | INSERT | authenticated | permissive |  | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
 | `digital_signatures` | Users can insert own digital_signatures | INSERT | authenticated | permissive |  | `created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |
@@ -311,6 +310,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Admins view all executions | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR triggered_by = auth.uid()` |  |
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
+| `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
 | … +852 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)

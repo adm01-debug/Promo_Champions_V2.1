@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 910,
+ "migrations": 914,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "75 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "77 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -54046,6 +54046,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Admin e gestor leem os times",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Admins and managers can delete teams",
      "comando": "delete",
      "para": "public",
@@ -54067,12 +54073,6 @@
      "nome": "Admins can view deleted teams",
      "comando": "select",
      "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Authenticated users can read teams",
-     "comando": "select",
-     "para": "authenticated",
      "tipo": "permissive"
     }
    ],

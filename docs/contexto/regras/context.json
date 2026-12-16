@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "64162bd129115e1aa632c3cd00db274da9b12952",
+  "sha": "dad7646df8dee3c7b70efbfddcc0681e364f12a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-16 02:44 UTC",
-  "files_total": 4767,
-  "code_files": 4341,
-  "code_lines": 616370
+  "generated_at": "2026-12-16 12:38 UTC",
+  "files_total": 4771,
+  "code_files": 4345,
+  "code_lines": 616484
  },
  "version": "1.3.2",
- "facts_hash": "b13dee53f611aaef",
+ "facts_hash": "d564d9f470c69281",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -449,7 +449,7 @@
   "languages": {
    ".tsx": 1727,
    ".ts": 1562,
-   ".sql": 953,
+   ".sql": 957,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -38057,16 +38057,6 @@
     "src": "supabase/migrations/20260317224507_81d89282-552e-4a1f-adcb-44aec5b8e92e.sql"
    },
    {
-    "name": "Authenticated users can read teams",
-    "table": "teams",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260317224507_81d89282-552e-4a1f-adcb-44aec5b8e92e.sql"
-   },
-   {
     "name": "Admin and managers can update price_alerts",
     "table": "price_alerts",
     "cmd": "UPDATE",
@@ -44075,6 +44065,16 @@
     "using": "true",
     "check": "true",
     "src": "supabase/migrations/20270101000000_promo_eventos_receptor.sql"
+   },
+   {
+    "name": "Admin e gestor leem os times",
+    "table": "teams",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql"
    },
    {
     "name": "cron_job_policy",
@@ -75606,6 +75606,10 @@
    "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
    "supabase/migrations/20270101000000_promo_eventos_receptor.sql",
    "supabase/migrations/20270101000100_evento_destino_zapp.sql",
+   "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql",
+   "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
+   "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
+   "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -87855,6 +87859,22 @@
     "objkind": "sequence",
     "roles": "service_role",
     "src": "supabase/migrations/20270101000000_promo_eventos_receptor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "csp_violation_reports",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "csp_violation_reports",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql"
    },
    {
     "kind": "grant",
@@ -127555,8 +127575,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 910,
-   "lines": 85677,
+   "files": 914,
+   "lines": 85776,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127657,7 +127677,7 @@
   {
    "module": "supabase/tests",
    "files": 40,
-   "lines": 4879,
+   "lines": 4894,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -213187,16 +213207,6 @@
     "src": "supabase/migrations/20260317224507_81d89282-552e-4a1f-adcb-44aec5b8e92e.sql"
    },
    {
-    "name": "Authenticated users can read teams",
-    "table": "teams",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260317224507_81d89282-552e-4a1f-adcb-44aec5b8e92e.sql"
-   },
-   {
     "name": "Admin and managers can update price_alerts",
     "table": "price_alerts",
     "cmd": "UPDATE",
@@ -219205,6 +219215,16 @@
     "using": "true",
     "check": "true",
     "src": "supabase/migrations/20270101000000_promo_eventos_receptor.sql"
+   },
+   {
+    "name": "Admin e gestor leem os times",
+    "table": "teams",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql"
    },
    {
     "name": "cron_job_policy",
@@ -247444,7 +247464,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)",
-     "authenticated: true"
+     "authenticated: public.is_admin_or_manager(auth.uid())"
     ],
     "INSERT": [
      "public: is_admin_or_manager(auth.uid())"
@@ -248654,6 +248674,9 @@
    "supabase/migrations/20261230210000_item_do_pedido_completo.sql",
    "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
    "supabase/migrations/20270101000000_promo_eventos_receptor.sql",
+   "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
+   "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
+   "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -260950,6 +260973,22 @@
     "objkind": "sequence",
     "roles": "service_role",
     "src": "supabase/migrations/20270101000000_promo_eventos_receptor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "csp_violation_reports",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "csp_violation_reports",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql"
    },
    {
     "kind": "grant",
@@ -369535,6 +369574,25 @@
    "path": "supabase/migrations/20270101000100_evento_destino_zapp.sql",
    "lines": 22
   },
+  "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql": {
+   "path": "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql",
+   "lines": 17
+  },
+  "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql": {
+   "path": "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
+   "lines": 11,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql": {
+   "path": "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
+   "lines": 28,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql": {
+   "path": "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
+   "lines": 43,
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -369654,7 +369712,7 @@
   },
   "supabase/tests/hardening_catalogo_assertions.sql": {
    "path": "supabase/tests/hardening_catalogo_assertions.sql",
-   "lines": 214,
+   "lines": 229,
    "is_test": true,
    "uses_service_role": true
   },
@@ -371905,10 +371963,24 @@
   }
  },
  "git": {
-  "sha": "64162bd129115e1aa632c3cd00db274da9b12952",
+  "sha": "dad7646df8dee3c7b70efbfddcc0681e364f12a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "dad7646",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)",
+    "files": [
+     "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql",
+     "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
+     "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
+     "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
+     "supabase/schema.sql",
+     "supabase/tests/hardening_catalogo_assertions.sql"
+    ]
+   },
    {
     "sha": "64162bd",
     "date": "2026-12-15",
@@ -372378,22 +372450,12 @@
      "src/hooks/useBulkTransitionSales.ts",
      "src/hooks/useRegistrarPerda.ts"
     ]
-   },
-   {
-    "sha": "eb7d7c2",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(edge): receive-catalog-sync recusa estoque negativo e nunca grava negativo (#1521)",
-    "files": [
-     "supabase/functions/receive-catalog-sync/index.ts",
-     "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    11
+    12
    ],
    [
     "src/integrations/supabase/types.ts",

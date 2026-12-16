@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "64162bd129115e1aa632c3cd00db274da9b12952",
+  "commit": "dad7646df8dee3c7b70efbfddcc0681e364f12a3",
   "branch": "main",
-  "data_commit": "2026-12-15T23:43:56-03:00",
+  "data_commit": "2026-12-16T09:34:09-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "dad7646",
+    "data": "2026-12-16",
+    "assunto": "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)"
+   },
    {
     "sha": "64162bd",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "96b93a0",
     "data": "2026-12-15",
     "assunto": "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)"
-   },
-   {
-    "sha": "5315861",
-    "data": "2026-12-15",
-    "assunto": "fix(gate): funcao publicada fechada nao e mais erro de superficie (#1527)"
    }
   ],
-  "arquivos_mudados_7d": 916,
+  "arquivos_mudados_7d": 666,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 67
+    "mudancas": 66
    },
    {
     "pasta": "src/components/win-loss",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4762,
+  "arquivos_total": 4766,
   "arquivos_codigo": 3388,
   "linhas_codigo": 553455,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 580,
   "edge_functions": 189,
   "tabelas": 447,
-  "migrations": 910,
+  "migrations": 914,
   "cron_jobs": 71,
   "testes": 662,
   "workflows": 32,

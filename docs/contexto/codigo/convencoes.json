@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)",
    "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)",
    "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)",
    "fix: limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto (#1553)",
-   "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)",
-   "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)"
+   "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
