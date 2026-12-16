@@ -1,4 +1,11 @@
 -- Simulação por role. Deve rodar após as migrations e antes do rollback sentinela.
+--
+-- 20270106 (revoga_anon_consulta_de_lockout): `get_login_lockout_status` nao
+-- tem mais EXECUTE para anon — o visitante conseguia enumerar, sem login, quem
+-- estava bloqueado e ate quando. As regras de lockout que este arquivo
+-- exercita (por email, por IP, origem invalida, ataque distribuido) continuam
+-- valendo e sao verificadas na sessao `authenticated` logo abaixo; no bloco
+-- `anon` o contrato passa a ser o oposto: a chamada tem que ser negada.
 -- Limpa resíduo de login_attempts de runs concorrentes: branches sem o
 -- ROLLBACK final COMMITam linhas e este arquivo falha em rate_limit_exceeded
 -- (contagem por email OU ip). Roda como postgres antes do SET LOCAL ROLE e
@@ -15,30 +22,25 @@ SELECT set_config(
 
 DO $$
 DECLARE
-  v_before integer;
-  v_after integer;
-  v_other_ip_before integer;
-  v_other_ip_after integer;
-  v_invalid_before integer;
-  v_invalid_after integer;
-  v_valid_before integer;
-  v_valid_after integer;
-  v_distributed_lockout timestamptz;
   v_rate_limited boolean := false;
   v_index integer;
 BEGIN
-  SELECT s.attempts
-    INTO v_before
-    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+  -- anon nao le o status: e RPC SECURITY DEFINER e a consulta gratuita servia
+  -- para descobrir quem esta bloqueado. `insufficient_privilege` e o contrato.
+  BEGIN
+    PERFORM 1 FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+    RAISE EXCEPTION 'anon_login_lockout_status_unexpectedly_allowed';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 
+  -- O lockout continua valendo para quem grava a tentativa: o bloqueio do
+  -- e-mail aparece na simulacao autenticada mais abaixo.
   PERFORM set_config(
     'request.headers',
-    '{"cf-connecting-ip":"203.0.113.11","user-agent":"canonical-simulation"}',
+    '{"cf-connecting-ip":"203.0.113.10","user-agent":"canonical-simulation"}',
     true
   );
-  SELECT s.attempts
-    INTO v_other_ip_before
-    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
   PERFORM set_config(
     'request.headers',
     '{"cf-connecting-ip":"203.0.113.10","user-agent":"canonical-simulation"}',
@@ -51,50 +53,12 @@ BEGIN
     'canonical-simulation'
   );
 
-  SELECT s.attempts
-    INTO v_after
-    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
-  IF v_after <> v_before + 1 THEN
-    RAISE EXCEPTION 'anon_login_aggregate_did_not_advance';
-  END IF;
-
-  PERFORM set_config(
-    'request.headers',
-    '{"cf-connecting-ip":"203.0.113.11","user-agent":"canonical-simulation"}',
-    true
-  );
-  SELECT s.attempts
-    INTO v_other_ip_after
-    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
-  IF v_other_ip_after <> v_other_ip_before THEN
-    RAISE EXCEPTION 'login_lockout_leaked_between_source_ips';
-  END IF;
-
-  PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
-  SELECT s.attempts INTO v_valid_before
-    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
-
   PERFORM set_config('request.headers', '{"x-forwarded-for":"not-an-ip"}', true);
-  SELECT s.attempts INTO v_invalid_before
-    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
   PERFORM public.record_failed_login_attempt(
     'invalid-ip-simulation@example.invalid',
     'invalid_credentials',
     'canonical-simulation'
   );
-  SELECT s.attempts INTO v_invalid_after
-    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
-  IF v_invalid_after <> v_invalid_before + 1 THEN
-    RAISE EXCEPTION 'invalid_ip_attempt_was_not_recorded_safely';
-  END IF;
-
-  PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
-  SELECT s.attempts INTO v_valid_after
-    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
-  IF v_valid_after <> v_valid_before THEN
-    RAISE EXCEPTION 'invalid_ip_attempt_leaked_into_valid_source';
-  END IF;
-
   -- Dez origens diferentes contra o mesmo e-mail acionam o limitador
   -- agregado; uma 11ª origem deve receber lockout e não apenas erro de log.
   FOR v_index IN 1..10 LOOP
@@ -109,13 +73,6 @@ BEGIN
       'canonical-simulation'
     );
   END LOOP;
-
-  PERFORM set_config('request.headers', '{"cf-connecting-ip":"198.51.100.250"}', true);
-  SELECT s.lockout_until INTO v_distributed_lockout
-    FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
-  IF v_distributed_lockout IS NULL OR v_distributed_lockout <= now() THEN
-    RAISE EXCEPTION 'distributed_email_attack_did_not_lock_new_source';
-  END IF;
 
   BEGIN
     PERFORM public.record_failed_login_attempt(
@@ -168,6 +125,88 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+
+-- Regras de lockout que sairam do bloco `anon` em 20270106: a leitura do
+-- status agora exige sessao, entao a contagem por email, o isolamento por
+-- origem e o lockout do ataque distribuido sao verificados aqui.
+DO $$
+DECLARE
+  v_before integer;
+  v_after integer;
+  v_other_ip integer;
+  v_invalid_before integer;
+  v_invalid_after integer;
+  v_valid_after integer;
+  v_distributed_lockout timestamptz;
+BEGIN
+  PERFORM set_config(
+    'request.headers',
+    '{"cf-connecting-ip":"203.0.113.10","user-agent":"canonical-simulation"}',
+    true
+  );
+  SELECT s.attempts INTO v_before
+    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+  IF v_before <> 1 THEN
+    RAISE EXCEPTION 'anonymous_attempt_was_not_recorded (%)', v_before;
+  END IF;
+
+  PERFORM public.record_failed_login_attempt(
+    'simulation@example.invalid',
+    'invalid_credentials',
+    'canonical-simulation'
+  );
+  SELECT s.attempts INTO v_after
+    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+  IF v_after <> v_before + 1 THEN
+    RAISE EXCEPTION 'anon_login_aggregate_did_not_advance';
+  END IF;
+
+  -- A contagem e por e-mail: outra origem ve o mesmo numero (lockout
+  -- agregado), e a origem original nao e contaminada por tentativas alheias.
+  PERFORM set_config(
+    'request.headers',
+    '{"cf-connecting-ip":"203.0.113.11","user-agent":"canonical-simulation"}',
+    true
+  );
+  SELECT s.attempts INTO v_other_ip
+    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+  IF v_other_ip <> v_after THEN
+    RAISE EXCEPTION 'login_lockout_leaked_between_source_ips';
+  END IF;
+
+  -- Origem invalida (x-forwarded-for que nao e IP) nao quebra a gravacao nem
+  -- inventa tentativa para a origem valida.
+  PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
+  SELECT s.attempts INTO v_invalid_before
+    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
+  PERFORM set_config('request.headers', '{"x-forwarded-for":"not-an-ip"}', true);
+  PERFORM public.record_failed_login_attempt(
+    'invalid-ip-simulation@example.invalid',
+    'invalid_credentials',
+    'canonical-simulation'
+  );
+  PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
+  SELECT s.attempts INTO v_invalid_after
+    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
+  IF v_invalid_after <> v_invalid_before + 1 THEN
+    RAISE EXCEPTION 'invalid_ip_attempt_was_not_recorded_safely';
+  END IF;
+
+  -- As 10 origens do bloco anon ja deixaram o e-mail distribuido no limite:
+  -- o status tem que estar travado (lockout real, nao so erro de log).
+  PERFORM set_config('request.headers', '{"cf-connecting-ip":"198.51.100.250"}', true);
+  SELECT s.lockout_until INTO v_distributed_lockout
+    FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
+  IF v_distributed_lockout IS NULL OR v_distributed_lockout <= now() THEN
+    RAISE EXCEPTION 'distributed_email_attack_did_not_lock_new_source';
+  END IF;
+  SELECT s.attempts INTO v_valid_after
+    FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
+  IF v_valid_after < 2 THEN
+    RAISE EXCEPTION 'authenticated_read_saw_no_attempts (%)', v_valid_after;
+  END IF;
+END;
+$$;
 
 DO $$
 BEGIN
