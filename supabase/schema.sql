@@ -10866,7 +10866,7 @@ BEGIN
     SELECT c.schema_name, c.object_identity, c.object_type, c.objid
       FROM pg_event_trigger_ddl_commands() c
      WHERE c.schema_name = 'public'
-       AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence')
+       AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence', 'function')
   LOOP
     IF r.objid IS NULL THEN
       CONTINUE;
@@ -10874,6 +10874,15 @@ BEGIN
 
     IF r.object_type = 'sequence' THEN
       v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity);
+    ELSIF r.object_type = 'function' THEN
+      -- so funcoes de trigger: RPC comum pode ser publica de proposito e o
+      -- autor dela decide o GRANT. Trigger nunca e chamada por REST.
+      IF (SELECT p.prorettype FROM pg_proc p WHERE p.oid = r.objid)
+           IS DISTINCT FROM 'trigger'::regtype THEN
+        CONTINUE;
+      END IF;
+      v_sql := format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated; ', r.object_identity)
+            || format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.object_identity);
     ELSE
       v_sql := format('REVOKE ALL ON TABLE %s FROM anon', r.object_identity);
       -- authenticated mantem os grants que o RLS autoriza depois; so tiramos
@@ -31188,7 +31197,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1869)
+-- 12. GRANTS (1844)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32322,11 +32331,8 @@ GRANT EXECUTE ON FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with ti
 GRANT EXECUTE ON FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION public.bi_vendas_por_status(p_salesperson_ids uuid[], p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bi_vendas_por_status(p_salesperson_ids uuid[], p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[]) TO service_role;
-GRANT EXECUTE ON FUNCTION public.bloquear_mudanca_avaliacao_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bloquear_mudanca_avaliacao_comercial() TO service_role;
-GRANT EXECUTE ON FUNCTION public.bloquear_mudanca_historico_cadencia() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bloquear_mudanca_historico_cadencia() TO service_role;
-GRANT EXECUTE ON FUNCTION public.bloquear_mudanca_versao_publicada() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bloquear_mudanca_versao_publicada() TO service_role;
 GRANT EXECUTE ON FUNCTION public.broadcast_sale_completed() TO service_role;
 GRANT EXECUTE ON FUNCTION public.bulk_approve_assignments(_ids uuid[], _xp_overrides jsonb) TO authenticated;
@@ -32337,7 +32343,6 @@ GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], 
 GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.bump_row_version() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bump_row_version() TO service_role;
 GRANT EXECUTE ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) TO service_role;
@@ -32499,14 +32504,12 @@ GRANT EXECUTE ON FUNCTION public.duplicar_cadencia(_cadence_id uuid, _nome text)
 GRANT EXECUTE ON FUNCTION public.eh_dia_util(_data date, _uf text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.eh_dia_util(_data date, _uf text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.encerrar_cadencias_no_prazo(p_agora timestamp with time zone) TO service_role;
-GRANT EXECUTE ON FUNCTION public.enforce_status_transition() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.enforce_status_transition() TO service_role;
 GRANT EXECUTE ON FUNCTION public.enforce_telemetry_retention() TO service_role;
 GRANT EXECUTE ON FUNCTION public.enqueue_v4_callback() TO service_role;
 GRANT EXECUTE ON FUNCTION public.enqueue_webhook_event(p_event text, p_source_table text, p_source_id uuid, p_payload jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.ensure_single_default_filter() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ensure_single_default_filter() TO service_role;
 GRANT EXECUTE ON FUNCTION public.eventos_finalizar(p_evento_id uuid, p_destino text, p_ok boolean, p_erro text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer) TO service_role;
@@ -32582,7 +32585,6 @@ GRANT EXECUTE ON FUNCTION public.fn_get_orders_conversion_seq_last() TO service_
 GRANT EXECUTE ON FUNCTION public.fn_itens_do_orcamento_para_item(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_list_cron_jobs() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_list_cron_jobs() TO service_role;
-GRANT EXECUTE ON FUNCTION public.fn_normalize_quotes_inbound() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_normalize_quotes_inbound() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_notify_victory() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_notify_victory() TO service_role;
@@ -32602,7 +32604,6 @@ GRANT EXECUTE ON FUNCTION public.fn_test_mark_cron_failure(_jobid bigint, _jobna
 GRANT EXECUTE ON FUNCTION public.fn_test_simulate_stalled_check(_jobid bigint, _jobname text, _schedule text, _last_run timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_wal_health_interno() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_wal_health_interno() TO service_role;
-GRANT EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() TO service_role;
 GRANT EXECUTE ON FUNCTION public.frete_politica_avaliar(_fatos jsonb, _referencia_id uuid, _gravar boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.frete_politica_avaliar(_fatos jsonb, _referencia_id uuid, _gravar boolean) TO service_role;
@@ -32728,7 +32729,6 @@ GRANT EXECUTE ON FUNCTION public.increment_sales_streak(p_salesperson_id uuid) T
 GRANT EXECUTE ON FUNCTION public.increment_sales_streak(p_salesperson_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.increment_v4_callback_metric(_column text, _delta integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.increment_v4_callback_metric(_column text, _delta integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia() TO service_role;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO service_role;
@@ -32843,7 +32843,6 @@ GRANT EXECUTE ON FUNCTION public.purge_old_telemetry(_retention_days integer) TO
 GRANT EXECUTE ON FUNCTION public.purge_telemetry_retention() TO service_role;
 GRANT EXECUTE ON FUNCTION public.quotes_trava_desconto_acima_da_alcada() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.quotes_trava_desconto_acima_da_alcada() TO service_role;
-GRANT EXECUTE ON FUNCTION public.race_cars_guard_counters() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.race_cars_guard_counters() TO service_role;
 GRANT EXECUTE ON FUNCTION public.reassign_inactive_client_portfolio(p_portfolio_id uuid, p_expected_salesperson_id uuid, p_expected_updated_at timestamp with time zone, p_to_salesperson_id uuid, p_inactivity_threshold_days integer, p_strategy text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.recompute_engagement_score(_contact_id uuid, _contact_type text) TO authenticated;
@@ -32862,11 +32861,8 @@ GRANT EXECUTE ON FUNCTION public.record_price_history() TO service_role;
 GRANT EXECUTE ON FUNCTION public.record_sale_stage_transition() TO service_role;
 GRANT EXECUTE ON FUNCTION public.record_successful_login_attempt(p_user_agent text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.record_successful_login_attempt(p_user_agent text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.recusar_edicao_historico_excecao() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.recusar_edicao_historico_excecao() TO service_role;
-GRANT EXECUTE ON FUNCTION public.recusar_exclusao_cadencia() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.recusar_exclusao_cadencia() TO service_role;
-GRANT EXECUTE ON FUNCTION public.recusar_exclusao_regra_comercial() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.recusar_exclusao_regra_comercial() TO service_role;
 GRANT EXECUTE ON FUNCTION public.refresh_cadence_advanced_stats() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.refresh_cadence_advanced_stats() TO service_role;
@@ -32909,14 +32905,11 @@ GRANT EXECUTE ON FUNCTION public.search_products_vector(_query_embedding vector,
 GRANT EXECUTE ON FUNCTION public.search_products_vector(_query_embedding vector, _limit integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.send_notification(p_user_id uuid, p_type text, p_title text, p_message text, p_category text, p_priority text, p_action_url text, p_action_label text, p_metadata jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.send_notification(p_user_id uuid, p_type text, p_title text, p_message text, p_category text, p_priority text, p_action_url text, p_action_label text, p_metadata jsonb) TO service_role;
-GRANT EXECUTE ON FUNCTION public.set_designs_inbound_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.set_designs_inbound_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.set_mfa_preferred_method(p_method text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.set_mfa_preferred_method(p_method text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.set_quotes_inbound_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.set_quotes_inbound_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.set_sdr_id_on_insert() TO service_role;
-GRANT EXECUTE ON FUNCTION public.set_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.set_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.setup_sms_mfa(p_phone text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.setup_sms_mfa(p_phone text) TO service_role;
@@ -32933,7 +32926,6 @@ GRANT EXECUTE ON FUNCTION public.sync_challenge_progress(p_salesperson_id uuid) 
 GRANT EXECUTE ON FUNCTION public.sync_challenge_progress(p_salesperson_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.sync_combo_on_activity() TO service_role;
 GRANT EXECUTE ON FUNCTION public.sync_performance_bets() TO service_role;
-GRANT EXECUTE ON FUNCTION public.sync_product_stock_from_log() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sync_product_stock_from_log() TO service_role;
 GRANT EXECUTE ON FUNCTION public.sync_quote_from_webhook(p_external_quote_id text, p_quote_number text, p_title text, p_description text, p_client_name text, p_client_email text, p_client_phone text, p_seller_name text, p_external_seller_id text, p_status text, p_pipeline_status text, p_total_value numeric, p_subtotal numeric, p_discount_percent numeric, p_discount_amount numeric, p_items jsonb, p_valid_until timestamp with time zone, p_notes text, p_sent_at timestamp with time zone, p_approved_at timestamp with time zone, p_rejected_at timestamp with time zone, p_quote_created_at timestamp with time zone, p_sale_product_name text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.sync_quote_to_sale_status() TO service_role;
@@ -32948,14 +32940,11 @@ GRANT EXECUTE ON FUNCTION public.tg_order_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_provisao_comissao_na_formalizacao() TO service_role;
-GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_items_sku_gifts() TO service_role;
-GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO service_role;
-GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO service_role;
@@ -32970,17 +32959,14 @@ GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_sale() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_sale() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_task() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_task() TO service_role;
-GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_touch_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_touch_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_winloss_enqueue_from_sale() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_winloss_enqueue_from_sale() TO service_role;
-GRANT EXECUTE ON FUNCTION public.tg_winloss_outbox_touch_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_winloss_outbox_touch_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.toggle_workflow_active(p_workflow_id uuid, p_active boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.toggle_workflow_active(p_workflow_id uuid, p_active boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.touch_winloss_alert_settings() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.touch_winloss_alert_settings() TO service_role;
-GRANT EXECUTE ON FUNCTION public.track_bulk_draft_recovery() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.track_bulk_draft_recovery() TO service_role;
 GRANT EXECUTE ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text) TO service_role;
@@ -32994,7 +32980,6 @@ GRANT EXECUTE ON FUNCTION public.trg_process_email_tracking_event() TO authentic
 GRANT EXECUTE ON FUNCTION public.trg_process_email_tracking_event() TO service_role;
 GRANT EXECUTE ON FUNCTION public.trg_recording_generate_coaching() TO service_role;
 GRANT EXECUTE ON FUNCTION public.trg_refresh_ranking_on_sale() TO service_role;
-GRANT EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.trigger_auto_coaching_on_recording() TO service_role;
 GRANT EXECUTE ON FUNCTION public.trigger_campaign_health_alert() TO service_role;
@@ -33004,7 +32989,6 @@ GRANT EXECUTE ON FUNCTION public.trigger_internal_edge_job(p_function_name text)
 GRANT EXECUTE ON FUNCTION public.try_edge_job_lock(_job_name text, _ttl_seconds integer, _request_id text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.unlock_race_item(_unlock_key text, _required_league text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.unlock_race_item(_unlock_key text, _required_league text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.update_2fa_updated_at() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_2fa_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_call_recording_diarization(_id uuid, _diarization jsonb, _talk_ratio_seller numeric, _talk_ratio_client numeric, _longest_monologue_sec integer, _interruptions_count integer, _turns_count integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_call_recording_diarization(_id uuid, _diarization jsonb, _talk_ratio_seller numeric, _talk_ratio_client numeric, _longest_monologue_sec integer, _interruptions_count integer, _turns_count integer) TO service_role;
@@ -33061,7 +33045,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (49)
+-- 13. REVOKE EXECUTE DE PUBLIC (24)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -33075,43 +33059,18 @@ REVOKE EXECUTE ON FUNCTION public.bi_sazonalidade_do_ramo(p_ramo text, p_cliente
 REVOKE EXECUTE ON FUNCTION public.bi_top_clientes_do_periodo(p_desde timestamp with time zone, p_ate timestamp with time zone, p_limit integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_top_produtos_do_ramo(p_ramo text, p_cliente uuid, p_days integer, p_limit integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with time zone) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.bloquear_mudanca_avaliacao_comercial() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.bloquear_mudanca_historico_cadencia() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.bloquear_mudanca_versao_publicada() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.bump_row_version() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.check_failed_attempts(p_email text, p_minutes integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.enforce_status_transition() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.ensure_single_default_filter() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.fn_normalize_quotes_inbound() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.fn_website_visitor_log_consent() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.incrementar_versao_cadencia() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.race_cars_guard_counters() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.recusar_edicao_historico_excecao() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.recusar_exclusao_cadencia() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.recusar_exclusao_regra_comercial() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.set_designs_inbound_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.set_quotes_inbound_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.set_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.sync_product_stock_from_log() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_webhook_outbox_touch_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.tg_winloss_outbox_touch_updated_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.track_bulk_draft_recovery() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.trg_sales_stamp_closed_at() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.update_2fa_updated_at() FROM PUBLIC;
 
 -- ==========================================================
 -- 14. COMENTARIOS (4646)
