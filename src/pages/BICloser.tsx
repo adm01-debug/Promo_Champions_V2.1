@@ -294,47 +294,7 @@ function ConteudoBICloser({
                 </BIMetricsGrid>
               </StaggeredContainer>
 
-              {/* Secondary Metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {[
-                  {
-                    icon: CheckCircle,
-                    color: 'success',
-                    value: data?.wonDeals || 0,
-                    label: 'Ganhos',
-                  },
-                  {
-                    icon: XCircle,
-                    color: 'destructive',
-                    value: data?.lostDeals || 0,
-                    label: 'Perdidos',
-                  },
-                  {
-                    icon: TrendingUp,
-                    color: 'primary',
-                    value: `${(data?.winRate || 0).toFixed(0)}%`,
-                    label: 'Win Rate',
-                  },
-                  {
-                    icon: Clock,
-                    color: 'warning',
-                    value: `${(data?.avgDaysToClose || 0).toFixed(0)}d`,
-                    label: 'Tempo p/ Fechar',
-                  },
-                ].map(m => (
-                  <Card key={m.label} className="glass-card">
-                    <CardContent className="p-4 flex items-center gap-3">
-                      <div className={`p-3 rounded-xl bg-${m.color}/15`}>
-                        <m.icon className={`h-5 w-5 text-${m.color}`} />
-                      </div>
-                      <div>
-                        <p className="text-metric">{m.value}</p>
-                        <p className="text-xs text-muted-foreground">{m.label}</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+              <MetricasSecundariasBICloser data={data} />
 
               {/* Projection & Pipeline */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -409,36 +369,7 @@ function ConteudoBICloser({
                 revenueByMonth={data?.revenueByMonth || []}
               />
 
-              {/* Client Insights */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <BIClientList
-                  title="Top Clientes por Valor"
-                  clients={
-                    data?.topClients?.map(c => ({
-                      name: c.name,
-                      company: c.company,
-                      totalValue: c.totalValue,
-                      dealsCount: c.dealsCount,
-                      avgTicket: c.avgTicket,
-                    })) || []
-                  }
-                  type="top-value"
-                  maxItems={10}
-                />
-                <BIClientList
-                  title="Maior Ticket Médio"
-                  clients={
-                    data?.highestTicketClients?.map(c => ({
-                      name: c.name,
-                      totalValue: 0,
-                      avgTicket: c.avgTicket,
-                      dealsCount: c.totalPurchases,
-                    })) || []
-                  }
-                  type="top-ticket"
-                  maxItems={10}
-                />
-              </div>
+              <ClientesBICloser data={data} />
 
               {data?.clientPurchaseHistory && data.clientPurchaseHistory.length > 0 && (
                 <BIPurchaseHistory data={data.clientPurchaseHistory} />
