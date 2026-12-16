@@ -85,7 +85,7 @@ function subObjetos(dados: BICloserData) {
   } as Pick<BICloserData, 'previousPeriod' | 'sameLastYear'>;
 }
 
-export function BICloser() {
+const BICloser = () => {
   const { salesperson } = useAuth();
   const filters = useBIFilters('this_month');
   const {
@@ -96,6 +96,42 @@ export function BICloser() {
   const data = comPadroes(dadosCloser as Partial<BICloserData> | undefined);
   const { previousPeriod, sameLastYear } = subObjetos(data);
 
+  return (
+    <ConteudoBICloser
+      data={data}
+      previousPeriod={previousPeriod}
+      sameLastYear={sameLastYear}
+      filtros={filters}
+      vendedor={salesperson}
+      isLoading={isLoading}
+      onRefresh={() => refetch()}
+    />
+  );
+};
+
+export default BICloser;
+
+interface ConteudoBICloserProps {
+  data: BICloserData;
+  previousPeriod: NonNullable<BICloserData['previousPeriod']>;
+  sameLastYear: NonNullable<BICloserData['sameLastYear']>;
+  isLoading: boolean;
+  onRefresh: () => void;
+  filtros: BIFiltersState;
+  vendedor: Salesperson | null;
+}
+
+function ConteudoBICloser({
+  data,
+  previousPeriod,
+  sameLastYear,
+  isLoading,
+  onRefresh,
+  filtros,
+  vendedor,
+]: ConteudoBICloserProps) {
+  const filters = filtros;
+  const salesperson = vendedor;
   return (
     <>
       <Helmet>
@@ -379,5 +415,3 @@ export function BICloser() {
     </>
   );
 }
-
-export default BICloser;
