@@ -50,53 +50,9 @@ const QUEM_PAGA = [
   { valor: 'a_combinar', rotulo: 'A combinar (sem regra publicada)' },
 ];
 
-const REGRA_VAZIA: PoliticaRegra = { ordem: 0, nome: '', condicoes: [], saidas: {} };
-
-function ResultadoFrete({ resultado }: { resultado: Record<string, unknown> }) {
-  return (
-    <div className="rounded-md bg-muted/50 p-3 text-sm">
-      <p>
-        Situação: <strong>{String(resultado.situacao)}</strong>
-      </p>
-      <p>Cliente paga: {resultado.cobrado != null ? `R$ ${resultado.cobrado}` : '—'}</p>
-      <p>Promo assume: {resultado.assumido != null ? `R$ ${resultado.assumido}` : '—'}</p>
-      {resultado.texto ? (
-        <p className="mt-1 italic">“{String(resultado.texto)}”</p>
-      ) : null}
-      {resultado.alerta ? (
-        <p className="mt-1 text-destructive">Alerta: {String(resultado.alerta)}</p>
-      ) : null}
-    </div>
-  );
-}
-
-function UltimasAvaliacoes() {
-  const { data: avaliacoes } = useAvaliacoesRecentes('frete');
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Últimas avaliações</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-1 text-sm">
-        {(avaliacoes ?? []).map(a => (
-          <div key={a.id} className="flex items-center justify-between border-b py-1">
-            <span>{new Date(a.created_at).toLocaleString('pt-BR')}</span>
-            <span className="text-muted-foreground">
-              {String(a.resultado?.situacao ?? '—')} · regra #{a.regra_indice ?? '—'}
-            </span>
-          </div>
-        ))}
-        {(avaliacoes ?? []).length === 0 && (
-          <p className="text-muted-foreground">Nenhuma avaliação registrada.</p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 export default function PoliticaFrete() {
   const { data: politicas, isLoading } = usePoliticas('frete');
+  const { data: avaliacoes } = useAvaliacoesRecentes('frete');
   const salvar = useSalvarRegras();
   const novaVersao = useNovaVersao();
   const publicar = usePublicarVersao();
@@ -147,15 +103,13 @@ export default function PoliticaFrete() {
     );
   };
 
-  const regraEm = (index: number) => regrasAtuais[index] ?? REGRA_VAZIA;
-
   const atualizarCondicao = (
     regraIndex: number,
     condIndex: number,
     patch: Partial<PoliticaCondicao>
   ) => {
     atualizarRegra(regraIndex, {
-      condicoes: regraEm(regraIndex).condicoes.map((c, i) =>
+      condicoes: regrasAtuais[regraIndex].condicoes.map((c, i) =>
         i === condIndex ? { ...c, ...patch } : c
       ),
     });
@@ -164,7 +118,7 @@ export default function PoliticaFrete() {
   const adicionarCondicao = (regraIndex: number) => {
     atualizarRegra(regraIndex, {
       condicoes: [
-        ...regraEm(regraIndex).condicoes,
+        ...regrasAtuais[regraIndex].condicoes,
         { campo: 'valor_venda', op: 'maior_igual', valor: '' },
       ],
     });
@@ -172,13 +126,13 @@ export default function PoliticaFrete() {
 
   const removerCondicao = (regraIndex: number, condIndex: number) => {
     atualizarRegra(regraIndex, {
-      condicoes: regraEm(regraIndex).condicoes.filter((_, i) => i !== condIndex),
+      condicoes: regrasAtuais[regraIndex].condicoes.filter((_, i) => i !== condIndex),
     });
   };
 
   const atualizarSaida = (regraIndex: number, chave: string, valor: string) => {
     atualizarRegra(regraIndex, {
-      saidas: { ...regraEm(regraIndex).saidas, [chave]: valor },
+      saidas: { ...regrasAtuais[regraIndex].saidas, [chave]: valor },
     });
   };
 
@@ -500,11 +454,54 @@ export default function PoliticaFrete() {
                 <Button onClick={rodarSimulacao} disabled={simular.isPending}>
                   Simular
                 </Button>
-                {resultado && <ResultadoFrete resultado={resultado} />}
+                {resultado && (
+                  <div className="rounded-md bg-muted/50 p-3 text-sm">
+                    <p>
+                      Situação: <strong>{String(resultado.situacao)}</strong>
+                    </p>
+                    <p>
+                      Cliente paga:{' '}
+                      {resultado.cobrado != null ? `R$ ${resultado.cobrado}` : '—'}
+                    </p>
+                    <p>
+                      Promo assume:{' '}
+                      {resultado.assumido != null ? `R$ ${resultado.assumido}` : '—'}
+                    </p>
+                    {resultado.texto ? (
+                      <p className="mt-1 italic">“{String(resultado.texto)}”</p>
+                    ) : null}
+                    {resultado.alerta ? (
+                      <p className="mt-1 text-destructive">
+                        Alerta: {String(resultado.alerta)}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            <UltimasAvaliacoes />
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Últimas avaliações</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1 text-sm">
+                {(avaliacoes ?? []).map(a => (
+                  <div
+                    key={a.id}
+                    className="flex items-center justify-between border-b py-1"
+                  >
+                    <span>{new Date(a.created_at).toLocaleString('pt-BR')}</span>
+                    <span className="text-muted-foreground">
+                      {String(a.resultado?.situacao ?? '—')} · regra #
+                      {a.regra_indice ?? '—'}
+                    </span>
+                  </div>
+                ))}
+                {(avaliacoes ?? []).length === 0 && (
+                  <p className="text-muted-foreground">Nenhuma avaliação registrada.</p>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
       )}
