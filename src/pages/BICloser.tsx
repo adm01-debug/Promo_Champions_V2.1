@@ -253,74 +253,12 @@ function MetricasPrincipaisBICloser({
 }: MetricasPrincipaisBICloserProps) {
   return (
     <BIMetricsGrid cols={6}>
-      <BIMetricCard
-        title="Faturamento"
-        value={data?.totalRevenue || 0}
-        icon={DollarSign}
-        variant="primary"
-        format="currency"
-        comparison={{
-          previousPeriod: {
-            value: previousPeriod.revenue || 0,
-            label: 'Período Anterior',
-          },
-          lastYear: {
-            value: sameLastYear.revenue || 0,
-            label: 'Mesmo Período Ano Anterior',
-          },
-          goal: { value: data?.revenueGoal || 0, label: 'Meta' },
-        }}
-        delay={0}
-      />
-      <BIMetricCard
-        title="Meta"
-        value={data?.revenueGoal || 0}
-        icon={Target}
-        format="currency"
-        delay={1}
-      />
-      <BIMetricCard
-        title="Comissão"
-        value={data?.commission || 0}
-        icon={Award}
-        variant="success"
-        format="currency"
-        delay={2}
-      />
-      <BIMetricCard
-        title="Ticket Médio"
-        value={data?.avgTicket || 0}
-        icon={ShoppingBag}
-        format="currency"
-        comparison={{
-          previousPeriod: {
-            value: previousPeriod.avgTicket || 0,
-            label: 'Período Anterior',
-          },
-        }}
-        delay={3}
-      />
-      <BIMetricCard
-        title="Conversão"
-        value={data?.conversionRate || 0}
-        icon={Percent}
-        format="percent"
-        comparison={{
-          previousPeriod: {
-            value: previousPeriod.conversionRate || 0,
-            label: 'Período Anterior',
-          },
-        }}
-        delay={4}
-      />
-      <BIMetricCard
-        title="Ranking"
-        value={`#${data?.currentRank || '-'}`}
-        icon={Trophy}
-        variant={data && (data.currentRank ?? 999) <= 3 ? 'success' : 'default'}
-        subtitle={`de ${data?.totalClosers || 0} Closers`}
-        delay={5}
-      />
+      <MetricaFaturamentoBICloser />
+      <MetricaMetaBICloser />
+      <MetricaComissaoBICloser />
+      <MetricaTicketBICloser />
+      <MetricaConversaoBICloser />
+      <MetricaRankingBICloser />
     </BIMetricsGrid>
   );
 }
@@ -388,6 +326,104 @@ function ProjecaoPipelineBICloser({ data }: ProjecaoPipelineBICloserProps) {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function MetricaFaturamentoBICloser() {
+  return (
+    <BIMetricCard
+      title="Faturamento"
+      value={data?.totalRevenue || 0}
+      icon={DollarSign}
+      variant="primary"
+      format="currency"
+      comparison={{
+        previousPeriod: {
+          value: previousPeriod.revenue || 0,
+          label: 'Período Anterior',
+        },
+        lastYear: {
+          value: sameLastYear.revenue || 0,
+          label: 'Mesmo Período Ano Anterior',
+        },
+        goal: { value: data?.revenueGoal || 0, label: 'Meta' },
+      }}
+      delay={0}
+    />
+  );
+}
+
+function MetricaMetaBICloser() {
+  return (
+    <BIMetricCard
+      title="Meta"
+      value={data?.revenueGoal || 0}
+      icon={Target}
+      format="currency"
+      delay={1}
+    />
+  );
+}
+
+function MetricaComissaoBICloser() {
+  return (
+    <BIMetricCard
+      title="Comissão"
+      value={data?.commission || 0}
+      icon={Award}
+      variant="success"
+      format="currency"
+      delay={2}
+    />
+  );
+}
+
+function MetricaTicketBICloser() {
+  return (
+    <BIMetricCard
+      title="Ticket Médio"
+      value={data?.avgTicket || 0}
+      icon={ShoppingBag}
+      format="currency"
+      comparison={{
+        previousPeriod: {
+          value: previousPeriod.avgTicket || 0,
+          label: 'Período Anterior',
+        },
+      }}
+      delay={3}
+    />
+  );
+}
+
+function MetricaConversaoBICloser() {
+  return (
+    <BIMetricCard
+      title="Conversão"
+      value={data?.conversionRate || 0}
+      icon={Percent}
+      format="percent"
+      comparison={{
+        previousPeriod: {
+          value: previousPeriod.conversionRate || 0,
+          label: 'Período Anterior',
+        },
+      }}
+      delay={4}
+    />
+  );
+}
+
+function MetricaRankingBICloser() {
+  return (
+    <BIMetricCard
+      title="Ranking"
+      value={`#${data?.currentRank || '-'}`}
+      icon={Trophy}
+      variant={data && (data.currentRank ?? 999) <= 3 ? 'success' : 'default'}
+      subtitle={`de ${data?.totalClosers || 0} Closers`}
+      delay={5}
+    />
   );
 }
 type SkeletonBIProps = {
