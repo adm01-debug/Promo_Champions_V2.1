@@ -57,11 +57,12 @@ export function useEvolutionCurves(periodDays: number = 30, selectedIds: string[
     // Group sales by day and salesperson
     const days = new Map<string, Record<string, number>>();
 
-    // Generate all days in range. Parse startDate as local midnight so the
-    // range aligns with getLocalISODate(sale.created_at) in TZs west of UTC.
-    const start = new Date(`${startDate}T00:00:00`);
-    const end = new Date();
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    // Gera todos os dias do período no fuso do negócio, o mesmo de
+    // getLocalISODate. Parte do meio-dia de Brasília e compara pela data: assim
+    // o dia atual não some em computador configurado em outro fuso.
+    const hoje = getLocalISODate();
+    const start = new Date(`${startDate}T12:00:00-03:00`);
+    for (let d = start; getLocalISODate(d) <= hoje; d.setDate(d.getDate() + 1)) {
       const key = getLocalISODate(d);
       const entry: Record<string, number> = {};
       filteredPeople.forEach(sp => {

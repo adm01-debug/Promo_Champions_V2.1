@@ -20,6 +20,11 @@ export interface Commission {
   paid_by: string | null;
   payment_notes: string | null;
   is_first_sale?: boolean;
+  pedido_id?: string | null;
+  fica_firme_em?: string | null;
+  firme_em?: string | null;
+  confirmada_pelo_sistema?: boolean;
+  alerta_financeiro_em?: string | null;
   needs_review?: boolean;
   review_reason?: string | null;
   created_at: string;

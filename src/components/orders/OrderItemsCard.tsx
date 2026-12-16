@@ -2,6 +2,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatBRL } from './orderHelpers';
 import type { OrderItemRow } from '@/hooks/orders/useOrder';
 
+// O item do pedido traz a personalização copiada do orçamento (Gifts). Quando o
+// orçamento não trouxe, não aparece nada — nunca se inventa técnica ou cor.
+function personalizacaoDoItem(item: OrderItemRow): string | null {
+  const partes: string[] = [];
+  if (item.color_name) partes.push(`Cor: ${item.color_name}`);
+  if (item.tecnica) partes.push(`Técnica: ${item.tecnica}`);
+  if (item.local_aplicacao) partes.push(`Local: ${item.local_aplicacao}`);
+  if (item.quantidade_personalizada)
+    partes.push(`${item.quantidade_personalizada} personalizadas`);
+  return partes.length > 0 ? partes.join(' · ') : null;
+}
+
 export function OrderItemsCard({ items }: { items: OrderItemRow[] }) {
   return (
     <Card>
@@ -22,6 +34,11 @@ export function OrderItemsCard({ items }: { items: OrderItemRow[] }) {
               <p className="text-xs text-muted-foreground mt-0.5">
                 {item.quantity} × {formatBRL(item.unit_price)}
               </p>
+              {personalizacaoDoItem(item) && (
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {personalizacaoDoItem(item)}
+                </p>
+              )}
             </div>
             <p className="font-display font-semibold tabular-nums">
               {formatBRL(item.quantity * item.unit_price)}
