@@ -59,7 +59,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.approval_decisions | Users can view decisions on their requests | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM approval_requests ar   WHERE ((ar.id = approval_decisions.request_id) AND ((ar.requester_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))` |  |
 | public.approval_requests | Admins and managers can update requests | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.approval_requests | Coordenador comercial ve a fila de aprovacao | SELECT | PERMISSIVE | authenticated | `pode_aprovar_comercial()` |  |
-| public.approval_requests | Users can create requests | INSERT | PERMISSIVE | authenticated |  | `(requester_id = auth.uid())` |
 | public.approval_requests | Users can view own requests | SELECT | PERMISSIVE | authenticated | `((requester_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.approval_workflows | Admins and managers can manage workflows | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.approval_workflows | Authenticated users can view active workflows | SELECT | PERMISSIVE | authenticated | `(is_active = true)` |  |

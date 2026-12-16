@@ -918,3 +918,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270102000100 | [sp_violation_reports_so_leitura](migrations/20270102000100_sp_violation_reports_so_leitura.sql) | 0 |
 | 20270104000000 | [revoga_anon_funcoes_de_trigger_recentes](migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql) | 1 |
 | 20270104000100 | [revoga_anon_funcoes_de_trigger_restantes](migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql) | 1 |
+| 20270105000000 | [envio_de_orcamento_e_pedido_de_desconto](migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql) | 8 |

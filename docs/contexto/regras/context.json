@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5b31b45402f467403b3c8e432b408be3c47c774e",
+  "sha": "050c36c4c0c006c29552a2ccb8fe6a491c405c2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-16 19:43 UTC",
+  "generated_at": "2026-12-16 20:19 UTC",
   "files_total": 4772,
   "code_files": 4346,
   "code_lines": 616578
@@ -371313,10 +371313,19 @@
   }
  },
  "git": {
-  "sha": "5b31b45402f467403b3c8e432b408be3c47c774e",
+  "sha": "050c36c4c0c006c29552a2ccb8fe6a491c405c2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "050c36c",
+    "date": "2026-12-16",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "5b31b45",
     "date": "2026-12-16",
@@ -371784,24 +371793,12 @@
      "supabase/functions/_shared/resend-unavailable-alert.ts",
      "supabase/functions/_shared/resend-unavailable-alert_test.ts"
     ]
-   },
-   {
-    "sha": "6e34a06",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(winloss): cron diario de win/loss deixa de levar 401 e passa a rodar (#1525)",
-    "files": [
-     "supabase/functions/analyze-win-loss/decide-caller.test.ts",
-     "supabase/functions/analyze-win-loss/index.ts",
-     "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    14
+    15
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -371817,10 +371814,6 @@
    ],
    [
     "inventario/estado/rotas.json",
-    3
-   ],
-   [
-    "supabase/functions/analyze-win-loss/index.ts",
     3
    ],
    [
@@ -371877,6 +371870,10 @@
    ],
    [
     "supabase/config.toml",
+    2
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
     2
    ]
   ]

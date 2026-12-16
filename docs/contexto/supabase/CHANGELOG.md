@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 20:14 UTC
+
+- **constraints** alterado (1): `public.approval_requests.approval_requests_workflow_id_fkey`
+- **functions** alterado (2): `public.auto_enroll_quote_cadence()`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text)`
+- **grants** alterado (1): `public.approval_requests:authenticated`
+- **lints** removido (1): `policy_auth_fn_not_wrapped:public.approval_requests.Users can create requests`
+- **migrations** adicionado (1): `20270105000000_envio_de_orcamento_e_pedido_de_desconto`
+- **policies (RLS)** removido (1): `public.approval_requests.Users can create requests`
+
 ## 2026-12-16 13:17 UTC
 
 - **functions** alterado (18): `public.auto_enroll_quote_cadence()`, `public.auto_pause_cadence_on_response()`, `public.channel_credentials_limpa_segredos()`, `public.fn_csp_report_ingest(p_payload jsonb)`, `public.incrementar_versao_cadencia_por_passo()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.registrar_historico_excecao()`, `public.registrar_versao_cadencia()`, `public.tg_credit_enqueue_from_order()`, `public.tg_order_marca_primeira_venda()`, `public.tg_sales_outbox_from_order()`, `public.tg_supply_enqueue_from_order_item()`, `public.tg_webhook_outbox_from_approval()`, `public.tg_webhook_outbox_from_client()`, `public.tg_webhook_outbox_from_sale()`, `public.tg_webhook_outbox_from_task()`, `public.tg_winloss_enqueue_from_sale()`

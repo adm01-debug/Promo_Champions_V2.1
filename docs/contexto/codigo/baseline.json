@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5b31b45402f467403b3c8e432b408be3c47c774e",
+  "commit": "050c36c4c0c006c29552a2ccb8fe6a491c405c2e",
   "branch": "main",
-  "data_commit": "2026-12-16T16:37:08-03:00",
+  "data_commit": "2026-12-16T20:00:46Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "050c36c",
+    "data": "2026-12-16",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)"
+   },
    {
     "sha": "5b31b45",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "42cdab9",
     "data": "2026-12-15",
     "assunto": "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)"
-   },
-   {
-    "sha": "3a438fc",
-    "data": "2026-12-15",
-    "assunto": "fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)"
    }
   ],
   "arquivos_mudados_7d": 646,
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 263
+    "commits": 262
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 9
+    "commits": 10
    }
   ]
  },

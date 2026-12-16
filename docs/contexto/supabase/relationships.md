@@ -36,7 +36,7 @@
 | public.approval_requests | deal_id | public.sales | id | SET NULL | NO ACTION |
 | public.approval_requests | quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.approval_requests | requester_id | auth.users | id | NO ACTION | NO ACTION |
-| public.approval_requests | workflow_id | public.approval_workflows | id | CASCADE | NO ACTION |
+| public.approval_requests | workflow_id | public.approval_workflows | id | RESTRICT | NO ACTION |
 | public.approval_workflows | created_by | auth.users | id | SET NULL | NO ACTION |
 | public.asset_usage_logs | asset_id | public.sales_enablement_assets | id | CASCADE | NO ACTION |
 | public.audit_log | user_id | auth.users | id | SET NULL | NO ACTION |

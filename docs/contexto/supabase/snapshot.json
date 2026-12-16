@@ -64543,9 +64543,9 @@
           "workflow_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE",
+        "definition": "FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE RESTRICT",
         "name": "approval_requests_workflow_id_fkey",
-        "on_delete": "CASCADE",
+        "on_delete": "RESTRICT",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -92205,7 +92205,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "dd79429b73662f83",
+        "definition_sha": "459bc62d904f635c",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -96838,9 +96838,13 @@
             {
               "file": "supabase/migrations/20261230120100_orcamento_cadencia_escolhida.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.auto_enroll_quote_cadence",
@@ -110974,7 +110978,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "DELETE, SELECT, UPDATE",
           "schema": "public",
           "table": "approval_requests"
         },
@@ -138159,12 +138163,6 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.approval_requests.Users can create requests",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.approval_requests.Users can view own requests",
         "severity": "BAIXA"
       },
@@ -148217,6 +148215,12 @@
         "statements": 1,
         "statements_sha": "068d5b281f64b5dc",
         "version": "20270104000100"
+      },
+      {
+        "name": "envio_de_orcamento_e_pedido_de_desconto",
+        "statements": 8,
+        "statements_sha": "41f3281fa81f21aa",
+        "version": "20270105000000"
       }
     ],
     "policies": [
@@ -148868,18 +148872,6 @@
         "table": "approval_requests",
         "using": "pode_aprovar_comercial()",
         "with_check": null
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Users can create requests",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "approval_requests",
-        "using": null,
-        "with_check": "(requester_id = auth.uid())"
       },
       {
         "cmd": "SELECT",

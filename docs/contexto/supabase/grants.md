@@ -50,7 +50,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.app_config | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.approval_decisions | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.approval_decisions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.approval_requests | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.approval_requests | authenticated | DELETE, SELECT, UPDATE |
 | public.approval_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.approval_workflows | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.approval_workflows | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

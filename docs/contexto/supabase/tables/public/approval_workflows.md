@@ -47,7 +47,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.approval_requests | approval_requests_workflow_id_fkey | workflow_id | CASCADE |
+| public.approval_requests | approval_requests_workflow_id_fkey | workflow_id | RESTRICT |
 
 
 ## Índices

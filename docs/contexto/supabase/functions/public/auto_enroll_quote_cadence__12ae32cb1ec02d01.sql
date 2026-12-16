@@ -57,7 +57,7 @@ BEGIN
       'O orçamento ' || NEW.id::text || ' foi enviado sem cadência escolhida. '
         || 'A cadência padrão foi aplicada; confira se é a mais adequada.',
       v_salesperson_id,
-      'media',
+      'medium',
       'pending',
       'follow_up',
       (now() AT TIME ZONE 'America/Sao_Paulo')::date,
