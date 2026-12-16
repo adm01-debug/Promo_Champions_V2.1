@@ -85,7 +85,7 @@ function subObjetos(dados: BICloserData) {
   } as Pick<BICloserData, 'previousPeriod' | 'sameLastYear'>;
 }
 
-const BICloser = () => {
+export function BICloser() {
   const { salesperson } = useAuth();
   const filters = useBIFilters('this_month');
   const {
@@ -378,6 +378,6 @@ const BICloser = () => {
       </SkeletonTransition>
     </>
   );
-};
+}
 
 export default BICloser;
