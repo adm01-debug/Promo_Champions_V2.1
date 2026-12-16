@@ -95,9 +95,27 @@ export async function seedQuote(
   }
 
   if (opts.status !== 'draft') {
+    // RN-24 (20261221050000): tg_quotes_guard_client_approval exige prova de
+    // aprovacao do cliente ANTES de qualquer transicao que nao seja 'draft'.
+    // Sem o evidence_id o UPDATE aborta com APPROVAL_EVIDENCE_REQUIRED e todo
+    // seed da suite morre antes do cenario rodar.
+    const { data: evidence, error: eErr } = await client
+      .from('quote_client_approval_evidence')
+      .insert({
+        quote_id: q.id,
+        source: 'manual_upload',
+        sender_email: 'e2e@cliente-corporativo.com.br',
+        sender_name: 'Cliente E2E',
+        received_at: new Date().toISOString(),
+      })
+      .select('id')
+      .single();
+    if (eErr || !evidence) {
+      throw new Error(`seedQuote: falha ao anexar prova de aprovacao: ${eErr?.message}`);
+    }
     const { error: uErr } = await client
       .from('quotes')
-      .update({ status: opts.status })
+      .update({ status: opts.status, approval_evidence_id: evidence.id })
       .eq('id', q.id);
     if (uErr) throw new Error(`seedQuote: falha ao aprovar quote: ${uErr.message}`);
   }
