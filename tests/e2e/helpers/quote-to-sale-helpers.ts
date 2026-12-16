@@ -107,6 +107,12 @@ export async function seedQuote(
         sender_email: 'e2e@cliente-corporativo.com.br',
         sender_name: 'Cliente E2E',
         received_at: new Date().toISOString(),
+        // O banco exige arquivo + hash no upload manual, e o path tem que
+        // comecar pela pasta do proprio orcamento.
+        storage_path: `${q.id}/aprovacao-e2e.eml`,
+        file_sha256: 'a'.repeat(64),
+        file_name: 'aprovacao-e2e.eml',
+        mime_type: 'message/rfc822',
       })
       .select('id')
       .single();
