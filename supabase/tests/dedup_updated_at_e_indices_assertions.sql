@@ -12,7 +12,7 @@
 --     JOIN pg_class c ON c.oid = t.tgrelid
 --     JOIN pg_namespace n ON n.oid = c.relnamespace
 --     JOIN pg_proc p ON p.oid = t.tgfoid
---     WHERE NOT t.tgisinternal AND n.nspname = 'public' AND t.tgname ILIKE '%updated%'
+--     WHERE NOT t.tgisinternal AND n.nspname = 'public' AND p.prosrc ILIKE '%updated_at%'
 --     GROUP BY 1, t.tgtype, md5(regexp_replace(
 --       replace(replace(lower(regexp_replace(p.prosrc, '\s+', '', 'g')),
 --               'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'))
@@ -42,7 +42,7 @@ BEGIN
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
     JOIN pg_proc p ON p.oid = t.tgfoid
-    WHERE NOT t.tgisinternal AND n.nspname = 'public' AND t.tgname ILIKE '%updated%'
+    WHERE NOT t.tgisinternal AND n.nspname = 'public' AND p.prosrc ILIKE '%updated_at%'
     GROUP BY 1, t.tgtype, pg_temp.sig_updated_at(p.prosrc)
     HAVING count(*) > 1
   ) x;
@@ -58,10 +58,22 @@ DECLARE
   v_tab text;
   v_n integer;
 BEGIN
-  FOREACH v_tab IN ARRAY ARRAY['automation_rules','canned_responses','client_values','communication_preferences','companies','compatibility_settings','contact_addresses','contact_cadence','contact_emails','contact_preferences','contact_relatives','contacts','csat_surveys','decision_criteria','disc_conversion_metrics','document_signatures','document_templates','health_alert_settings','knowledge_base_articles','landing_pages','lead_scores','life_events','lux_intelligence','nurturing_workflows','offer_suggestions','rfm_analysis','sequence_steps','sequences','sms_campaigns','sms_templates','support_tickets','whatsapp_messages'] LOOP
+  -- So as tabelas que existem de fato em public (o catalogo tem 437; as 32
+  -- citadas antes incluem contacts/companies/landing_pages/whatsapp_messages,
+  -- que nunca existiram neste projeto -- ele usa accounts/account_contacts).
+  FOREACH v_tab IN ARRAY ARRAY['lead_scores','sequence_steps','sequences','support_tickets'] LOOP
+    -- sequence_steps nunca teve a coluna updated_at (nunca teve trigger de updated_at):
+    -- pular pela coluna, nao pela existencia da tabela.
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = v_tab AND column_name = 'updated_at');
     SELECT count(*) INTO v_n FROM pg_trigger
     WHERE tgrelid = ('public.' || quote_ident(v_tab))::regclass
-      AND NOT tgisinternal AND tgname ILIKE '%updated%';
+      AND NOT tgisinternal
+      -- o nome do gatilho nao diz o que ele faz (trg_support_tickets_uat faz
+      -- exatamente o mesmo que trg_*_updated_at); o efeito esta no corpo.
+      AND EXISTS (SELECT 1 FROM pg_proc p WHERE p.oid = pg_trigger.tgfoid
+                   AND p.prosrc ILIKE '%updated_at%');
     IF v_n = 0 THEN
       RAISE EXCEPTION 'updated_at_ausente: tabela % ficou sem gatilho', v_tab;
     END IF;

@@ -19256,7 +19256,10 @@ AS $function$
 DECLARE
   _removidas INTEGER;
 BEGIN
-  IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role'
+  -- Cron (postgres/superusuario) e service_role passam; qualquer outro role
+  -- continua barrado aqui alem do GRANT.
+  IF current_user NOT IN ('postgres', 'supabase_admin', 'service_role')
+     AND COALESCE(auth.role(), 'anon') <> 'service_role'
      AND NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'access denied' USING ERRCODE = '42501';
   END IF;
@@ -20894,6 +20897,8 @@ CREATE OR REPLACE FUNCTION public.get_login_lockout_status(p_email text)
 AS $function$
 DECLARE
   v_email text := lower(trim(COALESCE(p_email, '')));
+  v_jwt_email text;
+  v_uid uuid := auth.uid();
   v_headers jsonb := COALESCE(
     NULLIF(current_setting('request.headers', true), '')::jsonb,
     '{}'::jsonb
@@ -20906,6 +20911,16 @@ DECLARE
   v_recent_failed timestamptz;
   v_lockout_seconds integer;
 BEGIN
+  IF v_uid IS NULL THEN
+    v_jwt_email := lower(trim(COALESCE(
+      current_setting('request.jwt.claims', true)::jsonb ->> 'email',
+      ''
+    )));
+    IF v_jwt_email = '' OR v_jwt_email <> v_email THEN
+      RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
   IF length(v_email) < 3
      OR length(v_email) > 320
      OR v_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' THEN
@@ -20928,12 +20943,23 @@ BEGIN
     END;
   END IF;
 
+  IF v_uid IS NULL THEN
+    IF (
+      SELECT count(*)
+        FROM public.login_attempts AS la
+       WHERE la.ip_address IS NOT DISTINCT FROM v_ip
+         AND la.created_at >= now() - interval '1 minute'
+         AND lower(la.email) <> v_email
+    ) >= 20 THEN
+      RAISE EXCEPTION 'rate_limit_exceeded' USING ERRCODE = '54000';
+    END IF;
+  END IF;
+
   SELECT max(la.created_at)
     INTO v_last_success
     FROM public.login_attempts AS la
    WHERE lower(la.email) = v_email
      AND la.success IS TRUE
-     AND (v_ip IS NULL OR la.ip_address = v_ip)
      AND la.created_at >= now() - interval '24 hours';
 
   SELECT count(*)::integer, max(la.created_at)
@@ -20941,12 +20967,11 @@ BEGIN
     FROM public.login_attempts AS la
    WHERE lower(la.email) = v_email
      AND la.success IS FALSE
-     AND (v_ip IS NULL OR la.ip_address = v_ip)
      AND la.created_at >= now() - interval '24 hours'
      AND (v_last_success IS NULL OR la.created_at > v_last_success);
 
-  -- Espelha o limitador de escrita. Assim, um ataque distribuído ao mesmo
-  -- e-mail (ou muitas contas pela mesma origem) não transforma a exceção de
+  -- Espelha o limitador de escrita. Assim, um ataque distribuido ao mesmo
+  -- e-mail (ou muitas contas pela mesma origem) nao transforma a excecao de
   -- rate limit em fail-open no cliente: a consulta subsequente retorna lockout.
   SELECT count(*)::integer, max(la.created_at)
     INTO v_recent, v_recent_failed
@@ -26406,46 +26431,51 @@ BEGIN
   IF NEW.sale_id IS NULL THEN
     RETURN NEW;
   END IF;
-
   SELECT status INTO v_current_sale_status
   FROM public.sales
   WHERE id = NEW.sale_id;
-
-  -- Estados terminais de ganho/perda não são rebaixados por cotação.
+  -- Estados terminais de ganho/perda nao sao rebaixados por cotacao.
   IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
     RETURN NEW;
   END IF;
-
   v_pipeline_status := CASE
     WHEN NEW.status = 'draft'    THEN 'lead'
     WHEN NEW.status = 'sent'     THEN 'proposal'
     WHEN NEW.status = 'approved' THEN 'closed'
     WHEN NEW.status = 'rejected' THEN 'cancelled'
     WHEN NEW.status = 'expired'  THEN 'cancelled'
-    ELSE v_current_sale_status  -- status de cotação desconhecido: não mexe na venda
+    ELSE v_current_sale_status  -- status de cotacao desconhecido: nao mexe na venda
   END;
-
+  -- So grava quando a rejeicao e de orcamento (status = 'rejected'); 'expired'
+  -- nao exige motivo, e um loss_reason ja gravado pelo MotivoDePerdaDialog nao
+  -- e sobrescrito (quem chegou primeiro manda).
   IF v_pipeline_status IS DISTINCT FROM v_current_sale_status
      AND NOT public.is_valid_status_transition('sales', v_current_sale_status, v_pipeline_status) THEN
     RAISE WARNING 'sync_quote_to_sale_status: transicao recusada pela maquina de estados (% -> %), sale %',
       v_current_sale_status, v_pipeline_status, NEW.sale_id;
-
     UPDATE public.sales
     SET
       amount     = NEW.total_value,
+      loss_reason = CASE
+        WHEN NEW.status = 'rejected' AND loss_reason IS NULL
+          THEN NEW.rejection_reason
+        ELSE loss_reason
+      END,
       updated_at = now()
     WHERE id = NEW.sale_id;
-
     RETURN NEW;
   END IF;
-
   UPDATE public.sales
   SET
     status     = v_pipeline_status,
     amount     = NEW.total_value,
+    loss_reason = CASE
+      WHEN NEW.status = 'rejected' AND loss_reason IS NULL
+        THEN NEW.rejection_reason
+      ELSE loss_reason
+    END,
     updated_at = now()
   WHERE id = NEW.sale_id;
-
   RETURN NEW;
 END;
 $function$;
@@ -31158,7 +31188,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1868)
+-- 12. GRANTS (1869)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32638,6 +32668,7 @@ GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _
 GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO anon;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_mfa_status() TO authenticated;
