@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "050c36c4c0c006c29552a2ccb8fe6a491c405c2e",
+  "commit": "be7e56156a91e887410d0275d96b0c4f52f25fb9",
   "branch": "main",
-  "data_commit": "2026-12-16T20:00:46Z",
+  "data_commit": "2026-12-16T17:14:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "be7e561",
+    "data": "2026-12-16",
+    "assunto": "fix(db): fecha a consulta anônima do lockout de login (#1559)"
+   },
    {
     "sha": "050c36c",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "1034234",
     "data": "2026-12-15",
     "assunto": "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)"
-   },
-   {
-    "sha": "42cdab9",
-    "data": "2026-12-15",
-    "assunto": "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)"
    }
   ],
-  "arquivos_mudados_7d": 646,
+  "arquivos_mudados_7d": 647,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 51
+    "mudancas": 50
    },
    {
     "pasta": "src/hooks/sales",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4767,
+  "arquivos_total": 4768,
   "arquivos_codigo": 3388,
   "linhas_codigo": 553880,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 580,
   "edge_functions": 189,
   "tabelas": 446,
-  "migrations": 915,
+  "migrations": 916,
   "cron_jobs": 71,
   "testes": 662,
   "workflows": 32,

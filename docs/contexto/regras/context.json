@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "050c36c4c0c006c29552a2ccb8fe6a491c405c2e",
+  "sha": "be7e56156a91e887410d0275d96b0c4f52f25fb9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-16 20:19 UTC",
-  "files_total": 4772,
-  "code_files": 4346,
-  "code_lines": 616578
+  "generated_at": "2026-12-16 20:21 UTC",
+  "files_total": 4773,
+  "code_files": 4347,
+  "code_lines": 616606
  },
  "version": "1.3.2",
- "facts_hash": "dc46c356f7e63578",
+ "facts_hash": "38a4fa740233d521",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -449,7 +449,7 @@
   "languages": {
    ".tsx": 1727,
    ".ts": 1562,
-   ".sql": 958,
+   ".sql": 959,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -75400,6 +75400,7 @@
    "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
    "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
    "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
+   "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -87673,6 +87674,22 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql"
    },
    {
     "kind": "grant",
@@ -127253,8 +127270,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 915,
-   "lines": 85870,
+   "files": 916,
+   "lines": 85898,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -248117,6 +248134,7 @@
    "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
    "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
    "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
+   "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -260437,6 +260455,22 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql"
    },
    {
     "kind": "grant",
@@ -368943,6 +368977,11 @@
    "path": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
    "lines": 94
   },
+  "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql": {
+   "path": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
+   "lines": 28,
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -371313,10 +371352,19 @@
   }
  },
  "git": {
-  "sha": "050c36c4c0c006c29552a2ccb8fe6a491c405c2e",
+  "sha": "be7e56156a91e887410d0275d96b0c4f52f25fb9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "be7e561",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): fecha a consulta anônima do lockout de login (#1559)",
+    "files": [
+     "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql"
+    ]
+   },
    {
     "sha": "050c36c",
     "date": "2026-12-16",
@@ -371782,16 +371830,6 @@
     "files": [
      "scripts/check-public-surface.mjs",
      "scripts/check-public-surface.test.mjs"
-    ]
-   },
-   {
-    "sha": "21c33fe",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(alertas): falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada (#1526)",
-    "files": [
-     "supabase/functions/_shared/resend-unavailable-alert.ts",
-     "supabase/functions/_shared/resend-unavailable-alert_test.ts"
     ]
    }
   ],
