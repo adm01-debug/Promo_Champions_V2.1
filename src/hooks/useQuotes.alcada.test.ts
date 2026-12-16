@@ -10,16 +10,19 @@ describe('ehDescontoAcimaDaAlcada', () => {
   it('reconhece a recusa do gatilho de alcada', () => {
     const err = {
       code: '42501',
-      message: 'desconto_acima_da_alcada: 25.00 > 10.00 (padrao), abra o pedido de aprovacao',
+      message:
+        'desconto_acima_da_alcada: 25.00 > 10.00 (padrao), abra o pedido de aprovacao',
     };
     expect(ehDescontoAcimaDaAlcada(err)).toBe(true);
   });
 
   it('nao confunde outra negacao de permissao com a alcada', () => {
-    expect(ehDescontoAcimaDaAlcada({ code: '42501', message: 'not_authorized' })).toBe(false);
-    expect(ehDescontoAcimaDaAlcada({ code: '23505', message: 'desconto_acima_da_alcada' })).toBe(
+    expect(ehDescontoAcimaDaAlcada({ code: '42501', message: 'not_authorized' })).toBe(
       false
     );
+    expect(
+      ehDescontoAcimaDaAlcada({ code: '23505', message: 'desconto_acima_da_alcada' })
+    ).toBe(false);
   });
 
   it('aguenta erro sem codigo, string solta e nulo', () => {
