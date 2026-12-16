@@ -85,6 +85,9 @@ function subObjetos(dados: BICloserData) {
   } as Pick<BICloserData, 'previousPeriod' | 'sameLastYear'>;
 }
 
+type VendedorCloser = NonNullable<ReturnType<typeof useAuth>['salesperson']>;
+type RetornoFiltros = ReturnType<typeof useBIFilters>;
+
 const BICloser = () => {
   const { salesperson } = useAuth();
   const filters = useBIFilters('this_month');
@@ -111,15 +114,15 @@ const BICloser = () => {
 
 export default BICloser;
 
-interface ConteudoBICloserProps {
+type ConteudoBICloserProps = {
   data: BICloserData;
   previousPeriod: NonNullable<BICloserData['previousPeriod']>;
   sameLastYear: NonNullable<BICloserData['sameLastYear']>;
   isLoading: boolean;
   onRefresh: () => void;
-  filtros: BIFiltersState;
-  vendedor: Salesperson | null;
-}
+  filtros: RetornoFiltros;
+  vendedor: VendedorCloser;
+};
 
 function ConteudoBICloser({
   data,
@@ -129,7 +132,7 @@ function ConteudoBICloser({
   onRefresh,
   filtros,
   vendedor,
-]: ConteudoBICloserProps) {
+}) {
   const filters = filtros;
   const salesperson = vendedor;
   return (
