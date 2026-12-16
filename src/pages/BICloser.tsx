@@ -115,23 +115,6 @@ const BICloser = () => {
 
 export default BICloser;
 
-type SkeletonBIProps = {
-  isLoading: boolean;
-  children: ReactNode;
-};
-
-function SkeletonBI({ isLoading, children }: SkeletonBIProps) {
-  return (
-    <SkeletonTransition
-      isLoading={isLoading}
-      skeleton={<VendedorDashboardLoadingSkeleton />}
-      duration={400}
-    >
-      {children}
-    </SkeletonTransition>
-  );
-}
-
 type ComparativosBICloserProps = {
   data: BICloserData;
   previousPeriod: NonNullable<BICloserData['previousPeriod']>;
@@ -169,6 +152,24 @@ function ComparativosBICloser({
     </div>
   );
 }
+
+type SkeletonBIProps = {
+  isLoading: boolean;
+  children: ReactNode;
+};
+
+function SkeletonBI({ isLoading, children }: SkeletonBIProps) {
+  return (
+    <SkeletonTransition
+      isLoading={isLoading}
+      skeleton={<VendedorDashboardLoadingSkeleton />}
+      duration={400}
+    >
+      {children}
+    </SkeletonTransition>
+  );
+}
+
 type ConteudoBICloserProps = {
   data: BICloserData;
   previousPeriod: NonNullable<BICloserData['previousPeriod']>;
