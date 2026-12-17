@@ -64,6 +64,12 @@ function invalidateRoutingQueries(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ['salesperson_performance'] });
 }
 
+/**
+ * SEM CONSUMIDOR em 2026-12-17: o `AutoRouteDialog` usa os outros exports deste
+ * arquivo — `useAutoRouteToTopPerformer`, `useRoundRobinRoute`,
+ * `useRouteLeadManually` e `useSalespersonPerformance`
+ * (`src/components/portfolio/AutoRouteDialog.tsx:22-27`).
+ */
 export const useLeadRouting = (strategy: RoutingStrategy = 'round-robin') => {
   const queryClient = useQueryClient();
 

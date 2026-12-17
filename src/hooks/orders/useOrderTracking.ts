@@ -93,6 +93,11 @@ export function useOrderTracking() {
  * Mantém o contrato usado por consumidores legados, consultando o pedido real
  * sem depender do limite da listagem.
  */
+/**
+ * SEM CONSUMIDOR em 2026-12-17: as telas de detalhe de pedido usam `useOrder` e
+ * `useOrderNps` (`src/pages/OrderDetailPage.tsx:8`,
+ * `src/pages/AcompanhamentoPedidoDetalhe.tsx:13-14`), nao este hook.
+ */
 export function useOrderTrackingDetail(orderId: string | undefined) {
   return useQuery({
     queryKey: ['order-tracking-detail', orderId],

@@ -207,6 +207,10 @@ export function XPHistoryTimeline({
   );
 }
 
+/**
+ * SEM CONSUMIDOR em 2026-12-17: nenhuma tela e nenhum teste referenciam este
+ * componente. A versao em uso e o `XPHistoryTimeline` acima.
+ */
 export function XPHistoryCompact({ salespersonId }: { salespersonId: string }) {
   const { data: history, isLoading } = useXPHistory(salespersonId);
   if (isLoading)
