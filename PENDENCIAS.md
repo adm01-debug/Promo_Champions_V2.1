@@ -27,17 +27,19 @@ existem**; o que sobrou está separado por quem consegue resolver.
    `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql` quebra se algum cron voltar a
    chamá-lo — nenhum job com `bitrix` aparece entre os 68 agendados em
    `inventario/estado/banco.json` (medido em 2026-12-07).
-   **No lugar dele, o item que fica aberto (novo nº 1):** duas entradas de dado que o
-   `bitrix24-sync` era o único a alimentar ficaram **sem dono declarado**, e nenhum
-   documento deste repositório nomeia qual sistema do ecossistema assume cada uma:
-   - **venda nova no CRM** — era a única edge function com `insert`/`upsert` em `sales`
-     vinda de fora (`supabase/functions/bitrix24-sync/index.ts`, 7 escritas);
-   - **`icp_data`** — era o único escritor automático (`index.ts:407` e `:460`), e três
-     telas vivas leem a tabela: `/icp`, `/portfolio` e `/clientes`. A edição manual em
-     `src/hooks/useICPData.ts:86` só atualiza linha existente, não cria.
+   **Quem assume o lugar dele.** Nenhum documento nomeia o substituto, mas o **schema
+   nomeia**: os `CHECK` de `source`/`external_source` aceitam `gift_store`, `promogifts`,
+   `bitrix24`, `manual`, `api` e `webhook` (`supabase/schema.sql:5683`, `:5787`, `:5798`),
+   e o padrão da coluna já é `gift_store` (`:2312`, `:3625`). Na prática a entrada viva de
+   orçamento/venda é a GIFT STORE: `supabase/functions/receive-quote-webhook/index.ts:149`
+   e `:169` gravam com `source: "gift_store"`. **Essa ponta está coberta.**
 
-   Candidato já existente no repositório, a confirmar com o dono: a
-   `external-db-bridge` tem `icp_data` na allowlist (`index.ts:90`, `:112`) e escreve.
+   **O que fica realmente aberto (novo item nº 1): `icp_data`.** O `bitrix24-sync` era o
+   **único** escritor automático dela (`index.ts:407` e `:460`) e três telas vivas leem a
+   tabela — `/icp`, `/portfolio` e `/clientes`. A edição em `src/hooks/useICPData.ts:86`
+   só faz `update` de linha existente, não cria. Candidato já no repositório, a confirmar
+   com o dono: a `external-db-bridge` tem `icp_data` na allowlist de tabelas
+   (`index.ts:90`) e escreve. Sem decidir isso, as três telas param de receber dado novo.
 
 2. **`BULK_EMAIL_FROM`** e **`ALERT_FROM_EMAIL`** — sem o remetente, o
    `send-transactional-email` responde `email_provider_not_configured` (503) e **nenhum
@@ -85,7 +87,7 @@ existem**; o que sobrou está separado por quem consegue resolver.
 
 - **PAT do Supabase (`SUPABASE_ACCESS_TOKEN`):** salvo está revogado (401) — 4 migrations da Onda 1 aguardam aplicação. Gerar em https://supabase.com/dashboard/account/tokens e salvar como secret do repo.
 - **Upgrade do plano Supabase:** 72 edge functions acima do limite sem deploy.
-- **Function secrets:** `LOVABLE_API_KEY`, `RESEND_API_KEY`, `TWILIO_*`, `ELEVENLABS_*`, `BITRIX24_*`, `SLACK_*` — envios reais respondem 503 sem eles.
+- **Function secrets:** `RESEND_API_KEY`, `TWILIO_*`, `ELEVENLABS_*`, `SLACK_*` — envios reais respondem 503 sem eles. (~~`BITRIX24_*`~~ saiu em 17/12/2026, ver item 1 acima; ~~`LOVABLE_API_KEY`~~ já estava morto — o gateway migrou para OpenRouter, ver "Resolvido" 4b.)
 - **Rotação de senha do admin** exposta anteriormente (Dashboard → Authentication → Users).
 
 ---

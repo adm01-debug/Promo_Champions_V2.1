@@ -866,10 +866,15 @@ digital_signatures
 
 ---
 
-## 25. Integração Bitrix24
+## 25. Integração Bitrix24 — fora do ecossistema desde 17/12/2026
 
-**Rota:** `/bitrix24` (Admin/Manager)  
-**Página:** `Bitrix24.tsx`
+> Trocada pelos outros sistemas da Promo por decisão do dono. A seção fica como
+> referência do que existe no repositório, não do que está em uso.
+
+**Rota:** ~~`/bitrix24` (Admin/Manager)~~ — **incorreto**: `src/routes/AppRoutes.tsx:1008`
+e `:1012` registram `/bitrix24` e `/bitrix24/*` como `Navigate` para `/admin/conexoes`;
+nenhuma rota monta `Bitrix24.tsx`.
+**Página:** `Bitrix24.tsx` — existe no repositório e nenhuma rota a renderiza
 
 **Hook:** `useBitrix24.ts`
 
@@ -1669,7 +1674,7 @@ toggle, toggle-group, tooltip, touch-carousel
 | `/fonte-leads` | `FonteLeads.tsx` | Admin/Manager |
 | `/relatorio-atividades` | `RelatorioAtividades.tsx` | Admin/Manager |
 | `/times` | `Times.tsx` | Admin/Manager |
-| `/bitrix24` | `Bitrix24.tsx` | Admin/Manager |
+| `/bitrix24` | ~~`Bitrix24.tsx`~~ → `Navigate` para `/admin/conexoes` (`AppRoutes.tsx:1008`) | — |
 | `/portfolio` | `Portfolio.tsx` | Admin/Manager |
 | `/icp` | `ICP.tsx` | Admin/Manager |
 | `/bi-gestor` | `BIGestor.tsx` | Admin/Manager |

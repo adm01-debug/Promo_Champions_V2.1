@@ -103,14 +103,14 @@ webhooks), reports/export e ops. Cron jobs monitorados pelos painéis de
 
 ## Integrações externas
 
-| Serviço            | Via                                                                                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Twilio             | twilio-call-status/twiml/click-to-call                                                                                                                                       |
-| ElevenLabs         | elevenlabs-stt/tts/voice                                                                                                                                                     |
-| Bitrix24           | bitrix24-oauth, bitrix24-sync                                                                                                                                                |
-| Email transacional | send-transactional-email, email-bulk-send                                                                                                                                    |
-| WhatsApp           | send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution) + whatsapp-inbound-webhook (Evolution)                                                                    |
-| Gateway MCP        | `supabase-promo-champions-v2-mcp.adm01.workers.dev` (rótulo "LOVABLE CLOUD" — aponta para `usyxfpqlsspldubptrdl`; o conector `SUPABASE_PROMO_CHAMPIONS_-_V2_MCP` está morto) |
+| Serviço                                             | Via                                                                                                                                                                          |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Twilio                                              | twilio-call-status/twiml/click-to-call                                                                                                                                       |
+| ElevenLabs                                          | elevenlabs-stt/tts/voice                                                                                                                                                     |
+| ~~Bitrix24~~ (fora do ecossistema desde 17/12/2026) | bitrix24-oauth, bitrix24-sync — publicadas, cron desagendado                                                                                                                 |
+| Email transacional                                  | send-transactional-email, email-bulk-send                                                                                                                                    |
+| WhatsApp                                            | send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution) + whatsapp-inbound-webhook (Evolution)                                                                    |
+| Gateway MCP                                         | `supabase-promo-champions-v2-mcp.adm01.workers.dev` (rótulo "LOVABLE CLOUD" — aponta para `usyxfpqlsspldubptrdl`; o conector `SUPABASE_PROMO_CHAMPIONS_-_V2_MCP` está morto) |
 
 ## Deploy
 

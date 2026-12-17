@@ -185,7 +185,7 @@ e confirmar que o alerta externo chega em <5 min.
 ### Edge Function Timeout
 
 1. Verificar logs da function
-2. Checar se chamadas externas (Bitrix24, Resend) estão respondendo
+2. Checar se chamadas externas (Resend, Twilio, ElevenLabs) estão respondendo — o Bitrix24 saiu do ecossistema em 17/12/2026 e não deve ser investigado
 3. Implementar timeout explícito com `AbortController`
 
 ### Erro 401/403 em API
