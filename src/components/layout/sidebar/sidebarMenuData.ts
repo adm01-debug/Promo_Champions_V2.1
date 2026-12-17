@@ -450,6 +450,7 @@ export const adminOnlyItems: MenuItem[] = [
   { title: 'SLO da Plataforma', url: '/admin/platform-slo', icon: Gauge },
   { title: 'Saúde operacional', url: '/admin/saude-operacional', icon: Activity },
   { title: 'Regras de preço', url: '/admin/regras-de-preco', icon: Percent },
+  { title: 'Calendário de feriados', url: '/admin/calendario-feriados', icon: Calendar },
   { title: 'Experimentos', url: '/admin/experimentos', icon: FlaskConical },
   {
     title: 'Configuração de Coaching',
