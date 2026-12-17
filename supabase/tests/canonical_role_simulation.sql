@@ -124,7 +124,15 @@ $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+-- A funcao deriva o e-mail do JWT (auth.jwt() ->> 'email') para checar que a
+-- sessao esta lida; sem o claim o corpo lancaria not_authenticated mesmo com
+-- o role certo. `sub` e um uuid qualquer: a funcao so olha o e-mail.
+SELECT set_config(
+  'request.jwt.claims',
+  json_build_object('role', 'authenticated', 'email', 'canonical@example.invalid',
+                    'sub', gen_random_uuid()::text)::text,
+  true
+);
 
 -- Regras de lockout que sairam do bloco `anon` em 20270106: a leitura do
 -- status agora exige sessao, entao a contagem por email, o isolamento por
