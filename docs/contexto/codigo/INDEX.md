@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3582ae83aba4060f7c8982765a1357e898d76fb7` (2026-12-16T20:58:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6501e4134d521e0040040115604dd19d230886d6` (2026-12-17T01:50:09Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -665,8 +665,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33768 nós · 95858 arestas · 1553 comunidades · grafo do commit `3582ae83`
-- comunidades maiores: schema.sql (1493), Card (737), public.sales (545), Parcial (501) (496), Badge (483), lucide-react (473), cn (425), public (424), Índice (395), react (386), @tanstack/react-query (368), public.quotes (342)
+- 33776 nós · 95875 arestas · 1551 comunidades · grafo do commit `6501e413`
+- comunidades maiores: schema.sql (1487), Card (687), Parcial (501) (496), react (452), public (436), Button (428), CardDescription (420), public.sales (416), AlertDialogAction (370), @tanstack/react-query (362), Badge (355), getCorsHeaders (346)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -828,7 +828,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/FAQ_TROUBLESHOOTING.md` — FAQ — Troubleshooting de integrações externas (71 linhas)
 - `docs/FEATURE_SUMMARY.md` — 📊 Promo Champions - Complete Feature Summary (129 linhas)
 - `docs/FUNCIONALIDADES_COMPLETAS.md` — 📋 PROMO CHAMPIONS — Mapeamento Completo de Funcionalidades (727 linhas)
-- `docs/FUNCIONALIDADES_SEM_UI.md` — 🧩 Funcionalidades com Backend/Hook prontos mas SEM UI Completa (40 linhas)
+- `docs/FUNCIONALIDADES_SEM_UI.md` — 🧩 Funcionalidades com Backend/Hook prontos mas SEM UI Completa (152 linhas)
 - `docs/FUNCIONALIDADES_SISTEMA.md` — 📋 Levantamento Completo de Funcionalidades — Sales Arena (601 linhas)
 - `docs/GAPS_CLASSE_MUNDIAL.md` — 🌍 Análise de Gaps — Promo Champions vs CRMs de Classe Mundial (283 linhas)
 - `docs/HOTFIX.md` — Procedimento de hotfix (53 linhas)
@@ -867,6 +867,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-17 `6501e41` docs: registra a varredura de modulos de src que nada consome (#1570)
 - 2026-12-16 `3582ae8` fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)
 - 2026-12-16 `1ea0abe` chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)
 - 2026-12-16 `be7e561` fix(db): fecha a consulta anônima do lockout de login (#1559)
@@ -881,7 +882,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `29b0c39` fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)
 - 2026-12-15 `bc26504` feat(integracao): receptor do barramento de eventos do ecossistema (#1538)
 - 2026-12-15 `846ed08` feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)
-- 2026-12-15 `4e8c935` feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

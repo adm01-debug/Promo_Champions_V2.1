@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3582ae83aba4060f7c8982765a1357e898d76fb7",
+  "sha": "6501e4134d521e0040040115604dd19d230886d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 00:38 UTC",
+  "generated_at": "2026-12-17 06:24 UTC",
   "files_total": 4774,
   "code_files": 4348,
   "code_lines": 616731
@@ -371383,10 +371383,19 @@
   }
  },
  "git": {
-  "sha": "3582ae83aba4060f7c8982765a1357e898d76fb7",
+  "sha": "6501e4134d521e0040040115604dd19d230886d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6501e41",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "docs: registra a varredura de modulos de src que nada consome (#1570)",
+    "files": [
+     "docs/FUNCIONALIDADES_SEM_UI.md"
+    ]
+   },
    {
     "sha": "3582ae8",
     "date": "2026-12-16",
@@ -371855,15 +371864,6 @@
      "src/services/clientService.ts",
      "supabase/functions/publish-client-to-singu/index.ts",
      "supabase/functions/publish-client-to-singu/index_test.ts"
-    ]
-   },
-   {
-    "sha": "6e87191",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(security): allowlist de JWT anon fica restrita as 5 migrations historicas (#1529)",
-    "files": [
-     "scripts/security/check-no-committed-service-role.ts"
     ]
    }
   ],

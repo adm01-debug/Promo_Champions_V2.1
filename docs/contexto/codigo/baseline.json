@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3582ae83aba4060f7c8982765a1357e898d76fb7",
+  "commit": "6501e4134d521e0040040115604dd19d230886d6",
   "branch": "main",
-  "data_commit": "2026-12-16T20:58:46-03:00",
+  "data_commit": "2026-12-17T01:50:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6501e41",
+    "data": "2026-12-17",
+    "assunto": "docs: registra a varredura de modulos de src que nada consome (#1570)"
+   },
    {
     "sha": "3582ae8",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "8ff51e6",
     "data": "2026-12-15",
     "assunto": "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)"
-   },
-   {
-    "sha": "6ddf85b",
-    "data": "2026-12-15",
-    "assunto": "fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)"
    }
   ],
-  "arquivos_mudados_7d": 648,
+  "arquivos_mudados_7d": 649,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
