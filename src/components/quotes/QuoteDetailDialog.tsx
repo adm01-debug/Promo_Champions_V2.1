@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { generateQuotePDF } from '@/lib/quotePdfExporter';
 
 import { formatBRL } from '@/lib/money';
+import { AvaliacaoDaAlcadaDoDesconto } from './AvaliacaoDaAlcadaDoDesconto';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 interface QuoteDetailDialogProps {
@@ -58,6 +59,13 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
     productSubtotal > 0
       ? ((discountAmount / (productSubtotal + personalizationTotal)) * 100).toFixed(0)
       : '0';
+  // A alcada e conferida no banco contra `quotes.discount_percent` (o mesmo
+  // numero que `useQuotes.ts:212` le ao abrir o pedido automatico). So caimos
+  // no percentual calculado na tela quando a coluna esta vazia.
+  const percentualParaAlcada =
+    quote.discount_percent && quote.discount_percent > 0
+      ? Number(quote.discount_percent)
+      : Number(discountPercent);
 
   const expirationDays =
     quote.valid_until && (quote.status === 'sent' || quote.status === 'draft')
@@ -314,6 +322,13 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
               {formatBRL(Number(quote.total_value), { decimals: 2 })}
             </span>
           </div>
+          {discountAmount > 0 && (
+            <AvaliacaoDaAlcadaDoDesconto
+              quoteId={quote.id}
+              percentual={percentualParaAlcada}
+              ativo={open}
+            />
+          )}
         </Card>
 
         {/* Notes */}
