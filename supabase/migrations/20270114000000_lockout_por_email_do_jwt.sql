@@ -138,5 +138,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.get_login_lockout_status(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(text) TO anon, authenticated, service_role;
+-- anon NAO recebe EXECUTE: 20270106000000 fechou a enumeracao de quem esta
+-- bloqueado e esta migration nao reabre. O visitante anonimo descobre o
+-- bloqueio pelo erro da propria tentativa de login, nao por consulta.
+REVOKE ALL ON FUNCTION public.get_login_lockout_status(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(text) TO authenticated, service_role;

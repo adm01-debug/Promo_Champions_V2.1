@@ -52,14 +52,22 @@ BEGIN
     RAISE EXCEPTION 'anon_raw_log_access_still_present';
   END IF;
 
+  -- So `record_failed_login_attempt` e pre-login de verdade (a tela de login
+  -- grava a falha antes de existir sessao). `get_login_lockout_status` perdeu
+  -- o anon em 20270106000000 (enumeracao gratuita de quem esta bloqueado) e
+  -- `record_successful_login_attempt` exige auth.uid() e so roda com sessao
+  -- desde 20260831130000 — as duas tem que ser negadas para anon.
   IF NOT has_function_privilege(
-       'anon', 'public.get_login_lockout_status(text)', 'EXECUTE'
-     )
-     OR NOT has_function_privilege(
        'anon', 'public.record_failed_login_attempt(text,text,text)', 'EXECUTE'
      )
      OR has_function_privilege(
+       'anon', 'public.get_login_lockout_status(text)', 'EXECUTE'
+     )
+     OR has_function_privilege(
        'anon', 'public.record_successful_login_attempt(text)', 'EXECUTE'
+     )
+     OR NOT has_function_privilege(
+       'authenticated', 'public.record_successful_login_attempt(text)', 'EXECUTE'
      ) THEN
     RAISE EXCEPTION 'login_rpc_acl_mismatch';
   END IF;

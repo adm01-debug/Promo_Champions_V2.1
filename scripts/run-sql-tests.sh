@@ -220,13 +220,10 @@ remote_checks() {
   echo "[sql-tests] remote — rls_desempenho_por_papel_assertions.sql (RLS das tabelas de desempenho)"
   remote_suite_psql rls_desempenho_por_papel_assertions.sql --single-transaction || rc=1
 
-  # Etapa 237 (A-135): fluxo de aprovacao com quorum e prazo. Assume o papel de
-  # tres aprovadores reais e prova que 1 de 2 nao aprova, que o mesmo aprovador
-  # nao conta duas vezes, que a solicitacao vencida fecha como 'expired' e que
-  # rejeicao encerra na hora. Declara `-- pre-migration:` e fica pulada ate a
-  # migration do quorum (20261219210000) estar em producao.
-  echo "[sql-tests] remote — approval_quorum_assertions.sql (aprovacao com quorum e prazo)"
-  remote_suite_psql approval_quorum_assertions.sql --single-transaction || rc=1
+  # Etapa 237 (A-135): fluxo de aprovacao com quorum e prazo fica em
+  # quorum_aprovacao_assertions.sql (acima). approval_quorum_assertions.sql foi
+  # consolidado nele em 09d1fb98ef (caso (9), FAIL(237.23)) e removido; chamar
+  # o arquivo antigo aqui quebrava a suite inteira com "No such file".
   # Etapa 236 (A-148): escopo por papel na cadeia de dinheiro. Assume o papel de
   # verdade (SET LOCAL ROLE authenticated) e prova que um usuario sem papel nao
   # le nem escreve comissao/premio de outro. Roda sempre -- nao depende de
