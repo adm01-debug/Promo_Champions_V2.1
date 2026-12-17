@@ -70,7 +70,8 @@ importado só por órfão) e arquivo usado só por teste/story. Testes, `*.stori
 | Alcançáveis a partir de `src/main.tsx`    | 2256                                                                        |
 | Testes e stories                          | 497                                                                         |
 | **Órfãos de arquivo (com export)**        | **7**                                                                       |
-| — categoria A (feature perdida)           | 2 (`src/pages/Bitrix24.tsx`, `src/components/bitrix/BitrixSyncHistory.tsx`) |
+| — categoria A (feature perdida)           | 0 — os 2 do Bitrix24 viraram C em 17/12/2026 (ver decisão abaixo)           |
+| — categoria C (sistema que saiu)          | 2 (`src/pages/Bitrix24.tsx`, `src/components/bitrix/BitrixSyncHistory.tsx`) |
 | — categoria D (intencional)               | 5 (utilitários de teste em `src/test/`)                                     |
 | Exports sem nenhum consumidor de produção | 283, dos quais 168 só são usados por teste                                  |
 | — componentes `.tsx` nessa lista          | 8 (4 são subcomponentes usados dentro do próprio arquivo)                   |
@@ -127,17 +128,29 @@ sem nenhuma porta — **todas intencionais**, o que confirma a conclusão de
 `/admin/regras-comissao`, apontada como "a única órfã de verdade" naquele documento, **já foi
 resolvida**: tem entrada no Acesso Rápido (`src/components/admin/AdminQuickLinks.tsx:42`).
 
-### Decisão do dono que bloqueia o item do Bitrix24
+### Decisão do dono sobre o Bitrix24 — RESOLVIDA em 17/12/2026
 
-[`qa/06-ROTAS-FORA-DO-MENU.md:88`](./qa/06-ROTAS-FORA-DO-MENU.md) registra: _"`/bitrix24` — **fora do
+[`qa/06-ROTAS-FORA-DO-MENU.md:88`](./qa/06-ROTAS-FORA-DO-MENU.md) registrava: _"`/bitrix24` — **fora do
 ecossistema**: decisão do dono, o Bitrix24 não faz parte dos sistemas. A rota só sobrevive por
 compatibilidade com links antigos; não deve ganhar entrada"_.
 
-A PR #1568, que religa `/bitrix24` à tela completa sob `<Admin>`, **fica aberta aguardando o dono**: é
-decisão de negócio, não de engenharia. O que o dono precisa resolver é a contradição que está no código
-hoje — ou a página volta a ser alcançável, ou o link "Abrir página completa do Bitrix24" em
-`src/components/admin/connections/Bitrix24Tab.tsx:96`, que hoje leva de volta para a própria tela de
-Conexões, deixa de existir. Do jeito que está, o botão existe e não leva a lugar nenhum.
+O dono confirmou e completou a decisão: **o Bitrix24 é trocado pelos outros sistemas da Promo e sai do
+planejamento.** Consequências aplicadas:
+
+- A PR #1568, que religava `/bitrix24` à tela completa, foi **fechada sem merge** — ia na direção
+  oposta.
+- O link "Abrir página completa do Bitrix24" **deixou de existir** em
+  `src/components/admin/connections/Bitrix24Tab.tsx`: era ele que criava a contradição, porque levava de
+  volta para a própria tela de Conexões.
+- `src/pages/Bitrix24.tsx` e `src/components/bitrix/BitrixSyncHistory.tsx` **mudam de categoria A para
+  C**: não são feature perdida, são código de um sistema que saiu. Continuam no repositório; apagá-los é
+  decisão separada do dono (AGENTS.md §5.8).
+- O Bitrix24 saiu dos documentos de planejamento vivo (`PENDENCIAS.md`, `pendencias/_ordem.md`,
+  `pendencias/backlog-verificado.md`, `RUNBOOK.md`, `GAPS_CLASSE_MUNDIAL.md`,
+  `agentes/mapa-do-sistema.md`, `FAQ_TROUBLESHOOTING.md`, `runbooks/bitrix24.md`).
+- Fica aberto, e virou o item nº 1 de `PENDENCIAS.md`: o `bitrix24-sync` era o **único** escritor
+  automático de `icp_data` (`index.ts:407`, `:460`) e a única edge function com `insert`/`upsert` em
+  `sales` vinda de fora. Nenhum documento do repositório nomeia o sistema que assume isso.
 
 ### NÃO VERIFICADO
 
