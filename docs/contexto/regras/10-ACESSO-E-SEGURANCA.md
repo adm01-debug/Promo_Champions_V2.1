@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `38705e3278` · branch `main` · 2026-12-17 08:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93ad059ace` · branch `main` · 2026-12-17 09:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 457 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 458 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/scheduled-report-trigger/index.ts`
 - `supabase/functions/scheduled-reports-runner/entidade.ts`
 - `supabase/functions/scheduled-reports-runner/index.ts`
-- … +307 (lista completa em `context.json`)
+- … +308 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1017,13 +1017,13 @@ Middleware matcher (Next.js): nenhum
 
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
-| grant | anon | execute | `fn_test_cleanup_dedupe_privileges`, `get_current_salesperson_id`, `get_user_role`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `get_user_role`, `has_role`, `is_admin_or_manager`, `is_admin_or_manager`, `record_failed_login_attempt` |
+| grant | anon | execute | `fn_test_cleanup_dedupe_privileges`, `get_current_salesperson_id`, `get_user_role`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `get_login_lockout_status`, `get_user_role`, `has_role`, `is_admin_or_manager`, `is_admin_or_manager`, `record_failed_login_attempt` |
 | grant | anon | insert | `error_logs`, `error_logs` |
 | grant | anon | select | `salespeople_public`, `salespeople_public` |
 | grant | anon | select, update, usage | `migration_log_id_seq`, `plan_rollback_ddl_id_seq` |
 | grant | anon, authenticated | execute | `get_embedded_report_by_token`, `get_current_salesperson_id`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id` |
 | grant | anon, authenticated | select | `race_spectator_view`, `mv_competitive_ranking`, `race_spectator_view` |
-| grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status` |
+| grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status` |
 | grant | authenticated | all | `ids` |
 | grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +407 |
 | grant | authenticated | insert | `email_opt_outs` |

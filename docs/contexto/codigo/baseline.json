@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "38705e32789da8b53aacd422de434a97aee750d1",
+  "commit": "93ad059aceb87de0ef0b83e490d2b71c228c4250",
   "branch": "main",
-  "data_commit": "2026-12-17T08:03:21Z",
+  "data_commit": "2026-12-17T06:33:25-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "93ad059",
+    "data": "2026-12-17",
+    "assunto": "fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)"
+   },
    {
     "sha": "38705e3",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "4e8c935",
     "data": "2026-12-15",
     "assunto": "feat(pedidos): item do pedido nasce completo com tecnica, cor e local do orcamento (#1507) (#1542)"
-   },
-   {
-    "sha": "8220d5c",
-    "data": "2026-12-15",
-    "assunto": "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)"
    }
   ],
-  "arquivos_mudados_7d": 684,
+  "arquivos_mudados_7d": 685,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -215,11 +215,15 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 19
+   },
+   {
+    "arquivo": "inventario/estado/rotas.json",
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -231,10 +235,6 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 8
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4780,
+  "arquivos_total": 4781,
   "arquivos_codigo": 3395,
   "linhas_codigo": 555119,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 581,
   "edge_functions": 189,
   "tabelas": 446,
-  "migrations": 921,
+  "migrations": 922,
   "cron_jobs": 71,
   "testes": 665,
   "workflows": 32,
