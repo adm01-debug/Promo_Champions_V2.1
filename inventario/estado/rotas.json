@@ -2,12 +2,12 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 196,
-    "paginas_distintas": 184,
-    "itens_de_menu": 230,
+    "urls": 197,
+    "paginas_distintas": 185,
+    "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1048,
+    "hooks_distintos": 1053,
     "problemas": 0
   },
   "urls": [
@@ -638,6 +638,54 @@
       ],
       "tabelas": [
         "performance_bets"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/calendario-feriados",
+      "componente": "AdminCalendarioFeriadosPage",
+      "arquivo": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+      "protegida": true,
+      "acesso": "admin_ou_gestor",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Calendário de feriados",
+          "perfil": "admin",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 4,
+      "hooks": [
+        {
+          "nome": "useCoberturaDoCalendario",
+          "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts"
+        },
+        {
+          "nome": "useExcluirFeriado",
+          "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts"
+        },
+        {
+          "nome": "useFeriadosDoAno",
+          "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts"
+        },
+        {
+          "nome": "useImportarFeriadosNacionais",
+          "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts"
+        },
+        {
+          "nome": "useSalvarFeriado",
+          "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "calendario_feriado_importar"
+      ],
+      "tabelas": [
+        "calendario_feriado"
       ],
       "imports_quebrados": []
     },
@@ -18233,6 +18281,12 @@
         "/coaching-inteligente"
       ]
     },
+    "useCoberturaDoCalendario": {
+      "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts",
+      "urls": [
+        "/admin/calendario-feriados"
+      ]
+    },
     "useCohortAnalyses": {
       "arquivo": "src/hooks/reports/useCohortAnalyses.ts",
       "urls": [
@@ -19651,6 +19705,12 @@
         "/admin/experimentos"
       ]
     },
+    "useExcluirFeriado": {
+      "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts",
+      "urls": [
+        "/admin/calendario-feriados"
+      ]
+    },
     "useExcluirRegraEscalonamento": {
       "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
       "urls": [
@@ -19775,6 +19835,12 @@
         "/race-arena/closer",
         "/race-arena/sdr",
         "/race-arena/tv"
+      ]
+    },
+    "useFeriadosDoAno": {
+      "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts",
+      "urls": [
+        "/admin/calendario-feriados"
       ]
     },
     "useFilasTravadas": {
@@ -20121,6 +20187,12 @@
         "/victory-feed",
         "/webhooks",
         "/win-loss-intelligence"
+      ]
+    },
+    "useImportarFeriadosNacionais": {
+      "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts",
+      "urls": [
+        "/admin/calendario-feriados"
       ]
     },
     "useInactiveDeals": {
@@ -22357,6 +22429,12 @@
       "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
       "urls": [
         "/admin/coaching-config"
+      ]
+    },
+    "useSalvarFeriado": {
+      "arquivo": "src/hooks/calendario/useCalendarioFeriados.ts",
+      "urls": [
+        "/admin/calendario-feriados"
       ]
     },
     "useSalvarGatilho": {

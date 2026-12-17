@@ -358,6 +358,9 @@ export const AdminSaudeOperacionalPage = lazyWithPrefetch(
 export const AdminRegrasDePrecoPage = lazyWithPrefetch(
   () => import('@/pages/admin/AdminRegrasDePrecoPage')
 );
+export const AdminCalendarioFeriadosPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminCalendarioFeriadosPage')
+);
 export const AdminExperimentosPage = lazyWithPrefetch(
   () => import('@/pages/admin/AdminExperimentosPage')
 );
