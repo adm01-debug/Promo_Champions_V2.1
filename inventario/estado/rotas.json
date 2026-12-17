@@ -7,7 +7,7 @@
     "itens_de_menu": 230,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1048,
+    "hooks_distintos": 1050,
     "problemas": 0
   },
   "urls": [
@@ -261,11 +261,15 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 19,
       "hooks": [
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useExcecoesDoPedido",
+          "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts"
         },
         {
           "nome": "useOrder",
@@ -274,12 +278,17 @@
         {
           "nome": "useOrderNps",
           "arquivo": "src/hooks/orders/useOrderNps.ts"
+        },
+        {
+          "nome": "usePedirExcecaoDePrazo",
+          "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts"
         }
       ],
       "buckets": [],
       "edges": [],
       "rpcs": [],
       "tabelas": [
+        "comercial_excecao",
         "nps_surveys",
         "order_items",
         "order_status_events",
@@ -19645,6 +19654,12 @@
         "/dashboard/:section"
       ]
     },
+    "useExcecoesDoPedido": {
+      "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useExcluirExperimento": {
       "arquivo": "src/hooks/experiments/useExperiments.ts",
       "urls": [
@@ -20932,6 +20947,12 @@
       "arquivo": "src/hooks/cadences/useQuoteCadenceMutations.ts",
       "urls": [
         "/cadencias-orcamentos"
+      ]
+    },
+    "usePedirExcecaoDePrazo": {
+      "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "usePendingApprovals": {
