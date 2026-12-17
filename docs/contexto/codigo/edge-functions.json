@@ -4786,7 +4786,7 @@
    "nome": "publish-client-to-singu",
    "entrada": "supabase/functions/publish-client-to-singu/index.ts",
    "arquivos": 2,
-   "linhas": 324,
+   "linhas": 409,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -4808,7 +4808,8 @@
     "cors.ts",
     "fetch-with-timeout.ts",
     "http-envelope.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "validation.ts"
    ],
    "chamada_pelo_front": [
     "src/services/clientService.ts"
@@ -4973,7 +4974,7 @@
    "nome": "race-commentary",
    "entrada": "supabase/functions/race-commentary/index.ts",
    "arquivos": 2,
-   "linhas": 241,
+   "linhas": 245,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

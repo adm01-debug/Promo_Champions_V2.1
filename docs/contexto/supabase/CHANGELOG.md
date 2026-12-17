@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 08:48 UTC
+
+- **functions** alterado (1): `public.has_role(_user_id uuid, _role app_role)`
+
 ## 2026-12-17 07:49 UTC
 
 - **constraints** alterado (8): `public.comercial_alcada_desconto.comercial_alcada_desconto_vigencia_valida`, `public.comercial_periodo_pico.comercial_periodo_pico_check`, `public.external_seller_map.external_seller_map_external_source_external_id_key`, `public.maintenance_log.chk_maintenance_log_completed_after_started`, `public.quote_client_approval_evidence.quote_approval_evidence_path_check`, `public.sales_outbox.sales_outbox_order_event_key`, `public.stage_inactivity_rules.stage_inactivity_rules_check`, `public.stage_inactivity_rules.stage_inactivity_rules_check1`

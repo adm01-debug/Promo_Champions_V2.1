@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "082a9da9b09a2f328d3136ee3816d6cd69e600ae",
+  "commit": "38705e32789da8b53aacd422de434a97aee750d1",
   "branch": "main",
-  "data_commit": "2026-12-17T08:01:01Z",
+  "data_commit": "2026-12-17T08:03:21Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "38705e3",
+    "data": "2026-12-17",
+    "assunto": "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)"
+   },
+   {
+    "sha": "2feb019",
+    "data": "2026-12-17",
+    "assunto": "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)"
+   },
    {
     "sha": "082a9da",
     "data": "2026-12-17",
@@ -121,19 +131,9 @@
     "sha": "8220d5c",
     "data": "2026-12-15",
     "assunto": "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)"
-   },
-   {
-    "sha": "75371ba",
-    "data": "2026-12-15",
-    "assunto": "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)"
-   },
-   {
-    "sha": "6a7925d",
-    "data": "2026-12-15",
-    "assunto": "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)"
    }
   ],
-  "arquivos_mudados_7d": 673,
+  "arquivos_mudados_7d": 684,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "deno.lock",
@@ -226,19 +226,19 @@
     "mudancas": 9
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 9
+   },
+   {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
+    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
@@ -309,26 +309,26 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 12
+    "commits": 11
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4774,
-  "arquivos_codigo": 3393,
-  "linhas_codigo": 554701,
+  "arquivos_total": 4780,
+  "arquivos_codigo": 3395,
+  "linhas_codigo": 555119,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 181,
   "modulos": 204,
-  "componentes": 1422,
+  "componentes": 1423,
   "hooks": 581,
   "edge_functions": 189,
   "tabelas": 446,
-  "migrations": 917,
+  "migrations": 921,
   "cron_jobs": 71,
-  "testes": 664,
+  "testes": 665,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1536,
-   "linhas": 232466
+   "arquivos": 1538,
+   "linhas": 232771
   },
   "src/config": {
    "arquivos": 7,
@@ -704,7 +704,7 @@
   },
   "supabase/functions": {
    "arquivos": 449,
-   "linhas": 84755
+   "linhas": 84844
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -716,7 +716,7 @@
   },
   "tests/e2e": {
    "arquivos": 54,
-   "linhas": 7752
+   "linhas": 7776
   },
   "tests/migrations": {
    "arquivos": 3,

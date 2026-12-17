@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3295)",
-   "SQL (960)",
+   "TypeScript (3297)",
+   "SQL (964)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -1564,7 +1564,7 @@
   {
    "arquivo": "sql-coverage-matrix.md",
    "titulo": "Matriz de cobertura — suites SQL × tabelas public",
-   "linhas": 479
+   "linhas": 506
   }
  ],
  "docs_em_subpastas": [

@@ -8195,13 +8195,13 @@
   },
   {
    "modulo": "components/quotes",
-   "arquivos": 5,
-   "testes": 3,
-   "linhas": 1062,
+   "arquivos": 6,
+   "testes": 4,
+   "linhas": 1189,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 5,
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
     "useAlcadasVigentes",
@@ -8330,6 +8330,7 @@
     "components/pipeline",
     "components/ui",
     "hooks",
+    "hooks/comercial",
     "integrations/supabase",
     "lib",
     "lib/quotes"
@@ -15067,6 +15068,7 @@
    },
    "importado_por_outros_modulos": [
     "components/comercial",
+    "components/quotes",
     "hooks",
     "pages",
     "pages/admin"

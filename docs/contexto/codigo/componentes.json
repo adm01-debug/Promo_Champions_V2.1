@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1422,
+ "total": 1423,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -12376,6 +12376,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+   "exports": [
+    "AvaliacaoDaAlcadaDoDesconto"
+   ],
+   "export_default": null,
+   "linhas": 107,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useAvaliarDescontoVendedor"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/quotes/QuoteCard.tsx",
    "exports": [
     "QuoteCard"
@@ -12397,7 +12413,7 @@
     "QuoteDetailDialog"
    ],
    "export_default": null,
-   "linhas": 330,
+   "linhas": 350,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useConvertQuoteToSale"

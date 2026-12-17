@@ -6011,6 +6011,9 @@
   "src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts": [
    "src/lib/money.ts"
   ],
+  "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx": [
+   "src/hooks/comercial/useAlcadaDesconto.ts"
+  ],
   "src/components/quotes/QuoteCard.tsx": [
    "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
    "src/components/quotes/RegistrarAprovacaoDialog.tsx",
@@ -6025,6 +6028,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/quotes/QuoteDetailDialog.tsx": [
+   "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -15296,7 +15300,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/http-envelope.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/publish-client-to-singu/index_test.ts": [
    "supabase/functions/publish-client-to-singu/index.ts"

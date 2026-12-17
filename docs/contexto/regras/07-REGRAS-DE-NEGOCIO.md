@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `082a9da9b0` · branch `main` · 2026-12-17 08:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `38705e3278` · branch `main` · 2026-12-17 08:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3858,7 +3858,7 @@ _nenhum item encontrado_
 | `MAX_ATTEMPTS` | `5` | `supabase/functions/notify-v4-quote-status/index.ts` |
 | `BASE_BACKOFF_MS` | `30` | `supabase/functions/notify-v4-quote-status/index.ts` |
 | `HTTP_TIMEOUT_MS` | `8000` | `supabase/functions/notify-v4-quote-status/index.ts` |
-| … +89 linhas — lista completa em `context.json` | | |
+| … +90 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4164,7 +4164,7 @@ _nenhum item encontrado_
 | `const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/coaching-session-prep/index.ts` |
 | `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `(nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
-| … +210 linhas — lista completa em `context.json` | |
+| … +213 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4893,7 +4893,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4402 testes em 590 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4416 testes em 591 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5021,6 +5021,7 @@ _nenhum item encontrado_
 | `src/components/competitive/GerenciarLigas.test.tsx` | 10 | GerenciarLigas · sem ligas mostra o estado vazio e permite cadastrar · mostra erro de carregamento · cadastra uma liga com os dados do formulário … |
 | `src/components/competitive/GerenciarPremios.test.tsx` | 10 | GerenciarPremios · lista os prêmios com a chance real de cada ativo e marca os inativos · sem prêmios avisa que a roda não gira · mostra erro de carregamento … |
 | `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
+| `src/components/quotes/QuoteDetailDialog.test.tsx` | 10 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/hooks/useWebhookOutbox.test.ts` | 10 | resumirFila · conta por status · fila vazia devolve zeros · proximoPasso … |
 | `src/hooks/admin/useExternalSellerMap.test.tsx` | 10 | useExternalSellerMap · resolve o nome do vendedor do CRM no de-para · useUnmappedInboundSellers · ignora quem já tem vínculo, agrupa por e-mail e conta orçamentos … |
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
@@ -5042,6 +5043,7 @@ _nenhum item encontrado_
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx` | 9 | mensagemDeErro · traduz bloqueio de RLS · cai no texto genérico sem mensagem · faixaAtual … |
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
+| `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx` | 9 | AvaliacaoDaAlcadaDoDesconto · pede a avaliacao ao banco quando o dialogo abre com desconto · nao chama a RPC com o dialogo fechado · nao chama a RPC sem desconto nem com percentual invalido … |
 | `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 9 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga · EmbedTokenManagerDialog — origem obrigatória (etapa 030) … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
 | `src/config/deployEnv.test.ts` | 9 | projectRefFromUrl · extrai o ref de uma URL de projeto Supabase · devolve null para o que não é projeto Supabase · isNonProductionBuildOnProductionDb … |
@@ -5195,9 +5197,7 @@ _nenhum item encontrado_
 | `src/components/competitive/RegistrarAvancoMetaDialog.test.tsx` | 5 | RegistrarAvancoMetaDialog · abre com avanço 1 e mostra o progresso previsto · recusa avanço acima de 100 · recusa zero … |
 | `src/components/conversational/ResumoSentimentoLigacao.test.tsx` | 5 | ResumoSentimentoLigacao · não renderiza nada sem janelas analisadas · mostra médias geral/cliente/vendedor e o percentual de janelas · mostra traço quando um lado da conversa não tem score … |
 | `src/components/customer-success/CustomerSuccessHub.test.tsx` | 5 | CustomerSuccessHub — acoes globais · o botao de QBR dispara a geracao de verdade · exporta as contas do filtro atual, com os campos de negocio · a exportacao respeita a busca, levando so o que esta filtrado … |
-| `src/components/deal-workspace/DealWorkspaceSelector.test.tsx` | 5 | DealWorkspaceSelector · sem negócio escolhido pede a escolha · com negócio escolhido abre o workspace com as cinco abas · mostra vazio quando não há negócios … |
-| `src/components/deal-workspace/QualificacaoMqlCard.test.tsx` | 5 | QualificacaoMqlCard · carrega a qualificação existente e mostra o BANT · sem registro avisa que o negócio não foi qualificado · mostra o erro da consulta … |
-| … +290 linhas — lista completa em `context.json` | | |
+| … +291 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5573,6 +5573,11 @@ _nenhum item encontrado_
 | * Win-rate medido na faixa de ~0% de desconto (0-1). */ | `src/components/pricing/DiscountOptimizer.tsx` |
 | * Variação de win-rate por ponto percentual de desconto (slope medido). */ | `src/components/pricing/DiscountOptimizer.tsx` |
 | Desconto que maximiza lucro esperado sob o modelo medido | `src/components/pricing/DiscountOptimizer.tsx` |
+| * Diz, no detalhe do orcamento, se o desconto cabe na alcada do vendedor que | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx` |
+| * Limite conhecido, que esta no banco e nao aqui: o gatilho | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx` |
+| `quotes_trava_desconto_acima_da_alcada` perdoa o desconto ja aprovado | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx` |
+| * Percentual de desconto do orcamento (0–100). */ | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx` |
+| A RPC recusa percentual fora de 0–100 (`percentual_invalido`), e desconto | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx` |
 | perda no `/pipeline` — Valor, Prazo, Atendimento, Desistiu da compra. | `src/components/quotes/RejeitarOrcamentoDialog.tsx` |
 | perda no `/pipeline` (Valor, Prazo, Atendimento, Desistiu da compra). | `src/components/quotes/rejeicaoDeOrcamento.ts` |
 | Aparece somente se houver eventos. Posicionado no rodapé, acima do MiniMap. | `src/components/race/BroadcastOverlay.tsx` |
@@ -5787,9 +5792,4 @@ _nenhum item encontrado_
 | * Campo de destino provável a partir do cabeçalho. Antes a regra era | `src/lib/clientImport.ts` |
 | `private.handle_sale_commissions()` gravou com a regra que casou ou com o | `src/lib/comissoesTotais.ts` |
 | `"Silva, João"` não pode fazer o leitor achar que o arquivo é por vírgula | `src/lib/csv.ts` |
-| e-mail é a regra de negócio, não o leitor; | `src/lib/csv.ts` |
-| delimitador (Papa faz sozinho entre `,` `;` `\t` `\|`) e validacao de | `src/lib/csvImportParser.ts` |
-| * Valida apenas o que o import grava. Campo vazio nao e erro -- e-mail e | `src/lib/csvImportParser.ts` |
-| * Datas de negócio (America/Sao_Paulo) para o frontend. | `src/lib/date.ts` |
-| * Re-exporta o contrato compartilhado `supabase/functions/_shared/business-date.ts` | `src/lib/date.ts` |
-| … +534 linhas — lista completa em `context.json` | |
+| … +541 linhas — lista completa em `context.json` | |

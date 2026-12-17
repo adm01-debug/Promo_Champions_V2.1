@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "082a9da9b09a2f328d3136ee3816d6cd69e600ae",
+  "sha": "38705e32789da8b53aacd422de434a97aee750d1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 08:18 UTC",
-  "files_total": 4779,
-  "code_files": 4353,
-  "code_lines": 617552
+  "generated_at": "2026-12-17 08:48 UTC",
+  "files_total": 4785,
+  "code_files": 4359,
+  "code_lines": 618350
  },
  "version": "1.3.2",
- "facts_hash": "5727cb0396062cb4",
+ "facts_hash": "3e6f06d025f3d523",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,9 +447,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1731,
+   ".tsx": 1733,
    ".ts": 1563,
-   ".sql": 960,
+   ".sql": 964,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -75407,6 +75407,10 @@
    "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
    "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
    "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
+   "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+   "supabase/migrations/20270115000000_corrige_purge_de_csp_no_cron.sql",
+   "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
+   "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -87699,6 +87703,22 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_successful_login_attempt",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
     "objkind": "table",
@@ -99415,14 +99435,6 @@
     "object": "get_industry_top_products",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_login_lockout_status",
-    "objkind": "function",
-    "roles": "anon",
     "src": "supabase/schema.sql"
    },
    {
@@ -112646,7 +112658,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 61
+    "deps_count": 62
    },
    {
     "path": "/perfil-gamer",
@@ -120050,7 +120062,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1536,
+  "components_count": 1538,
   "hooks": [
    {
     "name": "useContacts",
@@ -125026,8 +125038,8 @@
   },
   {
    "module": "src/components",
-   "files": 1536,
-   "lines": 232465,
+   "files": 1538,
+   "lines": 232770,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126543,7 +126555,7 @@
   {
    "module": "supabase/functions",
    "files": 449,
-   "lines": 84755,
+   "lines": 84844,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -126900,8 +126912,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 917,
-   "lines": 85975,
+   "files": 921,
+   "lines": 86284,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127002,7 +127014,7 @@
   {
    "module": "supabase/tests",
    "files": 40,
-   "lines": 4942,
+   "lines": 5013,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -127054,11 +127066,12 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8703,
+   "lines": 8727,
    "tables": [
     "accounts",
     "audit_logs",
     "orders",
+    "quote_client_approval_evidence",
     "quote_items",
     "quotes",
     "sales",
@@ -130210,10 +130223,12 @@
    },
    "quote_client_approval_evidence": {
     "select": [
-     "src/hooks/useQuoteApprovalEvidence.ts"
+     "src/hooks/useQuoteApprovalEvidence.ts",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts"
     ],
     "insert": [
-     "src/hooks/useQuoteApprovalEvidence.ts"
+     "src/hooks/useQuoteApprovalEvidence.ts",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts"
     ]
    },
    "quote_conversion_audit": {
@@ -133871,6 +133886,7 @@
     "salesperson_id"
    ],
    "quote_client_approval_evidence": [
+    "id",
     "quote_id"
    ],
    "quote_conversion_audit": [
@@ -145872,6 +145888,26 @@
     "text": "Desconto que maximiza lucro esperado sob o modelo medido"
    },
    {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+    "text": "* Diz, no detalhe do orcamento, se o desconto cabe na alcada do vendedor que"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+    "text": "* Limite conhecido, que esta no banco e nao aqui: o gatilho"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+    "text": "`quotes_trava_desconto_acima_da_alcada` perdoa o desconto ja aprovado"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+    "text": "* Percentual de desconto do orcamento (0–100). */"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+    "text": "A RPC recusa percentual fora de 0–100 (`percentual_invalido`), e desconto"
+   },
+   {
     "file": "src/components/quotes/RejeitarOrcamentoDialog.tsx",
     "text": "perda no `/pipeline` — Valor, Prazo, Atendimento, Desistiu da compra."
    },
@@ -148264,6 +148300,10 @@
     "text": "so espelha o que entrou no Singu: o CRM nao pode ter cliente que o"
    },
    {
+    "file": "supabase/functions/publish-client-to-singu/index_test.ts",
+    "text": "AUD-VALIDACAO: a ponte grava no CRM local, entao o payload tem que passar"
+   },
+   {
     "file": "supabase/functions/purchase-intelligence-forecast/index.ts",
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    },
@@ -148286,6 +148326,10 @@
    {
     "file": "supabase/functions/race-commentary/index.ts",
     "text": "Segunda camada: limite por usuário (IP é spoofável e compartilhado em NAT)."
+   },
+   {
+    "file": "supabase/functions/race-commentary/index_test.ts",
+    "text": "agora da 401 -- a validacao de payload acontece depois da autenticacao."
    },
    {
     "file": "supabase/functions/receive-catalog-sync/index.ts",
@@ -172008,6 +172052,11 @@
     "value": "5"
    },
    {
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "name": "CONTACT_FIELD_MAX",
+    "value": "254"
+   },
+   {
     "file": "supabase/functions/qbr-scheduler/agenda-event.ts",
     "name": "QBR_EVENT_TYPE",
     "value": "\"meeting\""
@@ -175438,6 +175487,12 @@
     "file": "src/components/quotes/QuoteCard.tsx",
     "field": "status",
     "value": "sent",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.tsx",
+    "field": "status",
+    "value": "draft",
     "kind": "compara"
    },
    {
@@ -190551,6 +190606,18 @@
    {
     "file": "supabase/migrations/20270101000000_promo_eventos_receptor.sql",
     "line": "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
+   },
+   {
+    "file": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+    "line": "AND la.created_at >= now() - interval '1 minute'"
+   },
+   {
+    "file": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours'"
+   },
+   {
+    "file": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours';"
    }
   ],
   "percents": [
@@ -196321,6 +196388,42 @@
     "name": "mes sem venda nao aparece como zero"
    },
    {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "AvaliacaoDaAlcadaDoDesconto"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "pede a avaliacao ao banco quando o dialogo abre com desconto"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "nao chama a RPC com o dialogo fechado"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "nao chama a RPC sem desconto nem com percentual invalido"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "mostra o estado de carregando"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "ja mostra "
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "mostra o estado de erro sem quebrar a tela"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "avisa quando o desconto passa da alcada e diz quanto excede"
+   },
+   {
+    "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+    "name": "confirma quando o desconto cabe na alcada"
+   },
+   {
     "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
     "name": "QuoteDetailDialog — botão PDF Original"
    },
@@ -196339,6 +196442,26 @@
    {
     "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
     "name": "mostra erro e não abre nada quando a assinatura falha"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "QuoteDetailDialog — quando avalia a alçada do desconto"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "não avalia quando só o valor do desconto está preenchido: o banco ignora esse caso"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "avalia com o percentual da coluna mesmo sem valor de desconto (é o que o webhook grava)"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "não arredonda o percentual que manda ao banco"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "cala fora do rascunho, onde o orçamento já passou pela trava"
    },
    {
     "file": "src/components/quotes/RegistrarAprovacaoDialog.test.tsx",
@@ -247898,6 +248021,10 @@
    "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
    "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
    "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
+   "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+   "supabase/migrations/20270115000000_corrige_purge_de_csp_no_cron.sql",
+   "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
+   "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -260237,6 +260364,22 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_successful_login_attempt",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
     "objkind": "table",
@@ -271953,14 +272096,6 @@
     "object": "get_industry_top_products",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_login_lockout_status",
-    "objkind": "function",
-    "roles": "anon",
     "src": "supabase/schema.sql"
    },
    {
@@ -297459,6 +297594,36 @@
     }
    ]
   },
+  "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx": {
+   "path": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+   "lines": 108,
+   "is_test": true,
+   "tests": [
+    "AvaliacaoDaAlcadaDoDesconto",
+    "pede a avaliacao ao banco quando o dialogo abre com desconto",
+    "nao chama a RPC com o dialogo fechado",
+    "nao chama a RPC sem desconto nem com percentual invalido",
+    "mostra o estado de carregando",
+    "ja mostra ",
+    "mostra o estado de erro sem quebrar a tela",
+    "avisa quando o desconto passa da alcada e diz quanto excede",
+    "confirma quando o desconto cabe na alcada"
+   ]
+  },
+  "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx": {
+   "path": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+   "lines": 107,
+   "exports": [
+    "function AvaliacaoDaAlcadaDoDesconto"
+   ],
+   "rule_comments": [
+    "* Diz, no detalhe do orcamento, se o desconto cabe na alcada do vendedor que",
+    "* Limite conhecido, que esta no banco e nao aqui: o gatilho",
+    "`quotes_trava_desconto_acima_da_alcada` perdoa o desconto ja aprovado",
+    "* Percentual de desconto do orcamento (0–100). */",
+    "A RPC recusa percentual fora de 0–100 (`percentual_invalido`), e desconto"
+   ]
+  },
   "src/components/quotes/QuoteCard.tsx": {
    "path": "src/components/quotes/QuoteCard.tsx",
    "lines": 241,
@@ -297506,7 +297671,7 @@
   },
   "src/components/quotes/QuoteDetailDialog.test.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.test.tsx",
-   "lines": 156,
+   "lines": 226,
    "is_test": true,
    "rule_comments": [
     "receive-quote-sync), então o botão \"PDF Original\" não pode abrir o valor cru"
@@ -297516,12 +297681,17 @@
     "não abre nada quando pdf_url aponta para fora do padrão do bucket",
     "host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto",
     "assina o caminho e abre a URL assinada quando o pdf_url é do bucket",
-    "mostra erro e não abre nada quando a assinatura falha"
+    "mostra erro e não abre nada quando a assinatura falha",
+    "QuoteDetailDialog — quando avalia a alçada do desconto",
+    "não avalia quando só o valor do desconto está preenchido: o banco ignora esse caso",
+    "avalia com o percentual da coluna mesmo sem valor de desconto (é o que o webhook grava)",
+    "não arredonda o percentual que manda ao banco",
+    "cala fora do rascunho, onde o orçamento já passou pela trava"
    ]
   },
   "src/components/quotes/QuoteDetailDialog.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.tsx",
-   "lines": 330,
+   "lines": 350,
    "exports": [
     "function QuoteDetailDialog"
    ],
@@ -297533,6 +297703,11 @@
     "Sem acesso ao PDF desta cotação"
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "sent",
@@ -356641,8 +356816,11 @@
   },
   "supabase/functions/publish-client-to-singu/index.ts": {
    "path": "supabase/functions/publish-client-to-singu/index.ts",
-   "lines": 263,
+   "lines": 304,
    "exports": [
+    "const NAME_MAX",
+    "const CONTACT_FIELD_MAX",
+    "interface NormalizeResult",
     "function normalize",
     "function mirrorToClients"
    ],
@@ -356668,6 +356846,10 @@
     {
      "name": "CONCURRENCY",
      "value": "5"
+    },
+    {
+     "name": "CONTACT_FIELD_MAX",
+     "value": "254"
     }
    ],
    "rule_comments": [
@@ -356681,7 +356863,10 @@
   },
   "supabase/functions/publish-client-to-singu/index_test.ts": {
    "path": "supabase/functions/publish-client-to-singu/index_test.ts",
-   "lines": 61,
+   "lines": 105,
+   "rule_comments": [
+    "AUD-VALIDACAO: a ponte grava no CRM local, entao o payload tem que passar"
+   ],
    "doc": "D061: o cliente que entra na ponte precisa aparecer no CRM local (public.clients), a tabela lida por useClients/Kanban/mapa. Sem isto o cadastro existia no Singu e ficava invisivel na tela."
   },
   "supabase/functions/purchase-intelligence-forecast/index.ts": {
@@ -357012,10 +357197,13 @@
   },
   "supabase/functions/race-commentary/index_test.ts": {
    "path": "supabase/functions/race-commentary/index_test.ts",
-   "lines": 45,
+   "lines": 49,
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "agora da 401 -- a validacao de payload acontece depois da autenticacao."
    ]
   },
   "supabase/functions/ranking-api/index.ts": {
@@ -368484,6 +368672,31 @@
    "path": "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
    "lines": 77
   },
+  "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql": {
+   "path": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+   "lines": 149,
+   "temporal": [
+    "AND la.created_at >= now() - interval '1 minute'",
+    "AND la.created_at >= now() - interval '24 hours'",
+    "AND la.created_at >= now() - interval '24 hours';"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270115000000_corrige_purge_de_csp_no_cron.sql": {
+   "path": "supabase/migrations/20270115000000_corrige_purge_de_csp_no_cron.sql",
+   "lines": 37,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql": {
+   "path": "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
+   "lines": 87,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql": {
+   "path": "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
+   "lines": 36,
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -368517,13 +368730,13 @@
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
-   "lines": 318,
+   "lines": 326,
    "is_test": true,
    "uses_service_role": true
   },
   "supabase/tests/canonical_role_simulation.sql": {
    "path": "supabase/tests/canonical_role_simulation.sql",
-   "lines": 194,
+   "lines": 222,
    "is_test": true,
    "temporal": [
     "WHERE created_at >= now() - interval '5 minutes';"
@@ -368603,7 +368816,7 @@
   },
   "supabase/tests/hardening_catalogo_assertions.sql": {
    "path": "supabase/tests/hardening_catalogo_assertions.sql",
-   "lines": 229,
+   "lines": 230,
    "is_test": true,
    "uses_service_role": true
   },
@@ -368635,7 +368848,7 @@
   },
   "supabase/tests/quorum_aprovacao_assertions.sql": {
    "path": "supabase/tests/quorum_aprovacao_assertions.sql",
-   "lines": 341,
+   "lines": 343,
    "is_test": true,
    "temporal": [
     "(v_wf, v_requester, 1000, 'pending', 1, now() + interval '1 day')",
@@ -368645,7 +368858,7 @@
   },
   "supabase/tests/quote-to-sale-stress.sql": {
    "path": "supabase/tests/quote-to-sale-stress.sql",
-   "lines": 139,
+   "lines": 171,
    "is_test": true,
    "temporal": [
     "WHERE order_number LIKE 'ORC-%' AND created_at > now() - interval '5 minutes';",
@@ -370680,7 +370893,7 @@
   },
   "tests/e2e/helpers/quote-to-sale-helpers.ts": {
    "path": "tests/e2e/helpers/quote-to-sale-helpers.ts",
-   "lines": 329,
+   "lines": 353,
    "is_test": true,
    "exports": [
     "const ORDER_NUMBER_REGEX",
@@ -370701,6 +370914,10 @@
     {
      "table": "quote_items",
      "op": "insert"
+    },
+    {
+     "table": "quote_client_approval_evidence",
+     "op": "insert,select"
     },
     {
      "table": "quotes",
@@ -370768,6 +370985,9 @@
      "id",
      "sale_id"
     ],
+    "quote_client_approval_evidence": [
+     "id"
+    ],
     "orders": [
      "id",
      "order_number",
@@ -370810,6 +371030,7 @@
     "cleanupQuote: sales órfãs para ${quoteId}",
     "getSeqLast: ${error.message}",
     "getSeqLast: retorno inválido ${data}",
+    "seedQuote: falha ao anexar prova de aprovacao: ${eErr?.message}",
     "seedQuote: falha ao aprovar quote: ${uErr.message}",
     "seedQuote: falha ao criar quote: ${error?.message}",
     "seedQuote: falha ao inserir item: ${iErr.message}"
@@ -370854,10 +371075,49 @@
   }
  },
  "git": {
-  "sha": "082a9da9b09a2f328d3136ee3816d6cd69e600ae",
+  "sha": "38705e32789da8b53aacd422de434a97aee750d1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "38705e3",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
+     "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+     "src/components/quotes/QuoteDetailDialog.test.tsx",
+     "src/components/quotes/QuoteDetailDialog.tsx"
+    ]
+   },
+   {
+    "sha": "2feb019",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "scripts/run-sql-tests.sh",
+     "sql-coverage-matrix.md",
+     "supabase/functions/publish-client-to-singu/index.ts",
+     "supabase/functions/publish-client-to-singu/index_test.ts",
+     "supabase/functions/race-commentary/index_test.ts",
+     "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
+     "supabase/migrations/20270115000000_corrige_purge_de_csp_no_cron.sql",
+     "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
+     "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
+     "supabase/schema.sql",
+     "supabase/tests/canonical_post_migration_assertions.sql",
+     "supabase/tests/canonical_role_simulation.sql",
+     "supabase/tests/hardening_catalogo_assertions.sql",
+     "supabase/tests/quorum_aprovacao_assertions.sql",
+     "supabase/tests/quote-to-sale-stress.sql",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts"
+    ]
+   },
    {
     "sha": "082a9da",
     "date": "2026-12-17",
@@ -371274,42 +371534,31 @@
      "supabase/migrations/20261221130000_premio_rank_top_mesma_regra_da_tela.sql",
      "supabase/tests/premio_rank_top_mesma_regra_assertions.sql"
     ]
-   },
-   {
-    "sha": "26d2f4e",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)",
-    "files": []
-   },
-   {
-    "sha": "7f21a3f",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)",
-    "files": [
-     "supabase/config.toml",
-     "supabase/functions/receive-pode-fechar/index.ts",
-     "supabase/functions/receive-pode-fechar/logica.ts",
-     "supabase/functions/receive-pode-fechar/logica_test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    16
+    17
    ],
    [
     "src/integrations/supabase/types.ts",
     5
    ],
    [
-    "docs/FUNCIONALIDADES_SEM_UI.md",
+    "inventario/estado/rotas.json",
+    4
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
     3
    ],
    [
-    "inventario/estado/rotas.json",
+    "graphify-out/manifest.json",
+    3
+   ],
+   [
+    "docs/FUNCIONALIDADES_SEM_UI.md",
     3
    ],
    [
@@ -371323,6 +371572,10 @@
    [
     "src/pages/admin/AlcadaDesconto.tsx",
     3
+   ],
+   [
+    "supabase/tests/hardening_catalogo_assertions.sql",
+    2
    ],
    [
     "src/hooks/comercial/useComercialPoliticas.ts",
@@ -371362,18 +371615,6 @@
    ],
    [
     "supabase/functions/eventos-inbox/index.ts",
-    2
-   ],
-   [
-    "supabase/config.toml",
-    2
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    2
-   ],
-   [
-    "graphify-out/manifest.json",
     2
    ]
   ]
