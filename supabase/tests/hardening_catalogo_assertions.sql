@@ -78,10 +78,9 @@ DECLARE
     'auto_pause_cadence_on_response'
   ];
   -- (4) executaveis por anon de proposito
-  -- 20270106000000 fechou o anon de get_login_lockout_status e
-  -- 20270107000000 restaurou record_successful_login_attempt so para
-  -- authenticated (a funcao exige auth.uid()). A unica pre-login aberta a
-  -- visitante e a gravadora de falha.
+  -- `record_successful_login_attempt` NAO entra: ela exige auth.uid() (so roda
+  -- com sessao, depois do signIn) e desde 20260831130000 tem EXECUTE apenas
+  -- para authenticated/service_role. Cobra-la de anon acusava falso positivo.
   v_publicas text[] := ARRAY[
     'record_failed_login_attempt'
   ];

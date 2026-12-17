@@ -73,18 +73,28 @@ BEGIN
 
   -- 50 conversões won → ORC-*
   FOR i IN 1..50 LOOP
-    -- RN-24 (20261221050000): 'won' exige prova de aprovacao do cliente.
-    -- Nasce 'draft', a prova e anexada e so entao transiciona.
+    -- RN-24 (20261221050000): tg_quotes_guard_client_approval exige a prova de
+    -- aprovacao ANTES de qualquer transicao para won. Nascer em 'won' e sem
+    -- approval_evidence_id aborta o lote inteiro (APPROVAL_EVIDENCE_REQUIRED),
+    -- entao o orcamento nasce 'draft' e so entao e levado a 'won'.
     INSERT INTO public.quotes (client_name, title, total_value, subtotal, status, source, created_by)
     VALUES ('stress-won-' || i, 'stress-won-' || i, 100, 100, 'draft', 'manual', v_sp)
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 100, 100);
-    INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
-    VALUES (v_quote_id, 'fuxico', 'cliente@empresa.com.br');
-    UPDATE public.quotes SET status = 'won',
-           approval_evidence_id = (SELECT id FROM public.quote_client_approval_evidence
-                                    WHERE quote_id = v_quote_id ORDER BY created_at DESC LIMIT 1)
+    -- manual_upload exige o par arquivo+hash (CHECK quote_approval_evidence_arquivo_check)
+    -- e o arquivo mora na pasta do proprio orcamento (CHECK ..._path_check).
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, sender_name, received_at, storage_path, file_sha256,
+       file_name, mime_type)
+    VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
+            'Cliente Stress', now(), v_quote_id::text || '/aprovacao.eml', repeat('a', 64),
+            'aprovacao.eml', 'message/rfc822');
+    UPDATE public.quotes
+       SET status = 'won',
+           approval_evidence_id = (
+             SELECT id FROM public.quote_client_approval_evidence
+              WHERE quote_id = v_quote_id ORDER BY id DESC LIMIT 1)
      WHERE id = v_quote_id;
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;
@@ -98,11 +108,20 @@ BEGIN
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
     VALUES (v_quote_id, 'item', 1, 200, 200);
-    INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
-    VALUES (v_quote_id, 'fuxico', 'cliente@empresa.com.br');
-    UPDATE public.quotes SET status = 'approved',
-           approval_evidence_id = (SELECT id FROM public.quote_client_approval_evidence
-                                    WHERE quote_id = v_quote_id ORDER BY created_at DESC LIMIT 1)
+    -- RN-24: mesma exigencia de prova para a transicao draft -> approved.
+    -- manual_upload exige o par arquivo+hash (CHECK quote_approval_evidence_arquivo_check)
+    -- e o arquivo mora na pasta do proprio orcamento (CHECK ..._path_check).
+    INSERT INTO public.quote_client_approval_evidence
+      (quote_id, source, sender_email, sender_name, received_at, storage_path, file_sha256,
+       file_name, mime_type)
+    VALUES (v_quote_id, 'manual_upload', 'stress@cliente-corporativo.com.br',
+            'Cliente Stress', now(), v_quote_id::text || '/aprovacao.eml', repeat('a', 64),
+            'aprovacao.eml', 'message/rfc822');
+    UPDATE public.quotes
+       SET status = 'approved',
+           approval_evidence_id = (
+             SELECT id FROM public.quote_client_approval_evidence
+              WHERE quote_id = v_quote_id ORDER BY id DESC LIMIT 1)
      WHERE id = v_quote_id;
     PERFORM public.fn_convert_quote_to_sale(v_quote_id);
   END LOOP;

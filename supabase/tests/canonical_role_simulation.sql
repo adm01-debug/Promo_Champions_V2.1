@@ -191,7 +191,11 @@ $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+-- Com claims so de role, auth.uid() e auth.jwt() ->> 'email' ficam nulos e
+-- record_successful_login_attempt levanta not_authenticated abaixo.
+SELECT set_config('request.jwt.claims',
+  json_build_object('role','authenticated','email','simulation@example.invalid',
+                    'sub',gen_random_uuid())::text, true);
 
 DO $$
 BEGIN
