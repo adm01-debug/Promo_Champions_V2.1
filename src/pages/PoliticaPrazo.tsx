@@ -19,6 +19,7 @@ import {
   type PontualidadeResumo,
 } from '@/hooks/comercial/useComercialPoliticas';
 import { CalendarClock, Copy, Save, Rocket, Check, X } from 'lucide-react';
+import { HistoricoDaExcecao } from '@/components/comercial/HistoricoDaExcecao';
 import { toast } from 'sonner';
 
 const SITUACAO_LABEL: Record<string, string> = {
@@ -215,26 +216,29 @@ function FilaDeExcecoes() {
                 {x.decisao ?? 'pendente'}
               </p>
             </div>
-            {(x.decisao ?? 'pendente') === 'pendente' && (
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={decidir.isPending}
-                  onClick={() => decidir.mutate({ id: x.id, decisao: 'aprovada' })}
-                >
-                  <Check className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={decidir.isPending}
-                  onClick={() => decidir.mutate({ id: x.id, decisao: 'recusada' })}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
+            <div className="flex gap-1">
+              {(x.decisao ?? 'pendente') === 'pendente' && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={decidir.isPending}
+                    onClick={() => decidir.mutate({ id: x.id, decisao: 'aprovada' })}
+                  >
+                    <Check className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={decidir.isPending}
+                    onClick={() => decidir.mutate({ id: x.id, decisao: 'recusada' })}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </>
+              )}
+              <HistoricoDaExcecao excecaoId={x.id} rotuloDaExcecao={x.motivo} />
+            </div>
           </div>
         ))}
       </CardContent>
