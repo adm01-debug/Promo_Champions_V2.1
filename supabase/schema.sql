@@ -32669,7 +32669,6 @@ GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _
 GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO anon;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_mfa_status() TO authenticated;
