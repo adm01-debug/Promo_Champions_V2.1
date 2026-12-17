@@ -17,11 +17,28 @@ existem**; o que sobrou está separado por quem consegue resolver.
 
 ### Sobrou, e só o dono resolve (precisa criar credencial)
 
-1. **`BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET`** — **é o item nº 1
-   do sistema.** Sem eles o `bitrix24-sync` falha fechada a cada ~17 min
-   (`bitrix24-sync-hourly`, job 48 do `cron.job`), e o CRM **não recebe venda nova desde
-   06/10**. Molde pronto: `.github/workflows/provisionar-secret-*.yml` (dispatch manual
-   com confirmação `APLICAR`).
+1. ~~**`BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET`**~~ — **FORA DO
+   PLANEJAMENTO desde 17/12/2026.** O Bitrix24 sai do ecossistema e é trocado pelos outros
+   sistemas da Promo (decisão do dono, registrada em `docs/qa/06-ROTAS-FORA-DO-MENU.md:88`
+   e `docs/auditoria/auditoria-consolidada-2026-12-05/README.md:49`). Não há credencial a
+   criar. A saída já está executada na infraestrutura: a migration
+   `supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql` desagendou o
+   `bitrix24-sync-hourly` e tirou `bitrix24-sync` da allowlist de jobs internos, e
+   `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql` quebra se algum cron voltar a
+   chamá-lo — nenhum job com `bitrix` aparece entre os 68 agendados em
+   `inventario/estado/banco.json` (medido em 2026-12-07).
+   **No lugar dele, o item que fica aberto (novo nº 1):** duas entradas de dado que o
+   `bitrix24-sync` era o único a alimentar ficaram **sem dono declarado**, e nenhum
+   documento deste repositório nomeia qual sistema do ecossistema assume cada uma:
+   - **venda nova no CRM** — era a única edge function com `insert`/`upsert` em `sales`
+     vinda de fora (`supabase/functions/bitrix24-sync/index.ts`, 7 escritas);
+   - **`icp_data`** — era o único escritor automático (`index.ts:407` e `:460`), e três
+     telas vivas leem a tabela: `/icp`, `/portfolio` e `/clientes`. A edição manual em
+     `src/hooks/useICPData.ts:86` só atualiza linha existente, não cria.
+
+   Candidato já existente no repositório, a confirmar com o dono: a
+   `external-db-bridge` tem `icp_data` na allowlist (`index.ts:90`, `:112`) e escreve.
+
 2. **`BULK_EMAIL_FROM`** e **`ALERT_FROM_EMAIL`** — sem o remetente, o
    `send-transactional-email` responde `email_provider_not_configured` (503) e **nenhum
    e-mail do sistema sai**: cadência, alerta, churn, relatório agendado. A

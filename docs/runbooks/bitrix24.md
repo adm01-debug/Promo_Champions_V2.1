@@ -1,5 +1,11 @@
 # Runbook — Bitrix24 (bitrix24-oauth, bitrix24-sync)
 
+> **FORA DO ECOSSISTEMA desde 17/12/2026.** Por decisão do dono o Bitrix24 foi
+> trocado pelos outros sistemas da Promo. Este runbook fica como referência das
+> duas edge functions que continuam publicadas, **não como procedimento a
+> executar**: não reative o sync nem refaça o OAuth. Remover as functions é
+> decisão separada do dono (AGENTS.md §5.8).
+
 ## O que faz
 
 - `bitrix24-oauth`: fluxo OAuth — troca `code` por tokens e grava em

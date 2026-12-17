@@ -41,19 +41,19 @@
 
 Três sintomas diferentes, o mesmo primeiro passo: `SELECT jobid, jobname, schedule, active FROM cron.job ORDER BY jobname;`
 
-| Sintoma | Como confirmar | Ação |
-| --- | --- | --- |
-| **Cron falhando** | `SELECT jobname, status, return_message, start_time FROM cron.job_run_details WHERE status = 'failed' ORDER BY start_time DESC LIMIT 20;` | Procedimento completo em [runbooks/cron-failures.md](runbooks/cron-failures.md). Causa mais comum: secret `X-Cron-Secret` fora de sincronia com `_internal_secrets.coaching_cron_secret`. |
-| **Cron parado** (não existe mais ou `active = false`) | `SELECT jobname, active FROM cron.job WHERE active = false;` e comparação com a lista esperada: `SELECT jobname FROM cron.job ORDER BY 1;` | Reagendar pela migration dona do job — nunca por `cron.schedule` avulso no SQL editor, porque some no próximo ambiente. Os jobs operacionais nascem em `supabase/migrations/*_reconcile_operational_edge_crons.sql` e nas migrations de cada função. |
-| **Cron sem rodar há mais que o intervalo** | `SELECT jobname, MAX(start_time) AS ultimo FROM cron.job_run_details d JOIN cron.job j USING (jobid) GROUP BY 1 ORDER BY 2 NULLS FIRST;` — `NULL` ou muito antigo | Ver se o `net.http_post` chega na função: chamar a função à mão com o mesmo header e comparar. Se a chamada manual funciona, o problema é o agendamento; se não, é a função. |
+| Sintoma                                               | Como confirmar                                                                                                                                                    | Ação                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cron falhando**                                     | `SELECT jobname, status, return_message, start_time FROM cron.job_run_details WHERE status = 'failed' ORDER BY start_time DESC LIMIT 20;`                         | Procedimento completo em [runbooks/cron-failures.md](runbooks/cron-failures.md). Causa mais comum: secret `X-Cron-Secret` fora de sincronia com `_internal_secrets.coaching_cron_secret`.                                                            |
+| **Cron parado** (não existe mais ou `active = false`) | `SELECT jobname, active FROM cron.job WHERE active = false;` e comparação com a lista esperada: `SELECT jobname FROM cron.job ORDER BY 1;`                        | Reagendar pela migration dona do job — nunca por `cron.schedule` avulso no SQL editor, porque some no próximo ambiente. Os jobs operacionais nascem em `supabase/migrations/*_reconcile_operational_edge_crons.sql` e nas migrations de cada função. |
+| **Cron sem rodar há mais que o intervalo**            | `SELECT jobname, MAX(start_time) AS ultimo FROM cron.job_run_details d JOIN cron.job j USING (jobid) GROUP BY 1 ORDER BY 2 NULLS FIRST;` — `NULL` ou muito antigo | Ver se o `net.http_post` chega na função: chamar a função à mão com o mesmo header e comparar. Se a chamada manual funciona, o problema é o agendamento; se não, é a função.                                                                         |
 
 **Dead letter acumulando.** Cada fila tem a sua:
 
-| Fila | Como listar | Ação típica |
-| --- | --- | --- |
-| Webhook de saída | `SELECT webhook_id, event_type, attempts, error_message FROM webhook_deliveries WHERE success = false ORDER BY created_at DESC LIMIT 20;` | Conferir se o receptor voltou; reenviar a entrega. A partir da etapa 184 a fila se reenvia sozinha a cada 5 min e marca `retry_exhausted = true` quando desiste. |
-| Callback V4 | `SELECT * FROM v4_callback_dead_letters WHERE resolved_at IS NULL ORDER BY next_retry_at LIMIT 20;` | Ver [Callback V4](#callback-v4-promo-gifts-v4) abaixo. |
-| Outboxes (`webhook_outbox`, `sales_outbox`, `winloss_webhook_outbox`, `supply_outbox`, `credit_outbox`) | `SELECT count(*) FROM <outbox> WHERE processed_at IS NULL OR processed_at < now() - interval '1 hour';` | Outbox parada = worker não está rodando; ver o cron dono da outbox em `cron.job`. |
+| Fila                                                                                                    | Como listar                                                                                                                               | Ação típica                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Webhook de saída                                                                                        | `SELECT webhook_id, event_type, attempts, error_message FROM webhook_deliveries WHERE success = false ORDER BY created_at DESC LIMIT 20;` | Conferir se o receptor voltou; reenviar a entrega. A partir da etapa 184 a fila se reenvia sozinha a cada 5 min e marca `retry_exhausted = true` quando desiste. |
+| Callback V4                                                                                             | `SELECT * FROM v4_callback_dead_letters WHERE resolved_at IS NULL ORDER BY next_retry_at LIMIT 20;`                                       | Ver [Callback V4](#callback-v4-promo-gifts-v4) abaixo.                                                                                                           |
+| Outboxes (`webhook_outbox`, `sales_outbox`, `winloss_webhook_outbox`, `supply_outbox`, `credit_outbox`) | `SELECT count(*) FROM <outbox> WHERE processed_at IS NULL OR processed_at < now() - interval '1 hour';`                                   | Outbox parada = worker não está rodando; ver o cron dono da outbox em `cron.job`.                                                                                |
 
 **Quem recebe e quando escalar.** Falha de cron é `severity=critical`: o `cron-failure-alerter` grava notificação para os admins **e** escala para Slack (`SLACK_ALERT_WEBHOOK_URL`) e e-mail (`ALERT_ESCALATION_EMAIL` → `ADMIN_NOTIFICATION_EMAIL` → admins em `user_roles`). Job que falha sozinho e volta na execução seguinte não exige ação; job que falha **três execuções seguidas** ou cujo silêncio passa de 3× o intervalo chama o dono.
 
@@ -87,9 +87,11 @@ npm run build      # build de produção
 - `ALLOWED_ORIGINS` — allowlist de CORS de produção:
   `https://promochampions.com.br,https://promo-champions-v2-1.vercel.app` (2026-10-18: o domínio `championgifts.lovable.app` é legado).
   Sem ele o CORS cai no fallback `*` (só aceitável em dev).
-- `BITRIX24_STATE_SECRET` — chave HMAC do `state` OAuth do Bitrix24
-  (string aleatória ≥32 chars; `openssl rand -hex 32`). Sem ele,
-  authorize/callback do `bitrix24-oauth` falham.
+- ~~`BITRIX24_STATE_SECRET`~~ — **não é mais obrigatório desde 17/12/2026**: o
+  Bitrix24 saiu do ecossistema e é trocado pelos outros sistemas da Promo. A
+  `bitrix24-oauth` continua no projeto (remover é decisão do dono, AGENTS.md
+  §5.8) e sem o secret o authorize/callback falha — o que é o comportamento
+  desejado enquanto a integração estiver fora.
 - `coaching_cron_secret`, `anon_key`, `functions_base_url` em
   `public._internal_secrets` — usados pelos triggers/crons internos
   (`broadcast_sale_completed`, `trigger_campaign_health_alert`,
@@ -252,12 +254,12 @@ host e reprocesse a entrega pela própria tela. Liberar `*.cliente.com` também 
 Todo webhook de saída assinado (`dispatch-webhook`) envia três cabeçalhos quando o webhook
 tem `secret`:
 
-| Cabeçalho | Conteúdo | Uso |
-| --- | --- | --- |
-| `X-Webhook-Event` | tipo do evento | roteamento |
-| `X-Webhook-Timestamp` | epoch em segundos | janela de validade |
-| `X-Webhook-Signature` | HMAC-SHA256 **hex** do corpo bruto | formato antigo, mantido |
-| `X-Webhook-Signature-V2` | `t=<epoch>,v1=<hex>` do HMAC de `"<epoch>.<corpo bruto>"` | formato recomendado |
+| Cabeçalho                | Conteúdo                                                  | Uso                     |
+| ------------------------ | --------------------------------------------------------- | ----------------------- |
+| `X-Webhook-Event`        | tipo do evento                                            | roteamento              |
+| `X-Webhook-Timestamp`    | epoch em segundos                                         | janela de validade      |
+| `X-Webhook-Signature`    | HMAC-SHA256 **hex** do corpo bruto                        | formato antigo, mantido |
+| `X-Webhook-Signature-V2` | `t=<epoch>,v1=<hex>` do HMAC de `"<epoch>.<corpo bruto>"` | formato recomendado     |
 
 **Receptor novo (recomendado).** Recalcule `HMAC_SHA256(secret, timestamp + "." + corpo_cru)`,
 compare em tempo constante com `v1` e recuse `t` com mais de **5 minutos** de diferença —

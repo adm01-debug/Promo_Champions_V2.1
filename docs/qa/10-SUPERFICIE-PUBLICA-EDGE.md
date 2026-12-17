@@ -32,10 +32,10 @@ Repetida ao vivo, sem header de autorização, sobre as **30** funções que o
 função: `{"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` é o **gateway** barrando;
 qualquer outro corpo é a **função** executando e decidindo sozinha.
 
-| resposta | significado | quantidade |
-| -------- | ----------- | ---------- |
-| `405 Method not allowed` / `400` / `500` / `503` / `200` / `401 invalid_signature` | função executou → **aberta** | 29 |
-| `401 UNAUTHORIZED_NO_AUTH_HEADER` | gateway barrou | 1 (`secrets-health`, que é declarada fechada) |
+| resposta                                                                           | significado                  | quantidade                                    |
+| ---------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
+| `405 Method not allowed` / `400` / `500` / `503` / `200` / `401 invalid_signature` | função executou → **aberta** | 29                                            |
+| `401 UNAUTHORIZED_NO_AUTH_HEADER`                                                  | gateway barrou               | 1 (`secrets-health`, que é declarada fechada) |
 
 A conclusão de 07/12 ("21 declaradas abertas estão fechadas no gateway") **não se
 reproduz**: hoje as 29 declaradas abertas respondem de dentro da função. E o
@@ -83,8 +83,12 @@ o caso que gerou o falso positivo desta auditoria.
 
 `bitrix24-oauth`: o Bitrix24 saiu do ecossistema na UI (#931: menu, aba de
 conexões e rota), mas a função e o bloco `[functions.bitrix24-oauth]` seguem no
-repositório (`supabase/config.toml`). Se a integração não volta, remover a
-função fecha uma superfície pública sem dono; a decisão é do dono.
+repositório (`supabase/config.toml`). **A condição desta pendência deixou de ser
+hipótese: em 17/12/2026 o dono confirmou que a integração não volta — o Bitrix24
+é trocado pelos outros sistemas da Promo.** Logo, remover `bitrix24-oauth` e
+`bitrix24-sync` fecha uma superfície pública sem dono. Continua sendo decisão do
+dono porque é deleção de código e de superfície pública (AGENTS.md §5.8), mas já
+não depende de saber se a integração retorna.
 
 As cinco que respondem 400/500 falham na validação de payload ou de assinatura
 **depois** de passar pelo gateway — é o comportamento esperado para endpoint
