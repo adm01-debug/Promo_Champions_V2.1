@@ -7,7 +7,7 @@
     "itens_de_menu": 230,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1046,
+    "hooks_distintos": 1047,
     "problemas": 0
   },
   "urls": [
@@ -11572,11 +11572,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 42,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useAvaliarDescontoVendedor",
+          "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts"
         },
         {
           "nome": "useCadences",
@@ -17432,6 +17436,12 @@
       "arquivo": "src/hooks/useTeams.ts",
       "urls": [
         "/times"
+      ]
+    },
+    "useAvaliarDescontoVendedor": {
+      "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useBICloser": {
