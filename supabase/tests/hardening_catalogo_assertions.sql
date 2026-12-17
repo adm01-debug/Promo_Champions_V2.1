@@ -78,10 +78,11 @@ DECLARE
     'auto_pause_cadence_on_response'
   ];
   -- (4) executaveis por anon de proposito
+  -- `record_successful_login_attempt` NAO entra: ela exige auth.uid() (so roda
+  -- com sessao, depois do signIn) e desde 20260831130000 tem EXECUTE apenas
+  -- para authenticated/service_role. Cobra-la de anon acusava falso positivo.
   v_publicas text[] := ARRAY[
-    'get_login_lockout_status',
-    'record_failed_login_attempt',
-    'record_successful_login_attempt'
+    'record_failed_login_attempt'
   ];
   -- (6) idempotencia: sem estes unicos, webhook repetido duplica linha
   v_indices text[] := ARRAY[

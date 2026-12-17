@@ -32669,7 +32669,6 @@ GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _
 GRANT EXECUTE ON FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer, _limit integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO anon;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_mfa_status() TO authenticated;
@@ -37721,7 +37720,7 @@ COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
-COMMENT ON FUNCTION public.record_successful_login_attempt(p_user_agent text) IS 'Registra sucesso exclusivamente para o e-mail do JWT autenticado.';
+COMMENT ON FUNCTION public.record_successful_login_attempt(p_user_agent text) IS 'Registra sucesso exclusivamente para o e-mail do JWT autenticado. EXECUTE para authenticated restaurado em 20270107000000 (o harden de 20260831130000 revogou e nao devolveu; o front chama apos o signIn).';
 COMMENT ON FUNCTION public.refresh_cadence_advanced_stats() IS 'Recalcula click_rate e bookings_count por cadência e regrava o snapshot do dia.';
 COMMENT ON FUNCTION public.register_quote_client_approval(p_quote_id uuid, p_evidence_id uuid) IS 'RN-24: o vendedor do orçamento (ou a gestão) confirma que a prova é a aprovação do cliente; põe o orçamento em approved com canal email.';
 COMMENT ON FUNCTION public.register_voice_recording_consent(p_phone text, p_evidence text) IS 'Registra consentimento de gravação de voz (consent_records, purpose=voice_recording) para TODOS os clientes que o telefone resolve por canonical_phone_key — mesmo critério da has_phone_consent. Idempotente. Chamável por admin/gestor ou vendedor cadastrado; devolve clientes, novos e se o telefone já está consentido.';
