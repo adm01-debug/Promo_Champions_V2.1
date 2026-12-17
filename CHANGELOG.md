@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
+
+
+### Funcionalidades
+
+* **cadencias:** resgata versao imutavel, historico, regras de parada e arquivamento ([#1554](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1554)) ([a027778](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a027778204aba3bcd733979e01d1c5a0ca679707))
+* **cadencias:** versao, historico append-only e regras de parada ([#1504](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1504)) ([183d9c4](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/183d9c48b6da785170a5daca704de1d609ce021e))
+* **comercial:** alcada de desconto parametrizada com fila de aprovacao ([#1506](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1506)) ([#1541](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1541)) ([8220d5c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8220d5cf72702ce59de5855a718260f8d9953ee1))
+* **comissao:** provisao na formalizacao e comissao firme em 15 dias ([#1508](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1508)) ([#1543](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1543)) ([846ed08](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/846ed086058cac344a425b225bcc8314825054e4))
+* **crm:** admin enxerga evento de win/loss que saiu sem assinante ([#1576](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1576)) ([e7a8856](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e7a8856ce9d6cb4ddbc60919bb803754466daff5))
+* **crm:** calendário de feriados ganha tela e fecha a importação para vendedor ([#1586](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1586)) ([e7394e2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e7394e24356e514c7926703ea52b121a4ce76a24))
+* **crm:** detalhe do orçamento avisa se o desconto cabe na alçada do vendedor ([#1569](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1569)) ([38705e3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/38705e32789da8b53aacd422de434a97aee750d1))
+* **crm:** exceção comercial ganha porta de entrada no pedido e fila de frete ([#1578](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1578)) ([0611d50](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/0611d50d7c1ef284d9dcbed8fbcdeddd566d9584))
+* **crm:** fila de excecoes de prazo mostra quem decidiu e o que mudou ([#1575](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1575)) ([113dc4b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/113dc4b307e5ee2a42024d6d1882faa3ccb91e0d))
+* **frete:** política de frete ao cliente com versão imutável, motor de regras e simulador ([#1505](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1505)) ([78d51f0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/78d51f06a07fd0deca4ce1e78a57ec675db0576f))
+* **integracao:** receptor do barramento de eventos do ecossistema ([#1538](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1538)) ([bc26504](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bc2650463ec1fba66622153abda6a7074bec6f4a))
+* **integracoes:** recebe sinal "pode fechar" do Zapp e abre tarefa para o vendedor ([#1509](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1509)) ([7f21a3f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7f21a3fa170d01830585305f5d5224e2a0970060))
+* **pedidos:** item do pedido nasce completo com tecnica, cor e local do orcamento ([#1507](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1507)) ([#1542](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1542)) ([4e8c935](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4e8c935e3c536b2ae026c2ae08a687370f0cf345))
+
+
+### Correções
+
+* **admin:** reiniciar estatisticas de queries passa a avisar quando falha ([#1524](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1524)) ([26d2f4e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/26d2f4ec84a81f3b6135cdbd787010b6cce65982))
+* **alertas:** falta de RESEND_API_KEY alerta uma vez por execucao, nao a cada chamada ([#1526](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1526)) ([21c33fe](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/21c33fea0dee7ec94370af696b3fe4e233530243))
+* **ci:** schema.sql e types.ts acompanham a D080 e destravam o gate ([#1534](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1534)) ([a61219b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a61219b5674d04b2b3e180ac614ae9382db9ebb0))
+* **clientes:** cadastro importado passa a aparecer no CRM local ([#1530](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1530)) ([3a438fc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/3a438fca8b2b7887715eaa0aa04f858a49127892))
+* **db,auth,tests:** reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL ([#1580](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1580)) ([2feb019](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2feb01944e3f466e5a60082a0815421ff20c9292))
+* **db:** ALTER TYPE do coordenador_comercial depois da criacao do app_role ([#1539](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1539)) ([6a7925d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6a7925d9b30c52af240bf0c3ac511e657156e156))
+* **db:** auditoria e registro de integracao deixam de ser apagados por idade ([#1540](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1540)) ([75371ba](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/75371ba77b8b58b3c0bbed5483b3416c06bb78f1))
+* **db:** fecha a consulta anônima do lockout de login ([#1559](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1559)) ([be7e561](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/be7e56156a91e887410d0275d96b0c4f52f25fb9))
+* **db:** restaura GRANT de get_login_lockout_status para anon ([#1581](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1581)) ([93ad059](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/93ad059aceb87de0ef0b83e490d2b71c228c4250))
+* destrava o SQL Suites (snapshot de policies + assercao do lockout) ([#1585](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1585)) ([38b3290](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/38b3290f57ff85f063ec4497a6641571824bbd4f))
+* **edge:** receive-catalog-sync recusa estoque negativo e nunca grava negativo ([#1521](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1521)) ([eb7d7c2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/eb7d7c2a4ffddf88bfc5b4490ced9514615912fd))
+* **edge:** remove any do admin em decideCaller e torna o teste independente do runner ([#1536](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1536)) ([6ddf85b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6ddf85b3c18cca3716b79384abf565ab5e66b0ea))
+* **gate:** funcao publicada fechada nao e mais erro de superficie ([#1527](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1527)) ([5315861](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/53158617ecdf6d9526b9a395d5c63b573a8a2821))
+* **gate:** REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration ([#1528](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1528)) ([96b93a0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/96b93a00b800fe53bb126e320a65664704775aef))
+* **inventario:** regenera rotas.json apos as rotas novas da main ([#1544](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1544)) ([29b0c39](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/29b0c39b6f5ff160d14d0f418b57b68f0b1d324a))
+* limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto ([#1553](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1553)) ([61393be](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/61393bebbf509a76a04729c12b955cc8b9589148))
+* **pipeline:** mover em massa para Perdido exige motivo da perda ([#1522](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1522)) ([1ca6ce2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1ca6ce2dbe9748591430bb12f50d46bd8d3ec9c1))
+* **premiacao:** premio de rank_top passa a usar a regra do ranking da tela ([#1531](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1531)) ([64d6a43](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/64d6a4312e3816775a2f2c20b7b22b0bb7933278))
+* **quotes:** item invalido na cotacao do Gifts vira 400 em vez de derrubar a sincronizacao ([#1523](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1523)) ([918bb60](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/918bb608d073bdad30bc2216dfde08aa8f7db63f))
+* **schema:** schema.sql restaura numa base vazia (D075) ([#1532](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1532)) ([42cdab9](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/42cdab95c3afa833f3fb5749c80d6c3b50f58293))
+* **security:** allowlist de JWT anon fica restrita as 5 migrations historicas ([#1529](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1529)) ([6e87191](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6e8719114d076fcca7a43c3501d7a9daafb79d5d))
+* **ui:** telas de frete e prazo passam no lint e nos tipos da main ([#1537](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1537)) ([19bb0db](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/19bb0db5e6b7745096dd4b0f2344f321abe2acc3))
+* **v4-callback:** dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY ([#1533](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1533)) ([8ff51e6](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8ff51e6e985d62f5575ef715790714aa9346c8be))
+* **winloss:** cron diario de win/loss deixa de levar 401 e passa a rodar ([#1525](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1525)) ([6e34a06](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6e34a064f53ae0fe1ce540cbfff3be54fa1a4c65))
+
 ## [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 
