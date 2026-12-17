@@ -11577,11 +11577,15 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 42,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useAvaliarDescontoVendedor",
+          "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts"
         },
         {
           "nome": "useCadences",
@@ -17437,6 +17441,12 @@
       "arquivo": "src/hooks/useTeams.ts",
       "urls": [
         "/times"
+      ]
+    },
+    "useAvaliarDescontoVendedor": {
+      "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useBICloser": {

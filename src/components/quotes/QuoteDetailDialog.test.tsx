@@ -25,6 +25,20 @@ vi.mock('sonner', () => ({ toast: { error: (...a: unknown[]) => toastError(...a)
 // O exporter depende de jsPDF/DOM real; só o caminho "Gerar PDF" o usa.
 vi.mock('@/lib/quotePdfExporter', () => ({ generateQuotePDF: vi.fn() }));
 
+// A avaliação da alçada tem testes próprios; aqui só interessa SE o diálogo a
+// monta e com qual percentual, porque é esse número que o banco confere.
+const alcadaProps: Array<{ quoteId: string; percentual: number; ativo: boolean }> = [];
+vi.mock('./AvaliacaoDaAlcadaDoDesconto', () => ({
+  AvaliacaoDaAlcadaDoDesconto: (props: {
+    quoteId: string;
+    percentual: number;
+    ativo: boolean;
+  }) => {
+    alcadaProps.push(props);
+    return <p>avaliacao-da-alcada</p>;
+  },
+}));
+
 const baseQuote = {
   id: 'quote-1',
   sale_id: null,
@@ -151,5 +165,61 @@ describe('QuoteDetailDialog — botão PDF Original', () => {
       expect(toastError).toHaveBeenCalledWith('Sem acesso ao PDF desta cotação')
     );
     expect(openSpy).not.toHaveBeenCalled();
+  });
+});
+
+// O gatilho `quotes_trava_desconto_acima_da_alcada` (supabase/schema.sql:23982 e
+// :23986) decide por `quotes.discount_percent` e libera rascunho. O diálogo tem
+// de espelhar isso: avisar onde o banco avalia e calar onde ele não avalia.
+describe('QuoteDetailDialog — quando avalia a alçada do desconto', () => {
+  beforeEach(() => {
+    alcadaProps.length = 0;
+  });
+
+  function renderComQuote(extra: Partial<Quote>) {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <QuoteDetailDialog
+          quote={{ ...baseQuote, ...extra } as Quote}
+          open
+          onOpenChange={() => {}}
+        />
+      </QueryClientProvider>
+    );
+  }
+
+  it('não avalia quando só o valor do desconto está preenchido: o banco ignora esse caso', () => {
+    renderComQuote({
+      status: 'draft',
+      discount_amount: 150,
+      discount_percent: 0,
+      subtotal: 1000,
+    });
+    expect(screen.queryByText('avaliacao-da-alcada')).not.toBeInTheDocument();
+    expect(alcadaProps).toHaveLength(0);
+  });
+
+  it('avalia com o percentual da coluna mesmo sem valor de desconto (é o que o webhook grava)', () => {
+    renderComQuote({ status: 'draft', discount_amount: 0, discount_percent: 15 });
+    expect(screen.getByText('avaliacao-da-alcada')).toBeInTheDocument();
+    expect(alcadaProps[0]).toMatchObject({
+      quoteId: 'quote-1',
+      percentual: 15,
+      ativo: true,
+    });
+  });
+
+  it('não arredonda o percentual que manda ao banco', () => {
+    renderComQuote({ status: 'draft', discount_amount: 104, discount_percent: 10.4 });
+    expect(alcadaProps[0]?.percentual).toBe(10.4);
+  });
+
+  it('cala fora do rascunho, onde o orçamento já passou pela trava', () => {
+    renderComQuote({ status: 'sent', discount_amount: 150, discount_percent: 15 });
+    expect(screen.queryByText('avaliacao-da-alcada')).not.toBeInTheDocument();
+    expect(alcadaProps).toHaveLength(0);
   });
 });
