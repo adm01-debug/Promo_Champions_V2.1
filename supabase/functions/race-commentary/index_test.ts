@@ -16,15 +16,18 @@ Deno.test("race-commentary: OPTIONS CORS", async () => {
   assert(allowOrigin !== "*");
 });
 
-Deno.test("race-commentary: invalid leaderboard → 400", async () => {
+// QA-217 (fccaef3c82): a edge exige identidade ANTES de validar o payload, para
+// nao consumir credito de IA pago com requisicao anonima. So `apikey` (anon)
+// agora da 401 -- a validacao de payload acontece depois da autenticacao.
+Deno.test("race-commentary: sem identidade → 401 (QA-217)", async () => {
   const r = await fetch(URL_FN, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: ANON_KEY },
     body: JSON.stringify({ leaderboard: "not-an-array" }),
   });
   const body = await r.json();
-  assertEquals(r.status, 400);
-  assert(body.error);
+  assertEquals(r.status, 401);
+  assertEquals(body.error, "unauthorized");
 });
 
 Deno.test("race-commentary: empty leaderboard returns 200 (with commentary or skipped flag)", async () => {
@@ -39,6 +42,7 @@ Deno.test("race-commentary: empty leaderboard returns 200 (with commentary or sk
     }),
   });
   await r.text();
-  // 200 (commentary or skipped:no_api_key), 429 (rate), 402 (credits), 500 (gateway error)
-  assert([200, 402, 429, 500].includes(r.status), `unexpected status ${r.status}`);
+  // QA-217: requisicao anonima e barrada com 401 antes de chegar ao gateway.
+  // 401 sem identidade (esperado aqui); 200/402/429/500 so com usuario autenticado.
+  assert([200, 401, 402, 429, 500].includes(r.status), `unexpected status ${r.status}`);
 });
