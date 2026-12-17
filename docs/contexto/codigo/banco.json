@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 922,
+ "migrations": 923,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -9168,11 +9168,11 @@
    ],
    "fks": [],
    "criada_em": "20261230140000_prazo_dias_uteis_e_pontualidade.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "call_coaching_scorecards": {
    "colunas": {
@@ -54335,6 +54335,11 @@
   },
   {
    "nome": "calculate_deal_risk_score",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "calendario_feriado_importar",
    "definida": true,
    "usada_em": 1
   },

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `38b3290f57` · branch `main` · 2026-12-17 14:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e7394e2435` · branch `main` · 2026-12-17 14:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -974,6 +974,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `calculate_deal_risk_score` | not_authenticated | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | sale_not_found | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | not_authorized | `supabase/schema.sql` |
+| `calendario_feriado_importar` | FORBIDDEN: importar feriado exige papel admin ou gestor | `supabase/schema.sql` |
 | `capture_salesperson_telemetry` | Sem permissão para capturar telemetria | `supabase/schema.sql` |
 | `check_2fa_failed_attempts` | forbidden | `supabase/schema.sql` |
 | `claim_daily_challenge_reward` | Autenticação obrigatória para resgatar recompensa | `supabase/schema.sql` |
@@ -2259,6 +2260,7 @@ _nenhum item encontrado_
 | `evento` | type=date | `src/pages/PoliticaPrazo.tsx` |
 | `password` | type=password | `src/pages/ResetPassword.tsx` |
 | `confirm-password` | type=password | `src/pages/ResetPassword.tsx` |
+| `feriado-data` | type=date | `src/pages/admin/AdminCalendarioFeriadosPage.tsx` |
 | `ranking-api-token` | type=password | `src/pages/admin/AdminRankingApiPlaygroundPage.tsx` |
 | `esc-qtd` | type=number, min=1, step=1, min | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
 | `esc-desc` | type=number, min=0, max=100, step=0.5 | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
@@ -3657,6 +3659,8 @@ _nenhum item encontrado_
 | `MIN_EMPRESAS_SETOR` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `JANELA_DIAS` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `MIN_EMPRESAS_SETOR` | `3` | `src/hooks/bi/useIndustryTrends.ts` |
+| `ORIGEM_NACIONAL` | `'calendario_base'` | `src/hooks/calendario/useCalendarioFeriados.ts` |
+| `ORIGEM_MANUAL` | `'gestao_comercial'` | `src/hooks/calendario/useCalendarioFeriados.ts` |
 | `CALL_RECORDINGS_PAGE_SIZE` | `50` | `src/hooks/conversational/useCallRecordings.ts` |
 | `LIGACOES_RECENTES` | `5` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `MAX_INSIGHTS` | `12` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
@@ -3765,6 +3769,7 @@ _nenhum item encontrado_
 | `PAGE_SIZE` | `10` | `src/pages/MinhasPremiacoes.tsx` |
 | `ROTATION_MS` | `30` | `src/pages/RaceArenaTV.tsx` |
 | `DIA` | `24` | `src/pages/objecoesCriticas.ts` |
+| `NACIONAL` | `'__nacional__'` | `src/pages/admin/AdminCalendarioFeriadosPage.tsx` |
 | `GLOBAL` | `'__global__'` | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
 | `PADRAO_DO_DONO` | `10` | `src/pages/admin/AlcadaDesconto.tsx` |
 | `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
@@ -3855,10 +3860,7 @@ _nenhum item encontrado_
 | `MAX_MULTICHANNEL_STATUS_BODY_BYTES` | `256` | `supabase/functions/multichannel-status-webhook/index.ts` |
 | `MAX_LIMIT` | `10` | `supabase/functions/next-best-action/index.ts` |
 | `MAX_QUESTION_LENGTH` | `1000` | `supabase/functions/nlq-query/index.ts` |
-| `MAX_ATTEMPTS` | `5` | `supabase/functions/notify-v4-quote-status/index.ts` |
-| `BASE_BACKOFF_MS` | `30` | `supabase/functions/notify-v4-quote-status/index.ts` |
-| `HTTP_TIMEOUT_MS` | `8000` | `supabase/functions/notify-v4-quote-status/index.ts` |
-| … +90 linhas — lista completa em `context.json` | | |
+| … +93 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4274,6 +4276,8 @@ _nenhum item encontrado_
 | 1000 | `src/hooks/cadences/useCadenceAbAssignments.ts` |
 | 200 | `src/hooks/cadences/useCadenceAbAssignments.ts` |
 | 100 | `src/hooks/cadences/useCadenceVersions.ts` |
+| 500 | `src/hooks/calendario/useCalendarioFeriados.ts` |
+| 5000 | `src/hooks/calendario/useCalendarioFeriados.ts` |
 | 500 | `src/hooks/coaching/useCoachingOpportunities.ts` |
 | 100 | `src/hooks/coaching/useCoachingSessions.ts` |
 | 1000 | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
@@ -4468,9 +4472,7 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/helpdesk-sync/index.ts` |
 | 1 | `supabase/functions/helpdesk-sync/vinculo.ts` |
 | 1 | `supabase/functions/inbound-email-webhook/index.ts` |
-| 2 | `supabase/functions/inbound-email-webhook/index.ts` |
-| 2000 | `supabase/functions/lead-scoring/index.ts` |
-| … +89 linhas — lista completa em `context.json` | |
+| … +91 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4776,7 +4778,7 @@ _nenhum item encontrado_
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
 | Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
 | País não encontrado | `src/components/security/GeoBlockingManager.tsx` |
-| … +909 linhas — lista completa em `context.json` | |
+| … +914 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4893,7 +4895,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4432 testes em 593 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4445 testes em 595 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5131,6 +5133,7 @@ _nenhum item encontrado_
 | `src/lib/winloss/severityFromScore.test.ts` | 7 | severityFromScore · classifica critical em score >= 80 · classifica high entre 65 e 79 · classifica medium entre 50 e 64 … |
 | `src/pages/AccountBasedSelling.test.tsx` | 7 | AccountBasedSelling — editar/excluir conta · vendedor (dono) vê Editar mas não vê Excluir · dono edita a conta: envia id e campos do formulário · admin/gestor vê Excluir, com aviso da cascata, e confirma a exclusão … |
 | `src/pages/RaceSpectator.test.tsx` | 7 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela · RaceSpectator — diz o que esta acontecendo (etapa 114) · sem sessao, pista vazia NAO afirma que nao ha piloto … |
+| `src/pages/admin/AdminCalendarioFeriadosPage.test.tsx` | 7 | AdminCalendarioFeriadosPage · lista os feriados do ano separando nacional de UF · avisa quando o ano não tem feriado cadastrado · importa os 13 feriados nacionais pela RPC com a origem do calendário base … |
 | `src/pages/admin/AdminCoachingConfigPage.test.tsx` | 7 | AdminCoachingConfigPage · mostra os pesos configurados e libera salvar quando somam 100 · bloqueia salvar quando a soma não fecha 100 · estado vazio dos pesos explica o que fazer … |
 | `src/pages/admin/AdminExperimentosPage.test.tsx` | 7 | AdminExperimentosPage · lista experimentos com variantes e pesos · estado vazio · estado de erro com nova tentativa … |
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
@@ -5175,6 +5178,7 @@ _nenhum item encontrado_
 | `src/lib/xpLevels.test.ts` | 6 | 228 - porta unica de nivel · limiares sao os do app_config (0, 100, 250, 500, ..., 75000) · hook e lib/gamification concordam no mesmo XP · titulos seguem app_config, nao a tabela antiga … |
 | `src/lib/xpLevelsUnificado.test.ts` | 6 | etapa 228: uma unica tabela de nivel · lib/gamification deriva os limites dos thresholds vivos · o nivel e o mesmo nas duas calculadoras, para todo XP da amostra · o titulo e o mesmo nas duas fontes, para todos os niveis … |
 | `src/lib/a11y/clicavel.test.tsx` | 6 | propsClicavel · expõe o elemento como botão alcançável por teclado · Enter ativa · Espaço ativa e não rola a página … |
+| `src/lib/calendario/feriadosNacionais.test.ts` | 6 | feriadosNacionaisDoAno · reproduz exatamente o seed do banco para %i · entrega 13 feriados ordenados por data em anos ainda não semeados · recusa ano fora da faixa suportada … |
 | `src/lib/supabase/chunkedIn.test.ts` | 6 | chunkedIn · short-circuits on empty array · splits into chunks of chunkSize and concatenates data · preserves order in sequential mode … |
 | `src/pages/EmbeddedReportByTokenPage.test.tsx` | 6 | EmbeddedReportByTokenPage · mostra o motivo quando o token é inválido/expirado · erro da RPC aparece · renderiza o relatório quando o link é válido … |
 | `src/pages/admin/AdminCreditAnalysisPage.test.tsx` | 6 | AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761) · lista pedido aguardando crédito com cliente, CNPJ e valor · sinaliza como  · conta solicitações entregues e falhas no cabeçalho … |
@@ -5195,9 +5199,7 @@ _nenhum item encontrado_
 | `src/components/cadences/CadenceMetricsPanel.test.tsx` | 5 | CadenceMetricsPanel · mostra cliques e agendados do snapshot de cadence_advanced_stats · sem snapshot mostra traço, não um 0% inventado · gestor atualiza cliques e agendados; vendedor não vê o botão … |
 | `src/components/cadences/ContactRulesDialog.test.tsx` | 5 | ContactRulesDialog · cria a linha via upsert quando o vendedor ainda não tem preferências · preserva chaves gravadas por outra tela ao salvar · mostra erro e não confirma quando o banco recusa a gravação … |
 | `src/components/clients/Client360HealthNbaSection.test.tsx` | 5 | Client360HealthNbaSection · não exibe confiança fixa inventada · não rotula a regra estática como IA · Agendar follow-up cria tarefa real para o cliente … |
-| `src/components/clients/ClientLeadScoreCard.test.tsx` | 5 | ClientLeadScoreCard · mostra o score e recalcula pelo RPC update_lead_score · cliente sem cadastro não oferece recalcular · mostra o erro da consulta … |
-| `src/components/competitive/RegistrarAvancoMetaDialog.test.tsx` | 5 | RegistrarAvancoMetaDialog · abre com avanço 1 e mostra o progresso previsto · recusa avanço acima de 100 · recusa zero … |
-| … +293 linhas — lista completa em `context.json` | | |
+| … +295 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5707,6 +5709,8 @@ _nenhum item encontrado_
 | * De onde o passo conta: do envio do orçamento ou do vencimento da proposta. */ | `src/hooks/cadences/useCadenceQueries.ts` |
 | tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas. | `src/hooks/cadences/useCadenceReport.ts` |
 | Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
+| `prazo_politica_avaliar` e `pedido_prazo_registrar` — ou seja, todo prazo em dias | `src/hooks/calendario/useCalendarioFeriados.ts` |
+| calendário está vazio (prazo em dias úteis passa a contar feriado como dia útil). | `src/hooks/calendario/useCalendarioFeriados.ts` |
 | * Alcada de desconto (TAREFA do coordenador 14/12/2026). | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui. | `src/hooks/comercial/useAlcadaDesconto.ts` |
@@ -5790,6 +5794,4 @@ _nenhum item encontrado_
 | NÃO grava mais no DB na entrada; apenas registra estado em memória. | `src/lib/analytics.ts` |
 | * Soma apenas grandezas em reais, ignorando percentuais legados. */ | `src/lib/awardTotals.ts` |
 | O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo | `src/lib/cadenciaHorasUteis.ts` |
-| * Sem prioridade vale Média (mesma regra do BizProc 4852). */ | `src/lib/cadenciaHorasUteis.ts` |
-| * Passo preso ao vencimento da proposta (revisao 2026-12-14). */ | `src/lib/cadenciaHorasUteis.ts` |
-| … +544 linhas — lista completa em `context.json` | |
+| … +550 linhas — lista completa em `context.json` | |

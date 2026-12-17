@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "38b3290f57ff85f063ec4497a6641571824bbd4f",
+  "sha": "e7394e24356e514c7926703ea52b121a4ce76a24",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 14:03 UTC",
-  "files_total": 4791,
-  "code_files": 4365,
-  "code_lines": 619158
+  "generated_at": "2026-12-17 14:17 UTC",
+  "files_total": 4797,
+  "code_files": 4371,
+  "code_lines": 620158
  },
  "version": "1.3.2",
- "facts_hash": "d05e01f3221404b5",
+ "facts_hash": "0b4972d6dba514e8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,9 +447,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1737,
-   ".ts": 1564,
-   ".sql": 965,
+   ".tsx": 1739,
+   ".ts": 1567,
+   ".sql": 966,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -58185,8 +58185,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
-    "raises": [],
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = …",
+    "raises": [
+     "FORBIDDEN: importar feriado exige papel admin ou gestor"
+    ],
     "tables": [
      "SET",
      "calendario_feriado",
@@ -75412,6 +75414,7 @@
    "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
    "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
+   "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -87725,6 +87728,38 @@
     "objkind": "function",
     "roles": "anon, authenticated, service_role",
     "src": "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
    },
    {
     "kind": "grant",
@@ -102871,6 +102906,11 @@
    {
     "function": "calculate_deal_risk_score",
     "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "calendario_feriado_importar",
+    "msg": "FORBIDDEN: importar feriado exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -118444,6 +118484,13 @@
     "file": "src/routes/AppRoutes.tsx"
    },
    {
+    "path": "/admin/calendario-feriados",
+    "component": "Manager",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
     "path": "/admin/coaching-config",
     "component": "Admin",
     "guard": "",
@@ -120945,6 +120992,26 @@
    {
     "name": "useDeleteAgendaEvent",
     "file": "src/hooks/calendar/useAgendaEvents.ts"
+   },
+   {
+    "name": "useFeriadosDoAno",
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts"
+   },
+   {
+    "name": "useCoberturaDoCalendario",
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts"
+   },
+   {
+    "name": "useSalvarFeriado",
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts"
+   },
+   {
+    "name": "useExcluirFeriado",
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts"
+   },
+   {
+    "name": "useImportarFeriadosNacionais",
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts"
    },
    {
     "name": "useCoachingScorecardConfig",
@@ -125065,7 +125132,7 @@
   {
    "module": "src/components",
    "files": 1542,
-   "lines": 233411,
+   "lines": 233412,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125409,8 +125476,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 751,
-   "lines": 89068,
+   "files": 752,
+   "lines": 89229,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -125450,6 +125517,7 @@
     "cadence_tasks",
     "cadence_versions",
     "cadences",
+    "calendario_feriado",
     "call_coaching_scorecards",
     "call_conversation_metrics",
     "call_critical_moments",
@@ -125965,8 +126033,8 @@
   },
   {
    "module": "src/lib",
-   "files": 158,
-   "lines": 16925,
+   "files": 160,
+   "lines": 17113,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126135,13 +126203,13 @@
     "src/lib/bi/industryRecommendations.ts",
     "src/lib/bi/markupOverviewHelpers.test.ts",
     "src/lib/bi/markupOverviewHelpers.ts",
-    "src/lib/customerSuccess/saudeDoClienteV2.test.ts"
+    "src/lib/calendario/feriadosNacionais.test.ts"
    ]
   },
   {
    "module": "src/pages",
-   "files": 239,
-   "lines": 56143,
+   "files": 241,
+   "lines": 56718,
    "tables": [
     "achievements",
     "activities",
@@ -126342,7 +126410,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2142,
+   "lines": 2155,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -126938,8 +127006,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 922,
-   "lines": 86307,
+   "files": 923,
+   "lines": 86369,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127855,6 +127923,20 @@
     "update": [
      "src/hooks/cadences/useCadenceMutations.ts",
      "src/hooks/cadences/useCadenceVersions.ts"
+    ]
+   },
+   "calendario_feriado": {
+    "select": [
+     "src/hooks/calendario/useCalendarioFeriados.ts"
+    ],
+    "update": [
+     "src/hooks/calendario/useCalendarioFeriados.ts"
+    ],
+    "insert": [
+     "src/hooks/calendario/useCalendarioFeriados.ts"
+    ],
+    "delete": [
+     "src/hooks/calendario/useCalendarioFeriados.ts"
     ]
    },
    "call_coaching_scorecards": {
@@ -132641,6 +132723,10 @@
    "cadences": [
     "id"
    ],
+   "calendario_feriado": [
+    "data",
+    "id"
+   ],
    "call_coaching_scorecards": [
     "calculated_at",
     "moments_score",
@@ -136038,6 +136124,9 @@
    "calculate_deal_risk_score": [
     "src/hooks/deal-workspace/useDealRiskSignals.ts"
    ],
+   "calendario_feriado_importar": [
+    "src/hooks/calendario/useCalendarioFeriados.ts"
+   ],
    "check_2fa_failed_attempts": [
     "src/hooks/security/useLegacy2FA.ts"
    ],
@@ -137902,7 +137991,6 @@
    "approval_decisions",
    "audit_log",
    "buying_signals",
-   "calendario_feriado",
    "call_tracking",
    "comercial_alcada_desconto_historico",
    "consent_records",
@@ -138724,6 +138812,11 @@
     "file": "src/pages/ResetPassword.tsx",
     "field": "confirm-password",
     "rules": "type=password"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+    "field": "feriado-data",
+    "rules": "type=date"
    },
    {
     "file": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
@@ -142727,6 +142820,18 @@
     "msg": "Vendedor não identificado"
    },
    {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "msg": "Não foi possível importar os feriados${mensagemDeErro(e)}"
+   },
+   {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "msg": "Não foi possível remover o feriado${mensagemDeErro(e)}"
+   },
+   {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "msg": "Não foi possível salvar o feriado${mensagemDeErro(e)}"
+   },
+   {
     "file": "src/hooks/coaching/useCoachingOpportunities.ts",
     "msg": "Falha na análise: ${e.message}"
    },
@@ -143539,6 +143644,10 @@
     "msg": "Sem dados para exportar"
    },
    {
+    "file": "src/lib/calendario/feriadosNacionais.ts",
+    "msg": "ano fora da faixa suportada: ${ano}"
+   },
+   {
     "file": "src/lib/reports/salesReportPdf.ts",
     "msg": "Erro ao gerar relatório PDF"
    },
@@ -143761,6 +143870,10 @@
    {
     "file": "src/pages/WebhooksPage.tsx",
     "msg": "Preencha nome, URL e selecione ao menos um evento"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+    "msg": " className="
    },
    {
     "file": "src/pages/admin/AdminComercial.tsx",
@@ -146475,6 +146588,14 @@
     "text": "Usa contagem exata (head) para não truncar no limite de linhas do PostgREST."
    },
    {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "text": "`prazo_politica_avaliar` e `pedido_prazo_registrar` — ou seja, todo prazo em dias"
+   },
+   {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "text": "calendário está vazio (prazo em dias úteis passa a contar feriado como dia útil)."
+   },
+   {
     "file": "src/hooks/comercial/useAlcadaDesconto.ts",
     "text": "* Alcada de desconto (TAREFA do coordenador 14/12/2026)."
    },
@@ -146883,6 +147004,10 @@
     "text": "* Limite de markup considerado crítico (espelha classifyMarkup). */"
    },
    {
+    "file": "src/lib/calendario/feriadosNacionais.ts",
+    "text": "feriado cadastrado conta feriado como dia útil e encurta todo prazo."
+   },
+   {
     "file": "src/lib/log/logger.ts",
     "text": "// Único ponto de saída para logs de aplicação (a regra eslint `no-console`"
    },
@@ -147229,6 +147354,18 @@
    {
     "file": "src/pages/winLossInsights.ts",
     "text": "* `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+    "text": "`prazo_politica_avaliar` e `pedido_prazo_registrar` consultam para contar prazo em"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+    "text": "contado como dia útil e prazo prometido mais curto do que a fábrica consegue."
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+    "text": "* Formata `AAAA-MM-DD` em UTC: a coluna é `date` e não pode escorregar de fuso. */"
    },
    {
     "file": "src/pages/admin/AdminRegrasDePrecoPage.tsx",
@@ -171065,6 +171202,16 @@
     "value": "3"
    },
    {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "name": "ORIGEM_NACIONAL",
+    "value": "'calendario_base'"
+   },
+   {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "name": "ORIGEM_MANUAL",
+    "value": "'gestao_comercial'"
+   },
+   {
     "file": "src/hooks/conversational/useCallRecordings.ts",
     "name": "CALL_RECORDINGS_PAGE_SIZE",
     "value": "50"
@@ -171603,6 +171750,11 @@
     "file": "src/pages/objecoesCriticas.ts",
     "name": "DIA",
     "value": "24"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+    "name": "NACIONAL",
+    "value": "'__nacional__'"
    },
    {
     "file": "src/pages/admin/AdminRegrasDePrecoPage.tsx",
@@ -203619,6 +203771,30 @@
     "name": "média nula vira travessão"
    },
    {
+    "file": "src/lib/calendario/feriadosNacionais.test.ts",
+    "name": "feriadosNacionaisDoAno"
+   },
+   {
+    "file": "src/lib/calendario/feriadosNacionais.test.ts",
+    "name": "reproduz exatamente o seed do banco para %i"
+   },
+   {
+    "file": "src/lib/calendario/feriadosNacionais.test.ts",
+    "name": "entrega 13 feriados ordenados por data em anos ainda não semeados"
+   },
+   {
+    "file": "src/lib/calendario/feriadosNacionais.test.ts",
+    "name": "recusa ano fora da faixa suportada"
+   },
+   {
+    "file": "src/lib/calendario/feriadosNacionais.test.ts",
+    "name": "domingoDePascoa"
+   },
+   {
+    "file": "src/lib/calendario/feriadosNacionais.test.ts",
+    "name": "calcula a Páscoa de %i"
+   },
+   {
     "file": "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
     "name": "faixaDeSaude"
    },
@@ -206129,6 +206305,34 @@
    {
     "file": "src/pages/admin/AdminApostasPage.test.tsx",
     "name": "mostra as apostas e liquida depois da confirmação"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "AdminCalendarioFeriadosPage"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "lista os feriados do ano separando nacional de UF"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "avisa quando o ano não tem feriado cadastrado"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "importa os 13 feriados nacionais pela RPC com a origem do calendário base"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "cadastra feriado avulso com a origem de gestão"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "remove o feriado selecionado"
+   },
+   {
+    "file": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+    "name": "mostra erro com opção de tentar de novo quando a consulta falha"
    },
    {
     "file": "src/pages/admin/AdminCoachingConfigPage.test.tsx",
@@ -233031,8 +233235,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
-    "raises": [],
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = …",
+    "raises": [
+     "FORBIDDEN: importar feriado exige papel admin ou gestor"
+    ],
     "tables": [
      "SET",
      "calendario_feriado",
@@ -234223,6 +234429,11 @@
    {
     "function": "calculate_deal_risk_score",
     "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "calendario_feriado_importar",
+    "msg": "FORBIDDEN: importar feriado exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -236084,6 +236295,14 @@
    {
     "file": "src/hooks/cadences/useCadenceVersions.ts",
     "limit": "100"
+   },
+   {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "limit": "500"
+   },
+   {
+    "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+    "limit": "5000"
    },
    {
     "file": "src/hooks/coaching/useCoachingOpportunities.ts",
@@ -248157,6 +248376,7 @@
    "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
    "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
+   "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -260517,6 +260737,38 @@
     "objkind": "function",
     "roles": "anon, authenticated, service_role",
     "src": "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "calendario_feriado",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
    },
    {
     "kind": "grant",
@@ -294856,7 +295108,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 514,
+   "lines": 515,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -317934,6 +318186,84 @@
     "useDeleteAgendaEvent"
    ]
   },
+  "src/hooks/calendario/useCalendarioFeriados.ts": {
+   "path": "src/hooks/calendario/useCalendarioFeriados.ts",
+   "lines": 161,
+   "exports": [
+    "type FeriadoRow",
+    "const ORIGEM_NACIONAL",
+    "const ORIGEM_MANUAL",
+    "const FERIADOS_KEYS",
+    "function useFeriadosDoAno",
+    "function useCoberturaDoCalendario",
+    "interface FeriadoInput",
+    "function useSalvarFeriado",
+    "function useExcluirFeriado",
+    "function useImportarFeriadosNacionais"
+   ],
+   "tables": [
+    {
+     "table": "calendario_feriado",
+     "op": "select"
+    },
+    {
+     "table": "calendario_feriado",
+     "op": "select"
+    },
+    {
+     "table": "calendario_feriado",
+     "op": "update"
+    },
+    {
+     "table": "calendario_feriado",
+     "op": "insert"
+    },
+    {
+     "table": "calendario_feriado",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "calendario_feriado": [
+     "data",
+     "id"
+    ]
+   },
+   "rpc": [
+    "calendario_feriado_importar"
+   ],
+   "errors": [
+    "Não foi possível importar os feriados${mensagemDeErro(e)}",
+    "Não foi possível remover o feriado${mensagemDeErro(e)}",
+    "Não foi possível salvar o feriado${mensagemDeErro(e)}"
+   ],
+   "params": [
+    {
+     "name": "ORIGEM_NACIONAL",
+     "value": "'calendario_base'"
+    },
+    {
+     "name": "ORIGEM_MANUAL",
+     "value": "'gestao_comercial'"
+    }
+   ],
+   "rule_comments": [
+    "`prazo_politica_avaliar` e `pedido_prazo_registrar` — ou seja, todo prazo em dias",
+    "calendário está vazio (prazo em dias úteis passa a contar feriado como dia útil)."
+   ],
+   "doc": "Camada de dados do calendário de feriados (`calendario_feriado`). A tabela alimenta `eh_dia_util`, `dias_uteis_somar/subtrair/entre`, `prazo_politica_avaliar` e `pedido_prazo_registrar` — ou seja, todo prazo em dias úteis e a pontualidade do pedido. Até esta entrega nenhuma tela lia ou escrevia nela …",
+   "hooks": [
+    "useFeriadosDoAno",
+    "useCoberturaDoCalendario",
+    "useSalvarFeriado",
+    "useExcluirFeriado",
+    "useImportarFeriadosNacionais"
+   ],
+   "pagination": [
+    "500",
+    "5000"
+   ]
+  },
   "src/hooks/coaching/useCoachingConfig.ts": {
    "path": "src/hooks/coaching/useCoachingConfig.ts",
    "lines": 218,
@@ -334073,6 +334403,38 @@
     "* Limite de markup considerado crítico (espelha classifyMarkup). */"
    ]
   },
+  "src/lib/calendario/feriadosNacionais.test.ts": {
+   "path": "src/lib/calendario/feriadosNacionais.test.ts",
+   "lines": 95,
+   "is_test": true,
+   "errors": [
+    "SEED sem o ano ${ano}"
+   ],
+   "tests": [
+    "feriadosNacionaisDoAno",
+    "reproduz exatamente o seed do banco para %i",
+    "entrega 13 feriados ordenados por data em anos ainda não semeados",
+    "recusa ano fora da faixa suportada",
+    "domingoDePascoa",
+    "calcula a Páscoa de %i"
+   ]
+  },
+  "src/lib/calendario/feriadosNacionais.ts": {
+   "path": "src/lib/calendario/feriadosNacionais.ts",
+   "lines": 93,
+   "exports": [
+    "interface FeriadoNacional",
+    "function domingoDePascoa",
+    "function feriadosNacionaisDoAno"
+   ],
+   "errors": [
+    "ano fora da faixa suportada: ${ano}"
+   ],
+   "rule_comments": [
+    "feriado cadastrado conta feriado como dia útil e encurta todo prazo."
+   ],
+   "doc": "Feriados nacionais brasileiros de um ano, no mesmo vocabulário que a migration `20261230140000_prazo_dias_uteis_e_pontualidade.sql` usou para semear `calendario_feriado` (2025–2027). Existe porque o calendário semeado acaba em 2027 e `eh_dia_util`, `dias_uteis_somar/subtrair/entre` e `prazo_politica …"
+  },
   "src/lib/customerSuccess/saudeDoClienteV2.test.ts": {
    "path": "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
    "lines": 50,
@@ -340189,6 +340551,51 @@
    ],
    "doc": "AdminApostasPage — apostas de performance e liquidação. Lista as apostas da equipe e permite ao admin liquidar as que bateram a meta (XP = aposta × multiplicador) ou venceram sem bater (perde a aposta de XP)."
   },
+  "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx": {
+   "path": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+   "lines": 188,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(within(alerta).getByText(String(ANO))).toBeInTheDocument();\n  });\n\n  it(",
+    "nenhuma RPC foi chamada"
+   ],
+   "tests": [
+    "AdminCalendarioFeriadosPage",
+    "lista os feriados do ano separando nacional de UF",
+    "avisa quando o ano não tem feriado cadastrado",
+    "importa os 13 feriados nacionais pela RPC com a origem do calendário base",
+    "cadastra feriado avulso com a origem de gestão",
+    "remove o feriado selecionado",
+    "mostra erro com opção de tentar de novo quando a consulta falha"
+   ]
+  },
+  "src/pages/admin/AdminCalendarioFeriadosPage.tsx": {
+   "path": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+   "lines": 387,
+   "exports": [
+    "function AdminCalendarioFeriadosPage"
+   ],
+   "errors": [
+    " className="
+   ],
+   "html_constraints": [
+    {
+     "field": "feriado-data",
+     "rules": "type=date"
+    }
+   ],
+   "params": [
+    {
+     "name": "NACIONAL",
+     "value": "'__nacional__'"
+    }
+   ],
+   "rule_comments": [
+    "`prazo_politica_avaliar` e `pedido_prazo_registrar` consultam para contar prazo em",
+    "contado como dia útil e prazo prometido mais curto do que a fábrica consegue.",
+    "* Formata `AAAA-MM-DD` em UTC: a coluna é `date` e não pode escorregar de fuso. */"
+   ]
+  },
   "src/pages/admin/AdminCoachingConfigPage.test.tsx": {
    "path": "src/pages/admin/AdminCoachingConfigPage.test.tsx",
    "lines": 153,
@@ -340841,7 +341248,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1307,
+   "lines": 1316,
    "exports": [
     "function AppRoutes"
    ],
@@ -341861,6 +342268,12 @@
      "roles": []
     },
     {
+     "path": "/admin/calendario-feriados",
+     "component": "Manager",
+     "guard": "",
+     "roles": []
+    },
+    {
      "path": "/admin/experimentos",
      "component": "Manager",
      "guard": "",
@@ -342042,7 +342455,7 @@
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 403,
+   "lines": 406,
    "exports": [
     "const Index",
     "const Auth",
@@ -342148,7 +342561,7 @@
   },
   "src/routes/routeAccess.ts": {
    "path": "src/routes/routeAccess.ts",
-   "lines": 176,
+   "lines": 177,
    "exports": [
     "const adminOnlyRoutes",
     "const managerOnlyRoutes",
@@ -368962,6 +369375,11 @@
    "lines": 23,
    "uses_service_role": true
   },
+  "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql": {
+   "path": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
+   "lines": 62,
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -371340,10 +371758,32 @@
   }
  },
  "git": {
-  "sha": "38b3290f57ff85f063ec4497a6641571824bbd4f",
+  "sha": "e7394e24356e514c7926703ea52b121a4ce76a24",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e7394e2",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(crm): calendário de feriados ganha tela e fecha a importação para vendedor (#1586)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "inventario/estado/rotas.json",
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/hooks/calendario/useCalendarioFeriados.ts",
+     "src/lib/calendario/feriadosNacionais.test.ts",
+     "src/lib/calendario/feriadosNacionais.ts",
+     "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+     "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "src/routes/routeAccess.ts",
+     "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "38b3290",
     "date": "2026-12-17",
@@ -371760,15 +372200,6 @@
      "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "6a7925d",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)",
-    "files": [
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -371778,18 +372209,18 @@
    ],
    [
     "inventario/estado/rotas.json",
-    6
-   ],
-   [
-    "docs/estado/policies-snapshot.json",
-    3
+    7
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    3
+    4
    ],
    [
     "graphify-out/manifest.json",
+    4
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
     3
    ],
    [
@@ -371807,6 +372238,18 @@
    [
     "src/pages/admin/AlcadaDesconto.tsx",
     3
+   ],
+   [
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    2
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    2
+   ],
+   [
+    "src/routes/lazyPages.ts",
+    2
    ],
    [
     "supabase/tests/canonical_post_migration_assertions.sql",
@@ -371839,18 +372282,6 @@
    [
     "src/hooks/useQuotes.ts",
     2
-   ],
-   [
-    "src/lib/comissaoProvisoria.ts",
-    2
-   ],
-   [
-    "supabase/functions/eventos-inbox/index.ts",
-    2
-   ],
-   [
-    "scripts/check-rls-policies-diff.mjs",
-    1
    ]
   ]
  }

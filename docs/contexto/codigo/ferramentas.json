@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3302)",
-   "SQL (965)",
+   "TypeScript (3307)",
+   "SQL (966)",
    "Markdown (285)",
    "JavaScript (94)",
    "JSON (39)",
@@ -2316,7 +2316,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 47
+    "ocorrencias": 48
    },
    {
     "papel": "system",
@@ -2621,7 +2621,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/navigation/NavigationGuard.tsx"
   ],
-  "rotas_protegidas": 46,
+  "rotas_protegidas": 47,
   "rotas_publicas": [
    "/*",
    "/abm",

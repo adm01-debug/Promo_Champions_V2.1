@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 667,
+ "total": 669,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 560
+  "unit": 562
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 542
+   "arquivos": 544
   },
   {
    "padrao": "tests/",
@@ -3677,6 +3677,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/lib/calendario/feriadosNacionais.test.ts",
+   "tipo": "unit",
+   "linhas": 95,
+   "testa": [
+    "src/lib/calendario/feriadosNacionais.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/lib/clientImport.test.ts",
    "tipo": "unit",
    "linhas": 112,
@@ -4268,6 +4277,16 @@
     "src/pages/admin/AdminApostasPage.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/pages/admin/AdminCalendarioFeriadosPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 188,
+   "testa": [
+    "src/lib/date.ts",
+    "src/pages/admin/AdminCalendarioFeriadosPage.tsx"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/pages/admin/AdminCoachingConfigPage.test.tsx",
@@ -6079,12 +6098,14 @@
   "src/lib/awardTotals.ts": 1,
   "src/lib/bi/markupOverviewHelpers.ts": 2,
   "src/lib/cadenciaHorasUteis.ts": 1,
+  "src/lib/calendario/feriadosNacionais.ts": 1,
   "src/lib/clientImport.ts": 1,
   "src/lib/comissaoProvisoria.ts": 1,
   "src/lib/comissoesTotais.ts": 1,
   "src/lib/csv.ts": 2,
   "src/lib/csvImportParser.ts": 1,
   "src/lib/customerSuccess/saudeDoClienteV2.ts": 1,
+  "src/lib/date.ts": 1,
   "src/lib/draftMigration.ts": 1,
   "src/lib/experiments/atribuicao.ts": 2,
   "src/lib/experiments/registroDeDecisao.ts": 1,
@@ -6172,6 +6193,7 @@
   "src/pages/VendedorDashboard.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
   "src/pages/admin/AdminApostasPage.tsx": 1,
+  "src/pages/admin/AdminCalendarioFeriadosPage.tsx": 1,
   "src/pages/admin/AdminCoachingConfigPage.tsx": 1,
   "src/pages/admin/AdminComercial.tsx": 1,
   "src/pages/admin/AdminCreditAnalysisPage.tsx": 1,
@@ -6439,6 +6461,7 @@
    "src/hooks/cadences/useQuoteCadenceRealtime.ts",
    "src/hooks/cadences/useQuoteCadences.ts",
    "src/hooks/cadences/useQuoteCadenceShortcuts.ts",
+   "src/hooks/calendario/useCalendarioFeriados.ts",
    "src/hooks/coaching/useCoachingConfig.ts",
    "src/hooks/coaching/useCoachingImpact.ts",
    "src/hooks/coaching/useCoachingOpportunities.ts",

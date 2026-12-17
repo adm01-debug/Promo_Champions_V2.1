@@ -4859,7 +4859,7 @@
    "modulo": "components/layout",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 551,
+   "linhas": 552,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14855,6 +14855,67 @@
    ]
   },
   {
+   "modulo": "hooks/calendario",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 161,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useCoberturaDoCalendario",
+    "useExcluirFeriado",
+    "useFeriadosDoAno",
+    "useImportarFeriadosNacionais",
+    "useSalvarFeriado"
+   ],
+   "hooks_definidos": [
+    "useCoberturaDoCalendario",
+    "useExcluirFeriado",
+    "useFeriadosDoAno",
+    "useImportarFeriadosNacionais",
+    "useSalvarFeriado"
+   ],
+   "edges": [],
+   "tabelas": [
+    "calendario_feriado"
+   ],
+   "rpcs": [
+    "calendario_feriado_importar"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "calendario_feriado"
+    ],
+    "rpcs": [
+     "calendario_feriado_importar"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "pages/admin"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase",
+    "lib/calendario",
+    "lib/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
    "modulo": "hooks/coaching",
    "arquivos": 5,
    "testes": 0,
@@ -19607,6 +19668,7 @@
     "hooks/bi",
     "hooks/cadences",
     "hooks/calendar",
+    "hooks/calendario",
     "hooks/coaching",
     "hooks/comercial",
     "hooks/conversation-intelligence",
@@ -20030,6 +20092,36 @@
     "jspdf",
     "jspdf-autotable"
    ]
+  },
+  {
+   "modulo": "lib/calendario",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 93,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "hooks/calendario"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
   },
   {
    "modulo": "lib/customerSuccess",
@@ -20514,6 +20606,7 @@
     "hooks/automation",
     "hooks/bi",
     "hooks/cadences",
+    "hooks/calendario",
     "hooks/coaching",
     "hooks/comercial",
     "hooks/conversational",
@@ -22884,14 +22977,15 @@
   },
   {
    "modulo": "pages/admin",
-   "arquivos": 22,
-   "testes": 9,
-   "linhas": 7020,
+   "arquivos": 23,
+   "testes": 10,
+   "linhas": 7407,
    "itens_menu": [
     "Admin Race Circuito 🏎️",
     "Alcada de desconto",
     "Análise de Crédito",
     "Apostas de Performance",
+    "Calendário de feriados",
     "Callbacks V4",
     "Conexões & Integrações",
     "Configuração de Coaching",
@@ -22913,6 +23007,7 @@
     "/admin/alcada-desconto",
     "/admin/analise-credito",
     "/admin/apostas",
+    "/admin/calendario-feriados",
     "/admin/coaching-config",
     "/admin/comercial",
     "/admin/conexoes",
@@ -22934,7 +23029,7 @@
     "/admin/webhooks-timeline"
    ],
    "rotas_http": [],
-   "componentes": 22,
+   "componentes": 23,
    "hooks_locais": [
     "useAcoesRateLimit",
     "useAddRaceTeamMember",
@@ -22955,6 +23050,7 @@
     "useChampionsHistory",
     "useCheckIPStatus",
     "useCoachingScorecardConfig",
+    "useCoberturaDoCalendario",
     "useConsultaEmail",
     "useConsultaPais",
     "useCountUp",
@@ -22983,6 +23079,7 @@
     "useDistribuicaoDoExperimento",
     "useEncerrarAlcada",
     "useExcluirExperimento",
+    "useExcluirFeriado",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
     "useExperimentos",
@@ -22991,10 +23088,12 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useFeriadosDoAno",
     "useFilaDesconto",
     "useGhostCar",
     "useHistoricoAlcada",
     "useIdleTimeout",
+    "useImportarFeriadosNacionais",
     "useIntegrationConnections",
     "useIntegrationHealth",
     "useLatestReplayAuditByDeadLetters",
@@ -23063,6 +23162,7 @@
     "useSalespeopleMin",
     "useSalespeopleRanking",
     "useSalvarBenchmark",
+    "useSalvarFeriado",
     "useSalvarGatilho",
     "useSalvarRegraEscalonamento",
     "useSalvarRegraProtecao",
@@ -23137,6 +23237,7 @@
     "audit_logs",
     "bitrix24_sync_logs",
     "blocked_ips",
+    "calendario_feriado",
     "call_intelligence_triggers",
     "call_metric_benchmarks",
     "call_recording_ingest_jobs",
@@ -23230,6 +23331,7 @@
     "admin_top_queries",
     "archive_old_activities",
     "bi_vendas_por_status",
+    "calendario_feriado_importar",
     "check_failed_attempts",
     "check_rate_limit",
     "cleanup_old_records",
@@ -23342,6 +23444,7 @@
     "components/win-loss",
     "hooks",
     "hooks/admin",
+    "hooks/calendario",
     "hooks/comercial",
     "hooks/designs-inbound",
     "hooks/experiments",
@@ -23371,7 +23474,7 @@
    "modulo": "routes",
    "arquivos": 4,
    "testes": 1,
-   "linhas": 1946,
+   "linhas": 1959,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23570,6 +23673,7 @@
     "useCoachingScorecardConfig",
     "useCoachingSessions",
     "useCoachingSummary",
+    "useCoberturaDoCalendario",
     "useCohortAnalyses",
     "useCohortRetention",
     "useCollectibleBadges",
@@ -23796,6 +23900,7 @@
     "useExcecoes",
     "useExcecoesDoPedido",
     "useExcluirExperimento",
+    "useExcluirFeriado",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
     "useExecucoesDeRelatorio",
@@ -23814,6 +23919,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useFeriadosDoAno",
     "useFilaDesconto",
     "useFilasTravadas",
     "useFilteredCS360Data",
@@ -23857,6 +23963,7 @@
     "useICPData",
     "useICPDataMap",
     "useIdleTimeout",
+    "useImportarFeriadosNacionais",
     "useInactiveDeals",
     "useInboundReplyEvents",
     "useIncrementGoalProgress",
@@ -24200,6 +24307,7 @@
     "useSalespersonWinLossStats",
     "useSalespersonXP",
     "useSalvarBenchmark",
+    "useSalvarFeriado",
     "useSalvarGatilho",
     "useSalvarPeriodoPico",
     "useSalvarRegraEscalonamento",
@@ -24651,6 +24759,7 @@
     "cadence_tasks",
     "cadence_versions",
     "cadences",
+    "calendario_feriado",
     "call_coaching_scorecards",
     "call_conversation_metrics",
     "call_critical_moments",
@@ -25040,6 +25149,7 @@
     "calculate_asset_efficiency",
     "calculate_daily_challenge_streak",
     "calculate_deal_risk_score",
+    "calendario_feriado_importar",
     "check_2fa_failed_attempts",
     "check_failed_attempts",
     "check_rate_limit",

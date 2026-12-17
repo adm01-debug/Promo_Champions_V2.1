@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 113,
+ "total": 114,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 91,
+  "lib": 92,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -423,7 +423,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 639,
+   "usado_por": 640,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -477,6 +477,7 @@
     "hooks/bi",
     "hooks/cadences",
     "hooks/calendar",
+    "hooks/calendario",
     "hooks/coaching",
     "hooks/comercial",
     "hooks/conversation-intelligence",
@@ -877,6 +878,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/calendario/feriadosNacionais.ts",
+   "camada": "lib",
+   "exports": [
+    "FeriadoNacional",
+    "domingoDePascoa",
+    "feriadosNacionaisDoAno"
+   ],
+   "export_default": null,
+   "linhas": 93,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks/calendario"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/clientImport.ts",
    "camada": "lib",
    "exports": [
@@ -1117,7 +1143,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "usado_por_modulos": [
     "components/activities",
     "components/bi",
@@ -1133,10 +1159,11 @@
     "hooks/gamification",
     "hooks/notifications",
     "hooks/win-loss",
+    "pages/admin",
     "services",
     "utils"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -2960,13 +2987,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 26,
+   "usado_por": 27,
    "usado_por_modulos": [
     "components/admin",
     "hooks",
     "hooks/abm",
     "hooks/admin",
     "hooks/automation",
+    "hooks/calendario",
     "hooks/coaching",
     "hooks/conversational",
     "hooks/crm",

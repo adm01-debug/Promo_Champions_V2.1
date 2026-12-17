@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1425,
+ "total": 1426,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -17592,7 +17592,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 625,
+   "usado_por": 626,
    "orfao": false
   },
   {
@@ -17626,7 +17626,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 644,
+   "usado_por": 645,
    "orfao": false
   },
   {
@@ -17658,7 +17658,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 801,
+   "usado_por": 802,
    "orfao": false
   },
   {
@@ -17729,7 +17729,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 148,
+   "usado_por": 149,
    "orfao": false
   },
   {
@@ -17800,7 +17800,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 238,
+   "usado_por": 239,
    "orfao": false
   },
   {
@@ -17814,7 +17814,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 185,
+   "usado_por": 186,
    "orfao": false
   },
   {
@@ -17954,7 +17954,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 174,
+   "usado_por": 175,
    "orfao": false
   },
   {
@@ -18045,7 +18045,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 376,
+   "usado_por": 377,
    "orfao": false
   },
   {
@@ -18092,7 +18092,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 87,
+   "usado_por": 88,
    "orfao": false
   },
   {
@@ -19818,6 +19818,26 @@
    "hooks_locais": [
     "useAdminApostas",
     "useLiquidarApostas"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+   "exports": [
+    "AdminCalendarioFeriadosPage"
+   ],
+   "export_default": "AdminCalendarioFeriadosPage",
+   "linhas": 387,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "useCoberturaDoCalendario",
+    "useExcluirFeriado",
+    "useFeriadosDoAno",
+    "useImportarFeriadosNacionais",
+    "useSalvarFeriado"
    ],
    "tabelas": [],
    "edges": [],
@@ -22981,7 +23001,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1307,
+   "linhas": 1316,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

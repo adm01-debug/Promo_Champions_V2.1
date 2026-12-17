@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 186,
+  "urls": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 181,
-  "lazy": 249
+  "itens_menu": 182,
+  "lazy": 250
  },
  "urls": [
   {
@@ -1028,6 +1028,55 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 13
+  },
+  {
+   "protegida": true,
+   "wrappers": [
+    "Manager"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/calendario-feriados",
+   "componente": "AdminCalendarioFeriadosPage",
+   "arquivo": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useCoberturaDoCalendario",
+    "useExcluirFeriado",
+    "useFeriadosDoAno",
+    "useImportarFeriadosNacionais",
+    "useInvalidarFeriados",
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useSalvarFeriado",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useCoberturaDoCalendario",
+    "useExcluirFeriado",
+    "useFeriadosDoAno",
+    "useImportarFeriadosNacionais",
+    "useSalvarFeriado"
+   ],
+   "tabelas": [
+    "calendario_feriado"
+   ],
+   "rpcs": [
+    "calendario_feriado_importar"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 19
   },
   {
    "protegida": true,
@@ -16161,6 +16210,15 @@
    "resolve_para": "src/pages/Calendario.tsx"
   },
   {
+   "rotulo": "Calendário de feriados",
+   "destino": "/admin/calendario-feriados",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminCalendarioFeriadosPage.tsx"
+  },
+  {
    "rotulo": "Callbacks V4",
    "destino": "/admin/v4-callbacks",
    "grupo": null,
@@ -17525,6 +17583,7 @@
   "AdminAlertasChurn": "src/pages/AdminAlertasChurn.tsx",
   "AdminApostasPage": "src/pages/admin/AdminApostasPage.tsx",
   "AdminAuditoriaPremiacoes": "src/pages/AdminAuditoriaPremiacoes.tsx",
+  "AdminCalendarioFeriadosPage": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
   "AdminCoachingConfigPage": "src/pages/admin/AdminCoachingConfigPage.tsx",
   "AdminComercial": "src/pages/admin/AdminComercial.tsx",
   "AdminComissoes": "src/pages/AdminComissoes.tsx",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "38b3290f57ff85f063ec4497a6641571824bbd4f",
+  "commit": "e7394e24356e514c7926703ea52b121a4ce76a24",
   "branch": "main",
-  "data_commit": "2026-12-17T11:02:13-03:00",
+  "data_commit": "2026-12-17T11:17:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e7394e2",
+    "data": "2026-12-17",
+    "assunto": "feat(crm): calendário de feriados ganha tela e fecha a importação para vendedor (#1586)"
+   },
    {
     "sha": "38b3290",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "29b0c39",
     "data": "2026-12-15",
     "assunto": "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)"
-   },
-   {
-    "sha": "bc26504",
-    "data": "2026-12-15",
-    "assunto": "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)"
    }
   ],
-  "arquivos_mudados_7d": 689,
+  "arquivos_mudados_7d": 695,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -188,11 +188,11 @@
     "mudancas": 48
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "pasta": "src/pages/admin",
+    "mudancas": 47
    },
    {
-    "pasta": "src/components/ui",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 46
    }
   ],
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "deno.lock",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -238,6 +238,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 7
    },
@@ -246,7 +250,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 7
    },
    {
@@ -278,7 +282,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 6
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 5
-   },
-   {
-    "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 262
    },
    {
     "autor": "dependabot[bot]",
@@ -309,26 +309,26 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 10
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4786,
-  "arquivos_codigo": 3400,
-  "linhas_codigo": 555895,
-  "rotas": 186,
+  "arquivos_total": 4792,
+  "arquivos_codigo": 3405,
+  "linhas_codigo": 556833,
+  "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 181,
-  "modulos": 204,
-  "componentes": 1425,
-  "hooks": 582,
+  "itens_menu": 182,
+  "modulos": 206,
+  "componentes": 1426,
+  "hooks": 583,
   "edge_functions": 189,
   "tabelas": 446,
-  "migrations": 922,
+  "migrations": 923,
   "cron_jobs": 71,
-  "testes": 667,
+  "testes": 669,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1542,
-   "linhas": 233412
+   "linhas": 233413
   },
   "src/config": {
    "arquivos": 7,
@@ -663,28 +663,28 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 751,
-   "linhas": 89068
+   "arquivos": 752,
+   "linhas": 89229
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 28943
   },
   "src/lib": {
-   "arquivos": 158,
-   "linhas": 16925
+   "arquivos": 160,
+   "linhas": 17113
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 239,
-   "linhas": 56143
+   "arquivos": 241,
+   "linhas": 56718
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2142
+   "linhas": 2155
   },
   "src/services": {
    "arquivos": 10,
@@ -754,7 +754,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1307
+   "linhas": 1316
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",

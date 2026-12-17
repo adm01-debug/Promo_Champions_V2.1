@@ -3,25 +3,25 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (180)"
+   "src/pages (181)"
   ],
   "componentes": [
    "src/components (1226)",
-   "src/pages (190)",
+   "src/pages (191)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (561)",
+   "src/hooks (562)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (91)",
+   "src/lib (92)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (542)",
+   "co-localizado (*.test) (544)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1425)"
+  ".tsx (1426)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(crm): calendário de feriados ganha tela e fecha a importação para vendedor (#1586)",
    "fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)",
    "feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)",
    "fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)",
-   "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)",
-   "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)"
+   "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
