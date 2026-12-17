@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0611d50d7c1ef284d9dcbed8fbcdeddd566d9584` (2026-12-17T10:14:05Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `38b3290f57ff85f063ec4497a6641571824bbd4f` (2026-12-17T11:02:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4786 |
 | arquivos_codigo | 3400 |
-| linhas_codigo | 555869 |
+| linhas_codigo | 555895 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -665,8 +665,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33864 nós · 96175 arestas · 1552 comunidades · grafo do commit `0611d50d`
-- comunidades maiores: schema.sql (1539), react (671), Card (631), button.tsx (598), public (585), Parcial (501) (495), public.sales (428), Button (405), Índice (395), card.tsx (378), getCorsHeaders (371), SelectContent (369)
+- 33865 nós · 96177 arestas · 1576 comunidades · grafo do commit `38b3290f`
+- comunidades maiores: schema.sql (1520), Card (771), Button (768), public.sales (712), Badge (566), Parcial (501) (495), vitest (465), react (357), getCorsHeaders (329), client.ts (328), Parcial (325) (323), utils.ts (320)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -674,7 +674,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (46)
 - package.json (40)
 - package-lock.json (33)
-- src/integrations/supabase/types.ts (25)
+- src/integrations/supabase/types.ts (24)
 - supabase/schema.sql (23)
 - deno.lock (19)
 - inventario/estado/rotas.json (10)
@@ -682,10 +682,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/run-sql-tests.sh (9)
 - .github/workflows/pr-checks.yml (8)
 - .github/workflows/qa-exhaustive.yml (7)
+- docs/estado/policies-snapshot.json (7)
 - src/components/layout/sidebar/sidebarMenuData.ts (7)
 - supabase/config.toml (7)
 - .github/workflows/deploy.yml (6)
-- CHANGELOG.md (6)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -867,6 +867,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-17 `38b3290` fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)
 - 2026-12-17 `0611d50` feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)
 - 2026-12-17 `93ad059` fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)
 - 2026-12-17 `38705e3` feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)
@@ -881,7 +882,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `3582ae8` fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)
 - 2026-12-16 `1ea0abe` chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)
 - 2026-12-16 `be7e561` fix(db): fecha a consulta anônima do lockout de login (#1559)
-- 2026-12-16 `050c36c` chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

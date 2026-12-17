@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)",
    "feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)",
    "fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)",
    "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)",
-   "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)",
-   "Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)"
+   "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

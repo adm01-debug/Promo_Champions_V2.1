@@ -214,7 +214,7 @@
   {
    "arquivo": "scripts/check-rls-policies-diff.mjs",
    "descricao": "* Etapa 26 do plano (docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:154):",
-   "linhas": 194,
+   "linhas": 210,
    "env": [
     "SUPABASE_DB_URL"
    ],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0611d50d7c1ef284d9dcbed8fbcdeddd566d9584",
+  "commit": "38b3290f57ff85f063ec4497a6641571824bbd4f",
   "branch": "main",
-  "data_commit": "2026-12-17T10:14:05Z",
+  "data_commit": "2026-12-17T11:02:13-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "38b3290",
+    "data": "2026-12-17",
+    "assunto": "fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)"
+   },
    {
     "sha": "0611d50",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "bc26504",
     "data": "2026-12-15",
     "assunto": "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)"
-   },
-   {
-    "sha": "846ed08",
-    "data": "2026-12-15",
-    "assunto": "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)"
    }
   ],
-  "arquivos_mudados_7d": 691,
+  "arquivos_mudados_7d": 689,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "supabase/schema.sql",
@@ -242,6 +242,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 7
    },
@@ -255,10 +259,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 6
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4786,
   "arquivos_codigo": 3400,
-  "linhas_codigo": 555869,
+  "linhas_codigo": 555895,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -444,11 +444,11 @@
   },
   "scripts/check-rls-policies-diff.mjs": {
    "arquivos": 1,
-   "linhas": 194
+   "linhas": 210
   },
   "scripts/check-rls-policies-diff.test.mjs": {
    "arquivos": 1,
-   "linhas": 76
+   "linhas": 86
   },
   "scripts/check-service-role-usage.mjs": {
    "arquivos": 1,

@@ -90,11 +90,11 @@
   {
    "arquivo": "scripts/check-rls-policies-diff.test.mjs",
    "tipo": "unit",
-   "linhas": 76,
+   "linhas": 86,
    "testa": [
     "scripts/check-rls-policies-diff.mjs"
    ],
-   "casos": 9
+   "casos": 10
   },
   {
    "arquivo": "scripts/ci/ai-context-generator.unit.mjs",
