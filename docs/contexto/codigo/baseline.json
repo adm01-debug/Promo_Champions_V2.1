@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1ea0abef5140483b6d4a05d471e8f6f33d7038d2",
+  "commit": "3582ae83aba4060f7c8982765a1357e898d76fb7",
   "branch": "main",
-  "data_commit": "2026-12-16T20:36:02Z",
+  "data_commit": "2026-12-16T20:58:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3582ae8",
+    "data": "2026-12-16",
+    "assunto": "fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)"
+   },
    {
     "sha": "1ea0abe",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "6ddf85b",
     "data": "2026-12-15",
     "assunto": "fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)"
-   },
-   {
-    "sha": "a61219b",
-    "data": "2026-12-15",
-    "assunto": "fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)"
    }
   ],
-  "arquivos_mudados_7d": 647,
+  "arquivos_mudados_7d": 648,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -214,11 +214,11 @@
     "mudancas": 26
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 19
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 20
    },
    {
-    "arquivo": "supabase/schema.sql",
+    "arquivo": "deno.lock",
     "mudancas": 19
    },
    {
@@ -239,10 +239,6 @@
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/services/biService.ts",
     "mudancas": 7
    },
    {
@@ -286,6 +282,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/services/biService.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/process-cadence-tasks/index.ts",
     "mudancas": 6
    },
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4768,
+  "arquivos_total": 4769,
   "arquivos_codigo": 3388,
   "linhas_codigo": 553880,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 580,
   "edge_functions": 189,
   "tabelas": 446,
-  "migrations": 916,
+  "migrations": 917,
   "cron_jobs": 71,
   "testes": 662,
   "workflows": 32,

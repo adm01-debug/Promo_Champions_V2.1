@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1ea0abef5140483b6d4a05d471e8f6f33d7038d2",
+  "sha": "3582ae83aba4060f7c8982765a1357e898d76fb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-16 21:13 UTC",
-  "files_total": 4773,
-  "code_files": 4347,
-  "code_lines": 616606
+  "generated_at": "2026-12-17 00:38 UTC",
+  "files_total": 4774,
+  "code_files": 4348,
+  "code_lines": 616731
  },
  "version": "1.3.2",
- "facts_hash": "ecba5140e8cc9095",
+ "facts_hash": "7b99f85e74f8bcf9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -449,7 +449,7 @@
   "languages": {
    ".tsx": 1727,
    ".ts": 1562,
-   ".sql": 959,
+   ".sql": 960,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -55474,13 +55474,16 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF length(v_email) < 3 OR length(v_email) > 320 OR v_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' THEN RAISE EXCEPTION 'email_invalid' USING ERRCODE = '22023'; END IF; v_ip := left(trim(split_part(COALESCE( v_headers ->> 'cf-connecting-ip', v_headers ->> 'x-forwarded-for', v_headers ->> 'x-real-ip', '' ), ',', 1)), 64); IF v_ip = '' THEN v_ip …",
+    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email = '' OR v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_emai …",
     "raises": [
-     "email_invalid"
+     "not_authenticated",
+     "email_invalid",
+     "rate_limit_exceeded"
     ],
     "tables": [
      "login_attempts",
      "v_attempts",
+     "v_ip",
      "v_last_success",
      "v_recent"
     ]
@@ -57689,7 +57692,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _removidas INTEGER; BEGIN IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role' AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'access denied' USING ERRCODE = '42501'; END IF; DELETE FROM public.csp_violation_reports WHERE last_seen_at < now() - make_interval(days => GREATEST(COALESCE(_dias, 90), 1)); GET DIAGNOSTICS _removidas = ROW_COUNT; RETURN _removidas; END;",
+    "body": "DECLARE _removidas INTEGER; BEGIN IF current_user NOT IN ('postgres', 'supabase_admin', 'service_role') AND COALESCE(auth.role(), 'anon') <> 'service_role' AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'access denied' USING ERRCODE = '42501'; END IF; DELETE FROM public.csp_violation_reports WHERE last_seen_at < now() - make_interval(days => GREATEST(COALESCE(_dias, 90), 1)); GET DIAGNOSTICS _removidas = ROW_COUNT; RETURN _removidas; END;",
     "raises": [
      "access denied"
     ],
@@ -75401,6 +75404,7 @@
    "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
    "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
    "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
+   "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -99480,6 +99484,14 @@
     "privs": "execute",
     "object": "get_login_lockout_status",
     "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
@@ -103822,7 +103834,17 @@
    },
    {
     "function": "get_login_lockout_status",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
     "msg": "email_invalid",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "rate_limit_exceeded",
     "src": "supabase/schema.sql"
    },
    {
@@ -127262,8 +127284,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 916,
-   "lines": 85898,
+   "files": 917,
+   "lines": 85975,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127364,7 +127386,7 @@
   {
    "module": "supabase/tests",
    "files": 40,
-   "lines": 4894,
+   "lines": 4942,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -230322,13 +230344,16 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF length(v_email) < 3 OR length(v_email) > 320 OR v_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' THEN RAISE EXCEPTION 'email_invalid' USING ERRCODE = '22023'; END IF; v_ip := left(trim(split_part(COALESCE( v_headers ->> 'cf-connecting-ip', v_headers ->> 'x-forwarded-for', v_headers ->> 'x-real-ip', '' ), ',', 1)), 64); IF v_ip = '' THEN v_ip …",
+    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email = '' OR v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_emai …",
     "raises": [
-     "email_invalid"
+     "not_authenticated",
+     "email_invalid",
+     "rate_limit_exceeded"
     ],
     "tables": [
      "login_attempts",
      "v_attempts",
+     "v_ip",
      "v_last_success",
      "v_recent"
     ]
@@ -232537,7 +232562,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _removidas INTEGER; BEGIN IF COALESCE(auth.role(), 'anon') IS DISTINCT FROM 'service_role' AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'access denied' USING ERRCODE = '42501'; END IF; DELETE FROM public.csp_violation_reports WHERE last_seen_at < now() - make_interval(days => GREATEST(COALESCE(_dias, 90), 1)); GET DIAGNOSTICS _removidas = ROW_COUNT; RETURN _removidas; END;",
+    "body": "DECLARE _removidas INTEGER; BEGIN IF current_user NOT IN ('postgres', 'supabase_admin', 'service_role') AND COALESCE(auth.role(), 'anon') <> 'service_role' AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'access denied' USING ERRCODE = '42501'; END IF; DELETE FROM public.csp_violation_reports WHERE last_seen_at < now() - make_interval(days => GREATEST(COALESCE(_dias, 90), 1)); GET DIAGNOSTICS _removidas = ROW_COUNT; RETURN _removidas; END;",
     "raises": [
      "access denied"
     ],
@@ -234814,7 +234839,17 @@
    },
    {
     "function": "get_login_lockout_status",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
     "msg": "email_invalid",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "rate_limit_exceeded",
     "src": "supabase/schema.sql"
    },
    {
@@ -272246,6 +272281,14 @@
     "object": "get_industry_top_products",
     "objkind": "function",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "anon",
     "src": "supabase/schema.sql"
    },
    {
@@ -368966,6 +369009,10 @@
    "lines": 28,
    "uses_service_role": true
   },
+  "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql": {
+   "path": "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
+   "lines": 77
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -369018,7 +369065,7 @@
   },
   "supabase/tests/comissao_regras_resolucao_assertions.sql": {
    "path": "supabase/tests/comissao_regras_resolucao_assertions.sql",
-   "lines": 68,
+   "lines": 80,
    "is_test": true
   },
   "supabase/tests/commission_status_transitions_assertions.sql": {
@@ -369068,7 +369115,7 @@
   },
   "supabase/tests/dedup_updated_at_e_indices_assertions.sql": {
    "path": "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
-   "lines": 86,
+   "lines": 98,
    "is_test": true
   },
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql": {
@@ -369218,7 +369265,7 @@
   },
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql": {
    "path": "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
-   "lines": 185,
+   "lines": 209,
    "is_test": true,
    "rule_comments": [
     "INTO d FROM public.v4_callback_dead_letters ORDER BY created_at DESC, id DESC LIMIT 1;",
@@ -371336,10 +371383,24 @@
   }
  },
  "git": {
-  "sha": "1ea0abef5140483b6d4a05d471e8f6f33d7038d2",
+  "sha": "3582ae83aba4060f7c8982765a1357e898d76fb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3582ae8",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)",
+    "files": [
+     "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
+     "supabase/schema.sql",
+     "supabase/tests/comissao_regras_resolucao_assertions.sql",
+     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
+     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
+     "supabase/tests/v4_callback_contrato_gifts_assertions.sql"
+    ]
+   },
    {
     "sha": "1ea0abe",
     "date": "2026-12-16",
@@ -371804,22 +371865,12 @@
     "files": [
      "scripts/security/check-no-committed-service-role.ts"
     ]
-   },
-   {
-    "sha": "96b93a0",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(gate): REVOKE TRUNCATE e trigger ON TRUNCATE deixam de reprovar migration (#1528)",
-    "files": [
-     "scripts/check-migrations.mjs",
-     "scripts/check-migrations.test.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    16
+    17
    ],
    [
     "src/integrations/supabase/types.ts",

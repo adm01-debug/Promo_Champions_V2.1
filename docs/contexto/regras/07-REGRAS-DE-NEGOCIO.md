@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1ea0abef51` · branch `main` · 2026-12-16 21:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3582ae83ab` · branch `main` · 2026-12-17 00:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1092,7 +1092,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_deleted_records` | forbidden | `supabase/schema.sql` |
 | `get_deleted_records` | unsupported_soft_delete_table | `supabase/schema.sql` |
 | `get_deleted_records` | limit_out_of_range | `supabase/schema.sql` |
+| `get_login_lockout_status` | not_authenticated | `supabase/schema.sql` |
 | `get_login_lockout_status` | email_invalid | `supabase/schema.sql` |
+| `get_login_lockout_status` | rate_limit_exceeded | `supabase/schema.sql` |
 | `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_salesperson_activity_report` | Not authorized | `supabase/schema.sql` |
 | `get_semantic_coverage` | forbidden | `supabase/schema.sql` |
