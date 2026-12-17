@@ -31197,7 +31197,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1844)
+-- 12. GRANTS (1843)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
