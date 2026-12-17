@@ -81,8 +81,12 @@ o caso que gerou o falso positivo desta auditoria.
 | `receive-quote-webhook` | 500              | webhook de parceiro; assinatura HMAC no corpo    |
 | `bitrix24-oauth`        | 500              | callback OAuth; o estado vem do provedor         |
 
-`bitrix24-oauth`: o Bitrix24 saiu do ecossistema na UI (#931: menu, aba de
-conexões e rota), mas a função e o bloco `[functions.bitrix24-oauth]` seguem no
+`bitrix24-oauth`: o Bitrix24 saiu do ecossistema na UI pela #931 (menu, aba de
+conexões e rota), **mas a aba voltou**: a #1148 (`fe5a551`) remontou a aba
+Bitrix24 em Admin → Conexões, e ela está lá hoje
+(`src/pages/admin/AdminConexoesPage.tsx:12`, `:108`, `:122-123`) — regressão
+registrada como D039 em `docs/auditoria/atualizacao-2026-12-14/regressoes.md:223`.
+A função e o bloco `[functions.bitrix24-oauth]` seguem no
 repositório (`supabase/config.toml`). **A condição desta pendência deixou de ser
 hipótese: em 17/12/2026 o dono confirmou que a integração não volta — o Bitrix24
 é trocado pelos outros sistemas da Promo.** Logo, remover `bitrix24-oauth` e

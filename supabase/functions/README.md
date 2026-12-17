@@ -207,8 +207,13 @@ acesso com `service_role`:
 (`_shared/oauth-state.ts`): o `authorize` exige JWT de admin/manager e emite
 o state assinado; o `callback` rejeita state ausente, adulterado ou expirado
 (401) e revalida o papel do autorizador (403) antes de gravar os tokens em
-`portfolio_settings`. Requer o secret `BITRIX24_STATE_SECRET` (string
-aleatória ≥32 chars) no Supabase Dashboard → Edge Functions → Secrets.
+`portfolio_settings`. ~~Requer o secret `BITRIX24_STATE_SECRET` (string
+aleatória ≥32 chars) no Supabase Dashboard → Edge Functions → Secrets.~~
+**Não configure esse secret: desde 17/12/2026 o Bitrix24 está fora do
+ecossistema e é trocado pelos outros sistemas da Promo.** A function segue
+publicada e o fluxo falha sem o secret — que é o comportamento desejado
+enquanto a integração estiver fora. Remover a function é decisão do dono
+(AGENTS.md §5.8).
 
 Ausência de segredo/chave retorna `503`; assinatura ausente, ambígua ou inválida
 retorna `401`. Nunca crie uma exceção de JWT sem uma dessas verificações.
