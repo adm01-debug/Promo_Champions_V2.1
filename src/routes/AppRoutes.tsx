@@ -185,6 +185,7 @@ import {
   AdminApostasPage,
   EmbeddedReportByTokenPage,
   AdminRegrasDePrecoPage,
+  AdminCalendarioFeriadosPage,
   AdminExperimentosPage,
   AdminPlatformSLOPage,
   AdminWebVitalsPage,
@@ -1093,6 +1094,14 @@ export function AppRoutes() {
                           element={
                             <Manager>
                               <AdminRegrasDePrecoPage />
+                            </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/calendario-feriados"
+                          element={
+                            <Manager>
+                              <AdminCalendarioFeriadosPage />
                             </Manager>
                           }
                         />
