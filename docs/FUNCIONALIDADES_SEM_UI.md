@@ -149,3 +149,81 @@ Conexões, deixa de existir. Do jeito que está, o botão existe e não leva a l
 - **`cadastros-nav-items`**, citado como o padrão do problema, **não existe neste repositório**
   (`find src -iname "*nav*item*"` devolve só `src/components/navigation/NavItem.tsx` e
   `src/components/layout/sidebar/sidebarMenuData.ts`, ambos consumidos).
+
+---
+
+## 🗄️ Varredura de 2026-12-17 — capacidades do **banco** que nenhuma tela consome
+
+A revarredura acima cobriu `src/`. Esta cobre o outro lado: tabela, view, RPC e edge function que
+existem no backend e não chegam a nenhuma tela. Base: `origin/main` em `6501e41`, fonte
+`supabase/schema.sql` (437 tabelas, 38 views+matview, 471 funções em `public`).
+
+### Como foi medido
+
+Para cada objeto do banco, procurar consumidor **pelo caminho real do dado**, não só pelo nome:
+
+1. citação direta em `src/` (fora de `src/integrations/supabase/types.ts`, que é gerado e cita tudo);
+2. leitura por **edge function que o front invoca** — um agregador como `customer-success-360`
+   entrega dezenas de tabelas sem que o nome delas apareça no front;
+3. leitura por **função ou view do banco** que o front usa por RPC.
+
+Pular o passo 2 ou o 3 produz falso positivo em série: `support_tickets`, `qbr_schedule` e
+`expansion_opportunities` parecem órfãs e têm aba própria na CS 360; `admin-conversion-trail` parece
+sem tela e a `AdminQuoteConversionsPage` já chama a mesma RPC `fn_admin_conversion_trail` direto.
+
+### Números
+
+| Camada                                        | Total | Sem consumidor direto | **Lacuna real de tela**                                                                                                              |
+| --------------------------------------------- | ----- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Views e matviews                              | 38    | 0                     | **0**                                                                                                                                |
+| RPCs com `GRANT EXECUTE ... TO authenticated` | 337   | 59                    | **0** — as 59 são função de trigger (`tg_*`, `handle_*`, `set_updated_at`, `bloquear_*`, `recusar_*`), não funcionalidade de usuário |
+| Tabelas de `public`                           | 437   | 38                    | **3**                                                                                                                                |
+| Edge functions                                | 190   | 35                    | **0** — as 35 são cron, webhook de entrada ou dispatcher                                                                             |
+
+### As 3 lacunas reais e onde foram resolvidas
+
+| Tabela                             | O que estava invisível                                                                                                                                                                                           | PR                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `calendario_feriado`               | Base de dias não úteis de `eh_dia_util`, `dias_uteis_somar/subtrair/entre`, `prazo_politica_avaliar` e `pedido_prazo_registrar`. Só o seed da migration `20261230140000` cadastrava feriado, e ele acaba em 2027 | #1573 (**aberta**: tem migration) |
+| `comercial_excecao_historico`      | Trilha append-only gravada pelo trigger `trg_comercial_excecao_historico`; a policy de SELECT já liberava a leitura e nenhuma tela lia                                                                           | #1575                             |
+| `winloss_webhook_dispatch_metrics` | Detector de falha silenciosa do broadcast (`broadcast_no_subscribers`); o comentário do dispatcher diz que persiste a métrica "so admins can alert on it without scraping logs"                                  | #1576                             |
+
+### Tabelas sem consumidor direto que **não** são lacuna
+
+Infraestrutura por projeto, sem tela por desenho: `ai_narrative_cache`, `geocode_cache`,
+`edge_job_locks`, `webhook_inbound_dedupe`, `webauthn_challenges`, `sms_verification_codes`,
+`integration_secret_refs`, `outbox_entregas`, `report_embed_rate`, `maintenance_log`,
+`evento_inbox`, `evento_publicacao_falha`, `committee_extraction_runs`, `daily_challenge_rotations`,
+`product_usage_summary`, `push_subscriptions`, `csp_violation_reports`, `error_log_alerts`,
+`data_retention_policies`, `approval_decisions`, `follow_up_notifications`, `quote_items`,
+`supplier_order_items`, `sequence_step_assignments`, `sequence_step_executions`,
+`comercial_alcada_desconto_historico`, `account_activities`, `person_intelligence`,
+`competitors_pricing`, `coaching_skill_benchmarks`, `pipeline_inspection_snapshots`,
+`semantic_index`, `sales_territories`, `sales_outbox`, `buying_signals`, `expansion_opportunities`,
+`csat_ces_surveys`, `support_tickets`, `qbr_schedule`.
+Cada uma chega à UI por agregador, por RPC ou é interna — nenhuma foi deletada, renomeada ou
+refatorada.
+
+### Achados registrados, não consertados (AGENTS.md §2.6)
+
+1. **Exceção de frete não tem fila em tela nenhuma.** `useExcecoes` aceita `'frete' | 'prazo'` e só
+   `src/pages/PoliticaPrazo.tsx:194` a chama, com `'prazo'`. Exceção com `tipo = 'frete'` é gravada e
+   fica sem decisor.
+2. **59 funções de trigger são `EXECUTE`-áveis por `authenticated`.** A PR #1566 fechou essa família
+   para `anon`; para `authenticated` continua aberta. São funções de gatilho, não API.
+3. **`scripts/check-data-layer.mjs` sai com código 1 no próprio `main`** (confirmado com `git stash`),
+   com 8 entradas obsoletas de baseline e violações em arquivos antigos.
+
+### NÃO VERIFICADO
+
+**Nenhuma consulta ao banco oficial foi feita nesta sessão.** `POST
+api.supabase.com/v1/projects/usyxfpqlsspldubptrdl/database/query` e **todas** as tools do gateway MCP
+responderam `401 Invalid access token` (o gateway é proxy da Management API e o token dele venceu);
+`supabase_functions_list` responde `"Listing requires sbp_... token"`. Consequências:
+
+- a identidade do banco **não** foi confirmada pela query das 5 tabelas do AGENTS.md §7;
+- os números acima descrevem `supabase/schema.sql`, que é retrato do banco mas não é o banco;
+- `supabase/schema.sql` da PR #1573 foi editado à mão, porque `npm run schema:regen` exige
+  `SUPABASE_ACCESS_TOKEN`;
+- a contagem de 190 edge functions no repo diverge das **176** que o AGENTS.md §7 registra como
+  medidas em 2026-12-02; qual das duas corresponde ao que está deployado **não foi verificado**.
