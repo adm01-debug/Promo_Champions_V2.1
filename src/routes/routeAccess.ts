@@ -39,6 +39,7 @@ export const adminOnlyRoutes: readonly string[] = [
 /** Rotas que exigem `admin` ou `manager`. */
 export const managerOnlyRoutes: readonly string[] = [
   '/admin/regras-de-preco',
+  '/admin/calendario-feriados',
   '/admin/experimentos',
   '/portfolio',
   '/icp',
