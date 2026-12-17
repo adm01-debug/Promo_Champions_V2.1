@@ -2374,6 +2374,13 @@
    "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/comercial/HistoricoDaExcecao.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/comercial/useComercialPoliticas.ts"
+  ],
   "src/components/command/CommandPalette.tsx": [
    "src/components/semantic/semanticSearchHelpers.ts",
    "src/components/ui/command.tsx",
@@ -8700,6 +8707,15 @@
    "src/lib/winloss/riskReasons.ts",
    "src/lib/winloss/severityFromScore.ts"
   ],
+  "src/components/win-loss/BroadcastSemAssinantePanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/win-loss/useBroadcastSemAssinante.ts"
+  ],
   "src/components/win-loss/BulkReplayConfirmDialog.tsx": [
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -11129,6 +11145,10 @@
    "src/lib/winloss/riskReasons.ts",
    "src/lib/winloss/severityFromScore.ts"
   ],
+  "src/hooks/win-loss/useBroadcastSemAssinante.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/typed-payloads.ts"
+  ],
   "src/hooks/win-loss/useDeadLetterErrorGroups.ts": [
    "src/hooks/win-loss/classifyDeadLetterError.ts",
    "src/integrations/supabase/client.ts"
@@ -12824,6 +12844,7 @@
    "src/hooks/comercial/useComercialPoliticas.ts"
   ],
   "src/pages/PoliticaPrazo.tsx": [
+   "src/components/comercial/HistoricoDaExcecao.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13789,6 +13810,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/tabs.tsx",
+   "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
    "src/components/win-loss/ReplayInvocationsPanel.tsx",
    "src/components/win-loss/ReplayStatusByIdPanel.tsx",
    "src/components/win-loss/WebhookDeadLetterPanel.tsx",

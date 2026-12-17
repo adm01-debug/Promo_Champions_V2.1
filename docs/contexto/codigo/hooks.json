@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 580,
+ "total": 581,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -2895,6 +2895,7 @@
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
     "useExcecoes",
+    "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
     "usePeriodosPico",
@@ -2905,14 +2906,16 @@
     "useSimularFrete",
     "useSimularPrazo"
    ],
-   "linhas": 323,
+   "linhas": 387,
    "dominio": "hooks/comercial",
    "tabelas": [
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
-    "comercial_politica_versao"
+    "comercial_politica_versao",
+    "salespeople"
    ],
    "rpcs": [
     "comercial_politica_nova_versao",
@@ -2928,8 +2931,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/comercial/HistoricoDaExcecao.tsx",
     "src/pages/PoliticaFrete.tsx",
     "src/pages/PoliticaPrazo.tsx"
    ],
@@ -5160,7 +5164,7 @@
     "useEmailEngagementScoreHistory",
     "useRecomputeEngagementScores"
    ],
-   "linhas": 155,
+   "linhas": 159,
    "dominio": "hooks/engagement",
    "tabelas": [
     "email_engagement_score_history",
@@ -6288,7 +6292,7 @@
     "useOrderTracking",
     "useOrderTrackingDetail"
    ],
-   "linhas": 115,
+   "linhas": 120,
    "dominio": "hooks/orders",
    "tabelas": [
     "orders"
@@ -8517,7 +8521,7 @@
     "useCommissionRate",
     "useCommissionRates"
    ],
-   "linhas": 63,
+   "linhas": 68,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [
@@ -10702,7 +10706,7 @@
     "useDealProbabilities",
     "useDealProbability"
    ],
-   "linhas": 147,
+   "linhas": 152,
    "dominio": "hooks",
    "tabelas": [
     "activities",
@@ -11379,7 +11383,7 @@
     "useRoutingHistory",
     "useSalespersonPerformance"
    ],
-   "linhas": 206,
+   "linhas": 212,
    "dominio": "hooks",
    "tabelas": [
     "client_portfolio",
@@ -14029,6 +14033,28 @@
    "usado_por_arquivos": [
     "src/components/win-loss/AtRiskDealsFromPatterns.tsx",
     "src/components/win-loss/AtRiskSettingsPopover.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+   "hooks_exportados": [
+    "useBroadcastSemAssinante"
+   ],
+   "linhas": 115,
+   "dominio": "hooks/win-loss",
+   "tabelas": [
+    "winloss_webhook_dispatch_metrics"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/win-loss/BroadcastSemAssinantePanel.tsx"
    ],
    "coberto_por_testes": 0
   },

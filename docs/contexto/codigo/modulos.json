@@ -2016,6 +2016,75 @@
    ]
   },
   {
+   "modulo": "components/comercial",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 143,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAvaliacoesRecentes",
+    "useDecidirExcecao",
+    "useExcecoes",
+    "useHistoricoDaExcecao",
+    "useNovaVersao",
+    "usePainelPontualidade",
+    "usePeriodosPico",
+    "usePoliticas",
+    "usePublicarVersao",
+    "useSalvarPeriodoPico",
+    "useSalvarRegras",
+    "useSimularFrete",
+    "useSimularPrazo"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "comercial_excecao",
+    "comercial_excecao_historico",
+    "comercial_periodo_pico",
+    "comercial_politica",
+    "comercial_politica_avaliacao",
+    "comercial_politica_versao",
+    "salespeople"
+   ],
+   "rpcs": [
+    "comercial_politica_nova_versao",
+    "comercial_politica_publicar",
+    "frete_politica_simular",
+    "prazo_politica_simular",
+    "prazo_pontualidade_painel"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/comercial"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
    "modulo": "components/command",
    "arquivos": 1,
    "testes": 0,
@@ -4370,7 +4439,7 @@
    "modulo": "components/gamification",
    "arquivos": 26,
    "testes": 3,
-   "linhas": 4778,
+   "linhas": 4782,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11492,6 +11561,7 @@
     "components/closer",
     "components/coaching",
     "components/collaboration",
+    "components/comercial",
     "components/command",
     "components/comparador",
     "components/competitive",
@@ -11867,19 +11937,20 @@
   },
   {
    "modulo": "components/win-loss",
-   "arquivos": 62,
-   "testes": 0,
-   "linhas": 11240,
+   "arquivos": 63,
+   "testes": 1,
+   "linhas": 11396,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 60,
+   "componentes": 61,
    "hooks_locais": [
     "useActiveSalespeople",
     "useAsyncReplayQueue",
     "useAtRiskFromPatterns",
     "useAtRiskSettings",
     "useAuth",
+    "useBroadcastSemAssinante",
     "useCheckIPStatus",
     "useDealTimeline",
     "useDebouncedValue",
@@ -11964,6 +12035,7 @@
     "winloss_webhook_alerts",
     "winloss_webhook_dead_letters",
     "winloss_webhook_deliveries",
+    "winloss_webhook_dispatch_metrics",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
@@ -12413,7 +12485,7 @@
    "modulo": "hooks",
    "arquivos": 159,
    "testes": 48,
-   "linhas": 22719,
+   "linhas": 22730,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14883,7 +14955,7 @@
    "modulo": "hooks/comercial",
    "arquivos": 2,
    "testes": 1,
-   "linhas": 621,
+   "linhas": 685,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14899,6 +14971,7 @@
     "useExcecoes",
     "useFilaDesconto",
     "useHistoricoAlcada",
+    "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
     "usePeriodosPico",
@@ -14922,6 +14995,7 @@
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
     "useExcecoes",
+    "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
     "usePeriodosPico",
@@ -14936,10 +15010,12 @@
    "tabelas": [
     "comercial_alcada_desconto",
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
-    "comercial_politica_versao"
+    "comercial_politica_versao",
+    "salespeople"
    ],
    "rpcs": [
     "comercial_alcada_definir",
@@ -14968,10 +15044,12 @@
     "tabelas": [
      "comercial_alcada_desconto",
      "comercial_excecao",
+     "comercial_excecao_historico",
      "comercial_periodo_pico",
      "comercial_politica",
      "comercial_politica_avaliacao",
-     "comercial_politica_versao"
+     "comercial_politica_versao",
+     "salespeople"
     ],
     "rpcs": [
      "comercial_alcada_definir",
@@ -14988,6 +15066,7 @@
     ]
    },
    "importado_por_outros_modulos": [
+    "components/comercial",
     "hooks",
     "pages",
     "pages/admin"
@@ -16174,7 +16253,7 @@
    "modulo": "hooks/engagement",
    "arquivos": 7,
    "testes": 2,
-   "linhas": 829,
+   "linhas": 833,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17037,7 +17116,7 @@
    "modulo": "hooks/orders",
    "arquivos": 4,
    "testes": 1,
-   "linhas": 328,
+   "linhas": 333,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -18254,7 +18333,7 @@
    "modulo": "hooks/sales",
    "arquivos": 20,
    "testes": 11,
-   "linhas": 2763,
+   "linhas": 2768,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19186,9 +19265,9 @@
   },
   {
    "modulo": "hooks/win-loss",
-   "arquivos": 56,
+   "arquivos": 57,
    "testes": 6,
-   "linhas": 5320,
+   "linhas": 5435,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19197,6 +19276,7 @@
     "useAsyncReplayQueue",
     "useAtRiskFromPatterns",
     "useAtRiskSettings",
+    "useBroadcastSemAssinante",
     "useDeadLetterErrorGroups",
     "useDeadLettersCounts",
     "useGenerateLossCoaching",
@@ -19237,6 +19317,7 @@
     "useAsyncReplayQueue",
     "useAtRiskFromPatterns",
     "useAtRiskSettings",
+    "useBroadcastSemAssinante",
     "useDeadLetterErrorGroups",
     "useDeadLettersCounts",
     "useICPCorrelation",
@@ -19316,6 +19397,7 @@
     "winloss_webhook_alerts",
     "winloss_webhook_dead_letters",
     "winloss_webhook_deliveries",
+    "winloss_webhook_dispatch_metrics",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
@@ -19355,6 +19437,7 @@
      "winloss_webhook_alerts",
      "winloss_webhook_dead_letters",
      "winloss_webhook_deliveries",
+     "winloss_webhook_dispatch_metrics",
      "winloss_webhook_replay_audit",
      "winloss_webhook_replay_invocations",
      "winloss_webhook_subscriptions"
@@ -20573,7 +20656,7 @@
    "modulo": "pages",
    "arquivos": 171,
    "testes": 37,
-   "linhas": 43724,
+   "linhas": 43728,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -21315,6 +21398,7 @@
     "useGoalsDashboard",
     "useHistoricalBenchmark",
     "useHistoricoAlcada",
+    "useHistoricoDaExcecao",
     "useHistoricoDeEstoque",
     "useHourlySuccessProbability",
     "useI18n",
@@ -22094,6 +22178,7 @@
     "combo_tracking",
     "comercial_alcada_desconto",
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
@@ -22641,6 +22726,7 @@
     "components/clients",
     "components/closer",
     "components/coaching",
+    "components/comercial",
     "components/common",
     "components/comparador",
     "components/competitive",
@@ -22785,7 +22871,7 @@
    "modulo": "pages/admin",
    "arquivos": 22,
    "testes": 9,
-   "linhas": 7014,
+   "linhas": 7020,
    "itens_menu": [
     "Admin Race Circuito 🏎️",
     "Alcada de desconto",
@@ -22847,6 +22933,7 @@
     "useAuth",
     "useAvaliarDescontoVendedor",
     "useBitrix24",
+    "useBroadcastSemAssinante",
     "useCallIntelligenceTriggers",
     "useCallMetricBenchmarks",
     "useCalmMode",
@@ -23115,6 +23202,7 @@
     "winloss_alert_settings",
     "winloss_webhook_alerts",
     "winloss_webhook_dead_letters",
+    "winloss_webhook_dispatch_metrics",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
@@ -23376,6 +23464,7 @@
     "useBoardInteractions",
     "useBoardSensors",
     "useBriefingHistory",
+    "useBroadcastSemAssinante",
     "useBulkApprovals",
     "useBulkCancelQuoteCadences",
     "useBulkJob",
@@ -23742,6 +23831,7 @@
     "useGoalsDashboard",
     "useHistoricalBenchmark",
     "useHistoricoAlcada",
+    "useHistoricoDaExcecao",
     "useHistoricoDeEstoque",
     "useHourlySuccessProbability",
     "useI18n",
@@ -24584,6 +24674,7 @@
     "combo_tracking",
     "comercial_alcada_desconto",
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
@@ -24890,6 +24981,7 @@
     "winloss_webhook_alerts",
     "winloss_webhook_dead_letters",
     "winloss_webhook_deliveries",
+    "winloss_webhook_dispatch_metrics",
     "winloss_webhook_outbox",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",

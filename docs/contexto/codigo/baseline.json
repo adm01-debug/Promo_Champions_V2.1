@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6501e4134d521e0040040115604dd19d230886d6",
+  "commit": "e7a8856ce9d6cb4ddbc60919bb803754466daff5",
   "branch": "main",
-  "data_commit": "2026-12-17T01:50:09Z",
+  "data_commit": "2026-12-17T06:47:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e7a8856",
+    "data": "2026-12-17",
+    "assunto": "feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)"
+   },
+   {
+    "sha": "113dc4b",
+    "data": "2026-12-17",
+    "assunto": "feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)"
+   },
+   {
+    "sha": "9d5317d",
+    "data": "2026-12-17",
+    "assunto": "docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)"
+   },
+   {
+    "sha": "574ddc3",
+    "data": "2026-12-17",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)"
+   },
+   {
+    "sha": "adeb0de",
+    "data": "2026-12-17",
+    "assunto": "docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)"
+   },
    {
     "sha": "6501e41",
     "data": "2026-12-17",
@@ -106,34 +131,9 @@
     "sha": "78d51f0",
     "data": "2026-12-15",
     "assunto": "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)"
-   },
-   {
-    "sha": "183d9c4",
-    "data": "2026-12-15",
-    "assunto": "feat(cadencias): versao, historico append-only e regras de parada (#1504)"
-   },
-   {
-    "sha": "64d6a43",
-    "data": "2026-12-15",
-    "assunto": "fix(premiacao): premio de rank_top passa a usar a regra do ranking da tela (#1531)"
-   },
-   {
-    "sha": "26d2f4e",
-    "data": "2026-12-15",
-    "assunto": "fix(admin): reiniciar estatisticas de queries passa a avisar quando falha (#1524)"
-   },
-   {
-    "sha": "7f21a3f",
-    "data": "2026-12-15",
-    "assunto": "feat(integracoes): recebe sinal \"pode fechar\" do Zapp e abre tarefa para o vendedor (#1509)"
-   },
-   {
-    "sha": "8ff51e6",
-    "data": "2026-12-15",
-    "assunto": "fix(v4-callback): dispatcher aceita CRM_CALLBACK_API_KEY quando falta V4_CALLBACK_API_KEY (#1533)"
    }
   ],
-  "arquivos_mudados_7d": 649,
+  "arquivos_mudados_7d": 659,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -165,11 +165,11 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 64
+    "mudancas": 66
    },
    {
     "pasta": "src/hooks/race",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
@@ -235,6 +235,10 @@
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 7
    },
    {
@@ -258,10 +262,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 6
-   },
-   {
     "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 6
    },
@@ -282,10 +282,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/services/biService.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "supabase/functions/process-cadence-tasks/index.ts",
     "mudancas": 6
    },
@@ -296,12 +292,16 @@
    {
     "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 5
+   },
+   {
+    "arquivo": "docs/DEAD_TABLES.md",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 260
    },
    {
     "autor": "dependabot[bot]",
@@ -309,26 +309,26 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 12
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4769,
-  "arquivos_codigo": 3388,
-  "linhas_codigo": 553880,
+  "arquivos_total": 4774,
+  "arquivos_codigo": 3393,
+  "linhas_codigo": 554707,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 181,
-  "modulos": 203,
-  "componentes": 1420,
-  "hooks": 580,
+  "modulos": 204,
+  "componentes": 1422,
+  "hooks": 581,
   "edge_functions": 189,
   "tabelas": 446,
   "migrations": 917,
   "cron_jobs": 71,
-  "testes": 662,
+  "testes": 664,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1532,
-   "linhas": 231859
+   "arquivos": 1536,
+   "linhas": 232472
   },
   "src/config": {
    "arquivos": 7,
@@ -663,8 +663,8 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 749,
-   "linhas": 88769
+   "arquivos": 750,
+   "linhas": 88973
   },
   "src/integrations": {
    "arquivos": 5,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 239,
-   "linhas": 56119
+   "linhas": 56129
   },
   "src/routes": {
    "arquivos": 5,

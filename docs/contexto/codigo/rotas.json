@@ -3095,6 +3095,7 @@
    "hooks": [
     "useAsyncReplayQueue",
     "useAuth",
+    "useBroadcastSemAssinante",
     "useCallback",
     "useCheckIPStatus",
     "useContext",
@@ -3132,6 +3133,7 @@
    "hooks_locais": [
     "useAsyncReplayQueue",
     "useAuth",
+    "useBroadcastSemAssinante",
     "useCheckIPStatus",
     "useDeadLetterErrorGroups",
     "useDeadLettersCounts",
@@ -3164,6 +3166,7 @@
     "salespeople",
     "user_roles",
     "winloss_webhook_dead_letters",
+    "winloss_webhook_dispatch_metrics",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
@@ -3188,6 +3191,7 @@
    ],
    "papeis": [
     "admin",
+    "alert",
     "closer",
     "coordenador_comercial",
     "hybrid",
@@ -3196,7 +3200,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 55
+   "arquivos_puxados": 58
   },
   {
    "protegida": true,
@@ -11429,6 +11433,7 @@
     "useCallback",
     "useDecidirExcecao",
     "useExcecoes",
+    "useHistoricoDaExcecao",
     "useMemo",
     "useMutation",
     "useNovaVersao",
@@ -11448,6 +11453,7 @@
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
     "useExcecoes",
+    "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
     "usePeriodosPico",
@@ -11460,10 +11466,12 @@
    ],
    "tabelas": [
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
-    "comercial_politica_versao"
+    "comercial_politica_versao",
+    "salespeople"
    ],
    "rpcs": [
     "comercial_politica_nova_versao",
@@ -11497,6 +11505,7 @@
     "useCallback",
     "useDecidirExcecao",
     "useExcecoes",
+    "useHistoricoDaExcecao",
     "useMemo",
     "useMutation",
     "useNovaVersao",
@@ -11516,6 +11525,7 @@
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
     "useExcecoes",
+    "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
     "usePeriodosPico",
@@ -11528,10 +11538,12 @@
    ],
    "tabelas": [
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
-    "comercial_politica_versao"
+    "comercial_politica_versao",
+    "salespeople"
    ],
    "rpcs": [
     "comercial_politica_nova_versao",
@@ -11543,8 +11555,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 12
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 15
   },
   {
    "protegida": false,

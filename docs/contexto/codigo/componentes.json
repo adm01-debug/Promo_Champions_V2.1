@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1420,
+ "total": 1422,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -4854,6 +4854,22 @@
    "dominio": "components/collaboration",
    "hooks_locais": [
     "useTeamActivityFeed"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/comercial/HistoricoDaExcecao.tsx",
+   "exports": [
+    "HistoricoDaExcecao"
+   ],
+   "export_default": null,
+   "linhas": 143,
+   "dominio": "components/comercial",
+   "hooks_locais": [
+    "useHistoricoDaExcecao"
    ],
    "tabelas": [],
    "edges": [],
@@ -9772,7 +9788,7 @@
     "XPHistoryTimeline"
    ],
    "export_default": null,
-   "linhas": 249,
+   "linhas": 253,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useXPHistory"
@@ -17526,7 +17542,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 621,
+   "usado_por": 623,
    "orfao": false
   },
   {
@@ -17560,7 +17576,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 640,
+   "usado_por": 642,
    "orfao": false
   },
   {
@@ -17592,7 +17608,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 798,
+   "usado_por": 799,
    "orfao": false
   },
   {
@@ -17663,7 +17679,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 146,
+   "usado_por": 147,
    "orfao": false
   },
   {
@@ -17888,7 +17904,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 173,
+   "usado_por": 174,
    "orfao": false
   },
   {
@@ -17979,7 +17995,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 374,
+   "usado_por": 376,
    "orfao": false
   },
   {
@@ -18026,7 +18042,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 86,
+   "usado_por": 87,
    "orfao": false
   },
   {
@@ -18545,6 +18561,22 @@
    "linhas": 518,
    "dominio": "components/win-loss",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
+   "exports": [
+    "BroadcastSemAssinantePanel"
+   ],
+   "export_default": null,
+   "linhas": 156,
+   "dominio": "components/win-loss",
+   "hooks_locais": [
+    "useBroadcastSemAssinante"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -20075,7 +20107,7 @@
     "WebhooksDeadLettersAdmin"
    ],
    "export_default": "WebhooksDeadLettersAdmin",
-   "linhas": 247,
+   "linhas": 253,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useDeadLetterErrorGroups",
@@ -21949,7 +21981,7 @@
     "PoliticaPrazo"
    ],
    "export_default": "PoliticaPrazo",
-   "linhas": 506,
+   "linhas": 510,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",

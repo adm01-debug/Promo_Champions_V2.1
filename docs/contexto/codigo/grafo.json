@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2766,
- "arestas": 11241,
+ "nos": 2769,
+ "arestas": 11257,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 798
+   "importado_por": 799
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 640
+   "importado_por": 642
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 640
+   "importado_por": 641
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 621
+   "importado_por": 623
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 374
+   "importado_por": 376
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -50,11 +50,11 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 173
+   "importado_por": 174
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 146
+   "importado_por": 147
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -82,7 +82,7 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 86
+   "importado_por": 87
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -276,7 +276,7 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 141,
+   "depende_de": 142,
    "importado_por": 3
   },
   {
@@ -292,7 +292,7 @@
   {
    "modulo": "components/ui",
    "depende_de": 3,
-   "importado_por": 108
+   "importado_por": 109
   },
   {
    "modulo": "integrations/supabase",

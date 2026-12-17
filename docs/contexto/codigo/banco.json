@@ -14437,13 +14437,13 @@
     "por->auth"
    ],
    "criada_em": "20261230150000_politica_frete_prazo_correcoes_revisao.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_comercial_excecao_historico_append_only"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "comercial_periodo_pico": {
    "colunas": {
@@ -41313,7 +41313,7 @@
     "squad_id->squads"
    ],
    "criada_em": "20251212201120_b81a2517-fcbe-47dd-abb5-ef80c7baf4ab.sql",
-   "usada_no_front": 74,
+   "usada_no_front": 75,
    "usada_em_edges": [
     "access-denied-alerts",
     "activity-goal-alerts",
@@ -53125,7 +53125,7 @@
    ],
    "fks": [],
    "criada_em": "20260422171002_a15ec08b-e711-4031-ba8c-3366e1131005.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "winloss-webhook-dispatcher"
    ],

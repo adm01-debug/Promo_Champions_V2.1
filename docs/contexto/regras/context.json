@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6501e4134d521e0040040115604dd19d230886d6",
+  "sha": "e7a8856ce9d6cb4ddbc60919bb803754466daff5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 06:24 UTC",
-  "files_total": 4774,
-  "code_files": 4348,
-  "code_lines": 616731
+  "generated_at": "2026-12-17 07:26 UTC",
+  "files_total": 4779,
+  "code_files": 4353,
+  "code_lines": 617558
  },
  "version": "1.3.2",
- "facts_hash": "7b99f85e74f8bcf9",
+ "facts_hash": "2e1e13981837f055",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,8 +447,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1727,
-   ".ts": 1562,
+   ".tsx": 1731,
+   ".ts": 1563,
    ".sql": 960,
    ".mjs": 88,
    ".js": 6,
@@ -56787,12 +56787,14 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE r record; v_sql text; BEGIN FOR r IN SELECT c.schema_name, c.object_identity, c.object_type, c.objid FROM pg_event_trigger_ddl_commands() c WHERE c.schema_name = 'public' AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence') LOOP IF r.objid IS NULL THEN CONTINUE; END IF; IF r.object_type = 'sequence' THEN v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity); ELSE v_sql := format('REVOKE ALL ON TABLE %s FROM anon', r.object_identity); v_sql := v_sql || format('; REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE %s FROM authenticated', r.object_identity); END IF; BEGIN EXECUTE v_sql; EXCEPTION WHEN OTHERS THEN RAISE WAR …",
+    "body": "DECLARE r record; v_sql text; BEGIN FOR r IN SELECT c.schema_name, c.object_identity, c.object_type, c.objid FROM pg_event_trigger_ddl_commands() c WHERE c.schema_name = 'public' AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence', 'function') LOOP IF r.objid IS NULL THEN CONTINUE; END IF; IF r.object_type = 'sequence' THEN v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity); ELSIF r.object_type = 'function' THEN IF (SELECT p.prorettype FROM pg_proc p WHERE p.oid = r.objid) IS DISTINCT FROM 'trigger'::regtype THEN CONTINUE; END IF; v_sql := format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated; ', r.object_ …",
     "raises": [],
     "tables": [
+     "PUBLIC",
      "anon",
      "authenticated",
-     "pg_event_trigger_ddl_commands"
+     "pg_event_trigger_ddl_commands",
+     "pg_proc"
     ]
    },
    "tg_webhook_outbox_touch_updated_at": {
@@ -96716,14 +96718,6 @@
     "privs": "execute",
     "object": "bloquear_mudanca_avaliacao_comercial",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bloquear_mudanca_avaliacao_comercial",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -96732,23 +96726,7 @@
     "privs": "execute",
     "object": "bloquear_mudanca_historico_cadencia",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bloquear_mudanca_historico_cadencia",
-    "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bloquear_mudanca_versao_publicada",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -96829,14 +96807,6 @@
     "object": "bulk_update_deal_stages",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bump_row_version",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -98132,14 +98102,6 @@
     "privs": "execute",
     "object": "enforce_status_transition",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "enforce_status_transition",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -98181,14 +98143,6 @@
     "object": "enroll_quote_in_cadence",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "ensure_single_default_filter",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -98796,14 +98750,6 @@
     "privs": "execute",
     "object": "fn_normalize_quotes_inbound",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_normalize_quotes_inbound",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -98949,14 +98895,6 @@
     "object": "fn_wal_health_interno",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_website_visitor_log_consent",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -99964,14 +99902,6 @@
     "privs": "execute",
     "object": "incrementar_versao_cadencia",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "incrementar_versao_cadencia",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -100884,14 +100814,6 @@
     "privs": "execute",
     "object": "race_cars_guard_counters",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "race_cars_guard_counters",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101036,14 +100958,6 @@
     "privs": "execute",
     "object": "recusar_edicao_historico_excecao",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "recusar_edicao_historico_excecao",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101052,23 +100966,7 @@
     "privs": "execute",
     "object": "recusar_exclusao_cadencia",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "recusar_exclusao_cadencia",
-    "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "recusar_exclusao_regra_comercial",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -101412,14 +101310,6 @@
     "privs": "execute",
     "object": "set_designs_inbound_updated_at",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "set_designs_inbound_updated_at",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101437,14 +101327,6 @@
     "object": "set_mfa_preferred_method",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "set_quotes_inbound_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -101461,14 +101343,6 @@
     "object": "set_sdr_id_on_insert",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "set_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -101604,14 +101478,6 @@
     "privs": "execute",
     "object": "sync_product_stock_from_log",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sync_product_stock_from_log",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101724,14 +101590,6 @@
     "privs": "execute",
     "object": "tg_quote_approval_evidence_before_insert",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_quote_approval_evidence_before_insert",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101748,14 +101606,6 @@
     "privs": "execute",
     "object": "tg_quotes_guard_client_approval",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_quotes_guard_client_approval",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101773,14 +101623,6 @@
     "object": "tg_sales_outbox_from_order",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_sales_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -101900,14 +101742,6 @@
     "privs": "execute",
     "object": "tg_webhook_outbox_touch_updated_at",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_webhook_outbox_touch_updated_at",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -101925,14 +101759,6 @@
     "object": "tg_winloss_enqueue_from_sale",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_winloss_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -101973,14 +101799,6 @@
     "object": "touch_winloss_alert_settings",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "track_bulk_draft_recovery",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -102092,14 +101910,6 @@
     "privs": "execute",
     "object": "trg_sales_stamp_closed_at",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "trg_sales_stamp_closed_at",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -102165,14 +101975,6 @@
     "object": "unlock_race_item",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "update_2fa_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -102706,38 +102508,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "bloquear_mudanca_avaliacao_comercial",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "bloquear_mudanca_historico_cadencia",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "bloquear_mudanca_versao_publicada",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "bump_row_version",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "check_failed_attempts",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -102770,22 +102540,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "enforce_status_transition",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "ensure_single_default_filter",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "fn_cron_expected_interval",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -102795,30 +102549,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "fn_cron_stalled_threshold",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_normalize_quotes_inbound",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_website_visitor_log_consent",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "incrementar_versao_cadencia",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -102867,134 +102597,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "normalize_bulk_failure_reason",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "race_cars_guard_counters",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "recusar_edicao_historico_excecao",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "recusar_exclusao_cadencia",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "recusar_exclusao_regra_comercial",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "set_designs_inbound_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "set_quotes_inbound_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "set_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "sync_product_stock_from_log",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_quote_approval_evidence_before_insert",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_quotes_guard_client_approval",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_sales_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_webhook_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_winloss_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "track_bulk_draft_recovery",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "trg_sales_stamp_closed_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "update_2fa_updated_at",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -110491,10 +110093,12 @@
     "component": "PoliticaFrete",
     "tables_transitive": [
      "comercial_excecao",
+     "comercial_excecao_historico",
      "comercial_periodo_pico",
      "comercial_politica",
      "comercial_politica_avaliacao",
      "comercial_politica_versao",
+     "salespeople",
      "tabela"
     ],
     "invokes_transitive": [],
@@ -110513,10 +110117,12 @@
     "component": "PoliticaPrazo",
     "tables_transitive": [
      "comercial_excecao",
+     "comercial_excecao_historico",
      "comercial_periodo_pico",
      "comercial_politica",
      "comercial_politica_avaliacao",
      "comercial_politica_versao",
+     "salespeople",
      "tabela"
     ],
     "invokes_transitive": [],
@@ -110527,7 +110133,7 @@
      "prazo_politica_simular",
      "prazo_pontualidade_painel"
     ],
-    "deps_count": 11
+    "deps_count": 14
    },
    {
     "path": "",
@@ -120444,7 +120050,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1532,
+  "components_count": 1536,
   "hooks": [
    {
     "name": "useContacts",
@@ -121472,6 +121078,10 @@
    },
    {
     "name": "useDecidirExcecao",
+    "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useHistoricoDaExcecao",
     "file": "src/hooks/comercial/useComercialPoliticas.ts"
    },
    {
@@ -124707,6 +124317,10 @@
     "file": "src/hooks/win-loss/useAtRiskSettings.ts"
    },
    {
+    "name": "useBroadcastSemAssinante",
+    "file": "src/hooks/win-loss/useBroadcastSemAssinante.ts"
+   },
+   {
     "name": "useDeadLetterErrorGroups",
     "file": "src/hooks/win-loss/useDeadLetterErrorGroups.ts"
    },
@@ -125412,8 +125026,8 @@
   },
   {
    "module": "src/components",
-   "files": 1532,
-   "lines": 231858,
+   "files": 1536,
+   "lines": 232471,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125757,8 +125371,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 749,
-   "lines": 88769,
+   "files": 750,
+   "lines": 88973,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -125832,6 +125446,7 @@
     "collectible_badges",
     "comercial_alcada_desconto",
     "comercial_excecao",
+    "comercial_excecao_historico",
     "comercial_periodo_pico",
     "comercial_politica",
     "comercial_politica_avaliacao",
@@ -126099,6 +125714,7 @@
     "winloss_webhook_alerts",
     "winloss_webhook_dead_letters",
     "winloss_webhook_deliveries",
+    "winloss_webhook_dispatch_metrics",
     "winloss_webhook_outbox",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",
@@ -126487,7 +126103,7 @@
   {
    "module": "src/pages",
    "files": 239,
-   "lines": 56119,
+   "lines": 56129,
    "tables": [
     "achievements",
     "activities",
@@ -128691,6 +128307,11 @@
      "src/hooks/comercial/useComercialPoliticas.ts"
     ],
     "update": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
+    ]
+   },
+   "comercial_excecao_historico": {
+    "select": [
      "src/hooks/comercial/useComercialPoliticas.ts"
     ]
    },
@@ -131386,6 +131007,7 @@
      "src/hooks/bi/useChurnOverdueBySeller.ts",
      "src/hooks/bi/useMarkupOverview.ts",
      "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
+     "src/hooks/comercial/useComercialPoliticas.ts",
      "src/hooks/conversation-intelligence/useConversationScoreboard.ts",
      "src/hooks/dashboard/useGoalsDashboard.ts",
      "src/hooks/dashboard/useROIDashboard.ts",
@@ -132615,6 +132237,9 @@
     ]
    },
    "winloss_webhook_dispatch_metrics": {
+    "select": [
+     "src/hooks/win-loss/useBroadcastSemAssinante.ts"
+    ],
     "insert": [
      "supabase/functions/winloss-webhook-dispatcher/index.ts"
     ]
@@ -133263,6 +132888,15 @@
     "observacao",
     "referencia_id",
     "tipo"
+   ],
+   "comercial_excecao_historico": [
+    "acao",
+    "antes",
+    "depois",
+    "em",
+    "excecao_id",
+    "id",
+    "por"
    ],
    "comercial_periodo_pico": [
     "ativo",
@@ -135207,6 +134841,15 @@
     "status",
     "subscription_id",
     "succeeded"
+   ],
+   "winloss_webhook_dispatch_metrics": [
+    "active_subscriptions_count",
+    "created_at",
+    "event",
+    "id",
+    "metadata",
+    "metric",
+    "request_id"
    ],
    "winloss_webhook_outbox": [
     "attempts",
@@ -138216,7 +137859,6 @@
    "calendario_feriado",
    "call_tracking",
    "comercial_alcada_desconto_historico",
-   "comercial_excecao_historico",
    "consent_records",
    "contact_send_time_profile",
    "csp_violation_reports",
@@ -140115,6 +139757,16 @@
     "values": "low | medium | high | critical"
    },
    {
+    "file": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+    "name": "MotivoSemAssinante",
+    "values": "no_active_subscriptions | no_event_match | desconhecido"
+   },
+   {
+    "file": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+    "name": "SEM_ASSINANTE_KEY",
+    "values": "'winloss-dispatch-metrics', 'sem-assinante'"
+   },
+   {
     "file": "src/hooks/win-loss/useUserDashboardLayout.ts",
     "name": "DEFAULT_LAYOUT",
     "values": "'kpi', 'next-best', 'trend', 'matrix', 'cycle', 'loss-flow', 'cohort', 'win-by-hour', 'salespeople', 'competitors', 'script-ab', 'scenarios', 'icp', 'sentiment', 'season', 'at-risk', // 'insights' nao entra: o painel fica fixo no rodape porque tem ancora // de deep-link (#wl-insights) e animacao de …"
@@ -141288,6 +140940,10 @@
     "msg": "Já existe benchmark para essa métrica; edite o existente."
    },
    {
+    "file": "src/components/comercial/HistoricoDaExcecao.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/competitive/BattleArena.tsx",
     "msg": "Erro ao cancelar batalha"
    },
@@ -141986,6 +141642,10 @@
    {
     "file": "src/components/win-loss/ActionableInsightsPanel.tsx",
     "msg": "Erro ao aplicar insight"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
+    "msg": " className="
    },
    {
     "file": "src/components/win-loss/ReplayInvocationsPanel.tsx",
@@ -146034,6 +145694,10 @@
    {
     "file": "src/components/clients/OrderDetailsDialog.tsx",
     "text": "O bloco de totais mostrava \"Subtotal Bruto\", \"Desconto de"
+   },
+   {
+    "file": "src/components/comercial/HistoricoDaExcecao.tsx",
+    "text": "trilha: aprovar ou recusar uma exceção de prazo não deixava rastro visível de quem"
    },
    {
     "file": "src/components/competitive/FeatureComparison.tsx",
@@ -187581,6 +187245,12 @@
     "body": "return formatBRL(v || 0);"
    },
    {
+    "file": "src/components/comercial/HistoricoDaExcecao.tsx",
+    "name": "valorLegivel",
+    "params": "valor: unknown",
+    "body": "if (valor == null || valor === '') return '—'; if (typeof valor === 'boolean') return valor ? 'sim' : 'não'; return String(valor);"
+   },
+   {
     "file": "src/components/comparador/PriceAlertsPanel.tsx",
     "name": "PriceAlertsPanel",
     "params": "{ alerts, unreadCount, onMarkAllRead, formatCurrency, }: PriceAlertsPanelProps",
@@ -189829,6 +189499,10 @@
    {
     "file": "src/hooks/sdr/useProspectingFunnel.ts",
     "line": "staleTime: 10 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+    "line": "const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();"
    },
    {
     "file": "src/hooks/win-loss/useInsightExplanation.ts",
@@ -194339,6 +194013,30 @@
     "name": "o selo de versao so aparece quando a venda tem versao"
    },
    {
+    "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+    "name": "HistoricoDaExcecao"
+   },
+   {
+    "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+    "name": "mostra quem decidiu e o que mudou"
+   },
+   {
+    "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+    "name": "esconde campo que não mudou"
+   },
+   {
+    "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+    "name": "não quebra a trilha quando o nome do autor não resolve"
+   },
+   {
+    "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+    "name": "avisa quando a exceção ainda não teve movimentação"
+   },
+   {
+    "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+    "name": "mostra erro com nova tentativa quando a consulta falha"
+   },
+   {
     "file": "src/components/competitive/BattleArena.test.tsx",
     "name": "BattleArena — gerenciar batalhas"
    },
@@ -197717,6 +197415,34 @@
    {
     "file": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
     "name": "esconde o formulário e o remover de quem não é admin"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "BroadcastSemAssinantePanel"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "agrupa por evento e lista cada ocorrência com o motivo"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "filtra pela métrica do detector e pela janela padrão de 30 dias"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "não corta por data quando a janela é "
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "marca motivo não registrado quando o metadata não traz reason"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "avisa quando nenhum evento ficou sem assinante"
+   },
+   {
+    "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+    "name": "explica que a leitura é restrita a admin quando a consulta falha"
    },
    {
     "file": "src/components/winloss/CalibracaoPorEtapaPanel.test.tsx",
@@ -231657,12 +231383,14 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE r record; v_sql text; BEGIN FOR r IN SELECT c.schema_name, c.object_identity, c.object_type, c.objid FROM pg_event_trigger_ddl_commands() c WHERE c.schema_name = 'public' AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence') LOOP IF r.objid IS NULL THEN CONTINUE; END IF; IF r.object_type = 'sequence' THEN v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity); ELSE v_sql := format('REVOKE ALL ON TABLE %s FROM anon', r.object_identity); v_sql := v_sql || format('; REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE %s FROM authenticated', r.object_identity); END IF; BEGIN EXECUTE v_sql; EXCEPTION WHEN OTHERS THEN RAISE WAR …",
+    "body": "DECLARE r record; v_sql text; BEGIN FOR r IN SELECT c.schema_name, c.object_identity, c.object_type, c.objid FROM pg_event_trigger_ddl_commands() c WHERE c.schema_name = 'public' AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence', 'function') LOOP IF r.objid IS NULL THEN CONTINUE; END IF; IF r.object_type = 'sequence' THEN v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity); ELSIF r.object_type = 'function' THEN IF (SELECT p.prorettype FROM pg_proc p WHERE p.oid = r.objid) IS DISTINCT FROM 'trigger'::regtype THEN CONTINUE; END IF; v_sql := format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated; ', r.object_ …",
     "raises": [],
     "tables": [
+     "PUBLIC",
      "anon",
      "authenticated",
-     "pg_event_trigger_ddl_commands"
+     "pg_event_trigger_ddl_commands",
+     "pg_proc"
     ]
    },
    "tg_webhook_outbox_touch_updated_at": {
@@ -236125,6 +235853,10 @@
    },
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "limit": "100"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
     "limit": "50"
    },
    {
@@ -236346,6 +236078,10 @@
    {
     "file": "src/hooks/tasks/useTaskQueries.ts",
     "limit": "2000"
+   },
+   {
+    "file": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+    "limit": "500"
    },
    {
     "file": "src/hooks/win-loss/useDeadLetterErrorGroups.ts",
@@ -269520,14 +269256,6 @@
     "privs": "execute",
     "object": "bloquear_mudanca_avaliacao_comercial",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bloquear_mudanca_avaliacao_comercial",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -269536,23 +269264,7 @@
     "privs": "execute",
     "object": "bloquear_mudanca_historico_cadencia",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bloquear_mudanca_historico_cadencia",
-    "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bloquear_mudanca_versao_publicada",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -269633,14 +269345,6 @@
     "object": "bulk_update_deal_stages",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "bump_row_version",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -270936,14 +270640,6 @@
     "privs": "execute",
     "object": "enforce_status_transition",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "enforce_status_transition",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -270985,14 +270681,6 @@
     "object": "enroll_quote_in_cadence",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "ensure_single_default_filter",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -271600,14 +271288,6 @@
     "privs": "execute",
     "object": "fn_normalize_quotes_inbound",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_normalize_quotes_inbound",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -271753,14 +271433,6 @@
     "object": "fn_wal_health_interno",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_website_visitor_log_consent",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -272768,14 +272440,6 @@
     "privs": "execute",
     "object": "incrementar_versao_cadencia",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "incrementar_versao_cadencia",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -273688,14 +273352,6 @@
     "privs": "execute",
     "object": "race_cars_guard_counters",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "race_cars_guard_counters",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -273840,14 +273496,6 @@
     "privs": "execute",
     "object": "recusar_edicao_historico_excecao",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "recusar_edicao_historico_excecao",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -273856,23 +273504,7 @@
     "privs": "execute",
     "object": "recusar_exclusao_cadencia",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "recusar_exclusao_cadencia",
-    "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "recusar_exclusao_regra_comercial",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -274216,14 +273848,6 @@
     "privs": "execute",
     "object": "set_designs_inbound_updated_at",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "set_designs_inbound_updated_at",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -274241,14 +273865,6 @@
     "object": "set_mfa_preferred_method",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "set_quotes_inbound_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -274265,14 +273881,6 @@
     "object": "set_sdr_id_on_insert",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "set_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -274408,14 +274016,6 @@
     "privs": "execute",
     "object": "sync_product_stock_from_log",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sync_product_stock_from_log",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -274528,14 +274128,6 @@
     "privs": "execute",
     "object": "tg_quote_approval_evidence_before_insert",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_quote_approval_evidence_before_insert",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -274552,14 +274144,6 @@
     "privs": "execute",
     "object": "tg_quotes_guard_client_approval",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_quotes_guard_client_approval",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -274577,14 +274161,6 @@
     "object": "tg_sales_outbox_from_order",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_sales_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -274704,14 +274280,6 @@
     "privs": "execute",
     "object": "tg_webhook_outbox_touch_updated_at",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_webhook_outbox_touch_updated_at",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -274729,14 +274297,6 @@
     "object": "tg_winloss_enqueue_from_sale",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "tg_winloss_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -274777,14 +274337,6 @@
     "object": "touch_winloss_alert_settings",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "track_bulk_draft_recovery",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -274896,14 +274448,6 @@
     "privs": "execute",
     "object": "trg_sales_stamp_closed_at",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "trg_sales_stamp_closed_at",
-    "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -274969,14 +274513,6 @@
     "object": "unlock_race_item",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "update_2fa_updated_at",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -275510,38 +275046,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "bloquear_mudanca_avaliacao_comercial",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "bloquear_mudanca_historico_cadencia",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "bloquear_mudanca_versao_publicada",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "bump_row_version",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "check_failed_attempts",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -275574,22 +275078,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "enforce_status_transition",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "ensure_single_default_filter",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "fn_cron_expected_interval",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -275599,30 +275087,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "fn_cron_stalled_threshold",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_normalize_quotes_inbound",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_website_visitor_log_consent",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "incrementar_versao_cadencia",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -275671,134 +275135,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "normalize_bulk_failure_reason",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "race_cars_guard_counters",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "recusar_edicao_historico_excecao",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "recusar_exclusao_cadencia",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "recusar_exclusao_regra_comercial",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "set_designs_inbound_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "set_quotes_inbound_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "set_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "sync_product_stock_from_log",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_quote_approval_evidence_before_insert",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_quotes_guard_client_approval",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_sales_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_webhook_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "tg_winloss_outbox_touch_updated_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "track_bulk_draft_recovery",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "trg_sales_stamp_closed_at",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "update_2fa_updated_at",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -288820,6 +288156,40 @@
     "transition={{ delay: index * 0.05 }}"
    ]
   },
+  "src/components/comercial/HistoricoDaExcecao.test.tsx": {
+   "path": "src/components/comercial/HistoricoDaExcecao.test.tsx",
+   "lines": 160,
+   "is_test": true,
+   "tests": [
+    "HistoricoDaExcecao",
+    "mostra quem decidiu e o que mudou",
+    "esconde campo que não mudou",
+    "não quebra a trilha quando o nome do autor não resolve",
+    "avisa quando a exceção ainda não teve movimentação",
+    "mostra erro com nova tentativa quando a consulta falha"
+   ]
+  },
+  "src/components/comercial/HistoricoDaExcecao.tsx": {
+   "path": "src/components/comercial/HistoricoDaExcecao.tsx",
+   "lines": 143,
+   "exports": [
+    "function HistoricoDaExcecao"
+   ],
+   "errors": [
+    " className="
+   ],
+   "rule_comments": [
+    "trilha: aprovar ou recusar uma exceção de prazo não deixava rastro visível de quem"
+   ],
+   "doc": "Trilha de uma exceção comercial (`comercial_excecao_historico`). O trigger `trg_comercial_excecao_historico` grava uma linha a cada decisão, alteração ou exclusão de exceção, e a tabela é append-only por trigger. Nenhuma tela lia essa trilha: aprovar ou recusar uma exceção de prazo não deixava rastr …",
+   "calc_fns": [
+    {
+     "name": "valorLegivel",
+     "params": "valor: unknown",
+     "body": "if (valor == null || valor === '') return '—'; if (typeof valor === 'boolean') return valor ? 'sim' : 'não'; return String(valor);"
+    }
+   ]
+  },
   "src/components/command/CommandPalette.tsx": {
    "path": "src/components/command/CommandPalette.tsx",
    "lines": 610,
@@ -294700,7 +294070,7 @@
   },
   "src/components/gamification/XPHistoryTimeline.tsx": {
    "path": "src/components/gamification/XPHistoryTimeline.tsx",
-   "lines": 249,
+   "lines": 253,
    "exports": [
     "function XPHistoryTimeline",
     "function XPHistoryCompact"
@@ -304889,6 +304259,34 @@
     }
    ]
   },
+  "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx": {
+   "path": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+   "lines": 150,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(within(alerta).getByText(/leitura é restrita a admin/)).toBeInTheDocument();\n    expect(screen.getByRole("
+   ],
+   "tests": [
+    "BroadcastSemAssinantePanel",
+    "agrupa por evento e lista cada ocorrência com o motivo",
+    "filtra pela métrica do detector e pela janela padrão de 30 dias",
+    "não corta por data quando a janela é ",
+    "marca motivo não registrado quando o metadata não traz reason",
+    "avisa quando nenhum evento ficou sem assinante",
+    "explica que a leitura é restrita a admin quando a consulta falha"
+   ]
+  },
+  "src/components/win-loss/BroadcastSemAssinantePanel.tsx": {
+   "path": "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
+   "lines": 156,
+   "exports": [
+    "function BroadcastSemAssinantePanel"
+   ],
+   "errors": [
+    " className="
+   ],
+   "doc": "Painel \"Sem assinante\": eventos de win/loss que saíram e não tinham para quem ir. Lê `winloss_webhook_dispatch_metrics` (métrica `broadcast_no_subscribers`), que o `winloss-webhook-dispatcher` grava justamente para o admin não precisar caçar em log. É falha silenciosa: sem esta tela, o evento não ap …"
+  },
   "src/components/win-loss/BulkReplayConfirmDialog.tsx": {
    "path": "src/components/win-loss/BulkReplayConfirmDialog.tsx",
    "lines": 165,
@@ -307387,7 +306785,7 @@
   },
   "src/hooks/useDealProbability.ts": {
    "path": "src/hooks/useDealProbability.ts",
-   "lines": 147,
+   "lines": 152,
    "exports": [
     "type ProbabilitySource",
     "interface DealProbabilityResult",
@@ -308726,7 +308124,7 @@
   },
   "src/hooks/useLeadRouting.ts": {
    "path": "src/hooks/useLeadRouting.ts",
-   "lines": 206,
+   "lines": 212,
    "exports": [
     "const useLeadRouting",
     "const useRoutingHistory",
@@ -318564,7 +317962,7 @@
   },
   "src/hooks/comercial/useComercialPoliticas.ts": {
    "path": "src/hooks/comercial/useComercialPoliticas.ts",
-   "lines": 323,
+   "lines": 387,
    "exports": [
     "type PoliticaTipo",
     "interface PoliticaCondicao",
@@ -318572,6 +317970,7 @@
     "interface PoliticaVersao",
     "interface Politica",
     "interface AvaliacaoComercial",
+    "interface HistoricoExcecao",
     "const OPERADORES",
     "function usePoliticas",
     "function useSalvarRegras",
@@ -318587,7 +317986,8 @@
     "function useSalvarPeriodoPico",
     "interface ExcecaoComercial",
     "function useExcecoes",
-    "function useDecidirExcecao"
+    "function useDecidirExcecao",
+    "function useHistoricoDaExcecao"
    ],
    "tables": [
     {
@@ -318621,6 +318021,14 @@
     {
      "table": "comercial_excecao",
      "op": "update"
+    },
+    {
+     "table": "comercial_excecao_historico",
+     "op": "select"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -318667,6 +318075,19 @@
      "observacao",
      "referencia_id",
      "tipo"
+    ],
+    "comercial_excecao_historico": [
+     "acao",
+     "antes",
+     "depois",
+     "em",
+     "excecao_id",
+     "id",
+     "por"
+    ],
+    "salespeople": [
+     "auth_user_id",
+     "name"
     ]
    },
    "rpc": [
@@ -318718,9 +318139,11 @@
     "usePeriodosPico",
     "useSalvarPeriodoPico",
     "useExcecoes",
-    "useDecidirExcecao"
+    "useDecidirExcecao",
+    "useHistoricoDaExcecao"
    ],
    "pagination": [
+    "100",
     "50"
    ]
   },
@@ -322519,7 +321942,7 @@
   },
   "src/hooks/engagement/useEmailEngagementScore.ts": {
    "path": "src/hooks/engagement/useEmailEngagementScore.ts",
-   "lines": 155,
+   "lines": 159,
    "exports": [
     "interface EngagementHistoryPoint",
     "interface EngagementLeaderboardEntry",
@@ -324655,7 +324078,7 @@
   },
   "src/hooks/orders/useOrderTracking.ts": {
    "path": "src/hooks/orders/useOrderTracking.ts",
-   "lines": 115,
+   "lines": 120,
    "exports": [
     "interface TrackingOrder",
     "function useOrderTracking",
@@ -328411,7 +327834,7 @@
   },
   "src/hooks/sales/useCommissionRate.ts": {
    "path": "src/hooks/sales/useCommissionRate.ts",
-   "lines": 63,
+   "lines": 68,
    "exports": [
     "const useCommissionRate",
     "const useCommissionRates"
@@ -331108,6 +330531,54 @@
    ],
    "hooks": [
     "useAtRiskSettings"
+   ]
+  },
+  "src/hooks/win-loss/useBroadcastSemAssinante.ts": {
+   "path": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+   "lines": 115,
+   "exports": [
+    "type MotivoSemAssinante",
+    "interface OcorrenciaSemAssinante",
+    "interface ResumoPorEvento",
+    "interface BroadcastSemAssinante",
+    "const SEM_ASSINANTE_KEY",
+    "function useBroadcastSemAssinante"
+   ],
+   "tables": [
+    {
+     "table": "winloss_webhook_dispatch_metrics",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "winloss_webhook_dispatch_metrics": [
+     "active_subscriptions_count",
+     "created_at",
+     "event",
+     "id",
+     "metadata",
+     "metric",
+     "request_id"
+    ]
+   },
+   "enums": [
+    {
+     "name": "MotivoSemAssinante",
+     "values": "no_active_subscriptions | no_event_match | desconhecido"
+    },
+    {
+     "name": "SEM_ASSINANTE_KEY",
+     "values": "'winloss-dispatch-metrics', 'sem-assinante'"
+    }
+   ],
+   "hooks": [
+    "useBroadcastSemAssinante"
+   ],
+   "temporal": [
+    "const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();"
+   ],
+   "pagination": [
+    "500"
    ]
   },
   "src/hooks/win-loss/useDeadLetterErrorGroups.ts": {
@@ -339087,7 +338558,7 @@
   },
   "src/pages/PoliticaPrazo.tsx": {
    "path": "src/pages/PoliticaPrazo.tsx",
-   "lines": 506,
+   "lines": 510,
    "exports": [
     "function PoliticaPrazo"
    ],
@@ -340925,7 +340396,7 @@
   },
   "src/pages/admin/WebhooksDeadLettersAdmin.tsx": {
    "path": "src/pages/admin/WebhooksDeadLettersAdmin.tsx",
-   "lines": 247,
+   "lines": 253,
    "exports": [
     "function WebhooksDeadLettersAdmin"
    ],
@@ -371383,10 +370854,67 @@
   }
  },
  "git": {
-  "sha": "6501e4134d521e0040040115604dd19d230886d6",
+  "sha": "e7a8856ce9d6cb4ddbc60919bb803754466daff5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e7a8856",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
+     "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
+     "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+     "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
+    ]
+   },
+   {
+    "sha": "113dc4b",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)",
+    "files": [
+     "src/components/comercial/HistoricoDaExcecao.test.tsx",
+     "src/components/comercial/HistoricoDaExcecao.tsx",
+     "src/hooks/comercial/useComercialPoliticas.ts",
+     "src/pages/PoliticaPrazo.tsx"
+    ]
+   },
+   {
+    "sha": "9d5317d",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)",
+    "files": [
+     "src/components/gamification/XPHistoryTimeline.tsx",
+     "src/hooks/engagement/useEmailEngagementScore.ts",
+     "src/hooks/orders/useOrderTracking.ts",
+     "src/hooks/sales/useCommissionRate.ts",
+     "src/hooks/useDealProbability.ts",
+     "src/hooks/useLeadRouting.ts"
+    ]
+   },
+   {
+    "sha": "574ddc3",
+    "date": "2026-12-17",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "adeb0de",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)",
+    "files": [
+     "docs/FUNCIONALIDADES_SEM_UI.md"
+    ]
+   },
    {
     "sha": "6501e41",
     "date": "2026-12-16",
@@ -371750,131 +371278,24 @@
      "supabase/functions/notify-v4-quote-status/index.test.ts",
      "supabase/functions/notify-v4-quote-status/index.ts"
     ]
-   },
-   {
-    "sha": "6ddf85b",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(edge): remove any do admin em decideCaller e torna o teste independente do runner (#1536)",
-    "files": [
-     "supabase/functions/analyze-win-loss/decide-caller.test.ts",
-     "supabase/functions/analyze-win-loss/index.ts",
-     "supabase/functions/mine-win-loss-patterns/decide-caller.test.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts"
-    ]
-   },
-   {
-    "sha": "a61219b",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(ci): schema.sql e types.ts acompanham a D080 e destravam o gate (#1534)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261221120000_admin_reset_query_stats_propaga_falha.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "1034234",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "chore(ci): prettier nos 57 arquivos que reprovavam o Lint & Type Check (#1535)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "scripts/check-edge-public-surface.mjs",
-     "scripts/typecheck-baseline.json",
-     "src/components/activities/EmojiParticles.tsx",
-     "src/components/admin/InviteUserDialog.test.tsx",
-     "src/components/admin/InviteUserDialog.tsx",
-     "src/components/analytics/ComparativoPeriodoCard.tsx",
-     "src/components/analytics/RevenueForecast.tsx",
-     "src/components/multichannel/ProviderConnectionDialog.tsx",
-     "src/components/pipeline-pulse/ModuleDrillCards.test.tsx",
-     "src/components/pipeline/PipelineBoard.tsx",
-     "src/components/race/admin/SeasonsManagerTable.test.tsx",
-     "src/components/race/admin/SeasonsManagerTable.tsx",
-     "src/components/sales/DeleteSaleDialog.tsx",
-     "src/config/external.ts",
-     "src/contexts/GamificationProvider.tsx",
-     "src/hooks/admin/useDeletedRecords.ts",
-     "src/hooks/admin/useInviteUser.ts",
-     "src/hooks/bi/useABCAnalysis.test.tsx",
-     "src/hooks/bi/useABCAnalysis.ts",
-     "src/hooks/bi/useBICloser.ts",
-     "src/hooks/dashboard/useGoalsDashboard.ts",
-     "src/hooks/multichannel/useChannelCredentials.test.tsx",
-     "src/hooks/reports/salesReportHelpers.test.ts",
-     "src/hooks/sales/agregacaoPorVendedorNoBanco.guard.test.ts",
-     "src/hooks/sales/useCommissionRate.ts",
-     "src/hooks/sales/useSalesChartData.test.tsx",
-     "src/hooks/sales/useSalesChartData.ts",
-     "src/hooks/sales/useSalesInsights.ts",
-     "src/hooks/sales/useSalespeople.ts",
-     "src/hooks/sales/useSalespersonActivityReport.test.tsx",
-     "src/hooks/sales/useSalespersonActivityReport.ts",
-     "src/hooks/sdr/useProspectingFunnel.test.ts",
-     "src/hooks/sdr/useProspectingFunnel.test.tsx",
-     "src/hooks/useAutoAwardBonuses.test.tsx",
-     "src/hooks/useBulkTransitionSales.ts",
-     "src/hooks/useCloserMetrics.ts",
-     "src/hooks/useCommissionBonusAwards.ts",
-     "src/hooks/useEligibleBonuses.exclusao.guard.test.ts",
-     "src/hooks/voice/transcricaoNoServidor.test.ts",
-     "src/lib/awardTotals.test.ts",
-     "src/lib/clientImport.test.ts",
-     "src/lib/clientImport.ts",
-     "src/lib/csv.test.ts",
-     "src/lib/csv.ts",
-     "src/lib/csvImportParser.test.ts",
-     "src/lib/helloWeb.test.ts",
-     "src/lib/helloWeb.ts",
-     "src/lib/markupHelpers.ts",
-     "src/lib/markupWeighted.test.ts",
-     "src/lib/xpLevels.test.ts",
-     "src/pages/AssinaturaDigital.tsx",
-     "src/pages/CommissionRules.test.tsx",
-     "src/pages/GamifiedProfilePage.tsx",
-     "src/pages/MetasAtividades.tsx",
-     "src/pages/Notificacoes.tsx",
-     "src/pages/RaceSpectator.test.tsx",
-     "src/pages/RaceSpectator.tsx",
-     "src/pages/VendedorDashboard.tsx",
-     "src/pages/admin/AdminComercial.tsx",
-     "src/services/salesService.softDelete.test.ts",
-     "src/services/salesService.ts"
-    ]
-   },
-   {
-    "sha": "42cdab9",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(schema): schema.sql restaura numa base vazia (D075) (#1532)",
-    "files": [
-     "scripts/db/generate-schema-sql.py",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "3a438fc",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(clientes): cadastro importado passa a aparecer no CRM local (#1530)",
-    "files": [
-     "src/pages/ImportExport.tsx",
-     "src/services/clientService.ts",
-     "supabase/functions/publish-client-to-singu/index.ts",
-     "supabase/functions/publish-client-to-singu/index_test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    17
+    16
    ],
    [
     "src/integrations/supabase/types.ts",
-    6
+    5
+   ],
+   [
+    "inventario/estado/rotas.json",
+    3
+   ],
+   [
+    "src/pages/PoliticaPrazo.tsx",
+    3
    ],
    [
     "src/pages/PoliticaFrete.tsx",
@@ -371885,8 +371306,12 @@
     3
    ],
    [
-    "inventario/estado/rotas.json",
-    3
+    "src/hooks/comercial/useComercialPoliticas.ts",
+    2
+   ],
+   [
+    "docs/FUNCIONALIDADES_SEM_UI.md",
+    2
    ],
    [
     "docs/estado/policies-snapshot.json",
@@ -371894,14 +371319,6 @@
    ],
    [
     "supabase/functions/notify-v4-quote-status/index.test.ts",
-    2
-   ],
-   [
-    "scripts/db/generate-schema-sql.py",
-    2
-   ],
-   [
-    "src/hooks/bi/useBICloser.ts",
     2
    ],
    [
@@ -371930,10 +371347,6 @@
    ],
    [
     "src/lib/comissaoProvisoria.ts",
-    2
-   ],
-   [
-    "src/pages/PoliticaPrazo.tsx",
     2
    ],
    [

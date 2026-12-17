@@ -6,12 +6,12 @@
    "src/pages (180)"
   ],
   "componentes": [
-   "src/components (1221)",
+   "src/components (1223)",
    "src/pages (190)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (559)",
+   "src/hooks (560)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (537)",
+   "co-localizado (*.test) (539)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1420)"
+  ".tsx (1422)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "docs: registra a varredura de modulos de src que nada consome (#1570)",
-   "fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)",
-   "fix(db): fecha a consulta anônima do lockout de login (#1559)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)"
+   "feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)",
+   "feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)",
+   "docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)",
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)",
+   "docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
