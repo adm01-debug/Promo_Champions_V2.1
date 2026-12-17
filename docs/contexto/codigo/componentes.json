@@ -742,7 +742,7 @@
     "Bitrix24Tab"
    ],
    "export_default": null,
-   "linhas": 111,
+   "linhas": 105,
    "dominio": "components/admin",
    "hooks_locais": [
     "useBitrix24"

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)",
    "feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)",
    "feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)",
    "docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)",
-   "docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

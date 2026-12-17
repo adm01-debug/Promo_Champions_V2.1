@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e7a8856ce9d6cb4ddbc60919bb803754466daff5",
+  "commit": "082a9da9b09a2f328d3136ee3816d6cd69e600ae",
   "branch": "main",
-  "data_commit": "2026-12-17T06:47:17Z",
+  "data_commit": "2026-12-17T08:01:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "082a9da",
+    "data": "2026-12-17",
+    "assunto": "Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)"
+   },
    {
     "sha": "e7a8856",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "6a7925d",
     "data": "2026-12-15",
     "assunto": "fix(db): ALTER TYPE do coordenador_comercial depois da criacao do app_role (#1539)"
-   },
-   {
-    "sha": "78d51f0",
-    "data": "2026-12-15",
-    "assunto": "feat(frete): política de frete ao cliente com versão imutável, motor de regras e simulador (#1505)"
    }
   ],
-  "arquivos_mudados_7d": 659,
+  "arquivos_mudados_7d": 673,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "pasta": "src/components/analytics",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "supabase/schema.sql",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4774,
   "arquivos_codigo": 3393,
-  "linhas_codigo": 554707,
+  "linhas_codigo": 554701,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1536,
-   "linhas": 232472
+   "linhas": 232466
   },
   "src/config": {
    "arquivos": 7,

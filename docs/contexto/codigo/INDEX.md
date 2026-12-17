@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e7a8856ce9d6cb4ddbc60919bb803754466daff5` (2026-12-17T06:47:17Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `082a9da9b09a2f328d3136ee3816d6cd69e600ae` (2026-12-17T08:01:01Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4774 |
 | arquivos_codigo | 3393 |
-| linhas_codigo | 554707 |
+| linhas_codigo | 554701 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -665,8 +665,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33816 nós · 96009 arestas · 1585 comunidades · grafo do commit `e7a8856c`
-- comunidades maiores: schema.sql (1526), Card (963), Button (879), public (532), Badge (505), Parcial (501) (495), framer-motion (414), cn (379), @tanstack/react-query (362), public.sales (359), getCorsHeaders (339), Parcial (325) (323)
+- 33817 nós · 96011 arestas · 1614 comunidades · grafo do commit `082a9da9`
+- comunidades maiores: schema.sql (1486), public.sales (733), react (630), Parcial (501) (495), Badge (459), @tanstack/react-query (439), Button (424), CardContent (408), getCorsHeaders (401), Índice (395), public.clients (377), AlertDialogAction (342)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -674,7 +674,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (46)
 - package.json (40)
 - package-lock.json (33)
-- src/integrations/supabase/types.ts (26)
+- src/integrations/supabase/types.ts (25)
 - supabase/schema.sql (21)
 - deno.lock (19)
 - scripts/automation.config.json (9)
@@ -804,7 +804,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
 - `CONTRIBUTING.md` — Contribuindo com Promo Champions v2 (78 linhas)
-- `PENDENCIAS.md` — PENDÊNCIAS — Workflows com bloqueio externo (376 linhas)
+- `PENDENCIAS.md` — PENDÊNCIAS — Workflows com bloqueio externo (395 linhas)
 - `README.md` — 🏆 Promo Champions v2 — Sales Performance Platform (126 linhas)
 - `RELATORIO_CI.md` — RELATORIO_CI.md — Promo Champions V2.1 (1017 linhas)
 - `RELEASE_NOTES.md` — Release v2.1.0 — Mega-Jornada 10/10 (78 linhas)
@@ -818,19 +818,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (95 linhas)
 - `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (230 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
-- `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (415 linhas)
+- `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (421 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
 - `docs/DESIGN_SYSTEM.md` — Design System - Promo Champions (1183 linhas)
-- `docs/DOCUMENTACAO_SISTEMA.md` — 📋 Documentação Completa do Sistema — Promo Champions (Sales Arena) (1741 linhas)
+- `docs/DOCUMENTACAO_SISTEMA.md` — 📋 Documentação Completa do Sistema — Promo Champions (Sales Arena) (1746 linhas)
 - `docs/DR_PLAN.md` — Plano de Recuperação de Desastres (DR Plan) (127 linhas)
 - `docs/ENGINEERING_MANIFESTO.md` — Manifesto de Excelência em Engenharia de Software (Nível 10/10) (71 linhas)
 - `docs/ER.md` — Diagrama ER — Promo Champions V2.1 (519 linhas)
-- `docs/FAQ_TROUBLESHOOTING.md` — FAQ — Troubleshooting de integrações externas (71 linhas)
+- `docs/FAQ_TROUBLESHOOTING.md` — FAQ — Troubleshooting de integrações externas (77 linhas)
 - `docs/FEATURE_SUMMARY.md` — 📊 Promo Champions - Complete Feature Summary (129 linhas)
-- `docs/FUNCIONALIDADES_COMPLETAS.md` — 📋 PROMO CHAMPIONS — Mapeamento Completo de Funcionalidades (727 linhas)
-- `docs/FUNCIONALIDADES_SEM_UI.md` — 🧩 Funcionalidades com Backend/Hook prontos mas SEM UI Completa (230 linhas)
+- `docs/FUNCIONALIDADES_COMPLETAS.md` — 📋 PROMO CHAMPIONS — Mapeamento Completo de Funcionalidades (731 linhas)
+- `docs/FUNCIONALIDADES_SEM_UI.md` — 🧩 Funcionalidades com Backend/Hook prontos mas SEM UI Completa (281 linhas)
 - `docs/FUNCIONALIDADES_SISTEMA.md` — 📋 Levantamento Completo de Funcionalidades — Sales Arena (601 linhas)
-- `docs/GAPS_CLASSE_MUNDIAL.md` — 🌍 Análise de Gaps — Promo Champions vs CRMs de Classe Mundial (283 linhas)
+- `docs/GAPS_CLASSE_MUNDIAL.md` — 🌍 Análise de Gaps — Promo Champions vs CRMs de Classe Mundial (310 linhas)
 - `docs/HOTFIX.md` — Procedimento de hotfix (53 linhas)
 - `docs/LGPD.md` — LGPD — Conformidade no Promo Champions V2.1 (150 linhas)
 - `docs/PAGINACAO_SEM_LIMITE.md` — Consultas sem paginação — auditoria e classificação de risco (162 linhas)
@@ -840,7 +840,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/RLS_AUDIT_QUERIES.md` — Queries de auditoria RLS / grants — executar no banco real (187 linhas)
 - `docs/RLS_MATRIX.md` — Matriz RLS — tabela × papel (620 linhas)
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
-- `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (495 linhas)
+- `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (497 linhas)
 - `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (122 linhas)
 - `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
 - `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (137 linhas)
@@ -867,6 +867,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-17 `082a9da` Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)
 - 2026-12-17 `e7a8856` feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)
 - 2026-12-17 `113dc4b` feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)
 - 2026-12-17 `9d5317d` docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)
@@ -881,7 +882,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `d7e6520` chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)
 - 2026-12-16 `dad7646` [DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)
 - 2026-12-15 `64162bd` test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)
-- 2026-12-15 `a027778` feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1274,7 +1274,7 @@
   {
    "arquivo": "PENDENCIAS.md",
    "titulo": "PENDÊNCIAS — Workflows com bloqueio externo",
-   "linhas": 376
+   "linhas": 395
   },
   {
    "arquivo": "README.md",
@@ -1344,7 +1344,7 @@
   {
    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
    "titulo": "Decisões pendentes do dono — 02/12/2026",
-   "linhas": 415
+   "linhas": 421
   },
   {
    "arquivo": "docs/DEPLOYMENT.md",
@@ -1359,7 +1359,7 @@
   {
    "arquivo": "docs/DOCUMENTACAO_SISTEMA.md",
    "titulo": "📋 Documentação Completa do Sistema — Promo Champions (Sales Arena)",
-   "linhas": 1741
+   "linhas": 1746
   },
   {
    "arquivo": "docs/DR_PLAN.md",
@@ -1379,7 +1379,7 @@
   {
    "arquivo": "docs/FAQ_TROUBLESHOOTING.md",
    "titulo": "FAQ — Troubleshooting de integrações externas",
-   "linhas": 71
+   "linhas": 77
   },
   {
    "arquivo": "docs/FEATURE_SUMMARY.md",
@@ -1389,12 +1389,12 @@
   {
    "arquivo": "docs/FUNCIONALIDADES_COMPLETAS.md",
    "titulo": "📋 PROMO CHAMPIONS — Mapeamento Completo de Funcionalidades",
-   "linhas": 727
+   "linhas": 731
   },
   {
    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
    "titulo": "🧩 Funcionalidades com Backend/Hook prontos mas SEM UI Completa",
-   "linhas": 230
+   "linhas": 281
   },
   {
    "arquivo": "docs/FUNCIONALIDADES_SISTEMA.md",
@@ -1404,7 +1404,7 @@
   {
    "arquivo": "docs/GAPS_CLASSE_MUNDIAL.md",
    "titulo": "🌍 Análise de Gaps — Promo Champions vs CRMs de Classe Mundial",
-   "linhas": 283
+   "linhas": 310
   },
   {
    "arquivo": "docs/HOTFIX.md",
@@ -1454,7 +1454,7 @@
   {
    "arquivo": "docs/RUNBOOK.md",
    "titulo": "🚀 Runbook Operacional — Promo Champions",
-   "linhas": 495
+   "linhas": 497
   },
   {
    "arquivo": "docs/SCHEMA_CONVENTIONS.md",
