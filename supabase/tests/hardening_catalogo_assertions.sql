@@ -78,9 +78,13 @@ DECLARE
     'auto_pause_cadence_on_response'
   ];
   -- (4) executaveis por anon de proposito
-  -- 20270111000000: get_login_lockout_status e as duas gravadoras de
-  -- tentativa passaram a exigir claim de JWT e deixaram de ser publicas.
-  v_publicas text[] := ARRAY[]::text[];
+  -- 20270106000000 fechou o anon de get_login_lockout_status e
+  -- 20270107000000 restaurou record_successful_login_attempt so para
+  -- authenticated (a funcao exige auth.uid()). A unica pre-login aberta a
+  -- visitante e a gravadora de falha.
+  v_publicas text[] := ARRAY[
+    'record_failed_login_attempt'
+  ];
   -- (6) idempotencia: sem estes unicos, webhook repetido duplica linha
   v_indices text[] := ARRAY[
     'uq_inbound_reply_events_provider_message_id',
