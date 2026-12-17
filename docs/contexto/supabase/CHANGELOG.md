@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 15:12 UTC
+
+- **functions** alterado (3): `public.calendario_feriado_importar(_feriados jsonb, _origem text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`
+- **migrations** adicionado (1): `20270119000000_calendario_feriado_importar_so_admin_gestor`
+
 ## 2026-12-17 10:12 UTC
 
 - **functions** alterado (1): `public.get_login_lockout_status(p_email text)`

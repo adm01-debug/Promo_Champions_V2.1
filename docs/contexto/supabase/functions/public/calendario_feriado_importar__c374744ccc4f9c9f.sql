@@ -10,6 +10,14 @@ DECLARE
   v_data date;
   v_uf text;
 BEGIN
+  -- Guarda de papel: a função é DEFINER e por isso não é filtrada pela policy
+  -- `calendario_feriado_write`. service_role (jobs do Departamento Pessoal) entra sem
+  -- usuário no JWT e continua autorizado.
+  IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN
+    RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor'
+      USING ERRCODE = '42501';
+  END IF;
+
   FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP
     v_data := NULLIF(v_item->>'data', '')::date;
     v_uf := NULLIF(upper(v_item->>'uf'), '');

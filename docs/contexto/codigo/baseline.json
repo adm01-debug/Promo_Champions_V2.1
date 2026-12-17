@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e7394e24356e514c7926703ea52b121a4ce76a24",
+  "commit": "3ac6ffa82d0c2694127b1a408135e4f5c6002105",
   "branch": "main",
-  "data_commit": "2026-12-17T11:17:04-03:00",
+  "data_commit": "2026-12-17T14:35:10Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3ac6ffa",
+    "data": "2026-12-17",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1589)"
+   },
    {
     "sha": "e7394e2",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "19bb0db",
     "data": "2026-12-15",
     "assunto": "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)"
-   },
-   {
-    "sha": "29b0c39",
-    "data": "2026-12-15",
-    "assunto": "fix(inventario): regenera rotas.json apos as rotas novas da main (#1544)"
    }
   ],
   "arquivos_mudados_7d": 695,
@@ -156,11 +156,11 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 68
+    "pasta": "src/components/competitive",
+    "mudancas": 67
    },
    {
-    "pasta": "src/components/competitive",
+    "pasta": "src/components/dashboard",
     "mudancas": 67
    },
    {
@@ -210,11 +210,11 @@
     "mudancas": 33
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 24
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 25
    },
    {
-    "arquivo": "supabase/schema.sql",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 24
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 11
    }
   ]
  },

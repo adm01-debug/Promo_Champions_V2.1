@@ -926,3 +926,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270116000000 | [fecha_funcoes_de_trigger_para_anon](migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql) | 0 |
 | 20270117000000 | [restaura_execute_record_successful_login](migrations/20270117000000_restaura_execute_record_successful_login.sql) | 0 |
 | 20270118000000 | [restaura_grant_lockout_para_anon](migrations/20270118000000_restaura_grant_lockout_para_anon.sql) | 2 |
+| 20270119000000 | [calendario_feriado_importar_so_admin_gestor](migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql) | 6 |

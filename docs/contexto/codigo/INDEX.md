@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e7394e24356e514c7926703ea52b121a4ce76a24` (2026-12-17T11:17:04-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3ac6ffa82d0c2694127b1a408135e4f5c6002105` (2026-12-17T14:35:10Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -666,7 +666,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33905 nós · 96330 arestas · 1540 comunidades · grafo do commit `e7394e24`
+- 33905 nós · 96330 arestas · 1540 comunidades · grafo do commit `3ac6ffa8`
 - comunidades maiores: schema.sql (1436), vitest (510), Badge (504), Parcial (501) (496), Button (474), public (462), DialogContent (419), public.sales (412), TableRow (410), CardDescription (399), @tanstack/react-query (397), lucide-react (353)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -675,8 +675,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (46)
 - package.json (40)
 - package-lock.json (33)
+- supabase/schema.sql (25)
 - src/integrations/supabase/types.ts (24)
-- supabase/schema.sql (24)
 - deno.lock (19)
 - inventario/estado/rotas.json (11)
 - scripts/automation.config.json (9)
@@ -868,6 +868,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.16.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.15.0...promo-champions-v2-v1.16.0) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-17 `3ac6ffa` chore(types): sincroniza types.ts com o banco oficial [auto] (#1589)
 - 2026-12-17 `e7394e2` feat(crm): calendário de feriados ganha tela e fecha a importação para vendedor (#1586)
 - 2026-12-17 `38b3290` fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)
 - 2026-12-17 `0611d50` feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)
@@ -882,7 +883,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `adeb0de` docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)
 - 2026-12-17 `6501e41` docs: registra a varredura de modulos de src que nada consome (#1570)
 - 2026-12-16 `3582ae8` fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)
-- 2026-12-16 `1ea0abe` chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

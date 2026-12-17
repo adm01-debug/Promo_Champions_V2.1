@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e7394e2435` · branch `main` · 2026-12-17 14:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3ac6ffa82d` · branch `main` · 2026-12-17 15:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -974,7 +974,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `calculate_deal_risk_score` | not_authenticated | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | sale_not_found | `supabase/schema.sql` |
 | `calculate_deal_risk_score` | not_authorized | `supabase/schema.sql` |
-| `calendario_feriado_importar` | FORBIDDEN: importar feriado exige papel admin ou gestor | `supabase/schema.sql` |
 | `capture_salesperson_telemetry` | Sem permissão para capturar telemetria | `supabase/schema.sql` |
 | `check_2fa_failed_attempts` | forbidden | `supabase/schema.sql` |
 | `claim_daily_challenge_reward` | Autenticação obrigatória para resgatar recompensa | `supabase/schema.sql` |

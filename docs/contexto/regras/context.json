@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e7394e24356e514c7926703ea52b121a4ce76a24",
+  "sha": "3ac6ffa82d0c2694127b1a408135e4f5c6002105",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 14:17 UTC",
+  "generated_at": "2026-12-17 15:12 UTC",
   "files_total": 4797,
   "code_files": 4371,
   "code_lines": 620158
  },
  "version": "1.3.2",
- "facts_hash": "0b4972d6dba514e8",
+ "facts_hash": "2a2cb50291159589",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -58185,10 +58185,8 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = …",
-    "raises": [
-     "FORBIDDEN: importar feriado exige papel admin ou gestor"
-    ],
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
+    "raises": [],
     "tables": [
      "SET",
      "calendario_feriado",
@@ -102906,11 +102904,6 @@
    {
     "function": "calculate_deal_risk_score",
     "msg": "not_authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "calendario_feriado_importar",
-    "msg": "FORBIDDEN: importar feriado exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -233235,10 +233228,8 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = …",
-    "raises": [
-     "FORBIDDEN: importar feriado exige papel admin ou gestor"
-    ],
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
+    "raises": [],
     "tables": [
      "SET",
      "calendario_feriado",
@@ -234429,11 +234420,6 @@
    {
     "function": "calculate_deal_risk_score",
     "msg": "not_authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "calendario_feriado_importar",
-    "msg": "FORBIDDEN: importar feriado exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -371758,10 +371744,19 @@
   }
  },
  "git": {
-  "sha": "e7394e24356e514c7926703ea52b121a4ce76a24",
+  "sha": "3ac6ffa82d0c2694127b1a408135e4f5c6002105",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3ac6ffa",
+    "date": "2026-12-17",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1589)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "e7394e2",
     "date": "2026-12-17",
@@ -372182,24 +372177,6 @@
      "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "75371ba",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(db): auditoria e registro de integracao deixam de ser apagados por idade (#1540)",
-    "files": [
-     ".prettierignore",
-     "docs/DATA_RETENTION.md",
-     "inventario/estado/rotas.json",
-     "src/components/cadences/ArchiveCadenceDialog.tsx",
-     "src/lib/cadenciaHorasUteis.ts",
-     "src/pages/Cadencias.tsx",
-     "supabase/functions/analyze-win-loss/index.ts",
-     "supabase/functions/process-cadence-tasks/index.ts",
-     "supabase/migrations/20261230160000_auditoria_guardada_para_sempre.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -372209,7 +372186,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    7
+    6
    ],
    [
     "graphify-out/GRAPH_REPORT.md",

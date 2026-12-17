@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1589)",
    "feat(crm): calendário de feriados ganha tela e fecha a importação para vendedor (#1586)",
    "fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)",
    "feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)",
-   "fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)",
-   "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)"
+   "fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

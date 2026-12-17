@@ -93705,19 +93705,24 @@
       {
         "args": "_feriados jsonb, _origem text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/calendario/useCalendarioFeriados.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.",
         "config": [
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "81fb0b803e1d05ff",
+        "definition_sha": "271baffa3d40fa8f",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -102411,7 +102416,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 225,
+          "code_total_files": 226,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102425,6 +102430,7 @@
             "public.auto_assign_lead",
             "public.award_sale_xp",
             "public.calculate_deal_risk_score",
+            "public.calendario_feriado_importar",
             "public.capture_salesperson_telemetry",
             "public.check_2fa_failed_attempts",
             "public.compute_customer_health_v2",
@@ -102615,7 +102621,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 225,
+          "code_total_files": 226,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102629,6 +102635,7 @@
             "public.auto_assign_lead",
             "public.award_sale_xp",
             "public.calculate_deal_risk_score",
+            "public.calendario_feriado_importar",
             "public.capture_salesperson_telemetry",
             "public.check_2fa_failed_attempts",
             "public.compute_customer_health_v2",
@@ -148274,6 +148281,12 @@
         "statements": 2,
         "statements_sha": "b8741ebf5d7f49dc",
         "version": "20270118000000"
+      },
+      {
+        "name": "calendario_feriado_importar_so_admin_gestor",
+        "statements": 6,
+        "statements_sha": "45d9cfeccef129aa",
+        "version": "20270119000000"
       }
     ],
     "policies": [
