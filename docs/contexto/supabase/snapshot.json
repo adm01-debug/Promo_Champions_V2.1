@@ -100778,7 +100778,7 @@
         ],
         "definition": null,
         "definition_sha": "a7c37aeb00977688",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -103152,9 +103152,13 @@
             {
               "file": "supabase/migrations/20261220002000_quote_sync_usa_maquina_de_estados.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -105459,7 +105463,7 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Registra sucesso exclusivamente para o e-mail do JWT autenticado.",
+        "comment": "Registra sucesso exclusivamente para o e-mail do JWT autenticado. EXECUTE para authenticated restaurado em 20270107000000 (o harden de 20260831130000 revogou e nao devolveu; o front chama apos o signIn).",
         "config": [
           "search_path=public"
         ],
@@ -143553,12 +143557,6 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_login_lockout_status(p_email text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.get_user_role(_user_id uuid)",
         "severity": "INFO"
       },
@@ -148237,24 +148235,29 @@
         "version": "20270106000000"
       },
       {
+        "name": "devolve_loss_reason_na_rejeicao",
+        "statements": null,
+        "version": "20270110000000"
+      },
+      {
         "name": "lockout_por_email_do_jwt",
         "statements": null,
-        "version": "20270107000000"
+        "version": "20270114000000"
       },
       {
         "name": "corrige_purge_de_csp_no_cron",
         "statements": null,
-        "version": "20270108000000"
+        "version": "20270115000000"
       },
       {
         "name": "fecha_funcoes_de_trigger_para_anon",
         "statements": null,
-        "version": "20270109000000"
+        "version": "20270116000000"
       },
       {
-        "name": "devolve_loss_reason_na_rejeicao",
+        "name": "restaura_execute_record_successful_login",
         "statements": null,
-        "version": "20270110000000"
+        "version": "20270117000000"
       }
     ],
     "policies": [

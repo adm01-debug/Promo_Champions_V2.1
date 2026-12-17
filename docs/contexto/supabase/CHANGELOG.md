@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 02:34 UTC
+
+- **functions** alterado (3): `public.get_login_lockout_status(p_email text)`, `public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)`, `public.record_successful_login_attempt(p_user_agent text)`
+- **lints** removido (1): `rpc_anon_executable:public.get_login_lockout_status(p_email text)`
+- **migrations** adicionado (4): `20270114000000_lockout_por_email_do_jwt`, `20270115000000_corrige_purge_de_csp_no_cron`, `20270116000000_fecha_funcoes_de_trigger_para_anon`, `20270117000000_restaura_execute_record_successful_login`
+- **migrations** removido (3): `20270107000000_lockout_por_email_do_jwt`, `20270108000000_corrige_purge_de_csp_no_cron`, `20270109000000_fecha_funcoes_de_trigger_para_anon`
+
 ## 2026-12-16 23:11 UTC
 
 - **functions** alterado (27): `public._revoga_anon_em_ddl()`, `public.bloquear_mudanca_avaliacao_comercial()`, `public.bloquear_mudanca_historico_cadencia()`, `public.bloquear_mudanca_versao_publicada()`, `public.bump_row_version()`, `public.enforce_status_transition()`, `public.ensure_single_default_filter()`, `public.fn_normalize_quotes_inbound()`, `public.fn_website_visitor_log_consent()`, `public.incrementar_versao_cadencia()`, `public.race_cars_guard_counters()`, `public.recusar_edicao_historico_excecao()`, `public.recusar_exclusao_cadencia()`, `public.recusar_exclusao_regra_comercial()`, `public.set_designs_inbound_updated_at()`, `public.set_quotes_inbound_updated_at()`, `public.set_updated_at()`, `public.sync_product_stock_from_log()`, `public.sync_quote_to_sale_status()`, `public.tg_quote_approval_evidence_before_insert()`, `public.tg_quotes_guard_client_approval()`, `public.tg_sales_outbox_touch_updated_at()`, `public.tg_webhook_outbox_touch_updated_at()`, `public.tg_winloss_outbox_touch_updated_at()`, `public.track_bulk_draft_recovery()`, `public.trg_sales_stamp_closed_at()`, `public.update_2fa_updated_at()`
