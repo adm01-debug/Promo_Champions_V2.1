@@ -38,6 +38,11 @@ export const useCommissionRate = (
 };
 
 /** Versao em lote, para telas que listam varios vendedores de uma vez. */
+/**
+ * SEM CONSUMIDOR em 2026-12-17: variante em lote. Quem a UI usa e o
+ * `useCommissionRate` (singular) acima, em `src/pages/VendedorDashboard.tsx:243`.
+ * Antes de ligar uma tela nova, confira qual das duas e a certa.
+ */
 export const useCommissionRates = (ids: string[]) => {
   const ordenados = [...ids].sort();
   return useQuery({

@@ -16,6 +16,11 @@ export interface DealProbabilityEntry {
   source: ProbabilitySource;
 }
 
+/**
+ * SEM CONSUMIDOR em 2026-12-17: o board usa o plural `useDealProbabilities`
+ * (`src/components/pipeline/PipelineBoard.tsx:30`), que busca em lote. Ligar
+ * este aqui numa lista faz uma consulta por card.
+ */
 export const useDealProbability = (saleId: string) => {
   return useQuery<DealProbabilityResult>({
     queryKey: ['deal-probability', saleId],
