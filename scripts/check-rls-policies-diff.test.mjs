@@ -73,3 +73,13 @@ test('same nome em tabelas diferentes nao colide', () => {
   assert.equal(r.novas.length, 1);
   assert.equal(r.removidas.length, 1);
 });
+test('snapshot com expressao quebrada em linhas nao vira ALTERADA', () => {
+  const multilinha = base({
+    using: '(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE (s.id = sales.id)))',
+  });
+  const r = diffPolicies(
+    [multilinha],
+    [base({ using: '(EXISTS ( SELECT 1 FROM sales s WHERE (s.id = sales.id)))' })]
+  );
+  assert.deepEqual(r.alteradas, []);
+});

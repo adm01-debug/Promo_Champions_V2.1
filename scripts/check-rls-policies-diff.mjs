@@ -73,9 +73,25 @@ export function chavePolicy(p) {
   return `${p.schema}.${p.tabela}.${p.nome}`;
 }
 
+/** Colapsa o espaco em branco do texto da expressao. O banco devolve a expressao
+ * ja colapsada pela QUERY, mas o snapshot pode ter sido gravado por outro
+ * gerador (o export do schema.sql grava o texto cru do pg_get_expr). Sem isso,
+ * a mesma policy aparece como ALTERADA so porque uma linha virou tres. */
+function achatar(valor) {
+  return String(valor ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function normalizar(policies) {
   const mapa = new Map();
-  for (const p of policies) mapa.set(chavePolicy(p), p);
+  for (const p of policies) {
+    mapa.set(chavePolicy(p), {
+      ...p,
+      using: achatar(p.using),
+      with_check: achatar(p.with_check),
+    });
+  }
   return mapa;
 }
 
