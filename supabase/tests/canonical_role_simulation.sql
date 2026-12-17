@@ -27,8 +27,9 @@ DECLARE
   v_rate_limited boolean := false;
   v_index integer;
 BEGIN
-  SELECT s.attempts
-    INTO v_before
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','simulation@example.invalid')::text, true);
+  SELECT s.attempts INTO v_before
     FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
 
   PERFORM set_config(
@@ -36,8 +37,9 @@ BEGIN
     '{"cf-connecting-ip":"203.0.113.11","user-agent":"canonical-simulation"}',
     true
   );
-  SELECT s.attempts
-    INTO v_other_ip_before
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','simulation@example.invalid')::text, true);
+  SELECT s.attempts INTO v_other_ip_before
     FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
   PERFORM set_config(
     'request.headers',
@@ -51,8 +53,12 @@ BEGIN
     'canonical-simulation'
   );
 
-  SELECT s.attempts
-    INTO v_after
+  PERFORM set_config('request.jwt.claims',
+
+    json_build_object('role','anon','email','simulation@example.invalid')::text, true);
+
+  SELECT s.attempts INTO v_after
+
     FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
   IF v_after <> v_before + 1 THEN
     RAISE EXCEPTION 'anon_login_aggregate_did_not_advance';
@@ -63,18 +69,27 @@ BEGIN
     '{"cf-connecting-ip":"203.0.113.11","user-agent":"canonical-simulation"}',
     true
   );
-  SELECT s.attempts
-    INTO v_other_ip_after
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','simulation@example.invalid')::text, true);
+  SELECT s.attempts INTO v_other_ip_after
     FROM public.get_login_lockout_status('simulation@example.invalid') AS s;
-  IF v_other_ip_after <> v_other_ip_before THEN
-    RAISE EXCEPTION 'login_lockout_leaked_between_source_ips';
+  -- A contagem e por e-mail, nao por e-mail+IP: o IP do visitante vem de
+  -- header e quem ataca troca de header a cada requisicao. Entao a falha
+  -- registrada em 203.0.113.10 tambem aparece vista de 203.0.113.11 -- e e
+  -- isso que impede a conta de "zerar" a cada origem nova.
+  IF v_other_ip_after <> v_other_ip_before + 1 THEN
+    RAISE EXCEPTION 'lockout_nao_agregou_por_email_entre_origens';
   END IF;
 
   PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','invalid-ip-simulation@example.invalid')::text, true);
   SELECT s.attempts INTO v_valid_before
     FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
 
   PERFORM set_config('request.headers', '{"x-forwarded-for":"not-an-ip"}', true);
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','invalid-ip-simulation@example.invalid')::text, true);
   SELECT s.attempts INTO v_invalid_before
     FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
   PERFORM public.record_failed_login_attempt(
@@ -82,17 +97,24 @@ BEGIN
     'invalid_credentials',
     'canonical-simulation'
   );
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','invalid-ip-simulation@example.invalid')::text, true);
   SELECT s.attempts INTO v_invalid_after
     FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
   IF v_invalid_after <> v_invalid_before + 1 THEN
     RAISE EXCEPTION 'invalid_ip_attempt_was_not_recorded_safely';
   END IF;
 
+  -- A contagem e por e-mail (item 4 da migration do lockout), entao a falha
+  -- acima aparece vista da mesma conta de qualquer origem. O que NAO pode
+  -- acontecer e contaminar OUTRA conta: esta consulta e de um e-mail diferente.
   PERFORM set_config('request.headers', '{"cf-connecting-ip":"203.0.113.12"}', true);
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','conta-intacta@example.invalid')::text, true);
   SELECT s.attempts INTO v_valid_after
-    FROM public.get_login_lockout_status('invalid-ip-simulation@example.invalid') AS s;
-  IF v_valid_after <> v_valid_before THEN
-    RAISE EXCEPTION 'invalid_ip_attempt_leaked_into_valid_source';
+    FROM public.get_login_lockout_status('conta-intacta@example.invalid') AS s;
+  IF v_valid_after <> 0 THEN
+    RAISE EXCEPTION 'invalid_ip_attempt_leaked_into_another_account';
   END IF;
 
   -- Dez origens diferentes contra o mesmo e-mail acionam o limitador
@@ -111,6 +133,8 @@ BEGIN
   END LOOP;
 
   PERFORM set_config('request.headers', '{"cf-connecting-ip":"198.51.100.250"}', true);
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('role','anon','email','distributed-simulation@example.invalid')::text, true);
   SELECT s.lockout_until INTO v_distributed_lockout
     FROM public.get_login_lockout_status('distributed-simulation@example.invalid') AS s;
   IF v_distributed_lockout IS NULL OR v_distributed_lockout <= now() THEN

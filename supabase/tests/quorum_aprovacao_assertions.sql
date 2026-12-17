@@ -314,7 +314,7 @@ BEGIN
 
   v_erro := NULL;
   BEGIN
-    PERFORM pg_temp.assumir(v_gerente1);
+    PERFORM pg_temp.assumir(v_gerente2);
     PERFORM public.decide_approval_request(v_req_b, 'talvez', NULL);
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_erro = MESSAGE_TEXT;
@@ -326,8 +326,10 @@ BEGIN
   END IF;
 
   -- (9) Rejeicao encerra na hora, sem esperar quorum. Unica propriedade que
-  -- vivia em approval_quorum_assertions.sql e que faltava aqui.
-  PERFORM pg_temp.assumir(v_gerente1);
+  -- vivia em approval_quorum_assertions.sql e que faltava aqui. Quem rejeita
+  -- aqui e gerente2: o bloco (4) ja gravou o voto de gerente1 em v_req_b e a
+  -- mesma pessoa nao decide duas vezes (already_decided, correto).
+  PERFORM pg_temp.assumir(v_gerente2);
   PERFORM public.decide_approval_request(v_req_b, 'rejected', 'sem condicao comercial');
   PERFORM pg_temp.voltar();
 
