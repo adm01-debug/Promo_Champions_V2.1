@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, Truck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -16,18 +16,19 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   useExcecoesDoPedido,
-  usePedirExcecaoDePrazo,
-  type ExcecaoDePrazoDoPedido,
-} from '@/hooks/comercial/usePedirExcecaoDePrazo';
+  usePedirExcecaoComercial,
+  type ExcecaoComercialDoPedido,
+  type TipoDeExcecao,
+} from '@/hooks/comercial/usePedirExcecaoComercial';
 
-const DECISAO_LABEL: Record<ExcecaoDePrazoDoPedido['decisao'], string> = {
+const DECISAO_LABEL: Record<ExcecaoComercialDoPedido['decisao'], string> = {
   pendente: 'Aguardando a gestão comercial',
   aprovada: 'Aprovada',
   recusada: 'Recusada',
 };
 
 const DECISAO_TOM: Record<
-  ExcecaoDePrazoDoPedido['decisao'],
+  ExcecaoComercialDoPedido['decisao'],
   'secondary' | 'default' | 'destructive'
 > = {
   pendente: 'secondary',
@@ -35,33 +36,61 @@ const DECISAO_TOM: Record<
   recusada: 'destructive',
 };
 
-interface PedirExcecaoDePrazoProps {
+const TEXTO: Record<
+  TipoDeExcecao,
+  { titulo: string; acao: string; campo: string; exemplo: string }
+> = {
+  prazo: {
+    titulo: 'Exceção de prazo',
+    acao: 'Pedir exceção de prazo',
+    campo: 'Por que este pedido precisa sair da política de prazo',
+    exemplo:
+      'Ex.: cliente aceitou receber em duas remessas; a primeira sai na data do evento.',
+  },
+  frete: {
+    titulo: 'Exceção de frete',
+    acao: 'Pedir exceção de frete',
+    campo: 'Por que este pedido precisa sair da política de frete',
+    exemplo: 'Ex.: cliente recorrente; assumir o frete para fechar a recompra do ano.',
+  },
+};
+
+const ICONE: Record<TipoDeExcecao, typeof CalendarClock> = {
+  prazo: CalendarClock,
+  frete: Truck,
+};
+
+interface PedirExcecaoComercialProps {
+  tipo: TipoDeExcecao;
   pedidoId: string;
   numeroDoPedido: string;
 }
 
 /**
- * Porta de entrada do pedido de exceção da política de prazo.
+ * Porta de entrada do pedido de exceção da política comercial.
  *
- * O que entra aqui cai na fila de /politica-prazo, onde a gestão comercial
- * aprova ou recusa, e passa a contar no painel de pontualidade ao lado do
- * atraso por fornecedor.
+ * O que entra aqui cai na fila de /politica-prazo ou /politica-frete, onde a
+ * gestão comercial aprova ou recusa; exceção de prazo passa a contar no painel
+ * de pontualidade ao lado do atraso por fornecedor.
  */
-export function PedirExcecaoDePrazo({
+export function PedirExcecaoComercial({
+  tipo,
   pedidoId,
   numeroDoPedido,
-}: PedirExcecaoDePrazoProps) {
+}: PedirExcecaoComercialProps) {
   const [aberto, setAberto] = useState(false);
   const [motivo, setMotivo] = useState('');
-  const { data: excecoes, isError, refetch } = useExcecoesDoPedido(pedidoId);
-  const pedir = usePedirExcecaoDePrazo();
+  const { data: excecoes, isError, refetch } = useExcecoesDoPedido(tipo, pedidoId);
+  const pedir = usePedirExcecaoComercial();
 
+  const texto = TEXTO[tipo];
+  const Icone = ICONE[tipo];
   const lista = excecoes ?? [];
   const temPendente = lista.some(x => x.decisao === 'pendente');
 
   const enviar = () => {
     pedir.mutate(
-      { pedidoId, motivo },
+      { tipo, pedidoId, motivo },
       {
         onSuccess: () => {
           setMotivo('');
@@ -80,8 +109,8 @@ export function PedirExcecaoDePrazo({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarClock className="h-4 w-4 text-primary" />
-          Exceção de prazo
+          <Icone className="h-4 w-4 text-primary" />
+          {texto.titulo}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -126,25 +155,23 @@ export function PedirExcecaoDePrazo({
         <Dialog open={aberto} onOpenChange={abrir}>
           <DialogTrigger asChild>
             <Button size="sm" variant="outline" disabled={temPendente}>
-              Pedir exceção de prazo
+              {texto.acao}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Pedir exceção de prazo</DialogTitle>
+              <DialogTitle>{texto.acao}</DialogTitle>
               <DialogDescription>
                 O pedido #{numeroDoPedido} vai para a fila da gestão comercial, que aprova
-                ou recusa. Nada muda no prazo enquanto não houver decisão.
+                ou recusa. Nada muda enquanto não houver decisão.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
-              <Label htmlFor="motivo-excecao-prazo">
-                Por que este pedido precisa sair da política
-              </Label>
+              <Label htmlFor={`motivo-excecao-${tipo}`}>{texto.campo}</Label>
               <Textarea
-                id="motivo-excecao-prazo"
+                id={`motivo-excecao-${tipo}`}
                 rows={4}
-                placeholder="Ex.: cliente aceitou receber em duas remessas; a primeira sai na data do evento."
+                placeholder={texto.exemplo}
                 value={motivo}
                 onChange={e => setMotivo(e.target.value)}
               />

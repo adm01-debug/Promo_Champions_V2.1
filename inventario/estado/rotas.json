@@ -269,7 +269,7 @@
         },
         {
           "nome": "useExcecoesDoPedido",
-          "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts"
+          "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
         },
         {
           "nome": "useOrder",
@@ -280,8 +280,8 @@
           "arquivo": "src/hooks/orders/useOrderNps.ts"
         },
         {
-          "nome": "usePedirExcecaoDePrazo",
-          "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts"
+          "nome": "usePedirExcecaoComercial",
+          "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
         }
       ],
       "buckets": [],
@@ -19655,7 +19655,7 @@
       ]
     },
     "useExcecoesDoPedido": {
-      "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts",
+      "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts",
       "urls": [
         "/acompanhamento-pedidos/:id"
       ]
@@ -20949,8 +20949,8 @@
         "/cadencias-orcamentos"
       ]
     },
-    "usePedirExcecaoDePrazo": {
-      "arquivo": "src/hooks/comercial/usePedirExcecaoDePrazo.ts",
+    "usePedirExcecaoComercial": {
+      "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts",
       "urls": [
         "/acompanhamento-pedidos/:id"
       ]

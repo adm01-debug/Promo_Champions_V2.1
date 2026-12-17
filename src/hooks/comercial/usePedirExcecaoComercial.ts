@@ -3,16 +3,18 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 /**
- * Pedido de exceção da política de prazo, feito a partir de um pedido.
+ * Pedido de exceção da política comercial, feito a partir de um pedido.
  *
  * O banco já tinha a mesa posta e ninguém sentava nela: a policy
  * `comercial_excecao_insert` exige `solicitado_por = auth.uid()` com decisão
- * pendente, a fila em /politica-prazo decide, o trigger grava a trilha e
- * `prazo_pontualidade_painel` conta as exceções ao lado do atraso por
- * fornecedor. Faltava só a porta de entrada.
+ * pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger
+ * grava a trilha e `prazo_pontualidade_painel` conta as exceções ao lado do
+ * atraso por fornecedor. Faltava só a porta de entrada.
  */
 
-export interface ExcecaoDePrazoDoPedido {
+export type TipoDeExcecao = 'prazo' | 'frete';
+
+export interface ExcecaoComercialDoPedido {
   id: string;
   motivo: string;
   decisao: 'pendente' | 'aprovada' | 'recusada';
@@ -23,20 +25,23 @@ export interface ExcecaoDePrazoDoPedido {
 
 const erroDe = (e: unknown, padrao: string) => (e instanceof Error ? e.message : padrao);
 
-const chaveDoPedido = (pedidoId: string | null | undefined) =>
-  ['comercial-excecao-do-pedido', pedidoId ?? null] as const;
+const chaveDoPedido = (tipo: TipoDeExcecao, pedidoId: string | null | undefined) =>
+  ['comercial-excecao-do-pedido', tipo, pedidoId ?? null] as const;
 
-/** Exceções de prazo já pedidas para este pedido, da mais recente para a mais antiga. */
-export function useExcecoesDoPedido(pedidoId: string | null | undefined) {
+/** Exceções já pedidas para este pedido, da mais recente para a mais antiga. */
+export function useExcecoesDoPedido(
+  tipo: TipoDeExcecao,
+  pedidoId: string | null | undefined
+) {
   return useQuery({
-    queryKey: chaveDoPedido(pedidoId),
+    queryKey: chaveDoPedido(tipo, pedidoId),
     enabled: !!pedidoId,
     staleTime: 30_000,
-    queryFn: async (): Promise<ExcecaoDePrazoDoPedido[]> => {
+    queryFn: async (): Promise<ExcecaoComercialDoPedido[]> => {
       const { data, error } = await supabase
         .from('comercial_excecao')
         .select('id, motivo, decisao, observacao, decidido_em, created_at')
-        .eq('tipo', 'prazo')
+        .eq('tipo', tipo)
         .eq('referencia_id', pedidoId!)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -44,17 +49,25 @@ export function useExcecoesDoPedido(pedidoId: string | null | undefined) {
       return (data ?? []).map(linha => ({
         ...linha,
         // O banco deixa `decisao` nula enquanto ninguém decidiu; a UI fala "pendente".
-        decisao: (linha.decisao ?? 'pendente') as ExcecaoDePrazoDoPedido['decisao'],
+        decisao: (linha.decisao ?? 'pendente') as ExcecaoComercialDoPedido['decisao'],
       }));
     },
   });
 }
 
-/** Abre um pedido de exceção de prazo para o pedido informado. */
-export function usePedirExcecaoDePrazo() {
+/** Abre um pedido de exceção para o pedido informado. */
+export function usePedirExcecaoComercial() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ pedidoId, motivo }: { pedidoId: string; motivo: string }) => {
+    mutationFn: async ({
+      tipo,
+      pedidoId,
+      motivo,
+    }: {
+      tipo: TipoDeExcecao;
+      pedidoId: string;
+      motivo: string;
+    }) => {
       const texto = motivo.trim();
       if (!texto) throw new Error('Descreva o motivo do pedido de exceção');
 
@@ -62,7 +75,7 @@ export function usePedirExcecaoDePrazo() {
       if (!auth.user) throw new Error('Não autenticado');
 
       const { error } = await supabase.from('comercial_excecao').insert({
-        tipo: 'prazo',
+        tipo,
         referencia_id: pedidoId,
         motivo: texto,
         // `decisao` fica nula de propósito: a policy de insert só aceita pendente.
@@ -70,8 +83,8 @@ export function usePedirExcecaoDePrazo() {
       });
       if (error) throw error;
     },
-    onSuccess: (_resultado, { pedidoId }) => {
-      qc.invalidateQueries({ queryKey: chaveDoPedido(pedidoId) });
+    onSuccess: (_resultado, { tipo, pedidoId }) => {
+      qc.invalidateQueries({ queryKey: chaveDoPedido(tipo, pedidoId) });
       qc.invalidateQueries({ queryKey: ['comercial-excecoes'] });
       qc.invalidateQueries({ queryKey: ['prazo-pontualidade'] });
       toast.success('Pedido de exceção enviado para a gestão comercial');

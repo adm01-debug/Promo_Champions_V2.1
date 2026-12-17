@@ -33,14 +33,14 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { PedirExcecaoDePrazo } from './PedirExcecaoDePrazo';
+import { PedirExcecaoComercial } from './PedirExcecaoComercial';
 
-const renderCard = () =>
+const renderCard = (tipo: 'prazo' | 'frete' = 'prazo') =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <PedirExcecaoDePrazo pedidoId="pedido-1" numeroDoPedido="2026-0042" />
+      <PedirExcecaoComercial tipo={tipo} pedidoId="pedido-1" numeroDoPedido="2026-0042" />
     </QueryClientProvider>
   );
 
@@ -54,7 +54,7 @@ const excecao = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-describe('PedirExcecaoDePrazo', () => {
+describe('PedirExcecaoComercial', () => {
   beforeEach(() => {
     estado.leitura = { data: [], error: null };
     estado.inseridos = [];
@@ -147,5 +147,25 @@ describe('PedirExcecaoDePrazo', () => {
 
     expect(screen.getByRole('button', { name: 'Enviar pedido' })).toBeDisabled();
     expect(estado.inseridos).toHaveLength(0);
+  });
+  it('no modo frete grava tipo frete e troca os rótulos da tela', async () => {
+    renderCard('frete');
+    const usuario = userEvent.setup();
+
+    expect(await screen.findByText('Exceção de frete')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Pedir exceção de frete' }));
+    await usuario.type(
+      await screen.findByLabelText(/sair da política de frete/),
+      'Cliente recorrente; assumimos o frete'
+    );
+    await usuario.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+
+    await waitFor(() => expect(estado.inseridos).toHaveLength(1));
+    expect(estado.inseridos[0]).toEqual({
+      tipo: 'frete',
+      referencia_id: 'pedido-1',
+      motivo: 'Cliente recorrente; assumimos o frete',
+      solicitado_por: 'user-1',
+    });
   });
 });
