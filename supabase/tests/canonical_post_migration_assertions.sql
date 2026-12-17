@@ -53,14 +53,20 @@ BEGIN
   END IF;
 
   -- So `record_failed_login_attempt` e pre-login de verdade (a tela de login
-  -- grava a falha antes de existir sessao). `get_login_lockout_status` perdeu
-  -- o anon em 20270106000000 (enumeracao gratuita de quem esta bloqueado) e
-  -- `record_successful_login_attempt` exige auth.uid() e so roda com sessao
-  -- desde 20260831130000 — as duas tem que ser negadas para anon.
+  -- grava a falha antes de existir sessao). `get_login_lockout_status` TAMBEM e
+  -- chamado antes de existir sessao (useLoginRateLimiter consulta o bloqueio
+  -- logo apos o signIn falhar) e por isso precisa de anon: sem ele o front cai
+  -- em fail-open e o aviso de conta bloqueada desaparece. A enumeracao que o
+  -- 20270106000000 tentou fechar passou a ser barrada DENTRO da funcao desde o
+  -- 20270114000000 (sem auth.uid(), p_email tem de casar com o e-mail do JWT;
+  -- acima de 20 consultas por minuto devolve rate_limit_exceeded), e o GRANT
+  -- foi reaplicado pelo 20270118000000. `record_successful_login_attempt`
+  -- exige auth.uid() e so roda com sessao desde 20260831130000 — essa sim
+  -- continua negada para anon.
   IF NOT has_function_privilege(
        'anon', 'public.record_failed_login_attempt(text,text,text)', 'EXECUTE'
      )
-     OR has_function_privilege(
+     OR NOT has_function_privilege(
        'anon', 'public.get_login_lockout_status(text)', 'EXECUTE'
      )
      OR has_function_privilege(
@@ -68,6 +74,9 @@ BEGIN
      )
      OR NOT has_function_privilege(
        'authenticated', 'public.record_successful_login_attempt(text)', 'EXECUTE'
+     )
+     OR NOT has_function_privilege(
+       'authenticated', 'public.get_login_lockout_status(text)', 'EXECUTE'
      ) THEN
     RAISE EXCEPTION 'login_rpc_acl_mismatch';
   END IF;
