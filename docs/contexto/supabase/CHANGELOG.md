@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 10:12 UTC
+
+- **functions** alterado (1): `public.get_login_lockout_status(p_email text)`
+- **lints** adicionado (1): `rpc_anon_executable:public.get_login_lockout_status(p_email text)`
+- **migrations** adicionado (1): `20270118000000_restaura_grant_lockout_para_anon`
+
 ## 2026-12-17 08:48 UTC
 
 - **functions** alterado (1): `public.has_role(_user_id uuid, _role app_role)`

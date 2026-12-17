@@ -925,3 +925,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270115000000 | [corrige_purge_de_csp_no_cron](migrations/20270115000000_corrige_purge_de_csp_no_cron.sql) | 0 |
 | 20270116000000 | [fecha_funcoes_de_trigger_para_anon](migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql) | 0 |
 | 20270117000000 | [restaura_execute_record_successful_login](migrations/20270117000000_restaura_execute_record_successful_login.sql) | 0 |
+| 20270118000000 | [restaura_grant_lockout_para_anon](migrations/20270118000000_restaura_grant_lockout_para_anon.sql) | 2 |

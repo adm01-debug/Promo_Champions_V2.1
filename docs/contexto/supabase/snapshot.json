@@ -100764,9 +100764,13 @@
             {
               "file": "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -100778,7 +100782,7 @@
         ],
         "definition": null,
         "definition_sha": "a7c37aeb00977688",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -143557,6 +143561,12 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.get_login_lockout_status(p_email text)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.get_user_role(_user_id uuid)",
         "severity": "INFO"
       },
@@ -148258,6 +148268,12 @@
         "name": "restaura_execute_record_successful_login",
         "statements": null,
         "version": "20270117000000"
+      },
+      {
+        "name": "restaura_grant_lockout_para_anon",
+        "statements": 2,
+        "statements_sha": "b8741ebf5d7f49dc",
+        "version": "20270118000000"
       }
     ],
     "policies": [
