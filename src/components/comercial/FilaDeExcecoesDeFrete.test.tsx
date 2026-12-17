@@ -94,7 +94,7 @@ describe('FilaDeExcecoesDeFrete', () => {
       decisao: 'aprovada',
       observacao: 'Aprovado por ser recompra anual',
     });
-    expect(estado.atualizacoes[0].decidido_em).toEqual(expect.any(String));
+    expect(estado.atualizacoes[0]?.decidido_em).toEqual(expect.any(String));
   });
 
   it('recusa sem observação manda observação nula, não string vazia', async () => {
