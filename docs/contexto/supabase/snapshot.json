@@ -68356,8 +68356,8 @@
       },
       {
         "columns": [
-          "vigencia_inicio",
-          "vigencia_fim"
+          "vigencia_fim",
+          "vigencia_inicio"
         ],
         "deferrable": false,
         "definition": "CHECK (vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio)",
@@ -68569,8 +68569,8 @@
       },
       {
         "columns": [
-          "inicio",
-          "fim"
+          "fim",
+          "inicio"
         ],
         "deferrable": false,
         "definition": "CHECK (fim >= inicio)",
@@ -73129,8 +73129,8 @@
       },
       {
         "columns": [
-          "external_id",
-          "external_source"
+          "external_source",
+          "external_id"
         ],
         "deferrable": false,
         "definition": "UNIQUE (external_source, external_id)",
@@ -75313,8 +75313,8 @@
       },
       {
         "columns": [
-          "started_at",
-          "completed_at"
+          "completed_at",
+          "started_at"
         ],
         "deferrable": false,
         "definition": "CHECK (completed_at IS NULL OR completed_at >= started_at)",
@@ -78688,8 +78688,8 @@
       },
       {
         "columns": [
-          "quote_id",
-          "storage_path"
+          "storage_path",
+          "quote_id"
         ],
         "deferrable": false,
         "definition": "CHECK (storage_path IS NULL OR storage_path ~~ (quote_id::text || '/%'::text))",
@@ -81522,8 +81522,8 @@
       },
       {
         "columns": [
-          "event",
-          "order_id"
+          "order_id",
+          "event"
         ],
         "deferrable": false,
         "definition": "UNIQUE (order_id, event)",
@@ -83860,8 +83860,8 @@
       },
       {
         "columns": [
-          "mild_days",
-          "moderate_days"
+          "moderate_days",
+          "mild_days"
         ],
         "deferrable": false,
         "definition": "CHECK (moderate_days > mild_days)",
@@ -83878,8 +83878,8 @@
       },
       {
         "columns": [
-          "moderate_days",
-          "critical_days"
+          "critical_days",
+          "moderate_days"
         ],
         "deferrable": false,
         "definition": "CHECK (critical_days > moderate_days)",
