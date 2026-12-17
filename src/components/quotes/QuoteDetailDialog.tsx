@@ -60,12 +60,17 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
       ? ((discountAmount / (productSubtotal + personalizationTotal)) * 100).toFixed(0)
       : '0';
   // A alcada e conferida no banco contra `quotes.discount_percent` (o mesmo
-  // numero que `useQuotes.ts:212` le ao abrir o pedido automatico). So caimos
-  // no percentual calculado na tela quando a coluna esta vazia.
-  const percentualParaAlcada =
-    quote.discount_percent && quote.discount_percent > 0
-      ? Number(quote.discount_percent)
-      : Number(discountPercent);
+  // numero que `useQuotes.ts:212` le ao abrir o pedido automatico). O percentual
+  // calculado na tela NAO serve de reserva: o gatilho
+  // `quotes_trava_desconto_acima_da_alcada` sai sem avaliar nada quando a coluna
+  // esta vazia ou zerada (supabase/schema.sql:23986), entao usar o numero da tela
+  // nesse caso anunciaria um pedido de aprovacao que o envio nao abre.
+  const percentualParaAlcada = Number(quote.discount_percent ?? 0);
+  // O mesmo gatilho libera rascunho (supabase/schema.sql:23982) e so trava na
+  // saida dele — que e quando o aviso ainda muda a decisao do vendedor. Fora do
+  // rascunho o orcamento ja passou pela trava, e dizer que "o envio abre um
+  // pedido" seria falso.
+  const avaliarAlcadaDoDesconto = quote.status === 'draft' && percentualParaAlcada > 0;
 
   const expirationDays =
     quote.valid_until && (quote.status === 'sent' || quote.status === 'draft')
@@ -322,7 +327,7 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
               {formatBRL(Number(quote.total_value), { decimals: 2 })}
             </span>
           </div>
-          {discountAmount > 0 && (
+          {avaliarAlcadaDoDesconto && (
             <AvaliacaoDaAlcadaDoDesconto
               quoteId={quote.id}
               percentual={percentualParaAlcada}

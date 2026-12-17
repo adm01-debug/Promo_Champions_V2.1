@@ -12,6 +12,14 @@
  * RPC le `v_quote.created_by`), entao gestor e admin veem a mesma resposta que
  * o vendedor dono do orcamento. Sem custo e sem margem: a variante
  * `_vendedor` remove esses campos.
+ *
+ * Limite conhecido, que esta no banco e nao aqui: o gatilho
+ * `quotes_trava_desconto_acima_da_alcada` perdoa o desconto ja aprovado
+ * (`supabase/schema.sql:23996`, le `approval_requests.percentual_concedido`),
+ * mas a RPC `comercial_desconto_avaliar` so compara percentual contra alcada
+ * (`supabase/schema.sql:15517`) e nao consulta `approval_requests`. Com uma
+ * aprovacao ja concedida, o envio passa e esta linha continua avisando que
+ * abrira um pedido. Alinhar as duas exige DDL na RPC.
  */
 import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
@@ -43,7 +51,20 @@ export function AvaliacaoDaAlcadaDoDesconto({
 
   if (!avaliavel) return null;
 
-  if (avaliar.isPending) {
+  if (avaliar.isError) {
+    return (
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        Não foi possível verificar a alçada deste desconto.
+      </p>
+    );
+  }
+
+  const avaliacao = avaliar.data;
+  // `useMutation` nasce ociosa (`isPending: false`, `data: undefined`) e a chamada
+  // so sai no `useEffect` acima, depois do primeiro render. Tratar so `isPending`
+  // deixava o primeiro paint mudo e a linha aparecia de repente; a ausencia de
+  // resposta cobre os dois momentos.
+  if (!avaliacao) {
     return (
       <p
         className="flex items-center gap-1.5 text-xs text-muted-foreground"
@@ -54,17 +75,6 @@ export function AvaliacaoDaAlcadaDoDesconto({
       </p>
     );
   }
-
-  if (avaliar.isError) {
-    return (
-      <p className="text-xs text-muted-foreground" aria-live="polite">
-        Não foi possível verificar a alçada deste desconto.
-      </p>
-    );
-  }
-
-  const avaliacao = avaliar.data;
-  if (!avaliacao) return null;
 
   const alcada = Number(avaliacao.alcada_percentual ?? 0);
 

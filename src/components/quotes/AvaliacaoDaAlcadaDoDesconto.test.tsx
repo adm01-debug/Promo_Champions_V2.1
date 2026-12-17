@@ -63,6 +63,14 @@ describe('AvaliacaoDaAlcadaDoDesconto', () => {
     expect(screen.getByText(/Verificando a alçada do vendedor/)).toBeInTheDocument();
   });
 
+  it('ja mostra "Verificando" no primeiro paint, antes de a mutation sair', () => {
+    // `useMutation` nasce ociosa: isPending=false e data=undefined ate o efeito
+    // disparar. Antes desta guarda o primeiro paint ficava mudo.
+    estado = { isPending: false, isError: false };
+    render(<AvaliacaoDaAlcadaDoDesconto quoteId="q-1" percentual={15} ativo />);
+    expect(screen.getByText(/Verificando a alçada do vendedor/)).toBeInTheDocument();
+  });
+
   it('mostra o estado de erro sem quebrar a tela', () => {
     estado = { isPending: false, isError: true };
     render(<AvaliacaoDaAlcadaDoDesconto quoteId="q-1" percentual={15} ativo />);
