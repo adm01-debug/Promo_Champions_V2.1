@@ -153,6 +153,7 @@ import {
   ImportExport,
   OnboardingTracking,
   InactivityTriggers,
+  Bitrix24,
   // Ferramentas & IA
   Assistente,
   MeuAssistente,
@@ -1006,11 +1007,15 @@ export function AppRoutes() {
                         />
                         <Route
                           path="/bitrix24"
-                          element={<Navigate to="/admin/conexoes" replace />}
+                          element={
+                            <Admin>
+                              <Bitrix24 />
+                            </Admin>
+                          }
                         />
                         <Route
                           path="/bitrix24/*"
-                          element={<Navigate to="/admin/conexoes" replace />}
+                          element={<Navigate to="/bitrix24" replace />}
                         />
 
                         {/* ─── Ferramentas & IA ──────────────────────── */}

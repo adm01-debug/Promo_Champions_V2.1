@@ -12,6 +12,7 @@ export const adminOnlyRoutes: readonly string[] = [
   '/admin',
   '/admin/race-arena',
   '/admin/conexoes',
+  '/bitrix24',
   '/admin/v4-callbacks',
   '/admin/analise-credito',
   '/admin/quote-sync-inbound',

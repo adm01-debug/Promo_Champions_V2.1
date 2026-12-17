@@ -3,9 +3,9 @@
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
     "urls": 196,
-    "paginas_distintas": 184,
+    "paginas_distintas": 185,
     "itens_de_menu": 230,
-    "urls_fora_do_menu": 18,
+    "urls_fora_do_menu": 19,
     "urls_com_atalho": 27,
     "hooks_distintos": 1046,
     "problemas": 0
@@ -4668,19 +4668,29 @@
     },
     {
       "caminho": "/bitrix24",
-      "componente": null,
-      "arquivo": null,
+      "componente": "Bitrix24",
+      "arquivo": "src/pages/Bitrix24.tsx",
       "protegida": true,
-      "acesso": "autenticado",
-      "redireciona": "/admin/conexoes",
+      "acesso": "admin",
+      "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 0,
-      "hooks": [],
+      "arquivos_lidos": 5,
+      "hooks": [
+        {
+          "nome": "useBitrix24",
+          "arquivo": "src/hooks/useBitrix24.ts"
+        }
+      ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "bitrix24-oauth",
+        "bitrix24-sync"
+      ],
       "rpcs": [],
-      "tabelas": [],
+      "tabelas": [
+        "bitrix24_sync_logs"
+      ],
       "imports_quebrados": []
     },
     {
@@ -4689,7 +4699,7 @@
       "arquivo": null,
       "protegida": true,
       "acesso": "autenticado",
-      "redireciona": "/admin/conexoes",
+      "redireciona": "/bitrix24",
       "menu": [],
       "atalhos": [],
       "arquivos_lidos": 0,
@@ -16819,6 +16829,7 @@
       "/analytics/evolution",
       "/analytics/objections",
       "/auth",
+      "/bitrix24",
       "/conversational-intelligence/gravacoes",
       "/dashboard",
       "/docs",
@@ -17509,7 +17520,8 @@
     "useBitrix24": {
       "arquivo": "src/hooks/useBitrix24.ts",
       "urls": [
-        "/admin/conexoes"
+        "/admin/conexoes",
+        "/bitrix24"
       ]
     },
     "useBlockedIPs": {
