@@ -20,12 +20,18 @@
 | Status nunca vira "delivered"        | `multichannel-status-webhook` não registrado ou assinatura | Painel do provider; `/admin/webhooks-timeline` |
 | Meta rejeita mensagem                | Fora da janela 24h / template não aprovado                 | Meta Business → WhatsApp templates             |
 
-## Bitrix24
+## Bitrix24 — fora do ecossistema desde 17/12/2026
 
-| Sintoma           | Provável causa              | Onde olhar                                                                         |
-| ----------------- | --------------------------- | ---------------------------------------------------------------------------------- |
-| Sync não roda     | Token OAuth expirado        | `portfolio_settings` (`bitrix24_access_token`); refazer OAuth em `/admin/conexoes` |
-| Dados divergentes | Janela de falha entre syncs | `bitrix24_sync_logs` — última execução OK                                          |
+O Bitrix24 foi trocado pelos outros sistemas da Promo por decisão do dono. **O
+sync não roda mais e não deve ser reativado**: a migration
+`20261209013000_bitrix24_sai_do_cron.sql` desagendou o `bitrix24-sync-hourly` e
+tirou `bitrix24-sync` da allowlist de jobs internos. Se alguém reportar que "o
+sync do Bitrix parou", a resposta é que ele foi desligado de propósito.
+
+| Sintoma                   | Causa                                                                          | Onde olhar                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Sync não roda             | Desligado de propósito (fora do ecoss.)                                        | `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql`                  |
+| Tela de ICP sem dado novo | `bitrix24-sync` era o único que gravava em `icp_data` (`index.ts:407`, `:460`) | `/icp`, `/portfolio`, `/clientes` — entrada nova depende de decisão do dono |
 
 ## Email (Resend / SendGrid)
 

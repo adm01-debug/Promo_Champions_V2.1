@@ -485,10 +485,14 @@
 
 ## 14. Integrações Externas
 
-### 14.1 Bitrix24 (`/bitrix24` — `Bitrix24.tsx`)
+### 14.1 ~~Bitrix24~~ — fora do ecossistema desde 17/12/2026
+
+Trocado pelos outros sistemas da Promo. O que está abaixo descreve o código que
+continua no repositório, **não funcionalidade ativa**: o cron foi desagendado pela
+`20261209013000_bitrix24_sai_do_cron.sql` e nenhuma rota monta `Bitrix24.tsx`.
 
 - OAuth2 (`bitrix24-oauth`)
-- Sync horário (`bitrix24-sync`)
+- ~~Sync horário (`bitrix24-sync`)~~ — desagendado em 09/12/2026
 - Companies, Deals, Custom Fields
 - ICP validation automática
 
@@ -654,43 +658,43 @@
 > domínio está em `CLAUDE.md` §4. `ai-copilot` existe mas não tem chamador
 > (órfã). O plano Supabase limita a 100 functions deployadas.
 
-| #   | Function                      | Propósito                           |
-| --- | ----------------------------- | ----------------------------------- |
-| 1   | `_shared`                     | Utilitários (CORS, validation Zod)  |
-| 2   | `access-denied-alerts`        | Alertas de acesso negado            |
-| 3   | `activity-goal-alerts`        | Alertas de metas de atividade       |
-| 4   | `ai-copilot`                  | Copilot anônimo                     |
-| 5   | `auto-reassign-inactive`      | Reassign leads inativos             |
-| 6   | `bitrix24-oauth`              | OAuth2 Bitrix24                     |
-| 7   | `bitrix24-sync`               | Sync horário Bitrix24               |
-| 8   | `challenge-expiration-alerts` | Alertas de expiração de desafios    |
-| 9   | `check-lead-sla`              | Verificação de SLA de leads         |
-| 10  | `create-stagnant-tasks`       | Tarefas para deals estagnados       |
-| 11  | `deal-probability`            | IA de probabilidade                 |
-| 12  | `demand-forecast`             | Previsão de demanda                 |
-| 13  | `detect-at-risk-deals`        | Churn prediction                    |
-| 14  | `dispatch-webhook`            | Disparo de webhooks                 |
-| 15  | `elevenlabs-stt`              | Speech-to-Text                      |
-| 16  | `elevenlabs-tts`              | Text-to-Speech                      |
-| 17  | `external-db-bridge`          | Bridge para DB externo (GIFT STORE) |
-| 18  | `get-client-ip`               | IP real do cliente                  |
-| 19  | `lead-scoring`                | Scoring ponderado                   |
-| 20  | `new-device-alert`            | Alerta de novo dispositivo          |
-| 21  | `next-best-action`            | Recomendação IA                     |
-| 22  | `push-subscribe`              | Inscrição em push                   |
-| 23  | `ranking-api`                 | API de ranking                      |
-| 24  | `receive-quote-webhook`       | Recebe orçamentos GIFT STORE        |
-| 25  | `rotate-daily-challenges`     | Rotação diária de desafios          |
-| 26  | `sales-assistant-chat`        | Chat IA com SSE                     |
-| 27  | `salesperson-coaching`        | Coaching IA                         |
-| 28  | `sdr-consecutive-alerts`      | Alertas SDR consecutivos            |
-| 29  | `semantic-search`             | Busca semântica                     |
-| 30  | `send-alert-notifications`    | Envio de alertas                    |
-| 31  | `send-password-reset`         | Reset de senha                      |
-| 32  | `send-push-notification`      | Push notification                   |
-| 33  | `visual-search`               | Busca por imagem                    |
-| 34  | `webauthn`                    | Passkeys/WebAuthn                   |
-| 35  | `workflow-executor`           | Executor de workflows visuais       |
+| #   | Function                      | Propósito                               |
+| --- | ----------------------------- | --------------------------------------- |
+| 1   | `_shared`                     | Utilitários (CORS, validation Zod)      |
+| 2   | `access-denied-alerts`        | Alertas de acesso negado                |
+| 3   | `activity-goal-alerts`        | Alertas de metas de atividade           |
+| 4   | `ai-copilot`                  | Copilot anônimo                         |
+| 5   | `auto-reassign-inactive`      | Reassign leads inativos                 |
+| 6   | `bitrix24-oauth`              | OAuth2 Bitrix24                         |
+| 7   | `bitrix24-sync`               | ~~Sync horário Bitrix24~~ — desagendado |
+| 8   | `challenge-expiration-alerts` | Alertas de expiração de desafios        |
+| 9   | `check-lead-sla`              | Verificação de SLA de leads             |
+| 10  | `create-stagnant-tasks`       | Tarefas para deals estagnados           |
+| 11  | `deal-probability`            | IA de probabilidade                     |
+| 12  | `demand-forecast`             | Previsão de demanda                     |
+| 13  | `detect-at-risk-deals`        | Churn prediction                        |
+| 14  | `dispatch-webhook`            | Disparo de webhooks                     |
+| 15  | `elevenlabs-stt`              | Speech-to-Text                          |
+| 16  | `elevenlabs-tts`              | Text-to-Speech                          |
+| 17  | `external-db-bridge`          | Bridge para DB externo (GIFT STORE)     |
+| 18  | `get-client-ip`               | IP real do cliente                      |
+| 19  | `lead-scoring`                | Scoring ponderado                       |
+| 20  | `new-device-alert`            | Alerta de novo dispositivo              |
+| 21  | `next-best-action`            | Recomendação IA                         |
+| 22  | `push-subscribe`              | Inscrição em push                       |
+| 23  | `ranking-api`                 | API de ranking                          |
+| 24  | `receive-quote-webhook`       | Recebe orçamentos GIFT STORE            |
+| 25  | `rotate-daily-challenges`     | Rotação diária de desafios              |
+| 26  | `sales-assistant-chat`        | Chat IA com SSE                         |
+| 27  | `salesperson-coaching`        | Coaching IA                             |
+| 28  | `sdr-consecutive-alerts`      | Alertas SDR consecutivos                |
+| 29  | `semantic-search`             | Busca semântica                         |
+| 30  | `send-alert-notifications`    | Envio de alertas                        |
+| 31  | `send-password-reset`         | Reset de senha                          |
+| 32  | `send-push-notification`      | Push notification                       |
+| 33  | `visual-search`               | Busca por imagem                        |
+| 34  | `webauthn`                    | Passkeys/WebAuthn                       |
+| 35  | `workflow-executor`           | Executor de workflows visuais           |
 
 ---
 

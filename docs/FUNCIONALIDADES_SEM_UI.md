@@ -67,27 +67,41 @@ importado só por órfão) e arquivo usado só por teste/story. Testes, `*.stori
 | Medida                                    | Valor                                                                       |
 | ----------------------------------------- | --------------------------------------------------------------------------- |
 | Arquivos `.ts`/`.tsx` em `src/`           | 2757 (2755 fora os `.d.ts`)                                                 |
-| Alcançáveis a partir de `src/main.tsx`    | 2256                                                                        |
+| Alcançáveis a partir de `src/main.tsx`    | 2250 (corrigido em 17/12/2026 — ver nota)                                   |
 | Testes e stories                          | 497                                                                         |
 | **Órfãos de arquivo (com export)**        | **7**                                                                       |
-| — categoria A (feature perdida)           | 2 (`src/pages/Bitrix24.tsx`, `src/components/bitrix/BitrixSyncHistory.tsx`) |
+| — categoria A (feature perdida)           | 0 — os 2 do Bitrix24 viraram C em 17/12/2026 (ver decisão abaixo)           |
+| — categoria C (sistema que saiu)          | 2 (`src/pages/Bitrix24.tsx`, `src/components/bitrix/BitrixSyncHistory.tsx`) |
 | — categoria D (intencional)               | 5 (utilitários de teste em `src/test/`)                                     |
 | Exports sem nenhum consumidor de produção | 283, dos quais 168 só são usados por teste                                  |
 | — componentes `.tsx` nessa lista          | 8 (4 são subcomponentes usados dentro do próprio arquivo)                   |
 | — hooks nessa lista                       | 14 (12 são variante de um export irmão que está vivo)                       |
 
+> **Correção de 17/12/2026.** A primeira versão desta tabela dizia 2256 alcançáveis, e os números não
+> fechavam: 2256 + 497 + 7 = 2760, três a mais que o total. O scanner contava o tamanho inteiro do
+> grafo, que inclui 3 arquivos fora de `src/` (`supabase/functions/_shared/business-date.ts`,
+> `motivos-de-perda.ts`, `winloss-contract.ts`) e 3 arquivos que não são `.ts`/`.tsx`
+> (`src/config/role-permissions.json`, `src/index.css`, `src/styles/winloss-print.css`). Contando só
+> `.ts`/`.tsx` dentro de `src/`, a partição fecha: **2250 alcançáveis + 497 testes + 10 inalcançáveis
+> não-teste = 2757**. Dos 10, sete têm `export` de módulo (os órfãos da tabela abaixo) e três não:
+> `src/test/setup.ts` e `src/vite-env.d.ts` não têm nenhum `export`, e `src/global.d.ts` só tem
+> `export` dentro de blocos `declare module`, que não é export do arquivo.
+
 O número de órfãos de arquivo é baixo porque o gate `no-orphans` do `.dependency-cruiser.cjs:28` já
-bloqueia esse caso no CI. Ele **não** pega duas situações, que são onde os achados moram:
+bloqueia esse caso no CI. Ele **não** pega três situações, que são onde os achados moram:
 
 1. arquivo importado por `lazyPages.ts` cujo export lazy nunca entra num `<Route>`;
-2. export individual sem consumidor dentro de um arquivo que, no conjunto, é importado.
+2. export individual sem consumidor dentro de um arquivo que, no conjunto, é importado;
+3. **a maior delas:** a ferramenta só acusa módulo com zero arestas nos **dois** sentidos. Qualquer
+   arquivo com zero importadores que importe qualquer coisa passa limpo — e essa é a forma normal de
+   um componente ou hook morto.
 
 ### Órfãos de arquivo — tabela completa
 
 | Arquivo                                       | Cat. | Evidência                                                                                                                                                                                                                                                                                                | Destino                                      |
 | --------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `src/pages/Bitrix24.tsx`                      | A    | importado só por `src/routes/lazyPages.ts:284`; nenhum `<Route>` renderizava `Bitrix24`; `/bitrix24` e `/bitrix24/*` eram `Navigate` para `/admin/conexoes`; o link "Abrir página completa do Bitrix24" em `src/components/admin/connections/Bitrix24Tab.tsx:96` voltava para a própria tela de Conexões | **BLOQUEADO** — ver "Decisão do dono" abaixo |
-| `src/components/bitrix/BitrixSyncHistory.tsx` | A    | ilha: importado só por `src/pages/Bitrix24.tsx:28`                                                                                                                                                                                                                                                       | **BLOQUEADO** — mesmo item                   |
+| `src/pages/Bitrix24.tsx`                      | C    | importado só por `src/routes/lazyPages.ts:284`; nenhum `<Route>` renderizava `Bitrix24`; `/bitrix24` e `/bitrix24/*` eram `Navigate` para `/admin/conexoes`; o link "Abrir página completa do Bitrix24" em `src/components/admin/connections/Bitrix24Tab.tsx:96` voltava para a própria tela de Conexões | **BLOQUEADO** — ver "Decisão do dono" abaixo |
+| `src/components/bitrix/BitrixSyncHistory.tsx` | C    | ilha: importado só por `src/pages/Bitrix24.tsx:28`                                                                                                                                                                                                                                                       | **BLOQUEADO** — mesmo item                   |
 | `src/test/consoleGuard.ts`                    | D    | importado por 13 `*.test.*` e por `src/test/setup.ts`                                                                                                                                                                                                                                                    | relatório                                    |
 | `src/test/factories.ts`                       | D    | importado por 5 `*.test.*`                                                                                                                                                                                                                                                                               | relatório                                    |
 | `src/test/g3Render.tsx`                       | D    | importado por 14 `*.test.*`                                                                                                                                                                                                                                                                              | relatório                                    |
@@ -96,17 +110,17 @@ bloqueia esse caso no CI. Ele **não** pega duas situações, que são onde os a
 
 ### Exports sem consumidor que valem registro
 
-| Export                                                                                                        | Cat. | Evidência                                                                                                                                                                              | Destino               |
-| ------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `useAlcadaDesconto.ts#useAvaliarDescontoVendedor` (`:286`)                                                    | A    | `grep -rn useAvaliarDescontoVendedor src/` só devolvia a declaração; a RPC `comercial_desconto_avaliar_vendedor` existe (`supabase/schema.sql:15459`, migration `20261230170000:1049`) | **LIGADO** — PR #1569 |
-| `useCommissionRate.ts#useCommissionRates` (`:41`)                                                             | B    | variante em lote; a viva é `useCommissionRate` em `src/pages/VendedorDashboard.tsx:243`                                                                                                | relatório             |
-| `useOrderTracking.ts#useOrderTrackingDetail` (`:96`)                                                          | B    | as telas de detalhe usam `useOrder`/`useOrderNps` (`src/pages/OrderDetailPage.tsx:8`, `src/pages/AcompanhamentoPedidoDetalhe.tsx:13-14`)                                               | relatório             |
-| `useDealProbability.ts#useDealProbability`                                                                    | B    | `src/components/pipeline/PipelineBoard.tsx:30` usa o plural `useDealProbabilities`                                                                                                     | relatório             |
-| `useEmailEngagementScore.ts#useEmailEngagementScore`                                                          | B    | as telas usam `useEmailEngagementLeaderboard` e `useEmailEngagementScoreHistory` (`EngagementScoreTrendCard.tsx:25-30`)                                                                | relatório             |
-| `useLeadRouting.ts#useLeadRouting` (`:67`)                                                                    | B    | `AutoRouteDialog.tsx:22-27` usa os outros 4 exports do mesmo arquivo                                                                                                                   | relatório             |
-| `XPHistoryTimeline.tsx#XPHistoryCompact` (`:210`)                                                             | C    | nenhuma referência em `src/`, nem em teste                                                                                                                                             | relatório             |
-| `ABCMatrixShift.tsx#ABCMatrixShift`, `AtRiskDealsFromPatterns.tsx#AtRiskPatternsCatalog` e `#AtRiskDealsList` | D    | subcomponentes usados dentro do próprio arquivo (`ABCMatrixShift.tsx:165`, `AtRiskDealsFromPatterns.tsx:578` e `:597`)                                                                 | relatório             |
-| `src/components/ui/toggle.tsx#Toggle`                                                                         | D    | primitivo do shadcn/ui                                                                                                                                                                 | relatório             |
+| Export                                                                                                        | Cat. | Evidência                                                                                                                                                                              | Destino                            |
+| ------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `useAlcadaDesconto.ts#useAvaliarDescontoVendedor` (`:286`)                                                    | A    | `grep -rn useAvaliarDescontoVendedor src/` só devolvia a declaração; a RPC `comercial_desconto_avaliar_vendedor` existe (`supabase/schema.sql:15459`, migration `20261230170000:1049`) | **PR #1569 aberta** — não mergeada |
+| `useCommissionRate.ts#useCommissionRates` (`:41`)                                                             | B    | variante em lote; a viva é `useCommissionRate` em `src/pages/VendedorDashboard.tsx:243`                                                                                                | relatório                          |
+| `useOrderTracking.ts#useOrderTrackingDetail` (`:96`)                                                          | B    | as telas de detalhe usam `useOrder`/`useOrderNps` (`src/pages/OrderDetailPage.tsx:8`, `src/pages/AcompanhamentoPedidoDetalhe.tsx:13-14`)                                               | relatório                          |
+| `useDealProbability.ts#useDealProbability`                                                                    | B    | `src/components/pipeline/PipelineBoard.tsx:30` usa o plural `useDealProbabilities`                                                                                                     | relatório                          |
+| `useEmailEngagementScore.ts#useEmailEngagementScore`                                                          | B    | as telas usam `useEmailEngagementLeaderboard` e `useEmailEngagementScoreHistory` (`EngagementScoreTrendCard.tsx:25-30`)                                                                | relatório                          |
+| `useLeadRouting.ts#useLeadRouting` (`:67`)                                                                    | B    | `AutoRouteDialog.tsx:22-27` usa os outros 4 exports do mesmo arquivo                                                                                                                   | relatório                          |
+| `XPHistoryTimeline.tsx#XPHistoryCompact` (`:210`)                                                             | C    | nenhuma referência em `src/`, nem em teste                                                                                                                                             | relatório                          |
+| `ABCMatrixShift.tsx#ABCMatrixShift`, `AtRiskDealsFromPatterns.tsx#AtRiskPatternsCatalog` e `#AtRiskDealsList` | D    | subcomponentes usados dentro do próprio arquivo (`ABCMatrixShift.tsx:165`, `AtRiskDealsFromPatterns.tsx:578` e `:597`)                                                                 | relatório                          |
+| `src/components/ui/toggle.tsx#Toggle`                                                                         | D    | primitivo do shadcn/ui                                                                                                                                                                 | relatório                          |
 
 Nenhum item B, C ou D foi deletado, renomeado ou refatorado.
 
@@ -127,28 +141,65 @@ sem nenhuma porta — **todas intencionais**, o que confirma a conclusão de
 `/admin/regras-comissao`, apontada como "a única órfã de verdade" naquele documento, **já foi
 resolvida**: tem entrada no Acesso Rápido (`src/components/admin/AdminQuickLinks.tsx:42`).
 
-### Decisão do dono que bloqueia o item do Bitrix24
+### Decisão do dono sobre o Bitrix24 — RESOLVIDA em 17/12/2026
 
-[`qa/06-ROTAS-FORA-DO-MENU.md:88`](./qa/06-ROTAS-FORA-DO-MENU.md) registra: _"`/bitrix24` — **fora do
+[`qa/06-ROTAS-FORA-DO-MENU.md:88`](./qa/06-ROTAS-FORA-DO-MENU.md) registrava: _"`/bitrix24` — **fora do
 ecossistema**: decisão do dono, o Bitrix24 não faz parte dos sistemas. A rota só sobrevive por
 compatibilidade com links antigos; não deve ganhar entrada"_.
 
-A PR #1568, que religa `/bitrix24` à tela completa sob `<Admin>`, **fica aberta aguardando o dono**: é
-decisão de negócio, não de engenharia. O que o dono precisa resolver é a contradição que está no código
-hoje — ou a página volta a ser alcançável, ou o link "Abrir página completa do Bitrix24" em
-`src/components/admin/connections/Bitrix24Tab.tsx:96`, que hoje leva de volta para a própria tela de
-Conexões, deixa de existir. Do jeito que está, o botão existe e não leva a lugar nenhum.
+O dono confirmou e completou a decisão: **o Bitrix24 é trocado pelos outros sistemas da Promo e sai do
+planejamento.** Consequências aplicadas:
+
+- A PR #1568, que religava `/bitrix24` à tela completa, foi **fechada sem merge** — ia na direção
+  oposta.
+- O link "Abrir página completa do Bitrix24" **deixou de existir** em
+  `src/components/admin/connections/Bitrix24Tab.tsx`: era ele que criava a contradição, porque levava de
+  volta para a própria tela de Conexões.
+- `src/pages/Bitrix24.tsx` e `src/components/bitrix/BitrixSyncHistory.tsx` **mudam de categoria A para
+  C**: não são feature perdida, são código de um sistema que saiu. Continuam no repositório; apagá-los é
+  decisão separada do dono (AGENTS.md §5.8).
+- O Bitrix24 saiu dos documentos de planejamento vivo (`PENDENCIAS.md`, `pendencias/_ordem.md`,
+  `pendencias/backlog-verificado.md`, `RUNBOOK.md`, `GAPS_CLASSE_MUNDIAL.md`,
+  `agentes/mapa-do-sistema.md`, `FAQ_TROUBLESHOOTING.md`, `runbooks/bitrix24.md`).
+- Fica aberto, e virou o item nº 1 de `PENDENCIAS.md`: o `bitrix24-sync` era o **único** escritor
+  automático de `icp_data` (`index.ts:407`, `:460`) e a única edge function com `insert`/`upsert` em
+  `sales` vinda de fora. Nenhum documento do repositório nomeia o sistema que assume isso.
+
+### Revisão adversarial de 17/12/2026 — o que a varredura tinha deixado passar
+
+Depois de fechar a varredura, 13 auditores foram postos para tentar derrubar cada afirmação deste
+documento. Cada achado abaixo foi reconferido por comando próprio antes de entrar aqui.
+
+**1. Quatro órfãos fora de `src/`, que o escopo da varredura não cobria.** Em
+`supabase/functions/_shared/promo-tarefas/`: `api.ts`, `inbox.ts` e `banco.ts` não têm nenhum
+importador em `supabase/`, `src/` ou `scripts/`; `chaveNegocio.ts` é citado só pelo próprio teste e
+por um **comentário** de migration (`20270101000000_promo_eventos_receptor.sql:84`), o que não é uso.
+
+**2. Painel vivo no papel, morto na prática: `CircuitBreakerDashboard`.** Ele é montado em duas
+páginas roteadas (`src/pages/AdminDashboard.tsx:175` e `src/pages/Configuracoes.tsx:396`), mas o
+registro de circuitos em memória só é alimentado por `withCircuitBreaker`, chamado num único ponto:
+`src/hooks/useRetryMutation.ts:180`, dentro de `if (circuitBreaker?.enabled && circuitBreaker.name)`.
+Nenhum chamador em `src/` passa `circuitBreaker` para `useRetryMutation` — `grep -rn circuitBreaker src`
+fora dos próprios arquivos do subsistema não devolve nada. A seção de circuitos ativos, portanto, só
+pode mostrar o estado vazio. Ligar isso é decisão de arquitetura, não lacuna de fiação.
+
+**3. Este tipo de caso é o ponto cego nº 3 do `no-orphans`** descrito acima: `useCircuitBreaker.ts`
+tem zero importadores de produção, mas importa `circuitBreakerUtils`, então a ferramenta não o acusa.
 
 ### NÃO VERIFICADO
 
 - **Consulta ao vivo no banco oficial.** `POST api.supabase.com/v1/projects/usyxfpqlsspldubptrdl/database/query`
   e o gateway MCP responderam `401 Invalid access token` nesta sessão. Toda conferência de tabela, RPC,
   grant e RLS foi feita em `supabase/schema.sql` e nas migrations versionadas, não por query.
-- **Commit/PR de origem de cada órfão.** O clone desta sessão tem profundidade 50
-  (`git log --oneline | wc -l` = 50), então `git log` por arquivo não alcança a criação.
+- **Commit/PR de origem de cada órfão.** O clone desta sessão é raso: `.git/shallow` corta em
+  `30d2228`, então `git log` por arquivo não alcança a criação. (Correção de 17/12/2026: a primeira
+  versão disse "profundidade 50, `git log --oneline | wc -l` = 50"; a contagem real é 57 no HEAD e 53
+  em `origin/main`, e quem define o corte é o `.git/shallow`, não o número de commits.)
 - **`cadastros-nav-items`**, citado como o padrão do problema, **não existe neste repositório**
-  (`find src -iname "*nav*item*"` devolve só `src/components/navigation/NavItem.tsx` e
-  `src/components/layout/sidebar/sidebarMenuData.ts`, ambos consumidos).
+  (`find src -iname "*nav*item*"` devolve um único arquivo, `src/components/navigation/NavItem.tsx`,
+  que é consumido. Correção de 17/12/2026: a primeira versão listou também
+  `src/components/layout/sidebar/sidebarMenuData.ts`, que não casa com esse padrão de busca — é
+  consumido, mas não saiu desse `find`.)
 
 ---
 

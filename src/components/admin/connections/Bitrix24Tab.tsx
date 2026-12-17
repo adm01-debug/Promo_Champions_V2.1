@@ -8,7 +8,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useBitrix24 } from '@/hooks/useBitrix24';
-import { Link } from 'react-router-dom';
 import { ExternalLink, RefreshCw, Loader2 } from 'lucide-react';
 
 export function Bitrix24Tab() {
@@ -92,11 +91,6 @@ export function Bitrix24Tab() {
               </Button>
             </>
           )}
-          <Button asChild variant="ghost">
-            <Link to="/bitrix24" aria-label="Abrir página completa do Bitrix24">
-              Página completa →
-            </Link>
-          </Button>
         </div>
 
         {b.syncLogs && b.syncLogs.length > 0 && (

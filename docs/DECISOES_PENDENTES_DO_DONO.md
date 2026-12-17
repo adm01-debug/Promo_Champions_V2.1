@@ -194,6 +194,12 @@ quem tem a `service_role` (ou acesso ao dump) os vê. Cifrar exige o **Vault do
 Supabase**, que não está habilitado (`vault: nenhum`, `pgsodium` ausente no
 snapshot de 02/12). Decisão de habilitar o Vault → bloco 1 e 4 deste arquivo.
 
+**Atualização de 17/12/2026:** o Bitrix24 saiu do ecossistema e é trocado pelos
+outros sistemas da Promo, então **este item deixou de justificar o Vault**. Se o
+Vault for habilitado, que seja por outro motivo — não pelos tokens de uma
+integração desligada. O item 16 de `docs/pendencias/backlog-verificado.md`
+("cifrar o token do Bitrix24 em repouso") foi riscado pelo mesmo motivo.
+
 ### 12.2 Consentimento de gravação de voz (item F3075) — achei o lugar errado no pedido
 
 A auditoria pede um diálogo de consentimento **antes da ligação**, no
