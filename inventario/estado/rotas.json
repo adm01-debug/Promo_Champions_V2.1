@@ -7,7 +7,7 @@
     "itens_de_menu": 230,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1046,
+    "hooks_distintos": 1047,
     "problemas": 0
   },
   "urls": [
@@ -2673,7 +2673,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 34,
+      "arquivos_lidos": 36,
       "hooks": [
         {
           "nome": "useAsyncReplayQueue",
@@ -2682,6 +2682,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useBroadcastSemAssinante",
+          "arquivo": "src/hooks/win-loss/useBroadcastSemAssinante.ts"
         },
         {
           "nome": "useCheckIPStatus",
@@ -2768,6 +2772,7 @@
         "teams",
         "user_roles",
         "winloss_webhook_dead_letters",
+        "winloss_webhook_dispatch_metrics",
         "winloss_webhook_replay_audit",
         "winloss_webhook_replay_invocations",
         "winloss_webhook_subscriptions"
@@ -17553,6 +17558,12 @@
       "urls": [
         "/meu-assistente",
         "/revenue-intelligence"
+      ]
+    },
+    "useBroadcastSemAssinante": {
+      "arquivo": "src/hooks/win-loss/useBroadcastSemAssinante.ts",
+      "urls": [
+        "/admin/webhooks-dead-letters"
       ]
     },
     "useBulkApprovals": {
