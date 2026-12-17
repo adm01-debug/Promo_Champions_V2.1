@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 665,
+ "total": 667,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 558
+  "unit": 560
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 540
+   "arquivos": 542
   },
   {
    "padrao": "tests/",
@@ -809,6 +809,15 @@
    "casos": 11
   },
   {
+   "arquivo": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+   "tipo": "unit",
+   "linhas": 147,
+   "testa": [
+    "src/components/comercial/FilaDeExcecoesDeFrete.tsx"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/components/comercial/HistoricoDaExcecao.test.tsx",
    "tipo": "unit",
    "linhas": 160,
@@ -1379,6 +1388,15 @@
     "src/hooks/orders/useOrder.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/orders/PedirExcecaoComercial.test.tsx",
+   "tipo": "unit",
+   "linhas": 172,
+   "testa": [
+    "src/components/orders/PedirExcecaoComercial.tsx"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
@@ -5720,6 +5738,7 @@
   "src/components/clients/Client360ViewHelpers.ts": 1,
   "src/components/clients/ClientLeadScoreCard.tsx": 1,
   "src/components/clients/OrderDetailsDialog.tsx": 1,
+  "src/components/comercial/FilaDeExcecoesDeFrete.tsx": 1,
   "src/components/comercial/HistoricoDaExcecao.tsx": 1,
   "src/components/competitive/BattleArena.tsx": 1,
   "src/components/competitive/EnhancedTVMode.tsx": 1,
@@ -5783,6 +5802,7 @@
   "src/components/multichannel/multichannelHelpers.ts": 1,
   "src/components/navigation/BackButton.tsx": 1,
   "src/components/orders/OrderItemsCard.tsx": 1,
+  "src/components/orders/PedirExcecaoComercial.tsx": 1,
   "src/components/pipeline-pulse/CriticalAlertsFeed.tsx": 1,
   "src/components/pipeline-pulse/ModuleDrillCards.tsx": 1,
   "src/components/pipeline-pulse/pulseHelpers.ts": 1,
@@ -6424,6 +6444,7 @@
    "src/hooks/coaching/useCoachingOpportunities.ts",
    "src/hooks/coaching/useCoachingSessions.ts",
    "src/hooks/coaching/useSkillGapAnalyzer.ts",
+   "src/hooks/comercial/usePedirExcecaoComercial.ts",
    "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",
    "src/hooks/conversation-intelligence/useConversationAnalyses.ts",
    "src/hooks/conversation-intelligence/useConversationInsights.ts",

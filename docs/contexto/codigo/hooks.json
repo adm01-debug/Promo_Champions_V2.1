@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 581,
+ "total": 582,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -2932,13 +2932,39 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
     "src/components/comercial/HistoricoDaExcecao.tsx",
     "src/pages/PoliticaFrete.tsx",
     "src/pages/PoliticaPrazo.tsx"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+   "hooks_exportados": [
+    "useExcecoesDoPedido",
+    "usePedirExcecaoComercial"
+   ],
+   "linhas": 95,
+   "dominio": "hooks/comercial",
+   "tabelas": [
+    "comercial_excecao"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/orders/PedirExcecaoComercial.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",

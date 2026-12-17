@@ -500,18 +500,26 @@
     "useBackNavigation",
     "useCallback",
     "useEffect",
+    "useExcecoesDoPedido",
     "useLocation",
+    "useMutation",
     "useNavigate",
     "useOrder",
     "useOrderNps",
-    "useQuery"
+    "usePedirExcecaoComercial",
+    "useQuery",
+    "useQueryClient",
+    "useState"
    ],
    "hooks_locais": [
     "useBackNavigation",
+    "useExcecoesDoPedido",
     "useOrder",
-    "useOrderNps"
+    "useOrderNps",
+    "usePedirExcecaoComercial"
    ],
    "tabelas": [
+    "comercial_excecao",
     "nps_surveys",
     "order_items",
     "order_status_events",
@@ -524,10 +532,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "alertdialog",
     "dialog"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -11483,8 +11492,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 13
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 14
   },
   {
    "protegida": false,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "93ad059aceb87de0ef0b83e490d2b71c228c4250",
+  "sha": "0611d50d7c1ef284d9dcbed8fbcdeddd566d9584",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 09:56 UTC",
-  "files_total": 4786,
-  "code_files": 4360,
-  "code_lines": 618373
+  "generated_at": "2026-12-17 10:17 UTC",
+  "files_total": 4791,
+  "code_files": 4365,
+  "code_lines": 619123
  },
  "version": "1.3.2",
- "facts_hash": "49c682a173c8dc36",
+ "facts_hash": "35f83ced5121d1aa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,8 +447,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1733,
-   ".ts": 1563,
+   ".tsx": 1737,
+   ".ts": 1564,
    ".sql": 965,
    ".mjs": 88,
    ".js": 6,
@@ -110138,7 +110138,7 @@
      "prazo_politica_simular",
      "prazo_pontualidade_painel"
     ],
-    "deps_count": 12
+    "deps_count": 13
    },
    {
     "path": "",
@@ -111107,6 +111107,7 @@
     "file": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "component": "AcompanhamentoPedidoDetalhe",
     "tables_transitive": [
+     "comercial_excecao",
      "nps_surveys",
      "order_items",
      "order_status_events",
@@ -111116,7 +111117,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 24
+    "deps_count": 29
    },
    {
     "path": "/agenda",
@@ -120079,7 +120080,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1538,
+  "components_count": 1542,
   "hooks": [
    {
     "name": "useContacts",
@@ -121112,6 +121113,14 @@
    {
     "name": "useHistoricoDaExcecao",
     "file": "src/hooks/comercial/useComercialPoliticas.ts"
+   },
+   {
+    "name": "useExcecoesDoPedido",
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts"
+   },
+   {
+    "name": "usePedirExcecaoComercial",
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts"
    },
    {
     "name": "useAnalyzeConversation",
@@ -125055,8 +125064,8 @@
   },
   {
    "module": "src/components",
-   "files": 1538,
-   "lines": 232770,
+   "files": 1542,
+   "lines": 233411,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125400,8 +125409,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 750,
-   "lines": 88973,
+   "files": 751,
+   "lines": 89068,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126132,7 +126141,7 @@
   {
    "module": "src/pages",
    "files": 239,
-   "lines": 56129,
+   "lines": 56143,
    "tables": [
     "achievements",
     "activities",
@@ -128334,10 +128343,14 @@
    },
    "comercial_excecao": {
     "select": [
-     "src/hooks/comercial/useComercialPoliticas.ts"
+     "src/hooks/comercial/useComercialPoliticas.ts",
+     "src/hooks/comercial/usePedirExcecaoComercial.ts"
     ],
     "update": [
      "src/hooks/comercial/useComercialPoliticas.ts"
+    ],
+    "insert": [
+     "src/hooks/comercial/usePedirExcecaoComercial.ts"
     ]
    },
    "comercial_excecao_historico": {
@@ -139540,6 +139553,11 @@
     "values": "{ valor: 'igual', rotulo: 'igual a' }, { valor: 'diferente', rotulo: 'diferente de' }, { valor: 'maior', rotulo: 'maior que' }, { valor: 'maior_igual', rotulo: 'maior ou igual a' }, { valor: 'menor', rotulo: 'menor que' }, { valor: 'menor_igual', rotulo: 'menor ou igual a' }, { valor: 'entre', rotul …"
    },
    {
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+    "name": "TipoDeExcecao",
+    "values": "prazo | frete"
+   },
+   {
     "file": "src/hooks/conversational/useLiveIntelligenceFeed.ts",
     "name": "LiveInsightType",
     "values": "battlecard | objection | sentiment | competitor"
@@ -140973,6 +140991,10 @@
     "msg": "Já existe benchmark para essa métrica; edite o existente."
    },
    {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/comercial/HistoricoDaExcecao.tsx",
     "msg": " className="
    },
@@ -141175,6 +141197,10 @@
    {
     "file": "src/components/notifications/NotificationPreferenceCard.tsx",
     "msg": "Erro ao enviar: "
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.tsx",
+    "msg": " className="
    },
    {
     "file": "src/components/performance/PerformanceMonitor.tsx",
@@ -142731,6 +142757,14 @@
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
     "msg": "Painel de pontualidade sem resposta"
+   },
+   {
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+    "msg": "Descreva o motivo do pedido de exceção"
+   },
+   {
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+    "msg": "Não autenticado"
    },
    {
     "file": "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",
@@ -145829,6 +145863,14 @@
     "text": "* Quando informada, o diálogo edita esta regra em vez de criar uma nova. */"
    },
    {
+    "file": "src/components/orders/PedirExcecaoComercial.tsx",
+    "text": "* O que entra aqui cai na fila de /politica-prazo ou /politica-frete, onde a"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.tsx",
+    "text": "gestão comercial aprova ou recusa; exceção de prazo passa a contar no painel"
+   },
+   {
     "file": "src/components/organisms/AppSidebar.tsx",
     "text": "Preferência salva só vale se o papel atual tiver permissão para o modo."
    },
@@ -146443,6 +146485,10 @@
    {
     "file": "src/hooks/comercial/useAlcadaDesconto.ts",
     "text": "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui."
+   },
+   {
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+    "text": "pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger"
    },
    {
     "file": "src/hooks/crm/client360Ganhas.ts",
@@ -194097,6 +194143,34 @@
     "name": "o selo de versao so aparece quando a venda tem versao"
    },
    {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "FilaDeExcecoesDeFrete"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "fila vazia avisa que ninguém pediu exceção"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "lê só as exceções de frete"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "aprova com a observação digitada"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "recusa sem observação manda observação nula, não string vazia"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "exceção já decidida mostra a resposta e não oferece decidir de novo"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "erro de leitura vira alerta com nova tentativa"
+   },
+   {
     "file": "src/components/comercial/HistoricoDaExcecao.test.tsx",
     "name": "HistoricoDaExcecao"
    },
@@ -195691,6 +195765,38 @@
    {
     "file": "src/components/orders/OrderItemsCard.test.tsx",
     "name": "mostra o estado vazio"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "PedirExcecaoComercial"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "pedido sem exceção mostra que não há nada pedido"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "exceção sem decisão aparece como pendente e bloqueia um segundo pedido"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "mostra a decisão e a resposta da gestão, e libera pedir de novo"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "erro de leitura vira alerta com nova tentativa"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "motivo em branco não envia nada"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "no modo frete grava tipo frete e troca os rótulos da tela"
    },
    {
     "file": "src/components/pipeline/BulkSelectionBar.probabilidade.test.tsx",
@@ -235998,6 +236104,10 @@
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
     "limit": "50"
+   },
+   {
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+    "limit": "20"
    },
    {
     "file": "src/hooks/conversational/useConversationMetrics.ts",
@@ -288325,6 +288435,33 @@
     "transition={{ delay: index * 0.05 }}"
    ]
   },
+  "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx": {
+   "path": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+   "lines": 147,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(alerta).toHaveTextContent(/Não foi possível carregar a fila de exceções/);\n    expect(screen.getByRole("
+   ],
+   "tests": [
+    "FilaDeExcecoesDeFrete",
+    "fila vazia avisa que ninguém pediu exceção",
+    "lê só as exceções de frete",
+    "aprova com a observação digitada",
+    "recusa sem observação manda observação nula, não string vazia",
+    "exceção já decidida mostra a resposta e não oferece decidir de novo",
+    "erro de leitura vira alerta com nova tentativa"
+   ]
+  },
+  "src/components/comercial/FilaDeExcecoesDeFrete.tsx": {
+   "path": "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+   "lines": 122,
+   "exports": [
+    "function FilaDeExcecoesDeFrete"
+   ],
+   "errors": [
+    " className="
+   ]
+  },
   "src/components/comercial/HistoricoDaExcecao.test.tsx": {
    "path": "src/components/comercial/HistoricoDaExcecao.test.tsx",
    "lines": 160,
@@ -295549,6 +295686,38 @@
      "value": "unmonitored",
      "kind": "compara"
     }
+   ]
+  },
+  "src/components/orders/PedirExcecaoComercial.test.tsx": {
+   "path": "src/components/orders/PedirExcecaoComercial.test.tsx",
+   "lines": 172,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(alerta).toHaveTextContent(/Não foi possível carregar os pedidos de exceção/);\n    expect(screen.getByRole("
+   ],
+   "tests": [
+    "PedirExcecaoComercial",
+    "pedido sem exceção mostra que não há nada pedido",
+    "grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário",
+    "exceção sem decisão aparece como pendente e bloqueia um segundo pedido",
+    "mostra a decisão e a resposta da gestão, e libera pedir de novo",
+    "erro de leitura vira alerta com nova tentativa",
+    "motivo em branco não envia nada",
+    "no modo frete grava tipo frete e troca os rótulos da tela"
+   ]
+  },
+  "src/components/orders/PedirExcecaoComercial.tsx": {
+   "path": "src/components/orders/PedirExcecaoComercial.tsx",
+   "lines": 200,
+   "exports": [
+    "function PedirExcecaoComercial"
+   ],
+   "errors": [
+    " className="
+   ],
+   "rule_comments": [
+    "* O que entra aqui cai na fila de /politica-prazo ou /politica-frete, onde a",
+    "gestão comercial aprova ou recusa; exceção de prazo passa a contar no painel"
    ]
   },
   "src/components/orders/orderHelpers.ts": {
@@ -318356,6 +318525,58 @@
     "50"
    ]
   },
+  "src/hooks/comercial/usePedirExcecaoComercial.ts": {
+   "path": "src/hooks/comercial/usePedirExcecaoComercial.ts",
+   "lines": 95,
+   "exports": [
+    "type TipoDeExcecao",
+    "interface ExcecaoComercialDoPedido",
+    "function useExcecoesDoPedido",
+    "function usePedirExcecaoComercial"
+   ],
+   "tables": [
+    {
+     "table": "comercial_excecao",
+     "op": "select"
+    },
+    {
+     "table": "comercial_excecao",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "comercial_excecao": [
+     "created_at",
+     "decidido_em",
+     "decisao",
+     "id",
+     "motivo",
+     "observacao",
+     "referencia_id",
+     "tipo"
+    ]
+   },
+   "errors": [
+    "Descreva o motivo do pedido de exceção",
+    "Não autenticado"
+   ],
+   "enums": [
+    {
+     "name": "TipoDeExcecao",
+     "values": "prazo | frete"
+    }
+   ],
+   "rule_comments": [
+    "pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger"
+   ],
+   "hooks": [
+    "useExcecoesDoPedido",
+    "usePedirExcecaoComercial"
+   ],
+   "pagination": [
+    "20"
+   ]
+  },
   "src/hooks/conversation-intelligence/useAnalyzeConversation.ts": {
    "path": "src/hooks/conversation-intelligence/useAnalyzeConversation.ts",
    "lines": 37,
@@ -336429,7 +336650,7 @@
   },
   "src/pages/AcompanhamentoPedidoDetalhe.tsx": {
    "path": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
-   "lines": 163,
+   "lines": 174,
    "exports": [
     "function AcompanhamentoPedidoDetalhe"
    ]
@@ -338729,7 +338950,7 @@
   },
   "src/pages/PoliticaFrete.tsx": {
    "path": "src/pages/PoliticaFrete.tsx",
-   "lines": 519,
+   "lines": 522,
    "exports": [
     "function PoliticaFrete"
    ],
@@ -371114,10 +371335,26 @@
   }
  },
  "git": {
-  "sha": "93ad059aceb87de0ef0b83e490d2b71c228c4250",
+  "sha": "0611d50d7c1ef284d9dcbed8fbcdeddd566d9584",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0611d50",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+     "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+     "src/components/orders/PedirExcecaoComercial.test.tsx",
+     "src/components/orders/PedirExcecaoComercial.tsx",
+     "src/hooks/comercial/usePedirExcecaoComercial.ts",
+     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+     "src/pages/PoliticaFrete.tsx"
+    ]
+   },
    {
     "sha": "93ad059",
     "date": "2026-12-17",
@@ -371540,54 +371777,24 @@
      "supabase/migrations/20261230150000_politica_frete_prazo_correcoes_revisao.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "183d9c4",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(cadencias): versao, historico append-only e regras de parada (#1504)",
-    "files": [
-     "src/components/cadences/ArchiveCadenceDialog.tsx",
-     "src/components/cadences/CadenceCard.tsx",
-     "src/components/cadences/CadenceStepRow.tsx",
-     "src/components/cadences/CadenceStopRulesDialog.tsx",
-     "src/components/cadences/CadenceVersionHistoryDialog.test.tsx",
-     "src/components/cadences/CadenceVersionHistoryDialog.tsx",
-     "src/components/cadences/DeleteCadenceDialog.tsx",
-     "src/components/shared/DeleteConfirmDialog.tsx",
-     "src/hooks/cadences/useCadenceMutations.ts",
-     "src/hooks/cadences/useCadenceQueries.ts",
-     "src/hooks/cadences/useCadenceVersions.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/cadenciaHorasUteis.ts",
-     "src/pages/Cadencias.test.tsx",
-     "src/pages/Cadencias.tsx",
-     "supabase/functions/process-cadence-tasks/agendamento.ts",
-     "supabase/functions/process-cadence-tasks/agendamento_test.ts",
-     "supabase/functions/process-cadence-tasks/index.ts",
-     "supabase/functions/send-transactional-email/contract_test.ts",
-     "supabase/functions/send-transactional-email/index.ts",
-     "supabase/migrations/20261230120000_cadencias_versao_historico_e_api_gifts.sql",
-     "supabase/migrations/20261230120100_orcamento_cadencia_escolhida.sql",
-     "supabase/migrations/20261230120200_cadencias_correcoes_revisao.sql",
-     "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql",
-     "supabase/migrations/20261230120500_cadencias_reexame_duro.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    18
+    17
    ],
    [
     "inventario/estado/rotas.json",
-    5
+    6
+   ],
+   [
+    "src/pages/PoliticaFrete.tsx",
+    4
    ],
    [
     "src/integrations/supabase/types.ts",
-    5
+    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -371603,10 +371810,6 @@
    ],
    [
     "src/pages/PoliticaPrazo.tsx",
-    3
-   ],
-   [
-    "src/pages/PoliticaFrete.tsx",
     3
    ],
    [

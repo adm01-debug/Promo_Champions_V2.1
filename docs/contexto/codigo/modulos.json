@@ -2017,13 +2017,13 @@
   },
   {
    "modulo": "components/comercial",
-   "arquivos": 1,
-   "testes": 1,
-   "linhas": 143,
+   "arquivos": 2,
+   "testes": 2,
+   "linhas": 265,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 1,
+   "componentes": 2,
    "hooks_locais": [
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
@@ -6464,19 +6464,22 @@
   },
   {
    "modulo": "components/orders",
-   "arquivos": 5,
-   "testes": 1,
-   "linhas": 422,
+   "arquivos": 6,
+   "testes": 2,
+   "linhas": 622,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 5,
    "hooks_locais": [
-    "useOrder"
+    "useExcecoesDoPedido",
+    "useOrder",
+    "usePedirExcecaoComercial"
    ],
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
+    "comercial_excecao",
     "order_items",
     "order_status_events",
     "orders"
@@ -6490,7 +6493,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -6506,6 +6511,7 @@
    ],
    "depende_de_modulos": [
     "components/ui",
+    "hooks/comercial",
     "hooks/orders",
     "lib",
     "lib/orderTracking"
@@ -14954,9 +14960,9 @@
   },
   {
    "modulo": "hooks/comercial",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 1,
-   "linhas": 685,
+   "linhas": 780,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14970,11 +14976,13 @@
     "useDefinirAlcada",
     "useEncerrarAlcada",
     "useExcecoes",
+    "useExcecoesDoPedido",
     "useFilaDesconto",
     "useHistoricoAlcada",
     "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
+    "usePedirExcecaoComercial",
     "usePeriodosPico",
     "usePoliticas",
     "usePublicarVersao",
@@ -15005,7 +15013,9 @@
     "useSalvarPeriodoPico",
     "useSalvarRegras",
     "useSimularFrete",
-    "useSimularPrazo"
+    "useSimularPrazo",
+    "useExcecoesDoPedido",
+    "usePedirExcecaoComercial"
    ],
    "edges": [],
    "tabelas": [
@@ -15068,6 +15078,7 @@
    },
    "importado_por_outros_modulos": [
     "components/comercial",
+    "components/orders",
     "components/quotes",
     "hooks",
     "pages",
@@ -20658,7 +20669,7 @@
    "modulo": "pages",
    "arquivos": 171,
    "testes": 37,
-   "linhas": 43728,
+   "linhas": 43742,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -21353,6 +21364,7 @@
     "useEventosDeUso",
     "useEvolutionCurves",
     "useExcecoes",
+    "useExcecoesDoPedido",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
     "useExecucoesDeRelatorio",
@@ -21528,6 +21540,7 @@
     "usePainelPontualidade",
     "usePauseCadence",
     "usePauseQuoteCadence",
+    "usePedirExcecaoComercial",
     "usePendingApprovals",
     "usePerformanceComparison",
     "usePeriodTrend",
@@ -23781,6 +23794,7 @@
     "useEventosDeUso",
     "useEvolutionCurves",
     "useExcecoes",
+    "useExcecoesDoPedido",
     "useExcluirExperimento",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
@@ -23969,6 +23983,7 @@
     "usePainelPontualidade",
     "usePauseCadence",
     "usePauseQuoteCadence",
+    "usePedirExcecaoComercial",
     "usePendingApprovals",
     "usePerformanceComparison",
     "usePeriodTrend",

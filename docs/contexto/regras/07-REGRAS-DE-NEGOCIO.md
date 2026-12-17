@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93ad059ace` · branch `main` · 2026-12-17 09:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0611d50d7c` · branch `main` · 2026-12-17 10:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1881,6 +1881,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CoachingSessionStatus | scheduled \| completed \| canceled | `src/hooks/coaching/useCoachingSessions.ts` |
 | PoliticaTipo | frete \| prazo | `src/hooks/comercial/useComercialPoliticas.ts` |
 | OPERADORES | { valor: 'igual', rotulo: 'igual a' }, { valor: 'diferente', rotulo: 'diferente de' }, { valor: 'maior', rotulo: 'maior que' }, { valor: 'maior_igual', rotulo: 'maior ou igual a' }, { valor: 'menor', rotulo: 'menor que' }, { valor: 'menor_igual', rotulo: 'menor ou igual a' }, { valor: 'entre', rotul … | `src/hooks/comercial/useComercialPoliticas.ts` |
+| TipoDeExcecao | prazo \| frete | `src/hooks/comercial/usePedirExcecaoComercial.ts` |
 | LiveInsightType | battlecard \| objection \| sentiment \| competitor | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | TRIGGER_TYPES | 'tier', 'health_score', 'usage_threshold' | `src/hooks/customer-success/useExpansionPlaybooks.ts` |
 | OnboardingJourneyStatus | not_started \| in_progress \| completed \| stalled | `src/hooks/customer-success/useOnboardingJourneys.ts` |
@@ -2009,8 +2010,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RiskSeverity | low \| medium \| high \| critical | `supabase/functions/_shared/winloss-contract.ts` |
 | RiskReasonCode | STAGNATION_HIGH \| STAGNATION_LOW \| AMOUNT_ALIGNED \| STAGE_STUCK \| COMPETITOR_PRESSURE \| CROSSED_SIGNALS | `supabase/functions/_shared/winloss-contract.ts` |
 | RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
-| MotivoAssinatura | sem_segredo \| sem_assinatura \| carimbo_invalido \| fora_da_janela \| assinatura_invalida | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
-| … +26 linhas — lista completa em `context.json` | | |
+| … +27 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4280,6 +4280,7 @@ _nenhum item encontrado_
 | 500 | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
 | 100 | `src/hooks/comercial/useComercialPoliticas.ts` |
 | 50 | `src/hooks/comercial/useComercialPoliticas.ts` |
+| 20 | `src/hooks/comercial/usePedirExcecaoComercial.ts` |
 | 50 | `src/hooks/conversational/useConversationMetrics.ts` |
 | 1000 | `src/hooks/crm/useDeduplicationScan.ts` |
 | 1 | `src/hooks/crm/useRecalculateLeadScore.ts` |
@@ -4469,8 +4470,7 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/inbound-email-webhook/index.ts` |
 | 2 | `supabase/functions/inbound-email-webhook/index.ts` |
 | 2000 | `supabase/functions/lead-scoring/index.ts` |
-| 5000 | `supabase/functions/mine-win-loss-patterns/index.ts` |
-| … +88 linhas — lista completa em `context.json` | |
+| … +89 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4640,6 +4640,7 @@ _nenhum item encontrado_
 | Erro ao aceitar lead | `src/components/closer/CloserHandoffs.tsx` |
 | Escolha a métrica. | `src/components/coaching/config/BenchmarksPanel.tsx` |
 | Já existe benchmark para essa métrica; edite o existente. | `src/components/coaching/config/BenchmarksPanel.tsx` |
+|  className= | `src/components/comercial/FilaDeExcecoesDeFrete.tsx` |
 |  className= | `src/components/comercial/HistoricoDaExcecao.tsx` |
 | Erro ao cancelar batalha | `src/components/competitive/BattleArena.tsx` |
 | Erro ao atualizar batalha | `src/components/competitive/CreateBattleDialog.tsx` |
@@ -4691,6 +4692,7 @@ _nenhum item encontrado_
 | Erro ao gerar relatório CSV. | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
 |  \|\| n.metadata?.is_competition_alert;    return (     <div       className={cn(          | `src/components/notifications/NotificationCenter.tsx` |
 | Erro ao enviar:  | `src/components/notifications/NotificationPreferenceCard.tsx` |
+|  className= | `src/components/orders/PedirExcecaoComercial.tsx` |
 | High Render Latency | `src/components/performance/PerformanceMonitor.tsx` |
 | Performance Drop Detected | `src/components/performance/PerformanceMonitor.tsx` |
 | Créditos de IA esgotados. | `src/components/pipeline/AtRiskDealsPanel.tsx` |
@@ -4774,9 +4776,7 @@ _nenhum item encontrado_
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
 | Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
 | País não encontrado | `src/components/security/GeoBlockingManager.tsx` |
-| Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
-| ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
-| … +905 linhas — lista completa em `context.json` | |
+| … +909 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4893,7 +4893,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4416 testes em 591 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4431 testes em 593 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5068,6 +5068,7 @@ _nenhum item encontrado_
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
 | `src/components/customer-success/ExpansionPlaybooksPanel.test.tsx` | 8 | ExpansionPlaybooksPanel · avisa que sem playbook a detecção não cria oportunidade · lista o playbook com o gatilho em português e a ação sugerida · marca o playbook cujo gatilho o detector não avalia … |
+| `src/components/orders/PedirExcecaoComercial.test.tsx` | 8 | PedirExcecaoComercial · pedido sem exceção mostra que não há nada pedido · grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário · exceção sem decisão aparece como pendente e bloqueia um segundo pedido … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
 | `src/components/quotes/RegistrarAprovacaoDialog.test.tsx` | 8 | RegistrarAprovacaoDialog · sem prova mostra o estado vazio e não oferece confirmação · com prova corporativa o vendedor confirma a aprovação · e-mail gratuito fica bloqueado e o vendedor não vê a liberação … |
 | `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 8 | ContactFrequencyRules · avisa que as regras são aplicadas automaticamente no envio · marca os valores como padrão quando nada foi salvo · mostra as regras salvas no banco … |
@@ -5093,6 +5094,7 @@ _nenhum item encontrado_
 | `src/pages/admin/AdminRegrasDePrecoPage.test.tsx` | 8 | AdminRegrasDePrecoPage · lista as regras de escalonamento vindas do banco · mostra estado vazio quando não há regras · mostra erro com nova tentativa quando a leitura falha … |
 | `supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts` | 8 | lerModoContrato: so aceita avisar e exigir; qualquer outra coisa e off · off: nada muda — corpo fora do contrato ainda entra (como antes da etapa) · avisar: entra, mas o defeito fica no log em vez de sumir · exigir: 422 com o motivo, e a caixa de entrada nao e tocada … |
 | `scripts/check-edge-surface.test.mjs` | 7 | parser le verify_jwt por bloco e assume true quando a chave falta · parser nao confunde chave de outro cabecalho com verify_jwt de funcao · divergencia de verify_jwt volta nos dois sentidos · funcao declarada sem deploy e deployada sem declaracao sao reportadas, nao divergencia … |
+| `src/components/comercial/FilaDeExcecoesDeFrete.test.tsx` | 7 | FilaDeExcecoesDeFrete · fila vazia avisa que ninguém pediu exceção · lê só as exceções de frete · aprova com a observação digitada … |
 | `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
 | `src/components/conversational/resumoSentimento.test.ts` | 7 | tomDoScore · classifica pelos limiares · sem valor é sem_dados · formatarScore … |
@@ -5195,9 +5197,7 @@ _nenhum item encontrado_
 | `src/components/clients/Client360HealthNbaSection.test.tsx` | 5 | Client360HealthNbaSection · não exibe confiança fixa inventada · não rotula a regra estática como IA · Agendar follow-up cria tarefa real para o cliente … |
 | `src/components/clients/ClientLeadScoreCard.test.tsx` | 5 | ClientLeadScoreCard · mostra o score e recalcula pelo RPC update_lead_score · cliente sem cadastro não oferece recalcular · mostra o erro da consulta … |
 | `src/components/competitive/RegistrarAvancoMetaDialog.test.tsx` | 5 | RegistrarAvancoMetaDialog · abre com avanço 1 e mostra o progresso previsto · recusa avanço acima de 100 · recusa zero … |
-| `src/components/conversational/ResumoSentimentoLigacao.test.tsx` | 5 | ResumoSentimentoLigacao · não renderiza nada sem janelas analisadas · mostra médias geral/cliente/vendedor e o percentual de janelas · mostra traço quando um lado da conversa não tem score … |
-| `src/components/customer-success/CustomerSuccessHub.test.tsx` | 5 | CustomerSuccessHub — acoes globais · o botao de QBR dispara a geracao de verdade · exporta as contas do filtro atual, com os campos de negocio · a exportacao respeita a busca, levando so o que esta filtrado … |
-| … +291 linhas — lista completa em `context.json` | | |
+| … +293 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5554,6 +5554,8 @@ _nenhum item encontrado_
 | guarda UF do cliente, então regra com UF preenchida não casa com nada | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | (migration 20261202060000). Oferecer o campo seria oferecer uma regra morta. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | * Quando informada, o diálogo edita esta regra em vez de criar uma nova. */ | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| * O que entra aqui cai na fila de /politica-prazo ou /politica-frete, onde a | `src/components/orders/PedirExcecaoComercial.tsx` |
+| gestão comercial aprova ou recusa; exceção de prazo passa a contar no painel | `src/components/orders/PedirExcecaoComercial.tsx` |
 | Preferência salva só vale se o papel atual tiver permissão para o modo. | `src/components/organisms/AppSidebar.tsx` |
 | validação final é do banco (bulk_transition_sale_status), que devolve o que | `src/components/pipeline/BulkStageBar.tsx` |
 | Date + historico do negocio. A timeline so consulta o banco quando | `src/components/pipeline/DealCard.tsx` |
@@ -5708,6 +5710,7 @@ _nenhum item encontrado_
 | * Alcada de desconto (TAREFA do coordenador 14/12/2026). | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui. | `src/hooks/comercial/useAlcadaDesconto.ts` |
+| pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger | `src/hooks/comercial/usePedirExcecaoComercial.ts` |
 | útil ali — o que não pode é entrar na conta do dinheiro. | `src/hooks/crm/client360Ganhas.ts` |
 | Próxima ação sugerida: regra estática baseada só nos dados reais do cliente | `src/hooks/crm/useClient360.ts` |
 | lido da chave de persistência do Hub. A regra de intervalo válido fica em | `src/hooks/customer-success/useFiltroPeriodoCs360.ts` |
@@ -5789,7 +5792,4 @@ _nenhum item encontrado_
 | O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo | `src/lib/cadenciaHorasUteis.ts` |
 | * Sem prioridade vale Média (mesma regra do BizProc 4852). */ | `src/lib/cadenciaHorasUteis.ts` |
 | * Passo preso ao vencimento da proposta (revisao 2026-12-14). */ | `src/lib/cadenciaHorasUteis.ts` |
-| * Campo de destino provável a partir do cabeçalho. Antes a regra era | `src/lib/clientImport.ts` |
-| `private.handle_sale_commissions()` gravou com a regra que casou ou com o | `src/lib/comissoesTotais.ts` |
-| `"Silva, João"` não pode fazer o leitor achar que o arquivo é por vírgula | `src/lib/csv.ts` |
-| … +541 linhas — lista completa em `context.json` | |
+| … +544 linhas — lista completa em `context.json` | |

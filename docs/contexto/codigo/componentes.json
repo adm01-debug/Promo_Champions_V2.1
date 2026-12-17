@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1423,
+ "total": 1425,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -4854,6 +4854,23 @@
    "dominio": "components/collaboration",
    "hooks_locais": [
     "useTeamActivityFeed"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+   "exports": [
+    "FilaDeExcecoesDeFrete"
+   ],
+   "export_default": null,
+   "linhas": 122,
+   "dominio": "components/comercial",
+   "hooks_locais": [
+    "useDecidirExcecao",
+    "useExcecoes"
    ],
    "tabelas": [],
    "edges": [],
@@ -11093,6 +11110,23 @@
    "linhas": 132,
    "dominio": "components/orders",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/PedirExcecaoComercial.tsx",
+   "exports": [
+    "PedirExcecaoComercial"
+   ],
+   "export_default": null,
+   "linhas": 200,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "useExcecoesDoPedido",
+    "usePedirExcecaoComercial"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -17558,7 +17592,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 623,
+   "usado_por": 625,
    "orfao": false
   },
   {
@@ -17592,7 +17626,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 642,
+   "usado_por": 644,
    "orfao": false
   },
   {
@@ -17624,7 +17658,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 799,
+   "usado_por": 801,
    "orfao": false
   },
   {
@@ -17695,7 +17729,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 147,
+   "usado_por": 148,
    "orfao": false
   },
   {
@@ -17766,7 +17800,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 237,
+   "usado_por": 238,
    "orfao": false
   },
   {
@@ -17780,7 +17814,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 184,
+   "usado_por": 185,
    "orfao": false
   },
   {
@@ -18089,7 +18123,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 79,
+   "usado_por": 80,
    "orfao": false
   },
   {
@@ -19746,7 +19780,7 @@
     "AcompanhamentoPedidoDetalhe"
    ],
    "export_default": "AcompanhamentoPedidoDetalhe",
-   "linhas": 163,
+   "linhas": 174,
    "dominio": "pages",
    "hooks_locais": [
     "useOrder",
@@ -21976,7 +22010,7 @@
     "PoliticaFrete"
    ],
    "export_default": "PoliticaFrete",
-   "linhas": 519,
+   "linhas": 522,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",
