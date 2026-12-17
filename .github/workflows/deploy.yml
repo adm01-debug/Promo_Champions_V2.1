@@ -147,7 +147,7 @@ jobs:
             echo "::warning::SUPABASE_ACCESS_TOKEN ausente — APP_VERSION não publicada; health seguirá respondendo 'dev'."
             exit 0
           fi
-          supabase secrets set APP_VERSION="$VERSION" --project-ref usyxfpqlsspldubptrdl
+          supabase secrets set APP_VERSION="$VERSION" --yes --project-ref usyxfpqlsspldubptrdl
 
       - name: Deploy das edge functions (requer SUPABASE_ACCESS_TOKEN)
         env:
@@ -183,7 +183,7 @@ jobs:
           fi
           APP_VERSION="$(node -p "require('./package.json').version")"
           echo "APP_VERSION=$APP_VERSION"
-          supabase secrets set "APP_VERSION=$APP_VERSION" --project-ref usyxfpqlsspldubptrdl
+          supabase secrets set "APP_VERSION=$APP_VERSION" --yes --project-ref usyxfpqlsspldubptrdl
 
       - name: Conferir migrations pendentes no ledger (DDL entra pelo apply-migration)
         env:
