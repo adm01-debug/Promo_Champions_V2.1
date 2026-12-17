@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { Check, X } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  useDecidirExcecao,
+  useExcecoes,
+  type ExcecaoComercial,
+} from '@/hooks/comercial/useComercialPoliticas';
+
+const DECISAO_LABEL: Record<string, string> = {
+  pendente: 'Pendente',
+  aprovada: 'Aprovada',
+  recusada: 'Recusada',
+};
+
+const decisaoDe = (x: ExcecaoComercial) => x.decisao ?? 'pendente';
+
+/**
+ * Fila de decisão das exceções da política de frete.
+ *
+ * O hook `useExcecoes` já aceitava 'frete' e nenhuma tela chamava com esse
+ * valor: a política de frete só tinha simulador, sem onde aprovar ou recusar o
+ * pedido de quem precisa sair dela.
+ */
+export function FilaDeExcecoesDeFrete() {
+  const { data: excecoes, isError, refetch } = useExcecoes('frete');
+  const decidir = useDecidirExcecao();
+  const [observacoes, setObservacoes] = useState<Record<string, string>>({});
+
+  const lista = excecoes ?? [];
+
+  const responder = (id: string, decisao: 'aprovada' | 'recusada') => {
+    decidir.mutate(
+      { id, decisao, observacao: observacoes[id]?.trim() || undefined },
+      { onSuccess: () => setObservacoes(o => ({ ...o, [id]: '' })) }
+    );
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Fila de exceções de frete</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {isError && (
+          <div role="alert" className="space-y-2">
+            <p className="text-destructive">
+              Não foi possível carregar a fila de exceções de frete.
+            </p>
+            <Button size="sm" variant="outline" onClick={() => refetch()}>
+              Tentar de novo
+            </Button>
+          </div>
+        )}
+
+        {!isError && lista.length === 0 && (
+          <p className="text-muted-foreground">Nenhuma exceção pedida.</p>
+        )}
+
+        {!isError &&
+          lista.map(x => {
+            const decisao = decisaoDe(x);
+            return (
+              <div key={x.id} className="space-y-2 border-b pb-3 last:border-b-0">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="whitespace-pre-wrap">{x.motivo}</p>
+                  <Badge variant={decisao === 'pendente' ? 'secondary' : 'default'}>
+                    {DECISAO_LABEL[decisao] ?? decisao}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Pedida em {new Date(x.created_at).toLocaleString('pt-BR')}
+                  {x.decidido_em
+                    ? ` · decidida em ${new Date(x.decidido_em).toLocaleString('pt-BR')}`
+                    : ''}
+                </p>
+                {x.observacao && (
+                  <p className="text-xs text-muted-foreground">
+                    Resposta registrada: {x.observacao}
+                  </p>
+                )}
+                {decisao === 'pendente' && (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      aria-label={`Observação da decisão: ${x.motivo}`}
+                      placeholder="Observação (opcional)"
+                      value={observacoes[x.id] ?? ''}
+                      onChange={e =>
+                        setObservacoes(o => ({ ...o, [x.id]: e.target.value }))
+                      }
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Aprovar exceção: ${x.motivo}`}
+                      disabled={decidir.isPending}
+                      onClick={() => responder(x.id, 'aprovada')}
+                    >
+                      <Check className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Recusar exceção: ${x.motivo}`}
+                      disabled={decidir.isPending}
+                      onClick={() => responder(x.id, 'recusada')}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+      </CardContent>
+    </Card>
+  );
+}

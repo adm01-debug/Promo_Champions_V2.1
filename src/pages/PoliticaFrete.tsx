@@ -24,6 +24,7 @@ import {
 } from '@/hooks/comercial/useComercialPoliticas';
 import { Truck, Plus, Save, Rocket, Ban, Copy } from 'lucide-react';
 import { toast } from 'sonner';
+import { FilaDeExcecoesDeFrete } from '@/components/comercial/FilaDeExcecoesDeFrete';
 
 const SITUACAO_LABEL: Record<string, string> = {
   rascunho: 'Rascunho',
@@ -487,6 +488,8 @@ export default function PoliticaFrete() {
                 )}
               </CardContent>
             </Card>
+
+            <FilaDeExcecoesDeFrete />
 
             <Card>
               <CardHeader>
