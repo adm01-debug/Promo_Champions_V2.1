@@ -138,8 +138,12 @@ BEGIN
 END;
 $function$;
 
--- anon NAO recebe EXECUTE: 20270106000000 fechou a enumeracao de quem esta
--- bloqueado e esta migration nao reabre. O visitante anonimo descobre o
--- bloqueio pelo erro da propria tentativa de login, nao por consulta.
-REVOKE ALL ON FUNCTION public.get_login_lockout_status(text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(text) TO authenticated, service_role;
+-- anon RECEBE EXECUTE de volta (reverte o 20270106000000). O visitante
+-- precisa consultar o lockout antes de existir sessao, por isso o REVOKE
+-- anterior derrubou o aviso de "conta bloqueada" na tela de login.
+-- A enumeracao que o REVOKE tentava fechar ja e barrada dentro da funcao:
+-- sem auth.uid(), o e-mail do corpo tem de ser igual ao do JWT, senao levanta
+-- not_authenticated; e acima de 20 consultas por IP/minuto levanta
+-- rate_limit_exceeded. Fechar por GRANT nao protegia nada e quebrava o login.
+GRANT EXECUTE ON FUNCTION public.get_login_lockout_status(text)
+  TO anon, authenticated, service_role;
