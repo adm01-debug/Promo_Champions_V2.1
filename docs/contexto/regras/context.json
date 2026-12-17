@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3ac6ffa82d0c2694127b1a408135e4f5c6002105",
+  "sha": "4e6f789aa7747396891574902afbd84d9df36e2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-17 15:12 UTC",
+  "generated_at": "2026-12-17 15:23 UTC",
   "files_total": 4797,
   "code_files": 4371,
   "code_lines": 620158
@@ -371744,10 +371744,22 @@
   }
  },
  "git": {
-  "sha": "3ac6ffa82d0c2694127b1a408135e4f5c6002105",
+  "sha": "4e6f789aa7747396891574902afbd84d9df36e2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4e6f789",
+    "date": "2026-12-17",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.17.0 (#1501)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "3ac6ffa",
     "date": "2026-12-17",
@@ -372153,36 +372165,12 @@
      "supabase/migrations/20261230220000_papel_coordenador_comercial.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "8220d5c",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(comercial): alcada de desconto parametrizada com fila de aprovacao (#1506) (#1541)",
-    "files": [
-     "src/components/auth/ProtectedRoute.tsx",
-     "src/components/layout/sidebar/sidebarMenuData.ts",
-     "src/components/molecules/UserRoleBadge.tsx",
-     "src/components/settings/PermissionRoleCards.tsx",
-     "src/components/settings/RoleManagement.tsx",
-     "src/hooks/comercial/useAlcadaDesconto.ts",
-     "src/hooks/useQuotes.alcada.test.ts",
-     "src/hooks/useQuotes.ts",
-     "src/hooks/useUserRoles.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/admin/AlcadaDesconto.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/lazyPages.ts",
-     "supabase/migrations/20261230160000_papel_coordenador_comercial.sql",
-     "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    16
+    15
    ],
    [
     "inventario/estado/rotas.json",
@@ -372209,26 +372197,6 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
-    "src/pages/admin/AlcadaDesconto.tsx",
-    3
-   ],
-   [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    2
-   ],
-   [
-    "src/routes/AppRoutes.tsx",
-    2
-   ],
-   [
-    "src/routes/lazyPages.ts",
-    2
-   ],
-   [
     "supabase/tests/canonical_post_migration_assertions.sql",
     2
    ],
@@ -372241,6 +372209,14 @@
     2
    ],
    [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "src/pages/admin/AlcadaDesconto.tsx",
+    2
+   ],
+   [
     "src/components/orders/OrderItemsCard.test.tsx",
     2
    ],
@@ -372249,16 +372225,28 @@
     2
    ],
    [
-    "src/hooks/comercial/useAlcadaDesconto.ts",
+    "src/lib/comissaoProvisoria.ts",
     2
    ],
    [
-    "src/hooks/useQuotes.alcada.test.ts",
+    "supabase/functions/eventos-inbox/index.ts",
     2
    ],
    [
-    "src/hooks/useQuotes.ts",
-    2
+    ".release-please-manifest.json",
+    1
+   ],
+   [
+    "CHANGELOG.md",
+    1
+   ],
+   [
+    "package-lock.json",
+    1
+   ],
+   [
+    "package.json",
+    1
    ]
   ]
  }

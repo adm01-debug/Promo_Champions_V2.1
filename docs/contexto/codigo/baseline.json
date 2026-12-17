@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3ac6ffa82d0c2694127b1a408135e4f5c6002105",
+  "commit": "4e6f789aa7747396891574902afbd84d9df36e2a",
   "branch": "main",
-  "data_commit": "2026-12-17T14:35:10Z",
+  "data_commit": "2026-12-17T12:21:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4e6f789",
+    "data": "2026-12-17",
+    "assunto": "chore(main): release 1.17.0 (#1501)"
+   },
    {
     "sha": "3ac6ffa",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "61393be",
     "data": "2026-12-15",
     "assunto": "fix: limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto (#1553)"
-   },
-   {
-    "sha": "19bb0db",
-    "data": "2026-12-15",
-    "assunto": "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)"
    }
   ],
   "arquivos_mudados_7d": 695,
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 40
+    "mudancas": 41
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "supabase/schema.sql",
@@ -246,6 +246,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 7
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "CHANGELOG.md",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 260
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 12
    }
   ]
  },
