@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (554)",
+   "co-localizado (*.test) (557)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)",
-   "fix(crm): aviso \"pode fechar\" apontava para rota inexistente (#1631)",
-   "refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)",
-   "docs: avisa que hook com RPC novo desatualiza o inventário de rotas (#1638)",
-   "fix(services): agendamento de envio confere dono da venda, não só visibilidade (#1628)"
+   "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)",
+   "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)",
+   "fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)",
+   "docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)",
+   "fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

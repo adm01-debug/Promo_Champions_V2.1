@@ -14670,6 +14670,8 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],

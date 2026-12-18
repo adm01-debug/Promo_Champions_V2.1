@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3327)",
+   "TypeScript (3330)",
    "SQL (966)",
-   "Markdown (285)",
+   "Markdown (287)",
    "JavaScript (94)",
    "JSON (39)",
    "YAML (34)",
@@ -1570,7 +1570,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/auditoria",
-   "arquivos_md": 61
+   "arquivos_md": 62
   },
   {
    "pasta": "docs/runbooks",
@@ -1582,7 +1582,7 @@
   },
   {
    "pasta": "docs/decisions",
-   "arquivos_md": 15
+   "arquivos_md": 16
   },
   {
    "pasta": "docs/qa",
@@ -1884,6 +1884,10 @@
     "arquivos": 3
    },
    {
+    "host": "app.promobrindes.com.br",
+    "arquivos": 3
+   },
+   {
     "host": "x.supabase.co",
     "arquivos": 3
    },
@@ -1905,6 +1909,10 @@
    },
    {
     "host": "c.test",
+    "arquivos": 2
+   },
+   {
+    "host": "cdn.exemplo.com",
     "arquivos": 2
    },
    {
@@ -1977,10 +1985,6 @@
    },
    {
     "host": "app.exemplo.com",
-    "arquivos": 1
-   },
-   {
-    "host": "app.promobrindes.com.br",
     "arquivos": 1
    },
    {
@@ -2597,6 +2601,7 @@
    "fn_admin_conversion_trail",
    "fn_admin_cron_alert_breakdown",
    "fn_admin_cron_alert_metrics",
+   "fn_admin_csp_violations",
    "fn_admin_get_new_cron_failures",
    "fn_admin_get_new_error_logs",
    "fn_admin_list_dead_letter_ingest_jobs",

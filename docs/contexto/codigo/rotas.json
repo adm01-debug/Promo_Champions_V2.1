@@ -1654,6 +1654,7 @@
    "redireciona": null,
    "hooks": [
     "useCronJobs",
+    "useCspViolations",
     "useMemo",
     "usePlatformSLO",
     "useQuery",
@@ -1663,6 +1664,7 @@
    ],
    "hooks_locais": [
     "useCronJobs",
+    "useCspViolations",
     "usePlatformSLO",
     "useSecurityDefinerExposure",
     "useTopQueries",
@@ -1671,6 +1673,7 @@
    "tabelas": [],
    "rpcs": [
     "admin_top_queries",
+    "fn_admin_csp_violations",
     "fn_admin_platform_slo",
     "fn_admin_security_definer_exposure",
     "fn_admin_wal_health",

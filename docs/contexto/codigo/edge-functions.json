@@ -1814,13 +1814,14 @@
    "nome": "create-stagnant-tasks",
    "entrada": "supabase/functions/create-stagnant-tasks/index.ts",
    "arquivos": 1,
-   "linhas": 218,
+   "linhas": 245,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "_internal_secrets",
     "notification_preferences",
     "sales",
     "tasks"
@@ -1837,6 +1838,8 @@
     "business-date.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
+    "http-envelope.ts",
     "request-id.ts",
     "sale-statuses.ts"
    ],

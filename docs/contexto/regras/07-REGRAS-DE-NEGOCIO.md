@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4a59d37692` · branch `main` · 2026-12-18 09:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee9b0ab9b` · branch `main` · 2026-12-18 10:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3002,6 +3002,10 @@ _nenhum item encontrado_
   ```
   const sum = values.reduce((acc, v, i) => acc + v * Number(weights[i]), 0); const remainder = sum % 11; return remainder < 2 ? 0 : 11 - remainder;
   ```
+- **valorDoParametroDoGatilho(tipo: TriggerType, config: Record<string, unknown> | null | undefined)** — `src/pages/AutomationBuilder.tsx`
+  ```
+  const meta = PARAMETRO_DO_GATILHO[tipo]; if (!meta) return ''; const bruto = config?.[meta.chave]; if (bruto === undefined || bruto === null || bruto === '') return meta.padrao; return String(bruto);
+  ```
 - **TotalValueDisplay({ value }: { value: number })** — `src/pages/Clientes.tsx`
   ```
   const animated = useCountUp(value, { duration: 1200 }); return ( <span className="font-display font-black text-xl text-primary tracking-tighter"> {formatBRLCompact(animated)} </span> );
@@ -4902,7 +4906,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4537 testes em 605 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4558 testes em 608 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5062,6 +5066,7 @@ _nenhum item encontrado_
 | `src/hooks/useBackNavigation.test.ts` | 9 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
 | `src/hooks/useEligibleBonuses.test.ts` | 9 | evaluateBonus · rejects inactive · rejects individual bonus for other salesperson · milestone: achieved when mtdRevenue >= threshold … |
 | `src/hooks/useLoginRateLimiter.test.tsx` | 9 | useLoginRateLimiter · consome somente o resumo agregado e normaliza o e-mail · bloqueia enquanto lockout_until estiver no futuro · falha aberta quando o resumo não está disponível … |
+| `src/hooks/admin/usePlatformDiagnostics.test.tsx` | 9 | usePlatformDiagnostics · lê os jobs agendados pela RPC fn_list_cron_jobs · devolve a primeira linha de fn_admin_wal_health, ou null quando vem vazio · converte schema_name e function_name, que vêm como  … |
 | `src/hooks/bi/useClientVsIndustry.test.ts` | 9 | combinar — cliente x setor a partir da mesma RPC · cruza as metricas pelo nome e calcula o insight com a diferenca real · descarta metrica que existe num lado e nao no outro · descarta linha com valor nulo ou nao numerico em vez de virar NaN na tela … |
 | `src/hooks/gamification/useIncrementGoalProgress.test.tsx` | 9 | avancoValido · aceita só inteiro de 1 a 100 · mensagemDeErro · traduz a recusa da guarda da RPC … |
 | `src/hooks/sdr/sdrPerformanceSettingsHelpers.test.ts` | 9 | limiteDeRejeicaoValido · aceita 1..100 e vírgula decimal · recusa fora da faixa e lixo · preferenciasEfetivas … |
@@ -5103,6 +5108,7 @@ _nenhum item encontrado_
 | `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
 | `src/lib/pipeline/insightsDeIA.test.ts` | 8 | lerInsight · texto puro · objeto com resumo e demais campos como detalhes · formatos inesperados não quebram … |
+| `src/pages/AutomationBuilder.triggerConfig.test.tsx` | 8 | AutomationBuilder: parâmetro do gatilho de tempo · (a) só mostra o campo nos gatilhos de tempo · (b) o valor digitado chega em trigger_config na criação · (b) gatilho agendado grava a expressão cron … |
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
 | `src/pages/admin/AdminRegrasDePrecoPage.test.tsx` | 8 | AdminRegrasDePrecoPage · lista as regras de escalonamento vindas do banco · mostra estado vazio quando não há regras · mostra erro com nova tentativa quando a leitura falha … |
@@ -5129,7 +5135,6 @@ _nenhum item encontrado_
 | `src/hooks/useTheme.test.tsx` | 7 | useTheme · lê o tema que já está aplicado no documento · setTheme aplica a classe no <html> e persiste · duas instâncias ficam em sincronia — era o bug … |
 | `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
 | `src/hooks/admin/useJsonbPiiScan.test.tsx` | 7 | useJsonbPiiScan · manda a prévia com p_dry_run true e omite os campos vazios · manda p_dry_run false quando a aplicação é confirmada · traduz o forbidden da RPC em recado de permissão … |
-| `src/hooks/admin/usePlatformDiagnostics.test.tsx` | 7 | usePlatformDiagnostics · lê os jobs agendados pela RPC fn_list_cron_jobs · devolve a primeira linha de fn_admin_wal_health, ou null quando vem vazio · converte schema_name e function_name, que vêm como  … |
 | `src/hooks/automation/useAutomationWorkflows.test.tsx` | 7 | useUpdateWorkflow · atualiza o mesmo registro com os campos do construtor · mostra toast de erro quando o banco recusa · trata UPDATE sem linha afetada (RLS) como erro de permissão, não sucesso … |
 | `src/hooks/cadences/useCadenceReport.test.tsx` | 7 | aggregateCadenceReport · sem linhas devolve zeros (sem número inventado) · pondera resposta/conversão pelo número de inscritos de cada cadência · useCadenceChannelExecution … |
 | `src/hooks/comercial/useComercialPoliticas.test.ts` | 7 | política de frete — escolha da regra · cliente paga até 2.999,99 · Promo assume teto de 150 entre 3.000 e 4.999,99 · Promo paga a partir de 10.000 … |
@@ -5154,6 +5159,7 @@ _nenhum item encontrado_
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
 | `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
 | `src/components/admin/DeletedRecordsPanel.test.tsx` | 6 | DeletedRecordsPanel · avisa quando a lixeira da tabela está vazia · mostra o rótulo, quem apagou e o motivo, e restaura pelo id · cai para o id curto quando a RLS esconde o nome do registro … |
+| `src/components/admin/PlatformDiagnosticsPanel.test.tsx` | 6 | PlatformDiagnosticsPanel · mostra tamanho do banco, job desligado e função para revisar · lista a consulta mais cara com média e pior tempo · mostra recado de permissão quando a RPC de consultas nega acesso … |
 | `src/components/admin/QuoteToSaleInvariantsCard.test.tsx` | 6 | QuoteToSaleInvariantsCard · mostra carregando · mostra erro sem derrubar o painel · tudo ok mostra o selo e a sequence … |
 | `src/components/admin/seguranca/BloqueioPaisPanel.test.tsx` | 6 | BloqueioPaisPanel · lista os países bloqueados · avisa quando nenhum país está bloqueado · mostra erro ao ler a lista … |
 | `src/components/admin/seguranca/FalhasDeLoginPanel.test.tsx` | 6 | FalhasDeLoginPanel · lista e-mails com falhas e a situação pela política · avisa quando não há falha na janela · mostra erro de leitura … |
@@ -5188,6 +5194,7 @@ _nenhum item encontrado_
 | `src/hooks/reports/useMarkupMinSamplePreference.test.tsx` | 6 | useMarkupMinSamplePreference · começa com a amostra padrão 1 e expõe as opções · lê valor válido persistido no localStorage · ignora valor inválido persistido e volta ao padrão … |
 | `src/hooks/sales/useSalesBattles.test.tsx` | 6 | useSalesBattles — editar e cancelar · atualiza somente os campos da batalha pelo id · falha quando a RLS não deixa editar (0 linhas) · cancela a batalha pelo id sem apagar a linha … |
 | `src/hooks/sdr/useSDRPerformanceSettings.test.tsx` | 6 | useSDRPerformanceSettings · sem linha: padrão 40% com alerta ligado · sem linha: aproveita o limite antigo do localStorage · com linha: usa o banco e atualiza em vez de inserir … |
+| `src/hooks/tasks/createStagnantTasksCronAuth.guard.test.ts` | 6 | create-stagnant-tasks: gate de autenticação aceita o cron · confere o crachá de cron antes de exigir JWT de usuário · lê o mesmo segredo que o agendador envia (coaching_cron_secret) · mantém o caminho humano fechado para quem não é admin/manager … |
 | `src/hooks/win-loss/useLossCoaching.test.tsx` | 6 | useLostAnalyses · resolve vendedor da perda pelo sale_id · marca perda sem vendedor sem quebrar a lista · useGenerateLossCoaching … |
 | `src/lib/xpLevels.test.ts` | 6 | 228 - porta unica de nivel · limiares sao os do app_config (0, 100, 250, 500, ..., 75000) · hook e lib/gamification concordam no mesmo XP · titulos seguem app_config, nao a tabela antiga … |
 | `src/lib/xpLevelsUnificado.test.ts` | 6 | etapa 228: uma unica tabela de nivel · lib/gamification deriva os limites dos thresholds vivos · o nivel e o mesmo nas duas calculadoras, para todo XP da amostra · o titulo e o mesmo nas duas fontes, para todos os niveis … |
@@ -5203,10 +5210,7 @@ _nenhum item encontrado_
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |
 | `tests/e2e/rls-scope-salesperson.spec.ts` | 6 | SEC-RLS-Scope — salesperson não cruza escopo · sessão é salesperson (skip se admin/manager) · ${c.table}: filtro ${c.ownerCol}=neq.<meu> não retorna linhas de terceiros · ${c.table}: INSERT com dono fabricado é rejeitado … |
 | `src/components/activities/paineisDeAtividade.test.tsx` | 5 | paineis de atividade na falha de leitura · ActivityStats nao mostra contador zerado quando a leitura falha · ActivityEffectiveness nao mostra taxa 0,0% quando a leitura falha · ActivityChannelEffectiveness avisa em vez de desaparecer da tela … |
-| `src/components/admin/PlatformDiagnosticsPanel.test.tsx` | 5 | PlatformDiagnosticsPanel · mostra tamanho do banco, job desligado e função para revisar · lista a consulta mais cara com média e pior tempo · mostra recado de permissão quando a RPC de consultas nega acesso … |
-| `src/components/admin/SellerMapPanel.test.tsx` | 5 | SellerMapPanel · avisa quando todos os e-mails já têm vínculo · lista o e-mail pendente e só libera o botão depois de escolher o vendedor · remove o vínculo pelo id da linha … |
-| `src/components/admin/bloqueiosWebhook.test.ts` | 5 | agruparPorIp · conta por IP, ordena pelo mais barulhento e guarda o último horário · desempata pelo mais recente e aceita lista vazia · rotuloDoIp … |
-| … +305 linhas — lista completa em `context.json` | | |
+| … +308 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5516,7 +5520,7 @@ _nenhum item encontrado_
 | Regra real: gap entre líder e lanterna indica desempenho disperso | `src/components/activities/ArenaAITips.tsx` |
 | * Painel das entregas que o sistema deve ao mundo de fora. | `src/components/admin/AdminFilasTravadas.tsx` |
 | Lê `rate_limit_logs` (RLS: só admin/gestor), que é onde `_shared/rate-limit.ts` | `src/components/admin/BloqueiosWebhookOrcamentos.tsx` |
-| três primeiras devolvem vazio e a quarta devolve erro de permissão. | `src/components/admin/PlatformDiagnosticsPanel.tsx` |
+| três primeiras devolvem vazio e as duas últimas devolvem erro de permissão. | `src/components/admin/PlatformDiagnosticsPanel.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
 | Falha de leitura NAO pode virar 'nenhum cliente em risco de churn': o | `src/components/analytics/ChurnPredictionPanelConectado.tsx` |
@@ -5801,4 +5805,4 @@ _nenhum item encontrado_
 | 'forbidden' aos demais). Em seguida chama `semantic-index-entity` só para | `src/hooks/semantic/useMarkEntityForReindex.ts` |
 | Janela por DATA, não por limit cego: com order ASC + limit, as 1000 | `src/hooks/tasks/useTaskQueries.ts` |
 | * Returns the preset id whose (threshold, limit) match exactly; null otherwise. */ | `src/hooks/win-loss/atRiskPresets.ts` |
-| … +584 linhas — lista completa em `context.json` | |
+| … +587 linhas — lista completa em `context.json` | |

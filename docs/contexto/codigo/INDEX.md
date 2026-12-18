@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4a59d37692a7512d92ac5b2b2e9df83a4ffc3e29` (2026-12-18T08:11:15Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2ee9b0ab9b0418790ff590c869ccf9375e4ba6c0` (2026-12-18T09:26:50Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3327), SQL (966), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3330), SQL (966), Markdown (287), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4812 |
-| arquivos_codigo | 3425 |
-| linhas_codigo | 559757 |
+| arquivos_total | 4817 |
+| arquivos_codigo | 3428 |
+| linhas_codigo | 560454 |
 | rotas | 187 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,17 +48,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 446 |
 | migrations | 923 |
 | cron_jobs | 71 |
-| testes | 679 |
+| testes | 682 |
 | workflows | 32 |
 | scripts | 88 |
-| docs_md | 285 |
+| docs_md | 287 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
 - componentes: src/components (1229), src/pages (191), src/contexts (7)
 - hooks: src/hooks (562), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (93), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (554), tests/ (59), outro (24)
+- testes: co-localizado (*.test) (557), tests/ (59), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -71,7 +71,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|---|---|---|---|---|
 | components/achievements | 0 | 0 | 5 | 8 | 0 | 5 |
 | components/activities | 0 | 0 | 24 | 27 | 2 | 14 |
-| components/admin | 0 | 0 | 87 | 89 | 10 | 57 |
+| components/admin | 0 | 0 | 87 | 90 | 10 | 57 |
 | components/agents | 0 | 0 | 5 | 3 | 0 | 1 |
 | components/analytics | 0 | 0 | 56 | 40 | 3 | 28 |
 | components/assistant | 0 | 0 | 13 | 18 | 5 | 17 |
@@ -132,7 +132,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/win-loss | 0 | 0 | 63 | 55 | 7 | 27 |
 | contexts | 0 | 0 | 7 | 11 | 1 | 5 |
 | hooks | 0 | 0 | 159 | 236 | 27 | 123 |
-| hooks/admin | 0 | 0 | 21 | 73 | 5 | 48 |
+| hooks/admin | 0 | 0 | 21 | 74 | 5 | 48 |
 | hooks/admin-tasks | 0 | 0 | 6 | 0 | 0 | 5 |
 | hooks/bi | 0 | 0 | 19 | 18 | 1 | 19 |
 | hooks/cadences | 0 | 0 | 22 | 62 | 1 | 16 |
@@ -161,7 +161,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
 | pages | 137 | 160 | 171 | 1010 | 122 | 358 |
-| pages/admin | 21 | 23 | 23 | 181 | 13 | 92 |
+| pages/admin | 21 | 23 | 23 | 182 | 13 | 92 |
 | services | 0 | 0 | 6 | 0 | 1 | 13 |
 
 ## Rotas (url → arquivo)
@@ -412,7 +412,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `collect-race-powerup` (verify_jwt=false) — tabelas: race_badges, race_events, race_leaderboard_view, race_powerups, salespeople; chamada por 1 arquivo(s) do front
 - `compute-forecast-accuracy` — tabelas: forecast_accuracy, forecast_confidence_scores, forecast_snapshots, sales; chamada por 1 arquivo(s) do front
 - `conversational-intelligence` — tabelas: call_insights, call_recordings; chamada por 1 arquivo(s) do front
-- `create-stagnant-tasks` (verify_jwt=false) — tabelas: notification_preferences, sales, tasks; chamada por 1 arquivo(s) do front
+- `create-stagnant-tasks` (verify_jwt=false) — tabelas: _internal_secrets, notification_preferences, sales, tasks; chamada por 1 arquivo(s) do front
 - `credit-dispatch` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
 - `cron-failure-alerter` (verify_jwt=false) — tabelas: _internal_secrets, bitrix24_sync_logs, notifications, user_roles; chamada por 0 arquivo(s) do front
 - `csat-ces-trigger` (verify_jwt=false) — tabelas: accounts, csat_ces_surveys; chamada por 1 arquivo(s) do front
@@ -638,7 +638,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: x.test, openrouter.ai, usyxfpqlsspldubptrdl.supabase.co, api.resend.com, example.test, exemplo.test, promo-champions-v2-1.vercel.app, promochampions.com.br, a.test, api.elevenlabs.io, x.supabase.co, api.supabase.com, api.twilio.com, app.test, b.test
+- hosts mais citados: x.test, openrouter.ai, usyxfpqlsspldubptrdl.supabase.co, api.resend.com, example.test, exemplo.test, promo-champions-v2-1.vercel.app, promochampions.com.br, a.test, api.elevenlabs.io, app.promobrindes.com.br, x.supabase.co, api.supabase.com, api.twilio.com, app.test
 - webhooks recebidos: access-denied-alerts, account-engagement-aggregator, aggregate-coaching-scorecard, ai-email-composer, analyze-call, analyze-conversation, analyze-conversation-metrics, analyze-objection-handling, analyze-question-quality, analyze-sentiment-timeline, analyze-skill-gaps, analyze-stage-conversion, analyze-win-loss, auto-enroll-cadence, automation-suggestions, behavioral-analysis, bitrix24-oauth, bitrix24-sync, broadcast-sale-notification, calculate-deal-health, campaign-health-alert, check-v4-callback-alerts, coaching-intelligence, coaching-session-prep, collect-race-powerup, create-stagnant-tasks, credit-dispatch, cron-failure-alerter, csat-ces-trigger, csp-report, deal-probability, deal-risk-digest, demand-forecast, detect-at-risk-deals, detect-client-churn-alerts, detect-coaching-opportunities, detect-competitor-mentions, detect-critical-moments, detect-stuck-deals, detect-winloss-at-risk, dialer-queue-builder, diarize-call-recording, dispatch-webhook, dispatch-webhook-retry, edge-retry-threshold-alert, email-bulk-retry, email-bulk-send, email-composer-bulk, email-engagement-scorer, email-unsubscribe, engagement-score-recompute, enrich-lead, error-log-alerter, eventos-despachante, eventos-inbox, execute-workflow, expansion-detector, export-winloss-pdf, external-db-bridge, extract-coaching-actions, extract-committee-from-call, forecast-narrative, generate-executive-briefing, generate-urgent-client-tasks, health, helpdesk-sync, inbound-email-webhook, ip-gate, log-web-vitals, mfa-sms-code, mine-win-loss-patterns, multichannel-status-webhook, next-best-action, notify-quote-conversion, notify-ranking-position, notify-v4-quote-status, onboarding-launcher, pipeline-pulse-aggregator, predict-deal-velocity, predictive-intelligence, predictive-scoring-explain, process-cadence-tasks, process-call-recording-ingest, process-race-event, race-commentary, ranking-api, receive-catalog-sync, receive-credit-decision, receive-design-sync, receive-pode-fechar, receive-quote-sync, receive-quote-webhook, report-embed-public, revenue-forecast-ai, semantic-search-universal, send-alert-notifications, sequence-runner, start-race-season, supply-dispatch, twilio-call-status, twilio-call-twiml, visual-search, wal-health-alert, webhook-outbox-drain, whatsapp-inbound-webhook, winloss-webhook-dispatcher, winloss-webhook-drain, winloss-webhook-health-monitor
 - env de integração (só nomes): BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, CATALOG_SYNC_WEBHOOK_SECRET, CRM_CALLBACK_API_KEY, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_FINANCE_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SINGU_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZAPP_PODE_FECHAR_SECRET, ZENDESK_API_TOKEN
 
@@ -667,19 +667,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34010 nós · 96647 arestas · 1575 comunidades · grafo do commit `4a59d376`
-- comunidades maiores: schema.sql (1428), Card (689), lucide-react (531), public (530), Parcial (501) (495), Skeleton (490), Badge (458), public.sales (438), Input (438), Índice (395), @tanstack/react-query (356), Parcial (325) (323)
+- 34055 nós · 96734 arestas · 1543 comunidades · grafo do commit `2ee9b0ab`
+- comunidades maiores: CardContent (609), schema.sql (606), lucide-react (585), Skeleton (499), Parcial (501) (496), getCorsHeaders (416), Label (382), PageTransition (360), public (349), Button (339), Parcial (325) (323), Badge (317)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (43)
+- docs/qa/05-PROGRESSO.md (42)
 - package.json (39)
 - package-lock.json (33)
 - supabase/schema.sql (25)
-- src/integrations/supabase/types.ts (21)
+- src/integrations/supabase/types.ts (20)
 - deno.lock (19)
-- inventario/estado/rotas.json (16)
+- inventario/estado/rotas.json (17)
 - scripts/automation.config.json (9)
 - .github/workflows/pr-checks.yml (8)
 - .github/workflows/deploy.yml (7)
@@ -865,10 +865,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
-- subpastas de docs/: docs/auditoria (61), docs/runbooks (21), docs/estado (19), docs/decisions (15), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (62), docs/runbooks (21), docs/estado (19), docs/decisions (16), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-18 `2ee9b0a` docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)
+- 2026-12-18 `268fe90` fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)
+- 2026-12-18 `94c6787` fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)
+- 2026-12-18 `54d3a1e` docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)
+- 2026-12-18 `82504f7` fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)
+- 2026-12-18 `3f9646a` feat(admin): lê as violações de CSP que o banco já coletava (#1629)
 - 2026-12-18 `4a59d37` fix(hooks): tela de push para de dizer "Ativado" sem inscrição push (#1630)
 - 2026-12-18 `ced8fae` fix(crm): aviso "pode fechar" apontava para rota inexistente (#1631)
 - 2026-12-18 `73251af` refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)
@@ -878,12 +884,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-18 `bbe932b` fix(gamification): Perfil Gamer busca o vendedor pelo id de cadastro, não pelo id de login (#1613)
 - 2026-12-18 `84102e9` fix(crm): índice semântico perdia o vendedor do cliente reatribuído (#1621)
 - 2026-12-18 `725502f` fix(hooks): conta como não lido só o alerta do próprio destinatário em Momentos Críticos (#1617)
-- 2026-12-18 `bc76e4e` fix(services): sequence-runner respeita a regra de follow-up do vendedor (#1618)
-- 2026-12-18 `52893f8` fix(crm): destravar exclusao e edicao de cliente em /clientes (#1615)
-- 2026-12-18 `e92aca2` fix(ui): feed da equipe distingue falha de leitura de feed vazio (#1607)
-- 2026-12-18 `1b56bd0` feat(db): escreve a edge eventos-despachante, a metade que faltava do barramento (#1609)
-- 2026-12-18 `ddfe173` fix: funil deixa de mostrar "Velocidade: 0%" e de pintar toda etapa como fria (#1601)
-- 2026-12-18 `da1fda3` feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4a59d37692a7512d92ac5b2b2e9df83a4ffc3e29",
+  "commit": "2ee9b0ab9b0418790ff590c869ccf9375e4ba6c0",
   "branch": "main",
-  "data_commit": "2026-12-18T08:11:15Z",
+  "data_commit": "2026-12-18T09:26:50Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2ee9b0a",
+    "data": "2026-12-18",
+    "assunto": "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)"
+   },
+   {
+    "sha": "268fe90",
+    "data": "2026-12-18",
+    "assunto": "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)"
+   },
+   {
+    "sha": "94c6787",
+    "data": "2026-12-18",
+    "assunto": "fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)"
+   },
+   {
+    "sha": "54d3a1e",
+    "data": "2026-12-18",
+    "assunto": "docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)"
+   },
+   {
+    "sha": "82504f7",
+    "data": "2026-12-18",
+    "assunto": "fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)"
+   },
+   {
+    "sha": "3f9646a",
+    "data": "2026-12-18",
+    "assunto": "feat(admin): lê as violações de CSP que o banco já coletava (#1629)"
+   },
    {
     "sha": "4a59d37",
     "data": "2026-12-18",
@@ -101,51 +131,21 @@
     "sha": "757b5dd",
     "data": "2026-12-18",
     "assunto": "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)"
-   },
-   {
-    "sha": "1797ed3",
-    "data": "2026-12-18",
-    "assunto": "refactor(ui): extrai 3 blocos para baixar a complexidade dos componentes (#1597)"
-   },
-   {
-    "sha": "6ecd990",
-    "data": "2026-12-18",
-    "assunto": "fix: espectador sem sessao volta a ver o convite de login (#1594)"
-   },
-   {
-    "sha": "aa32e9d",
-    "data": "2026-12-17",
-    "assunto": "fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)"
-   },
-   {
-    "sha": "a44ed8c",
-    "data": "2026-12-17",
-    "assunto": "fix(ci): passa --yes ao publicar secrets, que travava o deploy das edges (#1588)"
-   },
-   {
-    "sha": "4e6f789",
-    "data": "2026-12-17",
-    "assunto": "chore(main): release 1.17.0 (#1501)"
-   },
-   {
-    "sha": "3ac6ffa",
-    "data": "2026-12-17",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1589)"
    }
   ],
-  "arquivos_mudados_7d": 757,
+  "arquivos_mudados_7d": 770,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 120
+    "mudancas": 124
+   },
+   {
+    "pasta": "src/components/admin",
+    "mudancas": 118
    },
    {
     "pasta": "src/components/race",
     "mudancas": 118
-   },
-   {
-    "pasta": "src/components/admin",
-    "mudancas": 116
    },
    {
     "pasta": "src/components/analytics",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 45
+    "mudancas": 44
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 43
+    "mudancas": 42
    },
    {
     "arquivo": "package.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -286,15 +286,15 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/process-cadence-tasks/index.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "docs/DEAD_TABLES.md",
     "mudancas": 5
    },
    {
     "arquivo": "src/hooks/useQuotes.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/RaceSpectator.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4812,
-  "arquivos_codigo": 3425,
-  "linhas_codigo": 559757,
+  "arquivos_total": 4817,
+  "arquivos_codigo": 3428,
+  "linhas_codigo": 560454,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 446,
   "migrations": 923,
   "cron_jobs": 71,
-  "testes": 679,
+  "testes": 682,
   "workflows": 32,
   "scripts": 88,
-  "docs_md": 285
+  "docs_md": 287
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1547,
-   "linhas": 234029
+   "arquivos": 1548,
+   "linhas": 234182
   },
   "src/config": {
    "arquivos": 7,
@@ -663,8 +663,8 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 757,
-   "linhas": 90069
+   "arquivos": 758,
+   "linhas": 90204
   },
   "src/integrations": {
    "arquivos": 5,
@@ -679,8 +679,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 243,
-   "linhas": 56926
+   "arquivos": 244,
+   "linhas": 57304
   },
   "src/routes": {
    "arquivos": 5,
@@ -704,7 +704,7 @@
   },
   "supabase/functions": {
    "arquivos": 455,
-   "linhas": 85759
+   "linhas": 85790
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -797,6 +797,10 @@
    "linhas": 857
   },
   {
+   "arquivo": "src/pages/AutomationBuilder.tsx",
+   "linhas": 851
+  },
+  {
    "arquivo": "src/pages/Estoque.tsx",
    "linhas": 847
   },
@@ -827,10 +831,6 @@
   {
    "arquivo": "src/components/activities/ActivityLogForm.tsx",
    "linhas": 776
-  },
-  {
-   "arquivo": "src/components/win-loss/ScenarioForecastChart.tsx",
-   "linhas": 756
   }
  ],
  "qualidade": {

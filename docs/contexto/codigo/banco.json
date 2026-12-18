@@ -3215,6 +3215,7 @@
     "check-lead-sla",
     "check-quote-expiration",
     "check-v4-callback-alerts",
+    "create-stagnant-tasks",
     "credit-dispatch",
     "cron-failure-alerter",
     "deal-risk-digest",
@@ -54669,6 +54670,11 @@
   },
   {
    "nome": "fn_admin_cron_alert_metrics",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_admin_csp_violations",
    "definida": true,
    "usada_em": 1
   },

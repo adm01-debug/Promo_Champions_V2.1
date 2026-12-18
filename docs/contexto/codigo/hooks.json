@@ -1141,15 +1141,17 @@
    "arquivo": "src/hooks/admin/usePlatformDiagnostics.ts",
    "hooks_exportados": [
     "useCronJobs",
+    "useCspViolations",
     "useSecurityDefinerExposure",
     "useTopQueries",
     "useWalHealth"
    ],
-   "linhas": 134,
+   "linhas": 169,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [
     "admin_top_queries",
+    "fn_admin_csp_violations",
     "fn_admin_security_definer_exposure",
     "fn_admin_wal_health",
     "fn_list_cron_jobs"
@@ -1693,7 +1695,7 @@
    "usado_por_arquivos": [
     "src/pages/AutomationBuilder.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/bi/useABCAnalysis.ts",
@@ -13967,7 +13969,7 @@
     "src/components/automations/WorkflowBuilder.tsx",
     "src/components/automations/WorkflowRuleCard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useWorkflows.ts",

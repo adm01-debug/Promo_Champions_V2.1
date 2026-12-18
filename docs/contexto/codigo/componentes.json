@@ -1296,10 +1296,11 @@
     "PlatformDiagnosticsPanel"
    ],
    "export_default": "PlatformDiagnosticsPanel",
-   "linhas": 305,
+   "linhas": 379,
    "dominio": "components/admin",
    "hooks_locais": [
     "useCronJobs",
+    "useCspViolations",
     "useSecurityDefinerExposure",
     "useTopQueries",
     "useWalHealth"
@@ -3148,7 +3149,7 @@
     "WorkflowBuilder"
    ],
    "export_default": null,
-   "linhas": 339,
+   "linhas": 336,
    "dominio": "components/automations",
    "hooks_locais": [
     "useCreateWorkflowRule",
@@ -3167,7 +3168,7 @@
     "WorkflowRuleCard"
    ],
    "export_default": null,
-   "linhas": 140,
+   "linhas": 122,
    "dominio": "components/automations",
    "hooks_locais": [],
    "tabelas": [],
@@ -20710,7 +20711,7 @@
     "AutomationBuilder"
    ],
    "export_default": "AutomationBuilder",
-   "linhas": 727,
+   "linhas": 851,
    "dominio": "pages",
    "hooks_locais": [
     "useAutomationWorkflows",
