@@ -2265,7 +2265,7 @@
       "componente": "AdminSupressaoEmails",
       "arquivo": "src/pages/AdminSupressaoEmails.tsx",
       "protegida": true,
-      "acesso": "admin_ou_gestor",
+      "acesso": "admin",
       "redireciona": null,
       "menu": [
         {
