@@ -51,10 +51,7 @@ const getVariantStyles = (variant: string) => {
 };
 
 /** Formata o valor animado conforme o tipo original (string com %, numero, ou texto cru). */
-function formatarValor(
-  value: string | number,
-  animatedValue: number
-): string | number {
+function formatarValor(value: string | number, animatedValue: number): string | number {
   if (typeof value === 'string') {
     return value.includes('%') ? `${animatedValue.toFixed(1)}%` : value;
   }
