@@ -4863,6 +4863,10 @@
           "arquivo": "src/hooks/useCadences.ts"
         },
         {
+          "nome": "useArchiveCadenceStep",
+          "arquivo": "src/hooks/useCadences.ts"
+        },
+        {
           "nome": "useAtualizarStatsDeCadencia",
           "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts"
         },
@@ -4945,10 +4949,6 @@
         {
           "nome": "useDeclareWinner",
           "arquivo": "src/hooks/cadences/useABTests.ts"
-        },
-        {
-          "nome": "useDeleteCadenceStep",
-          "arquivo": "src/hooks/useCadences.ts"
         },
         {
           "nome": "useDeleteEnrollmentRule",
@@ -5051,6 +5051,7 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "arquivar_passo_cadencia",
         "devolver_cadencia_ao_uso",
         "duplicar_cadencia",
         "enroll_quote_in_cadence",
@@ -11739,6 +11740,7 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "arquivar_passo_cadencia",
         "comercial_alcada_definir",
         "comercial_alcada_historico",
         "comercial_desconto_avaliar_vendedor",
@@ -12088,6 +12090,7 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "arquivar_passo_cadencia",
         "bulk_transition_sale_status",
         "bulk_update_deal_stages",
         "devolver_cadencia_ao_uso",
@@ -15924,6 +15927,7 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "arquivar_passo_cadencia",
         "bi_vendas_por_status",
         "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
@@ -17261,6 +17265,12 @@
       ]
     },
     "useArchiveCadence": {
+      "arquivo": "src/hooks/useCadences.ts",
+      "urls": [
+        "/cadencias"
+      ]
+    },
+    "useArchiveCadenceStep": {
       "arquivo": "src/hooks/useCadences.ts",
       "urls": [
         "/cadencias"
@@ -19209,12 +19219,6 @@
       "arquivo": "src/hooks/useCommissionBonusAwards.ts",
       "urls": [
         "/admin/premiacoes/auditoria"
-      ]
-    },
-    "useDeleteCadenceStep": {
-      "arquivo": "src/hooks/useCadences.ts",
-      "urls": [
-        "/cadencias"
       ]
     },
     "useDeleteChannelCredential": {
