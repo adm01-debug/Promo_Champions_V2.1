@@ -35,6 +35,69 @@ export type SeedResult = {
   preExistingOrderNumber: string | null;
 };
 
+/** Status que a guarda da RN-24 trata como "aprovado". */
+export type StatusAprovado = 'approved' | 'accepted' | 'won';
+
+/**
+ * RN-24 (migration 20261221050000_aprovacao_orcamento_por_email_rn24):
+ * `tg_quotes_guard_client_approval` recusa qualquer transição para
+ * approved/accepted/won/converted sem prova de aprovação do cliente por e-mail
+ * corporativo. Anexa a prova mínima que a guarda aceita e devolve o id dela.
+ *
+ * Restrições do banco honradas aqui:
+ *   - `source='manual_upload'` exige `storage_path` + `file_sha256`
+ *     (quote_approval_evidence_arquivo_check);
+ *   - `storage_path` começa pela pasta do próprio orçamento
+ *     (quote_approval_evidence_path_check);
+ *   - domínio corporativo, senão a guarda exige liberação de coordenador
+ *     ([FREE_EMAIL_NEEDS_OVERRIDE]).
+ */
+export async function anexarProvaDeAprovacao(
+  client: SupabaseClient,
+  quoteId: string
+): Promise<string> {
+  const { data: evidence, error } = await client
+    .from('quote_client_approval_evidence')
+    .insert({
+      quote_id: quoteId,
+      source: 'manual_upload',
+      sender_email: 'e2e@cliente-corporativo.com.br',
+      sender_name: 'Cliente E2E',
+      received_at: new Date().toISOString(),
+      storage_path: `${quoteId}/aprovacao-e2e.eml`,
+      file_sha256: 'a'.repeat(64),
+      file_name: 'aprovacao-e2e.eml',
+      mime_type: 'message/rfc822',
+    })
+    .select('id')
+    .single();
+  if (error || !evidence) {
+    throw new Error(`anexarProvaDeAprovacao: falha ao anexar prova: ${error?.message}`);
+  }
+  return evidence.id as string;
+}
+
+/**
+ * Leva o orçamento a um status aprovado anexando antes a prova da RN-24.
+ *
+ * Use isto em vez de INSERT/UPDATE direto com status aprovado: sem
+ * `approval_evidence_id` a guarda aborta com [APPROVAL_EVIDENCE_REQUIRED] e o
+ * seed morre antes de o cenário rodar.
+ */
+export async function aprovarQuoteComProva(
+  client: SupabaseClient,
+  quoteId: string,
+  status: StatusAprovado
+): Promise<string> {
+  const evidenceId = await anexarProvaDeAprovacao(client, quoteId);
+  const { error } = await client
+    .from('quotes')
+    .update({ status, approval_evidence_id: evidenceId })
+    .eq('id', quoteId);
+  if (error) throw new Error(`aprovarQuoteComProva: falha ao aprovar quote: ${error.message}`);
+  return evidenceId;
+}
+
 /**
  * Semeia um quote + 1 quote_item e, quando o status dispara o trigger legado,
  * retorna a order pré-existente para asserts de reuso.
@@ -95,35 +158,7 @@ export async function seedQuote(
   }
 
   if (opts.status !== 'draft') {
-    // RN-24 (20261221050000): tg_quotes_guard_client_approval exige prova de
-    // aprovacao do cliente ANTES de qualquer transicao que nao seja 'draft'.
-    // Sem o evidence_id o UPDATE aborta com APPROVAL_EVIDENCE_REQUIRED e todo
-    // seed da suite morre antes do cenario rodar.
-    const { data: evidence, error: eErr } = await client
-      .from('quote_client_approval_evidence')
-      .insert({
-        quote_id: q.id,
-        source: 'manual_upload',
-        sender_email: 'e2e@cliente-corporativo.com.br',
-        sender_name: 'Cliente E2E',
-        received_at: new Date().toISOString(),
-        // O banco exige arquivo + hash no upload manual, e o path tem que
-        // comecar pela pasta do proprio orcamento.
-        storage_path: `${q.id}/aprovacao-e2e.eml`,
-        file_sha256: 'a'.repeat(64),
-        file_name: 'aprovacao-e2e.eml',
-        mime_type: 'message/rfc822',
-      })
-      .select('id')
-      .single();
-    if (eErr || !evidence) {
-      throw new Error(`seedQuote: falha ao anexar prova de aprovacao: ${eErr?.message}`);
-    }
-    const { error: uErr } = await client
-      .from('quotes')
-      .update({ status: opts.status, approval_evidence_id: evidence.id })
-      .eq('id', q.id);
-    if (uErr) throw new Error(`seedQuote: falha ao aprovar quote: ${uErr.message}`);
+    await aprovarQuoteComProva(client, q.id as string, opts.status);
   }
 
   // Trigger legado pode ter criado uma order PED-*
@@ -162,6 +197,20 @@ export async function seedQuote(
  *   5. Deletar `sales` (demais filhos caem via CASCADE)
  *   6. Deletar `orders` (FK quote_id -> quotes é SET NULL, precisa delete explícito)
  *   7. Deletar `quotes` (CASCADE remove `quote_items`; delete explícito é defensivo)
+ *   7b. O DELETE em `quotes` leva junto, por CASCADE do próprio banco:
+ *        - `quote_items`                        (quote_items_quote_id_fkey)
+ *        - `quote_client_approval_evidence`     (prova da RN-24)
+ *        - `prospect_cadences` → `cadence_tasks` / `cadence_ab_assignments`
+ *          (criadas por trg_auto_enroll_quote_cadence quando o seed usa
+ *           status 'sent')
+ *      Estas três NÃO podem ser apagadas daqui: `authenticated` só tem
+ *      SELECT/INSERT em `quote_client_approval_evidence` e SELECT/INSERT/UPDATE
+ *      em `prospect_cadences` e `cadence_tasks` (schema.sql:31802, 31784,
+ *      31300). Antes da migration 20270216000000 essas FKs eram RESTRICT e o
+ *      DELETE em `quotes` era recusado — por isso o cleanup falhava sempre.
+ *      A ação de CASCADE é executada pelo próprio Postgres, que não passa pelos
+ *      GRANTs nem pela RLS do chamador; a RLS que ainda vale é a de `quotes`
+ *      (`admin_delete_quotes`: só admin/gestor apaga orçamento).
  *   8. Deletar as `accounts` que o trigger `trg_auto_link_sale_to_account`
  *      criou a partir do `client_name` da sale — a sale morre no passo 5 e a
  *      conta ficava órfã. Só conta que casa o prefixo, está na janela e não
@@ -327,6 +376,22 @@ export async function cleanupQuote(
       if ((remSales ?? 0) > 0)
         throw new Error(`cleanupQuote: sales órfãs para ${quoteId}`);
     }
+    // Prova da RN-24 e cadências saem por CASCADE (passo 7b). Conferir aqui é o
+    // que prova que o CASCADE existe em produção: se uma FK voltar a ser
+    // RESTRICT, o DELETE acima falha; se virar SET NULL/NO ACTION, a linha
+    // sobra e o teste acusa em vez de deixar lixo no banco.
+    const { count: remEvidence } = await client
+      .from('quote_client_approval_evidence')
+      .select('*', { count: 'exact', head: true })
+      .eq('quote_id', quoteId);
+    if ((remEvidence ?? 0) > 0)
+      throw new Error(`cleanupQuote: prova de aprovação órfã para ${quoteId}`);
+    const { count: remCadences } = await client
+      .from('prospect_cadences')
+      .select('*', { count: 'exact', head: true })
+      .eq('quote_id', quoteId);
+    if ((remCadences ?? 0) > 0)
+      throw new Error(`cleanupQuote: prospect_cadences órfãs para ${quoteId}`);
   }
 }
 
