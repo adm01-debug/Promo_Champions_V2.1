@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8fdd3e7a11` · branch `main` · 2026-12-18 11:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8527936acf` · branch `main` · 2026-12-18 12:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3752,6 +3752,7 @@ _nenhum item encontrado_
 | `RECOVERY_WINDOW_MS` | `30` | `src/lib/staleAssetRecovery.ts` |
 | `MAX_RECOVERY_ATTEMPTS` | `1` | `src/lib/staleAssetRecovery.ts` |
 | `KILL_SWITCH_FLAG` | `'promo-champions:sw-killed'` | `src/lib/swUpdater.ts` |
+| `TEXTO_MAX` | `2000` | `src/lib/zappWeb.ts` |
 | `CRITICAL_MARKUP_THRESHOLD` | `20` | `src/lib/bi/markupOverviewHelpers.ts` |
 | `MIN_APRENDIZADO` | `10` | `src/lib/experiments/registroDeDecisao.ts` |
 | `MS_HORA` | `3` | `src/lib/ops/saudeOperacional.ts` |
@@ -3870,8 +3871,7 @@ _nenhum item encontrado_
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/security_test.ts` |
 | `MAX_MULTICHANNEL_STATUS_BODY_BYTES` | `256` | `supabase/functions/multichannel-status-webhook/index.ts` |
-| `MAX_LIMIT` | `10` | `supabase/functions/next-best-action/index.ts` |
-| … +96 linhas — lista completa em `context.json` | | |
+| … +97 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4606,6 +4606,7 @@ _nenhum item encontrado_
 |  className= | `src/main.tsx` |
 | Root element not found | `src/main.tsx` |
 | Cliente sem telefone cadastrado | `src/components/activities/ActivityLogForm.tsx` |
+| Telefone incompleto — corrija o cadastro do cliente para abrir no Zapp | `src/components/activities/ActivityLogForm.tsx` |
 | Erro ao salvar: Ocorreu um erro ao tentar salvar suas configurações. | `src/components/activities/SDRAlertSettings.tsx` |
 | Erro ao executar automação | `src/components/admin/BackendAutomationMonitor.tsx` |
 | Falha:  | `src/components/admin/ExternalDBSettings.tsx` |
@@ -4788,8 +4789,7 @@ _nenhum item encontrado_
 | ; import { Button } from  | `src/components/security/EnvioDeCodigoSms.tsx` |
 | ; import { Skeleton } from  | `src/components/security/EstadoConsulta.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
-| Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
-| … +918 linhas — lista completa em `context.json` | |
+| … +919 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4906,7 +4906,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4561 testes em 608 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4576 testes em 609 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4961,6 +4961,7 @@ _nenhum item encontrado_
 | `supabase/functions/cron-failure-alerter/index.test.ts` | 16 | fn_cron_expected_interval → cada schedule mapeia para o intervalo correto · fn_cron_stalled_threshold → 5min job usa piso de 30min · fn_cron_stalled_threshold → 15min job usa 30min (2× intervalo) · fn_cron_stalled_threshold → 30min job usa 60min (2× intervalo) … |
 | `src/hooks/useDealSLAs.test.ts` | 15 | statusesDeSla · nao gera prazo para negocio ganho nem perdido · marca estourado quando passou do prazo da etapa · marca atencao entre o prazo de escalonamento e o limite … |
 | `src/lib/markupWeighted.test.ts` | 15 | weightedMarkupPct · pondera pela receita em vez de média aritmética dos percentuais · devolve null quando nenhuma linha tem valor ou custo utilizável · soma as duas vendas do mesmo vendedor como a receita dele pede … |
+| `src/lib/zappWeb.test.ts` | 15 | normalizarTelefoneZapp · aceita celular com 11 dígitos e devolve com o 55 na frente · não duplica o 55 de quem já veio em E.164 · aceita fixo com 10 dígitos … |
 | `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
 | `src/pages/winLossInsights.test.ts` | 15 | percentual · arredonda para inteiro · não divide por zero nem devolve NaN · destaque de ganho … |
 | `src/test/quote-conversion-errors.test.ts` | 15 | parseConvertQuoteError · extrai código de  · devolve UNKNOWN para mensagens sem prefixo, vazias ou desconhecidas · tolera espaços em branco antes do prefixo … |
@@ -5209,8 +5210,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-validations.spec.ts` | 6 | Conversão de orçamento — validações e concorrência · EMPTY_ITEMS: orçamento sem itens é bloqueado e mensagem PT-BR na UI · Tolerância ±R$ 0,02: 3× 33,33 vs total 100,00 converte (0,01 de diff) · TOTAL_MISMATCH: diferença de R$ 0,05 é bloqueada … |
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |
 | `tests/e2e/rls-scope-salesperson.spec.ts` | 6 | SEC-RLS-Scope — salesperson não cruza escopo · sessão é salesperson (skip se admin/manager) · ${c.table}: filtro ${c.ownerCol}=neq.<meu> não retorna linhas de terceiros · ${c.table}: INSERT com dono fabricado é rejeitado … |
-| `src/components/activities/paineisDeAtividade.test.tsx` | 5 | paineis de atividade na falha de leitura · ActivityStats nao mostra contador zerado quando a leitura falha · ActivityEffectiveness nao mostra taxa 0,0% quando a leitura falha · ActivityChannelEffectiveness avisa em vez de desaparecer da tela … |
-| … +308 linhas — lista completa em `context.json` | | |
+| … +309 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

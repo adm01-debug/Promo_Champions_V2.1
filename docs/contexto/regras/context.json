@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0",
+  "sha": "8527936acfc69b386bd110d1f1441f34de1e7409",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 11:12 UTC",
-  "files_total": 4822,
-  "code_files": 4394,
-  "code_lines": 624026
+  "generated_at": "2026-12-18 12:31 UTC",
+  "files_total": 4824,
+  "code_files": 4396,
+  "code_lines": 624179
  },
  "version": "1.3.2",
- "facts_hash": "5ed6c00c2f28da95",
+ "facts_hash": "06d8cfcc721dc3c5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -448,7 +448,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1749,
-   ".ts": 1580,
+   ".ts": 1582,
    ".sql": 966,
    ".mjs": 88,
    ".js": 6,
@@ -125216,7 +125216,7 @@
   {
    "module": "src/components",
    "files": 1548,
-   "lines": 234205,
+   "lines": 234216,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126117,8 +126117,8 @@
   },
   {
    "module": "src/lib",
-   "files": 162,
-   "lines": 17432,
+   "files": 164,
+   "lines": 17574,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126281,13 +126281,13 @@
     "src/lib/xpLevels.test.ts",
     "src/lib/xpLevels.ts",
     "src/lib/xpLevelsUnificado.test.ts",
+    "src/lib/zappWeb.test.ts",
+    "src/lib/zappWeb.ts",
     "src/lib/a11y/clicavel.test.tsx",
     "src/lib/a11y/clicavel.ts",
     "src/lib/auth/passwordErrorMessages.test.ts",
     "src/lib/auth/passwordErrorMessages.ts",
-    "src/lib/bi/dossierPdfGenerator.ts",
-    "src/lib/bi/industryRecommendations.ts",
-    "src/lib/bi/markupOverviewHelpers.test.ts"
+    "src/lib/bi/dossierPdfGenerator.ts"
    ]
   },
   {
@@ -136073,6 +136073,9 @@
     "tests/e2e/v4-callbacks-admin.spec.ts",
     "vitest.config.ts"
    ],
+   "VITE_ZAPP_URL": [
+    "src/lib/zappWeb.ts"
+   ],
    "WAL_MAX_SLOT_LAG_BYTES": [
     "supabase/functions/wal-health-alert/index.ts"
    ],
@@ -141046,6 +141049,10 @@
    {
     "file": "src/components/activities/ActivityLogForm.tsx",
     "msg": "Cliente sem telefone cadastrado"
+   },
+   {
+    "file": "src/components/activities/ActivityLogForm.tsx",
+    "msg": "Telefone incompleto — corrija o cadastro do cliente para abrir no Zapp"
    },
    {
     "file": "src/components/activities/SDRAlertSettings.tsx",
@@ -171942,6 +171949,11 @@
     "file": "src/lib/swUpdater.ts",
     "name": "KILL_SWITCH_FLAG",
     "value": "'promo-champions:sw-killed'"
+   },
+   {
+    "file": "src/lib/zappWeb.ts",
+    "name": "TEXTO_MAX",
+    "value": "2000"
    },
    {
     "file": "src/lib/bi/markupOverviewHelpers.ts",
@@ -204262,6 +204274,66 @@
    {
     "file": "src/lib/xpLevelsUnificado.test.ts",
     "name": "progresso usa a faixa real do nivel, nao 500 XP fixos"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "normalizarTelefoneZapp"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "aceita celular com 11 dígitos e devolve com o 55 na frente"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "não duplica o 55 de quem já veio em E.164"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "aceita fixo com 10 dígitos"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "recusa número incompleto, vazio ou ausente"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "recusa número com dígitos demais"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "zappBaseUrl"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "aponta para o endereço vivo do Zapp, sem barra no fim"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "buildZappConversaUrl"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "abre a caixa de entrada do Zapp com telefone e origem champions"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "carrega a referência do cliente de origem"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "deixa a mensagem no input quando recebe texto"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "corta o texto em 2000 caracteres, o teto do Zapp"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "ignora texto que é só espaço"
+   },
+   {
+    "file": "src/lib/zappWeb.test.ts",
+    "name": "devolve null quando o telefone não serve, para quem chama avisar"
    },
    {
     "file": "src/lib/a11y/clicavel.test.tsx",
@@ -283900,12 +283972,13 @@
   },
   "src/components/activities/ActivityLogForm.tsx": {
    "path": "src/components/activities/ActivityLogForm.tsx",
-   "lines": 776,
+   "lines": 787,
    "exports": [
     "function ActivityLogForm"
    ],
    "errors": [
-    "Cliente sem telefone cadastrado"
+    "Cliente sem telefone cadastrado",
+    "Telefone incompleto — corrija o cadastro do cliente para abrir no Zapp"
    ],
    "zod": [
     {
@@ -335264,6 +335337,47 @@
     "progresso usa a faixa real do nivel, nao 500 XP fixos"
    ]
   },
+  "src/lib/zappWeb.test.ts": {
+   "path": "src/lib/zappWeb.test.ts",
+   "lines": 70,
+   "is_test": true,
+   "tests": [
+    "normalizarTelefoneZapp",
+    "aceita celular com 11 dígitos e devolve com o 55 na frente",
+    "não duplica o 55 de quem já veio em E.164",
+    "aceita fixo com 10 dígitos",
+    "recusa número incompleto, vazio ou ausente",
+    "recusa número com dígitos demais",
+    "zappBaseUrl",
+    "aponta para o endereço vivo do Zapp, sem barra no fim",
+    "buildZappConversaUrl",
+    "abre a caixa de entrada do Zapp com telefone e origem champions",
+    "carrega a referência do cliente de origem",
+    "deixa a mensagem no input quando recebe texto",
+    "corta o texto em 2000 caracteres, o teto do Zapp",
+    "ignora texto que é só espaço",
+    "devolve null quando o telefone não serve, para quem chama avisar"
+   ]
+  },
+  "src/lib/zappWeb.ts": {
+   "path": "src/lib/zappWeb.ts",
+   "lines": 72,
+   "exports": [
+    "const ZAPP_URL",
+    "const zappBaseUrl",
+    "const normalizarTelefoneZapp",
+    "const buildZappConversaUrl"
+   ],
+   "env": [
+    "VITE_ZAPP_URL"
+   ],
+   "params": [
+    {
+     "name": "TEXTO_MAX",
+     "value": "2000"
+    }
+   ]
+  },
   "src/lib/a11y/clicavel.test.tsx": {
    "path": "src/lib/a11y/clicavel.test.tsx",
    "lines": 48,
@@ -372984,10 +373098,22 @@
   }
  },
  "git": {
-  "sha": "8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0",
+  "sha": "8527936acfc69b386bd110d1f1441f34de1e7409",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8527936",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/activities/ActivityLogForm.tsx",
+     "src/lib/zappWeb.test.ts",
+     "src/lib/zappWeb.ts"
+    ]
+   },
    {
     "sha": "8fdd3e7",
     "date": "2026-12-18",
@@ -373339,21 +373465,24 @@
      "src/lib/raceSpectator.ts",
      "src/pages/RaceSpectator.tsx"
     ]
-   },
-   {
-    "sha": "aa32e9d",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)",
-    "files": [
-     ".github/workflows/ci-failure-alert.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    8
+    9
+   ],
+   [
+    "src/components/activities/ActivityLogForm.tsx",
+    1
+   ],
+   [
+    "src/lib/zappWeb.test.ts",
+    1
+   ],
+   [
+    "src/lib/zappWeb.ts",
+    1
    ],
    [
     "src/hooks/win-loss/useSentimentTrend.test.tsx",
@@ -373417,18 +373546,6 @@
    ],
    [
     "src/components/automations/WorkflowBuilder.test.tsx",
-    1
-   ],
-   [
-    "src/components/automations/WorkflowBuilder.tsx",
-    1
-   ],
-   [
-    "src/components/automations/WorkflowRuleCard.tsx",
-    1
-   ],
-   [
-    "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
     1
    ]
   ]

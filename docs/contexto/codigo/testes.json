@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 682,
+ "total": 683,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 575
+  "unit": 576
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 557
+   "arquivos": 558
   },
   {
    "padrao": "tests/",
@@ -4335,6 +4335,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/lib/zappWeb.test.ts",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/lib/zappWeb.ts"
+   ],
+   "casos": 12
+  },
+  {
    "arquivo": "src/pages/AccountBasedSelling.test.tsx",
    "tipo": "unit",
    "linhas": 159,
@@ -6291,6 +6300,7 @@
   "src/lib/winloss/severityFromScore.ts": 2,
   "src/lib/workflows/nos.ts": 1,
   "src/lib/xpLevels.ts": 2,
+  "src/lib/zappWeb.ts": 1,
   "src/pages/AccountBasedSelling.tsx": 1,
   "src/pages/AccountDetail.tsx": 1,
   "src/pages/AdminComissoes.tsx": 1,

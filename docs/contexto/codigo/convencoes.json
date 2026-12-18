@@ -16,12 +16,12 @@
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (93)",
+   "src/lib (94)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (557)",
+   "co-localizado (*.test) (558)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)",
    "fix(hooks): tendência de sentimento win/loss lê as duas fontes de sentimento (#1623)",
    "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)",
    "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)",
-   "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)",
-   "fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)"
+   "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

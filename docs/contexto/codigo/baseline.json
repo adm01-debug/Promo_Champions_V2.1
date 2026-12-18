@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0",
+  "commit": "8527936acfc69b386bd110d1f1441f34de1e7409",
   "branch": "main",
-  "data_commit": "2026-12-18T10:23:06Z",
+  "data_commit": "2026-12-18T09:30:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8527936",
+    "data": "2026-12-18",
+    "assunto": "feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)"
+   },
    {
     "sha": "8fdd3e7",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "74f7ed7",
     "data": "2026-12-18",
     "assunto": "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)"
-   },
-   {
-    "sha": "eee66b0",
-    "data": "2026-12-18",
-    "assunto": "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)"
    }
   ],
-  "arquivos_mudados_7d": 775,
+  "arquivos_mudados_7d": 778,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4817,
-  "arquivos_codigo": 3428,
-  "linhas_codigo": 560701,
+  "arquivos_total": 4819,
+  "arquivos_codigo": 3430,
+  "linhas_codigo": 560854,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 446,
   "migrations": 923,
   "cron_jobs": 71,
-  "testes": 682,
+  "testes": 683,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 287
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1548,
-   "linhas": 234206
+   "linhas": 234217
   },
   "src/config": {
    "arquivos": 7,
@@ -671,8 +671,8 @@
    "linhas": 28943
   },
   "src/lib": {
-   "arquivos": 162,
-   "linhas": 17432
+   "arquivos": 164,
+   "linhas": 17574
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -825,12 +825,12 @@
    "linhas": 792
   },
   {
-   "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
-   "linhas": 786
+   "arquivo": "src/components/activities/ActivityLogForm.tsx",
+   "linhas": 787
   },
   {
-   "arquivo": "src/components/activities/ActivityLogForm.tsx",
-   "linhas": 776
+   "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
+   "linhas": 786
   }
  ],
  "qualidade": {
@@ -1016,7 +1016,8 @@
    "VITE_HELLO_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
-   "VITE_SUPABASE_TEST_MODE"
+   "VITE_SUPABASE_TEST_MODE",
+   "VITE_ZAPP_URL"
   ],
   "ciclos_de_import": 2,
   "possiveis_segredos_no_codigo": [

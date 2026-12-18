@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 115,
+ "total": 116,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 93,
+  "lib": 94,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -344,9 +344,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 11,
+   "usado_por": 10,
    "usado_por_modulos": [
-    "components/activities",
     "components/cadences",
     "components/goals",
     "components/pipeline",
@@ -3583,6 +3582,34 @@
     "lib"
    ],
    "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/zappWeb.ts",
+   "camada": "lib",
+   "exports": [
+    "ZAPP_URL",
+    "buildZappConversaUrl",
+    "normalizarTelefoneZapp",
+    "zappBaseUrl"
+   ],
+   "export_default": null,
+   "linhas": 72,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "VITE_ZAPP_URL"
+   ],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/activities"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

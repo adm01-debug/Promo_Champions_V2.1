@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3330)",
+   "TypeScript (3332)",
    "SQL (966)",
    "Markdown (287)",
    "JavaScript (94)",
@@ -1653,7 +1653,8 @@
    "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_TEST_MODE",
-   "VITE_SUPABASE_URL"
+   "VITE_SUPABASE_URL",
+   "VITE_ZAPP_URL"
   ],
   "usadas_nas_edges": [
    "ADMIN_NOTIFICATION_EMAIL",
@@ -1780,7 +1781,8 @@
    "VITE_HELLO_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
-   "VITE_SUPABASE_TEST_MODE"
+   "VITE_SUPABASE_TEST_MODE",
+   "VITE_ZAPP_URL"
   ],
   "secrets_em_workflows": [
    "AWS_BACKUP_ACCESS_KEY_ID",
@@ -1901,6 +1903,10 @@
    },
    {
     "host": "app.test",
+    "arquivos": 2
+   },
+   {
+    "host": "app.zappweb.app.br",
     "arquivos": 2
    },
    {
