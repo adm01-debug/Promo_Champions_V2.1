@@ -5,6 +5,7 @@ import { useLeadAssignment } from '@/hooks/useLeadAssignment';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { capacityHealth } from './routingHelpers';
+import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
 
 export function CapacityDashboard() {
   const { salespeople } = useLeadAssignment();
@@ -15,7 +16,9 @@ export function CapacityDashboard() {
       const { data, error } = await supabase
         .from('sales')
         .select('salesperson_id')
-        .in('status', ['lead', 'qualified', 'proposal', 'negotiation']);
+        // Carga do vendedor = todo deal aberto. A lista fixa deixava de fora
+        // 'pending' e 'prospecting' e subestimava a ocupação.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY]);
       if (error) throw error;
       const map = new Map<string, number>();
       data?.forEach(r => {

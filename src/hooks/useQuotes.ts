@@ -12,6 +12,7 @@ import {
   rejeicaoValida,
 } from '@/components/quotes/rejeicaoDeOrcamento';
 import { useSolicitarDesconto } from '@/hooks/comercial/useAlcadaDesconto';
+import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
 
 export interface Quote {
   id: string;
@@ -362,7 +363,9 @@ export function useDealsForQuotes() {
         .from('sales')
         .select('id, client_name, product_name, status')
         .is('deleted_at', null)
-        .in('status', ['lead', 'qualified', 'proposal', 'negotiation'])
+        // Orçamento só nasce de deal aberto; a lista fixa escondia os que
+        // estavam em 'pending' ou 'prospecting'.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY])
         .order('created_at', { ascending: false });
 
       if (error) throw error;

@@ -83,6 +83,20 @@ export const OPEN_SALE_STATUSES = [
   'negotiation',
   'pending',
 ] as const;
+// Mesma lista de OPEN_SALE_STATUSES mais o legado 'open' (fora do CHECK, mas
+// ainda presente em linhas antigas). Use em filtros .in() de consulta, para
+// não sumir com esses registros; para classificar um valor, use
+// isOpenSaleStatus.
+export const OPEN_SALE_STATUSES_QUERY = [...OPEN_SALE_STATUSES, 'open'] as const;
+// Topo do funil: o que um SDR trata como prospect antes de virar proposta.
+// 'pending' e 'prospecting' entram porque são estágios de prospecção reais —
+// filtrar só ['lead','qualified'] fazia o prospect sumir da tela do SDR.
+export const PROSPECT_SALE_STATUSES = [
+  'lead',
+  'pending',
+  'qualified',
+  'prospecting',
+] as const;
 
 export const isWonSaleStatus = (status?: string | null): boolean =>
   !!status && (WON_SALE_STATUSES as readonly string[]).includes(status);
