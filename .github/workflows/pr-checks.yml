@@ -173,8 +173,22 @@ jobs:
       # PR #376) nunca entrou na main, e db-probe.yml só roda o gerador, não o teste.
       # O gerador decide quais objetos a sonda de migration verifica em produção —
       # regressão silenciosa nele faz a sonda mentir sobre o que foi aplicado.
+      # Mesmo buraco das probes, medido em 18/12/2026: cruzando as 28 suites
+      # *.test.mjs / *.unit.mjs de scripts/ contra todos os runners (workflows +
+      # package.json, com o glob graphify:test = scripts/graphify/*.test.mjs),
+      # estas quatro não eram executadas por nada. O glob `scripts/*.unit.mjs`
+      # que aparece no codeql.yml é `paths-ignore`, não runner. As quatro:
+      #  - check-rls-policies-diff.test.mjs: 10 casos sobre diffPolicies/chavePolicy,
+      #    o detector de mudança de policy de RLS. Sem ele, quebrar o detector não
+      #    acusa nada e policy nova/removida passa silenciosa (o gate .mjs roda em
+      #    sql-tests via scripts/run-sql-tests.sh:126, mas o teste dele não rodava).
+      #  - automation.unit.mjs: 28 casos do motor de automação local (é a suíte que
+      #    domina o tempo, ~11s; as outras três somam ~16s, mas node --test roda os
+      #    arquivos em paralelo, então o lote sai em ~11,5s contra ~0,2s antes).
+      #  - codemod-typography.test.mjs: 22 casos do codemod de tipografia.
+      #  - graphify-local.unit.mjs: 26 casos do graphify local.
       - name: Testes dos guards de pin, de execução de processo e do gerador de probes
-        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs
+        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs scripts/check-rls-policies-diff.test.mjs scripts/automation.unit.mjs scripts/codemod-typography.test.mjs scripts/graphify-local.unit.mjs
 
       # Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): o gateway NAO e a
       # autoridade — medido em 12/12/2026, `generate-coaching-actions` (declarada
