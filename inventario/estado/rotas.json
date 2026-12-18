@@ -10217,17 +10217,17 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 4,
+      "arquivos_lidos": 5,
       "hooks": [],
       "buckets": [],
       "edges": [],
       "rpcs": [],
       "tabelas": [
-        "client_renewals",
         "clients",
-        "cs_tickets",
         "product_usage",
-        "sales"
+        "renewals",
+        "sales",
+        "support_tickets"
       ],
       "imports_quebrados": []
     },
