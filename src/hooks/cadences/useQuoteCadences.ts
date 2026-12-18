@@ -13,6 +13,11 @@ export interface QuoteCadenceRow {
   next_action_date: string | null;
   started_at: string;
   completed_at: string | null;
+  /**
+   * RB-043: prioridade que o servidor resolveu na matrícula (alta|media|baixa).
+   * Pode vir nula em matrícula antiga; a tela passa por `prioridadeOuPadrao`.
+   */
+  prioridade: string | null;
   cadence: { name: string; cadence_type: string } | null;
   quote: {
     id: string;
@@ -33,7 +38,7 @@ export function useQuoteCadences(quoteId?: string) {
         .from('prospect_cadences')
         .select(
           `
-          id, quote_id, cadence_id, status, current_step, next_action_date, started_at, completed_at,
+          id, quote_id, cadence_id, status, current_step, next_action_date, started_at, completed_at, prioridade,
           cadence:cadences(name, cadence_type),
           quote:quotes(id, client_name, total_value, status, sent_at, seller_name, quote_number)
         `
