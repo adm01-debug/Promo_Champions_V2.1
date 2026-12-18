@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a44ed8ce240473a46a687a4b6ed0b6b54e3ee3c1",
+  "commit": "aa32e9d519f88d1d6d652f9054e00085cc395169",
   "branch": "main",
-  "data_commit": "2026-12-17T21:36:35-03:00",
+  "data_commit": "2026-12-17T21:36:50-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "aa32e9d",
+    "data": "2026-12-17",
+    "assunto": "fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)"
+   },
    {
     "sha": "a44ed8c",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "64162bd",
     "data": "2026-12-15",
     "assunto": "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)"
-   },
-   {
-    "sha": "a027778",
-    "data": "2026-12-15",
-    "assunto": "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)"
    }
   ],
   "arquivos_mudados_7d": 691,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 115
+    "mudancas": 114
    },
    {
     "pasta": "src/components/analytics",

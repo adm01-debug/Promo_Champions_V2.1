@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a44ed8ce240473a46a687a4b6ed0b6b54e3ee3c1",
+  "sha": "aa32e9d519f88d1d6d652f9054e00085cc395169",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 00:40 UTC",
+  "generated_at": "2026-12-18 00:49 UTC",
   "files_total": 4797,
   "code_files": 4371,
   "code_lines": 620158
@@ -371744,10 +371744,19 @@
   }
  },
  "git": {
-  "sha": "a44ed8ce240473a46a687a4b6ed0b6b54e3ee3c1",
+  "sha": "aa32e9d519f88d1d6d652f9054e00085cc395169",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "aa32e9d",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)",
+    "files": [
+     ".github/workflows/ci-failure-alert.yml"
+    ]
+   },
    {
     "sha": "a44ed8c",
     "date": "2026-12-17",
@@ -372141,29 +372150,12 @@
      "supabase/migrations/20270101000100_evento_destino_zapp.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "846ed08",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(comissao): provisao na formalizacao e comissao firme em 15 dias (#1508) (#1543)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "src/hooks/useCommissions.ts",
-     "src/lib/comissaoProvisoria.test.ts",
-     "src/lib/comissaoProvisoria.ts",
-     "src/pages/AdminComissoes.tsx",
-     "src/pages/Comissoes.tsx",
-     "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    14
+    13
    ],
    [
     "inventario/estado/rotas.json",
@@ -372171,11 +372163,11 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    4
+    3
    ],
    [
     "graphify-out/manifest.json",
-    4
+    3
    ],
    [
     "docs/estado/policies-snapshot.json",
@@ -372206,12 +372198,12 @@
     2
    ],
    [
-    "src/lib/comissaoProvisoria.ts",
+    "supabase/functions/eventos-inbox/index.ts",
     2
    ],
    [
-    "supabase/functions/eventos-inbox/index.ts",
-    2
+    ".github/workflows/ci-failure-alert.yml",
+    1
    ],
    [
     ".github/workflows/deploy.yml",
