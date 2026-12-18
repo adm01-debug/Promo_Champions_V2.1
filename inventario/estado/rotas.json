@@ -11634,7 +11634,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
