@@ -25,7 +25,16 @@ import {
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-import { formatBRLCompact } from '@/lib/money';
+import { formatBRL, formatBRLCompact } from '@/lib/money';
+// Vocabulário de renovação e de ticket já usado pelo Customer Success 360
+// (src/components/customer-success/CS360Tabs.tsx). As abas abaixo leem as mesmas
+// tabelas, então reaproveitam os mesmos rótulos em vez de criar um segundo dicionário.
+import {
+  daysUntil,
+  RENEWAL_STATUS_LABEL,
+  TICKET_STATUS_LABEL,
+} from '@/components/customer-success/cs360Helpers';
+
 interface ClientHealth {
   id: string;
   name: string;
@@ -352,15 +361,26 @@ const ClientHealthScore = () => {
   );
 };
 
+// Lê public.renewals — a tabela que a renewal-automation realmente alimenta
+// (supabase/functions/renewal-automation/index.ts, rpc detect_renewal_risks) e que a
+// customer-success-360 já consome. Até aqui esta aba lia public.client_renewals, que
+// nunca teve escritor nenhum (a RLS dela só tem policy de SELECT), ou seja: estava
+// vazia por construção e continuaria vazia para sempre.
 function RenewalView() {
-  const { data: renewals, isLoading } = useQuery({
+  const {
+    data: renewals,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['cs-renewals'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('client_renewals')
-        .select('*, clients(name)')
-        .order('contract_end_date', { ascending: true });
-      if (error) throw error;
+      const { data, error: queryError } = await supabase
+        .from('renewals')
+        .select(
+          'id, renewal_date, contract_value, status, auto_renew, notice_period_days, accounts(name)'
+        )
+        .order('renewal_date', { ascending: true });
+      if (queryError) throw queryError;
       return data;
     },
   });
@@ -374,6 +394,13 @@ function RenewalView() {
       </div>
     );
 
+  if (error)
+    return (
+      <p className="text-center text-sm text-destructive py-12 border-2 border-dashed border-destructive/30 rounded-xl">
+        Não foi possível carregar as renovações.
+      </p>
+    );
+
   return (
     <div className="grid gap-4">
       {renewals?.length === 0 && (
@@ -381,62 +408,67 @@ function RenewalView() {
           Nenhuma renovação pendente.
         </p>
       )}
-      {renewals?.map(ren => (
-        <Card
-          key={ren.id}
-          className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors border-l-4 border-l-primary"
-        >
-          <div className="flex items-center gap-4">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <RefreshCw className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="font-bold text-sm">
-                {(ren.clients as { name: string } | null)?.name}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                <Calendar className="h-3.5 w-3.5" />
-                Expira em{' '}
-                {ren.contract_end_date
-                  ? format(parseISO(ren.contract_end_date), "dd 'de' MMM, yyyy", {
-                      locale: ptBR,
-                    })
-                  : 'N/A'}
+      {renewals?.map(ren => {
+        const dias = daysUntil(ren.renewal_date);
+        return (
+          <Card
+            key={ren.id}
+            className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors border-l-4 border-l-primary"
+          >
+            <div className="flex items-center gap-4">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <RefreshCw className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-bold text-sm">
+                  {(ren.accounts as { name: string } | null)?.name ?? 'Conta sem nome'}
+                </p>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Renova em{' '}
+                  {format(parseISO(ren.renewal_date), "dd 'de' MMM, yyyy", {
+                    locale: ptBR,
+                  })}
+                  {dias !== null && (
+                    <span className="font-bold">
+                      {dias < 0
+                        ? `· venceu há ${Math.abs(dias)} d`
+                        : `· faltam ${dias} d`}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <p className="text-sm font-bold">
-                R$ {ren.renewal_value?.toLocaleString()}
-              </p>
-              <Badge
-                variant={
-                  ren.risk_level === 'high'
-                    ? 'destructive'
-                    : ren.risk_level === 'medium'
-                      ? 'secondary'
-                      : 'outline'
-                }
-                className="text-[10px] h-4"
-              >
-                Risco {ren.risk_level}
-              </Badge>
-            </div>
-            <div className="w-16">
-              <p className="text-[10px] text-muted-foreground text-center mb-1 font-bold">
-                {ren.probability}% Prob.
-              </p>
-              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary"
-                  style={{ width: `${ren.probability}%` }}
-                />
+            <div className="flex items-center gap-6">
+              <div className="text-right">
+                <p className="text-sm font-bold">{formatBRL(ren.contract_value)}</p>
+                <Badge
+                  variant={
+                    ren.status === 'at_risk' ||
+                    ren.status === 'churned' ||
+                    ren.status === 'lost'
+                      ? 'destructive'
+                      : ren.status === 'renewed'
+                        ? 'outline'
+                        : 'secondary'
+                  }
+                  className="text-[10px] h-4"
+                >
+                  {RENEWAL_STATUS_LABEL[ren.status] ?? ren.status}
+                </Badge>
+              </div>
+              <div className="w-24 text-right">
+                <p className="text-[10px] text-muted-foreground font-bold uppercase leading-tight">
+                  {ren.auto_renew ? 'Renovação automática' : 'Renovação manual'}
+                </p>
+                <p className="text-[10px] text-muted-foreground leading-tight">
+                  Aviso prévio {ren.notice_period_days} d
+                </p>
               </div>
             </div>
-          </div>
-        </Card>
-      ))}
+          </Card>
+        );
+      })}
     </div>
   );
 }
@@ -493,15 +525,26 @@ function UsageAnalyticsView() {
   );
 }
 
+// Lê public.support_tickets — a tabela que a helpdesk-sync realmente alimenta
+// (supabase/functions/helpdesk-sync/index.ts) e que a customer-success-hub usa no fator
+// "Suporte". Antes esta aba lia public.cs_tickets, o par órfão por cliente: mesmo a
+// migration de origem (20260513175936) só criou policy de SELECT, e o helpdesk nunca foi
+// ligado nela.
 function SupportTicketsView() {
-  const { data: tickets, isLoading } = useQuery({
+  const {
+    data: tickets,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['cs-tickets'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('cs_tickets')
-        .select('*, clients(name)')
+      const { data, error: queryError } = await supabase
+        .from('support_tickets')
+        .select(
+          'id, subject, description, status, source, created_at, accounts(name)'
+        )
         .order('created_at', { ascending: false });
-      if (error) throw error;
+      if (queryError) throw queryError;
       return data;
     },
   });
@@ -515,8 +558,20 @@ function SupportTicketsView() {
       </div>
     );
 
+  if (error)
+    return (
+      <p className="text-center text-sm text-destructive py-12 border-2 border-dashed border-destructive/30 rounded-xl">
+        Não foi possível carregar os tickets de suporte.
+      </p>
+    );
+
   return (
     <div className="grid gap-3">
+      {tickets?.length === 0 && (
+        <p className="text-center text-muted-foreground py-12 border-2 border-dashed rounded-xl">
+          Nenhum ticket de suporte registrado.
+        </p>
+      )}
       {tickets?.map(t => (
         <Card
           key={t.id}
@@ -527,7 +582,8 @@ function SupportTicketsView() {
               <Ticket className="h-5 w-5 text-muted-foreground mt-1" />
               <div>
                 <p className="text-xs font-bold text-primary">
-                  {(t.clients as { name: string } | null)?.name} · {t.source}
+                  {(t.accounts as { name: string } | null)?.name ?? 'Conta sem nome'} ·{' '}
+                  {t.source}
                 </p>
                 <h4 className="font-bold text-sm mt-0.5">{t.subject}</h4>
                 <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
@@ -539,10 +595,12 @@ function SupportTicketsView() {
               <Badge
                 className={cn(
                   'text-[10px] uppercase font-black px-2',
-                  t.status === 'open' ? 'bg-amber-500' : 'bg-emerald-500'
+                  t.status === 'open' || t.status === 'pending'
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-500'
                 )}
               >
-                {t.status}
+                {TICKET_STATUS_LABEL[t.status] ?? t.status}
               </Badge>
               <span className="text-[10px] text-muted-foreground">
                 {t.created_at ? format(parseISO(t.created_at), 'dd/MM HH:mm') : '—'}
