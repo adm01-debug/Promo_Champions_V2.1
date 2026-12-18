@@ -17,6 +17,13 @@ on:
     - cron: '23 4 * * 1'
   workflow_dispatch:
 
+# Um push novo na mesma ref torna a analise anterior irrelevante. Sem isto a
+# fila empilha um CodeQL por commit -- e CodeQL e dos jobs mais caros do repo.
+# Em `main` e no agendamento nada e cancelado: la a analise tem de concluir.
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
   security-events: write
