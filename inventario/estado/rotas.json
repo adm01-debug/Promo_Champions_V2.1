@@ -880,7 +880,7 @@
           "rotulo": "Conexões"
         }
       ],
-      "arquivos_lidos": 58,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
