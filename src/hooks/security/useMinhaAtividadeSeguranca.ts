@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
+import { derivarImpressaoDigital } from '@/lib/security/deviceFingerprint';
 
 /** Quantos registros cada lista de "Minha atividade" carrega. */
 export const LIMITE_ATIVIDADE = 20;
@@ -36,7 +38,7 @@ export interface TrocaDeSenha {
 
 export interface StatusDispositivo {
   reconhecido: boolean;
-  /** Quantas combinações (navegador + IP já visto) foram testadas. */
+  /** Quantos dispositivos já registrados na conta foram comparados. */
   testados: number;
 }
 
@@ -122,36 +124,26 @@ export function useMeuHistoricoDeSenha(userId: string | undefined) {
 /**
  * Este navegador já é um dispositivo conhecido da conta?
  *
- * A impressão digital do banco é `sha256(user_agent || ip)`
- * (`generate_device_fingerprint`) e o navegador não conhece o próprio IP.
- * Por isso testamos o user agent atual contra cada IP já registrado nos
- * dispositivos da conta (e contra "sem IP"), perguntando a `is_known_device`
- * se alguma combinação existe.
+ * Compara a impressão digital deste navegador — `derivarImpressaoDigital()`, a
+ * mesma que `knownDeviceService.registrarAcessoAtual` grava em
+ * `known_devices.device_fingerprint` no login — com a lista de dispositivos que
+ * a tela já carregou. Uma fonte só, nenhuma chamada extra ao banco.
+ *
+ * Antes isto perguntava ao banco por `generate_device_fingerprint`
+ * (`sha256(user_agent || ip)`) e testava até 10 IPs por força bruta. Como o
+ * registro grava outro hash na mesma coluna, nenhuma combinação batia: o
+ * aparelho se registrava, o aviso de acesso novo saía, e esta tela continuava
+ * dizendo que ele era desconhecido.
  */
-export function useEsteDispositivo(userId: string | undefined, ipsConhecidos: string[]) {
-  const ips = [...new Set(ipsConhecidos.filter(Boolean))].sort().slice(0, 10);
-  const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-  return useQuery({
-    queryKey: ['minha-atividade', 'este-dispositivo', userId, userAgent, ips],
-    enabled: Boolean(userId),
-    queryFn: async (): Promise<StatusDispositivo> => {
-      const candidatos = ['', ...ips];
-      const resultados = await Promise.all(
-        candidatos.map(async ip => {
-          const fp = await supabase.rpc('generate_device_fingerprint', {
-            p_user_agent: userAgent,
-            p_ip_address: ip,
-          });
-          if (fp.error) throw fp.error;
-          const conhecido = await supabase.rpc('is_known_device', {
-            p_user_id: userId as string,
-            p_fingerprint: fp.data,
-          });
-          if (conhecido.error) throw conhecido.error;
-          return conhecido.data === true;
-        })
-      );
-      return { reconhecido: resultados.some(Boolean), testados: candidatos.length };
-    },
-  });
+export function useEsteDispositivo(
+  dispositivos: ReadonlyArray<{ device_fingerprint: string | null }> | undefined
+): StatusDispositivo {
+  return useMemo(() => {
+    const lista = dispositivos ?? [];
+    const atual = derivarImpressaoDigital();
+    return {
+      reconhecido: lista.some(d => d.device_fingerprint === atual),
+      testados: lista.length,
+    };
+  }, [dispositivos]);
 }

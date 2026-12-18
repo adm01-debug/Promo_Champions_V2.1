@@ -32,6 +32,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
+import { derivarImpressaoDigital } from '@/lib/security/deviceFingerprint';
+
 import {
   useEsteDispositivo,
   useMeuHistoricoDeSenha,
@@ -145,41 +147,39 @@ describe('useMeuHistoricoDeSenha', () => {
 });
 
 describe('useEsteDispositivo', () => {
-  it('reconhece o navegador quando alguma combinação com IP já visto é conhecida', async () => {
-    mocks.rpc.mockImplementation(async (nome: string, args: Record<string, string>) => {
-      if (nome === 'generate_device_fingerprint') {
-        return { data: `fp:${args.p_ip_address}`, error: null };
-      }
-      return { data: args.p_fingerprint === 'fp:10.0.0.9', error: null };
-    });
+  it('reconhece o navegador quando a impressão digital dele está na lista', () => {
+    const atual = derivarImpressaoDigital();
     const { result } = renderHook(
-      () => useEsteDispositivo('u1', ['10.0.0.9', '10.0.0.9']),
-      {
-        wrapper: envoltorio(),
-      }
+      () =>
+        useEsteDispositivo([
+          { device_fingerprint: 'de-outro-aparelho' },
+          { device_fingerprint: atual },
+        ]),
+      { wrapper: envoltorio() }
     );
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data).toEqual({ reconhecido: true, testados: 2 });
+    expect(result.current).toEqual({ reconhecido: true, testados: 2 });
   });
 
-  it('não reconhece quando nenhuma combinação existe', async () => {
-    mocks.rpc.mockImplementation(async (nome: string) =>
-      nome === 'generate_device_fingerprint'
-        ? { data: 'fp', error: null }
-        : { data: false, error: null }
+  it('não reconhece quando nenhum dispositivo da lista bate', () => {
+    const { result } = renderHook(
+      () => useEsteDispositivo([{ device_fingerprint: 'de-outro-aparelho' }]),
+      { wrapper: envoltorio() }
     );
-    const { result } = renderHook(() => useEsteDispositivo('u1', []), {
-      wrapper: envoltorio(),
-    });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.reconhecido).toBe(false);
+    expect(result.current).toEqual({ reconhecido: false, testados: 1 });
   });
 
-  it('propaga erro da RPC', async () => {
-    mocks.rpc.mockResolvedValue({ data: null, error: new Error('x') });
-    const { result } = renderHook(() => useEsteDispositivo('u1', []), {
+  it('lista ainda não carregada não reconhece e não quebra', () => {
+    const { result } = renderHook(() => useEsteDispositivo(undefined), {
       wrapper: envoltorio(),
     });
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current).toEqual({ reconhecido: false, testados: 0 });
+  });
+
+  it('não chama nenhuma RPC: a comparação é local', () => {
+    mocks.rpc.mockClear();
+    renderHook(() => useEsteDispositivo([{ device_fingerprint: null }]), {
+      wrapper: envoltorio(),
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
