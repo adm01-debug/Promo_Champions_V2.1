@@ -2517,6 +2517,9 @@ export type Database = {
         Row: {
           action_type: string
           ancora: string
+          arquivado_em: string | null
+          arquivado_motivo: string | null
+          arquivado_por: string | null
           cadence_id: string
           created_at: string
           day_number: number
@@ -2538,6 +2541,9 @@ export type Database = {
         Insert: {
           action_type: string
           ancora?: string
+          arquivado_em?: string | null
+          arquivado_motivo?: string | null
+          arquivado_por?: string | null
           cadence_id: string
           created_at?: string
           day_number?: number
@@ -2558,6 +2564,9 @@ export type Database = {
         Update: {
           action_type?: string
           ancora?: string
+          arquivado_em?: string | null
+          arquivado_motivo?: string | null
+          arquivado_por?: string | null
           cadence_id?: string
           created_at?: string
           day_number?: number
@@ -25914,6 +25923,10 @@ export type Database = {
       archive_old_activities: { Args: { p_days_old?: number }; Returns: number }
       arquivar_cadencia: {
         Args: { _cadence_id: string; _motivo?: string }
+        Returns: Json
+      }
+      arquivar_passo_cadencia: {
+        Args: { _motivo?: string; _step_id: string }
         Returns: Json
       }
       assign_cadence_variant: { Args: { _ab_test_id: string }; Returns: string }

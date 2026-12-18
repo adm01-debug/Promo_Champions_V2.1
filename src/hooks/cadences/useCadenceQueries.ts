@@ -121,6 +121,9 @@ export function useCadenceSteps(cadenceId: string | undefined) {
       const { data, error } = await supabase
         .from('cadence_steps')
         .select('*')
+        // Passo arquivado sai da cadência mas fica no banco pelo histórico
+        // das tarefas já geradas (20261230120400 revogou o DELETE).
+        .is('arquivado_em', null)
         .eq('cadence_id', cadenceId!)
         .order('step_order', { ascending: true });
 

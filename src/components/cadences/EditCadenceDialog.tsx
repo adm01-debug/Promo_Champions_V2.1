@@ -20,7 +20,7 @@ import {
   useUpdateCadence,
   useCreateCadenceStep,
   useUpdateCadenceStep,
-  useDeleteCadenceStep,
+  useArchiveCadenceStep,
   useCadenceSteps,
 } from '@/hooks/useCadences';
 import { Cadence, CadenceStep, ActionType } from '@/hooks/cadences/useCadenceQueries';
@@ -94,12 +94,13 @@ export function EditCadenceDialog({
   const updateCadence = useUpdateCadence();
   const createStep = useCreateCadenceStep();
   const updateStep = useUpdateCadenceStep();
-  const deleteStep = useDeleteCadenceStep();
+  const archiveStep = useArchiveCadenceStep();
   const [newSteps, setNewSteps] = useState<NewStepInput[]>([]);
   const [stepErrors, setStepErrors] = useState<Record<number, string[]>>({});
-  const [stepToDelete, setStepToDelete] = useState<{ id: string; title: string } | null>(
-    null
-  );
+  const [stepToArchive, setStepToArchive] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const form = useForm<CadenceFormData>({
     resolver: zodResolver(cadenceSchema),
@@ -295,7 +296,7 @@ export function EditCadenceDialog({
                 key={step.id}
                 step={step}
                 onSave={handleSaveStep}
-                onDelete={() => setStepToDelete({ id: step.id, title: step.title })}
+                onDelete={() => setStepToArchive({ id: step.id, title: step.title })}
                 isSaving={updateStep.isPending}
               />
             ))}
@@ -455,22 +456,22 @@ export function EditCadenceDialog({
       </DialogContent>
 
       <DeleteConfirmDialog
-        open={!!stepToDelete}
-        onOpenChange={open => !open && setStepToDelete(null)}
+        open={!!stepToArchive}
+        onOpenChange={open => !open && setStepToArchive(null)}
         onConfirm={() => {
-          if (!stepToDelete) return;
-          void deleteStep.mutateAsync(
-            { stepId: stepToDelete.id, cadenceId: cadence.id },
-            { onSuccess: () => setStepToDelete(null) }
+          if (!stepToArchive) return;
+          void archiveStep.mutateAsync(
+            { stepId: stepToArchive.id, cadenceId: cadence.id },
+            { onSuccess: () => setStepToArchive(null) }
           );
         }}
-        title="Excluir esta etapa da cadencia?"
+        title="Arquivar esta etapa da cadencia?"
         description={
-          stepToDelete
-            ? `A etapa "${stepToDelete.title}" sai da cadencia. Leads que ja passaram por ela mantem o historico.`
+          stepToArchive
+            ? `A etapa "${stepToArchive.title}" sai da cadencia. Leads que ja passaram por ela mantem o historico.`
             : ''
         }
-        isDeleting={deleteStep.isPending}
+        isDeleting={archiveStep.isPending}
       />
     </Dialog>
   );
