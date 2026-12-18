@@ -68,5 +68,5 @@ $function$;
 COMMENT ON FUNCTION public.soft_delete_record(text, uuid, uuid, text) IS
   'Marca registro como excluído (deleted_at/deleted_by/delete_reason) nas '
   'tabelas da allowlist, com guarda de admin/gestor e actor_mismatch. '
-  '''sales'' entrou em 20270121000000: a 20261221007000 ensinou a Lixeira a '
+  '''sales'' entrou em 20270123000000: a 20261221007000 ensinou a Lixeira a '
   'listar e restaurar venda, mas deixou de fora a RPC que exclui.';
