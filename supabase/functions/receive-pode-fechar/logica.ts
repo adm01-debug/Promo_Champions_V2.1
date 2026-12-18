@@ -107,6 +107,17 @@ export function ehStatusAberto(status: string | null | undefined): boolean {
   return status === "draft" || status === "sent";
 }
 
+/**
+ * Destino do aviso no app. Só existem estas rotas (src/routes/AppRoutes.tsx:332
+ * `/tarefas` e :464 `/orcamentos`); o app é todo em PT-BR e qualquer outro
+ * caminho cai no NotFound (:1303). Orçamentos não tem rota de detalhe por id —
+ * o detalhe abre em diálogo —, então o id vai como parâmetro de busca e a
+ * página o usa para abrir o QuoteDetailDialog direto naquele orçamento.
+ */
+export function rotaDoAviso(orcamentoId: string | null | undefined): string {
+  return orcamentoId ? `/orcamentos?orcamento=${encodeURIComponent(orcamentoId)}` : "/tarefas";
+}
+
 export interface OrcamentoCandidato {
   id: string;
   status: string | null;
