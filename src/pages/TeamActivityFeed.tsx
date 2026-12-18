@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { QueryErrorState } from '@/components/QueryErrorState';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,7 +38,14 @@ const outcomeLabels: Record<string, string> = {
 
 const TeamActivityFeed = () => {
   const queryClient = useQueryClient();
-  const { data: activities, isLoading } = useQuery({
+  const {
+    data: activities,
+    isLoading,
+    isError,
+    error,
+    fetchStatus,
+    refetch,
+  } = useQuery({
     queryKey: ['team-activity-feed'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -53,6 +61,18 @@ const TeamActivityFeed = () => {
     },
     staleTime: 30_000,
   });
+
+  /**
+   * Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o gestor que
+   * perde acesso por RLS, ou que esta offline, conclui que a equipe nao
+   * trabalhou — decisao de negocio errada a partir de uma falha tecnica.
+   *
+   * `fetchStatus === 'paused'` cobre o segundo caminho: com networkMode
+   * 'offlineFirst' (src/App.tsx) e sem internet a tentativa nem chega a marcar
+   * `isError` — fica `isLoading` false, `isError` false e `data` undefined.
+   * Mesmo par de testes de src/pages/Index.tsx.
+   */
+  const feedIndisponivel = isError || (fetchStatus === 'paused' && !activities);
 
   // Real-time subscription
   useEffect(() => {
@@ -96,6 +116,15 @@ const TeamActivityFeed = () => {
                 <Skeleton key={i} className="h-16 rounded-xl" />
               ))}
             </div>
+          ) : feedIndisponivel ? (
+            <Card className="glass border-border/40">
+              <QueryErrorState
+                error={error}
+                variant="full"
+                message="Não foi possível carregar o feed da equipe. Isso não quer dizer que ninguém registrou atividade."
+                onRetry={() => void refetch()}
+              />
+            </Card>
           ) : !activities?.length ? (
             <Card className="p-8 text-center glass border-border/40">
               <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
