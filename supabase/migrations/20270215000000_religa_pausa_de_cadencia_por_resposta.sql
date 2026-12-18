@@ -40,6 +40,6 @@ COMMENT ON FUNCTION public.auto_pause_cadence_on_response() IS
   'Regra viva de parada por resposta: pausa a inscricao e descarta as tarefas pendentes SO quando cadences.stop_on_reply e true. Ligada em trg_auto_pause_cadence_on_response (public.channel_interactions).';
 
 COMMENT ON FUNCTION private.auto_pause_cadence_on_response() IS
-  'Versao anterior, sem gatilho: pausava a cadencia em toda resposta, ignorando cadences.stop_on_reply. Superada por public.auto_pause_cadence_on_response desde 20270121000000. Mantida sem DROP por ser DDL de remocao (AGENTS 5.8).';
+  'Versao anterior, sem gatilho: pausava a cadencia em toda resposta, ignorando cadences.stop_on_reply. Superada por public.auto_pause_cadence_on_response desde 20270215000000. Mantida sem DROP por ser DDL de remocao (AGENTS 5.8).';
 
 COMMIT;

@@ -4,7 +4,7 @@
 -- 20261230120400_cadencias_motor_regras_e_exclusao.sql:153-155 justamente para
 -- parar de pausar cadencia cujo stop_on_reply e false, mas o gatilho continuou
 -- apontando para private.auto_pause_cadence_on_response(), que pausa sempre.
--- 20270121000000 religa o gatilho na versao public.
+-- 20270215000000 religa o gatilho na versao public.
 --
 -- O que este arquivo prova:
 --   (1) catalogo -- existe exatamente um trigger de resposta em
