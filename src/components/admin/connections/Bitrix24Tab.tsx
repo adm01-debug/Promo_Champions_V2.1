@@ -69,7 +69,7 @@ export function Bitrix24Tab() {
             <>
               <Button
                 variant="outline"
-                onClick={() => b.sync('incremental')}
+                onClick={() => b.sync('sync-all')}
                 disabled={b.isSyncing}
                 className="gap-2"
                 aria-label="Sincronizar dados com o Bitrix24"
