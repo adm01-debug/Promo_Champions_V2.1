@@ -20925,7 +20925,9 @@ BEGIN
       current_setting('request.jwt.claims', true)::jsonb ->> 'email',
       ''
     )));
-    IF v_jwt_email = '' OR v_jwt_email <> v_email THEN
+    -- Sem claim "email" (JWT da chave publicavel) a chamada segue: e o
+    -- visitante da tela de login. Com claim, so pode consultar o proprio.
+    IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN
       RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
     END IF;
   END IF;
@@ -37698,7 +37700,7 @@ COMMENT ON FUNCTION public.fn_slo_burn_rate(_window interval) IS 'Taxa de falha 
 COMMENT ON FUNCTION public.get_dashboard_kpis(start_date date, end_date date) IS 'KPIs do dashboard. SECURITY INVOKER: respeita RLS de sales/daily_metrics. Admins/managers veem o agregado global; vendedores veem apenas seus proprios dados. Venda ganha e definida por deal_status = ''completed'' (cobre completed/won/closed). newClients/conversionRate ficam 0 para roles sem acesso a daily_metrics (esperado).';
 COMMENT ON FUNCTION public.get_deleted_records(p_table_name text, p_limit integer) IS 'Lista registros deletados (soft delete)';
 COMMENT ON FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer) IS 'Media por empresa das 4 metricas de benchmark no periodo, calculada de quotes/quote_items/orders/nps_surveys. Chamar com ARRAY[cliente] da o valor do proprio cliente; com os clientes do ramo, a media do setor. Metrica sem dado na janela nao e devolvida (nunca devolve constante). SECURITY DEFINER: agrega varias empresas e devolve apenas media, nunca linha.';
-COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Resumo pré-login por par e-mail/IP, com contenção agregada de 1 minuto: somente contagem e timestamps; não expõe linhas.';
+COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim "email" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa e fica sujeito ao teto de 20 consultas/minuto/IP a e-mails diferentes.';
 COMMENT ON FUNCTION public.get_salesperson_activity_report(p_start timestamp with time zone, p_end timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: contagens de atividades por vendedor/tipo no periodo, agregadas no banco. Substitui o select(*) paginado em 1000 do PostgREST.';
 COMMENT ON FUNCTION public.handle_stock_management() IS 'Complemento de manage_stock_on_sale(): estorna ao cancelar e libera stock_reduced (D004).';
 COMMENT ON FUNCTION public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid) IS 'Remove registro permanentemente (apenas admin, apenas se já soft deleted)';
