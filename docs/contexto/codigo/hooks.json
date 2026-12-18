@@ -4342,7 +4342,7 @@
     "useAnalyzeAtRiskDeal",
     "useAtRiskDeals"
    ],
-   "linhas": 198,
+   "linhas": 200,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "activities",
@@ -5476,7 +5476,7 @@
     "useFollowUpLeads",
     "useFollowUpSettings"
    ],
-   "linhas": 149,
+   "linhas": 152,
    "dominio": "hooks/follow-up",
    "tabelas": [
     "activities",
@@ -8912,10 +8912,10 @@
    "linhas": 250,
    "dominio": "hooks/sales",
    "tabelas": [
-    "activities",
     "salespeople"
    ],
    "rpcs": [
+    "bi_atividades_por_dia",
     "fn_activity_counts_by_salesperson"
    ],
    "edges": [],
@@ -10764,7 +10764,7 @@
     "useDealProbabilities",
     "useDealProbability"
    ],
-   "linhas": 152,
+   "linhas": 156,
    "dominio": "hooks",
    "tabelas": [
     "activities",
@@ -11281,7 +11281,7 @@
    "hooks_exportados": [
     "useInactiveDeals"
    ],
-   "linhas": 237,
+   "linhas": 268,
    "dominio": "hooks",
    "tabelas": [
     "activities",
@@ -11441,7 +11441,7 @@
     "useRoutingHistory",
     "useSalespersonPerformance"
    ],
-   "linhas": 212,
+   "linhas": 213,
    "dominio": "hooks",
    "tabelas": [
     "client_portfolio",
@@ -12516,7 +12516,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 510,
+   "linhas": 513,
    "dominio": "hooks",
    "tabelas": [
     "quotes",
@@ -12660,7 +12660,7 @@
    "hooks_exportados": [
     "useReducedMotion"
    ],
-   "linhas": 19,
+   "linhas": 27,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12670,8 +12670,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 9,
    "usado_por_arquivos": [
+    "src/components/auth/AuthBackground.tsx",
+    "src/components/auth/AuthBrandPanel.tsx",
     "src/components/auth/AuthFormCard.tsx",
     "src/components/race/BroadcastOverlay.tsx",
     "src/components/race/DailyBriefingModal.tsx",
@@ -13690,7 +13692,7 @@
    "hooks_exportados": [
     "useVendasMacro"
    ],
-   "linhas": 159,
+   "linhas": 160,
    "dominio": "hooks",
    "tabelas": [
     "sales",
@@ -13870,7 +13872,7 @@
    "hooks_exportados": [
     "useWeightedForecast"
    ],
-   "linhas": 212,
+   "linhas": 214,
    "dominio": "hooks",
    "tabelas": [
     "deal_stage_history",

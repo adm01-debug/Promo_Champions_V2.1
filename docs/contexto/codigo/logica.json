@@ -1372,7 +1372,7 @@
     "generateCurrentMonthReport"
    ],
    "export_default": null,
-   "linhas": 112,
+   "linhas": 113,
    "tabelas": [
     "daily_metrics",
     "sales",
@@ -3866,7 +3866,7 @@
     "pages",
     "pages/admin"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {

@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1797ed3a23d938a733f518d2dacbbdb1116618f4",
+  "commit": "da1fda3aae863ca086ca19be0aaa304778af11a5",
   "branch": "main",
-  "data_commit": "2026-12-18T02:08:20-03:00",
+  "data_commit": "2026-12-18T03:05:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "da1fda3",
+    "data": "2026-12-18",
+    "assunto": "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)"
+   },
+   {
+    "sha": "74f7ed7",
+    "data": "2026-12-18",
+    "assunto": "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)"
+   },
+   {
+    "sha": "eee66b0",
+    "data": "2026-12-18",
+    "assunto": "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)"
+   },
+   {
+    "sha": "edeaf68",
+    "data": "2026-12-18",
+    "assunto": "fix: normaliza vocabulário de sales.status em 14 filtros do front (#1598)"
+   },
+   {
+    "sha": "757b5dd",
+    "data": "2026-12-18",
+    "assunto": "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)"
+   },
    {
     "sha": "1797ed3",
     "data": "2026-12-18",
@@ -106,62 +131,37 @@
     "sha": "3582ae8",
     "data": "2026-12-16",
     "assunto": "fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)"
-   },
-   {
-    "sha": "1ea0abe",
-    "data": "2026-12-16",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)"
-   },
-   {
-    "sha": "be7e561",
-    "data": "2026-12-16",
-    "assunto": "fix(db): fecha a consulta anônima do lockout de login (#1559)"
-   },
-   {
-    "sha": "050c36c",
-    "data": "2026-12-16",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)"
-   },
-   {
-    "sha": "5b31b45",
-    "data": "2026-12-16",
-    "assunto": "[DDL] fix(db): envio de orçamento volta a funcionar sem cadência escolhida (#1550)"
-   },
-   {
-    "sha": "d7e6520",
-    "data": "2026-12-16",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)"
    }
   ],
-  "arquivos_mudados_7d": 694,
+  "arquivos_mudados_7d": 727,
   "pastas_mais_mudadas_30d": [
    {
-    "pasta": "src/components/race",
-    "mudancas": 119
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 120
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/components/race",
     "mudancas": 118
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 114
-   },
-   {
-    "pasta": "src/components/analytics",
-    "mudancas": 86
+    "mudancas": 116
    },
    {
     "pasta": "src/components/conversational",
     "mudancas": 86
    },
    {
+    "pasta": "src/components/analytics",
+    "mudancas": 85
+   },
+   {
     "pasta": "src/components/competitive",
-    "mudancas": 67
+    "mudancas": 71
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 48
+    "mudancas": 50
    },
    {
     "pasta": "src/pages/admin",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 41
+    "mudancas": 40
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 34
+    "mudancas": 33
    },
    {
     "arquivo": "supabase/schema.sql",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 11
+    "mudancas": 13
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -246,10 +246,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 7
-   },
-   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 7
    },
@@ -266,7 +262,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/check-migrations.mjs",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 6
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 5
-   },
-   {
-    "arquivo": ".github/workflows/graphify.yml",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 12
+    "commits": 11
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4792,
-  "arquivos_codigo": 3405,
-  "linhas_codigo": 556907,
+  "arquivos_total": 4794,
+  "arquivos_codigo": 3407,
+  "linhas_codigo": 557578,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 446,
   "migrations": 923,
   "cron_jobs": 71,
-  "testes": 669,
+  "testes": 671,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1542,
-   "linhas": 233428
+   "arquivos": 1544,
+   "linhas": 233805
   },
   "src/config": {
    "arquivos": 7,
@@ -656,7 +656,7 @@
   },
   "src/constants": {
    "arquivos": 1,
-   "linhas": 140
+   "linhas": 154
   },
   "src/contexts": {
    "arquivos": 10,
@@ -664,7 +664,7 @@
   },
   "src/hooks": {
    "arquivos": 752,
-   "linhas": 89229
+   "linhas": 89350
   },
   "src/integrations": {
    "arquivos": 5,
@@ -672,7 +672,7 @@
   },
   "src/lib": {
    "arquivos": 160,
-   "linhas": 17167
+   "linhas": 17168
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -704,7 +704,7 @@
   },
   "supabase/functions": {
    "arquivos": 449,
-   "linhas": 84844
+   "linhas": 85002
   },
   "tailwind.config.ts": {
    "arquivos": 1,

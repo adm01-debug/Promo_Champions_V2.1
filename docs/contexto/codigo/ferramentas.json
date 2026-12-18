@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3307)",
+   "TypeScript (3309)",
    "SQL (966)",
    "Markdown (285)",
    "JavaScript (94)",
@@ -1534,7 +1534,7 @@
   {
    "arquivo": "docs/accessibility-checklist.md",
    "titulo": "♿ Accessibility Checklist — Promo Champions v2",
-   "linhas": 55
+   "linhas": 100
   },
   {
    "arquivo": "docs/auditoria_enterprise_v5.md",

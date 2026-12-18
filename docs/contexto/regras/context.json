@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1797ed3a23d938a733f518d2dacbbdb1116618f4",
+  "sha": "da1fda3aae863ca086ca19be0aaa304778af11a5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 05:51 UTC",
-  "files_total": 4797,
-  "code_files": 4371,
-  "code_lines": 620232
+  "generated_at": "2026-12-18 07:03 UTC",
+  "files_total": 4799,
+  "code_files": 4373,
+  "code_lines": 620903
  },
  "version": "1.3.2",
- "facts_hash": "9e228cb0bfaebad3",
+ "facts_hash": "6e02fedc0be8a4bf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,7 +447,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1739,
+   ".tsx": 1741,
    ".ts": 1567,
    ".sql": 966,
    ".mjs": 88,
@@ -110595,11 +110595,11 @@
     "file": "src/pages/RelatorioAtividades.tsx",
     "component": "RelatorioAtividades",
     "tables_transitive": [
-     "activities",
      "salespeople"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "bi_atividades_por_dia",
      "fn_activity_counts_by_salesperson"
     ],
     "deps_count": 28
@@ -112709,7 +112709,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 62
+    "deps_count": 63
    },
    {
     "path": "/perfil-gamer",
@@ -120120,7 +120120,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1542,
+  "components_count": 1544,
   "hooks": [
    {
     "name": "useContacts",
@@ -125124,8 +125124,8 @@
   },
   {
    "module": "src/components",
-   "files": 1542,
-   "lines": 233427,
+   "files": 1544,
+   "lines": 233804,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125369,10 +125369,10 @@
     "src/components/admin/commercial/CommercialDiffViewer.tsx",
     "src/components/admin/connections/AutoTestIntervalCard.tsx",
     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
+    "src/components/admin/connections/Bitrix24Tab.test.tsx",
     "src/components/admin/connections/Bitrix24Tab.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-    "src/components/admin/connections/CredentialsSourceContext.ts"
+    "src/components/admin/connections/ConnectionsOverviewTable.tsx"
    ]
   },
   {
@@ -125410,7 +125410,7 @@
   {
    "module": "src/constants",
    "files": 1,
-   "lines": 140,
+   "lines": 154,
    "tables": [],
    "exports": [
     "index.ts: CACHE_TIMES, PAGINATION, DEAL_STATUS, SaleStatus, SALE_STATUS_LABELS, WON_SALE_STATUSES"
@@ -125470,7 +125470,7 @@
   {
    "module": "src/hooks",
    "files": 752,
-   "lines": 89229,
+   "lines": 89350,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126027,7 +126027,7 @@
   {
    "module": "src/lib",
    "files": 160,
-   "lines": 17167,
+   "lines": 17168,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126642,7 +126642,7 @@
   {
    "module": "supabase/functions",
    "files": 449,
-   "lines": 84844,
+   "lines": 85002,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -126888,7 +126888,7 @@
     "resend-unavailable-alert.ts: COOLDOWN_MS, deveAlertar, recordEdgeCallFailure, recordResendUnavailable",
     "retry-policy.ts: MAX_RETRIES, isPermanentError, backoffMs, RetryableDraft, RetryDecision, decideRetry",
     "retry.ts: RetryConfig, RetryError, withRetry",
-    "sale-statuses.ts: WON_SALE_STATUSES, LOST_SALE_STATUSES, OPEN_SALE_STATUSES, isWonSaleStatus, isLostSaleStatus, isOpenSaleStatus",
+    "sale-statuses.ts: WON_SALE_STATUSES, LOST_SALE_STATUSES, OPEN_SALE_STATUSES, OPEN_SALE_STATUSES_QUERY, DECIDED_SALE_STATUSES, isWonSaleStatus",
     "secret-refs.ts: resolveSecretRefs, resolveChannelCredentials",
     "security-headers.ts: htmlSecurityHeaders",
     "semantic-content.ts: SemanticEntityType, SEMANTIC_TABLE_BY_TYPE, buildSemanticContent, sha256HexText",
@@ -127483,7 +127483,6 @@
      "src/hooks/dashboard/useROIDashboard.ts",
      "src/hooks/deal-intelligence/useAtRiskDeals.ts",
      "src/hooks/follow-up/useFollowUpData.ts",
-     "src/hooks/sales/useSalespersonActivityReport.ts",
      "src/hooks/sales/useSalespersonCoaching.ts",
      "src/hooks/useCompetencyData.ts",
      "src/hooks/useDealProbability.ts",
@@ -127893,6 +127892,7 @@
     "ref": [
      "src/hooks/cadences/useCadenceQueries.ts",
      "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
+     "supabase/functions/_shared/sale_status_won_lint_test.ts",
      "supabase/functions/process-cadence-tasks/index.ts"
     ],
     "insert": [
@@ -128251,6 +128251,9 @@
     ],
     "update": [
      "src/hooks/crm/useClientPortfolio.ts"
+    ],
+    "ref": [
+     "supabase/functions/_shared/sale_status_won_lint_test.ts"
     ]
    },
    "client_renewals": {
@@ -136057,6 +136060,9 @@
    "award_sale_xp": [
     "src/hooks/salesRealtimeUtils.ts"
    ],
+   "bi_atividades_por_dia": [
+    "src/hooks/sales/useSalespersonActivityReport.ts"
+   ],
    "bi_benchmark_do_ramo": [
     "src/hooks/bi/useClientVsIndustry.ts"
    ],
@@ -139279,6 +139285,16 @@
     "values": "'lead', 'prospecting', 'qualified', 'proposal', 'negotiation', 'pending',"
    },
    {
+    "file": "src/constants/index.ts",
+    "name": "OPEN_SALE_STATUSES_QUERY",
+    "values": "...OPEN_SALE_STATUSES, 'open'"
+   },
+   {
+    "file": "src/constants/index.ts",
+    "name": "PROSPECT_SALE_STATUSES",
+    "values": "'lead', 'pending', 'qualified', 'prospecting',"
+   },
+   {
     "file": "src/hooks/circuitBreakerUtils.ts",
     "name": "CircuitState",
     "values": "CLOSED | OPEN | HALF_OPEN"
@@ -140242,6 +140258,16 @@
     "file": "supabase/functions/_shared/sale-statuses.ts",
     "name": "OPEN_SALE_STATUSES",
     "values": "\"lead\", \"prospecting\", \"qualified\", \"proposal\", \"negotiation\", \"pending\","
+   },
+   {
+    "file": "supabase/functions/_shared/sale-statuses.ts",
+    "name": "OPEN_SALE_STATUSES_QUERY",
+    "values": "...OPEN_SALE_STATUSES, \"open\","
+   },
+   {
+    "file": "supabase/functions/_shared/sale-statuses.ts",
+    "name": "DECIDED_SALE_STATUSES",
+    "values": "...WON_SALE_STATUSES, ...LOST_SALE_STATUSES,"
    },
    {
     "file": "supabase/functions/_shared/semantic-content.ts",
@@ -146309,6 +146335,18 @@
     "text": "- `clearDraft()` deve ser chamado após submit bem-sucedido."
    },
    {
+    "file": "src/hooks/useInactiveDeals.ts",
+    "text": "Estágios de prospecção que existiam na coluna mas não tinham regra:"
+   },
+   {
+    "file": "src/hooks/useInactiveDeals.ts",
+    "text": "Allowlist no lugar do NOT IN (\"closed\"): os estágios que têm regra de"
+   },
+   {
+    "file": "src/hooks/useInactiveDeals.ts",
+    "text": "'archived' e qualquer status novo da coluna sem regra, e não trazia"
+   },
+   {
     "file": "src/hooks/useInventory.ts",
     "text": "SEM .limit deliberadamente: Estoque.tsx calcula criticalCount/lowCount/"
    },
@@ -146819,6 +146857,14 @@
    {
     "file": "src/hooks/sales/useSalespeople.ts",
     "text": "Etapa 042 (A-122): a comissao da lista passa a usar a mesma regra que o"
+   },
+   {
+    "file": "src/hooks/sales/useSalespersonActivityReport.ts",
+    "text": "aviso. `bi_atividades_por_dia` devolve no maximo uma linha por dia"
+   },
+   {
+    "file": "src/hooks/sales/useSalespersonActivityReport.ts",
+    "text": "negocio que `getLocalISODate` usa para montar o eixo abaixo."
    },
    {
     "file": "src/hooks/sales/useUpdateOwnSale.ts",
@@ -147697,6 +147743,22 @@
     "text": "* Regra: **todo array literal que contiver 'won' deve conter também"
    },
    {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "text": "Regra 1 — array literal com 'won' sem 'closed'."
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "text": "Regra 2 — igualdade simples, em uma linha e quebrada pelo formatador."
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "text": "Regra 3 — exclusão de decididas esquecendo 'won' e 'closed'."
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "text": "'closed' e deixa negócio ganho pelo Bitrix24 passar como pipeline aberto."
+   },
+   {
     "file": "supabase/functions/_shared/security-headers.ts",
     "text": "'unsafe-inline' apenas para style (as páginas usam <style>/style=)."
    },
@@ -147846,6 +147908,10 @@
    },
    {
     "file": "supabase/functions/auto-enroll-cadence/index.ts",
+    "text": "Faltavam \"won\" e \"closed\": negocio ganho pelo sync Bitrix24"
+   },
+   {
+    "file": "supabase/functions/auto-enroll-cadence/index.ts",
     "text": "Phase 1: run all rule-match RPCs in parallel (was sequential per saleId)"
    },
    {
@@ -147935,6 +148001,10 @@
    {
     "file": "supabase/functions/coaching-session-prep/index.ts",
     "text": "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
+   },
+   {
+    "file": "supabase/functions/coaching-session-prep/index.ts",
+    "text": "nao excluia nada e o prep listava negocio ja ganho ou perdido."
    },
    {
     "file": "supabase/functions/conversational-intelligence/index.ts",
@@ -173808,12 +173878,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/competitive/EnhancedTVMode.tsx",
-    "field": "status",
-    "value": "won",
-    "kind": "filtra"
-   },
-   {
     "file": "src/components/competitive/HeadToHead.tsx",
     "field": "status",
     "value": "active",
@@ -173908,12 +173972,6 @@
     "field": "status",
     "value": "won",
     "kind": "compara"
-   },
-   {
-    "file": "src/components/competitive/TerritoryWars.tsx",
-    "field": "status",
-    "value": "won",
-    "kind": "filtra"
    },
    {
     "file": "src/components/competitive/TournamentBrackets.tsx",
@@ -174564,12 +174622,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/dashboard/widgets/TopDealsWidget.tsx",
-    "field": "status",
-    "value": "lead",
-    "kind": "filtra"
-   },
-   {
     "file": "src/components/deal-intelligence/RiskAssessmentPanel.tsx",
     "field": "status",
     "value": "risk",
@@ -174934,12 +174986,6 @@
     "field": "type",
     "value": "info",
     "kind": "compara"
-   },
-   {
-    "file": "src/components/lead-routing/CapacityDashboard.tsx",
-    "field": "status",
-    "value": "lead",
-    "kind": "filtra"
    },
    {
     "file": "src/components/lead-scoring/LeadScoringDashboard.tsx",
@@ -176409,12 +176455,6 @@
     "file": "src/components/sdr/RecentProspects.tsx",
     "field": "status",
     "value": "lead",
-    "kind": "filtra"
-   },
-   {
-    "file": "src/components/sdr/RecentProspects.tsx",
-    "field": "status",
-    "value": "lead",
     "kind": "compara"
    },
    {
@@ -177258,12 +177298,6 @@
     "kind": "escreve"
    },
    {
-    "file": "src/hooks/useDealProbability.ts",
-    "field": "status",
-    "value": "pending",
-    "kind": "filtra"
-   },
-   {
     "file": "src/hooks/useDealSLAs.ts",
     "field": "stage",
     "value": "lead",
@@ -177440,6 +177474,18 @@
    {
     "file": "src/hooks/useInactiveDeals.ts",
     "field": "stage",
+    "value": "prospecting",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useInactiveDeals.ts",
+    "field": "stage",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useInactiveDeals.ts",
+    "field": "stage",
     "value": "qualified",
     "kind": "escreve"
    },
@@ -177477,12 +177523,6 @@
     "file": "src/hooks/useLeadRouting.ts",
     "field": "role",
     "value": "closer",
-    "kind": "filtra"
-   },
-   {
-    "file": "src/hooks/useLeadRouting.ts",
-    "field": "status",
-    "value": "won",
     "kind": "filtra"
    },
    {
@@ -177768,12 +177808,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/hooks/useQuotes.ts",
-    "field": "status",
-    "value": "lead",
-    "kind": "filtra"
-   },
-   {
     "file": "src/hooks/useSDRActivityTrend.ts",
     "field": "role",
     "value": "sdr",
@@ -177892,12 +177926,6 @@
     "field": "status",
     "value": "processing",
     "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useWeightedForecast.ts",
-    "field": "status",
-    "value": "pending",
-    "kind": "filtra"
    },
    {
     "file": "src/hooks/useWhatsApp.ts",
@@ -178788,12 +178816,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/hooks/follow-up/useFollowUpData.ts",
-    "field": "status",
-    "value": "lead",
-    "kind": "filtra"
-   },
-   {
     "file": "src/hooks/gamification/apostasHelpers.ts",
     "field": "status",
     "value": "active",
@@ -179524,12 +179546,6 @@
     "field": "status",
     "value": "paid",
     "kind": "compara"
-   },
-   {
-    "file": "src/lib/generateMonthlyReport.ts",
-    "field": "status",
-    "value": "pending",
-    "kind": "filtra"
    },
    {
     "file": "src/lib/swUpdater.ts",
@@ -181338,6 +181354,54 @@
     "kind": "filtra"
    },
    {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "completed",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "completed",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "active",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "filtra"
+   },
+   {
     "file": "supabase/functions/_shared/semantic-content.ts",
     "field": "type",
     "value": "client",
@@ -181720,12 +181784,6 @@
     "field": "role",
     "value": "user",
     "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/ai-copilot/index.ts",
-    "field": "status",
-    "value": "open",
-    "kind": "filtra"
    },
    {
     "file": "supabase/functions/ai-email-composer/index.ts",
@@ -182216,12 +182274,6 @@
    {
     "file": "supabase/functions/auto-reassign-inactive/index.ts",
     "field": "status",
-    "value": "completed",
-    "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/auto-reassign-inactive/index.ts",
-    "field": "status",
     "value": "active",
     "kind": "filtra"
    },
@@ -182458,18 +182510,6 @@
     "field": "status",
     "value": "sent",
     "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/coaching-intelligence/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/coaching-intelligence/index.ts",
-    "field": "status",
-    "value": "lost",
-    "kind": "compara"
    },
    {
     "file": "supabase/functions/coaching-session-prep/index.ts",
@@ -184410,18 +184450,6 @@
     "kind": "filtra"
    },
    {
-    "file": "supabase/functions/nlq-query/queryResolvers.ts",
-    "field": "status",
-    "value": "lost",
-    "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/nlq-query/queryResolvers.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "filtra"
-   },
-   {
     "file": "supabase/functions/onboarding-launcher/index.ts",
     "field": "status",
     "value": "in_progress",
@@ -184476,19 +184504,13 @@
     "kind": "filtra"
    },
    {
-    "file": "supabase/functions/pipeline-pulse-aggregator/index.ts",
-    "field": "status",
-    "value": "lead",
-    "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/pipeline-pulse-aggregator/index.ts",
+    "file": "supabase/functions/pipeline-pulse-aggregator/contract_test.ts",
     "field": "status",
     "value": "won",
     "kind": "filtra"
    },
    {
-    "file": "supabase/functions/pipeline-pulse-aggregator/index.ts",
+    "file": "supabase/functions/pipeline-pulse-aggregator/contract_test.ts",
     "field": "status",
     "value": "lost",
     "kind": "filtra"
@@ -184732,30 +184754,6 @@
     "field": "role",
     "value": "user",
     "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/pricing-intelligence/index.ts",
-    "field": "status",
-    "value": "won",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/pricing-intelligence/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/pricing-intelligence/index.ts",
-    "field": "status",
-    "value": "Fechado",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/pricing-intelligence/index.ts",
-    "field": "status",
-    "value": "lost",
-    "kind": "compara"
    },
    {
     "file": "supabase/functions/process-cadence-tasks/index.ts",
@@ -185110,12 +185108,6 @@
     "field": "type",
     "value": "json_object",
     "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/qbr-generator/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
    },
    {
     "file": "supabase/functions/qbr-scheduler/index.ts",
@@ -185629,24 +185621,6 @@
    },
    {
     "file": "supabase/functions/sales-assistant-chat/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/sales-assistant-chat/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/sales-assistant-chat/index.ts",
-    "field": "status",
-    "value": "cancelled",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/sales-assistant-chat/index.ts",
     "field": "role",
     "value": "sdr",
     "kind": "compara"
@@ -186111,12 +186085,6 @@
     "file": "supabase/functions/sequence-runner/index.ts",
     "field": "status",
     "value": "active",
-    "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/snapshot-forecast/index.ts",
-    "field": "status",
-    "value": "pending",
     "kind": "filtra"
    },
    {
@@ -191001,11 +190969,11 @@
    },
    {
     "file": "src/components/auth/AuthBrandPanel.tsx",
-    "line": "transition={{ delay: 0.5 + i * 0.1 }}"
+    "line": "reducedMotion ? { duration: 0 } : { delay: 0.8 + i * 0.1, type: 'spring' }"
    },
    {
     "file": "src/components/auth/AuthBrandPanel.tsx",
-    "line": "transition={{ delay: 0.8 + i * 0.1, type: 'spring' }}"
+    "line": "transition={reducedMotion ? { duration: 0 } : { delay: 0.5 + i * 0.1 }}"
    },
    {
     "file": "src/components/bi/BIClientList.tsx",
@@ -193454,6 +193422,26 @@
     "name": "fala a lingua do dono, nao o status do banco"
    },
    {
+    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+    "name": "Bitrix24Tab — ações que só existiam na página órfã"
+   },
+   {
+    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+    "name": "o botão "
+   },
+   {
+    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+    "name": "não oferece sincronização sem conexão"
+   },
+   {
+    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+    "name": "mostra o histórico de sincronizações, não só a contagem"
+   },
+   {
+    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+    "name": "expõe o mapeamento de estágios do Bitrix para o pipeline"
+   },
+   {
     "file": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
     "name": "ConnectionsOverviewTable (confirmação de remoção)"
    },
@@ -194114,6 +194102,26 @@
     "name": "cancelar mantem a pergunta no historico"
    },
    {
+    "file": "src/components/auth/reducedMotionAuth.test.tsx",
+    "name": "prefers-reduced-motion na tela de login"
+   },
+   {
+    "file": "src/components/auth/reducedMotionAuth.test.tsx",
+    "name": "AuthBackground não pede animação infinita quando o usuário pediu menos movimento"
+   },
+   {
+    "file": "src/components/auth/reducedMotionAuth.test.tsx",
+    "name": "AuthBackground mantém as 31 animações infinitas no modo normal"
+   },
+   {
+    "file": "src/components/auth/reducedMotionAuth.test.tsx",
+    "name": "AuthBrandPanel não pede glow infinito nem entrada deslizante com movimento reduzido"
+   },
+   {
+    "file": "src/components/auth/reducedMotionAuth.test.tsx",
+    "name": "AuthBrandPanel mantém glow e entradas no modo normal"
+   },
+   {
     "file": "src/components/cadences/CadenceAbAssignmentsPanel.test.tsx",
     "name": "CadenceAbAssignmentsPanel"
    },
@@ -194382,6 +194390,10 @@
     "name": "sem erro mostra a tela de ranking normalmente"
    },
    {
+    "file": "src/components/competitive/EnhancedTVMode.test.tsx",
+    "name": "o mural de vendas aceita as três grafias de venda ganha"
+   },
+   {
     "file": "src/components/competitive/FeatureComparison.test.tsx",
     "name": "FeatureComparison (Market Intel)"
    },
@@ -194580,6 +194592,10 @@
    {
     "file": "src/components/competitive/TerritoryWars.test.tsx",
     "name": "TerritoryWars"
+   },
+   {
+    "file": "src/components/competitive/TerritoryWars.test.tsx",
+    "name": "conta como território as três grafias de venda ganha"
    },
    {
     "file": "src/components/competitive/TerritoryWars.test.tsx",
@@ -201800,6 +201816,22 @@
    {
     "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
     "name": "soma o time inteiro, não só o topo"
+   },
+   {
+    "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+    "name": "useActivityTrend — contagem diária no banco (etapa 162)"
+   },
+   {
+    "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+    "name": "agrega pela RPC diária e não pede activities linha a linha"
+   },
+   {
+    "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+    "name": "mantém no eixo os dias sem atividade"
+   },
+   {
+    "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+    "name": "filtra por vendedor quando um é informado"
    },
    {
     "file": "src/hooks/sales/useSalespersonCoaching.test.tsx",
@@ -240143,19 +240175,15 @@
       "filtra:src/hooks/admin/useAdminStats.ts",
       "filtra:src/hooks/cadences/useCadenceQueries.ts",
       "filtra:src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
-      "filtra:src/hooks/useDealProbability.ts",
       "filtra:src/hooks/useUnreadNotificationsCount.ts",
-      "filtra:src/hooks/useWeightedForecast.ts",
       "filtra:src/hooks/win-loss/useDeadLetterErrorGroups.ts",
-      "filtra:src/lib/generateMonthlyReport.ts",
       "filtra:supabase/functions/calculate-deal-health/index.ts",
       "filtra:supabase/functions/detect-client-churn-alerts/index.ts",
       "filtra:supabase/functions/dialer-queue-builder/index.ts",
       "filtra:supabase/functions/extract-coaching-actions/index.ts",
       "filtra:supabase/functions/personal-assistant-stream/index.ts",
       "filtra:supabase/functions/process-cadence-tasks/index.ts",
-      "filtra:supabase/functions/sales-dispatch/index.ts",
-      "filtra:supabase/functions/snapshot-forecast/index.ts"
+      "filtra:supabase/functions/sales-dispatch/index.ts"
      ],
      "succeeded": [
       "compara:src/components/admin/connections/CronJobsPanel.tsx",
@@ -240243,6 +240271,7 @@
       "filtra:src/hooks/sales/useSalesBattles.ts",
       "filtra:src/hooks/useCompetitiveSeasons.ts",
       "filtra:src/hooks/useLeadRouting.ts",
+      "filtra:supabase/functions/_shared/sale_status_won_lint_test.ts",
       "filtra:supabase/functions/auto-reassign-inactive/index.ts",
       "filtra:supabase/functions/demand-forecast/index.ts",
       "filtra:supabase/functions/next-best-action/index.ts",
@@ -240306,13 +240335,9 @@
       "compara:src/pages/Agenda.tsx",
       "compara:src/pages/OnboardingTracking.tsx",
       "compara:supabase/functions/automation-suggestions/index.ts",
-      "compara:supabase/functions/coaching-intelligence/index.ts",
       "compara:supabase/functions/customer-success-360/index.ts",
       "compara:supabase/functions/predict-deal-velocity/index.ts",
-      "compara:supabase/functions/pricing-intelligence/index.ts",
       "compara:supabase/functions/process-cadence-tasks/index.ts",
-      "compara:supabase/functions/qbr-generator/index.ts",
-      "compara:supabase/functions/sales-assistant-chat/index.ts",
       "compara:supabase/functions/twilio-call-status/index.ts",
       "compara:supabase/migrations/20260416170135_cc109372-7eb4-4589-89a9-d89b0f3b3c00.sql",
       "compara:supabase/migrations/20260509154326_23f5e628-df2b-4ed2-a657-6c547412df4d.sql",
@@ -240349,7 +240374,7 @@
       "filtra:src/hooks/tasks/useTaskQueries.ts",
       "filtra:src/hooks/useDealTimeline.ts",
       "filtra:supabase/functions/_shared/sale-statuses.ts",
-      "filtra:supabase/functions/auto-reassign-inactive/index.ts",
+      "filtra:supabase/functions/_shared/sale_status_won_lint_test.ts",
       "filtra:supabase/functions/create-stagnant-tasks/index.ts",
       "filtra:supabase/functions/next-best-action/index.ts",
       "filtra:supabase/functions/nlq-query/queryResolvers.ts",
@@ -240413,7 +240438,6 @@
       "compara:src/pages/AcompanhamentoPedidos.tsx",
       "compara:src/pages/AdminAuditoriaPremiacoes.tsx",
       "compara:src/pages/Agenda.tsx",
-      "compara:supabase/functions/sales-assistant-chat/index.ts",
       "escreve:src/hooks/agents/useApproveAgentRun.ts",
       "escreve:src/hooks/cadences/useBulkQuoteCadenceMutations.ts",
       "escreve:src/hooks/cadences/useProspectCadenceMutations.ts",
@@ -240456,12 +240480,9 @@
      ],
      "won": [
       "compara:src/components/competitive/PerformanceBets.tsx",
-      "compara:supabase/functions/pricing-intelligence/index.ts",
       "escreve:supabase/functions/receive-pode-fechar/logica_test.ts",
-      "filtra:src/components/competitive/EnhancedTVMode.tsx",
-      "filtra:src/components/competitive/TerritoryWars.tsx",
-      "filtra:src/hooks/useLeadRouting.ts",
-      "filtra:supabase/functions/pipeline-pulse-aggregator/index.ts"
+      "filtra:supabase/functions/_shared/sale_status_won_lint_test.ts",
+      "filtra:supabase/functions/pipeline-pulse-aggregator/contract_test.ts"
      ],
      "upcoming": [
       "compara:src/components/competitive/TournamentBrackets.tsx",
@@ -240604,20 +240625,6 @@
       "compara:src/components/dashboard/modules/OverviewModule.tsx",
       "compara:src/components/sdr/PredictiveSuccessMap.tsx"
      ],
-     "lead": [
-      "compara:src/components/pipeline/DealSummaryCard.tsx",
-      "compara:src/components/sdr/RecentProspects.tsx",
-      "compara:src/components/sdr/TopSDRsRanking.tsx",
-      "escreve:src/lib/winloss/atRiskFixtures.ts",
-      "escreve:supabase/functions/detect-winloss-at-risk/reasons_codes_test.ts",
-      "escreve:supabase/functions/detect-winloss-at-risk/scoring_test.ts",
-      "filtra:src/components/dashboard/widgets/TopDealsWidget.tsx",
-      "filtra:src/components/lead-routing/CapacityDashboard.tsx",
-      "filtra:src/components/sdr/RecentProspects.tsx",
-      "filtra:src/hooks/follow-up/useFollowUpData.ts",
-      "filtra:src/hooks/useQuotes.ts",
-      "filtra:supabase/functions/pipeline-pulse-aggregator/index.ts"
-     ],
      "risk": [
       "escreve:src/components/deal-intelligence/RiskAssessmentPanel.tsx"
      ],
@@ -240651,6 +240658,14 @@
      ],
      "reprovado": [
       "compara:src/components/orders/orderHelpers.ts"
+     ],
+     "lead": [
+      "compara:src/components/pipeline/DealSummaryCard.tsx",
+      "compara:src/components/sdr/RecentProspects.tsx",
+      "compara:src/components/sdr/TopSDRsRanking.tsx",
+      "escreve:src/lib/winloss/atRiskFixtures.ts",
+      "escreve:supabase/functions/detect-winloss-at-risk/reasons_codes_test.ts",
+      "escreve:supabase/functions/detect-winloss-at-risk/scoring_test.ts"
      ],
      "prospecting": [
       "compara:src/components/pipeline/DealSummaryCard.tsx"
@@ -240859,8 +240874,7 @@
      "open": [
       "compara:src/pages/ClientHealthScore.tsx",
       "compara:supabase/functions/customer-success-360/index.ts",
-      "escreve:supabase/functions/helpdesk-sync/vinculo_test.ts",
-      "filtra:supabase/functions/ai-copilot/index.ts"
+      "escreve:supabase/functions/helpdesk-sync/vinculo_test.ts"
      ],
      "attempted": [
       "escreve:src/pages/FollowUpInteligente.tsx"
@@ -240882,13 +240896,10 @@
       "compara:src/pages/admin/AdminPlatformSLOPage.tsx"
      ],
      "lost": [
-      "compara:supabase/functions/coaching-intelligence/index.ts",
       "compara:supabase/functions/predict-deal-velocity/index.ts",
-      "compara:supabase/functions/pricing-intelligence/index.ts",
       "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
       "filtra:src/services/salesService.ts",
-      "filtra:supabase/functions/nlq-query/queryResolvers.ts",
-      "filtra:supabase/functions/pipeline-pulse-aggregator/index.ts"
+      "filtra:supabase/functions/pipeline-pulse-aggregator/contract_test.ts"
      ],
      "etapa_inexistente": [
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts"
@@ -240950,9 +240961,6 @@
      ],
      "falha_envio": [
       "escreve:supabase/functions/mfa-sms-code/index.ts"
-     ],
-     "Fechado": [
-      "compara:supabase/functions/pricing-intelligence/index.ts"
      ],
      "reagendado": [
       "escreve:supabase/functions/process-cadence-tasks/index.ts"
@@ -241231,6 +241239,13 @@
       "escreve:src/utils/bi-helpers.ts",
       "escreve:supabase/functions/workflow-executor/passos_test.ts"
      ],
+     "prospecting": [
+      "escreve:src/hooks/useInactiveDeals.ts"
+     ],
+     "pending": [
+      "escreve:src/hooks/useInactiveDeals.ts",
+      "escreve:src/utils/bi-helpers.ts"
+     ],
      "won": [
       "escreve:src/hooks/useInactiveDeals.ts",
       "escreve:supabase/functions/workflow-executor/passos_test.ts"
@@ -241245,9 +241260,6 @@
      ],
      "Leads": [
       "escreve:src/hooks/sdr/useProspectingFunnel.ts"
-     ],
-     "pending": [
-      "escreve:src/utils/bi-helpers.ts"
      ],
      "string": [
       "compara:supabase/functions/nlq-query/queryResolvers.ts",
@@ -278293,13 +278305,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `Fechado` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:supabase/functions/pricing-intelligence/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `reagendado` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/process-cadence-tasks/index.ts"
@@ -284099,9 +284104,21 @@
     "1"
    ]
   },
+  "src/components/admin/connections/Bitrix24Tab.test.tsx": {
+   "path": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+   "lines": 88,
+   "is_test": true,
+   "tests": [
+    "Bitrix24Tab — ações que só existiam na página órfã",
+    "o botão ",
+    "não oferece sincronização sem conexão",
+    "mostra o histórico de sincronizações, não só a contagem",
+    "expõe o mapeamento de estágios do Bitrix para o pipeline"
+   ]
+  },
   "src/components/admin/connections/Bitrix24Tab.tsx": {
    "path": "src/components/admin/connections/Bitrix24Tab.tsx",
-   "lines": 105,
+   "lines": 206,
    "exports": [
     "function Bitrix24Tab"
    ]
@@ -286807,14 +286824,14 @@
   },
   "src/components/auth/AuthBackground.tsx": {
    "path": "src/components/auth/AuthBackground.tsx",
-   "lines": 103,
+   "lines": 126,
    "exports": [
     "const AuthBackground"
    ]
   },
   "src/components/auth/AuthBrandPanel.tsx": {
    "path": "src/components/auth/AuthBrandPanel.tsx",
-   "lines": 135,
+   "lines": 152,
    "exports": [
     "const AuthBrandPanel"
    ],
@@ -286826,8 +286843,8 @@
     }
    ],
    "percents": [
-    "transition={{ delay: 0.5 + i * 0.1 }}",
-    "transition={{ delay: 0.8 + i * 0.1, type: 'spring' }}"
+    "reducedMotion ? { duration: 0 } : { delay: 0.8 + i * 0.1, type: 'spring' }",
+    "transition={reducedMotion ? { duration: 0 } : { delay: 0.5 + i * 0.1 }}"
    ]
   },
   "src/components/auth/AuthFormCard.tsx": {
@@ -286908,6 +286925,18 @@
     "SessionManager, que aparece apenas na tela de Segurança, então quem não"
    ],
    "doc": "Guard global do timeout de inatividade (docs/SECURITY.md: \"30-minute idle timeout\"). Fica montado em ProtectedRoute, ou seja, em toda rota que exige login — antes disso o relógio de sessão só existia dentro de SessionManager, que aparece apenas na tela de Segurança, então quem não abria essa tela nu …"
+  },
+  "src/components/auth/reducedMotionAuth.test.tsx": {
+   "path": "src/components/auth/reducedMotionAuth.test.tsx",
+   "lines": 101,
+   "is_test": true,
+   "tests": [
+    "prefers-reduced-motion na tela de login",
+    "AuthBackground não pede animação infinita quando o usuário pediu menos movimento",
+    "AuthBackground mantém as 31 animações infinitas no modo normal",
+    "AuthBrandPanel não pede glow infinito nem entrada deslizante com movimento reduzido",
+    "AuthBrandPanel mantém glow e entradas no modo normal"
+   ]
   },
   "src/components/automation/AutomationIntelligenceHub.tsx": {
    "path": "src/components/automation/AutomationIntelligenceHub.tsx",
@@ -289035,17 +289064,18 @@
   },
   "src/components/competitive/EnhancedTVMode.test.tsx": {
    "path": "src/components/competitive/EnhancedTVMode.test.tsx",
-   "lines": 57,
+   "lines": 72,
    "is_test": true,
    "tests": [
     "EnhancedTVMode",
     "falha ao carregar o ranking avisa, em vez de mostrar tela vazia",
-    "sem erro mostra a tela de ranking normalmente"
+    "sem erro mostra a tela de ranking normalmente",
+    "o mural de vendas aceita as três grafias de venda ganha"
    ]
   },
   "src/components/competitive/EnhancedTVMode.tsx": {
    "path": "src/components/competitive/EnhancedTVMode.tsx",
-   "lines": 530,
+   "lines": 533,
    "exports": [
     "const EnhancedTVMode"
    ],
@@ -289086,13 +289116,6 @@
     {
      "name": "ROTATION_INTERVAL",
      "value": "15000"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "won",
-     "kind": "filtra"
     }
    ],
    "percents": [
@@ -289537,17 +289560,18 @@
   },
   "src/components/competitive/TerritoryWars.test.tsx": {
    "path": "src/components/competitive/TerritoryWars.test.tsx",
-   "lines": 57,
+   "lines": 72,
    "is_test": true,
    "tests": [
     "TerritoryWars",
+    "conta como território as três grafias de venda ganha",
     "falha ao carregar vendas avisa, em vez de ",
     "sem erro e sem vendas mostra o estado vazio real"
    ]
   },
   "src/components/competitive/TerritoryWars.tsx": {
    "path": "src/components/competitive/TerritoryWars.tsx",
-   "lines": 287,
+   "lines": 290,
    "exports": [
     "const TerritoryWars"
    ],
@@ -289570,13 +289594,6 @@
    },
    "rpc": [
     "get_active_salespeople"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "won",
-     "kind": "filtra"
-    }
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
@@ -292507,7 +292524,7 @@
   },
   "src/components/dashboard/widgets/TopDealsWidget.tsx": {
    "path": "src/components/dashboard/widgets/TopDealsWidget.tsx",
-   "lines": 81,
+   "lines": 83,
    "exports": [
     "const TopDealsWidget"
    ],
@@ -292526,13 +292543,6 @@
      "status"
     ]
    },
-   "status_values": [
-    {
-     "field": "status",
-     "value": "lead",
-     "kind": "filtra"
-    }
-   ],
    "pagination": [
     "5"
    ]
@@ -295144,7 +295154,7 @@
   },
   "src/components/lead-routing/CapacityDashboard.tsx": {
    "path": "src/components/lead-routing/CapacityDashboard.tsx",
-   "lines": 84,
+   "lines": 87,
    "exports": [
     "function CapacityDashboard"
    ],
@@ -295156,21 +295166,13 @@
    ],
    "table_cols": {
     "sales": [
-     "salesperson_id",
-     "status"
+     "salesperson_id"
     ]
    },
    "params": [
     {
      "name": "MAX",
      "value": "25"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "lead",
-     "kind": "filtra"
     }
    ]
   },
@@ -301793,7 +301795,7 @@
   },
   "src/components/sdr/RecentProspects.tsx": {
    "path": "src/components/sdr/RecentProspects.tsx",
-   "lines": 345,
+   "lines": 351,
    "exports": [
     "function RecentProspects"
    ],
@@ -301821,11 +301823,6 @@
      "field": "status",
      "value": "all",
      "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lead",
-     "kind": "filtra"
     },
     {
      "field": "status",
@@ -305810,7 +305807,7 @@
   },
   "src/constants/index.ts": {
    "path": "src/constants/index.ts",
-   "lines": 140,
+   "lines": 154,
    "exports": [
     "const CACHE_TIMES",
     "const PAGINATION",
@@ -305820,6 +305817,8 @@
     "const WON_SALE_STATUSES",
     "const LOST_SALE_STATUSES",
     "const OPEN_SALE_STATUSES",
+    "const OPEN_SALE_STATUSES_QUERY",
+    "const PROSPECT_SALE_STATUSES",
     "const isWonSaleStatus",
     "const isLostSaleStatus",
     "const isOpenSaleStatus",
@@ -305846,6 +305845,14 @@
     {
      "name": "OPEN_SALE_STATUSES",
      "values": "'lead', 'prospecting', 'qualified', 'proposal', 'negotiation', 'pending',"
+    },
+    {
+     "name": "OPEN_SALE_STATUSES_QUERY",
+     "values": "...OPEN_SALE_STATUSES, 'open'"
+    },
+    {
+     "name": "PROSPECT_SALE_STATUSES",
+     "values": "'lead', 'pending', 'qualified', 'prospecting',"
     }
    ],
    "rule_comments": [
@@ -307443,7 +307450,7 @@
   },
   "src/hooks/useDealProbability.ts": {
    "path": "src/hooks/useDealProbability.ts",
-   "lines": 152,
+   "lines": 156,
    "exports": [
     "type ProbabilitySource",
     "interface DealProbabilityResult",
@@ -307489,13 +307496,6 @@
     {
      "name": "ProbabilitySource",
      "values": "servidor | estimativa"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "filtra"
     }
    ],
    "hooks": [
@@ -308538,7 +308538,7 @@
   },
   "src/hooks/useInactiveDeals.test.tsx": {
    "path": "src/hooks/useInactiveDeals.test.tsx",
-   "lines": 135,
+   "lines": 137,
    "is_test": true,
    "temporal": [
     "created_at: subDays(new Date(), 30).toISOString(),",
@@ -308555,7 +308555,7 @@
   },
   "src/hooks/useInactiveDeals.ts": {
    "path": "src/hooks/useInactiveDeals.ts",
-   "lines": 237,
+   "lines": 268,
    "exports": [
     "const INACTIVITY_RULES",
     "const useInactiveDeals"
@@ -308604,6 +308604,16 @@
     },
     {
      "field": "stage",
+     "value": "prospecting",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
      "value": "qualified",
      "kind": "escreve"
     },
@@ -308627,6 +308637,11 @@
      "value": "lost",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "Estágios de prospecção que existiam na coluna mas não tinham regra:",
+    "Allowlist no lugar do NOT IN (\"closed\"): os estágios que têm regra de",
+    "'archived' e qualquer status novo da coluna sem regra, e não trazia"
    ],
    "hooks": [
     "useInactiveDeals"
@@ -308782,7 +308797,7 @@
   },
   "src/hooks/useLeadRouting.ts": {
    "path": "src/hooks/useLeadRouting.ts",
-   "lines": 212,
+   "lines": 213,
    "exports": [
     "const useLeadRouting",
     "const useRoutingHistory",
@@ -308837,11 +308852,6 @@
     {
      "field": "role",
      "value": "closer",
-     "kind": "filtra"
-    },
-    {
-     "field": "status",
-     "value": "won",
      "kind": "filtra"
     },
     {
@@ -310962,7 +310972,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 510,
+   "lines": 513,
    "exports": [
     "interface Quote",
     "interface QuoteItem",
@@ -311098,11 +311108,6 @@
      "field": "status",
      "value": "rejected",
      "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lead",
-     "kind": "filtra"
     }
    ],
    "rule_comments": [
@@ -311330,7 +311335,7 @@
   },
   "src/hooks/useReducedMotion.ts": {
    "path": "src/hooks/useReducedMotion.ts",
-   "lines": 19,
+   "lines": 27,
    "exports": [
     "function useReducedMotion"
    ],
@@ -312999,7 +313004,7 @@
   },
   "src/hooks/useVendasMacro.ts": {
    "path": "src/hooks/useVendasMacro.ts",
-   "lines": 159,
+   "lines": 160,
    "exports": [
     "function useVendasMacro"
    ],
@@ -313375,7 +313380,7 @@
   },
   "src/hooks/useWeightedForecast.ts": {
    "path": "src/hooks/useWeightedForecast.ts",
-   "lines": 212,
+   "lines": 214,
    "exports": [
     "function useWeightedForecast"
    ],
@@ -313424,13 +313429,6 @@
      "goal_amount"
     ]
    },
-   "status_values": [
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "filtra"
-    }
-   ],
    "hooks": [
     "useWeightedForecast"
    ],
@@ -321185,7 +321183,7 @@
   },
   "src/hooks/deal-intelligence/useAtRiskDeals.ts": {
    "path": "src/hooks/deal-intelligence/useAtRiskDeals.ts",
-   "lines": 198,
+   "lines": 200,
    "exports": [
     "interface AtRiskDeal",
     "function useAtRiskDeals",
@@ -321202,9 +321200,6 @@
     }
    ],
    "table_cols": {
-    "sales": [
-     "status"
-    ],
     "activities": [
      "deleted_at"
     ]
@@ -323154,7 +323149,7 @@
   },
   "src/hooks/follow-up/useFollowUpData.ts": {
    "path": "src/hooks/follow-up/useFollowUpData.ts",
-   "lines": 149,
+   "lines": 152,
    "exports": [
     "function useFollowUpSettings",
     "function useFollowUpLeads",
@@ -323218,11 +323213,6 @@
      "field": "status",
      "value": "completed",
      "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lead",
-     "kind": "filtra"
     }
    ],
    "hooks": [
@@ -329285,13 +329275,17 @@
   },
   "src/hooks/sales/useSalespersonActivityReport.test.tsx": {
    "path": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
-   "lines": 118,
+   "lines": 182,
    "is_test": true,
    "tests": [
     "useSalespersonActivityReport — contagem no banco (etapa 162)",
     "conta pela RPC agregada e não pede activities inteira",
     "devolve zeros para vendedor sem atividade no período",
-    "soma o time inteiro, não só o topo"
+    "soma o time inteiro, não só o topo",
+    "useActivityTrend — contagem diária no banco (etapa 162)",
+    "agrega pela RPC diária e não pede activities linha a linha",
+    "mantém no eixo os dias sem atividade",
+    "filtra por vendedor quando um é informado"
    ]
   },
   "src/hooks/sales/useSalespersonActivityReport.ts": {
@@ -329307,10 +329301,6 @@
     {
      "table": "salespeople",
      "op": "select"
-    },
-    {
-     "table": "activities",
-     "op": "select"
     }
    ],
    "table_cols": {
@@ -329320,15 +329310,15 @@
      "is_active",
      "name",
      "role"
-    ],
-    "activities": [
-     "activity_type",
-     "created_at",
-     "deleted_at"
     ]
    },
    "rpc": [
+    "bi_atividades_por_dia",
     "fn_activity_counts_by_salesperson"
+   ],
+   "rule_comments": [
+    "aviso. `bi_atividades_por_dia` devolve no maximo uma linha por dia",
+    "negocio que `getLocalISODate` usa para montar o eixo abaixo."
    ],
    "hooks": [
     "useSalespersonActivityReport",
@@ -333441,7 +333431,7 @@
   },
   "src/lib/generateMonthlyReport.ts": {
    "path": "src/lib/generateMonthlyReport.ts",
-   "lines": 112,
+   "lines": 113,
    "exports": [
     "function generateCurrentMonthReport"
    ],
@@ -333490,13 +333480,6 @@
    },
    "rpc": [
     "get_active_salespeople"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "filtra"
-    }
    ],
    "calc_fns": [
     {
@@ -345156,14 +345139,17 @@
   },
   "supabase/functions/_shared/sale-statuses.ts": {
    "path": "supabase/functions/_shared/sale-statuses.ts",
-   "lines": 34,
+   "lines": 55,
    "exports": [
     "const WON_SALE_STATUSES",
     "const LOST_SALE_STATUSES",
     "const OPEN_SALE_STATUSES",
+    "const OPEN_SALE_STATUSES_QUERY",
+    "const DECIDED_SALE_STATUSES",
     "const isWonSaleStatus",
     "const isLostSaleStatus",
-    "const isOpenSaleStatus"
+    "const isOpenSaleStatus",
+    "const isDecidedSaleStatus"
    ],
    "enums": [
     {
@@ -345177,6 +345163,14 @@
     {
      "name": "OPEN_SALE_STATUSES",
      "values": "\"lead\", \"prospecting\", \"qualified\", \"proposal\", \"negotiation\", \"pending\","
+    },
+    {
+     "name": "OPEN_SALE_STATUSES_QUERY",
+     "values": "...OPEN_SALE_STATUSES, \"open\","
+    },
+    {
+     "name": "DECIDED_SALE_STATUSES",
+     "values": "...WON_SALE_STATUSES, ...LOST_SALE_STATUSES,"
     }
    ],
    "status_values": [
@@ -345190,10 +345184,74 @@
   },
   "supabase/functions/_shared/sale_status_won_lint_test.ts": {
    "path": "supabase/functions/_shared/sale_status_won_lint_test.ts",
-   "lines": 85,
+   "lines": 164,
+   "tables": [
+    {
+     "table": "cadence_tasks",
+     "op": "ref"
+    },
+    {
+     "table": "client_portfolio",
+     "op": "ref"
+    }
+   ],
+   "table_cols": {
+    "cadence_tasks": [
+     "status"
+    ],
+    "client_portfolio": [
+     "status"
+    ]
+   },
+   "status_values": [
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "filtra"
+    }
+   ],
    "rule_comments": [
     "* Lint test: lista de status \"venda ganha\" escrita à mão não pode omitir",
-    "* Regra: **todo array literal que contiver 'won' deve conter também"
+    "* Regra: **todo array literal que contiver 'won' deve conter também",
+    "Regra 1 — array literal com 'won' sem 'closed'.",
+    "Regra 2 — igualdade simples, em uma linha e quebrada pelo formatador.",
+    "Regra 3 — exclusão de decididas esquecendo 'won' e 'closed'.",
+    "'closed' e deixa negócio ganho pelo Bitrix24 passar como pipeline aberto."
    ],
    "percents": [
     "* vendas 'won' e **86 'closed'** — 15,6% das 550 ganhas. Qualquer filtro que"
@@ -347042,7 +347100,7 @@
   },
   "supabase/functions/ai-copilot/index.ts": {
    "path": "supabase/functions/ai-copilot/index.ts",
-   "lines": 300,
+   "lines": 302,
    "tables": [
     {
      "table": "salespeople",
@@ -347118,11 +347176,6 @@
      "field": "role",
      "value": "user",
      "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "open",
-     "kind": "filtra"
     }
    ],
    "rule_comments": [
@@ -348101,7 +348154,7 @@
   },
   "supabase/functions/auto-enroll-cadence/index.ts": {
    "path": "supabase/functions/auto-enroll-cadence/index.ts",
-   "lines": 247,
+   "lines": 250,
    "tables": [
     {
      "table": "sales",
@@ -348131,8 +348184,7 @@
    "table_cols": {
     "sales": [
      "id",
-     "salesperson_id",
-     "status"
+     "salesperson_id"
     ],
     "cadence_enrollment_rules": [
      "id",
@@ -348154,6 +348206,7 @@
     "is_admin_or_manager"
    ],
    "rule_comments": [
+    "Faltavam \"won\" e \"closed\": negocio ganho pelo sync Bitrix24",
     "Phase 1: run all rule-match RPCs in parallel (was sequential per saleId)",
     "Falha na consulta da regra NÃO é \"nenhuma regra casou\": antes as duas",
     "esconde erro de banco atrás de um resultado de negócio.",
@@ -348175,7 +348228,7 @@
   },
   "supabase/functions/auto-reassign-inactive/index.ts": {
    "path": "supabase/functions/auto-reassign-inactive/index.ts",
-   "lines": 359,
+   "lines": 362,
    "tables": [
     {
      "table": "portfolio_settings",
@@ -348253,11 +348306,6 @@
     },
     {
      "field": "status",
-     "value": "completed",
-     "kind": "filtra"
-    },
-    {
-     "field": "status",
      "value": "active",
      "kind": "filtra"
     }
@@ -348273,7 +348321,7 @@
   },
   "supabase/functions/automation-suggestions/index.ts": {
    "path": "supabase/functions/automation-suggestions/index.ts",
-   "lines": 170,
+   "lines": 171,
    "tables": [
     {
      "table": "automation_workflows",
@@ -349592,7 +349640,7 @@
   },
   "supabase/functions/coaching-intelligence/index.ts": {
    "path": "supabase/functions/coaching-intelligence/index.ts",
-   "lines": 161,
+   "lines": 165,
    "tables": [
     {
      "table": "salespeople",
@@ -349641,18 +349689,6 @@
    "rpc": [
     "is_admin_or_manager"
    ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lost",
-     "kind": "compara"
-    }
-   ],
    "percents": [
     "const healthScore = Math.round(winRate * 0.5 + activityScore * 0.3 + revenueScore * 0.2);"
    ],
@@ -349666,7 +349702,7 @@
   },
   "supabase/functions/coaching-session-prep/index.ts": {
    "path": "supabase/functions/coaching-session-prep/index.ts",
-   "lines": 193,
+   "lines": 196,
    "tables": [
     {
      "table": "salespeople",
@@ -349729,7 +349765,8 @@
     }
    ],
    "rule_comments": [
-    "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
+    "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)",
+    "nao excluia nada e o prep listava negocio ja ganho ou perdido."
    ],
    "temporal": [
     "const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();"
@@ -355501,7 +355538,7 @@
   },
   "supabase/functions/nlq-query/queryResolvers.ts": {
    "path": "supabase/functions/nlq-query/queryResolvers.ts",
-   "lines": 344,
+   "lines": 352,
    "exports": [
     "type ResolverResult",
     "interface ResolverArgs",
@@ -355575,16 +355612,6 @@
      "field": "type",
      "value": "string",
      "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "filtra"
-    },
-    {
-     "field": "status",
-     "value": "lost",
-     "kind": "filtra"
     },
     {
      "field": "status",
@@ -356086,11 +356113,23 @@
   },
   "supabase/functions/pipeline-pulse-aggregator/contract_test.ts": {
    "path": "supabase/functions/pipeline-pulse-aggregator/contract_test.ts",
-   "lines": 54
+   "lines": 68,
+   "status_values": [
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "filtra"
+    }
+   ]
   },
   "supabase/functions/pipeline-pulse-aggregator/index.ts": {
    "path": "supabase/functions/pipeline-pulse-aggregator/index.ts",
-   "lines": 312,
+   "lines": 313,
    "tables": [
     {
      "table": "sales",
@@ -356143,23 +356182,6 @@
    "rpc": [
     "is_admin_or_manager"
    ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "lead",
-     "kind": "filtra"
-    },
-    {
-     "field": "status",
-     "value": "won",
-     "kind": "filtra"
-    },
-    {
-     "field": "status",
-     "value": "lost",
-     "kind": "filtra"
-    }
-   ],
    "rule_comments": [
     "O agregado retorna indicadores de todo o time e, portanto, não pode usar"
    ],
@@ -356183,7 +356205,7 @@
   },
   "supabase/functions/predict-deal-velocity/index.ts": {
    "path": "supabase/functions/predict-deal-velocity/index.ts",
-   "lines": 613,
+   "lines": 615,
    "tables": [
     {
      "table": "stage_velocity_baselines",
@@ -356572,7 +356594,7 @@
   },
   "supabase/functions/predictive-intelligence/index.ts": {
    "path": "supabase/functions/predictive-intelligence/index.ts",
-   "lines": 362,
+   "lines": 364,
    "tables": [
     {
      "table": "sales",
@@ -356757,7 +356779,7 @@
   },
   "supabase/functions/pricing-intelligence/index.ts": {
    "path": "supabase/functions/pricing-intelligence/index.ts",
-   "lines": 442,
+   "lines": 445,
    "tables": [
     {
      "table": "sales",
@@ -356814,28 +356836,6 @@
     {
      "name": "BUCKETS",
      "value": "8"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "won",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "Fechado",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lost",
-     "kind": "compara"
     }
    ],
    "rule_comments": [
@@ -357692,7 +357692,7 @@
   },
   "supabase/functions/qbr-generator/index.ts": {
    "path": "supabase/functions/qbr-generator/index.ts",
-   "lines": 172,
+   "lines": 176,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -357750,11 +357750,6 @@
      "field": "type",
      "value": "json_object",
      "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
     }
    ],
    "rule_comments": [
@@ -359687,7 +359682,7 @@
   },
   "supabase/functions/sales-assistant-chat/index.ts": {
    "path": "supabase/functions/sales-assistant-chat/index.ts",
-   "lines": 479,
+   "lines": 484,
    "tables": [
     {
      "table": "salespeople",
@@ -359828,21 +359823,6 @@
      "field": "role",
      "value": "user",
      "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "cancelled",
-     "kind": "compara"
     },
     {
      "field": "role",
@@ -361765,7 +361745,7 @@
   },
   "supabase/functions/snapshot-forecast/index.ts": {
    "path": "supabase/functions/snapshot-forecast/index.ts",
-   "lines": 133,
+   "lines": 136,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -361799,13 +361779,6 @@
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "filtra"
-    }
    ],
    "pagination": [
     "10000"
@@ -371788,10 +371761,97 @@
   }
  },
  "git": {
-  "sha": "1797ed3a23d938a733f518d2dacbbdb1116618f4",
+  "sha": "da1fda3aae863ca086ca19be0aaa304778af11a5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "da1fda3",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/admin/connections/Bitrix24Tab.test.tsx",
+     "src/components/admin/connections/Bitrix24Tab.tsx"
+    ]
+   },
+   {
+    "sha": "74f7ed7",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)",
+    "files": [
+     "docs/qa/CONSULTAS-SEM-LIMITE.md",
+     "inventario/estado/rotas.json",
+     "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+     "src/hooks/sales/useSalespersonActivityReport.ts"
+    ]
+   },
+   {
+    "sha": "eee66b0",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)",
+    "files": [
+     "supabase/functions/_shared/sale-statuses.ts",
+     "supabase/functions/_shared/sale_status_won_lint_test.ts",
+     "supabase/functions/ai-copilot/index.ts",
+     "supabase/functions/auto-enroll-cadence/index.ts",
+     "supabase/functions/auto-reassign-inactive/index.ts",
+     "supabase/functions/automation-suggestions/index.ts",
+     "supabase/functions/coaching-intelligence/index.ts",
+     "supabase/functions/coaching-session-prep/index.ts",
+     "supabase/functions/nlq-query/queryResolvers.ts",
+     "supabase/functions/pipeline-pulse-aggregator/contract_test.ts",
+     "supabase/functions/pipeline-pulse-aggregator/index.ts",
+     "supabase/functions/predict-deal-velocity/index.ts",
+     "supabase/functions/predictive-intelligence/index.ts",
+     "supabase/functions/pricing-intelligence/index.ts",
+     "supabase/functions/qbr-generator/index.ts",
+     "supabase/functions/sales-assistant-chat/index.ts",
+     "supabase/functions/snapshot-forecast/index.ts"
+    ]
+   },
+   {
+    "sha": "edeaf68",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix: normaliza vocabulário de sales.status em 14 filtros do front (#1598)",
+    "files": [
+     "src/components/competitive/EnhancedTVMode.test.tsx",
+     "src/components/competitive/EnhancedTVMode.tsx",
+     "src/components/competitive/TerritoryWars.test.tsx",
+     "src/components/competitive/TerritoryWars.tsx",
+     "src/components/dashboard/widgets/TopDealsWidget.tsx",
+     "src/components/lead-routing/CapacityDashboard.tsx",
+     "src/components/sdr/RecentProspects.tsx",
+     "src/constants/index.ts",
+     "src/hooks/deal-intelligence/useAtRiskDeals.ts",
+     "src/hooks/follow-up/useFollowUpData.ts",
+     "src/hooks/useDealProbability.ts",
+     "src/hooks/useInactiveDeals.test.tsx",
+     "src/hooks/useInactiveDeals.ts",
+     "src/hooks/useLeadRouting.ts",
+     "src/hooks/useQuotes.ts",
+     "src/hooks/useVendasMacro.ts",
+     "src/hooks/useWeightedForecast.ts",
+     "src/lib/generateMonthlyReport.ts"
+    ]
+   },
+   {
+    "sha": "757b5dd",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)",
+    "files": [
+     "docs/accessibility-checklist.md",
+     "src/components/auth/AuthBackground.tsx",
+     "src/components/auth/AuthBrandPanel.tsx",
+     "src/components/auth/reducedMotionAuth.test.tsx",
+     "src/hooks/useReducedMotion.ts"
+    ]
+   },
    {
     "sha": "1797ed3",
     "date": "2026-12-18",
@@ -372108,85 +372168,16 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "dad7646",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)",
-    "files": [
-     "supabase/migrations/20270102000000_teams_policy_deixa_de_ser_permissiva.sql",
-     "supabase/migrations/20270102000100_csp_violation_reports_so_leitura.sql",
-     "supabase/migrations/20270104000000_revoga_anon_funcoes_de_trigger_recentes.sql",
-     "supabase/migrations/20270104000100_revoga_anon_funcoes_de_trigger_restantes.sql",
-     "supabase/schema.sql",
-     "supabase/tests/hardening_catalogo_assertions.sql"
-    ]
-   },
-   {
-    "sha": "64162bd",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)",
-    "files": [
-     "supabase/functions/notify-v4-quote-status/index.test.ts"
-    ]
-   },
-   {
-    "sha": "a027778",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)",
-    "files": []
-   },
-   {
-    "sha": "61393be",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix: limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto (#1553)",
-    "files": [
-     "docs/estado/policies-snapshot.json",
-     "scripts/db/generate-schema-sql.py",
-     "scripts/db/schema-sql-policies-baseline.json",
-     "src/hooks/bi/useBICloser.ts",
-     "src/pages/BICloser.tsx",
-     "src/pages/PoliticaFrete.tsx",
-     "src/pages/admin/AlcadaDesconto.tsx",
-     "src/services/biService.ts",
-     "src/utils/bi-helpers.ts",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "19bb0db",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(ui): telas de frete e prazo passam no lint e nos tipos da main (#1537)",
-    "files": [
-     "src/components/orders/OrderItemsCard.test.tsx",
-     "src/components/orders/OrderItemsCard.tsx",
-     "src/hooks/cadences/useCadenceChannelStats.test.ts",
-     "src/hooks/comercial/useAlcadaDesconto.ts",
-     "src/hooks/comercial/useComercialPoliticas.test.ts",
-     "src/hooks/useEvolutionCurves.ts",
-     "src/hooks/useQuotes.alcada.test.ts",
-     "src/hooks/useQuotes.ts",
-     "src/lib/comissaoProvisoria.ts",
-     "src/pages/PoliticaFrete.tsx",
-     "src/pages/PoliticaPrazo.tsx",
-     "src/pages/admin/AlcadaDesconto.tsx",
-     "supabase/functions/eventos-inbox/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    12
+    10
    ],
    [
     "inventario/estado/rotas.json",
-    5
+    7
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -372197,67 +372188,67 @@
     3
    ],
    [
-    "docs/estado/policies-snapshot.json",
-    3
-   ],
-   [
-    "src/pages/PoliticaFrete.tsx",
-    3
-   ],
-   [
     "docs/FUNCIONALIDADES_SEM_UI.md",
     3
+   ],
+   [
+    "src/components/admin/connections/Bitrix24Tab.tsx",
+    2
+   ],
+   [
+    "src/hooks/useDealProbability.ts",
+    2
+   ],
+   [
+    "src/hooks/useLeadRouting.ts",
+    2
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
+    2
    ],
    [
     "supabase/tests/canonical_post_migration_assertions.sql",
     2
    ],
    [
-    "supabase/tests/hardening_catalogo_assertions.sql",
-    2
-   ],
-   [
-    "src/pages/PoliticaPrazo.tsx",
-    2
-   ],
-   [
-    "src/pages/admin/AlcadaDesconto.tsx",
-    2
-   ],
-   [
-    "src/components/gamification/StreakWidget.tsx",
+    "src/components/admin/connections/Bitrix24Tab.test.tsx",
     1
    ],
    [
-    "src/components/portfolio/PortfolioTableRow.tsx",
+    "docs/qa/CONSULTAS-SEM-LIMITE.md",
     1
    ],
    [
-    "src/components/sdr/SDRStatCard.tsx",
+    "src/hooks/sales/useSalespersonActivityReport.test.tsx",
     1
    ],
    [
-    "src/lib/raceSpectator.test.ts",
+    "src/hooks/sales/useSalespersonActivityReport.ts",
     1
    ],
    [
-    "src/lib/raceSpectator.ts",
+    "supabase/functions/_shared/sale-statuses.ts",
     1
    ],
    [
-    "src/pages/RaceSpectator.tsx",
+    "supabase/functions/_shared/sale_status_won_lint_test.ts",
     1
    ],
    [
-    ".github/workflows/ci-failure-alert.yml",
+    "supabase/functions/ai-copilot/index.ts",
     1
    ],
    [
-    ".github/workflows/deploy.yml",
+    "supabase/functions/auto-enroll-cadence/index.ts",
     1
    ],
    [
-    ".release-please-manifest.json",
+    "supabase/functions/auto-reassign-inactive/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/automation-suggestions/index.ts",
     1
    ]
   ]

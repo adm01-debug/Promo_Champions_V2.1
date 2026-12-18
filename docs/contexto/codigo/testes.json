@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 669,
+ "total": 671,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 562
+  "unit": 564
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 544
+   "arquivos": 546
   },
   {
    "padrao": "tests/",
@@ -393,6 +393,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/admin/connections/Bitrix24Tab.test.tsx",
+   "tipo": "unit",
+   "linhas": 88,
+   "testa": [
+    "src/components/admin/connections/Bitrix24Tab.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
    "tipo": "unit",
    "linhas": 77,
@@ -733,6 +742,16 @@
    "casos": 2
   },
   {
+   "arquivo": "src/components/auth/reducedMotionAuth.test.tsx",
+   "tipo": "unit",
+   "linhas": 101,
+   "testa": [
+    "src/components/auth/AuthBackground.tsx",
+    "src/components/auth/AuthBrandPanel.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/cadences/CadenceAbAssignmentsPanel.test.tsx",
    "tipo": "unit",
    "linhas": 73,
@@ -838,11 +857,11 @@
   {
    "arquivo": "src/components/competitive/EnhancedTVMode.test.tsx",
    "tipo": "unit",
-   "linhas": 57,
+   "linhas": 72,
    "testa": [
     "src/components/competitive/EnhancedTVMode.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/components/competitive/FeatureComparison.test.tsx",
@@ -949,11 +968,11 @@
   {
    "arquivo": "src/components/competitive/TerritoryWars.test.tsx",
    "tipo": "unit",
-   "linhas": 57,
+   "linhas": 72,
    "testa": [
     "src/components/competitive/TerritoryWars.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/components/competitive/TournamentBrackets.test.tsx",
@@ -2993,11 +3012,12 @@
   {
    "arquivo": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
    "tipo": "unit",
-   "linhas": 118,
+   "linhas": 182,
    "testa": [
-    "src/hooks/sales/useSalespersonActivityReport.ts"
+    "src/hooks/sales/useSalespersonActivityReport.ts",
+    "src/utils/dateHelpers.ts"
    ],
-   "casos": 3
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/sales/useSalespersonCoaching.test.tsx",
@@ -3260,7 +3280,7 @@
   {
    "arquivo": "src/hooks/useInactiveDeals.test.tsx",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 137,
    "testa": [
     "src/hooks/useInactiveDeals.ts"
    ],
@@ -5714,6 +5734,7 @@
   "src/components/admin/QuoteToSaleInvariantsCard.tsx": 1,
   "src/components/admin/SellerMapPanel.tsx": 1,
   "src/components/admin/bloqueiosWebhook.ts": 1,
+  "src/components/admin/connections/Bitrix24Tab.tsx": 1,
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": 1,
   "src/components/admin/connections/WebhooksTab.tsx": 1,
   "src/components/admin/filasTravadas.ts": 1,
@@ -5747,6 +5768,8 @@
   "src/components/arena/EnhancedActivityCard.tsx": 1,
   "src/components/arena/progressoDaArena.ts": 1,
   "src/components/assistant/DealChatHistory.tsx": 1,
+  "src/components/auth/AuthBackground.tsx": 1,
+  "src/components/auth/AuthBrandPanel.tsx": 1,
   "src/components/auth/ProtectedRoute.tsx": 2,
   "src/components/cadences/CadenceAbAssignmentsPanel.tsx": 1,
   "src/components/cadences/CadenceMetricsPanel.tsx": 1,
@@ -6215,7 +6238,7 @@
   "src/types/sales.ts": 1,
   "src/utils/bi-helpers.ts": 2,
   "src/utils/csvExport.ts": 3,
-  "src/utils/dateHelpers.ts": 4,
+  "src/utils/dateHelpers.ts": 5,
   "src/utils/reportDownload.ts": 1,
   "supabase/functions/_shared/auth-client.ts": 2,
   "supabase/functions/_shared/campaign-health.ts": 1,

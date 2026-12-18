@@ -4793,7 +4793,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20251213120556_4ed9cc11-041f-4ef1-aa05-5dbada662b8a.sql",
-   "usada_no_front": 38,
+   "usada_no_front": 37,
    "usada_em_edges": [
     "activity-goal-alerts",
     "ai-agent-orchestrator",
@@ -8808,6 +8808,7 @@
    "criada_em": "20251213122333_bd6a3540-97c2-4bbf-98a8-1e4fc57436ee.sql",
    "usada_no_front": 9,
    "usada_em_edges": [
+    "_shared",
     "auto-enroll-cadence",
     "process-cadence-tasks"
    ],
@@ -12674,6 +12675,7 @@
    "criada_em": "20251214172514_c1966e7a-669e-4dd9-9967-5bc3a36a8192.sql",
    "usada_no_front": 4,
    "usada_em_edges": [
+    "_shared",
     "ai-agent-orchestrator",
     "auto-reassign-inactive",
     "scheduled-reports-runner",
@@ -54240,6 +54242,11 @@
   },
   {
    "nome": "award_sale_xp",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "bi_atividades_por_dia",
    "definida": true,
    "usada_em": 1
   },

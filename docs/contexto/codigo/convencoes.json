@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (544)",
+   "co-localizado (*.test) (546)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "refactor(ui): extrai 3 blocos para baixar a complexidade dos componentes (#1597)",
-   "fix: espectador sem sessao volta a ver o convite de login (#1594)",
-   "fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)",
-   "fix(ci): passa --yes ao publicar secrets, que travava o deploy das edges (#1588)",
-   "chore(main): release 1.17.0 (#1501)"
+   "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)",
+   "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)",
+   "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)",
+   "fix: normaliza vocabulário de sales.status em 14 filtros do front (#1598)",
+   "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

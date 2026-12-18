@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1797ed3a23d938a733f518d2dacbbdb1116618f4` (2026-12-18T02:08:20-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `da1fda3aae863ca086ca19be0aaa304778af11a5` (2026-12-18T03:05:11-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3307), SQL (966), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3309), SQL (966), Markdown (285), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4792 |
-| arquivos_codigo | 3405 |
-| linhas_codigo | 556907 |
+| arquivos_total | 4794 |
+| arquivos_codigo | 3407 |
+| linhas_codigo | 557578 |
 | rotas | 187 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 446 |
 | migrations | 923 |
 | cron_jobs | 71 |
-| testes | 669 |
+| testes | 671 |
 | workflows | 32 |
 | scripts | 88 |
 | docs_md | 285 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1226), src/pages (191), src/contexts (7)
 - hooks: src/hooks (562), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (92), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (544), tests/ (59), outro (24)
+- testes: co-localizado (*.test) (546), tests/ (59), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -666,27 +666,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33911 nós · 96340 arestas · 1568 comunidades · grafo do commit `1797ed3a`
-- comunidades maiores: schema.sql (1490), public (585), Card (552), public.sales (542), vitest (528), Parcial (501) (495), Button (441), Índice (395), getCorsHeaders (380), @tanstack/react-query (379), cn (377), PageTransition (343)
+- 33931 nós · 96446 arestas · 1612 comunidades · grafo do commit `da1fda3a`
+- comunidades maiores: schema.sql (1420), Card (666), lucide-react (588), Parcial (501) (495), public (478), Índice (395), DialogContent (378), date-fns (362), public.sales (356), Badge (352), @tanstack/react-query (346), getCorsHeaders (328)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (46)
-- package.json (41)
-- package-lock.json (34)
+- package.json (40)
+- package-lock.json (33)
 - supabase/schema.sql (25)
 - src/integrations/supabase/types.ts (24)
 - deno.lock (19)
-- inventario/estado/rotas.json (11)
+- inventario/estado/rotas.json (13)
 - scripts/automation.config.json (9)
 - scripts/run-sql-tests.sh (9)
 - .github/workflows/pr-checks.yml (8)
 - .github/workflows/deploy.yml (7)
 - .github/workflows/qa-exhaustive.yml (7)
-- CHANGELOG.md (7)
 - docs/estado/policies-snapshot.json (7)
 - src/components/layout/sidebar/sidebarMenuData.ts (7)
+- src/routes/AppRoutes.tsx (7)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -857,7 +857,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/WEBHOOKS_SAIDA.md` — Webhooks de saída — como o receptor valida a assinatura (45 linhas)
 - `docs/WINLOSS_WEBHOOK_OBSERVABILITY.md` (38 linhas)
 - `docs/ZERO_DOWNTIME_MIGRATIONS.md` — Migrations sem downtime — disciplina expand-contract (69 linhas)
-- `docs/accessibility-checklist.md` — ♿ Accessibility Checklist — Promo Champions v2 (55 linhas)
+- `docs/accessibility-checklist.md` — ♿ Accessibility Checklist — Promo Champions v2 (100 linhas)
 - `docs/auditoria_enterprise_v5.md` — 🏆 PROMO CHAMPIONS - RELATÓRIO DE AUDITORIA ENTERPRISE (V5.0) (95 linhas)
 - `docs/component-guidelines.md` — 🏗 Component Guidelines — Promo Champions v2 (42 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
@@ -868,6 +868,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-18 `da1fda3` feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)
+- 2026-12-18 `74f7ed7` fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)
+- 2026-12-18 `eee66b0` fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)
+- 2026-12-18 `edeaf68` fix: normaliza vocabulário de sales.status em 14 filtros do front (#1598)
+- 2026-12-18 `757b5dd` fix(auth): respeita prefers-reduced-motion na tela de login (#1600)
 - 2026-12-18 `1797ed3` refactor(ui): extrai 3 blocos para baixar a complexidade dos componentes (#1597)
 - 2026-12-18 `6ecd990` fix: espectador sem sessao volta a ver o convite de login (#1594)
 - 2026-12-17 `aa32e9d` fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)
@@ -878,11 +883,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `38b3290` fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)
 - 2026-12-17 `0611d50` feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)
 - 2026-12-17 `93ad059` fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)
-- 2026-12-17 `38705e3` feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)
-- 2026-12-17 `2feb019` fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)
-- 2026-12-17 `082a9da` Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)
-- 2026-12-17 `e7a8856` feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)
-- 2026-12-17 `113dc4b` feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

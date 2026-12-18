@@ -495,9 +495,11 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/components/admin/connections/Bitrix24Tab.tsx": [
+   "src/components/bitrix/BitrixSyncHistory.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/separator.tsx",
    "src/hooks/useBitrix24.ts"
   ],
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": [
@@ -1504,6 +1506,12 @@
   "src/components/atoms/skeleton.tsx": [
    "src/lib/utils.ts"
   ],
+  "src/components/auth/AuthBackground.tsx": [
+   "src/hooks/useReducedMotion.ts"
+  ],
+  "src/components/auth/AuthBrandPanel.tsx": [
+   "src/hooks/useReducedMotion.ts"
+  ],
   "src/components/auth/AuthFormCard.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -2504,6 +2512,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
@@ -2670,6 +2679,7 @@
   "src/components/competitive/TerritoryWars.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/components/competitive/TournamentBrackets.tsx": [
@@ -3736,6 +3746,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts"
   ],
@@ -4906,6 +4917,7 @@
    "src/components/lead-routing/routingHelpers.ts",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/constants/index.ts",
    "src/hooks/useLeadAssignment.ts",
    "src/integrations/supabase/client.ts"
   ],
@@ -7403,6 +7415,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/constants/index.ts",
    "src/hooks/useLeadEnrichment.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/a11y/clicavel.ts",
@@ -9741,6 +9754,7 @@
    "src/lib/roiPremissas.ts"
   ],
   "src/hooks/deal-intelligence/useAtRiskDeals.ts": [
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/fetchAllRows.ts"
   ],
@@ -9909,6 +9923,7 @@
   ],
   "src/hooks/follow-up/useFollowUpData.ts": [
    "src/components/follow-up/types.ts",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/fetchAllRows.ts"
   ],
@@ -10695,6 +10710,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/useDealProbability.ts": [
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/stageProbabilities.ts"
   ],
@@ -10778,6 +10794,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/useLeadRouting.ts": [
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/useLeadRoutingEngine.ts": [
@@ -10931,6 +10948,7 @@
   ],
   "src/hooks/useQuotes.ts": [
    "src/components/quotes/rejeicaoDeOrcamento.ts",
+   "src/constants/index.ts",
    "src/hooks/comercial/useAlcadaDesconto.ts",
    "src/hooks/quoteErrorMessages.ts",
    "src/integrations/supabase/client.ts",
@@ -14380,6 +14398,7 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts",
    "supabase/functions/_shared/webhook-validator.ts"
   ],
   "supabase/functions/ai-email-composer/index.ts": [
@@ -14474,17 +14493,20 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/auto-reassign-inactive/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/automation-suggestions/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/behavioral-analysis/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -14600,13 +14622,15 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/coaching-session-prep/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limit.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/collect-race-powerup/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15188,7 +15212,8 @@
   ],
   "supabase/functions/nlq-query/queryResolvers.ts": [
    "supabase/functions/_shared/business-date.ts",
-   "supabase/functions/_shared/chunked-in.ts"
+   "supabase/functions/_shared/chunked-in.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/notify-critical-pattern/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",
@@ -15244,7 +15269,8 @@
   "supabase/functions/pipeline-pulse-aggregator/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/predict-deal-velocity/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -15255,6 +15281,7 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts",
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/predict-quota-attainment/index.ts": [
@@ -15291,7 +15318,8 @@
   "supabase/functions/pricing-intelligence/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/process-cadence-tasks/agendamento.ts": [
    "supabase/functions/_shared/business-date.ts",
@@ -15367,7 +15395,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/rate-limit.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/qbr-scheduler/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15549,6 +15578,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts",
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/sales-dispatch/index.ts": [
@@ -15755,6 +15785,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts",
    "supabase/functions/_shared/stage-probabilities.ts"
   ],
   "supabase/functions/start-race-season/index.ts": [

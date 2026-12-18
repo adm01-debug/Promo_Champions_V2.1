@@ -1419,7 +1419,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 79
+   "arquivos_puxados": 81
   },
   {
    "protegida": true,
@@ -10994,7 +10994,7 @@
     "manager",
     "status"
    ],
-   "arquivos_puxados": 77
+   "arquivos_puxados": 78
   },
   {
    "protegida": false,
@@ -12901,10 +12901,10 @@
     "useSalespersonActivityReport"
    ],
    "tabelas": [
-    "activities",
     "salespeople"
    ],
    "rpcs": [
+    "bi_atividades_por_dia",
     "fn_activity_counts_by_salesperson"
    ],
    "edges": [],

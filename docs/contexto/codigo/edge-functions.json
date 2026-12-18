@@ -510,7 +510,7 @@
    "nome": "ai-copilot",
    "entrada": "supabase/functions/ai-copilot/index.ts",
    "arquivos": 1,
-   "linhas": 300,
+   "linhas": 302,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -542,6 +542,7 @@
     "fetch-with-timeout.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "webhook-validator.ts"
    ],
    "chamada_pelo_front": [],
@@ -986,7 +987,7 @@
    "nome": "auto-enroll-cadence",
    "entrada": "supabase/functions/auto-enroll-cadence/index.ts",
    "arquivos": 1,
-   "linhas": 247,
+   "linhas": 250,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -1013,7 +1014,8 @@
     "business-date.ts",
     "chunked-in.ts",
     "cors.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/components/cadences/EnrollmentRulesDialog.tsx"
@@ -1027,7 +1029,7 @@
    "nome": "auto-reassign-inactive",
    "entrada": "supabase/functions/auto-reassign-inactive/index.ts",
    "arquivos": 2,
-   "linhas": 412,
+   "linhas": 415,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1052,7 +1054,8 @@
    "usa_shared": [
     "cors.ts",
     "cron-job-auth.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1064,7 +1067,7 @@
    "nome": "automation-suggestions",
    "entrada": "supabase/functions/automation-suggestions/index.ts",
    "arquivos": 1,
-   "linhas": 170,
+   "linhas": 171,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1084,7 +1087,8 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/automation/useAutomationIntelligence.ts"
@@ -1627,7 +1631,7 @@
    "nome": "coaching-intelligence",
    "entrada": "supabase/functions/coaching-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 161,
+   "linhas": 165,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1649,7 +1653,8 @@
     "auth-client.ts",
     "business-date.ts",
     "cors.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useCoachingIntelligence.ts"
@@ -1663,7 +1668,7 @@
    "nome": "coaching-session-prep",
    "entrada": "supabase/functions/coaching-session-prep/index.ts",
    "arquivos": 1,
-   "linhas": 193,
+   "linhas": 196,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1687,7 +1692,8 @@
     "ai-gateway.ts",
     "cors.ts",
     "rate-limit.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/coaching/useCoachingSessions.ts"
@@ -4091,7 +4097,7 @@
    "nome": "nlq-query",
    "entrada": "supabase/functions/nlq-query/index.ts",
    "arquivos": 2,
-   "linhas": 692,
+   "linhas": 700,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -4119,6 +4125,7 @@
     "cors.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "validation.ts"
    ],
    "chamada_pelo_front": [
@@ -4363,7 +4370,7 @@
    "nome": "pipeline-pulse-aggregator",
    "entrada": "supabase/functions/pipeline-pulse-aggregator/index.ts",
    "arquivos": 2,
-   "linhas": 366,
+   "linhas": 381,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -4385,7 +4392,8 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/pipeline-pulse/usePipelinePulse.ts"
@@ -4401,7 +4409,7 @@
    "nome": "predict-deal-velocity",
    "entrada": "supabase/functions/predict-deal-velocity/index.ts",
    "arquivos": 1,
-   "linhas": 613,
+   "linhas": 615,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4433,6 +4441,7 @@
     "fetch-with-timeout.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "validation.ts"
    ],
    "chamada_pelo_front": [
@@ -4497,7 +4506,7 @@
    "nome": "predictive-intelligence",
    "entrada": "supabase/functions/predictive-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 362,
+   "linhas": 364,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4578,7 +4587,7 @@
    "nome": "pricing-intelligence",
    "entrada": "supabase/functions/pricing-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 442,
+   "linhas": 445,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4602,7 +4611,8 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/usePricingIntelligence.ts"
@@ -4894,7 +4904,7 @@
    "nome": "qbr-generator",
    "entrada": "supabase/functions/qbr-generator/index.ts",
    "arquivos": 1,
-   "linhas": 172,
+   "linhas": 176,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4918,7 +4928,8 @@
     "cors.ts",
     "cron-request-auth.ts",
     "rate-limit.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/revenue/useRevenueIntelligenceHub.ts"
@@ -5616,7 +5627,7 @@
    "nome": "sales-assistant-chat",
    "entrada": "supabase/functions/sales-assistant-chat/index.ts",
    "arquivos": 1,
-   "linhas": 479,
+   "linhas": 484,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5651,6 +5662,7 @@
     "cors.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "validation.ts"
    ],
    "chamada_pelo_front": [
@@ -6659,7 +6671,7 @@
    "nome": "snapshot-forecast",
    "entrada": "supabase/functions/snapshot-forecast/index.ts",
    "arquivos": 1,
-   "linhas": 133,
+   "linhas": 136,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6683,6 +6695,7 @@
     "cors.ts",
     "cron-request-auth.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "stage-probabilities.ts"
    ],
    "chamada_pelo_front": [

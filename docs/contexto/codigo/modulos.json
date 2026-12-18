@@ -260,8 +260,8 @@
   {
    "modulo": "components/admin",
    "arquivos": 87,
-   "testes": 21,
-   "linhas": 13193,
+   "testes": 22,
+   "linhas": 13294,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -521,6 +521,7 @@
     "pages/admin"
    ],
    "depende_de_modulos": [
+    "components/bitrix",
     "components/security",
     "components/semantic",
     "components/shared",
@@ -752,6 +753,7 @@
     "stock_movements"
    ],
    "rpcs": [
+    "bi_atividades_por_dia",
     "bi_vendas_por_status",
     "compute_salesperson_retention_cohort",
     "fn_activity_counts_by_salesperson",
@@ -1057,8 +1059,8 @@
   {
    "modulo": "components/auth",
    "arquivos": 7,
-   "testes": 0,
-   "linhas": 811,
+   "testes": 1,
+   "linhas": 851,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1371,6 +1373,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/admin",
     "pages"
    ],
    "depende_de_modulos": [
@@ -2245,7 +2248,7 @@
    "modulo": "components/competitive",
    "arquivos": 40,
    "testes": 16,
-   "linhas": 9549,
+   "linhas": 9555,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2848,7 +2851,7 @@
    "modulo": "components/dashboard",
    "arquivos": 59,
    "testes": 4,
-   "linhas": 10533,
+   "linhas": 10535,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4901,7 +4904,7 @@
    "modulo": "components/lead-routing",
    "arquivos": 7,
    "testes": 0,
-   "linhas": 681,
+   "linhas": 684,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4949,6 +4952,7 @@
    "depende_de_modulos": [
     "components/shared",
     "components/ui",
+    "constants",
     "hooks",
     "integrations/supabase",
     "lib"
@@ -9372,7 +9376,7 @@
    "modulo": "components/sdr",
    "arquivos": 26,
    "testes": 2,
-   "linhas": 5385,
+   "linhas": 5391,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -12309,7 +12313,7 @@
    "modulo": "constants",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 140,
+   "linhas": 154,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -12337,6 +12341,7 @@
     "components/enablement",
     "components/icp",
     "components/intelligence",
+    "components/lead-routing",
     "components/revops",
     "components/sdr",
     "components/vendedor",
@@ -12349,6 +12354,7 @@
     "hooks/dashboard",
     "hooks/deal-intelligence",
     "hooks/deal-workspace",
+    "hooks/follow-up",
     "hooks/forecast",
     "hooks/gamification",
     "hooks/intelligence",
@@ -12492,7 +12498,7 @@
    "modulo": "hooks",
    "arquivos": 159,
    "testes": 48,
-   "linhas": 22730,
+   "linhas": 22780,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15820,7 +15826,7 @@
    "modulo": "hooks/deal-intelligence",
    "arquivos": 10,
    "testes": 1,
-   "linhas": 1555,
+   "linhas": 1557,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16623,7 +16629,7 @@
    "modulo": "hooks/follow-up",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 149,
+   "linhas": 152,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16673,6 +16679,7 @@
    ],
    "depende_de_modulos": [
     "components/follow-up",
+    "constants",
     "integrations/supabase",
     "lib/supabase"
    ],
@@ -18539,6 +18546,7 @@
    ],
    "rpcs": [
     "award_sale_xp",
+    "bi_atividades_por_dia",
     "bi_vendas_ganhas_por_cliente",
     "bi_vendas_por_periodo",
     "bi_vendas_por_status",
@@ -18601,6 +18609,7 @@
      "territories"
     ],
     "rpcs": [
+     "bi_atividades_por_dia",
      "bi_vendas_ganhas_por_cliente",
      "bi_vendas_por_periodo",
      "bi_vendas_por_status",
@@ -19734,7 +19743,7 @@
    "modulo": "lib",
    "arquivos": 43,
    "testes": 28,
-   "linhas": 3585,
+   "linhas": 3586,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -22572,6 +22581,7 @@
     "assign_task_to_squad",
     "award_bonus_if_eligible",
     "award_sale_xp",
+    "bi_atividades_por_dia",
     "bi_benchmark_do_ramo",
     "bi_compras_por_fornecedor",
     "bi_empresas_do_ramo",
@@ -25133,6 +25143,7 @@
     "assign_task_to_squad",
     "award_bonus_if_eligible",
     "award_sale_xp",
+    "bi_atividades_por_dia",
     "bi_benchmark_do_ramo",
     "bi_compras_por_fornecedor",
     "bi_empresas_do_ramo",

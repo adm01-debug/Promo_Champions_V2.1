@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 2776,
- "arestas": 11290,
+ "arestas": 11317,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -65,12 +65,12 @@
    "importado_por": 127
   },
   {
-   "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 113
+   "arquivo": "src/constants/index.ts",
+   "importado_por": 119
   },
   {
-   "arquivo": "src/constants/index.ts",
-   "importado_por": 109
+   "arquivo": "src/contexts/AuthContext.tsx",
+   "importado_por": 113
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -122,7 +122,7 @@
   },
   {
    "arquivo": "src/utils/dateHelpers.ts",
-   "importado_por": 46
+   "importado_por": 47
   },
   {
    "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
@@ -310,14 +310,14 @@
    "importado_por": 45
   },
   {
+   "modulo": "constants",
+   "depende_de": 0,
+   "importado_por": 38
+  },
+  {
    "modulo": "hooks/sales",
    "depende_de": 15,
    "importado_por": 22
-  },
-  {
-   "modulo": "constants",
-   "depende_de": 0,
-   "importado_por": 36
   },
   {
    "modulo": "utils",
@@ -336,7 +336,7 @@
   },
   {
    "modulo": "components/admin",
-   "depende_de": 19,
+   "depende_de": 20,
    "importado_por": 6
   },
   {

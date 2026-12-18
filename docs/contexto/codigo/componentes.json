@@ -742,7 +742,7 @@
     "Bitrix24Tab"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 206,
    "dominio": "components/admin",
    "hooks_locais": [
     "useBitrix24"
@@ -3043,9 +3043,11 @@
     "AuthBackground"
    ],
    "export_default": null,
-   "linhas": 103,
+   "linhas": 126,
    "dominio": "components/auth",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useReducedMotion"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3057,9 +3059,11 @@
     "AuthBrandPanel"
    ],
    "export_default": null,
-   "linhas": 135,
+   "linhas": 152,
    "dominio": "components/auth",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useReducedMotion"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3609,7 +3613,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -5143,7 +5147,7 @@
     "EnhancedTVMode"
    ],
    "export_default": null,
-   "linhas": 530,
+   "linhas": 533,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [
@@ -5475,7 +5479,7 @@
     "TerritoryWars"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 290,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [
@@ -7662,7 +7666,7 @@
     "TopDealsWidget"
    ],
    "export_default": null,
-   "linhas": 81,
+   "linhas": 83,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [
@@ -10243,7 +10247,7 @@
     "CapacityDashboard"
    ],
    "export_default": null,
-   "linhas": 84,
+   "linhas": 87,
    "dominio": "components/lead-routing",
    "hooks_locais": [
     "useLeadAssignment"
@@ -15523,7 +15527,7 @@
     "RecentProspects"
    ],
    "export_default": null,
-   "linhas": 345,
+   "linhas": 351,
    "dominio": "components/sdr",
    "hooks_locais": [
     "useLeadEnrichment"
@@ -17968,7 +17972,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "orfao": false
   },
   {
