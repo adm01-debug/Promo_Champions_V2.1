@@ -3994,7 +3994,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useActivities",
@@ -10888,7 +10888,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -14858,7 +14858,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 85,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15795,7 +15795,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 67,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useAudio",
