@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8527936acfc69b386bd110d1f1441f34de1e7409",
+  "commit": "4600cb2c12f81816ec494fb237f81bb5d6a49912",
   "branch": "main",
-  "data_commit": "2026-12-18T09:30:24-03:00",
+  "data_commit": "2026-12-18T11:01:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4600cb2",
+    "data": "2026-12-18",
+    "assunto": "feat(crm): botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 (#1685)"
+   },
    {
     "sha": "8527936",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "da1fda3",
     "data": "2026-12-18",
     "assunto": "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)"
-   },
-   {
-    "sha": "74f7ed7",
-    "data": "2026-12-18",
-    "assunto": "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)"
    }
   ],
-  "arquivos_mudados_7d": 778,
+  "arquivos_mudados_7d": 779,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -160,27 +160,27 @@
     "mudancas": 70
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 68
-   },
-   {
     "pasta": "src/hooks/win-loss",
     "mudancas": 68
    },
    {
+    "pasta": "src/components/dashboard",
+    "mudancas": 64
+   },
+   {
     "pasta": "src/components/win-loss",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "pasta": "src/hooks/race",
     "mudancas": 62
    },
    {
-    "pasta": "src/components/pipeline",
-    "mudancas": 53
+    "pasta": "src/components/deal-intelligence",
+    "mudancas": 50
    },
    {
-    "pasta": "src/components/deal-intelligence",
+    "pasta": "src/components/pipeline",
     "mudancas": 50
    },
    {
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 46
+    "mudancas": 45
    },
    {
     "pasta": "src/pages/admin",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 42
+    "mudancas": 41
    },
    {
     "arquivo": "package.json",
-    "mudancas": 39
+    "mudancas": 38
    },
    {
     "arquivo": "package-lock.json",
@@ -214,15 +214,15 @@
     "mudancas": 25
    },
    {
+    "arquivo": "inventario/estado/rotas.json",
+    "mudancas": 20
+   },
+   {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
-   },
-   {
-    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 19
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4819,
-  "arquivos_codigo": 3430,
-  "linhas_codigo": 560854,
+  "arquivos_total": 4820,
+  "arquivos_codigo": 3431,
+  "linhas_codigo": 560925,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 446,
   "migrations": 923,
   "cron_jobs": 71,
-  "testes": 683,
+  "testes": 684,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 287
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1548,
-   "linhas": 234217
+   "arquivos": 1549,
+   "linhas": 234288
   },
   "src/config": {
    "arquivos": 7,

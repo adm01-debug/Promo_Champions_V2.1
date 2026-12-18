@@ -8566,11 +8566,11 @@
   "src/components/vendedor/ClientContactAlertsWidget.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/config/external.ts",
    "src/hooks/useClientsNeedingContact.ts",
    "src/lib/helloWeb.ts",
    "src/lib/money.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/lib/zappWeb.ts"
   ],
   "src/components/vendedor/EligibleBonusesCard.tsx": [
    "src/components/ui/badge.tsx",

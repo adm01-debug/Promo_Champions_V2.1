@@ -18251,7 +18251,7 @@
     "ClientContactAlertsWidget"
    ],
    "export_default": null,
-   "linhas": 320,
+   "linhas": 329,
    "dominio": "components/vendedor",
    "hooks_locais": [
     "useClientsNeedingContact"

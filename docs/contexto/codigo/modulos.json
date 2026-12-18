@@ -11699,8 +11699,8 @@
   {
    "modulo": "components/vendedor",
    "arquivos": 11,
-   "testes": 3,
-   "linhas": 1614,
+   "testes": 4,
+   "linhas": 1623,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11762,7 +11762,8 @@
     "VITE_HELLO_URL",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
+    "VITE_SUPABASE_URL",
+    "VITE_ZAPP_URL"
    ],
    "flags": [],
    "papeis": [
@@ -11788,7 +11789,6 @@
    "depende_de_modulos": [
     "components/salespeople",
     "components/ui",
-    "config",
     "constants",
     "hooks",
     "hooks/produtores",
@@ -12298,7 +12298,6 @@
     "components/layout",
     "components/map",
     "components/pipeline",
-    "components/vendedor",
     "hooks",
     "lib",
     "pages"

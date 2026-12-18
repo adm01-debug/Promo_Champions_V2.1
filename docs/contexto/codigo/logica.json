@@ -344,12 +344,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 9,
    "usado_por_modulos": [
     "components/cadences",
     "components/goals",
     "components/pipeline",
-    "components/vendedor",
     "lib",
     "pages"
    ],
@@ -3605,9 +3604,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "components/activities"
+    "components/activities",
+    "components/vendedor"
    ],
    "coberto_por_testes": 1,
    "orfao": false
