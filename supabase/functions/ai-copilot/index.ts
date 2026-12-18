@@ -8,6 +8,7 @@ import {
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { callAi } from '../_shared/ai-gateway.ts';
+import { OPEN_SALE_STATUSES_QUERY } from '../_shared/sale-statuses.ts';
 
 
 Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
@@ -190,7 +191,8 @@ Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
         .from('sales')
         .select('title, value, status', { count: 'exact' })
         .eq('salesperson_id', effectiveSalespersonId)
-        .in('status', ['open', 'lead', 'qualified', 'proposal', 'negotiation'])
+        // Faltavam 'pending' e 'prospecting' na contagem de deals abertos.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY])
         .order('value', { ascending: false })
         .limit(3);
 

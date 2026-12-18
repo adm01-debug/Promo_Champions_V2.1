@@ -8,6 +8,7 @@ import {
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
 import { usaClientDoUsuario } from "../_shared/auth-client-canary.ts";
+import { OPEN_SALE_STATUSES_QUERY } from "../_shared/sale-statuses.ts";
 
 // Nome da funcao, como o diretorio: a flag do canario SEC-08 deriva dele.
 const FUNCTION_NAME = "auto-enroll-cadence";
@@ -77,7 +78,9 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, ctx) => {
       const { data: recentSales } = await supabase
         .from("sales")
         .select("id")
-        .not("status", "in", "(completed,lost,cancelled)")
+        // Faltavam "won" e "closed": negocio ganho pelo sync Bitrix24
+        // continuava elegivel a cadencia de prospeccao.
+        .in("status", [...OPEN_SALE_STATUSES_QUERY])
         .gte("updated_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
         .limit(200);
       saleIds = (recentSales ?? []).map((s) => s.id);
