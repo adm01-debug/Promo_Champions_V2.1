@@ -27339,7 +27339,7 @@ export type Database = {
         }[]
       }
       get_embedded_report_by_token: {
-        Args: { _token: string }
+        Args: { _em_iframe?: boolean; _origem?: string; _token: string }
         Returns: {
           is_valid: boolean
           reason: string
@@ -27718,6 +27718,10 @@ export type Database = {
       normalize_bulk_failure_reason: {
         Args: { _error: string }
         Returns: string
+      }
+      origem_de_embed_permitida: {
+        Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
+        Returns: boolean
       }
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
