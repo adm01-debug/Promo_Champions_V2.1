@@ -68,14 +68,21 @@ export const CriticalMomentsList = ({ recordingId, onSeek }: Props) => {
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <CriticalMomentBadge type={m.moment_type} severity={m.severity} />
-                      <button
-                        type="button"
-                        onClick={() => onSeek?.(m.timestamp_sec)}
-                        className="inline-flex items-center gap-1 rounded-md bg-background/60 px-1.5 py-0.5 font-mono text-[11px] text-foreground/90 hover:bg-background"
-                      >
-                        <Play className="h-2.5 w-2.5" />
-                        {formatTs(m.timestamp_sec)}
-                      </button>
+                      {onSeek ? (
+                        <button
+                          type="button"
+                          onClick={() => onSeek(m.timestamp_sec)}
+                          title="Ir para este momento na gravação"
+                          className="inline-flex items-center gap-1 rounded-md bg-background/60 px-1.5 py-0.5 font-mono text-[11px] text-foreground/90 hover:bg-background"
+                        >
+                          <Play className="h-2.5 w-2.5" />
+                          {formatTs(m.timestamp_sec)}
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-background/60 px-1.5 py-0.5 font-mono text-[11px] text-foreground/90">
+                          {formatTs(m.timestamp_sec)}
+                        </span>
+                      )}
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                         {m.status === 'new' ? 'novo' : m.status}
                       </span>
