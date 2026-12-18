@@ -411,3 +411,9 @@ verify_jwt = false
 # recusa qualquer POST sem assinatura HMAC valida (PROMO_EVENTOS_WEBHOOK_SECRETS).
 [functions.eventos-inbox]
 verify_jwt = false
+
+# Saida do mesmo barramento: drena public.outbox_entregas e assina o POST para
+# cada destino de public.evento_destinos. Sem JWT porque quem chama e o pg_cron,
+# autenticado pelo X-Cron-Secret (mesmo segredo dos demais jobs internos).
+[functions.eventos-despachante]
+verify_jwt = false
