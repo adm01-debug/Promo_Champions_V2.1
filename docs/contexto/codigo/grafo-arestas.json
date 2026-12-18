@@ -5019,6 +5019,7 @@
    "src/components/lead-scoring/LeadScoringKpis.tsx",
    "src/components/lead-scoring/LeadScoringSkeleton.tsx",
    "src/components/lead-scoring/scoring-ui.tsx",
+   "src/components/ui/alert.tsx",
    "src/hooks/scoring/useExplainBatch.ts",
    "src/hooks/useLeadScoring.ts",
    "src/integrations/supabase/client.ts",

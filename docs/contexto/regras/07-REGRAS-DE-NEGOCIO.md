@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee9b0ab9b` · branch `main` · 2026-12-18 10:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8fdd3e7a11` · branch `main` · 2026-12-18 11:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1828,6 +1828,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | QuestionType | general \| analysis \| objections \| closing \| strategy | `src/hooks/useDealChatHistory.ts` |
 | ProbabilitySource | servidor \| estimativa | `src/hooks/useDealProbability.ts` |
 | TimelineEventType | activity \| stage_change \| task_completed \| outcome \| chat | `src/hooks/useDealTimeline.ts` |
+| LeadScoreSource | server \| local \| local-fallback | `src/hooks/useLeadScoring.ts` |
 | LeadSource | linkedin \| referral \| inbound \| outbound \| event \| website \| paid_ads \| other | `src/hooks/useLeadSourceAnalysis.ts` |
 | Channel | whatsapp \| email \| linkedin \| sms \| phone | `src/hooks/useMultichannel.ts` |
 | NotificationCategory | general \| sales \| goals \| gamification \| security \| system \| team \| ai \| approval \| commission | `src/hooks/useNotifications.ts` |
@@ -2009,8 +2010,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | DECIDED_SALE_STATUSES | ...WON_SALE_STATUSES, ...LOST_SALE_STATUSES, | `supabase/functions/_shared/sale-statuses.ts` |
 | SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
 | SuppressionReason | hard_bounce \| complaint \| unsubscribe | `supabase/functions/_shared/unsubscribe.ts` |
-| NormalizedMessageStatus | sent \| delivered \| read \| failed | `supabase/functions/_shared/webhook-integrity.ts` |
-| … +34 linhas — lista completa em `context.json` | | |
+| … +35 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4702,6 +4702,7 @@ _nenhum item encontrado_
 | Erro ao gerar desafios | `src/components/gamification/DailyChallengesCard.tsx` |
 |        aria-live= | `src/components/layout/ProductionDbWarningBanner.tsx` |
 | Erro na extração de dados. | `src/components/lead-scoring/LeadNeuralDossier.tsx` |
+| ;  import { LeadNeuralDossier } from  | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
 | Erro ao gerar relatório CSV. | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
 |  \|\| n.metadata?.is_competition_alert;    return (     <div       className={cn(          | `src/components/notifications/NotificationCenter.tsx` |
 | Erro ao enviar:  | `src/components/notifications/NotificationPreferenceCard.tsx` |
@@ -4788,8 +4789,7 @@ _nenhum item encontrado_
 | ; import { Skeleton } from  | `src/components/security/EstadoConsulta.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
 | Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
-| País não encontrado | `src/components/security/GeoBlockingManager.tsx` |
-| … +917 linhas — lista completa em `context.json` | |
+| … +918 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4906,7 +4906,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4558 testes em 608 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4561 testes em 608 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5661,7 +5661,11 @@ _nenhum item encontrado_
 | Deixar o campo na tela criaria regra que nunca roteia nada. | `src/hooks/useLeadRoutingEngine.ts` |
 | zero linha: sem conferir, desligar uma regra sem permissão aparecia | `src/hooks/useLeadRoutingEngine.ts` |
 | como sucesso e a regra continuava valendo. | `src/hooks/useLeadRoutingEngine.ts` |
+| - `local`: cliente sem negocio para pontuar no servidor — estimativa local | `src/hooks/useLeadScoring.ts` |
+| - `local-fallback`: havia negocio para o servidor pontuar, mas a chamada a | `src/hooks/useLeadScoring.ts` |
 | Limit batch size | `src/hooks/useLeadScoring.ts` |
+| Cliente que tem negocio para o servidor pontuar so cai aqui quando o | `src/hooks/useLeadScoring.ts` |
+| servidor nao respondeu: e degradacao, nao falta de negocio. | `src/hooks/useLeadScoring.ts` |
 | Contrato do webhook aceita no máximo 500 dealIds por chamada. | `src/hooks/useLeadScoring.ts` |
 | do e-mail anterior não pode sobrescrever o status do e-mail atual. | `src/hooks/useLoginRateLimiter.ts` |
 | e-mail — a resposta tardia da primeira não pode sobrescrever a segunda). | `src/hooks/useLoginRateLimiter.ts` |
@@ -5801,8 +5805,4 @@ _nenhum item encontrado_
 | * Ações com rate limit ativo (`rate_limit_settings`), para o simulador. */ | `src/hooks/security/useAdminSeguranca.ts` |
 | Bloqueio por país (somente consulta) | `src/hooks/security/useAdminSeguranca.ts` |
 | Visitantes identificados (LGPD — somente leitura) | `src/hooks/security/useAdminSeguranca.ts` |
-| linha dela em semantic_index (somente admin/manager; o banco responde | `src/hooks/semantic/useMarkEntityForReindex.ts` |
-| 'forbidden' aos demais). Em seguida chama `semantic-index-entity` só para | `src/hooks/semantic/useMarkEntityForReindex.ts` |
-| Janela por DATA, não por limit cego: com order ASC + limit, as 1000 | `src/hooks/tasks/useTaskQueries.ts` |
-| * Returns the preset id whose (threshold, limit) match exactly; null otherwise. */ | `src/hooks/win-loss/atRiskPresets.ts` |
-| … +587 linhas — lista completa em `context.json` | |
+| … +591 linhas — lista completa em `context.json` | |

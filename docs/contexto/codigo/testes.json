@@ -3362,11 +3362,11 @@
   {
    "arquivo": "src/hooks/useLeadScoring.test.tsx",
    "tipo": "unit",
-   "linhas": 104,
+   "linhas": 141,
    "testa": [
     "src/hooks/useLeadScoring.ts"
    ],
-   "casos": 1
+   "casos": 2
   },
   {
    "arquivo": "src/hooks/useLoginRateLimiter.test.tsx",
@@ -3674,11 +3674,11 @@
   {
    "arquivo": "src/hooks/win-loss/useSentimentTrend.test.tsx",
    "tipo": "unit",
-   "linhas": 106,
+   "linhas": 186,
    "testa": [
     "src/hooks/win-loss/useSentimentTrend.ts"
    ],
-   "casos": 2
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/win-loss/useWebhookDeadLetters.test.tsx",

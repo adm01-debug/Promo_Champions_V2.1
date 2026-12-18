@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee9b0ab9b` · branch `main` · 2026-12-18 10:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8fdd3e7a11` · branch `main` · 2026-12-18 11:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `race_events` | Tabela public.race_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, event_type text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 6 colunas | migration |
 | `race_overlay_telemetry` | Tabela public.race_overlay_telemetry. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, overlay_name text NOT NULL, viewed_count integer NOT NULL DEFAULT 1, last_viewed_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
 | `race_powerups` | Tabela public.race_powerups. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, powerup_type text NOT NULL, collected_at timestamp with time zone NOT NULL DEFAULT now(), used_at timestamp with time zone NULLABLE, effect_data jsonb NOT NULL DEFAULT '{}'::jsonb. Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 7 colunas | migration |
-| … +476 linhas — lista completa em `context.json` | | | |
+| … +477 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 

@@ -11128,7 +11128,7 @@
     "recording_id->call_recordings"
    ],
    "criada_em": "20260417194731_498cbdf7-8f76-4dc5-805d-cefe7ccb2aef.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "aggregate-coaching-scorecard",
     "analyze-sentiment-timeline",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2ee9b0ab9b0418790ff590c869ccf9375e4ba6c0",
+  "sha": "8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 10:23 UTC",
+  "generated_at": "2026-12-18 11:12 UTC",
   "files_total": 4822,
   "code_files": 4394,
-  "code_lines": 623779
+  "code_lines": 624026
  },
  "version": "1.3.2",
- "facts_hash": "ffdea938647f05c7",
+ "facts_hash": "5ed6c00c2f28da95",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -111995,6 +111995,7 @@
      "ai_sales_insights",
      "buying_committee",
      "call_insights",
+     "call_sentiment_timeline",
      "committee_coverage_history",
      "deal_chat_history",
      "deal_committee_coverage",
@@ -112487,7 +112488,7 @@
     "rpc_transitive": [
      "get_score_trend"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "/mapa-clientes",
@@ -113306,6 +113307,7 @@
      "activities",
      "blocked_ips",
      "call_insights",
+     "call_sentiment_timeline",
      "deal_chat_history",
      "deal_outcomes",
      "deal_stage_history",
@@ -125214,7 +125216,7 @@
   {
    "module": "src/components",
    "files": 1548,
-   "lines": 234181,
+   "lines": 234205,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125559,7 +125561,7 @@
   {
    "module": "src/hooks",
    "files": 758,
-   "lines": 90204,
+   "lines": 90427,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -128206,6 +128208,7 @@
    "call_sentiment_timeline": {
     "select": [
      "src/hooks/conversational/useSentimentTimeline.ts",
+     "src/hooks/win-loss/useSentimentTrend.ts",
      "supabase/functions/aggregate-coaching-scorecard/index.ts",
      "supabase/functions/detect-critical-moments/index.ts"
     ],
@@ -132931,6 +132934,7 @@
     "segments_count"
    ],
    "call_sentiment_timeline": [
+    "created_at",
     "end_sec",
     "excerpt",
     "recording_id",
@@ -139489,6 +139493,11 @@
     "values": "activity | stage_change | task_completed | outcome | chat"
    },
    {
+    "file": "src/hooks/useLeadScoring.ts",
+    "name": "LeadScoreSource",
+    "values": "server | local | local-fallback"
+   },
+   {
     "file": "src/hooks/useLeadSourceAnalysis.ts",
     "name": "LeadSource",
     "values": "linkedin | referral | inbound | outbound | event | website | paid_ads | other"
@@ -141421,6 +141430,10 @@
    {
     "file": "src/components/lead-scoring/LeadNeuralDossier.tsx",
     "msg": "Erro na extração de dados."
+   },
+   {
+    "file": "src/components/lead-scoring/LeadScoringDashboard.tsx",
+    "msg": ";\n\nimport { LeadNeuralDossier } from "
    },
    {
     "file": "src/components/lead-scoring/LeadScoringDashboard.tsx",
@@ -146508,7 +146521,23 @@
    },
    {
     "file": "src/hooks/useLeadScoring.ts",
+    "text": "- `local`: cliente sem negocio para pontuar no servidor — estimativa local"
+   },
+   {
+    "file": "src/hooks/useLeadScoring.ts",
+    "text": "- `local-fallback`: havia negocio para o servidor pontuar, mas a chamada a"
+   },
+   {
+    "file": "src/hooks/useLeadScoring.ts",
     "text": "Limit batch size"
+   },
+   {
+    "file": "src/hooks/useLeadScoring.ts",
+    "text": "Cliente que tem negocio para o servidor pontuar so cai aqui quando o"
+   },
+   {
+    "file": "src/hooks/useLeadScoring.ts",
+    "text": "servidor nao respondeu: e degradacao, nao falta de negocio."
    },
    {
     "file": "src/hooks/useLeadScoring.ts",
@@ -198783,6 +198812,10 @@
     "name": "le a serie historica da tabela alimentada pelo servidor e monta a tendencia"
    },
    {
+    "file": "src/hooks/useLeadScoring.test.tsx",
+    "name": "marca o lead como local-fallback quando a edge function recusa o vendedor"
+   },
+   {
     "file": "src/hooks/useLoginRateLimiter.test.tsx",
     "name": "useLoginRateLimiter"
    },
@@ -202897,6 +202930,14 @@
    {
     "file": "src/hooks/win-loss/useSentimentTrend.test.tsx",
     "name": "agrega por trimestre usando a data da gravacao e resolve o desfecho pela venda"
+   },
+   {
+    "file": "src/hooks/win-loss/useSentimentTrend.test.tsx",
+    "name": "inclui gravacao cujo sentimento so existe em call_sentiment_timeline"
+   },
+   {
+    "file": "src/hooks/win-loss/useSentimentTrend.test.tsx",
+    "name": "da precedencia a call_insights quando a gravacao tem as duas fontes"
    },
    {
     "file": "src/hooks/win-loss/useWebhookDeadLetters.test.tsx",
@@ -295947,11 +295988,12 @@
   },
   "src/components/lead-scoring/LeadScoringDashboard.tsx": {
    "path": "src/components/lead-scoring/LeadScoringDashboard.tsx",
-   "lines": 258,
+   "lines": 282,
    "exports": [
     "function LeadScoringDashboard"
    ],
    "errors": [
+    ";\n\nimport { LeadNeuralDossier } from ",
     "Erro ao gerar relatório CSV."
    ],
    "status_values": [
@@ -309665,18 +309707,23 @@
   },
   "src/hooks/useLeadScoring.test.tsx": {
    "path": "src/hooks/useLeadScoring.test.tsx",
-   "lines": 104,
+   "lines": 141,
    "is_test": true,
+   "rule_comments": [
+    "O cliente tem negocio (deal-1) para o servidor pontuar: cair no score"
+   ],
    "tests": [
     "useLeadScoring",
-    "le a serie historica da tabela alimentada pelo servidor e monta a tendencia"
+    "le a serie historica da tabela alimentada pelo servidor e monta a tendencia",
+    "marca o lead como local-fallback quando a edge function recusa o vendedor"
    ]
   },
   "src/hooks/useLeadScoring.ts": {
    "path": "src/hooks/useLeadScoring.ts",
-   "lines": 300,
+   "lines": 325,
    "exports": [
     "interface ChurnRisk",
+    "type LeadScoreSource",
     "interface ScoredLead",
     "const useLeadScoring",
     "const useLeadScores",
@@ -309735,6 +309782,12 @@
      "sale_id"
     ]
    },
+   "enums": [
+    {
+     "name": "LeadScoreSource",
+     "values": "server | local | local-fallback"
+    }
+   ],
    "params": [
     {
      "name": "CHUNK_SIZE",
@@ -309742,7 +309795,11 @@
     }
    ],
    "rule_comments": [
+    "- `local`: cliente sem negocio para pontuar no servidor — estimativa local",
+    "- `local-fallback`: havia negocio para o servidor pontuar, mas a chamada a",
     "Limit batch size",
+    "Cliente que tem negocio para o servidor pontuar so cai aqui quando o",
+    "servidor nao respondeu: e degradacao, nao falta de negocio.",
     "Contrato do webhook aceita no máximo 500 dealIds por chamada."
    ],
    "hooks": [
@@ -332713,26 +332770,33 @@
   },
   "src/hooks/win-loss/useSentimentTrend.test.tsx": {
    "path": "src/hooks/win-loss/useSentimentTrend.test.tsx",
-   "lines": 106,
+   "lines": 186,
    "is_test": true,
    "rule_comments": [
-    "A coluna que nao existe (call_recordings.sentiment_score) nao pode voltar:"
+    "A coluna que nao existe (call_recordings.sentiment_score) nao pode voltar:",
+    "A mesma gravacao nao pode ser contada duas vezes."
    ],
    "tests": [
     "useSentimentTrend",
     "le o sentimento de call_insights e nunca da call_recordings.sentiment_score",
-    "agrega por trimestre usando a data da gravacao e resolve o desfecho pela venda"
+    "agrega por trimestre usando a data da gravacao e resolve o desfecho pela venda",
+    "inclui gravacao cujo sentimento so existe em call_sentiment_timeline",
+    "da precedencia a call_insights quando a gravacao tem as duas fontes"
    ]
   },
   "src/hooks/win-loss/useSentimentTrend.ts": {
    "path": "src/hooks/win-loss/useSentimentTrend.ts",
-   "lines": 95,
+   "lines": 176,
    "exports": [
     "function useSentimentTrend"
    ],
    "tables": [
     {
      "table": "call_insights",
+     "op": "select"
+    },
+    {
+     "table": "call_sentiment_timeline",
      "op": "select"
     },
     {
@@ -332743,7 +332807,13 @@
    "table_cols": {
     "call_insights": [
      "created_at",
+     "recording_id",
      "sentiment_score"
+    ],
+    "call_sentiment_timeline": [
+     "created_at",
+     "recording_id",
+     "score"
     ],
     "sales": [
      "id",
@@ -372914,10 +372984,32 @@
   }
  },
  "git": {
-  "sha": "2ee9b0ab9b0418790ff590c869ccf9375e4ba6c0",
+  "sha": "8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8fdd3e7",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(hooks): tendência de sentimento win/loss lê as duas fontes de sentimento (#1623)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/hooks/win-loss/useSentimentTrend.test.tsx",
+     "src/hooks/win-loss/useSentimentTrend.ts"
+    ]
+   },
+   {
+    "sha": "1359943",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)",
+    "files": [
+     "src/components/lead-scoring/LeadScoringDashboard.tsx",
+     "src/hooks/useLeadScoring.test.tsx",
+     "src/hooks/useLeadScoring.ts"
+    ]
+   },
    {
     "sha": "2ee9b0a",
     "date": "2026-12-18",
@@ -373256,33 +373348,32 @@
     "files": [
      ".github/workflows/ci-failure-alert.yml"
     ]
-   },
-   {
-    "sha": "a44ed8c",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(ci): passa --yes ao publicar secrets, que travava o deploy das edges (#1588)",
-    "files": [
-     ".github/workflows/deploy.yml"
-    ]
-   },
-   {
-    "sha": "4e6f789",
-    "date": "2026-12-17",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.17.0 (#1501)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    7
+    8
+   ],
+   [
+    "src/hooks/win-loss/useSentimentTrend.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/win-loss/useSentimentTrend.ts",
+    1
+   ],
+   [
+    "src/components/lead-scoring/LeadScoringDashboard.tsx",
+    1
+   ],
+   [
+    "src/hooks/useLeadScoring.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useLeadScoring.ts",
+    1
    ],
    [
     "docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md",
@@ -373338,26 +373429,6 @@
    ],
    [
     "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/components/admin/PlatformDiagnosticsPanel.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/usePlatformDiagnostics.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/usePlatformDiagnostics.ts",
-    1
-   ],
-   [
-    "src/hooks/usePushNotifications.test.ts",
-    1
-   ],
-   [
-    "src/hooks/usePushNotifications.ts",
     1
    ]
   ]

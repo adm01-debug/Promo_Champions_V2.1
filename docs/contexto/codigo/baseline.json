@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2ee9b0ab9b0418790ff590c869ccf9375e4ba6c0",
+  "commit": "8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0",
   "branch": "main",
-  "data_commit": "2026-12-18T09:26:50Z",
+  "data_commit": "2026-12-18T10:23:06Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8fdd3e7",
+    "data": "2026-12-18",
+    "assunto": "fix(hooks): tendência de sentimento win/loss lê as duas fontes de sentimento (#1623)"
+   },
+   {
+    "sha": "1359943",
+    "data": "2026-12-18",
+    "assunto": "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)"
+   },
    {
     "sha": "2ee9b0a",
     "data": "2026-12-18",
@@ -121,19 +131,9 @@
     "sha": "eee66b0",
     "data": "2026-12-18",
     "assunto": "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)"
-   },
-   {
-    "sha": "edeaf68",
-    "data": "2026-12-18",
-    "assunto": "fix: normaliza vocabulário de sales.status em 14 filtros do front (#1598)"
-   },
-   {
-    "sha": "757b5dd",
-    "data": "2026-12-18",
-    "assunto": "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)"
    }
   ],
-  "arquivos_mudados_7d": 770,
+  "arquivos_mudados_7d": 775,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 84
+    "mudancas": 82
    },
    {
     "pasta": "src/components/competitive",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 66
+    "mudancas": 68
    },
    {
     "pasta": "src/components/win-loss",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4817,
   "arquivos_codigo": 3428,
-  "linhas_codigo": 560454,
+  "linhas_codigo": 560701,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1548,
-   "linhas": 234182
+   "linhas": 234206
   },
   "src/config": {
    "arquivos": 7,
@@ -664,7 +664,7 @@
   },
   "src/hooks": {
    "arquivos": 758,
-   "linhas": 90204
+   "linhas": 90427
   },
   "src/integrations": {
    "arquivos": 5,

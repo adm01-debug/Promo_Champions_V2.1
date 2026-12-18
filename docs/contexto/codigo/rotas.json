@@ -7563,6 +7563,7 @@
     "blocked_ips",
     "buying_committee",
     "call_insights",
+    "call_sentiment_timeline",
     "committee_coverage_history",
     "deal_chat_history",
     "deal_committee_coverage",
@@ -9885,9 +9886,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "button"
+    "alert",
+    "button",
+    "status"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,
@@ -15447,6 +15450,7 @@
     "activities",
     "blocked_ips",
     "call_insights",
+    "call_sentiment_timeline",
     "deal_chat_history",
     "deal_outcomes",
     "deal_stage_history",

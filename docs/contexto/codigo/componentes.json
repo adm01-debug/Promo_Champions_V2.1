@@ -10426,7 +10426,7 @@
     "LeadScoringDashboard"
    ],
    "export_default": "LeadScoringDashboard",
-   "linhas": 258,
+   "linhas": 282,
    "dominio": "components/lead-scoring",
    "hooks_locais": [
     "useExplainBatch",
@@ -17554,7 +17554,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "orfao": false
   },
   {

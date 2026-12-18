@@ -11509,7 +11509,7 @@
     "useLeadScores",
     "useLeadScoring"
    ],
-   "linhas": 300,
+   "linhas": 325,
    "dominio": "hooks",
    "tabelas": [
     "clients",
@@ -14489,10 +14489,11 @@
    "hooks_exportados": [
     "useSentimentTrend"
    ],
-   "linhas": 95,
+   "linhas": 176,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "call_insights",
+    "call_sentiment_timeline",
     "sales"
    ],
    "rpcs": [],

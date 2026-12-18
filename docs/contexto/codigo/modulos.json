@@ -4969,7 +4969,7 @@
    "modulo": "components/lead-scoring",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 2242,
+   "linhas": 2266,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5007,7 +5007,9 @@
    ],
    "flags": [],
    "papeis": [
-    "button"
+    "alert",
+    "button",
+    "status"
    ],
    "diretos": {
     "edges": [],
@@ -12027,6 +12029,7 @@
     "activities",
     "blocked_ips",
     "call_insights",
+    "call_sentiment_timeline",
     "deal_chat_history",
     "deal_outcomes",
     "deal_stage_history",
@@ -12499,7 +12502,7 @@
    "modulo": "hooks",
    "arquivos": 159,
    "testes": 49,
-   "linhas": 22788,
+   "linhas": 22813,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19355,7 +19358,7 @@
    "modulo": "hooks/win-loss",
    "arquivos": 57,
    "testes": 6,
-   "linhas": 5435,
+   "linhas": 5516,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19473,6 +19476,7 @@
    ],
    "tabelas": [
     "call_insights",
+    "call_sentiment_timeline",
     "sales",
     "salespeople_public",
     "saved_filters",
@@ -19514,6 +19518,7 @@
     ],
     "tabelas": [
      "call_insights",
+     "call_sentiment_timeline",
      "sales",
      "salespeople_public",
      "saved_filters",
