@@ -46,9 +46,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const { useSalespersonActivityReport, useActivityTrend } = await import(
-  './useSalespersonActivityReport'
-);
+const { useSalespersonActivityReport, useActivityTrend } =
+  await import('./useSalespersonActivityReport');
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
