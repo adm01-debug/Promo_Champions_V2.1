@@ -96,6 +96,7 @@
     "npm:lucide-react@^1.89.0": "1.91.0_@types+react@19.3.3_react@19.3.1",
     "npm:next-themes@~0.4.6": "0.4.6_react@19.3.1_react-dom@19.3.1",
     "npm:papaparse@^5.7.1": "5.7.1",
+    "npm:pdf-lib@1.17.1": "1.17.1",
     "npm:postcss@^8.5.34": "8.5.35",
     "npm:prettier@^3.10.2": "3.10.2",
     "npm:qrcode@^1.5.4": "1.5.4",
@@ -1280,7 +1281,6 @@
     "@eslint-community/eslint-utils@4.10.1_eslint@9.39.5": {
       "integrity": "sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==",
       "dependencies": [
-        "eslint@9.39.5",
         "eslint-visitor-keys@3.4.3"
       ]
     },
@@ -1628,6 +1628,18 @@
     },
     "@oxc-project/types@0.161.0": {
       "integrity": "sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg=="
+    },
+    "@pdf-lib/standard-fonts@1.0.0": {
+      "integrity": "sha512-hU30BK9IUN/su0Mn9VdlVKsWBS6GyhVfqjwl1FjZN4TxP6cCw0jP2w7V3Hf5uX7M0AZJ16vey9yE0ny7Sa59ZA==",
+      "dependencies": [
+        "pako@1.0.11"
+      ]
+    },
+    "@pdf-lib/upng@1.0.1": {
+      "integrity": "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==",
+      "dependencies": [
+        "pako@1.0.11"
+      ]
     },
     "@peculiar/asn1-android@2.11.1": {
       "integrity": "sha512-AuUBRDNdWrgtnuJGXARa0Xdtq6OAD8GqezDQz6Qka7kyynMo9fzkcrtpBEHuX984uEB570BrhMZfJfkUDfpQfw==",
@@ -6806,6 +6818,15 @@
       "dependencies": [
         "lru-cache@11.5.3",
         "minipass"
+      ]
+    },
+    "pdf-lib@1.17.1": {
+      "integrity": "sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==",
+      "dependencies": [
+        "@pdf-lib/standard-fonts",
+        "@pdf-lib/upng",
+        "pako@1.0.11",
+        "tslib@1.14.1"
       ]
     },
     "peberminta@0.9.0": {
