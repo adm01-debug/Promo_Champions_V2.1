@@ -45,6 +45,8 @@ function ipDoCliente(req: Request): string {
 /** Texto curto e sem caractere de controle, para não poluir o e-mail. */
 function textoCurto(valor: unknown, padrao: string): string {
   if (typeof valor !== 'string') return padrao;
+  // deno-lint-ignore no-control-regex -- os control chars são o alvo: é esta
+  // função que os remove para não poluírem o corpo do e-mail de aviso.
   const limpo = valor.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120);
   return limpo || padrao;
 }
