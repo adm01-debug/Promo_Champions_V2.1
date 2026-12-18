@@ -46,4 +46,4 @@ CREATE TRIGGER tr_notify_sale_completion
   EXECUTE FUNCTION public.notify_sale_completion();
 
 COMMENT ON FUNCTION public.notify_sale_completion() IS
-  'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270120000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
+  'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
