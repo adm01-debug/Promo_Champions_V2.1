@@ -1701,7 +1701,7 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Gate de seguranca/CI adicionado na etapa 26 e na fase 3 do SEC-08; rodado pelo workflow. Referencias literais: package.json:scripts, .github/workflows/rls-policies-diff.yml. O dispatcher nao executa esta operacao."
+      "reason": "Gate de seguranca/CI adicionado na etapa 26 e na fase 3 do SEC-08; rodado pelo workflow. Referencia literal: .github/workflows/pr-checks.yml (lote node --test do job de contratos). O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-8ca32a4a68aed1c0",
