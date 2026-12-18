@@ -165,6 +165,6 @@ describe('calcularMetricasPainelVendedor', () => {
       })
     );
     expect(staleTasks).toHaveLength(1);
-    expect(Number(staleTasks[0].amount)).toBe(20);
+    expect(Number(staleTasks[0]?.amount)).toBe(20);
   });
 });
