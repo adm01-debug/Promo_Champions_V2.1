@@ -33,8 +33,24 @@
 //      roda neste gate, e bloquear todo PR de migration até lá travaria toda
 //      a fila de PRs abertas que já adicionam migration sem tocar schema.sql.
 //
+//   9. Versão declarada por este PR não pode estar declarada também em OUTRO
+//      PR aberto. As regras 2 e 4 só comparam contra o próprio diretório e
+//      contra a base, então dois PRs abertos podiam declarar a MESMA versão e
+//      os dois passavam verdes. O segundo a mergear perde o arquivo em
+//      silêncio: apply-migration.yml confere o ledger
+//      (supabase_migrations.schema_migrations) e NÃO reaplica versão já
+//      registrada — nenhum job fica vermelho, a DDL simplesmente nunca roda.
+//      Aconteceu em 18/12/2026 com as versões 20270120000000 e 20270121000000
+//      (PRs #1591/#1602 e #1592/#1603).
+//      Esta regra só roda no CI de pull_request: precisa de GITHUB_TOKEN,
+//      GITHUB_REPOSITORY e do número do PR. Faltando qualquer um, ou se a API
+//      falhar, vira ::warning:: e não bloqueia — assim `npm run
+//      check:migrations` local continua funcionando offline.
+//
 // Renomeações (status R no diff) só validam o novo nome — não introduzem
-// SQL novo, então as regras 4-8 não se aplicam.
+// SQL novo, então as regras 4-8 não se aplicam. A regra 9 é exceção: a
+// renomeação É a forma de resolver a colisão, então o novo nome entra na
+// comparação entre PRs.
 //
 // Uso:
 //   node scripts/check-migrations.mjs                  # invariantes do diretório
@@ -83,13 +99,91 @@ export function findDestructiveWithoutScope(strippedSql) {
         .replace(/\b(?:REVOKE|GRANT)\b[^;]*?\bTRUNCATE\b/gi, ' ');
     } while (semHardening !== antes);
     if (/\bTRUNCATE\b/i.test(semHardening)) {
-      problems.push("TRUNCATE (limpa a tabela inteira, não aceita WHERE)");
+      problems.push('TRUNCATE (limpa a tabela inteira, não aceita WHERE)');
     }
     if (/\bDELETE\s+FROM\b/i.test(statement) && !/\bWHERE\b/i.test(statement)) {
       problems.push('DELETE FROM sem WHERE');
     }
   }
   return problems;
+}
+
+// Regra 9: compara as versões declaradas por ESTE PR com as declaradas por
+// cada outro PR aberto. Pura de propósito — a parte que fala com a API do
+// GitHub fica fora, para o teste cobrir a regra sem rede.
+//
+// versoesDoPr: array de versões (string de dígitos) adicionadas/renomeadas aqui.
+// prsAbertas: [{ numero, versoes: [...] }] — já sem o próprio PR.
+export function colisoesDeVersao(versoesDoPr, prsAbertas) {
+  const minhas = new Set(versoesDoPr);
+  const problemas = [];
+  for (const { numero, versoes } of prsAbertas) {
+    const colididas = [...new Set(versoes)].filter(v => minhas.has(v)).sort();
+    for (const versao of colididas) {
+      problemas.push(
+        `versão '${versao}' já está declarada pelo PR aberto #${numero} — ` +
+          'quem mergear depois tem o arquivo ignorado em silêncio pelo ledger ' +
+          '(apply-migration.yml não reaplica versão registrada). Renomeie a sua ' +
+          'migration para um timestamp maior.'
+      );
+    }
+  }
+  return problemas;
+}
+
+// Número do PR em execução. No Actions vem do payload do evento
+// (GITHUB_EVENT_PATH); fora dele, de --pr <n>, útil para reproduzir à mão.
+function numeroDoPrAtual() {
+  const indice = process.argv.indexOf('--pr');
+  if (indice >= 0 && /^\d+$/.test(process.argv[indice + 1] ?? '')) {
+    return Number(process.argv[indice + 1]);
+  }
+  const eventPath = process.env.GITHUB_EVENT_PATH;
+  if (!eventPath) return null;
+  try {
+    const evento = JSON.parse(readFileSync(eventPath, 'utf8'));
+    return typeof evento?.pull_request?.number === 'number'
+      ? evento.pull_request.number
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function githubApi(caminho, token) {
+  const resposta = await fetch(`https://api.github.com${caminho}`, {
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'user-agent': 'check-migrations',
+    },
+  });
+  if (!resposta.ok) {
+    throw new Error(`GET ${caminho} -> HTTP ${resposta.status}`);
+  }
+  return resposta.json();
+}
+
+// Para cada PR aberto que NÃO é o atual, as versões de migration que ele
+// declara (arquivos com status 'added' ou 'renamed' em supabase/migrations/).
+export async function versoesPorPrAberto(repo, token, prAtual) {
+  const abertas = await githubApi(`/repos/${repo}/pulls?state=open&per_page=100`, token);
+  const resultado = [];
+  for (const pr of abertas) {
+    if (pr.number === prAtual) continue;
+    const arquivos = await githubApi(
+      `/repos/${repo}/pulls/${pr.number}/files?per_page=100`,
+      token
+    );
+    const versoes = arquivos
+      .filter(a => a.status === 'added' || a.status === 'renamed')
+      .filter(a => a.filename.startsWith(`${MIGRATIONS_DIR}/`))
+      .map(a => a.filename.slice(MIGRATIONS_DIR.length + 1))
+      .filter(nome => NAME_PATTERN.test(nome))
+      .map(versionOf);
+    if (versoes.length > 0) resultado.push({ numero: pr.number, versoes });
+  }
+  return resultado;
 }
 
 const errors = [];
@@ -125,7 +219,7 @@ function stripComments(sql) {
   return sql
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .split('\n')
-    .filter((line) => {
+    .filter(line => {
       const trimmed = line.trim();
       return trimmed !== '' && !trimmed.startsWith('--');
     })
@@ -135,22 +229,22 @@ function stripComments(sql) {
 // --- Regras 1-3: estado atual do diretório -----------------------------------
 
 const entries = readdirSync(MIGRATIONS_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isFile())
-  .map((entry) => entry.name)
+  .filter(entry => entry.isFile())
+  .map(entry => entry.name)
   .sort();
 
 const versions = new Map();
 for (const name of entries) {
   if (!NAME_PATTERN.test(name)) {
     fail(
-      `${MIGRATIONS_DIR}/${name}: nome fora do padrão '<versão numérica 8-14 dígitos>_<descrição>.sql'`,
+      `${MIGRATIONS_DIR}/${name}: nome fora do padrão '<versão numérica 8-14 dígitos>_<descrição>.sql'`
     );
     continue;
   }
   const version = versionOf(name);
   if (versions.has(version)) {
     fail(
-      `${MIGRATIONS_DIR}/${name}: versão '${version}' duplicada (já usada por ${versions.get(version)})`,
+      `${MIGRATIONS_DIR}/${name}: versão '${version}' duplicada (já usada por ${versions.get(version)})`
     );
   }
   versions.set(version, name);
@@ -162,7 +256,7 @@ for (const name of entries) {
   if (hasUtf8Bom(bytes)) {
     fail(
       `${MIGRATIONS_DIR}/${name}: começa com BOM UTF-8 — remova os 3 bytes iniciais ` +
-        '(quebra replay por ferramenta de linha de comando e não aparece na revisão)',
+        '(quebra replay por ferramenta de linha de comando e não aparece na revisão)'
     );
   }
   const sql = bytes.toString('utf8');
@@ -182,7 +276,7 @@ if (baseRef) {
     diff = git(['diff', '--name-status', '--find-renames', `${baseRef}...HEAD`]);
   } catch {
     fail(
-      `não foi possível diffar contra '${baseRef}' — no CI use actions/checkout com fetch-depth: 0`,
+      `não foi possível diffar contra '${baseRef}' — no CI use actions/checkout com fetch-depth: 0`
     );
   }
 
@@ -193,16 +287,16 @@ if (baseRef) {
       // sem prefixo de caminho); `-- <dir>` listaria a entrada do próprio dir.
       baseVersions = git(['ls-tree', '--name-only', `${baseRef}:${MIGRATIONS_DIR}`])
         .split('\n')
-        .filter((name) => NAME_PATTERN.test(name))
+        .filter(name => NAME_PATTERN.test(name))
         .map(versionOf);
     } catch {
       warnings.push(
-        `base '${baseRef}' não contém ${MIGRATIONS_DIR} — regra de versão crescente ignorada`,
+        `base '${baseRef}' não contém ${MIGRATIONS_DIR} — regra de versão crescente ignorada`
       );
     }
     const maxBaseVersion = baseVersions.reduce(
       (max, v) => (BigInt(v) > max ? BigInt(v) : max),
-      0n,
+      0n
     );
 
     // Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff
@@ -211,13 +305,19 @@ if (baseRef) {
     const SCHEMA_SQL_PATTERN = /(^|\t)supabase\/schema\.sql(\t|$)/m;
     const schemaSqlTouched = SCHEMA_SQL_PATTERN.test(diff);
     let addedMigration = null;
+    // Regra 9: versões que ESTE PR declara (adicionadas ou renomeadas).
+    const versoesDeclaradas = [];
 
     for (const line of diff.split('\n')) {
       const [status, ...paths] = line.split('\t');
       const code = status[0];
       const target = code === 'R' ? paths[1] : paths[0];
 
-      if (code === 'A' && target.startsWith(`${MIGRATIONS_DIR}/`) && addedMigration === null) {
+      if (
+        code === 'A' &&
+        target.startsWith(`${MIGRATIONS_DIR}/`) &&
+        addedMigration === null
+      ) {
         addedMigration = target;
       }
 
@@ -225,8 +325,10 @@ if (baseRef) {
         const name = target.slice(MIGRATIONS_DIR.length + 1);
         if (!NAME_PATTERN.test(name)) {
           fail(
-            `${target}: migration renomeada para nome fora do padrão '<versão numérica 8-14 dígitos>_<descrição>.sql'`,
+            `${target}: migration renomeada para nome fora do padrão '<versão numérica 8-14 dígitos>_<descrição>.sql'`
           );
+        } else {
+          versoesDeclaradas.push(versionOf(name));
         }
         continue;
       }
@@ -244,9 +346,10 @@ if (baseRef) {
       }
 
       const version = versionOf(name);
+      versoesDeclaradas.push(version);
       if (BigInt(version) <= maxBaseVersion) {
         fail(
-          `${target}: versão '${version}' não é estritamente maior que a maior versão da base ('${maxBaseVersion}')`,
+          `${target}: versão '${version}' não é estritamente maior que a maior versão da base ('${maxBaseVersion}')`
         );
       }
 
@@ -255,9 +358,7 @@ if (baseRef) {
       // commented-out DDL (e.g. "-- CREATE TABLE example").
       const strippedContent = structuralView(stripComments(content));
       if (CREATE_TABLE.test(strippedContent) && !ENABLE_RLS.test(strippedContent)) {
-        fail(
-          `${target}: CREATE TABLE sem 'ENABLE ROW LEVEL SECURITY' no mesmo arquivo`,
-        );
+        fail(`${target}: CREATE TABLE sem 'ENABLE ROW LEVEL SECURITY' no mesmo arquivo`);
       }
       if (!DESTRUCTIVE_EXEMPTION.test(content)) {
         for (const problem of findDestructiveWithoutScope(strippedContent)) {
@@ -280,13 +381,37 @@ if (baseRef) {
         `${addedMigration}: adiciona migration e este PR não toca supabase/schema.sql — ` +
           'schema.sql é a rede de segurança do schema (migrations não replayam) e fica ' +
           'mais um passo desatualizado; regenere-o por introspecção do banco de produção ' +
-          'quando puder (Etapa 037, docs/qa/04-PLANO.md).',
+          'quando puder (Etapa 037, docs/qa/04-PLANO.md).'
       );
+    }
+
+    // --- Regra 9: colisão de versão contra os outros PRs abertos --------------
+    if (versoesDeclaradas.length > 0) {
+      const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+      const repo = process.env.GITHUB_REPOSITORY || '';
+      const prAtual = numeroDoPrAtual();
+      if (!token || !repo || prAtual === null) {
+        warnings.push(
+          'colisão de versão entre PRs abertos não verificada (precisa de GITHUB_TOKEN, ' +
+            'GITHUB_REPOSITORY e número do PR — normal fora do CI de pull_request).'
+        );
+      } else {
+        try {
+          const prsAbertas = await versoesPorPrAberto(repo, token, prAtual);
+          for (const problema of colisoesDeVersao(versoesDeclaradas, prsAbertas)) {
+            fail(problema);
+          }
+        } catch (erro) {
+          warnings.push(
+            `colisão de versão entre PRs abertos não verificada — a API do GitHub falhou: ${erro.message}`
+          );
+        }
+      }
     }
   }
 } else {
   warnings.push(
-    'sem --base <ref>: regras de arquivo novo (versão crescente, RLS, literais proibidos) não verificadas',
+    'sem --base <ref>: regras de arquivo novo (versão crescente, RLS, literais proibidos) não verificadas'
   );
 }
 
@@ -306,5 +431,5 @@ if (errors.length > 0) {
 
 console.log(
   `Gate de migrations OK: ${entries.length} arquivos, ${versions.size} versões únicas` +
-    (baseRef ? `, diff contra ${baseRef} verificado` : ''),
+    (baseRef ? `, diff contra ${baseRef} verificado` : '')
 );
