@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4e6f789aa7747396891574902afbd84d9df36e2a",
+  "commit": "a44ed8ce240473a46a687a4b6ed0b6b54e3ee3c1",
   "branch": "main",
-  "data_commit": "2026-12-17T12:21:52-03:00",
+  "data_commit": "2026-12-17T21:36:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a44ed8c",
+    "data": "2026-12-17",
+    "assunto": "fix(ci): passa --yes ao publicar secrets, que travava o deploy das edges (#1588)"
+   },
    {
     "sha": "4e6f789",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "a027778",
     "data": "2026-12-15",
     "assunto": "feat(cadencias): resgata versao imutavel, historico, regras de parada e arquivamento (#1554)"
-   },
-   {
-    "sha": "61393be",
-    "data": "2026-12-15",
-    "assunto": "fix: limpa o lint herdado da main, conserta o gerador do schema e divide AlcadaDesconto (#1553)"
    }
   ],
-  "arquivos_mudados_7d": 695,
+  "arquivos_mudados_7d": 691,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -242,6 +242,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 7
    },
@@ -260,10 +264,6 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 7
-   },
-   {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
    },
    {
     "arquivo": "scripts/check-migrations.mjs",
