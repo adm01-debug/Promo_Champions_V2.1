@@ -4,6 +4,7 @@ import { uniqueChannelTopic } from '@/lib/supabase/realtime';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { useSDRAlertSoundSettings } from '@/hooks/useSDRAlertSoundSettings';
+import { sendLocalPushNotification } from '@/hooks/usePushPreferences';
 
 interface SDRDetail {
   id: string;
@@ -67,15 +68,18 @@ export function useSDRAlertNotifications() {
           // Play alert sound
           playSound();
 
-          // Show browser push notification if permitted
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('Alerta SDR - Performance Abaixo da Meta', {
+          // Push do navegador: o gate aplica categoria + horário de silêncio,
+          // a mesma regra que a edge function usa no envio pelo servidor.
+          sendLocalPushNotification(
+            'sdr_alerts',
+            'Alerta SDR - Performance Abaixo da Meta',
+            {
               body: `${newAlert.sdrs_notified} SDR(s) estão abaixo da meta por ${newAlert.threshold_used}+ dias consecutivos${sdrNames ? `: ${sdrNames}${extraCount}` : ''}`,
               icon: '/favicon.ico',
               tag: 'sdr-alert', // Prevents duplicate notifications
               requireInteraction: true, // Keep notification visible until user interacts
-            });
-          }
+            }
+          );
         }
       )
       .subscribe();
