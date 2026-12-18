@@ -28946,7 +28946,7 @@ CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.orders FO
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
-CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
+CREATE TRIGGER audit_business_changes AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.suppliers FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.teams FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
