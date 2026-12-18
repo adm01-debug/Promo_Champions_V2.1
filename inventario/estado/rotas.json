@@ -11740,6 +11740,7 @@
       "rpcs": [
         "arquivar_cadencia",
         "comercial_alcada_definir",
+        "comercial_alcada_encerrar",
         "comercial_alcada_historico",
         "comercial_desconto_avaliar_vendedor",
         "comercial_desconto_decidir",
