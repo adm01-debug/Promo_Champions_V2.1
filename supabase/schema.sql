@@ -14304,6 +14304,14 @@ DECLARE
   v_data date;
   v_uf text;
 BEGIN
+  -- Guarda de papel: a função é DEFINER e por isso não é filtrada pela policy
+  -- `calendario_feriado_write`. service_role (jobs do Departamento Pessoal) entra sem
+  -- usuário no JWT e continua autorizado.
+  IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN
+    RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor'
+      USING ERRCODE = '42501';
+  END IF;
+
   FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP
     v_data := NULLIF(v_item->>'data', '')::date;
     v_uf := NULLIF(upper(v_item->>'uf'), '');
@@ -37653,6 +37661,7 @@ COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de audit
 COMMENT ON FUNCTION public.audit_scrub(p_data jsonb) IS 'Redige colunas sensíveis (senha/token/segredo/cartão) de payloads de auditoria.';
 COMMENT ON FUNCTION public.audit_trigger() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.audit_trigger_func() IS 'superseded por public.audit_log_row_change() (20261001193100)';
+COMMENT ON FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text) IS 'Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.';
 COMMENT ON FUNCTION public.award_sale_xp(p_sale_id uuid) IS 'Credita XP de venda com amount derivado do banco (nunca do cliente). Idempotente por sale_id. Grava historico em xp_history E o agregado em salesperson_xp (UPSERT: antes era UPDATE puro e nao criava a linha do vendedor sem agregado). Caller que nao e dono/admin recebe retorno minimo; service_role chama em nome do dono.';
 COMMENT ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: atividades por dia no fuso da operacao. Substitui a leitura de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:177 (useActivityTrend), que truncava em 1000 linhas.';
 COMMENT ON FUNCTION public.bi_atividades_por_vendedor(p_desde timestamp with time zone, p_ate timestamp with time zone) IS 'Etapa 162: contagem de atividades e desfechos por vendedor na janela. Substitui o select("*") de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:70, que truncava em 1000 linhas.';
