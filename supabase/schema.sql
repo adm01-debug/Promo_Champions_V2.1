@@ -9585,6 +9585,30 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.guard_follow_up_audit_log_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.sale_id IS DISTINCT FROM OLD.sale_id
+     OR NEW.user_id IS DISTINCT FROM OLD.user_id
+     OR NEW.action_type IS DISTINCT FROM OLD.action_type
+     OR NEW.details IS DISTINCT FROM OLD.details
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'Log de auditoria de follow-up: só status e retry_count podem ser alterados'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.handle_audit_logging()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -28961,6 +28985,7 @@ CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDA
 CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao();
 CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
 CREATE TRIGGER guard_activity_soft_delete BEFORE UPDATE OF deleted_at, deleted_by ON public.activities FOR EACH ROW EXECUTE FUNCTION private.guard_activity_soft_delete();
+CREATE TRIGGER guard_follow_up_audit_log_update BEFORE UPDATE ON public.follow_up_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_follow_up_audit_log_update();
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
 CREATE TRIGGER on_asset_influence_boost AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION notify_asset_influence_boost();
@@ -31578,7 +31603,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_comments TO 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_comments TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_reactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_reactions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
+GRANT SELECT, INSERT, DELETE, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
+GRANT UPDATE (status, retry_count) ON TABLE public.follow_up_audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_logs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_view TO service_role;
