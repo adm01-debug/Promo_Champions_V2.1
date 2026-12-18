@@ -3020,7 +3020,7 @@
           "rotulo": "Analytics Vendas"
         }
       ],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 76,
       "hooks": [
         {
           "nome": "useABCAnalysis",
@@ -10050,7 +10050,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 5,
+      "arquivos_lidos": 6,
       "hooks": [
         {
           "nome": "useFunnelData",
