@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
   actions: write
+  # Só leitura, e só para a regra 9 do gate de migrations: ela lista as
+  # migrations das PRs abertas para recusar versão já ocupada por outra PR
+  # (ver o cabeçalho de scripts/check-migrations.mjs).
+  pull-requests: read
 
 # Um run por ref: push novo na mesma PR cancela o run anterior. push:main
 # nunca cancela outro push:main (ambos apontam para refs/heads/main — cancel
@@ -217,6 +221,10 @@ jobs:
           node-version: '22'
 
       - name: Validate migrations
+        # GITHUB_TOKEN: só a regra 9 usa (colisão de versão com PRs abertas).
+        # Sem ele a regra vira ::warning:: e o gate segue — rede não reprova PR.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}"
