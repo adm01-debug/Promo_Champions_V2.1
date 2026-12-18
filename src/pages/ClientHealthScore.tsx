@@ -18,10 +18,10 @@ import {
   Users,
   Ticket,
   RefreshCw,
-  Zap,
   Calendar,
-  BarChart3,
 } from 'lucide-react';
+import { ProductUsageEventsPanel } from '@/components/customer-success/ProductUsageEventsPanel';
+import { useAccounts } from '@/hooks/abm/useAccounts';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -441,18 +441,36 @@ function RenewalView() {
   );
 }
 
+/**
+ * Uso de produto.
+ *
+ * POR QUE LÊ EVENTO, E NÃO `product_usage`: esta aba consultava
+ * `public.product_usage` (grão client_id + feature_name + usage_count), que
+ * NUNCA teve escritor — nem tela, nem hook, nem function, nem trigger; só
+ * CREATE TABLE (supabase/schema.sql:3354), FK, índice, RLS e grants. A aba
+ * estava permanentemente vazia, e com um agravante: só havia skeleton de
+ * carregando, nenhum estado de vazio, então parecia defeito de carregamento.
+ *
+ * O dado de uso que existe de verdade é `public.product_usage_events` (grão
+ * account_id + feature_key), gravado por `trackProductUsage`
+ * (src/hooks/customer-success/useProductUsage.ts:110, chamado de
+ * src/pages/AccountDetail.tsx:20). Mesmo assunto em duas tabelas com grãos
+ * diferentes: construir um segundo pipeline de coleta por cliente para
+ * alimentar a tabela legada seria mais caro e deixaria dois números de uso
+ * divergentes no sistema. A aba passa a mostrar o dado que existe, com o mesmo
+ * painel já usado no CS 360 (CS360Tabs.tsx:326).
+ *
+ * `product_usage` fica sem leitor nenhum depois desta mudança — a remoção da
+ * tabela é DDL e decisão do dono (AGENTS §5.8), então está em "Próximos passos",
+ * não nesta PR.
+ */
 function UsageAnalyticsView() {
-  const { data: usage, isLoading } = useQuery({
-    queryKey: ['cs-usage'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('product_usage')
-        .select('*, clients(name)')
-        .order('usage_count', { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: contas, isLoading, isError, refetch } = useAccounts();
+
+  const nomePorConta = useMemo(
+    () => new Map((contas ?? []).map(c => [c.id, c.name] as const)),
+    [contas]
+  );
 
   if (isLoading)
     return (
@@ -463,33 +481,22 @@ function UsageAnalyticsView() {
       </div>
     );
 
+  if (isError)
+    return (
+      <div role="alert" className="text-center py-8 space-y-2">
+        <p className="text-sm text-destructive">
+          Não foi possível carregar as contas para montar o uso de produto.
+        </p>
+        <button type="button" className="text-xs underline" onClick={() => refetch()}>
+          Tentar novamente
+        </button>
+      </div>
+    );
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {usage?.map(u => (
-        <Card key={u.id} className="p-4 space-y-4 glass border-border/40">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-amber-500" />
-              <p className="font-bold text-xs">
-                {(u.clients as { name: string } | null)?.name}
-              </p>
-            </div>
-            <Badge variant="secondary" className="text-[9px]">
-              {u.feature_name}
-            </Badge>
-          </div>
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-2xl font-black tracking-tighter">{u.usage_count}</p>
-              <p className="text-[10px] text-muted-foreground font-bold">
-                EVENTOS NO PERÍODO
-              </p>
-            </div>
-            <BarChart3 className="h-8 w-8 text-primary/20" />
-          </div>
-        </Card>
-      ))}
-    </div>
+    <ProductUsageEventsPanel
+      nomeDaConta={id => nomePorConta.get(id) ?? 'Conta sem nome'}
+    />
   );
 }
 
