@@ -25,7 +25,13 @@ interface Options<T> {
   debounceMs?: number;
 }
 
-function readLocal<T>(opts: Options<T>): { value: T; updatedAt: string | null } {
+/** Campos do envelope local, sem exigir as partes de rede de `Options`. */
+type CacheOptions<T> = Pick<
+  Options<T>,
+  'storageKey' | 'schemaVersion' | 'sanitize' | 'defaults'
+>;
+
+function readLocal<T>(opts: CacheOptions<T>): { value: T; updatedAt: string | null } {
   if (typeof window === 'undefined') return { value: opts.defaults, updatedAt: null };
   try {
     const raw = window.localStorage.getItem(opts.storageKey);
@@ -44,6 +50,15 @@ function readLocal<T>(opts: Options<T>): { value: T; updatedAt: string | null } 
   } catch {
     return { value: opts.defaults, updatedAt: null };
   }
+}
+
+/**
+ * Lê o valor já reconciliado de uma preferência sem montar o hook. Existe para
+ * checagens síncronas fora do ciclo do React — caso do gate de push, que roda
+ * dentro de um callback de realtime, antes de `new Notification`.
+ */
+export function readSyncedSettingCache<T>(opts: CacheOptions<T>): T {
+  return readLocal(opts).value;
 }
 
 function writeLocal<T>(opts: Options<T>, value: T, updatedAt: string) {
