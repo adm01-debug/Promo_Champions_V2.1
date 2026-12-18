@@ -3225,6 +3225,7 @@
     "email-engagement-scorer",
     "engagement-score-recompute",
     "error-log-alerter",
+    "eventos-despachante",
     "expansion-detector",
     "generate-coaching-actions",
     "generate-urgent-client-tasks",
@@ -24369,7 +24370,9 @@
    ],
    "criada_em": "20260508124844_c86da704-a5d0-486b-bf52-afc741508ded.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "sequence-runner"
+   ],
    "triggers": [
     "update_follow_up_templates_updated_at"
    ],
@@ -24457,7 +24460,9 @@
    ],
    "criada_em": "20260508124844_c86da704-a5d0-486b-bf52-afc741508ded.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "sequence-runner"
+   ],
    "triggers": [
     "update_follow_up_territory_rules_updated_at"
    ],
@@ -41351,6 +41356,7 @@
     "receive-quote-webhook",
     "sales-assistant-chat",
     "salesperson-coaching",
+    "schedule-optimal-send",
     "scheduled-reports-runner",
     "sdr-consecutive-alerts",
     "send-alert-notifications",
@@ -49250,6 +49256,7 @@
     "broadcast-sale-notification",
     "cron-failure-alerter",
     "error-log-alerter",
+    "schedule-optimal-send",
     "sdr-consecutive-alerts",
     "winloss-webhook-replay",
     "winloss-webhook-timeline"

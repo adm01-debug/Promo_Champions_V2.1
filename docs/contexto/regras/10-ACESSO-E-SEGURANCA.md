@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da1fda3aae` · branch `main` · 2026-12-18 07:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4a59d37692` · branch `main` · 2026-12-18 09:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 459 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 460 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/scheduled-report-trigger/index.ts`
 - `supabase/functions/scheduled-reports-runner/entidade.ts`
 - `supabase/functions/scheduled-reports-runner/index.ts`
-- … +309 (lista completa em `context.json`)
+- … +310 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -997,6 +997,7 @@
 - `start-race-season`
 - `visual-search`
 - `eventos-inbox`
+- `eventos-despachante`
 
 ## Rotas protegidas no front
 

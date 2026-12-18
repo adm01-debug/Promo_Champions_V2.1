@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 114,
+ "total": 115,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 92,
+  "lib": 93,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -3078,7 +3078,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 400,
+   "usado_por": 401,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activities",
@@ -3246,6 +3246,32 @@
    "edges": [],
    "env": [],
    "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/vendedorMetricas.ts",
+   "camada": "lib",
+   "exports": [
+    "EntradaMetricasPainelVendedor",
+    "calcularMetricasPainelVendedor"
+   ],
+   "export_default": null,
+   "linhas": 93,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "date-fns"
+   ],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
@@ -3650,7 +3676,7 @@
     "hooks/crm",
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

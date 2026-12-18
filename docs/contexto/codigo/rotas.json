@@ -2682,7 +2682,7 @@
   {
    "protegida": true,
    "wrappers": [
-    "Manager"
+    "Admin"
    ],
    "pai": null,
    "indice": false,
@@ -3537,7 +3537,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 105
   },
   {
    "protegida": false,
@@ -9109,7 +9109,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 15
   },
   {
    "protegida": false,
@@ -10863,6 +10863,7 @@
     "useResumeCadence",
     "useSalvarRegraEscalonamento",
     "useSalvarRegraProtecao",
+    "useSearchParams",
     "useSecurityStats",
     "useSkipCadenceTask",
     "useSolicitarDesconto",
@@ -14687,6 +14688,7 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useCallback",
     "useContext",
     "useEffect",
     "useLocation",
@@ -14710,7 +14712,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 11
+   "arquivos_puxados": 13
   },
   {
    "protegida": false,

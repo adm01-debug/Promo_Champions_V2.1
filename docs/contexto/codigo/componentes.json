@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1426,
+ "total": 1429,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -73,6 +73,10 @@
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonPrimitives.tsx",
    "src/components/ui/skeleton-shimmer.tsx"
+  ],
+  "StatCard": [
+   "src/components/dashboard/StatCard.tsx",
+   "src/components/vendedor/StatCard.tsx"
   ],
   "StreakMilestoneOverlay": [
    "src/components/gamification/LevelUpOverlay.tsx",
@@ -12410,7 +12414,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "orfao": false
   },
   {
@@ -17630,7 +17634,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 645,
+   "usado_por": 646,
    "orfao": false
   },
   {
@@ -18226,6 +18230,21 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/vendedor/AcessoPainelVendedor.tsx",
+   "exports": [
+    "AcessoPainelVendedor",
+    "AcessoPainelVendedorTipo"
+   ],
+   "export_default": null,
+   "linhas": 66,
+   "dominio": "components/vendedor",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/vendedor/ClientContactAlertsWidget.tsx",
    "exports": [
     "ClientContactAlertsWidget"
@@ -18273,6 +18292,35 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 3,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/vendedor/StatCard.tsx",
+   "exports": [
+    "StatCard"
+   ],
+   "export_default": null,
+   "linhas": 118,
+   "dominio": "components/vendedor",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/vendedor/StatCardsDoVendedor.tsx",
+   "exports": [
+    "StatCardsDoVendedor",
+    "StatDoVendedor"
+   ],
+   "export_default": null,
+   "linhas": 40,
+   "dominio": "components/vendedor",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -21552,7 +21600,7 @@
     "GamifiedProfilePage"
    ],
    "export_default": "GamifiedProfilePage",
-   "linhas": 244,
+   "linhas": 284,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -21962,7 +22010,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 776,
+   "linhas": 792,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22748,7 +22796,7 @@
     "TeamActivityFeed"
    ],
    "export_default": "TeamActivityFeed",
-   "linhas": 192,
+   "linhas": 221,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -22859,7 +22907,7 @@
     "VendedorDashboard"
    ],
    "export_default": "VendedorDashboard",
-   "linhas": 492,
+   "linhas": 319,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "da1fda3aae863ca086ca19be0aaa304778af11a5",
+  "sha": "4a59d37692a7512d92ac5b2b2e9df83a4ffc3e29",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 07:03 UTC",
-  "files_total": 4799,
-  "code_files": 4373,
-  "code_lines": 620903
+  "generated_at": "2026-12-18 09:10 UTC",
+  "files_total": 4817,
+  "code_files": 4391,
+  "code_lines": 623082
  },
  "version": "1.3.2",
- "facts_hash": "6e02fedc0be8a4bf",
+ "facts_hash": "9258bf37c1bcff05",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -447,8 +447,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1741,
-   ".ts": 1567,
+   ".tsx": 1747,
+   ".ts": 1579,
    ".sql": 966,
    ".mjs": 88,
    ".js": 6,
@@ -565,7 +565,8 @@
     "sequence-runner",
     "start-race-season",
     "visual-search",
-    "eventos-inbox"
+    "eventos-inbox",
+    "eventos-despachante"
    ],
    "auth": {}
   },
@@ -109163,7 +109164,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 102
+    "deps_count": 103
    },
    {
     "path": "",
@@ -109862,6 +109863,39 @@
     "invokes_transitive": [],
     "rpc_transitive": [],
     "deps_count": 15
+   },
+   {
+    "path": "",
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "component": "GamifiedProfilePage.test",
+    "tables_transitive": [
+     "blocked_ips",
+     "collectible_badges",
+     "ip_whitelist",
+     "kudos",
+     "league_history",
+     "login_attempts",
+     "rate_limit_logs",
+     "sales",
+     "sales_streaks",
+     "salespeople",
+     "salesperson_badges",
+     "salesperson_leagues",
+     "salesperson_xp",
+     "weekly_matchups",
+     "xp_history"
+    ],
+    "invokes_transitive": [
+     "ip-gate"
+    ],
+    "rpc_transitive": [
+     "is_ip_blocked",
+     "is_ip_whitelisted",
+     "record_failed_login_attempt",
+     "record_successful_login_attempt",
+     "update_own_profile"
+    ],
+    "deps_count": 32
    },
    {
     "path": "",
@@ -110852,6 +110886,15 @@
    },
    {
     "path": "",
+    "file": "src/pages/TeamActivityFeed.test.tsx",
+    "component": "TeamActivityFeed.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
+    "path": "",
     "file": "src/pages/TerritoryOptimizationHub.tsx",
     "component": "TerritoryOptimizationHub",
     "tables_transitive": [],
@@ -110928,7 +110971,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 76
+    "deps_count": 80
    },
    {
     "path": "",
@@ -112273,7 +112316,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "/gamificacao/badges",
@@ -113090,7 +113133,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 10
+    "deps_count": 12
    },
    {
     "path": "/territorios",
@@ -113210,7 +113253,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 77
+    "deps_count": 81
    },
    {
     "path": "/victory-feed",
@@ -115184,6 +115227,25 @@
     "idempotency": true
    },
    {
+    "name": "eventos-despachante",
+    "file": "supabase/functions/eventos-despachante/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
+    "tables": [
+     "_internal_secrets"
+    ],
+    "env": [],
+    "external": [],
+    "invokes": [],
+    "doc": "Edge `eventos-despachante`: a metade de SAIDA do barramento de eventos. A entrada (`eventos-inbox`) ja estava no ar e o lado de banco ja esta todo em producao — tabelas `outbox`, `outbox_entregas`, `evento_destinos` e as RPCs `eventos_reservar_lote` / `eventos_finalizar` —, mas o despachante nunca f …",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "eventos-inbox",
     "file": "supabase/functions/eventos-inbox/index.ts",
     "methods": [
@@ -116977,8 +117039,10 @@
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "sales",
+     "salespeople",
      "scheduled_sends",
-     "send_time_profiles"
+     "send_time_profiles",
+     "user_roles"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -117545,6 +117609,8 @@
      "_internal_secrets",
      "account_contacts",
      "clients",
+     "follow_up_templates",
+     "follow_up_territory_rules",
      "sales",
      "salespeople",
      "sequence_enrollments",
@@ -118639,7 +118705,7 @@
    },
    {
     "path": "/admin/supressao-emails",
-    "component": "Manager",
+    "component": "Admin",
     "guard": "",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -120120,7 +120186,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1544,
+  "components_count": 1547,
   "hooks": [
    {
     "name": "useContacts",
@@ -125124,8 +125190,8 @@
   },
   {
    "module": "src/components",
-   "files": 1544,
-   "lines": 233804,
+   "files": 1547,
+   "lines": 234028,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125469,8 +125535,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 752,
-   "lines": 89350,
+   "files": 757,
+   "lines": 90069,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126026,8 +126092,8 @@
   },
   {
    "module": "src/lib",
-   "files": 160,
-   "lines": 17168,
+   "files": 162,
+   "lines": 17432,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126077,7 +126143,7 @@
     "usageAnalytics.ts: AnalyticsEvent, PageView, UserActivity, aggregatePageViews, aggregateUserActivity",
     "utils.ts: cn",
     "vendedorAcesso.ts: AcessoPainelVendedor, decidirAcessoPainelVendedor",
-    "webVitals.ts: reportWebVitals"
+    "vendedorMetricas.ts: EntradaMetricasPainelVendedor, calcularMetricasPainelVendedor"
    ],
    "docs": [
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
@@ -126182,6 +126248,8 @@
     "src/lib/utils.ts",
     "src/lib/vendedorAcesso.test.ts",
     "src/lib/vendedorAcesso.ts",
+    "src/lib/vendedorMetricas.test.ts",
+    "src/lib/vendedorMetricas.ts",
     "src/lib/webVitals.ts",
     "src/lib/winRate.test.ts",
     "src/lib/winRate.ts",
@@ -126194,15 +126262,13 @@
     "src/lib/auth/passwordErrorMessages.ts",
     "src/lib/bi/dossierPdfGenerator.ts",
     "src/lib/bi/industryRecommendations.ts",
-    "src/lib/bi/markupOverviewHelpers.test.ts",
-    "src/lib/bi/markupOverviewHelpers.ts",
-    "src/lib/calendario/feriadosNacionais.test.ts"
+    "src/lib/bi/markupOverviewHelpers.test.ts"
    ]
   },
   {
    "module": "src/pages",
-   "files": 241,
-   "lines": 56723,
+   "files": 243,
+   "lines": 56926,
    "tables": [
     "achievements",
     "activities",
@@ -126403,7 +126469,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2155,
+   "lines": 2167,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -126641,8 +126707,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 449,
-   "lines": 85002,
+   "files": 455,
+   "lines": 85759,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -126725,6 +126791,8 @@
     "expansion_opportunities",
     "expansion_playbooks",
     "external_seller_map",
+    "follow_up_templates",
+    "follow_up_territory_rules",
     "forecast_accuracy",
     "forecast_confidence_scores",
     "forecast_deal_contributions",
@@ -127289,6 +127357,7 @@
      "supabase/functions/email-engagement-scorer/index.ts",
      "supabase/functions/engagement-score-recompute/index.ts",
      "supabase/functions/error-log-alerter/index.ts",
+     "supabase/functions/eventos-despachante/index.ts",
      "supabase/functions/expansion-detector/index.ts",
      "supabase/functions/generate-coaching-actions/index.ts",
      "supabase/functions/generate-urgent-client-tasks/index.ts",
@@ -128247,7 +128316,7 @@
      "supabase/functions/ai-agent-orchestrator/index.ts",
      "supabase/functions/auto-reassign-inactive/index.ts",
      "supabase/functions/scheduled-reports-runner/index.ts",
-     "supabase/functions/semantic-index-entity/index.ts"
+     "supabase/functions/semantic-index-entity/resolve-client-owner.ts"
     ],
     "update": [
      "src/hooks/crm/useClientPortfolio.ts"
@@ -129297,18 +129366,23 @@
    },
    "follow_up_templates": {
     "select": [
-     "src/components/settings/FollowUpTerritoryRules.tsx"
+     "src/components/settings/FollowUpTerritoryRules.tsx",
+     "supabase/functions/sequence-runner/index.ts"
     ]
    },
    "follow_up_territory_rules": {
     "select": [
-     "src/components/settings/FollowUpTerritoryRules.tsx"
+     "src/components/settings/FollowUpTerritoryRules.tsx",
+     "supabase/functions/sequence-runner/index.ts"
     ],
     "insert": [
      "src/components/settings/FollowUpTerritoryRules.tsx"
     ],
     "delete": [
      "src/components/settings/FollowUpTerritoryRules.tsx"
+    ],
+    "ref": [
+     "supabase/functions/sequence-runner/territory-rules_test.ts"
     ]
    },
    "forecast_accuracy": {
@@ -131213,6 +131287,7 @@
      "supabase/functions/receive-quote-webhook/vendedor-gifts.ts",
      "supabase/functions/sales-assistant-chat/index.ts",
      "supabase/functions/salesperson-coaching/index.ts",
+     "supabase/functions/schedule-optimal-send/index.ts",
      "supabase/functions/scheduled-reports-runner/index.ts",
      "supabase/functions/sdr-consecutive-alerts/index.ts",
      "supabase/functions/send-alert-notifications/index.ts",
@@ -131991,6 +132066,7 @@
      "supabase/functions/broadcast-sale-notification/index.ts",
      "supabase/functions/cron-failure-alerter/index.ts",
      "supabase/functions/error-log-alerter/index.ts",
+     "supabase/functions/schedule-optimal-send/index.ts",
      "supabase/functions/sdr-consecutive-alerts/index.ts",
      "supabase/functions/winloss-webhook-replay/index.ts",
      "supabase/functions/winloss-webhook-timeline/index.ts",
@@ -133145,7 +133221,8 @@
    ],
    "critical_moment_notifications": [
     "moment_id",
-    "read_at"
+    "read_at",
+    "recipient_user_id"
    ],
    "cron_failure_alerts": [
     "alerted_at",
@@ -133515,7 +133592,11 @@
     "name"
    ],
    "follow_up_territory_rules": [
-    "id"
+    "created_at",
+    "id",
+    "priority",
+    "salesperson_id",
+    "whatsapp_template_id"
    ],
    "forecast_accuracy": [
     "mape"
@@ -134498,6 +134579,7 @@
     "content_hash",
     "entity_id",
     "entity_type",
+    "salesperson_id",
     "source_updated_at"
    ],
    "send_time_profiles": [
@@ -139250,6 +139332,11 @@
     "values": "short | medium | long"
    },
    {
+    "file": "src/components/vendedor/AcessoPainelVendedor.tsx",
+    "name": "AcessoPainelVendedorTipo",
+    "values": "ok | id-invalido | sem-acesso"
+   },
+   {
     "file": "src/components/vendedores/PeriodFilter.tsx",
     "name": "PeriodFilter",
     "values": "week | month | quarter"
@@ -140425,9 +140512,19 @@
     "values": "info | warn | error"
    },
    {
+    "file": "supabase/functions/schedule-optimal-send/owner-guard.ts",
+    "name": "MotivoRecusa",
+    "values": "venda_inexistente | sem_permissao"
+   },
+   {
     "file": "supabase/functions/scheduled-reports-runner/entidade.ts",
     "name": "ALLOWED_ENTITIES",
     "values": "'sales', 'accounts', 'activities', 'leads', 'salespeople_public', 'clients',"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.ts",
+    "name": "IndexDecision",
+    "values": "reindex | unchanged | realign"
    },
    {
     "file": "supabase/functions/winloss-webhook-dispatcher/retry.ts",
@@ -142200,7 +142297,7 @@
    },
    {
     "file": "src/hooks/usePushNotifications.ts",
-    "msg": "Erro ao ativar notificações"
+    "msg": "Erro ao ativar notificações push"
    },
    {
     "file": "src/hooks/usePushNotifications.ts",
@@ -142217,6 +142314,10 @@
    {
     "file": "src/hooks/usePushNotifications.ts",
     "msg": "Permita as notificações primeiro"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.ts",
+    "msg": "Push indisponível: a chave VAPID não está configurada no servidor"
    },
    {
     "file": "src/hooks/usePushNotifications.ts",
@@ -144803,6 +144904,10 @@
     "msg": "OPENROUTER_API_KEY not configured"
    },
    {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.ts",
+    "msg": "client_portfolio read failed: ${error.message}"
+   },
+   {
     "file": "supabase/functions/semantic-reindex-batch/index.ts",
     "msg": "Embedding dimension mismatch: ${d.embedding?.length} != ${AI_EMBEDDING_DIMENSIONS}"
    },
@@ -144889,6 +144994,10 @@
    {
     "file": "supabase/functions/send-time-optimizer/index.ts",
     "msg": "sale_ids or recompute_all required"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules_test.ts",
+    "msg": "${message} — esperado ${esperado}, obtido ${atual}"
    },
    {
     "file": "supabase/functions/start-race-season/index.ts",
@@ -146291,10 +146400,6 @@
     "text": "* Regra do bônus no momento da concessão (base do percentual). Opcional: awards antigos não têm. */"
    },
    {
-    "file": "src/hooks/useCriticalMoments.ts",
-    "text": "gestão, `critical_moment_notifications` libera apenas o destinatário. Por isso"
-   },
-   {
     "file": "src/hooks/useDealSLAs.ts",
     "text": "* Prazo por etapa ABERTA do pipeline, usado SO quando `sla_policies` nao"
    },
@@ -146417,6 +146522,14 @@
    {
     "file": "src/hooks/usePushNotifications.ts",
     "text": "Request notification permission"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.ts",
+    "text": "Permissão concedida NÃO é inscrição push ativa: converter a falha em"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.ts",
+    "text": "Quem responde se há inscrição é o pushManager, não a permissão."
    },
    {
     "file": "src/hooks/usePushPreferences.ts",
@@ -146669,6 +146782,26 @@
    {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
     "text": "CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao."
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "text": "* Uma passagem de um negócio por uma etapa, como vem de `deal_stage_history`. */"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "text": "* Dias em que o negócio ficou (ou está) na etapa."
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "text": "* Negócio que ainda não saiu conta o tempo até `agora`: a pergunta de negócio"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "text": "é \"há quanto tempo o negócio está parado nesta etapa\", e quem está parado"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "text": "limite de gargalo do projeto), o dobro do gargalo ou mais = 0. Assim a etapa"
    },
    {
     "file": "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts",
@@ -147043,6 +147176,22 @@
     "text": "somente o próprio. O id precisa ser UUID antes de virar filtro de API."
    },
    {
+    "file": "src/lib/vendedorMetricas.ts",
+    "text": "* Campos de uma venda usados apenas para calcular as metricas do painel. */"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.ts",
+    "text": "* Taxa de comissao ja resolvida pela pagina. Etapa 042 (A-122): a taxa que a"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.ts",
+    "text": "reabrir o caminho em que a tela estimava o dobro da regra vigente."
+   },
+   {
+    "file": "src/lib/vendedorMetricas.ts",
+    "text": "componente de UI dentro do limite de complexidade do lint."
+   },
+   {
     "file": "src/lib/webVitals.ts",
     "text": "swallow — telemetry must never break UX */"
    },
@@ -147373,6 +147522,14 @@
    {
     "file": "src/pages/RelatoriosExecutivos.tsx",
     "text": "Falha de leitura NAO pode virar relatorio em branco: `metrics`"
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.tsx",
+    "text": "* Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o gestor que"
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.tsx",
+    "text": "trabalhou — decisao de negocio errada a partir de uma falha tecnica."
    },
    {
     "file": "src/pages/VendedorDashboard.tsx",
@@ -148853,6 +149010,38 @@
    {
     "file": "supabase/functions/sequence-runner/index.ts",
     "text": "── Pre-fetch all required data in parallel before the loop ──────────────"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/index.ts",
+    "text": "Regra de follow-up do vendedor dono da sequência. A regra guarda o id em"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/index.ts",
+    "text": "A regra do gestor é específica de WhatsApp; SMS mantém o template"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/index.ts",
+    "text": "a regra do gestor realmente trocou o template do envio."
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "* auth.users(id) do dono da sequência; null = regra só de território. */"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "* Para cada vendedor, o template da regra de maior prioridade (empate: a mais"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "* Precedência do template de WhatsApp: a regra do vendedor vence o template do"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "passo da sequência; sem regra, o passo continua valendo."
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules_test.ts",
+    "text": "Regra só de território: salesperson_id nulo, sem nada no schema que"
    },
    {
     "file": "supabase/functions/start-race-season/index.ts",
@@ -171322,6 +171511,11 @@
     "value": "800"
    },
    {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "name": "DIAS_DE_GARGALO",
+    "value": "14"
+   },
+   {
     "file": "src/hooks/email/emailOptOutMetricsHelpers.ts",
     "name": "DAY_MS",
     "value": "86"
@@ -172550,6 +172744,16 @@
     "file": "supabase/functions/sequence-runner/index.ts",
     "name": "SKIPPED_RETRY_MS",
     "value": "24"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules_test.ts",
+    "name": "VENDEDOR_A",
+    "value": "\"11111111-1111-1111-1111-111111111111\""
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules_test.ts",
+    "name": "VENDEDOR_B",
+    "value": "\"22222222-2222-2222-2222-222222222222\""
    },
    {
     "file": "supabase/functions/stress-test-contracts/index.ts",
@@ -179566,6 +179770,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/lib/vendedorMetricas.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.ts",
+    "field": "status",
+    "value": "negotiation",
+    "kind": "compara"
+   },
+   {
     "file": "src/lib/a11y/clicavel.ts",
     "field": "role",
     "value": "button",
@@ -180919,18 +181135,6 @@
     "file": "src/pages/SLATrackingPage.tsx",
     "field": "status",
     "value": "violated",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/VendedorDashboard.tsx",
-    "field": "status",
-    "value": "pending",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/VendedorDashboard.tsx",
-    "field": "status",
-    "value": "negotiation",
     "kind": "compara"
    },
    {
@@ -185788,6 +185992,12 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/schedule-optimal-send/index.ts",
+    "field": "role",
+    "value": "admin",
+    "kind": "filtra"
+   },
+   {
     "file": "supabase/functions/scheduled-reports-runner/entrega.ts",
     "field": "status",
     "value": "success",
@@ -187990,6 +188200,12 @@
     "name": "somaValor",
     "params": "registros: readonly { amount?: number | string | null }[]",
     "body": "return registros.reduce((acc, r) => acc + Number(r.amount || 0), 0);"
+   },
+   {
+    "file": "src/hooks/crm/useClients.ts",
+    "name": "applyToClientsCache",
+    "params": "old: ClientsCacheData | undefined, patch: (rows: Client[]",
+    "body": "Client[]"
    },
    {
     "file": "src/hooks/dashboard/useDashboardKPIs.ts",
@@ -191962,6 +192178,10 @@
    {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
     "line": "// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.ts",
+    "line": "* 0%."
    },
    {
     "file": "src/hooks/gamification/useLevelUpCelebration.ts",
@@ -198167,6 +198387,14 @@
    },
    {
     "file": "src/hooks/useCriticalMoments.test.tsx",
+    "name": "ignora alerta pendente de outro destinatário na contagem do admin"
+   },
+   {
+    "file": "src/hooks/useCriticalMoments.test.tsx",
+    "name": "conta no aviso apenas os alertas realmente gravados"
+   },
+   {
+    "file": "src/hooks/useCriticalMoments.test.tsx",
     "name": "aplica o filtro de status na consulta em vez de filtrar no cliente"
    },
    {
@@ -198664,6 +198892,34 @@
    {
     "file": "src/hooks/useProductRecommendations.test.tsx",
     "name": "agrega counts ignorando product_id null e tolera product_name/amount nulos"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "usePushNotifications.subscribe"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "sem chave VAPID no servidor: falha explícita, nada de "
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "pushManager.subscribe que lança: erro ao usuário e isSubscribed falso"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "caminho feliz: inscrição criada e gravada deixa isSubscribed verdadeiro"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "usePushNotifications: estado ao montar"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "permissão concedida sem inscrição ativa não conta como inscrito"
+   },
+   {
+    "file": "src/hooks/usePushNotifications.test.ts",
+    "name": "inscrição ativa no navegador conta como inscrito"
    },
    {
     "file": "src/hooks/usePushPreferences.test.ts",
@@ -200170,6 +200426,22 @@
     "name": "usa a RPC de atribuição manual, que é idempotente e registra auditoria no banco"
    },
    {
+    "file": "src/hooks/crm/useClients.test.tsx",
+    "name": "mutations de cliente com a página paginada em cache"
+   },
+   {
+    "file": "src/hooks/crm/useClients.test.tsx",
+    "name": "exclui no servidor mesmo com o cache no formato { rows, total }"
+   },
+   {
+    "file": "src/hooks/crm/useClients.test.tsx",
+    "name": "remove a linha otimista de cada formato de cache e corrige o total"
+   },
+   {
+    "file": "src/hooks/crm/useClients.test.tsx",
+    "name": "salva a edição no servidor e aplica o patch otimista nos três formatos"
+   },
+   {
     "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
     "name": "useExpansionPlaybooks"
    },
@@ -200312,6 +200584,70 @@
    {
     "file": "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
     "name": "deve buscar KPIs corretamente"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "diasNaEtapa"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "mede a passagem fechada pela diferença entre entrada e saída"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "conta até agora quando o negócio ainda não saiu da etapa"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "descarta a linha sem data de entrada"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "descarta data inválida"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "descarta saída anterior à entrada em vez de devolver negativo"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "velocidadeDaEtapa"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "dá 100 para quem passa na hora"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "dá exatamente 50 no limite de gargalo do projeto"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "não passa de 0 por mais lenta que a etapa seja"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "fica quente (>70) abaixo de 8,4 dias e fria (<30) acima de 19,6"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "devolve 0 para entrada sem sentido em vez de NaN"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "metricasPorEtapa"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "faz a média por etapa, normalizando maiúsculas"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "não cria entrada para etapa sem passagem medível"
+   },
+   {
+    "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+    "name": "ignora linha sem etapa sem quebrar"
    },
    {
     "file": "src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts",
@@ -202206,6 +202542,34 @@
     "name": "conta por severidade e ignora valor fora do CHECK do banco"
    },
    {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "decidirDonoDoAgendamento"
+   },
+   {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "dono da venda agenda e o registro fica no nome dele"
+   },
+   {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "quem só enxerga a venda (closer/SDR designado) não agenda por ela"
+   },
+   {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "gestor agenda em venda de terceiro, mas atribuída ao dono da venda"
+   },
+   {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "venda sem dono com login vinculado fica com o gestor que agendou"
+   },
+   {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "venda sem dono não vira porta de entrada para quem não é gestor"
+   },
+   {
+    "file": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+    "name": "venda inexistente é recusada mesmo para gestor"
+   },
+   {
     "file": "src/hooks/suppliers/useSupplierMutations.test.tsx",
     "name": "useSupplierMutations — produtos do fornecedor"
    },
@@ -203624,6 +203988,62 @@
    {
     "file": "src/lib/vendedorAcesso.test.ts",
     "name": "id fora do formato UUID é recusado antes de qualquer decisão de papel"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "calcularMetricasPainelVendedor"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "usa a taxa recebida por parametro, nao a do cadastro do vendedor"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "taxa zero nao gera comissao"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "so soma venda ganha no faturamento"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "pipeline soma apenas pending e negotiation"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "amount em texto (numeric do Postgres) entra na conta"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "sem mes anterior a variacao e zero, nao divisao por zero"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "calcula a variacao contra o mes anterior"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "meta zero nao vira progresso infinito"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "progresso da meta em porcentagem"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "meta ja batida nao pede venda diaria negativa"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "agrupa o grafico por dia e por categoria"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "negocios recentes ficam em cinco"
+   },
+   {
+    "file": "src/lib/vendedorMetricas.test.ts",
+    "name": "tarefa parada e a pendente com tres dias ou mais"
    },
    {
     "file": "src/lib/winRate.test.ts",
@@ -205878,6 +206298,26 @@
     "name": "sem lead esfriando continua mostrando "
    },
    {
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "name": "GamifiedProfilePage"
+   },
+   {
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "name": "busca perfil, XP e conquistas pelo id de vendedor, nunca pelo id de login"
+   },
+   {
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "name": "mostra o perfil do vendedor quando o id resolve"
+   },
+   {
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "name": "usuario sem vendedor vinculado ve o motivo, nao um perfil em branco"
+   },
+   {
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "name": "enquanto o vendedor carrega mostra esqueleto, nao o estado vazio"
+   },
+   {
     "file": "src/pages/ImportExport.test.tsx",
     "name": "ImportExport - formatos de exportacao"
    },
@@ -206030,6 +206470,14 @@
     "name": "mantem "
    },
    {
+    "file": "src/pages/Orcamentos.test.tsx",
+    "name": "abre o detalhe do orcamento citado em ?orcamento=<id>"
+   },
+   {
+    "file": "src/pages/Orcamentos.test.tsx",
+    "name": "nao abre detalhe quando o id da URL nao esta na lista"
+   },
+   {
     "file": "src/pages/PowerDialer.test.tsx",
     "name": "PowerDialer — permissão de editar/excluir fila"
    },
@@ -206112,6 +206560,26 @@
    {
     "file": "src/pages/RelatoriosExecutivos.test.tsx",
     "name": "nao conta venda excluida: a consulta de sales filtra deleted_at"
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.test.tsx",
+    "name": "TeamActivityFeed"
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.test.tsx",
+    "name": "falha de leitura nao aparece como feed vazio"
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.test.tsx",
+    "name": "offline com retry pausado tambem nao vira feed vazio"
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.test.tsx",
+    "name": "feed realmente vazio continua mostrando "
+   },
+   {
+    "file": "src/pages/TeamActivityFeed.test.tsx",
+    "name": "carregando mostra o esqueleto, nem erro nem vazio"
    },
    {
     "file": "src/pages/VendedorDashboard.test.tsx",
@@ -206728,6 +207196,10 @@
    {
     "file": "src/routes/routeAccess.test.ts",
     "name": "/assinatura-digital é de gestor — não sobra no menu do Closer (QA-178)"
+   },
+   {
+    "file": "src/routes/routeAccess.test.ts",
+    "name": "/admin/supressao-emails é só de admin — RLS da tabela não atende gestor"
    },
    {
     "file": "src/routes/routeAccess.test.ts",
@@ -208528,6 +209000,46 @@
    {
     "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
     "name": "PIPELINE_STATUS_MAP cobre exatamente os status internos conhecidos"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "resolveClientOwner devolve o dono atual da carteira"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "resolveClientOwner ignora carteira apagada e pega a atribuicao mais recente"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "resolveClientOwner devolve null quando o cliente nao esta em carteira"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "resolveClientOwner falha alto em erro de leitura em vez de gravar dono nulo"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "decideIndexAction: conteudo e dono iguais nao reindexam"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "decideIndexAction: hash igual com dono nulo gravado pede realinhamento"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "decideIndexAction: hash igual com dono antigo gravado pede realinhamento"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "decideIndexAction: conteudo mudou reindexa"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "decideIndexAction: sem linha no indice reindexa"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+    "name": "decideIndexAction: entidade sem dono (playbook/produto) nao realinha a toa"
    },
    {
     "file": "supabase/functions/send-quote-to-client/assunto.test.ts",
@@ -237373,6 +237885,10 @@
     "limit": "5000"
    },
    {
+    "file": "supabase/functions/schedule-optimal-send/index.ts",
+    "limit": "1"
+   },
+   {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "limit": "50"
    },
@@ -237391,6 +237907,10 @@
    {
     "file": "supabase/functions/sdr-consecutive-alerts/index.ts",
     "limit": "50000"
+   },
+   {
+    "file": "supabase/functions/semantic-index-entity/resolve-client-owner.ts",
+    "limit": "1"
    },
    {
     "file": "supabase/functions/send-alert-notifications/index.ts",
@@ -240127,6 +240647,7 @@
       "compara:src/hooks/follow-up/useFollowUpData.ts",
       "compara:src/hooks/win-loss/useAsyncReplayQueue.ts",
       "compara:src/lib/comissoesTotais.ts",
+      "compara:src/lib/vendedorMetricas.ts",
       "compara:src/pages/AdminAuditoriaPremiacoes.tsx",
       "compara:src/pages/AdminComissoes.tsx",
       "compara:src/pages/AdminSolicitacoesTitular.tsx",
@@ -240134,7 +240655,6 @@
       "compara:src/pages/AssinaturaDigital.tsx",
       "compara:src/pages/Comissoes.tsx",
       "compara:src/pages/MinhasPremiacoes.tsx",
-      "compara:src/pages/VendedorDashboard.tsx",
       "compara:src/pages/admin/AdminComercial.tsx",
       "compara:src/pages/admin/AlcadaDesconto.tsx",
       "compara:supabase/functions/customer-success-360/index.ts",
@@ -240685,7 +241205,7 @@
       "compara:src/components/pipeline/DealSummaryCard.tsx",
       "compara:src/components/sdr/SDRConversionRanking.tsx",
       "compara:src/hooks/useCloserMetrics.ts",
-      "compara:src/pages/VendedorDashboard.tsx",
+      "compara:src/lib/vendedorMetricas.ts",
       "escreve:src/lib/winloss/atRiskFixtures.ts",
       "escreve:supabase/functions/detect-winloss-at-risk/action_validation_test.ts",
       "escreve:supabase/functions/detect-winloss-at-risk/breakdown_invariants_test.ts",
@@ -241415,6 +241935,7 @@
       "filtra:supabase/functions/access-denied-alerts/index.ts",
       "filtra:supabase/functions/cron-failure-alerter/index.ts",
       "filtra:supabase/functions/error-log-alerter/index.ts",
+      "filtra:supabase/functions/schedule-optimal-send/index.ts",
       "filtra:supabase/functions/sdr-consecutive-alerts/index.ts",
       "filtra:supabase/functions/winloss-webhook-replay/index.ts",
       "filtra:supabase/functions/winloss-webhook-timeline/index.ts"
@@ -248110,6 +248631,7 @@
    "supabase/functions/scheduled-reports-runner/index.ts",
    "supabase/functions/sdr-consecutive-alerts/index.ts",
    "supabase/functions/semantic-index-entity/index.ts",
+   "supabase/functions/semantic-index-entity/resolve-client-owner.ts",
    "supabase/functions/semantic-reindex-batch/index.ts",
    "supabase/functions/semantic-search/index.ts",
    "supabase/functions/send-alert-notifications/index.ts",
@@ -248938,7 +249460,8 @@
    "sequence-runner",
    "start-race-season",
    "visual-search",
-   "eventos-inbox"
+   "eventos-inbox",
+   "eventos-despachante"
   ],
   "auth_config": {},
   "grants": [
@@ -304383,6 +304906,20 @@
     "delay: (index % 8) * 0.03, // Tighter stagger for faster feel"
    ]
   },
+  "src/components/vendedor/AcessoPainelVendedor.tsx": {
+   "path": "src/components/vendedor/AcessoPainelVendedor.tsx",
+   "lines": 66,
+   "exports": [
+    "type AcessoPainelVendedorTipo",
+    "const AcessoPainelVendedor"
+   ],
+   "enums": [
+    {
+     "name": "AcessoPainelVendedorTipo",
+     "values": "ok | id-invalido | sem-acesso"
+    }
+   ]
+  },
   "src/components/vendedor/ClientContactAlertsWidget.tsx": {
    "path": "src/components/vendedor/ClientContactAlertsWidget.tsx",
    "lines": 320,
@@ -304427,6 +304964,21 @@
    "rule_comments": [
     "* Percentual de comissão do vendedor (ex.: 5 para 5%). */",
     "Comissão projetada no bolso do vendedor */}"
+   ]
+  },
+  "src/components/vendedor/StatCard.tsx": {
+   "path": "src/components/vendedor/StatCard.tsx",
+   "lines": 118,
+   "exports": [
+    "const StatCard"
+   ]
+  },
+  "src/components/vendedor/StatCardsDoVendedor.tsx": {
+   "path": "src/components/vendedor/StatCardsDoVendedor.tsx",
+   "lines": 40,
+   "exports": [
+    "type StatDoVendedor",
+    "const StatCardsDoVendedor"
    ]
   },
   "src/components/vendedor/TelemetriaDoVendedorCard.test.tsx": {
@@ -307233,11 +307785,17 @@
   },
   "src/hooks/useCriticalMoments.test.tsx": {
    "path": "src/hooks/useCriticalMoments.test.tsx",
-   "lines": 141,
+   "lines": 193,
    "is_test": true,
+   "rule_comments": [
+    "policy de SELECT, mas não pode gravar `read_at` nela.",
+    "mas não pode marcá-la como lida, então não pode contar como não lido."
+   ],
    "tests": [
     "useCriticalMoments",
     "entrega o momento com gravação, vendedor e estado de leitura resolvidos",
+    "ignora alerta pendente de outro destinatário na contagem do admin",
+    "conta no aviso apenas os alertas realmente gravados",
     "aplica o filtro de status na consulta em vez de filtrar no cliente",
     "propaga erro de permissão em vez de devolver lista vazia",
     "formata o instante do áudio e cai em "
@@ -307245,7 +307803,7 @@
   },
   "src/hooks/useCriticalMoments.ts": {
    "path": "src/hooks/useCriticalMoments.ts",
-   "lines": 259,
+   "lines": 269,
    "exports": [
     "type MomentSeverity",
     "type MomentStatus",
@@ -307288,7 +307846,7 @@
     },
     {
      "table": "critical_moment_notifications",
-     "op": "update"
+     "op": "select,update"
     }
    ],
    "table_cols": {
@@ -307303,7 +307861,8 @@
     ],
     "critical_moment_notifications": [
      "moment_id",
-     "read_at"
+     "read_at",
+     "recipient_user_id"
     ],
     "call_critical_moments": [
      "id"
@@ -307325,9 +307884,6 @@
      "value": "all",
      "kind": "compara"
     }
-   ],
-   "rule_comments": [
-    "gestão, `critical_moment_notifications` libera apenas o destinatário. Por isso"
    ],
    "hooks": [
     "useCriticalMoments",
@@ -310709,9 +311265,33 @@
     "useProgressiveGoals"
    ]
   },
+  "src/hooks/usePushNotifications.test.ts": {
+   "path": "src/hooks/usePushNotifications.test.ts",
+   "lines": 187,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CHAVE_VAPID_FALSA",
+     "value": "'QUJDRA'"
+    }
+   ],
+   "doc": "A tela de notificações push mostrava \"Ativado\" sem existir inscrição push. Estes testes prendem a honestidade do hook: `isSubscribed` só fica verdadeiro quando `pushManager.subscribe` entregou uma inscrição e o backend a gravou.",
+   "tests": [
+    "usePushNotifications.subscribe",
+    "sem chave VAPID no servidor: falha explícita, nada de ",
+    "pushManager.subscribe que lança: erro ao usuário e isSubscribed falso",
+    "caminho feliz: inscrição criada e gravada deixa isSubscribed verdadeiro",
+    "usePushNotifications: estado ao montar",
+    "permissão concedida sem inscrição ativa não conta como inscrito",
+    "inscrição ativa no navegador conta como inscrito"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "src/hooks/usePushNotifications.ts": {
    "path": "src/hooks/usePushNotifications.ts",
-   "lines": 294,
+   "lines": 292,
    "exports": [
     "function usePushNotifications"
    ],
@@ -310722,18 +311302,21 @@
     "DEV"
    ],
    "errors": [
-    "Erro ao ativar notificações",
+    "Erro ao ativar notificações push",
     "Erro ao desativar notificações",
     "Failed to register service worker",
     "Permissão para notificações negada",
     "Permita as notificações primeiro",
+    "Push indisponível: a chave VAPID não está configurada no servidor",
     "Você precisa estar logado para receber notificações"
    ],
    "role_checks": [
     "granted"
    ],
    "rule_comments": [
-    "Request notification permission"
+    "Request notification permission",
+    "Permissão concedida NÃO é inscrição push ativa: converter a falha em",
+    "Quem responde se há inscrição é o pushManager, não a permissão."
    ],
    "hooks": [
     "usePushNotifications"
@@ -320058,9 +320641,20 @@
     "confidence: Math.min(dates.length * 0.2, 0.95),"
    ]
   },
+  "src/hooks/crm/useClients.test.tsx": {
+   "path": "src/hooks/crm/useClients.test.tsx",
+   "lines": 136,
+   "is_test": true,
+   "tests": [
+    "mutations de cliente com a página paginada em cache",
+    "exclui no servidor mesmo com o cache no formato { rows, total }",
+    "remove a linha otimista de cada formato de cache e corrige o total",
+    "salva a edição no servidor e aplica o patch otimista nos três formatos"
+   ]
+  },
   "src/hooks/crm/useClients.ts": {
    "path": "src/hooks/crm/useClients.ts",
-   "lines": 114,
+   "lines": 143,
    "exports": [
     "const useClients",
     "const useClientsPage",
@@ -320081,6 +320675,13 @@
     "useCreateClient",
     "useUpdateClient",
     "useDeleteClient"
+   ],
+   "calc_fns": [
+    {
+     "name": "applyToClientsCache",
+     "params": "old: ClientsCacheData | undefined, patch: (rows: Client[]",
+     "body": "Client[]"
+    }
    ]
   },
   "src/hooks/crm/useDeduplicationScan.ts": {
@@ -320946,7 +321547,7 @@
   },
   "src/hooks/dashboard/useFunnelData.ts": {
    "path": "src/hooks/dashboard/useFunnelData.ts",
-   "lines": 128,
+   "lines": 137,
    "exports": [
     "const useFunnelData"
    ],
@@ -321149,6 +321750,58 @@
    ],
    "percents": [
     "// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,"
+   ]
+  },
+  "src/hooks/dashboard/velocidadeDoFunil.test.ts": {
+   "path": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+   "lines": 106,
+   "is_test": true,
+   "tests": [
+    "diasNaEtapa",
+    "mede a passagem fechada pela diferença entre entrada e saída",
+    "conta até agora quando o negócio ainda não saiu da etapa",
+    "descarta a linha sem data de entrada",
+    "descarta data inválida",
+    "descarta saída anterior à entrada em vez de devolver negativo",
+    "velocidadeDaEtapa",
+    "dá 100 para quem passa na hora",
+    "dá exatamente 50 no limite de gargalo do projeto",
+    "não passa de 0 por mais lenta que a etapa seja",
+    "fica quente (>70) abaixo de 8,4 dias e fria (<30) acima de 19,6",
+    "devolve 0 para entrada sem sentido em vez de NaN",
+    "metricasPorEtapa",
+    "faz a média por etapa, normalizando maiúsculas",
+    "não cria entrada para etapa sem passagem medível",
+    "ignora linha sem etapa sem quebrar"
+   ]
+  },
+  "src/hooks/dashboard/velocidadeDoFunil.ts": {
+   "path": "src/hooks/dashboard/velocidadeDoFunil.ts",
+   "lines": 112,
+   "exports": [
+    "interface PassagemPorEtapa",
+    "const diasNaEtapa",
+    "const DIAS_DE_GARGALO",
+    "const velocidadeDaEtapa",
+    "interface MetricaDeEtapa",
+    "const metricasPorEtapa"
+   ],
+   "params": [
+    {
+     "name": "DIAS_DE_GARGALO",
+     "value": "14"
+    }
+   ],
+   "rule_comments": [
+    "* Uma passagem de um negócio por uma etapa, como vem de `deal_stage_history`. */",
+    "* Dias em que o negócio ficou (ou está) na etapa.",
+    "* Negócio que ainda não saiu conta o tempo até `agora`: a pergunta de negócio",
+    "é \"há quanto tempo o negócio está parado nesta etapa\", e quem está parado",
+    "limite de gargalo do projeto), o dobro do gargalo ou mais = 0. Assim a etapa"
+   ],
+   "doc": "Idade média por etapa do funil e a velocidade derivada dela. Existe porque `useFunnelData` já buscava `entered_at`/`exited_at` de `deal_stage_history` e devolvia `averageTime: 0` e `velocityScore: 0` fixos (cálculo nunca escrito). A tela `src/pages/FunnelAnalysis.tsx` usa esse número para pintar a e …",
+   "percents": [
+    "* 0%."
    ]
   },
   "src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts": {
@@ -330345,6 +330998,35 @@
     "useSemanticSearch"
    ]
   },
+  "src/hooks/sequences/scheduleOptimalSendOwner.test.ts": {
+   "path": "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+   "lines": 80,
+   "is_test": true,
+   "params": [
+    {
+     "name": "DONO",
+     "value": "'11111111-1111-4111-8111-111111111111'"
+    },
+    {
+     "name": "OUTRO",
+     "value": "'22222222-2222-4222-8222-222222222222'"
+    },
+    {
+     "name": "GESTOR",
+     "value": "'33333333-3333-4333-8333-333333333333'"
+    }
+   ],
+   "doc": "FP-10 — contrato da guarda de propriedade do agendamento de envio (supabase/functions/schedule-optimal-send/owner-guard.ts). Antes do conserto a edge function só conferia se o chamador ENXERGAVA a venda (`select id from sales` com o client do usuário). Como as policies de `sales` liberam leitura par …",
+   "tests": [
+    "decidirDonoDoAgendamento",
+    "dono da venda agenda e o registro fica no nome dele",
+    "quem só enxerga a venda (closer/SDR designado) não agenda por ela",
+    "gestor agenda em venda de terceiro, mas atribuída ao dono da venda",
+    "venda sem dono com login vinculado fica com o gestor que agendou",
+    "venda sem dono não vira porta de entrada para quem não é gestor",
+    "venda inexistente é recusada mesmo para gestor"
+   ]
+  },
   "src/hooks/sequences/useAIEmailComposer.ts": {
    "path": "src/hooks/sequences/useAIEmailComposer.ts",
    "lines": 58,
@@ -334175,6 +334857,56 @@
     "* A rota nasceu apenas \"autenticada\", então qualquer usuário logado abria o",
     "todos os papéis. Regra: admin/gestor abrem qualquer painel; os demais abrem",
     "somente o próprio. O id precisa ser UUID antes de virar filtro de API."
+   ]
+  },
+  "src/lib/vendedorMetricas.test.ts": {
+   "path": "src/lib/vendedorMetricas.test.ts",
+   "lines": 171,
+   "is_test": true,
+   "rule_comments": [
+    "nao ha como a tela estimar o dobro da regra vigente."
+   ],
+   "tests": [
+    "calcularMetricasPainelVendedor",
+    "usa a taxa recebida por parametro, nao a do cadastro do vendedor",
+    "taxa zero nao gera comissao",
+    "so soma venda ganha no faturamento",
+    "pipeline soma apenas pending e negotiation",
+    "amount em texto (numeric do Postgres) entra na conta",
+    "sem mes anterior a variacao e zero, nao divisao por zero",
+    "calcula a variacao contra o mes anterior",
+    "meta zero nao vira progresso infinito",
+    "progresso da meta em porcentagem",
+    "meta ja batida nao pede venda diaria negativa",
+    "agrupa o grafico por dia e por categoria",
+    "negocios recentes ficam em cinco",
+    "tarefa parada e a pendente com tres dias ou mais"
+   ]
+  },
+  "src/lib/vendedorMetricas.ts": {
+   "path": "src/lib/vendedorMetricas.ts",
+   "lines": 93,
+   "exports": [
+    "type EntradaMetricasPainelVendedor",
+    "const calcularMetricasPainelVendedor"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "negotiation",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* Campos de uma venda usados apenas para calcular as metricas do painel. */",
+    "* Taxa de comissao ja resolvida pela pagina. Etapa 042 (A-122): a taxa que a",
+    "reabrir o caminho em que a tela estimava o dobro da regra vigente.",
+    "componente de UI dentro do limite de complexidade do lint."
    ]
   },
   "src/lib/webVitals.ts": {
@@ -338698,9 +339430,21 @@
     "/relatorios/funil"
    ]
   },
+  "src/pages/GamifiedProfilePage.test.tsx": {
+   "path": "src/pages/GamifiedProfilePage.test.tsx",
+   "lines": 154,
+   "is_test": true,
+   "tests": [
+    "GamifiedProfilePage",
+    "busca perfil, XP e conquistas pelo id de vendedor, nunca pelo id de login",
+    "mostra o perfil do vendedor quando o id resolve",
+    "usuario sem vendedor vinculado ve o motivo, nao um perfil em branco",
+    "enquanto o vendedor carrega mostra esqueleto, nao o estado vazio"
+   ]
+  },
   "src/pages/GamifiedProfilePage.tsx": {
    "path": "src/pages/GamifiedProfilePage.tsx",
-   "lines": 244,
+   "lines": 284,
    "exports": [
     "function GamifiedProfilePage"
    ]
@@ -339264,17 +340008,19 @@
   },
   "src/pages/Orcamentos.test.tsx": {
    "path": "src/pages/Orcamentos.test.tsx",
-   "lines": 78,
+   "lines": 107,
    "is_test": true,
    "tests": [
     "Orcamentos",
     "mostra erro com nova tentativa, nao ",
-    "mantem "
+    "mantem ",
+    "abre o detalhe do orcamento citado em ?orcamento=<id>",
+    "nao abre detalhe quando o id da URL nao esta na lista"
    ]
   },
   "src/pages/Orcamentos.tsx": {
    "path": "src/pages/Orcamentos.tsx",
-   "lines": 776,
+   "lines": 792,
    "exports": [
     "function Orcamentos"
    ],
@@ -340060,9 +340806,21 @@
     "function Tarefas"
    ]
   },
+  "src/pages/TeamActivityFeed.test.tsx": {
+   "path": "src/pages/TeamActivityFeed.test.tsx",
+   "lines": 108,
+   "is_test": true,
+   "tests": [
+    "TeamActivityFeed",
+    "falha de leitura nao aparece como feed vazio",
+    "offline com retry pausado tambem nao vira feed vazio",
+    "feed realmente vazio continua mostrando ",
+    "carregando mostra o esqueleto, nem erro nem vazio"
+   ]
+  },
   "src/pages/TeamActivityFeed.tsx": {
    "path": "src/pages/TeamActivityFeed.tsx",
-   "lines": 192,
+   "lines": 221,
    "exports": [
     "default TeamActivityFeed"
    ],
@@ -340085,6 +340843,10 @@
      "salesperson_id"
     ]
    },
+   "rule_comments": [
+    "* Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o gestor que",
+    "trabalhou — decisao de negocio errada a partir de uma falha tecnica."
+   ],
    "pagination": [
     "50"
    ]
@@ -340167,7 +340929,7 @@
   },
   "src/pages/VendedorDashboard.tsx": {
    "path": "src/pages/VendedorDashboard.tsx",
-   "lines": 492,
+   "lines": 319,
    "exports": [
     "default VendedorDashboard"
    ],
@@ -340210,18 +340972,6 @@
    ],
    "errors": [
     "Vendedor não encontrado"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "negotiation",
-     "kind": "compara"
-    }
    ],
    "rule_comments": [
     "paga. `commission_rate` digitado a mao podia ser o dobro da regra vigente."
@@ -341688,7 +342438,7 @@
     },
     {
      "path": "/admin/supressao-emails",
-     "component": "Manager",
+     "component": "Admin",
      "guard": "",
      "roles": []
     },
@@ -342543,7 +343293,7 @@
   },
   "src/routes/routeAccess.test.ts": {
    "path": "src/routes/routeAccess.test.ts",
-   "lines": 196,
+   "lines": 206,
    "is_test": true,
    "rule_comments": [
     "Achado A-69 / etapa 173: a regra de negócio adotada foi não tirar acesso de"
@@ -342561,6 +343311,7 @@
     "/admin/comissoes é de gestor, não capturado por /admin",
     "rotas abertas passam para qualquer papel",
     "/assinatura-digital é de gestor — não sobra no menu do Closer (QA-178)",
+    "/admin/supressao-emails é só de admin — RLS da tabela não atende gestor",
     "ignora query string e barra final",
     "sub-rota herda a guarda do prefixo",
     "menu lateral — páginas antes órfãs continuam alcançáveis",
@@ -342574,7 +343325,7 @@
   },
   "src/routes/routeAccess.ts": {
    "path": "src/routes/routeAccess.ts",
-   "lines": 177,
+   "lines": 179,
    "exports": [
     "const adminOnlyRoutes",
     "const managerOnlyRoutes",
@@ -352700,6 +353451,23 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/eventos-despachante/index.ts": {
+   "path": "supabase/functions/eventos-despachante/index.ts",
+   "lines": 97,
+   "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ]
+   },
+   "doc": "Edge `eventos-despachante`: a metade de SAIDA do barramento de eventos. A entrada (`eventos-inbox`) ja estava no ar e o lado de banco ja esta todo em producao — tabelas `outbox`, `outbox_entregas`, `evento_destinos` e as RPCs `eventos_reservar_lote` / `eventos_finalizar` —, mas o despachante nunca f …"
+  },
   "supabase/functions/eventos-inbox/index.ts": {
    "path": "supabase/functions/eventos-inbox/index.ts",
    "lines": 35,
@@ -358340,7 +359108,7 @@
   },
   "supabase/functions/receive-pode-fechar/index.ts": {
    "path": "supabase/functions/receive-pode-fechar/index.ts",
-   "lines": 317,
+   "lines": 318,
    "tables": [
     {
      "table": "notifications",
@@ -358451,7 +359219,7 @@
   },
   "supabase/functions/receive-pode-fechar/logica.ts": {
    "path": "supabase/functions/receive-pode-fechar/logica.ts",
-   "lines": 130,
+   "lines": 141,
    "exports": [
     "const EVENTO_PODE_FECHAR",
     "const JANELA_DEDUPE_MS",
@@ -358464,6 +359232,7 @@
     "function chaveDeDedupe",
     "function lerSinal",
     "function ehStatusAberto",
+    "function rotaDoAviso",
     "interface OrcamentoCandidato",
     "function escolherOrcamento"
    ],
@@ -358503,7 +359272,7 @@
   },
   "supabase/functions/receive-pode-fechar/logica_test.ts": {
    "path": "supabase/functions/receive-pode-fechar/logica_test.ts",
-   "lines": 74,
+   "lines": 86,
    "status_values": [
     {
      "field": "status",
@@ -360099,7 +360868,7 @@
   },
   "supabase/functions/schedule-optimal-send/index.ts": {
    "path": "supabase/functions/schedule-optimal-send/index.ts",
-   "lines": 95,
+   "lines": 130,
    "tables": [
     {
      "table": "send_time_profiles",
@@ -360107,6 +360876,14 @@
     },
     {
      "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
+    },
+    {
+     "table": "user_roles",
      "op": "select"
     },
     {
@@ -360122,7 +360899,16 @@
      "sale_id"
     ],
     "sales": [
+     "id",
+     "salesperson_id"
+    ],
+    "salespeople": [
+     "auth_user_id",
      "id"
+    ],
+    "user_roles": [
+     "role",
+     "user_id"
     ]
    },
    "rpc": [
@@ -360147,9 +360933,34 @@
      "field": "type",
      "value": "hour",
      "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "admin",
+     "kind": "filtra"
     }
    ],
+   "pagination": [
+    "1"
+   ],
    "uses_service_role": true
+  },
+  "supabase/functions/schedule-optimal-send/owner-guard.ts": {
+   "path": "supabase/functions/schedule-optimal-send/owner-guard.ts",
+   "lines": 61,
+   "exports": [
+    "type MotivoRecusa",
+    "interface VendaParaAgendamento",
+    "interface DecisaoDeAgendamento",
+    "function decidirDonoDoAgendamento"
+   ],
+   "enums": [
+    {
+     "name": "MotivoRecusa",
+     "values": "venda_inexistente | sem_permissao"
+    }
+   ],
+   "doc": "FP-10 — guarda de propriedade do agendamento de envio. A checagem original (`select id from sales` com o client do usuário) só provava VISIBILIDADE, não propriedade: as policies de `sales` devolvem linha para admin/gestor (\"Admins and Managers can view all sales\"), para o closer designado (`closer_i …"
   },
   "supabase/functions/scheduled-report-trigger/index.ts": {
    "path": "supabase/functions/scheduled-report-trigger/index.ts",
@@ -360538,15 +361349,15 @@
   },
   "supabase/functions/semantic-index-entity/index.ts": {
    "path": "supabase/functions/semantic-index-entity/index.ts",
-   "lines": 245,
+   "lines": 280,
    "tables": [
     {
      "table": "semantic_index",
      "op": "select"
     },
     {
-     "table": "client_portfolio",
-     "op": "select"
+     "table": "semantic_index",
+     "op": "update"
     },
     {
      "table": "semantic_index",
@@ -360558,11 +361369,8 @@
      "content_hash",
      "entity_id",
      "entity_type",
+     "salesperson_id",
      "source_updated_at"
-    ],
-    "client_portfolio": [
-     "client_id",
-     "salesperson_id"
     ]
    },
    "dyn_from": 1,
@@ -360588,6 +361396,74 @@
      "params": "text: string, apiKey: string",
      "body": "const payload = JSON.stringify({ model: AI_EMBEDDING_MODEL, input: text.slice(0, 8000), dimensions: AI_EMBEDDING_DIMENSIONS, }); let res: Response | null = null; for (let attempt = 0; attempt < 3; attempt++) { res = await fetchWithTimeout(LOVABLE_AI_EMBEDDINGS_URL, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: payload, }); // 429/5xx em reindexação em lote é transitório (limite de taxa do provider). if (res.ok || (res.status !== 429 & …"
     }
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts": {
+   "path": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+   "lines": 139,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CLIENTE",
+     "value": "'11111111-1111-1111-1111-111111111111'"
+    },
+    {
+     "name": "DONO_ATUAL",
+     "value": "'22222222-2222-2222-2222-222222222222'"
+    },
+    {
+     "name": "EX_DONO",
+     "value": "'33333333-3333-3333-3333-333333333333'"
+    }
+   ],
+   "doc": "FP-06: cliente reatribuido sumia da busca semantica do novo responsavel. A carteira era lida com o client do chamador, a RLS de client_portfolio escondia a linha do ex-dono e o indice gravava salesperson_id nulo — com o hash ja atualizado, a reindexacao incremental pulava o registro para sempre. Est …",
+   "tests": [
+    "resolveClientOwner devolve o dono atual da carteira",
+    "resolveClientOwner ignora carteira apagada e pega a atribuicao mais recente",
+    "resolveClientOwner devolve null quando o cliente nao esta em carteira",
+    "resolveClientOwner falha alto em erro de leitura em vez de gravar dono nulo",
+    "decideIndexAction: conteudo e dono iguais nao reindexam",
+    "decideIndexAction: hash igual com dono nulo gravado pede realinhamento",
+    "decideIndexAction: hash igual com dono antigo gravado pede realinhamento",
+    "decideIndexAction: conteudo mudou reindexa",
+    "decideIndexAction: sem linha no indice reindexa",
+    "decideIndexAction: entidade sem dono (playbook/produto) nao realinha a toa"
+   ]
+  },
+  "supabase/functions/semantic-index-entity/resolve-client-owner.ts": {
+   "path": "supabase/functions/semantic-index-entity/resolve-client-owner.ts",
+   "lines": 89,
+   "exports": [
+    "interface CarteiraReader",
+    "function resolveClientOwner",
+    "type IndexDecision",
+    "function decideIndexAction"
+   ],
+   "tables": [
+    {
+     "table": "client_portfolio",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "client_portfolio": [
+     "client_id",
+     "deleted_at",
+     "salesperson_id"
+    ]
+   },
+   "errors": [
+    "client_portfolio read failed: ${error.message}"
+   ],
+   "enums": [
+    {
+     "name": "IndexDecision",
+     "values": "reindex | unchanged | realign"
+    }
+   ],
+   "pagination": [
+    "1"
    ],
    "uses_service_role": true
   },
@@ -361533,7 +362409,7 @@
   },
   "supabase/functions/sequence-runner/index.ts": {
    "path": "supabase/functions/sequence-runner/index.ts",
-   "lines": 891,
+   "lines": 949,
    "tables": [
     {
      "table": "sequence_enrollments",
@@ -361576,11 +362452,19 @@
      "op": "select"
     },
     {
+     "table": "follow_up_territory_rules",
+     "op": "select"
+    },
+    {
      "table": "sequence_step_variants",
      "op": "select"
     },
     {
      "table": "clients",
+     "op": "select"
+    },
+    {
+     "table": "follow_up_templates",
      "op": "select"
     },
     {
@@ -361645,10 +362529,20 @@
      "auth_user_id",
      "id"
     ],
+    "follow_up_territory_rules": [
+     "created_at",
+     "priority",
+     "salesperson_id",
+     "whatsapp_template_id"
+    ],
     "sequence_step_variants": [
      "body",
      "id",
      "subject"
+    ],
+    "follow_up_templates": [
+     "id",
+     "name"
     ]
    },
    "rpc": [
@@ -361712,7 +362606,10 @@
    "rule_comments": [
     "* Reserva otimista: somente quem trocar o next_action_at vencido pela lease",
     "* Atualiza apenas a inscrição ainda detida pela lease deste runner. */",
-    "── Pre-fetch all required data in parallel before the loop ──────────────"
+    "── Pre-fetch all required data in parallel before the loop ──────────────",
+    "Regra de follow-up do vendedor dono da sequência. A regra guarda o id em",
+    "A regra do gestor é específica de WhatsApp; SMS mantém o template",
+    "a regra do gestor realmente trocou o template do envio."
    ],
    "temporal": [
     "const CLAIM_LEASE_MS = 5 * 60 * 1000;",
@@ -361734,6 +362631,49 @@
    "path": "supabase/functions/sequence-runner/integrity_test.ts",
    "lines": 120,
    "uses_service_role": true
+  },
+  "supabase/functions/sequence-runner/territory-rules.ts": {
+   "path": "supabase/functions/sequence-runner/territory-rules.ts",
+   "lines": 70,
+   "exports": [
+    "interface FollowUpTerritoryRule",
+    "function pickRuleTemplateIdByOwner",
+    "function resolveWhatsappTemplate"
+   ],
+   "rule_comments": [
+    "* auth.users(id) do dono da sequência; null = regra só de território. */",
+    "* Para cada vendedor, o template da regra de maior prioridade (empate: a mais",
+    "* Precedência do template de WhatsApp: a regra do vendedor vence o template do",
+    "passo da sequência; sem regra, o passo continua valendo."
+   ],
+   "doc": "Regras de follow-up por vendedor (Configurações → Regras de Follow-up, src/components/settings/FollowUpTerritoryRules.tsx). O gestor cadastra um template de WhatsApp por vendedor e a tela confirma a gravação, mas até aqui nenhum envio consultava a tabela: o runner usava sempre o template do passo da …"
+  },
+  "supabase/functions/sequence-runner/territory-rules_test.ts": {
+   "path": "supabase/functions/sequence-runner/territory-rules_test.ts",
+   "lines": 149,
+   "tables": [
+    {
+     "table": "follow_up_territory_rules",
+     "op": "ref"
+    }
+   ],
+   "errors": [
+    "${message} — esperado ${esperado}, obtido ${atual}"
+   ],
+   "params": [
+    {
+     "name": "VENDEDOR_A",
+     "value": "\"11111111-1111-1111-1111-111111111111\""
+    },
+    {
+     "name": "VENDEDOR_B",
+     "value": "\"22222222-2222-2222-2222-222222222222\""
+    }
+   ],
+   "rule_comments": [
+    "Regra só de território: salesperson_id nulo, sem nada no schema que"
+   ],
+   "doc": "FP-03: a aba Configurações → Regras de Follow-up gravava template por vendedor e confirmava com toast, mas o sequence-runner nunca lia a tabela — o envio usava sempre o template do passo. Estes testes fixam a precedência."
   },
   "supabase/functions/simulate-load/index.ts": {
    "path": "supabase/functions/simulate-load/index.ts",
@@ -371761,10 +372701,165 @@
   }
  },
  "git": {
-  "sha": "da1fda3aae863ca086ca19be0aaa304778af11a5",
+  "sha": "4a59d37692a7512d92ac5b2b2e9df83a4ffc3e29",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4a59d37",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)",
+    "files": [
+     "src/hooks/usePushNotifications.test.ts",
+     "src/hooks/usePushNotifications.ts"
+    ]
+   },
+   {
+    "sha": "ced8fae",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(crm): aviso \"pode fechar\" apontava para rota inexistente (#1631)",
+    "files": [
+     "src/pages/Orcamentos.test.tsx",
+     "src/pages/Orcamentos.tsx",
+     "supabase/functions/receive-pode-fechar/index.ts",
+     "supabase/functions/receive-pode-fechar/logica.ts",
+     "supabase/functions/receive-pode-fechar/logica_test.ts"
+    ]
+   },
+   {
+    "sha": "73251af",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/vendedor/AcessoPainelVendedor.tsx",
+     "src/components/vendedor/StatCard.tsx",
+     "src/components/vendedor/StatCardsDoVendedor.tsx",
+     "src/lib/vendedorMetricas.test.ts",
+     "src/lib/vendedorMetricas.ts",
+     "src/pages/VendedorDashboard.tsx"
+    ]
+   },
+   {
+    "sha": "2eaf086",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "docs: avisa que hook com RPC novo desatualiza o inventário de rotas (#1638)",
+    "files": [
+     "AGENTS.md"
+    ]
+   },
+   {
+    "sha": "51253ff",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(services): agendamento de envio confere dono da venda, não só visibilidade (#1628)",
+    "files": [
+     "src/hooks/sequences/scheduleOptimalSendOwner.test.ts",
+     "supabase/functions/schedule-optimal-send/index.ts",
+     "supabase/functions/schedule-optimal-send/owner-guard.ts"
+    ]
+   },
+   {
+    "sha": "c86d745",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(auth): restringe supressão de e-mails a admin, como o RLS já exige (#1620)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/routeAccess.test.ts",
+     "src/routes/routeAccess.ts"
+    ]
+   },
+   {
+    "sha": "bbe932b",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(gamification): Perfil Gamer busca o vendedor pelo id de cadastro, não pelo id de login (#1613)",
+    "files": [
+     "src/pages/GamifiedProfilePage.test.tsx",
+     "src/pages/GamifiedProfilePage.tsx"
+    ]
+   },
+   {
+    "sha": "84102e9",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(crm): índice semântico perdia o vendedor do cliente reatribuído (#1621)",
+    "files": [
+     "supabase/functions/semantic-index-entity/index.ts",
+     "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
+     "supabase/functions/semantic-index-entity/resolve-client-owner.ts"
+    ]
+   },
+   {
+    "sha": "725502f",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(hooks): conta como não lido só o alerta do próprio destinatário em Momentos Críticos (#1617)",
+    "files": [
+     "src/hooks/useCriticalMoments.test.tsx",
+     "src/hooks/useCriticalMoments.ts"
+    ]
+   },
+   {
+    "sha": "bc76e4e",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(services): sequence-runner respeita a regra de follow-up do vendedor (#1618)",
+    "files": [
+     "supabase/functions/sequence-runner/index.ts",
+     "supabase/functions/sequence-runner/territory-rules.ts",
+     "supabase/functions/sequence-runner/territory-rules_test.ts"
+    ]
+   },
+   {
+    "sha": "52893f8",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(crm): destravar exclusao e edicao de cliente em /clientes (#1615)",
+    "files": [
+     "src/hooks/crm/useClients.test.tsx",
+     "src/hooks/crm/useClients.ts"
+    ]
+   },
+   {
+    "sha": "e92aca2",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(ui): feed da equipe distingue falha de leitura de feed vazio (#1607)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/pages/TeamActivityFeed.test.tsx",
+     "src/pages/TeamActivityFeed.tsx"
+    ]
+   },
+   {
+    "sha": "1b56bd0",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "feat(db): escreve a edge eventos-despachante, a metade que faltava do barramento (#1609)",
+    "files": [
+     "supabase/config.toml",
+     "supabase/functions/eventos-despachante/index.ts"
+    ]
+   },
+   {
+    "sha": "ddfe173",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix: funil deixa de mostrar \"Velocidade: 0%\" e de pintar toda etapa como fria (#1601)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/hooks/dashboard/useFunnelData.ts",
+     "src/hooks/dashboard/velocidadeDoFunil.test.ts",
+     "src/hooks/dashboard/velocidadeDoFunil.ts"
+    ]
+   },
    {
     "sha": "da1fda3",
     "date": "2026-12-18",
@@ -371988,267 +373083,87 @@
      "src/components/quotes/QuoteDetailDialog.test.tsx",
      "src/components/quotes/QuoteDetailDialog.tsx"
     ]
-   },
-   {
-    "sha": "2feb019",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "scripts/run-sql-tests.sh",
-     "sql-coverage-matrix.md",
-     "supabase/functions/publish-client-to-singu/index.ts",
-     "supabase/functions/publish-client-to-singu/index_test.ts",
-     "supabase/functions/race-commentary/index_test.ts",
-     "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
-     "supabase/migrations/20270115000000_corrige_purge_de_csp_no_cron.sql",
-     "supabase/migrations/20270116000000_fecha_funcoes_de_trigger_para_anon.sql",
-     "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
-     "supabase/schema.sql",
-     "supabase/tests/canonical_post_migration_assertions.sql",
-     "supabase/tests/canonical_role_simulation.sql",
-     "supabase/tests/hardening_catalogo_assertions.sql",
-     "supabase/tests/quorum_aprovacao_assertions.sql",
-     "supabase/tests/quote-to-sale-stress.sql",
-     "tests/e2e/helpers/quote-to-sale-helpers.ts"
-    ]
-   },
-   {
-    "sha": "082a9da",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)",
-    "files": [
-     "PENDENCIAS.md",
-     "docs/ARCHITECTURE.md",
-     "docs/DECISOES_PENDENTES_DO_DONO.md",
-     "docs/DOCUMENTACAO_SISTEMA.md",
-     "docs/FAQ_TROUBLESHOOTING.md",
-     "docs/FUNCIONALIDADES_COMPLETAS.md",
-     "docs/FUNCIONALIDADES_SEM_UI.md",
-     "docs/GAPS_CLASSE_MUNDIAL.md",
-     "docs/RUNBOOK.md",
-     "docs/SECRETS_ROTATION.md",
-     "docs/agentes/mapa-do-sistema.md",
-     "docs/pendencias/_ordem.md",
-     "docs/pendencias/backlog-verificado.md",
-     "docs/qa/06-ROTAS-FORA-DO-MENU.md",
-     "docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md",
-     "docs/runbooks/bitrix24.md",
-     "src/components/admin/connections/Bitrix24Tab.tsx",
-     "supabase/functions/README.md"
-    ]
-   },
-   {
-    "sha": "e7a8856",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
-     "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
-     "src/hooks/win-loss/useBroadcastSemAssinante.ts",
-     "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
-    ]
-   },
-   {
-    "sha": "113dc4b",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)",
-    "files": [
-     "src/components/comercial/HistoricoDaExcecao.test.tsx",
-     "src/components/comercial/HistoricoDaExcecao.tsx",
-     "src/hooks/comercial/useComercialPoliticas.ts",
-     "src/pages/PoliticaPrazo.tsx"
-    ]
-   },
-   {
-    "sha": "9d5317d",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)",
-    "files": [
-     "src/components/gamification/XPHistoryTimeline.tsx",
-     "src/hooks/engagement/useEmailEngagementScore.ts",
-     "src/hooks/orders/useOrderTracking.ts",
-     "src/hooks/sales/useCommissionRate.ts",
-     "src/hooks/useDealProbability.ts",
-     "src/hooks/useLeadRouting.ts"
-    ]
-   },
-   {
-    "sha": "574ddc3",
-    "date": "2026-12-17",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "adeb0de",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)",
-    "files": [
-     "docs/FUNCIONALIDADES_SEM_UI.md"
-    ]
-   },
-   {
-    "sha": "6501e41",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "docs: registra a varredura de modulos de src que nada consome (#1570)",
-    "files": [
-     "docs/FUNCIONALIDADES_SEM_UI.md"
-    ]
-   },
-   {
-    "sha": "3582ae8",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)",
-    "files": [
-     "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
-     "supabase/schema.sql",
-     "supabase/tests/comissao_regras_resolucao_assertions.sql",
-     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
-     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
-     "supabase/tests/v4_callback_contrato_gifts_assertions.sql"
-    ]
-   },
-   {
-    "sha": "1ea0abe",
-    "date": "2026-12-16",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1561)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "be7e561",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): fecha a consulta anônima do lockout de login (#1559)",
-    "files": [
-     "supabase/migrations/20270106000000_revoga_anon_consulta_de_lockout.sql"
-    ]
-   },
-   {
-    "sha": "050c36c",
-    "date": "2026-12-16",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1558)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "5b31b45",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "[DDL] fix(db): envio de orçamento volta a funcionar sem cadência escolhida (#1550)",
-    "files": [
-     "docs/estado/policies-snapshot.json",
-     "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "d7e6520",
-    "date": "2026-12-16",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/schema.sql",
+    "inventario/estado/rotas.json",
     10
    ],
    [
-    "inventario/estado/rotas.json",
-    7
+    "supabase/schema.sql",
+    3
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    2
+   ],
+   [
+    "src/routes/routeAccess.ts",
+    2
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    3
+    2
    ],
    [
     "graphify-out/manifest.json",
-    3
-   ],
-   [
-    "docs/FUNCIONALIDADES_SEM_UI.md",
-    3
-   ],
-   [
-    "src/components/admin/connections/Bitrix24Tab.tsx",
     2
    ],
    [
-    "src/hooks/useDealProbability.ts",
-    2
-   ],
-   [
-    "src/hooks/useLeadRouting.ts",
-    2
-   ],
-   [
-    "docs/estado/policies-snapshot.json",
-    2
-   ],
-   [
-    "supabase/tests/canonical_post_migration_assertions.sql",
-    2
-   ],
-   [
-    "src/components/admin/connections/Bitrix24Tab.test.tsx",
+    "src/hooks/usePushNotifications.test.ts",
     1
    ],
    [
-    "docs/qa/CONSULTAS-SEM-LIMITE.md",
+    "src/hooks/usePushNotifications.ts",
     1
    ],
    [
-    "src/hooks/sales/useSalespersonActivityReport.test.tsx",
+    "src/pages/Orcamentos.test.tsx",
     1
    ],
    [
-    "src/hooks/sales/useSalespersonActivityReport.ts",
+    "src/pages/Orcamentos.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/sale-statuses.ts",
+    "supabase/functions/receive-pode-fechar/index.ts",
     1
    ],
    [
-    "supabase/functions/_shared/sale_status_won_lint_test.ts",
+    "supabase/functions/receive-pode-fechar/logica.ts",
     1
    ],
    [
-    "supabase/functions/ai-copilot/index.ts",
+    "supabase/functions/receive-pode-fechar/logica_test.ts",
     1
    ],
    [
-    "supabase/functions/auto-enroll-cadence/index.ts",
+    "src/components/vendedor/AcessoPainelVendedor.tsx",
     1
    ],
    [
-    "supabase/functions/auto-reassign-inactive/index.ts",
+    "src/components/vendedor/StatCard.tsx",
     1
    ],
    [
-    "supabase/functions/automation-suggestions/index.ts",
+    "src/components/vendedor/StatCardsDoVendedor.tsx",
+    1
+   ],
+   [
+    "src/lib/vendedorMetricas.test.ts",
+    1
+   ],
+   [
+    "src/lib/vendedorMetricas.ts",
+    1
+   ],
+   [
+    "src/pages/VendedorDashboard.tsx",
+    1
+   ],
+   [
+    "AGENTS.md",
     1
    ]
   ]

@@ -3744,7 +3744,7 @@
     "useDeleteClient",
     "useUpdateClient"
    ],
-   "linhas": 114,
+   "linhas": 143,
    "dominio": "hooks/crm",
    "tabelas": [],
    "rpcs": [],
@@ -3766,7 +3766,7 @@
     "src/pages/Clientes.tsx",
     "src/pages/ICP.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/crm/useDeduplicationScan.ts",
@@ -4209,7 +4209,7 @@
    "hooks_exportados": [
     "useFunnelData"
    ],
-   "linhas": 128,
+   "linhas": 137,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "deal_stage_history",
@@ -5834,7 +5834,7 @@
     "src/components/competitive/GamifiedProfile.tsx",
     "src/pages/GamifiedProfilePage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/gamification/useIncrementGoalProgress.ts",
@@ -6060,7 +6060,7 @@
     "src/pages/GamifiedProfilePage.tsx",
     "src/pages/RankingCompetitivo.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/gamification/useWeeklyChallenges.ts",
@@ -10667,7 +10667,7 @@
     "useCriticalMomentActions",
     "useCriticalMoments"
    ],
-   "linhas": 259,
+   "linhas": 269,
    "dominio": "hooks",
    "tabelas": [
     "call_critical_moments",
@@ -12413,7 +12413,7 @@
    "hooks_exportados": [
     "usePushNotifications"
    ],
-   "linhas": 294,
+   "linhas": 292,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12431,7 +12431,7 @@
     "src/components/security/PushNotificationSettings.tsx",
     "src/components/settings/BrowserPushSettings.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/usePushPreferences.ts",

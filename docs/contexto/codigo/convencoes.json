@@ -6,7 +6,7 @@
    "src/pages (181)"
   ],
   "componentes": [
-   "src/components (1226)",
+   "src/components (1229)",
    "src/pages (191)",
    "src/contexts (7)"
   ],
@@ -16,12 +16,12 @@
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (92)",
+   "src/lib (93)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (546)",
+   "co-localizado (*.test) (554)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1426)"
+  ".tsx (1429)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)",
-   "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)",
-   "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)",
-   "fix: normaliza vocabulário de sales.status em 14 filtros do front (#1598)",
-   "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)"
+   "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)",
+   "fix(crm): aviso \"pode fechar\" apontava para rota inexistente (#1631)",
+   "refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)",
+   "docs: avisa que hook com RPC novo desatualiza o inventário de rotas (#1638)",
+   "fix(services): agendamento de envio confere dono da venda, não só visibilidade (#1628)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

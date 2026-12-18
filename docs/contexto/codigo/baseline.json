@@ -2,11 +2,81 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "da1fda3aae863ca086ca19be0aaa304778af11a5",
+  "commit": "4a59d37692a7512d92ac5b2b2e9df83a4ffc3e29",
   "branch": "main",
-  "data_commit": "2026-12-18T03:05:11-03:00",
+  "data_commit": "2026-12-18T08:11:15Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4a59d37",
+    "data": "2026-12-18",
+    "assunto": "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)"
+   },
+   {
+    "sha": "ced8fae",
+    "data": "2026-12-18",
+    "assunto": "fix(crm): aviso \"pode fechar\" apontava para rota inexistente (#1631)"
+   },
+   {
+    "sha": "73251af",
+    "data": "2026-12-18",
+    "assunto": "refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)"
+   },
+   {
+    "sha": "2eaf086",
+    "data": "2026-12-18",
+    "assunto": "docs: avisa que hook com RPC novo desatualiza o inventário de rotas (#1638)"
+   },
+   {
+    "sha": "51253ff",
+    "data": "2026-12-18",
+    "assunto": "fix(services): agendamento de envio confere dono da venda, não só visibilidade (#1628)"
+   },
+   {
+    "sha": "c86d745",
+    "data": "2026-12-18",
+    "assunto": "fix(auth): restringe supressão de e-mails a admin, como o RLS já exige (#1620)"
+   },
+   {
+    "sha": "bbe932b",
+    "data": "2026-12-18",
+    "assunto": "fix(gamification): Perfil Gamer busca o vendedor pelo id de cadastro, não pelo id de login (#1613)"
+   },
+   {
+    "sha": "84102e9",
+    "data": "2026-12-18",
+    "assunto": "fix(crm): índice semântico perdia o vendedor do cliente reatribuído (#1621)"
+   },
+   {
+    "sha": "725502f",
+    "data": "2026-12-18",
+    "assunto": "fix(hooks): conta como não lido só o alerta do próprio destinatário em Momentos Críticos (#1617)"
+   },
+   {
+    "sha": "bc76e4e",
+    "data": "2026-12-18",
+    "assunto": "fix(services): sequence-runner respeita a regra de follow-up do vendedor (#1618)"
+   },
+   {
+    "sha": "52893f8",
+    "data": "2026-12-18",
+    "assunto": "fix(crm): destravar exclusao e edicao de cliente em /clientes (#1615)"
+   },
+   {
+    "sha": "e92aca2",
+    "data": "2026-12-18",
+    "assunto": "fix(ui): feed da equipe distingue falha de leitura de feed vazio (#1607)"
+   },
+   {
+    "sha": "1b56bd0",
+    "data": "2026-12-18",
+    "assunto": "feat(db): escreve a edge eventos-despachante, a metade que faltava do barramento (#1609)"
+   },
+   {
+    "sha": "ddfe173",
+    "data": "2026-12-18",
+    "assunto": "fix: funil deixa de mostrar \"Velocidade: 0%\" e de pintar toda etapa como fria (#1601)"
+   },
    {
     "sha": "da1fda3",
     "data": "2026-12-18",
@@ -61,79 +131,9 @@
     "sha": "3ac6ffa",
     "data": "2026-12-17",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1589)"
-   },
-   {
-    "sha": "e7394e2",
-    "data": "2026-12-17",
-    "assunto": "feat(crm): calendário de feriados ganha tela e fecha a importação para vendedor (#1586)"
-   },
-   {
-    "sha": "38b3290",
-    "data": "2026-12-17",
-    "assunto": "fix: destrava o SQL Suites (snapshot de policies + assercao do lockout) (#1585)"
-   },
-   {
-    "sha": "0611d50",
-    "data": "2026-12-17",
-    "assunto": "feat(crm): exceção comercial ganha porta de entrada no pedido e fila de frete (#1578)"
-   },
-   {
-    "sha": "93ad059",
-    "data": "2026-12-17",
-    "assunto": "fix(db): restaura GRANT de get_login_lockout_status para anon (#1581)"
-   },
-   {
-    "sha": "38705e3",
-    "data": "2026-12-17",
-    "assunto": "feat(crm): detalhe do orçamento avisa se o desconto cabe na alçada do vendedor (#1569)"
-   },
-   {
-    "sha": "2feb019",
-    "data": "2026-12-17",
-    "assunto": "fix(db,auth,tests): reconcilia ledger, devolve EXECUTE do lockout ao anon e conserta as suites SQL (#1580)"
-   },
-   {
-    "sha": "082a9da",
-    "data": "2026-12-17",
-    "assunto": "Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)"
-   },
-   {
-    "sha": "e7a8856",
-    "data": "2026-12-17",
-    "assunto": "feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)"
-   },
-   {
-    "sha": "113dc4b",
-    "data": "2026-12-17",
-    "assunto": "feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)"
-   },
-   {
-    "sha": "9d5317d",
-    "data": "2026-12-17",
-    "assunto": "docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)"
-   },
-   {
-    "sha": "574ddc3",
-    "data": "2026-12-17",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1571)"
-   },
-   {
-    "sha": "adeb0de",
-    "data": "2026-12-17",
-    "assunto": "docs: registra a varredura das capacidades do banco que nenhuma tela consome (#1577)"
-   },
-   {
-    "sha": "6501e41",
-    "data": "2026-12-17",
-    "assunto": "docs: registra a varredura de modulos de src que nada consome (#1570)"
-   },
-   {
-    "sha": "3582ae8",
-    "data": "2026-12-16",
-    "assunto": "fix(db): venda cancelada por rejeicao volta a gravar o motivo da perda (#1565)"
    }
   ],
-  "arquivos_mudados_7d": 727,
+  "arquivos_mudados_7d": 757,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -148,16 +148,16 @@
     "mudancas": 116
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 86
+    "pasta": "src/components/analytics",
+    "mudancas": 84
    },
    {
-    "pasta": "src/components/analytics",
-    "mudancas": 85
+    "pasta": "src/components/conversational",
+    "mudancas": 84
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 71
+    "mudancas": 70
    },
    {
     "pasta": "src/components/dashboard",
@@ -165,11 +165,11 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 67
+    "mudancas": 66
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "pasta": "src/hooks/race",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 60
+    "mudancas": 53
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -188,22 +188,22 @@
     "mudancas": 50
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 47
+    "pasta": "src/components/ui",
+    "mudancas": 46
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "pasta": "src/pages/admin",
+    "mudancas": 45
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "mudancas": 43
    },
    {
     "arquivo": "package.json",
-    "mudancas": 40
+    "mudancas": 39
    },
    {
     "arquivo": "package-lock.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 24
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
@@ -223,14 +223,10 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 13
+    "mudancas": 16
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 9
    },
    {
@@ -250,7 +246,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 7
    },
    {
@@ -270,7 +266,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/hooks/useQuotes.ts",
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 6
    },
    {
@@ -286,7 +282,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "src/pages/VendedorDashboard.tsx",
     "mudancas": 6
    },
    {
@@ -294,41 +290,45 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
+    "arquivo": "docs/DEAD_TABLES.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 264
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 28
+    "commits": 26
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 10
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4794,
-  "arquivos_codigo": 3407,
-  "linhas_codigo": 557578,
+  "arquivos_total": 4812,
+  "arquivos_codigo": 3425,
+  "linhas_codigo": 559757,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
   "modulos": 206,
-  "componentes": 1426,
+  "componentes": 1429,
   "hooks": 583,
-  "edge_functions": 189,
+  "edge_functions": 190,
   "tabelas": 446,
   "migrations": 923,
   "cron_jobs": 71,
-  "testes": 671,
+  "testes": 679,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 285
@@ -647,8 +647,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1544,
-   "linhas": 233805
+   "arquivos": 1547,
+   "linhas": 234029
   },
   "src/config": {
    "arquivos": 7,
@@ -663,28 +663,28 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 752,
-   "linhas": 89350
+   "arquivos": 757,
+   "linhas": 90069
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 28943
   },
   "src/lib": {
-   "arquivos": 160,
-   "linhas": 17168
+   "arquivos": 162,
+   "linhas": 17432
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 241,
-   "linhas": 56723
+   "arquivos": 243,
+   "linhas": 56926
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2155
+   "linhas": 2167
   },
   "src/services": {
    "arquivos": 10,
@@ -703,8 +703,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 449,
-   "linhas": 85002
+   "arquivos": 455,
+   "linhas": 85759
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -777,16 +777,16 @@
    "linhas": 1046
   },
   {
+   "arquivo": "supabase/functions/sequence-runner/index.ts",
+   "linhas": 949
+  },
+  {
    "arquivo": "src/components/race/RaceCar.tsx",
    "linhas": 940
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "linhas": 924
-  },
-  {
-   "arquivo": "supabase/functions/sequence-runner/index.ts",
-   "linhas": 891
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
@@ -817,15 +817,15 @@
    "linhas": 792
   },
   {
+   "arquivo": "src/pages/Orcamentos.tsx",
+   "linhas": 792
+  },
+  {
    "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
    "linhas": 786
   },
   {
    "arquivo": "src/components/activities/ActivityLogForm.tsx",
-   "linhas": 776
-  },
-  {
-   "arquivo": "src/pages/Orcamentos.tsx",
    "linhas": 776
   },
   {
@@ -1001,6 +1001,7 @@
    "SalesChart",
    "Skeleton",
    "SkeletonCard",
+   "StatCard",
    "StreakMilestoneOverlay",
    "TableSkeleton",
    "TeamActivityFeed",

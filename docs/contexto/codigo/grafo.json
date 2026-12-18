@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2776,
- "arestas": 11317,
+ "nos": 2786,
+ "arestas": 11335,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 645
+   "importado_por": 646
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 401
+   "importado_por": 402
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -38,11 +38,11 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 191
+   "importado_por": 192
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 189
+   "importado_por": 190
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 137
+   "importado_por": 138
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -126,7 +126,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
-   "importado_por": 44
+   "importado_por": 45
   },
   {
    "arquivo": "supabase/functions/_shared/ai-gateway.ts",
@@ -254,6 +254,7 @@
   "supabase/functions/send-transactional-email/callers_test.ts",
   "supabase/functions/send-transactional-email/contract_test.ts",
   "supabase/functions/sequence-runner/integrity_test.ts",
+  "supabase/functions/sequence-runner/territory-rules_test.ts",
   "supabase/functions/start-race-season/index_test.ts",
   "supabase/functions/webhook-outbox-drain/contract_test.ts",
   "supabase/functions/winloss-webhook-dispatcher/request_id_consistency_test.ts",

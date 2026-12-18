@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-18 09:08 UTC
+
+- **functions** alterado (1): `public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid)`
+
 ## 2026-12-17 15:12 UTC
 
 - **functions** alterado (3): `public.calendario_feriado_importar(_feriados jsonb, _origem text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`

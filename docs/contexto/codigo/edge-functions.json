@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 189,
+ "total": 190,
  "verify_jwt_false": [
   "access-denied-alerts",
   "account-engagement-aggregator",
@@ -57,6 +57,7 @@
   "engagement-score-recompute",
   "enrich-lead",
   "error-log-alerter",
+  "eventos-despachante",
   "eventos-inbox",
   "execute-workflow",
   "expansion-detector",
@@ -3057,6 +3058,38 @@
    "testes": 0
   },
   {
+   "nome": "eventos-despachante",
+   "entrada": "supabase/functions/eventos-despachante/index.ts",
+   "arquivos": 1,
+   "linhas": 97,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "_internal_secrets"
+   ],
+   "rpcs": [],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "cron-request-auth.ts",
+    "eventos.ts",
+    "http-envelope.ts",
+    "request-id.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "eventos-inbox",
    "entrada": "supabase/functions/eventos-inbox/index.ts",
    "arquivos": 1,
@@ -5174,7 +5207,7 @@
    "nome": "receive-pode-fechar",
    "entrada": "supabase/functions/receive-pode-fechar/index.ts",
    "arquivos": 3,
-   "linhas": 521,
+   "linhas": 545,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5753,16 +5786,18 @@
   {
    "nome": "schedule-optimal-send",
    "entrada": "supabase/functions/schedule-optimal-send/index.ts",
-   "arquivos": 1,
-   "linhas": 95,
+   "arquivos": 2,
+   "linhas": 191,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "sales",
+    "salespeople",
     "scheduled_sends",
-    "send_time_profiles"
+    "send_time_profiles",
+    "user_roles"
    ],
    "rpcs": [
     "get_global_send_time_stats"
@@ -5981,8 +6016,8 @@
   {
    "nome": "semantic-index-entity",
    "entrada": "supabase/functions/semantic-index-entity/index.ts",
-   "arquivos": 1,
-   "linhas": 245,
+   "arquivos": 2,
+   "linhas": 369,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6015,7 +6050,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "semantic-reindex-batch",
@@ -6588,8 +6623,8 @@
   {
    "nome": "sequence-runner",
    "entrada": "supabase/functions/sequence-runner/index.ts",
-   "arquivos": 2,
-   "linhas": 1011,
+   "arquivos": 4,
+   "linhas": 1288,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -6599,6 +6634,8 @@
     "account_contacts",
     "agenda_events",
     "clients",
+    "follow_up_templates",
+    "follow_up_territory_rules",
     "sales",
     "salespeople",
     "sequence_enrollments",

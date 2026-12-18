@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3309)",
+   "TypeScript (3327)",
    "SQL (966)",
    "Markdown (285)",
    "JavaScript (94)",
@@ -1249,7 +1249,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Promo_Champions_V2.1",
-   "linhas": 87
+   "linhas": 88
   },
   {
    "arquivo": "CHANGELOG.md",
@@ -1896,6 +1896,10 @@
     "arquivos": 2
    },
    {
+    "host": "app.test",
+    "arquivos": 2
+   },
+   {
     "host": "b.test",
     "arquivos": 2
    },
@@ -1977,10 +1981,6 @@
    },
    {
     "host": "app.promobrindes.com.br",
-    "arquivos": 1
-   },
-   {
-    "host": "app.test",
     "arquivos": 1
    },
    {
@@ -2120,6 +2120,10 @@
     "arquivos": 1
    },
    {
+    "host": "push.test",
+    "arquivos": 1
+   },
+   {
     "host": "seu-endpoint.com",
     "arquivos": 1
    },
@@ -2249,6 +2253,7 @@
    "engagement-score-recompute",
    "enrich-lead",
    "error-log-alerter",
+   "eventos-despachante",
    "eventos-inbox",
    "execute-workflow",
    "expansion-detector",
@@ -2328,7 +2333,7 @@
    },
    {
     "papel": "closer",
-    "ocorrencias": 24
+    "ocorrencias": 25
    },
    {
     "papel": "sdr",
