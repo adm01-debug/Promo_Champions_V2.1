@@ -180,7 +180,7 @@ BEGIN
     WHERE id = 'winloss-reports'
       AND public IS FALSE
       AND file_size_limit = 5242880
-      -- 20270152000000: o relatorio de Win/Loss deixou de ser Markdown e passou
+      -- 20270217000000: o relatorio de Win/Loss deixou de ser Markdown e passou
       -- a ser PDF de verdade; o bucket acompanha o MIME que a function envia.
       --
       -- O MIME esperado vem do ledger, nao e fixo. Motivo: esta suite roda na PR
@@ -197,7 +197,7 @@ BEGIN
         WHEN EXISTS (
           SELECT 1
           FROM supabase_migrations.schema_migrations
-          WHERE version = '20270152000000'
+          WHERE version = '20270217000000'
         ) THEN ARRAY['application/pdf']::text[]
         ELSE ARRAY['text/markdown']::text[]
       END

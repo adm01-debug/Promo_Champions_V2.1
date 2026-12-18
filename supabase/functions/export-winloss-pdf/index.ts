@@ -247,7 +247,7 @@ Deno.serve(withRequestId("export-winloss-pdf", async (req, _ctx) => {
     // no próprio payload (base64) para o front baixar — ver ExportPdfButton.
     const bucket = 'winloss-reports';
     // Prefixo com o id do usuário: as policies de storage.objects do bucket
-    // (migration 20270152000000) escopam leitura/escrita pela primeira pasta.
+    // (migration 20270217000000) escopam leitura/escrita pela primeira pasta.
     const fileName =
       `${authCtx!.userId}/winloss-report-${toBusinessDate()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
 
