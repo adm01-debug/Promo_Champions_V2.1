@@ -8,7 +8,7 @@ import {
   SUPABASE_URL,
   skipReason,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { anexarProvaDeAprovacao, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 /**
  * E2E: approved (trigger legado) + botão UI disparados quase simultaneamente.
@@ -30,6 +30,7 @@ test.describe('Race: approved-trigger + botão UI no mesmo quote', () => {
 
   let client: SupabaseClient;
   let quoteId: string;
+  let evidenceId: string;
 
   test.beforeAll(async () => {
     const session = JSON.parse(SESSION_JSON) as {
@@ -65,6 +66,11 @@ test.describe('Race: approved-trigger + botão UI no mesmo quote', () => {
       unit_price: 180,
       total_price: total,
     });
+
+    // A prova da RN-24 é anexada ANTES da corrida: o UPDATE para 'approved'
+    // que dispara o trigger legado precisa levar `approval_evidence_id` junto,
+    // senão a guarda aborta e não existe corrida nenhuma para medir.
+    evidenceId = await anexarProvaDeAprovacao(client, quoteId);
   });
 
   test.afterAll(async () => {
@@ -84,7 +90,7 @@ test.describe('Race: approved-trigger + botão UI no mesmo quote', () => {
     // Race: UPDATE para approved em paralelo com clique da UI + fallback RPC.
     const approveP = client
       .from('quotes')
-      .update({ status: 'approved' })
+      .update({ status: 'approved', approval_evidence_id: evidenceId })
       .eq('id', quoteId);
 
     const uiP = (async () => {

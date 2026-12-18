@@ -9,7 +9,7 @@ import {
   skipReason,
 } from './helpers/auth';
 import { CONVERT_QUOTE_ERROR_MESSAGES } from '../../src/hooks/quoteErrorMessages';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 /**
  * E2E: Frontend deve renderizar EXATAMENTE a mensagem PT-BR mapeada para
@@ -43,7 +43,8 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
         title: 'E2E UI Total Mismatch',
         total_value: 100,
         subtotal: 100,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
       })
       .select('id')
@@ -58,6 +59,10 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
       unit_price: 500,
       total_price: 500, // 500 vs total 100 → TOTAL_MISMATCH
     });
+
+    // Aprova com a prova exigida pela RN-24, só depois dos itens (o guard
+    // anti-sync-race pula approved sem items).
+    await aprovarQuoteComProva(client, quoteId, 'approved');
   });
 
   test.afterAll(async () => {

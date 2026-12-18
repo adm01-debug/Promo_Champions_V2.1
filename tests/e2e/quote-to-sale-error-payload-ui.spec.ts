@@ -9,7 +9,7 @@ import {
   skipReason,
 } from './helpers/auth';
 import { CONVERT_QUOTE_ERROR_MESSAGES } from '../../src/hooks/quoteErrorMessages';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 /**
  * E2E: Payload de erro padronizado + renderização no toast da UI.
@@ -63,7 +63,8 @@ test.describe('Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN
         title: 'E2E Payload TOTAL_MISMATCH',
         total_value: 100,
         subtotal: 100,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
       })
       .select('id')
@@ -77,6 +78,9 @@ test.describe('Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN
       unit_price: 250,
       total_price: 250,
     });
+
+    // Aprova com a prova da RN-24 só depois dos itens.
+    await aprovarQuoteComProva(client, q.id, 'approved');
 
     // 1. RPC direta
     const { data, error: rpcErr } = await client.rpc(
@@ -122,7 +126,10 @@ test.describe('Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN
         title: 'E2E Payload FORBIDDEN',
         total_value: 400,
         subtotal: 400,
-        status: 'approved',
+        // 'draft' de propósito — ver quote-to-sale-forbidden.spec.ts:
+        // [FORBIDDEN] é levantado antes da checagem de status, e a prova da
+        // RN-24 não pode ser anexada a orçamento alheio.
+        status: 'draft',
         source: 'manual',
         created_by: FOREIGN_USER,
       })
