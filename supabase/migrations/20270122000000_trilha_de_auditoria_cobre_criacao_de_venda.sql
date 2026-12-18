@@ -36,5 +36,5 @@ CREATE TRIGGER audit_business_changes
 
 COMMENT ON TRIGGER audit_business_changes ON public.sales IS
   'Grava criação, alteração e exclusão de venda em audit_logs via '
-  'audit_log_row_change(). O INSERT entrou em 20270120000000: antes o trigger '
+  'audit_log_row_change(). O INSERT entrou em 20270122000000: antes o trigger '
   'era AFTER DELETE OR UPDATE e a criação da venda não deixava rastro.';
