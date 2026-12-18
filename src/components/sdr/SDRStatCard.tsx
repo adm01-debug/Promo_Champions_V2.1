@@ -50,6 +50,17 @@ const getVariantStyles = (variant: string) => {
   }
 };
 
+/** Formata o valor animado conforme o tipo original (string com %, numero, ou texto cru). */
+function formatarValor(
+  value: string | number,
+  animatedValue: number
+): string | number {
+  if (typeof value === 'string') {
+    return value.includes('%') ? `${animatedValue.toFixed(1)}%` : value;
+  }
+  return animatedValue.toLocaleString('pt-BR');
+}
+
 const SDRStatCardInner = function SDRStatCard({
   title,
   value,
@@ -70,12 +81,7 @@ const SDRStatCardInner = function SDRStatCard({
     decimals: typeof value === 'string' && value.includes('.') ? 1 : 0,
   });
 
-  const displayValue =
-    typeof value === 'string' && value.includes('%')
-      ? `${animatedValue.toFixed(1)}%`
-      : typeof value === 'number'
-        ? animatedValue.toLocaleString('pt-BR')
-        : value;
+  const displayValue = formatarValor(value, animatedValue);
 
   return (
     <motion.div
