@@ -46,7 +46,11 @@ test.describe('API: 403 + [FORBIDDEN] via chamada REST direta', () => {
         title: 'E2E API Forbidden',
         total_value: total,
         subtotal: total,
-        status: 'approved',
+        // 'draft' de propósito — ver comentário equivalente em
+        // quote-to-sale-forbidden.spec.ts: [FORBIDDEN] é levantado antes da
+        // checagem de status, e a prova da RN-24 não pode ser anexada a
+        // orçamento alheio.
+        status: 'draft',
         source: 'manual',
         created_by: FOREIGN_USER,
       })

@@ -7,7 +7,7 @@ import {
   SUPABASE_URL,
   skipReason,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 /**
  * E2E: Bloqueio de conversão quando `total_value` diverge da soma dos itens.
@@ -39,7 +39,8 @@ test.describe('Validação: total_value divergente da soma dos itens', () => {
         title: 'E2E Invalid Total',
         total_value: 100, // divergente proposital
         subtotal: 100,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
       })
       .select('id')
@@ -54,6 +55,9 @@ test.describe('Validação: total_value divergente da soma dos itens', () => {
       unit_price: 250,
       total_price: 250, // soma 250 vs total 100
     });
+
+    // Aprova com a prova da RN-24 só depois dos itens.
+    await aprovarQuoteComProva(client, quoteId, 'approved');
   });
 
   test.afterAll(async () => {
