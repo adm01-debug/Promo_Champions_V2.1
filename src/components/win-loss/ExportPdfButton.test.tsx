@@ -106,8 +106,10 @@ describe('ExportPdfButton', () => {
       expect(downloads).toEqual(['winloss-report-2026-12-18-abcd1234.pdf'])
     );
     expect(blobsCriados).toHaveLength(1);
-    expect(blobsCriados[0].type).toBe('application/pdf');
-    await expect(blobsCriados[0].text()).resolves.toContain('%PDF-');
+    const pdfBlob = blobsCriados[0];
+    if (!pdfBlob) throw new Error('nenhum Blob de PDF foi criado');
+    expect(pdfBlob.type).toBe('application/pdf');
+    await expect(pdfBlob.text()).resolves.toContain('%PDF-');
     // A mensagem de fila era falsa: não existe fila, o arquivo já estava no payload.
     expect(toasts.message).toEqual([]);
     expect(toasts.success).toContain('Relatório PDF gerado');
