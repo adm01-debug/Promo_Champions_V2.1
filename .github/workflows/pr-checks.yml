@@ -203,6 +203,11 @@ jobs:
     timeout-minutes: 5
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true'
+    # Só este job precisa ler os outros PRs abertos (regra 9 do gate). Bloco
+    # local substitui o do topo do arquivo: este job não escreve em nada.
+    permissions:
+      contents: read
+      pull-requests: read
     env:
       HUSKY: 0
     steps:
@@ -217,6 +222,11 @@ jobs:
           node-version: '22'
 
       - name: Validate migrations
+        # Regra 9 do gate (colisão de versão entre PRs abertos) lê os outros PRs
+        # pela API; sem token ela vira ::warning:: e não bloqueia. O token padrão
+        # do job já basta: só precisa de leitura de pull requests.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}"
@@ -873,7 +883,17 @@ jobs:
     # ensina a ignorar alarmes. e2e entra: credencial inválida agora falha de
     # verdade (antes virava skip verde), então precisa de notificação.
     needs:
-      [lint-and-typecheck, security-audit, test, edge-functions-lint, deno-tests, sql-tests, e2e, build, bundle-size]
+      [
+        lint-and-typecheck,
+        security-audit,
+        test,
+        edge-functions-lint,
+        deno-tests,
+        sql-tests,
+        e2e,
+        build,
+        bundle-size,
+      ]
     if: failure()
     steps:
       # Sem o secret SLACK_CI_WEBHOOK_URL configurado, o step apenas loga —
