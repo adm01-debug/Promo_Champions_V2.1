@@ -537,12 +537,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: lint-and-typecheck
-    # Só em PRs internas humanas (job pesado). A execução exige configuração
-    # completa: URL, publishable key e conta E2E. Configuração parcial falha
-    # imediatamente para não produzir timeouts ou falso sinal de cobertura.
-    # Sem nenhum segredo, a suíte é marcada explicitamente como skipped.
+    # ATENÇÃO: este job NÃO roda em PR nenhuma — só em disparo manual
+    # (workflow_dispatch). Foi desligado em 06/11/2026 pelo commit 460622417
+    # ("fix: desabilita gate e2e em PRs", PR #374) como contorno temporário
+    # para falhas pré-existentes da suíte, e o contorno nunca foi revertido.
+    # Enquanto o `if` abaixo estiver assim, nenhuma PR tem cobertura E2E:
+    # ficam de fora as 48 specs de tests/e2e, inclusive o escopo de RLS do
+    # vendedor (rls-scope-salesperson), o mascaramento de custo/markup
+    # (sales-markup-rls-salesperson) e os bloqueios anônimos
+    # (rls-authorization-edge-cases) — ver docs/RLS_MATRIX.md:32-34.
+    # Medido em 18/12/2026 (preview local, sem conta E2E): o projeto
+    # chromium-desktop tem 12 falhas reais e reprodutíveis que NÃO dependem
+    # de credencial (as specs mockam a sessão), então religar o job em toda
+    # PR hoje deixaria toda PR vermelha. page-smoke é o único candidato sem
+    # falha (34 testes anônimos passam; os outros 172 exigem sessão real e
+    # não foram comprovados). Religar exige antes corrigir essas 12.
     # environment: pr-preview — secrets ficam restritos a este job; fork PRs
     # não acessam o ambiente (GitHub bloqueia deployments de fork por padrão).
+    # A execução exige configuração completa (URL, publishable key e conta
+    # E2E); configuração parcial falha imediatamente e, sem nenhum segredo,
+    # a suíte é marcada explicitamente como skipped.
     if: github.event_name == 'workflow_dispatch'
     environment: pr-preview
     env:
@@ -870,8 +884,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     # lighthouse fica de fora — falha por ambiente, e alarme cronicamente falso
-    # ensina a ignorar alarmes. e2e entra: credencial inválida agora falha de
-    # verdade (antes virava skip verde), então precisa de notificação.
+    # ensina a ignorar alarmes. e2e continua na lista, mas hoje NÃO notifica
+    # nada em PR: o job está restrito a workflow_dispatch (ver o `if` do job
+    # e2e acima) e um job pulado não dispara `failure()`. A notificação de e2e
+    # só vale no disparo manual; em PR, não há sinal de E2E para notificar.
     needs:
       [lint-and-typecheck, security-audit, test, edge-functions-lint, deno-tests, sql-tests, e2e, build, bundle-size]
     if: failure()
