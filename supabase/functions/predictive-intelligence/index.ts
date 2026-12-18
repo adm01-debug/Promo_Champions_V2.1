@@ -11,6 +11,7 @@ import { getStageProbabilities } from '../_shared/stage-probabilities.ts';
 import {
   isWonSaleStatus,
   LOST_SALE_STATUSES,
+  OPEN_SALE_STATUSES_QUERY,
   WON_SALE_STATUSES,
 } from '../_shared/sale-statuses.ts';
 import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
@@ -115,7 +116,8 @@ Deno.serve(
         supabase
           .from('sales')
           .select('id, amount, status, created_at, client_name, salesperson_id')
-          .not('status', 'in', '(completed,won,cancelled,lost)')
+          // Faltava 'closed' (sync Bitrix24) na exclusao das decididas.
+          .in('status', [...OPEN_SALE_STATUSES_QUERY])
           .limit(500),
         supabase
           .from('sales')
