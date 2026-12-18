@@ -3,12 +3,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
 import { isWonSaleStatus } from '@/constants';
 import { CHAVES_PREMISSAS_ROI, lerPremissasROI } from '@/lib/roiPremissas';
+import { useCommissionRates } from '@/hooks/sales/useCommissionRate';
 
 interface SalespersonROI {
   id: string;
   name: string;
   role: string;
   commission_rate: number;
+  /** De onde veio a taxa acima: regra vigente no banco ou cadastro do vendedor. */
+  commissionRateSource: 'regra' | 'cadastro';
   // Revenue metrics
   totalRevenue: number;
   totalDeals: number;
@@ -125,6 +128,21 @@ export function useROIDashboard(periodMonths: number = 3) {
     [configPremissas]
   );
 
+  // Etapa 042 (A-122): a comissao que entra no custo do ROI passa a ser a taxa
+  // que o banco paga, resolvida em lote por `fn_commission_rates_for_salespeople`.
+  // Antes era `salespeople.commission_rate` digitado a mao (padrao 10 contra
+  // regra de 5): custo, ROI, CAC e payback saiam do dobro da comissao real.
+  const idsDosVendedores = useMemo(
+    () => (salespeople ?? []).map(sp => sp.id),
+    [salespeople]
+  );
+  const {
+    data: taxasDoBanco,
+    isLoading: loadingTaxas,
+    isError: erroTaxas,
+    refetch: recarregarTaxas,
+  } = useCommissionRates(idsDosVendedores);
+
   const roiData = useMemo((): SalespersonROI[] => {
     if (!salespeople || !sales || !activities) return [];
 
@@ -137,7 +155,14 @@ export function useROIDashboard(periodMonths: number = 3) {
         const totalRevenue = wonSales.reduce((sum, s) => sum + (s.amount || 0), 0);
         const spActivities = activities.filter(a => a.salesperson_id === sp.id);
 
-        const commissionPaid = totalRevenue * ((sp.commission_rate || 10) / 100);
+        // Fora do mapa = nenhuma regra ativa casa com o vendedor. Nao e 0%:
+        // cai no cadastro e a tela diz que esse numero veio do cadastro.
+        const taxaDaRegra = taxasDoBanco?.get(sp.id);
+        const commissionRateSource: 'regra' | 'cadastro' =
+          taxaDaRegra == null ? 'cadastro' : 'regra';
+        const commissionRate = taxaDaRegra ?? (Number(sp.commission_rate) || 10);
+
+        const commissionPaid = totalRevenue * (commissionRate / 100);
         const estimatedCost = salarioBaseMensal * periodMonths + commissionPaid;
 
         const roi =
@@ -165,7 +190,8 @@ export function useROIDashboard(periodMonths: number = 3) {
           id: sp.id,
           name: sp.name,
           role: sp.role || 'closer',
-          commission_rate: sp.commission_rate || 0.1,
+          commission_rate: commissionRate,
+          commissionRateSource,
           totalRevenue,
           totalDeals: spSales.length,
           wonDeals: wonSales.length,
@@ -183,7 +209,7 @@ export function useROIDashboard(periodMonths: number = 3) {
         };
       })
       .sort((a, b) => b.roi - a.roi);
-  }, [salespeople, sales, activities, periodMonths, premissasLidas]);
+  }, [salespeople, sales, activities, periodMonths, premissasLidas, taxasDoBanco]);
 
   const summary = useMemo((): ROISummary => {
     if (!roiData.length) {
@@ -225,7 +251,15 @@ export function useROIDashboard(periodMonths: number = 3) {
     // A tela mostra a premissa usada: ROI calculado sobre salario ou fator de
     // LTV errado e numero que justifica decisao de contratacao.
     premissas: premissasLidas,
-    isLoading: loadingSalespeople || loadingSales || loadingActivities,
+    // Quantos vendedores entraram no ROI com a taxa do cadastro em vez da regra
+    // vigente, e se a leitura da regra falhou. A tela avisa em vez de deixar o
+    // dono ler como "esta e a comissao que eu pago".
+    comissao: {
+      semRegra: roiData.filter(r => r.commissionRateSource === 'cadastro').length,
+      total: roiData.length,
+      falhou: erroTaxas,
+    },
+    isLoading: loadingSalespeople || loadingSales || loadingActivities || loadingTaxas,
     // Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,
     // CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao.
     isError: erroSalespeople || erroSales || erroActivities,
@@ -233,6 +267,7 @@ export function useROIDashboard(periodMonths: number = 3) {
       void recarregarSalespeople();
       void recarregarSales();
       void recarregarActivities();
+      void recarregarTaxas();
     },
   };
 }

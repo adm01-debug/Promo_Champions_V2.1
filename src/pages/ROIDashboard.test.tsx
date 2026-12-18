@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async';
 
 const estado = {
   isError: false,
+  comissao: { semRegra: 0, total: 3, falhou: false },
 };
 
 const resumoVazio = {
@@ -36,6 +37,7 @@ vi.mock('@/hooks/dashboard/useROIDashboard', () => ({
     assumptions: { baseSalaryMonthly: 3500, ltvRepeatFactor: 2.5, fromConfig: true },
     isLoading: false,
     isError: estado.isError,
+    comissao: estado.comissao,
     refetch: vi.fn(),
     premissas: {
       premissas: { salarioBaseMensal: 3500, multiplicadorLtv: 2.5 },
@@ -52,6 +54,7 @@ vi.mock('@/components/roi/ROIRankingList', () => ({
 describe('ROIDashboard', () => {
   beforeEach(() => {
     estado.isError = false;
+    estado.comissao = { semRegra: 0, total: 3, falhou: false };
   });
 
   it('falha de leitura avisa em vez de mostrar ROI zerado', async () => {
@@ -82,6 +85,49 @@ describe('ROIDashboard', () => {
     expect(
       screen.queryByText(/Não foi possível carregar o ROI/i)
     ).not.toBeInTheDocument();
+    expect(screen.getByTestId('ranking')).toBeInTheDocument();
+  });
+
+  it('nao avisa nada quando toda comissao veio da regra vigente', async () => {
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    expect(screen.queryByTestId('roi-aviso-comissao')).not.toBeInTheDocument();
+  });
+
+  it('avisa quais vendedores entraram com a taxa do cadastro, nao com a regra', async () => {
+    estado.comissao = { semRegra: 2, total: 3, falhou: false };
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    const aviso = screen.getByTestId('roi-aviso-comissao');
+    expect(aviso).toHaveTextContent(/regra vigente em 1 de 3 vendedores/i);
+    expect(aviso).toHaveTextContent(/2 sem regra ativa/i);
+  });
+
+  it('falha ao ler a regra de comissao avisa sem zerar a tela', async () => {
+    estado.comissao = { semRegra: 3, total: 3, falhou: true };
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    expect(screen.getByTestId('roi-aviso-comissao')).toHaveTextContent(
+      /Não foi possível ler a regra de comissão vigente/i
+    );
     expect(screen.getByTestId('ranking')).toBeInTheDocument();
   });
 
