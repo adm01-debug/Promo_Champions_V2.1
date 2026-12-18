@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/dom';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DndContext } from '@dnd-kit/core';
 import { SortableContext } from '@dnd-kit/sortable';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { Deal } from '@/hooks/usePipeline';
@@ -53,23 +54,30 @@ function renderCard(
   },
   cardDeal: Deal = deal
 ) {
+  // DealCard grava o valor pela RPC update_own_sale (useUpdateOwnSale), que usa
+  // useMutation: sem QueryClientProvider o card nem renderiza.
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   return render(
     <MemoryRouter initialEntries={['/pipeline']}>
-      <TooltipProvider>
-        <Routes>
-          <Route
-            path="/pipeline"
-            element={
-              <DndContext>
-                <SortableContext items={[cardDeal.id]}>
-                  <DealCard deal={cardDeal} {...props} />
-                </SortableContext>
-              </DndContext>
-            }
-          />
-          <Route path="/tarefas" element={<p>Página de tarefas</p>} />
-        </Routes>
-      </TooltipProvider>
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <Routes>
+            <Route
+              path="/pipeline"
+              element={
+                <DndContext>
+                  <SortableContext items={[cardDeal.id]}>
+                    <DealCard deal={cardDeal} {...props} />
+                  </SortableContext>
+                </DndContext>
+              }
+            />
+            <Route path="/tarefas" element={<p>Página de tarefas</p>} />
+          </Routes>
+        </TooltipProvider>
+      </QueryClientProvider>
     </MemoryRouter>
   );
 }
