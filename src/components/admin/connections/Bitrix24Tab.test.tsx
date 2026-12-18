@@ -42,7 +42,7 @@ describe('Bitrix24Tab', () => {
     );
 
     expect(sync).toHaveBeenCalledTimes(1);
-    const acao = sync.mock.calls[0][0];
+    const acao = sync.mock.calls[0]?.[0];
     // 'incremental' passava aqui ate 18/12/2026: nao existe no switch e deixava
     // o historico com uma linha sem nome.
     expect(ACOES_CONHECIDAS).toContain(acao);
