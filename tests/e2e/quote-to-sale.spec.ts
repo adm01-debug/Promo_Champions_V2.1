@@ -21,7 +21,7 @@ import {
   SUPABASE_URL,
   skipReason,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
   test.skip(!HAS_AUTH, `Sessão E2E ausente: ${skipReason()}`);
@@ -49,7 +49,8 @@ test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
         title: 'E2E Orçamento Convert',
         total_value: total,
         subtotal: total,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
       })
       .select('id')
@@ -65,6 +66,10 @@ test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
       total_price: total,
     });
     if (iErr) throw new Error(`Falha ao criar quote_items: ${iErr.message}`);
+
+    // Aprova com a prova da RN-24 só depois dos itens (o guard anti-sync-race
+    // pula approved sem items).
+    await aprovarQuoteComProva(client, quoteId, 'approved');
   });
 
   test.afterAll(async () => {

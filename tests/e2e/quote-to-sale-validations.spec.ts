@@ -19,7 +19,11 @@ import {
   SUPABASE_ANON,
   SUPABASE_URL,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import {
+  aprovarQuoteComProva,
+  cleanupQuote,
+  type StatusAprovado,
+} from './helpers/quote-to-sale-helpers';
 
 type RpcResult = {
   sale_id: string;
@@ -66,7 +70,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
   async function seedQuote(opts: {
     total: number;
     items?: Array<{ qty: number; unit: number; total: number }>;
-    status?: string;
+    status?: StatusAprovado;
   }): Promise<string> {
     const { data: quote, error } = await client
       .from('quotes')
@@ -75,7 +79,9 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         title: `E2E Validation ${Date.now()}-${Math.random()}`,
         total_value: opts.total,
         subtotal: opts.total,
-        status: opts.status ?? 'approved',
+        // Nasce 'draft' e só depois dos itens vai para o status aprovado: a
+        // guarda da RN-24 recusa INSERT já aprovado sem prova anexada.
+        status: 'draft',
         source: 'manual',
       })
       .select('id')
@@ -94,6 +100,8 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
       const { error: iErr } = await client.from('quote_items').insert(rows);
       if (iErr) throw new Error(`seed items: ${iErr.message}`);
     }
+
+    await aprovarQuoteComProva(client, quote.id, opts.status ?? 'approved');
     return quote.id;
   }
 
@@ -184,7 +192,10 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         title: 'E2E FORBIDDEN',
         total_value: 50,
         subtotal: 50,
-        status: 'approved',
+        // 'draft': este teste só roda para caller não-admin (test.skip acima),
+        // e [FORBIDDEN] é levantado antes da checagem de status. Aprovar exigiria
+        // a prova da RN-24, que a RLS não deixa anexar a orçamento alheio.
+        status: 'draft',
         source: 'manual',
         created_by: foreignSp,
       })
