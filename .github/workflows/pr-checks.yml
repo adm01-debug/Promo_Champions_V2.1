@@ -469,7 +469,17 @@ jobs:
           node-version: '22'
 
       - name: Install psql (para o tier remoto, quando SUPABASE_DB_URL existir)
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends postgresql-client
+        run: |
+          # packages.microsoft.com responde 403 no runner do GitHub, o que faz o `apt-get update`
+          # sair com 100 e derrubar o job antes de instalar o psql. Removemos apenas esse espelho de
+          # terceiro; os repositorios oficiais do Ubuntu seguem intactos.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+                     /etc/apt/sources.list.d/microsoft-prod.sources \
+                     /etc/apt/sources.list.d/microsoft*.list \
+                     /etc/apt/sources.list.d/microsoft*.sources \
+                     /etc/apt/sources.list.d/azure-cli.list
+          sudo apt-get update -qq || echo "::warning::apt-get update falhou em espelho de terceiro; usando os indices da imagem"
+          sudo apt-get install -y --no-install-recommends postgresql-client
 
       - name: SQL suites — static + remote
         run: scripts/run-sql-tests.sh all
