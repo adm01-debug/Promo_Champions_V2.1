@@ -180,7 +180,9 @@ BEGIN
     WHERE id = 'winloss-reports'
       AND public IS FALSE
       AND file_size_limit = 5242880
-      AND allowed_mime_types = ARRAY['text/markdown']::text[]
+      -- 20270152000000: o relatorio de Win/Loss deixou de ser Markdown e passou
+      -- a ser PDF de verdade; o bucket acompanha o MIME que a function envia.
+      AND allowed_mime_types = ARRAY['application/pdf']::text[]
   ) OR NOT EXISTS (
     SELECT 1
     FROM storage.buckets
