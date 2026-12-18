@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1055,
+    "hooks_distintos": 1056,
     "problemas": 0
   },
   "urls": [
@@ -14673,8 +14673,12 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 9,
       "hooks": [
+        {
+          "nome": "useCommissionRates",
+          "arquivo": "src/hooks/sales/useCommissionRate.ts"
+        },
         {
           "nome": "useCountUp",
           "arquivo": "src/hooks/useCountUp.ts"
@@ -14686,7 +14690,10 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "fn_commission_rate_for",
+        "fn_commission_rates_for_salespeople"
+      ],
       "tabelas": [
         "activities",
         "app_config",
@@ -18336,6 +18343,12 @@
       "arquivo": "src/hooks/sales/useCommissionRate.ts",
       "urls": [
         "/vendedor/:id"
+      ]
+    },
+    "useCommissionRates": {
+      "arquivo": "src/hooks/sales/useCommissionRate.ts",
+      "urls": [
+        "/roi"
       ]
     },
     "useCommissionRules": {
