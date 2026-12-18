@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1056,
+    "hooks_distintos": 1058,
     "problemas": 0
   },
   "urls": [
@@ -12396,8 +12396,16 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 28,
       "hooks": [
+        {
+          "nome": "useCompetitorPrices",
+          "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts"
+        },
+        {
+          "nome": "useCompetitorsRegistry",
+          "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts"
+        },
         {
           "nome": "useCriticalMarkupSales",
           "arquivo": "src/hooks/bi/useCriticalMarkupSales.ts"
@@ -12405,6 +12413,14 @@
         {
           "nome": "usePricingIntelligence",
           "arquivo": "src/hooks/usePricingIntelligence.ts"
+        },
+        {
+          "nome": "useProducts",
+          "arquivo": "src/hooks/useProducts.ts"
+        },
+        {
+          "nome": "useRegistrarPrecoDeConcorrente",
+          "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts"
         }
       ],
       "buckets": [],
@@ -12413,6 +12429,12 @@
       ],
       "rpcs": [],
       "tabelas": [
+        "competitor_mentions",
+        "competitors_pricing",
+        "competitors_registry",
+        "products",
+        "sales",
+        "sales_enablement_assets",
         "sales_with_markup"
       ],
       "imports_quebrados": []
@@ -18406,11 +18428,18 @@
         "/conversational-intelligence/insights"
       ]
     },
+    "useCompetitorPrices": {
+      "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+      "urls": [
+        "/pricing-intelligence"
+      ]
+    },
     "useCompetitorsRegistry": {
       "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts",
       "urls": [
         "/conversational-intelligence",
-        "/conversational-intelligence/insights"
+        "/conversational-intelligence/insights",
+        "/pricing-intelligence"
       ]
     },
     "useCompleteAgendaEvent": {
@@ -21269,6 +21298,7 @@
       "urls": [
         "/comparador-precos",
         "/evolucao-precos",
+        "/pricing-intelligence",
         "/produtos",
         "/vendas"
       ]
@@ -21876,6 +21906,12 @@
       "arquivo": "src/hooks/useRegistrarPerda.ts",
       "urls": [
         "/pipeline"
+      ]
+    },
+    "useRegistrarPrecoDeConcorrente": {
+      "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+      "urls": [
+        "/pricing-intelligence"
       ]
     },
     "useRegistrarTeste": {
