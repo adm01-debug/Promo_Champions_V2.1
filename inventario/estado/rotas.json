@@ -13569,10 +13569,10 @@
       "buckets": [],
       "edges": [],
       "rpcs": [
+        "bi_atividades_por_dia",
         "fn_activity_counts_by_salesperson"
       ],
       "tabelas": [
-        "activities",
         "salespeople"
       ],
       "imports_quebrados": []
