@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aa32e9d519f88d1d6d652f9054e00085cc395169",
+  "commit": "6ecd99005201a492c84455ff84274935af58d981",
   "branch": "main",
-  "data_commit": "2026-12-17T21:36:50-03:00",
+  "data_commit": "2026-12-18T00:41:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6ecd990",
+    "data": "2026-12-18",
+    "assunto": "fix: espectador sem sessao volta a ver o convite de login (#1594)"
+   },
    {
     "sha": "aa32e9d",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "dad7646",
     "data": "2026-12-16",
     "assunto": "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)"
-   },
-   {
-    "sha": "64162bd",
-    "data": "2026-12-15",
-    "assunto": "test(v4-callback): cobre resolucao da credencial pelo nome do barramento (#1555)"
    }
   ],
   "arquivos_mudados_7d": 691,
@@ -238,10 +238,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 7
    },
@@ -255,6 +251,10 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 7
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4792,
   "arquivos_codigo": 3405,
-  "linhas_codigo": 556833,
+  "linhas_codigo": 556892,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -672,7 +672,7 @@
   },
   "src/lib": {
    "arquivos": 160,
-   "linhas": 17113
+   "linhas": 17167
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 241,
-   "linhas": 56718
+   "linhas": 56723
   },
   "src/routes": {
    "arquivos": 5,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "aa32e9d519f88d1d6d652f9054e00085cc395169",
+  "sha": "6ecd99005201a492c84455ff84274935af58d981",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 00:49 UTC",
+  "generated_at": "2026-12-18 04:47 UTC",
   "files_total": 4797,
   "code_files": 4371,
-  "code_lines": 620158
+  "code_lines": 620217
  },
  "version": "1.3.2",
- "facts_hash": "2a2cb50291159589",
+ "facts_hash": "63ef98372b52f5c4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -126027,7 +126027,7 @@
   {
    "module": "src/lib",
    "files": 160,
-   "lines": 17113,
+   "lines": 17167,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126202,7 +126202,7 @@
   {
    "module": "src/pages",
    "files": 241,
-   "lines": 56718,
+   "lines": 56723,
    "tables": [
     "achievements",
     "activities",
@@ -146967,6 +146967,18 @@
    {
     "file": "src/lib/navigationGuard.ts",
     "text": "Deve ser instalada uma única vez pelo `NavigationGuardBridge`."
+   },
+   {
+    "file": "src/lib/raceSpectator.ts",
+    "text": "`{\"code\":\"42501\",\"message\":\"permission denied for view race_spectator_view\"}`),"
+   },
+   {
+    "file": "src/lib/raceSpectator.ts",
+    "text": "link de login -- virou codigo morto. Agora um erro de permissao sem sessao"
+   },
+   {
+    "file": "src/lib/raceSpectator.ts",
+    "text": "tambem resolve para `sem-acesso`; erro de permissao COM sessao continua"
    },
    {
     "file": "src/lib/roiPremissas.ts",
@@ -203346,6 +203358,18 @@
    {
     "file": "src/lib/raceSpectator.test.ts",
     "name": "autenticado sem pilotos e pista realmente vazia"
+   },
+   {
+    "file": "src/lib/raceSpectator.test.ts",
+    "name": "visitante recusado por privilegio ve sem-acesso, nao erro"
+   },
+   {
+    "file": "src/lib/raceSpectator.test.ts",
+    "name": "recusa de privilegio COM sessao continua sendo erro"
+   },
+   {
+    "file": "src/lib/raceSpectator.test.ts",
+    "name": "falha que nao e de privilegio continua sendo erro, mesmo sem sessao"
    },
    {
     "file": "src/lib/recordingMime.test.ts",
@@ -333824,7 +333848,7 @@
   },
   "src/lib/raceSpectator.test.ts": {
    "path": "src/lib/raceSpectator.test.ts",
-   "lines": 33,
+   "lines": 69,
    "is_test": true,
    "tests": [
     "decidirEstadoEspectador",
@@ -333832,12 +333856,15 @@
     "primeira consulta em andamento e carregando",
     "anonimo com view vazia e sem-acesso, nao pista vazia",
     "anonimo que recebeu pilotos ve a corrida",
-    "autenticado sem pilotos e pista realmente vazia"
+    "autenticado sem pilotos e pista realmente vazia",
+    "visitante recusado por privilegio ve sem-acesso, nao erro",
+    "recusa de privilegio COM sessao continua sendo erro",
+    "falha que nao e de privilegio continua sendo erro, mesmo sem sessao"
    ]
   },
   "src/lib/raceSpectator.ts": {
    "path": "src/lib/raceSpectator.ts",
-   "lines": 37,
+   "lines": 55,
    "exports": [
     "type EstadoEspectador",
     "interface EntradaEstadoEspectador",
@@ -333849,7 +333876,11 @@
      "values": "carregando | pronto | erro | sem-acesso"
     }
    ],
-   "doc": "Estado da pagina publica da corrida (etapa 114 / achado A-81). A view `race_spectator_view` e `security_invoker = true`; depois do pacote de hardening ela devolve 0 linhas para o papel anonimo — nao devolve erro. A pagina antiga descartava o erro e caira em \"Nenhum piloto na pista.\", o que fazia uma …"
+   "rule_comments": [
+    "`{\"code\":\"42501\",\"message\":\"permission denied for view race_spectator_view\"}`),",
+    "link de login -- virou codigo morto. Agora um erro de permissao sem sessao",
+    "tambem resolve para `sem-acesso`; erro de permissao COM sessao continua"
+   ]
   },
   "src/lib/recordingMime.test.ts": {
    "path": "src/lib/recordingMime.test.ts",
@@ -339630,7 +339661,7 @@
   },
   "src/pages/RaceSpectator.tsx": {
    "path": "src/pages/RaceSpectator.tsx",
-   "lines": 164,
+   "lines": 169,
    "exports": [
     "function RaceSpectator"
    ],
@@ -371744,10 +371775,21 @@
   }
  },
  "git": {
-  "sha": "aa32e9d519f88d1d6d652f9054e00085cc395169",
+  "sha": "6ecd99005201a492c84455ff84274935af58d981",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6ecd990",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix: espectador sem sessao volta a ver o convite de login (#1594)",
+    "files": [
+     "src/lib/raceSpectator.test.ts",
+     "src/lib/raceSpectator.ts",
+     "src/pages/RaceSpectator.tsx"
+    ]
+   },
    {
     "sha": "aa32e9d",
     "date": "2026-12-17",
@@ -372120,42 +372162,12 @@
     "files": [
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "bc26504",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(integracao): receptor do barramento de eventos do ecossistema (#1538)",
-    "files": [
-     "deno.lock",
-     "supabase/config.toml",
-     "supabase/functions/_shared/promo-tarefas/api.ts",
-     "supabase/functions/_shared/promo-tarefas/assinatura.compativel.test.ts",
-     "supabase/functions/_shared/promo-tarefas/assinatura.ts",
-     "supabase/functions/_shared/promo-tarefas/banco.ts",
-     "supabase/functions/_shared/promo-tarefas/chaveNegocio.test.ts",
-     "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts",
-     "supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts",
-     "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
-     "supabase/functions/_shared/promo-tarefas/contrato.ts",
-     "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
-     "supabase/functions/_shared/promo-tarefas/envelope.test.ts",
-     "supabase/functions/_shared/promo-tarefas/envelope.ts",
-     "supabase/functions/_shared/promo-tarefas/eventos.ts",
-     "supabase/functions/_shared/promo-tarefas/http.ts",
-     "supabase/functions/_shared/promo-tarefas/inbox.ts",
-     "supabase/functions/_shared/promo-tarefas/recebedor.dialeto.test.ts",
-     "supabase/functions/eventos-inbox/index.ts",
-     "supabase/migrations/20270101000000_promo_eventos_receptor.sql",
-     "supabase/migrations/20270101000100_evento_destino_zapp.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    13
+    12
    ],
    [
     "inventario/estado/rotas.json",
@@ -372198,8 +372210,16 @@
     2
    ],
    [
-    "supabase/functions/eventos-inbox/index.ts",
-    2
+    "src/lib/raceSpectator.test.ts",
+    1
+   ],
+   [
+    "src/lib/raceSpectator.ts",
+    1
+   ],
+   [
+    "src/pages/RaceSpectator.tsx",
+    1
    ],
    [
     ".github/workflows/ci-failure-alert.yml",
@@ -372223,14 +372243,6 @@
    ],
    [
     "package.json",
-    1
-   ],
-   [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    1
-   ],
-   [
-    "src/hooks/calendario/useCalendarioFeriados.ts",
     1
    ]
   ]

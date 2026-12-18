@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aa32e9d519` · branch `main` · 2026-12-18 00:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ecd990052` · branch `main` · 2026-12-18 04:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4894,7 +4894,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4445 testes em 595 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4448 testes em 595 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5056,6 +5056,7 @@ _nenhum item encontrado_
 | `src/hooks/sdr/sdrPerformanceSettingsHelpers.test.ts` | 9 | limiteDeRejeicaoValido · aceita 1..100 e vírgula decimal · recusa fora da faixa e lixo · preferenciasEfetivas … |
 | `src/hooks/security/useMfaSmsStatus.test.tsx` | 9 | interpretarStatus · lê o jsonb da RPC · assume desligado e sem canal quando o campo falta ou vem torto · nunca devolve segundos negativos e arredonda para cima … |
 | `src/lib/markupPonderado.test.ts` | 9 | aggregateMarkupPct · pondera pelo custo: venda pequena a 300% não domina venda grande a 8% · custo ausente em todas as linhas → cai para a média simples · custo conhecido em parte das linhas → usa apenas as linhas com custo … |
+| `src/lib/raceSpectator.test.ts` | 9 | decidirEstadoEspectador · erro de consulta vence qualquer outro estado · primeira consulta em andamento e carregando · anonimo com view vazia e sem-acesso, nao pista vazia … |
 | `src/lib/vendedorAcesso.test.ts` | 9 | isUuid · aceita uuid v4 e v7, e ignora espaços nas pontas · recusa texto que tenta virar operador PostgREST · decidirAcessoPainelVendedor … |
 | `src/lib/pipeline/moverEmMassa.test.ts` | 9 | transicaoValida · permite mesma etapa, origem nula e origem fora do vocabulário · só permite destino cadastrado para origem conhecida · planejarMovimentoEmMassa … |
 | `src/lib/security/securityEvent.test.ts` | 9 | validarEventoManual · normaliza um evento válido · reporta todos os campos inválidos de uma vez · respeita os limites de tamanho do banco … |
@@ -5173,7 +5174,6 @@ _nenhum item encontrado_
 | `src/hooks/sales/useSalesBattles.test.tsx` | 6 | useSalesBattles — editar e cancelar · atualiza somente os campos da batalha pelo id · falha quando a RLS não deixa editar (0 linhas) · cancela a batalha pelo id sem apagar a linha … |
 | `src/hooks/sdr/useSDRPerformanceSettings.test.tsx` | 6 | useSDRPerformanceSettings · sem linha: padrão 40% com alerta ligado · sem linha: aproveita o limite antigo do localStorage · com linha: usa o banco e atualiza em vez de inserir … |
 | `src/hooks/win-loss/useLossCoaching.test.tsx` | 6 | useLostAnalyses · resolve vendedor da perda pelo sale_id · marca perda sem vendedor sem quebrar a lista · useGenerateLossCoaching … |
-| `src/lib/raceSpectator.test.ts` | 6 | decidirEstadoEspectador · erro de consulta vence qualquer outro estado · primeira consulta em andamento e carregando · anonimo com view vazia e sem-acesso, nao pista vazia … |
 | `src/lib/xpLevels.test.ts` | 6 | 228 - porta unica de nivel · limiares sao os do app_config (0, 100, 250, 500, ..., 75000) · hook e lib/gamification concordam no mesmo XP · titulos seguem app_config, nao a tabela antiga … |
 | `src/lib/xpLevelsUnificado.test.ts` | 6 | etapa 228: uma unica tabela de nivel · lib/gamification deriva os limites dos thresholds vivos · o nivel e o mesmo nas duas calculadoras, para todo XP da amostra · o titulo e o mesmo nas duas fontes, para todos os niveis … |
 | `src/lib/a11y/clicavel.test.tsx` | 6 | propsClicavel · expõe o elemento como botão alcançável por teclado · Enter ativa · Espaço ativa e não rola a página … |
@@ -5793,4 +5793,4 @@ _nenhum item encontrado_
 | NÃO grava mais no DB na entrada; apenas registra estado em memória. | `src/lib/analytics.ts` |
 | * Soma apenas grandezas em reais, ignorando percentuais legados. */ | `src/lib/awardTotals.ts` |
 | O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo | `src/lib/cadenciaHorasUteis.ts` |
-| … +550 linhas — lista completa em `context.json` | |
+| … +553 linhas — lista completa em `context.json` | |

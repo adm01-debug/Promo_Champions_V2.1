@@ -3987,11 +3987,11 @@
   {
    "arquivo": "src/lib/raceSpectator.test.ts",
    "tipo": "unit",
-   "linhas": 33,
+   "linhas": 69,
    "testa": [
     "src/lib/raceSpectator.ts"
    ],
-   "casos": 5
+   "casos": 8
   },
   {
    "arquivo": "src/lib/recordingMime.test.ts",
