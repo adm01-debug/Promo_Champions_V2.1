@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6ecd99005201a492c84455ff84274935af58d981` (2026-12-18T00:41:29-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1797ed3a23d938a733f518d2dacbbdb1116618f4` (2026-12-18T02:08:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4792 |
 | arquivos_codigo | 3405 |
-| linhas_codigo | 556892 |
+| linhas_codigo | 556907 |
 | rotas | 187 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -666,8 +666,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 33908 nós · 96333 arestas · 1622 comunidades · grafo do commit `6ecd9900`
-- comunidades maiores: schema.sql (1508), react (837), Card (773), Button (735), Badge (567), Parcial (501) (495), public.sales (472), public (471), Índice (395), public.salespeople (391), PageTransition (355), @tanstack/react-query (346)
+- 33911 nós · 96340 arestas · 1568 comunidades · grafo do commit `1797ed3a`
+- comunidades maiores: schema.sql (1490), public (585), Card (552), public.sales (542), vitest (528), Parcial (501) (495), Button (441), Índice (395), getCorsHeaders (380), @tanstack/react-query (379), cn (377), PageTransition (343)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -868,6 +868,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-18 `1797ed3` refactor(ui): extrai 3 blocos para baixar a complexidade dos componentes (#1597)
 - 2026-12-18 `6ecd990` fix: espectador sem sessao volta a ver o convite de login (#1594)
 - 2026-12-17 `aa32e9d` fix(ci): alerta de falha escuta o Edge Functions Guards (#1587)
 - 2026-12-17 `a44ed8c` fix(ci): passa --yes ao publicar secrets, que travava o deploy das edges (#1588)
@@ -882,7 +883,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `082a9da` Tira o Bitrix24 do planejamento e remove o link morto para /bitrix24 (#1574)
 - 2026-12-17 `e7a8856` feat(crm): admin enxerga evento de win/loss que saiu sem assinante (#1576)
 - 2026-12-17 `113dc4b` feat(crm): fila de excecoes de prazo mostra quem decidiu e o que mudou (#1575)
-- 2026-12-17 `9d5317d` docs(hooks): marca as 6 variantes de export que nenhuma tela consome (#1572)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

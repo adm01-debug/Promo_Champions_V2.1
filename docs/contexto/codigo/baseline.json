@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6ecd99005201a492c84455ff84274935af58d981",
+  "commit": "1797ed3a23d938a733f518d2dacbbdb1116618f4",
   "branch": "main",
-  "data_commit": "2026-12-18T00:41:29-03:00",
+  "data_commit": "2026-12-18T02:08:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1797ed3",
+    "data": "2026-12-18",
+    "assunto": "refactor(ui): extrai 3 blocos para baixar a complexidade dos componentes (#1597)"
+   },
    {
     "sha": "6ecd990",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "d7e6520",
     "data": "2026-12-16",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1557)"
-   },
-   {
-    "sha": "dad7646",
-    "data": "2026-12-16",
-    "assunto": "[DDL] fix(db): revoga EXECUTE de anon nas 15 funcoes DEFINER de trigger (#1556)"
    }
   ],
-  "arquivos_mudados_7d": 691,
+  "arquivos_mudados_7d": 694,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4792,
   "arquivos_codigo": 3405,
-  "linhas_codigo": 556892,
+  "linhas_codigo": 556907,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1542,
-   "linhas": 233413
+   "linhas": 233428
   },
   "src/config": {
    "arquivos": 7,

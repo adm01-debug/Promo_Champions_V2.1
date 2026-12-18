@@ -9755,7 +9755,7 @@
     "StreakWidget"
    ],
    "export_default": null,
-   "linhas": 193,
+   "linhas": 198,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useCurrentStreak",
@@ -11912,7 +11912,7 @@
     "PortfolioTableRow"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 163,
    "dominio": "components/portfolio",
    "hooks_locais": [],
    "tabelas": [],
@@ -15754,7 +15754,7 @@
     "SDRStatCard"
    ],
    "export_default": null,
-   "linhas": 163,
+   "linhas": 166,
    "dominio": "components/sdr",
    "hooks_locais": [
     "useCountUp"

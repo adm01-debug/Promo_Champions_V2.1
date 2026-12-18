@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ecd990052` · branch `main` · 2026-12-18 04:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1797ed3a23` · branch `main` · 2026-12-18 05:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2573,6 +2573,10 @@ _nenhum item encontrado_
 - **generateInsights()** — `src/components/sdr/PerformanceCoaching.tsx`
   ```
   if (!metrics) return { strengths: [], improvements: [] }; const schedulingRate = metrics.current.schedulingRate; const leads = metrics.current.totalLeads; const qualified = metrics.current.qualifiedLeads; const active = metrics.current.activeProspects; const strengths = []; const improvements = []; // Dinamic insights based on real metrics if (schedulingRate > 20) { strengths.push( `Alta taxa de agendamento (${schedulingRate.toFixed(1)}%) - Acima da média do setor` ); } else if (schedulingRate > …
+  ```
+- **formatarValor(value: string | number, animatedValue: number)** — `src/components/sdr/SDRStatCard.tsx`
+  ```
+  if (typeof value === 'string') { return value.includes('%') ? `${animatedValue.toFixed(1)}%` : value; } return animatedValue.toLocaleString('pt-BR');
   ```
 - **normalizeScore(score: number, max: number)** — `src/components/sequences/sendTimeHelpers.ts`
   ```
