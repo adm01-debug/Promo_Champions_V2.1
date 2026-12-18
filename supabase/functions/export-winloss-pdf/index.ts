@@ -255,7 +255,10 @@ Deno.serve(withRequestId("export-winloss-pdf", async (req, _ctx) => {
     try {
       const { error: upErr } = await supabase.storage
         .from(bucket)
-        .upload(fileName, new Blob([pdfBytes], { type: 'application/pdf' }), {
+        // `pdfBytes` vem de pdf-lib como Uint8Array<ArrayBufferLike>, e BlobPart
+        // exige ArrayBuffer concreto. A cópia abaixo fixa o tipo do buffer sem
+        // asserção, e o custo é um relatório de poucos KB.
+        .upload(fileName, new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' }), {
           contentType: 'application/pdf',
           upsert: false,
         });
