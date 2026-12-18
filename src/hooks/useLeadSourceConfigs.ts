@@ -7,7 +7,7 @@
  * por lead de cada origem saem `undefined` (useLeadSourceAnalysis.ts:136-139).
  *
  * Quem escreve é admin/gestor (policies `lead_source_configs_*_admin_gestor`, migration
- * 20270132000000); a leitura é aberta a todo autenticado.
+ * 20270218000000); a leitura é aberta a todo autenticado.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';

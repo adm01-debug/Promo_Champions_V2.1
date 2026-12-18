@@ -7,7 +7,7 @@
  * custo-alvo por lead; a mesma tabela volta como ROI e CPL realizados na coluna ao
  * lado, calculados pelo hook que já existia (useLeadSourceAnalysis.ts:136-139).
  *
- * Escrita é de admin/gestor (policies da migration 20270132000000) — o mesmo papel que
+ * Escrita é de admin/gestor (policies da migration 20270218000000) — o mesmo papel que
  * o guarda da rota /fonte-leads já exige.
  */
 import { useMemo, useState } from 'react';
