@@ -206,7 +206,7 @@ export async function seedQuote(
  *      Estas três NÃO podem ser apagadas daqui: `authenticated` só tem
  *      SELECT/INSERT em `quote_client_approval_evidence` e SELECT/INSERT/UPDATE
  *      em `prospect_cadences` e `cadence_tasks` (schema.sql:31802, 31784,
- *      31300). Antes da migration 20270213000000 essas FKs eram RESTRICT e o
+ *      31300). Antes da migration 20270216000000 essas FKs eram RESTRICT e o
  *      DELETE em `quotes` era recusado — por isso o cleanup falhava sempre.
  *      A ação de CASCADE é executada pelo próprio Postgres, que não passa pelos
  *      GRANTs nem pela RLS do chamador; a RLS que ainda vale é a de `quotes`
