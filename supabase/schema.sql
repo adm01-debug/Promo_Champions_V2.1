@@ -14395,6 +14395,38 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.carimbar_decisor_excecao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.decisao IS NOT NULL THEN
+      IF NEW.decidido_por IS NULL THEN
+        NEW.decidido_por := auth.uid();
+      END IF;
+      IF NEW.decidido_em IS NULL THEN
+        NEW.decidido_em := now();
+      END IF;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  -- UPDATE: so carimba quando a decisao em si mudou.
+  IF NEW.decisao IS DISTINCT FROM OLD.decisao AND NEW.decisao IS NOT NULL THEN
+    IF NEW.decidido_por IS NOT DISTINCT FROM OLD.decidido_por THEN
+      NEW.decidido_por := COALESCE(auth.uid(), NEW.decidido_por);
+    END IF;
+    IF NEW.decidido_em IS NOT DISTINCT FROM OLD.decidido_em THEN
+      NEW.decidido_em := now();
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.channel_credentials_limpa_segredos()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -29074,6 +29106,7 @@ CREATE TRIGGER trg_churn_alert_settings_updated_at BEFORE UPDATE ON public.churn
 CREATE TRIGGER trg_client_churn_alerts_state_updated_at BEFORE UPDATE ON public.client_churn_alerts_state FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_coaching_actions_updated_at BEFORE UPDATE ON public.coaching_actions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_comercial_avaliacao_append_only BEFORE DELETE OR UPDATE ON public.comercial_politica_avaliacao FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_avaliacao_comercial();
+CREATE TRIGGER trg_comercial_excecao_carimba_decisor BEFORE INSERT OR UPDATE ON public.comercial_excecao FOR EACH ROW EXECUTE FUNCTION carimbar_decisor_excecao();
 CREATE TRIGGER trg_comercial_excecao_historico AFTER DELETE OR UPDATE ON public.comercial_excecao FOR EACH ROW EXECUTE FUNCTION registrar_historico_excecao();
 CREATE TRIGGER trg_comercial_excecao_historico_append_only BEFORE DELETE OR UPDATE ON public.comercial_excecao_historico FOR EACH ROW EXECUTE FUNCTION recusar_edicao_historico_excecao();
 CREATE TRIGGER trg_comercial_pico_sem_exclusao BEFORE DELETE ON public.comercial_periodo_pico FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
