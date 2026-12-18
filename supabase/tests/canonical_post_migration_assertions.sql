@@ -182,7 +182,25 @@ BEGIN
       AND file_size_limit = 5242880
       -- 20270152000000: o relatorio de Win/Loss deixou de ser Markdown e passou
       -- a ser PDF de verdade; o bucket acompanha o MIME que a function envia.
-      AND allowed_mime_types = ARRAY['application/pdf']::text[]
+      --
+      -- O MIME esperado vem do ledger, nao e fixo. Motivo: esta suite roda na PR
+      -- CONTRA PRODUCAO, e producao so recebe a migration depois do merge (via
+      -- auto-apply-migrations). Fixar 'application/pdf' aqui faz a assercao
+      -- recusar a propria PR que a introduz — foi o que derrubou o job em
+      -- 18/12 com storage_hardening_incomplete. O marcador `-- pre-migration:`
+      -- do runner nao serve: ele pula o ARQUIVO inteiro, e isso silenciaria as
+      -- outras ~190 assercoes canonicas por causa de um bucket.
+      -- Com a versao fora do ledger o certo ainda e 'text/markdown'; com ela
+      -- registrada passa a ser obrigatorio 'application/pdf'. A assercao nao
+      -- afrouxa em nenhum dos dois estados e se corrige sozinha no merge.
+      AND allowed_mime_types = CASE
+        WHEN EXISTS (
+          SELECT 1
+          FROM supabase_migrations.schema_migrations
+          WHERE version = '20270152000000'
+        ) THEN ARRAY['application/pdf']::text[]
+        ELSE ARRAY['text/markdown']::text[]
+      END
   ) OR NOT EXISTS (
     SELECT 1
     FROM storage.buckets
