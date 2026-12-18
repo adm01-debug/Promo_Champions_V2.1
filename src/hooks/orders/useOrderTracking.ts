@@ -90,13 +90,9 @@ export function useOrderTracking() {
 }
 
 /**
- * Mantém o contrato usado por consumidores legados, consultando o pedido real
- * sem depender do limite da listagem.
- */
-/**
- * SEM CONSUMIDOR em 2026-12-17: as telas de detalhe de pedido usam `useOrder` e
- * `useOrderNps` (`src/pages/OrderDetailPage.tsx:8`,
- * `src/pages/AcompanhamentoPedidoDetalhe.tsx:13-14`), nao este hook.
+ * Mesma projeção `TrackingOrder` da listagem, mas consultada por id e sem o
+ * `limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do
+ * cliente, que `useOrder` não traz por ler só a tabela `orders`.
  */
 export function useOrderTrackingDetail(orderId: string | undefined) {
   return useQuery({
