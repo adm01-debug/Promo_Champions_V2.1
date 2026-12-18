@@ -1,5 +1,5 @@
 -- O aviso de venda fechada precisa ter trigger. A função existia, endurecida
--- e sem trigger nenhum, de 2026-05-12 até 20270120000000 — este teste existe
+-- e sem trigger nenhum, de 2026-05-12 até 20270214000000 — este teste existe
 -- para que ela não volte a ficar solta.
 -- pre-migration: SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_proc p ON p.oid = t.tgfoid WHERE c.relname = 'sales' AND p.proname = 'notify_sale_completion' AND NOT t.tgisinternal
 -- Somente leitura.
