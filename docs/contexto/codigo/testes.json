@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 684,
+ "total": 685,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
@@ -5775,6 +5775,7 @@
   "supabase/tests/anon-grant-estado.sql",
   "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
   "supabase/tests/auto_enroll_log_assertions.sql",
+  "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
   "supabase/tests/award_bonus_if_eligible_assertions.sql",
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
   "supabase/tests/cadence_tasks_status_check_assertions.sql",

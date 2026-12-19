@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7dae07474a9e62d4a52842e417cde9e5c3ce09af",
+  "commit": "f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a",
   "branch": "main",
-  "data_commit": "2026-12-19T22:12:24Z",
+  "data_commit": "2026-12-19T22:12:26Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f46fc7a",
+    "data": "2026-12-19",
+    "assunto": "fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)"
+   },
    {
     "sha": "7dae074",
     "data": "2026-12-19",
@@ -126,14 +131,9 @@
     "sha": "e92aca2",
     "data": "2026-12-18",
     "assunto": "fix(ui): feed da equipe distingue falha de leitura de feed vazio (#1607)"
-   },
-   {
-    "sha": "1b56bd0",
-    "data": "2026-12-18",
-    "assunto": "feat(db): escreve a edge eventos-despachante, a metade que faltava do barramento (#1609)"
    }
   ],
-  "arquivos_mudados_7d": 729,
+  "arquivos_mudados_7d": 731,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 44
+    "mudancas": 43
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -234,6 +234,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 7
    },
@@ -243,10 +247,6 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 7
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4821,
+  "arquivos_total": 4823,
   "arquivos_codigo": 3431,
   "linhas_codigo": 560932,
   "rotas": 187,
@@ -326,9 +326,9 @@
   "hooks": 583,
   "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 923,
+  "migrations": 924,
   "cron_jobs": 71,
-  "testes": 684,
+  "testes": 685,
   "workflows": 32,
   "scripts": 88,
   "docs_md": 288
