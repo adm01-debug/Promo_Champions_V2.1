@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d384ce43d7fabb8cd0a0ebb9035021650b801159",
+  "sha": "7dae07474a9e62d4a52842e417cde9e5c3ce09af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-19 22:10 UTC",
+  "generated_at": "2026-12-19 22:13 UTC",
   "files_total": 4826,
   "code_files": 4397,
-  "code_lines": 624250
+  "code_lines": 624257
  },
  "version": "1.3.2",
- "facts_hash": "731101e136ed7261",
+ "facts_hash": "f857a93d8f324254",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -112365,10 +112365,30 @@
     "path": "/health-score",
     "file": "src/pages/ClientHealthScore.tsx",
     "component": "ClientHealthScore",
-    "tables_transitive": [],
-    "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 11
+    "tables_transitive": [
+     "account_contacts",
+     "account_plans",
+     "accounts",
+     "blocked_ips",
+     "ip_whitelist",
+     "login_attempts",
+     "product_usage_events",
+     "rate_limit_logs",
+     "salespeople",
+     "teams"
+    ],
+    "invokes_transitive": [
+     "ip-gate"
+    ],
+    "rpc_transitive": [
+     "calculate_account_score",
+     "get_current_salesperson_id",
+     "is_ip_blocked",
+     "is_ip_whitelisted",
+     "record_failed_login_attempt",
+     "record_successful_login_attempt"
+    ],
+    "deps_count": 22
    },
    {
     "path": "/inteligencia",
@@ -126293,7 +126313,7 @@
   {
    "module": "src/pages",
    "files": 244,
-   "lines": 57304,
+   "lines": 57311,
    "tables": [
     "achievements",
     "activities",
@@ -126312,7 +126332,6 @@
     "follow_up_audit_logs",
     "follow_up_audit_view",
     "notifications",
-    "product_usage",
     "products",
     "query_telemetry",
     "race_scoring_rules",
@@ -130275,11 +130294,6 @@
     ],
     "insert": [
      "src/hooks/products/useProductStockLog.ts"
-    ]
-   },
-   "product_usage": {
-    "select": [
-     "src/pages/ClientHealthScore.tsx"
     ]
    },
    "product_usage_events": {
@@ -138129,6 +138143,7 @@
    "person_intelligence",
    "pii_probe_events",
    "pii_probe_leads",
+   "product_usage",
    "report_embed_rate",
    "sales_territories",
    "slow_query_alerts",
@@ -143897,6 +143912,10 @@
    {
     "file": "src/pages/BusinessIntelligencePage.tsx",
     "msg": "Erro ao gerar PDF. Tente novamente."
+   },
+   {
+    "file": "src/pages/ClientHealthScore.tsx",
+    "msg": " className="
    },
    {
     "file": "src/pages/CompetitiveSeasonsAdmin.tsx",
@@ -339089,7 +339108,7 @@
   },
   "src/pages/ClientHealthScore.tsx": {
    "path": "src/pages/ClientHealthScore.tsx",
-   "lines": 559,
+   "lines": 566,
    "exports": [
     "default ClientHealthScore"
    ],
@@ -339104,10 +339123,6 @@
     },
     {
      "table": "client_renewals",
-     "op": "select"
-    },
-    {
-     "table": "product_usage",
      "op": "select"
     },
     {
@@ -339132,6 +339147,9 @@
      "status"
     ]
    },
+   "errors": [
+    " className="
+   ],
    "status_values": [
     {
      "field": "status",
@@ -373120,10 +373138,20 @@
   }
  },
  "git": {
-  "sha": "d384ce43d7fabb8cd0a0ebb9035021650b801159",
+  "sha": "7dae07474a9e62d4a52842e417cde9e5c3ce09af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7dae074",
+    "date": "2026-12-19",
+    "author": "adm01-debug",
+    "subject": "fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/pages/ClientHealthScore.tsx"
+    ]
+   },
    {
     "sha": "d384ce4",
     "date": "2026-12-19",
@@ -373472,25 +373500,16 @@
      "src/hooks/useWeightedForecast.ts",
      "src/lib/generateMonthlyReport.ts"
     ]
-   },
-   {
-    "sha": "757b5dd",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(auth): respeita prefers-reduced-motion na tela de login (#1600)",
-    "files": [
-     "docs/accessibility-checklist.md",
-     "src/components/auth/AuthBackground.tsx",
-     "src/components/auth/AuthBrandPanel.tsx",
-     "src/components/auth/reducedMotionAuth.test.tsx",
-     "src/hooks/useReducedMotion.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    10
+    11
+   ],
+   [
+    "src/pages/ClientHealthScore.tsx",
+    1
    ],
    [
     "docs/decisions/ADR-018-tres-funcoes-de-ltv-de-cliente-sem-trigger.md",
@@ -373562,10 +373581,6 @@
    ],
    [
     "src/pages/AutomationBuilder.tsx",
-    1
-   ],
-   [
-    "src/hooks/tasks/createStagnantTasksCronAuth.guard.test.ts",
     1
    ]
   ]

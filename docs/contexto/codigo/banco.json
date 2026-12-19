@@ -33832,11 +33832,11 @@
     "client_id->clients"
    ],
    "criada_em": "20260513175936_7ba0ca9a-0007-4c14-89c3-01228fd1e6c9.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "product_usage_events": {
    "colunas": {

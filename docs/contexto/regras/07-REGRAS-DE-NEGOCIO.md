@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d384ce43d7` · branch `main` · 2026-12-19 22:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7dae07474a` · branch `main` · 2026-12-19 22:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4789,7 +4789,7 @@ _nenhum item encontrado_
 | ; import { Button } from  | `src/components/security/EnvioDeCodigoSms.tsx` |
 | ; import { Skeleton } from  | `src/components/security/EstadoConsulta.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
-| … +919 linhas — lista completa em `context.json` | |
+| … +920 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

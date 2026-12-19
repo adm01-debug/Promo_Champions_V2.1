@@ -12098,12 +12098,14 @@
    "src/types/recharts.ts"
   ],
   "src/pages/ClientHealthScore.tsx": [
+   "src/components/customer-success/ProductUsageEventsPanel.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/constants/index.ts",
+   "src/hooks/abm/useAccounts.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"

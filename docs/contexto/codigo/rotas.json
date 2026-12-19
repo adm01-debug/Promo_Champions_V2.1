@@ -9283,33 +9283,75 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAccounts",
+    "useAuth",
+    "useCallback",
+    "useCheckIPStatus",
     "useContext",
     "useEffect",
+    "useEventosDeUso",
+    "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useMemo",
+    "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",
+    "useQueryClient",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useSecurityStats",
+    "useState",
+    "useToast",
+    "useTrackProductUsage"
    ],
    "hooks_locais": [
-    "useReducedMotion"
+    "useAccounts",
+    "useAuth",
+    "useCheckIPStatus",
+    "useEventosDeUso",
+    "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useReducedMotion",
+    "useSecurityStats",
+    "useToast",
+    "useTrackProductUsage"
    ],
    "tabelas": [
+    "account_contacts",
+    "account_plans",
+    "accounts",
+    "blocked_ips",
     "client_renewals",
     "clients",
     "cs_tickets",
-    "product_usage",
-    "sales"
+    "ip_whitelist",
+    "login_attempts",
+    "product_usage_events",
+    "rate_limit_logs",
+    "sales",
+    "salespeople"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "calculate_account_score",
+    "get_current_salesperson_id",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt"
+   ],
+   "edges": [
+    "ip-gate"
+   ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 12
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d384ce43d7fabb8cd0a0ebb9035021650b801159",
+  "commit": "7dae07474a9e62d4a52842e417cde9e5c3ce09af",
   "branch": "main",
-  "data_commit": "2026-12-19T21:36:12Z",
+  "data_commit": "2026-12-19T22:12:24Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "7dae074",
+    "data": "2026-12-19",
+    "assunto": "fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)"
+   },
    {
     "sha": "d384ce4",
     "data": "2026-12-19",
@@ -126,14 +131,9 @@
     "sha": "1b56bd0",
     "data": "2026-12-18",
     "assunto": "feat(db): escreve a edge eventos-despachante, a metade que faltava do barramento (#1609)"
-   },
-   {
-    "sha": "ddfe173",
-    "data": "2026-12-18",
-    "assunto": "fix: funil deixa de mostrar \"Velocidade: 0%\" e de pintar toda etapa como fria (#1601)"
    }
   ],
-  "arquivos_mudados_7d": 728,
+  "arquivos_mudados_7d": 729,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4821,
   "arquivos_codigo": 3431,
-  "linhas_codigo": 560925,
+  "linhas_codigo": 560932,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 244,
-   "linhas": 57304
+   "linhas": 57311
   },
   "src/routes": {
    "arquivos": 5,
