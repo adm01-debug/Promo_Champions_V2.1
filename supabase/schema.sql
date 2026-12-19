@@ -29052,7 +29052,7 @@ CREATE TRIGGER trg_auto_enroll_quote_cadence AFTER INSERT OR UPDATE OF status ON
 CREATE TRIGGER trg_auto_forecast_category BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_set_forecast_category();
 CREATE TRIGGER trg_auto_link_sale_to_account BEFORE INSERT OR UPDATE OF client_name ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_link_sale_to_account();
 CREATE TRIGGER trg_auto_map_inbound_seller AFTER INSERT OR UPDATE OF seller_email, raw_payload ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_auto_map_inbound_seller();
-CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION private.auto_pause_cadence_on_response();
+CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION public.auto_pause_cadence_on_response();
 CREATE TRIGGER trg_auto_task_queue_settings_updated_at BEFORE UPDATE ON public.auto_task_queue_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_automation_workflows_updated_at BEFORE UPDATE ON public.automation_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_award_sale_xp AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION trg_award_sale_xp();
@@ -37639,6 +37639,7 @@ COMMENT ON COLUMN public.xp_history.source_id IS 'Identificador da origem do lan
 COMMENT ON COLUMN public.xp_history.source_type IS 'Tipo de evento ou origem que gerou o lançamento.';
 COMMENT ON COLUMN public.xp_history.xp_amount IS 'Quantidade de pontos de experiência do lançamento.';
 COMMENT ON FUNCTION private.auto_create_commission() IS 'Caminho legado (gatilho trg_auto_create_commission desabilitado). Usa a regra do mes, depois a taxa do vendedor e 5% so como ultimo recurso (R001).';
+COMMENT ON FUNCTION private.auto_pause_cadence_on_response() IS 'Versao anterior, sem gatilho: pausava a cadencia em toda resposta, ignorando cadences.stop_on_reply. Superada por public.auto_pause_cadence_on_response desde 20270215000000. Mantida sem DROP por ser DDL de remocao (AGENTS 5.8).';
 COMMENT ON FUNCTION private.flag_commission_for_review() IS 'Etapa 068 do plano de QA: sinaliza (needs_review + review_reason) a comissao pending/approved de uma venda quando amount, status ou deleted_at mudam, sem apagar ou alterar valor/status. Nao sinaliza o evento de primeiro fechamento (criacao da comissao).';
 COMMENT ON FUNCTION private.fn_comissao_motivo_de_nao_firmar(p_comissao_id uuid) IS 'NULL quando a provisão pode virar firme; senão o motivo que a segura. Mesma ordem em que as travas são explicadas na tela.';
 COMMENT ON FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer, p_agora timestamp with time zone) IS 'Torna firme a comissão provisória que completou 15 dias e passou nas travas; alerta o Financeiro quando falta compra/NF. Roda 1x por dia.';
@@ -37653,6 +37654,7 @@ COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de audit
 COMMENT ON FUNCTION public.audit_scrub(p_data jsonb) IS 'Redige colunas sensíveis (senha/token/segredo/cartão) de payloads de auditoria.';
 COMMENT ON FUNCTION public.audit_trigger() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.audit_trigger_func() IS 'superseded por public.audit_log_row_change() (20261001193100)';
+COMMENT ON FUNCTION public.auto_pause_cadence_on_response() IS 'Regra viva de parada por resposta: pausa a inscricao e descarta as tarefas pendentes SO quando cadences.stop_on_reply e true. Ligada em trg_auto_pause_cadence_on_response (public.channel_interactions).';
 COMMENT ON FUNCTION public.award_sale_xp(p_sale_id uuid) IS 'Credita XP de venda com amount derivado do banco (nunca do cliente). Idempotente por sale_id. Grava historico em xp_history E o agregado em salesperson_xp (UPSERT: antes era UPDATE puro e nao criava a linha do vendedor sem agregado). Caller que nao e dono/admin recebe retorno minimo; service_role chama em nome do dono.';
 COMMENT ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: atividades por dia no fuso da operacao. Substitui a leitura de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:177 (useActivityTrend), que truncava em 1000 linhas.';
 COMMENT ON FUNCTION public.bi_atividades_por_vendedor(p_desde timestamp with time zone, p_ate timestamp with time zone) IS 'Etapa 162: contagem de atividades e desfechos por vendedor na janela. Substitui o select("*") de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:70, que truncava em 1000 linhas.';
