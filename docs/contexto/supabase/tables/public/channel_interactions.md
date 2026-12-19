@@ -104,7 +104,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| trg_auto_pause_cadence_on_response | AFTER | INSERT | ROW | enabled | private.auto_pause_cadence_on_response |
+| trg_auto_pause_cadence_on_response | AFTER | INSERT | ROW | enabled | public.auto_pause_cadence_on_response |
 
 
 ## Grants

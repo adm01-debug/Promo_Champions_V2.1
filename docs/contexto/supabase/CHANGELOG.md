@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-19 23:09 UTC
+
+- **functions** alterado (2): `private.auto_pause_cadence_on_response()`, `public.auto_pause_cadence_on_response()`
+- **migrations** adicionado (1): `20270215000000_religa_pausa_de_cadencia_por_resposta`
+- **triggers** alterado (1): `public.channel_interactions.trg_auto_pause_cadence_on_response`
+
 ## 2026-12-18 11:16 UTC
 
 - **functions** alterado (1): `public.fn_admin_csp_violations(_limit integer, _since timestamp with time zone)`

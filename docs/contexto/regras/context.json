@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a",
+  "sha": "dd1746a19434afcb778102e326b1032e362c0433",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-19 22:16 UTC",
+  "generated_at": "2026-12-19 23:10 UTC",
   "files_total": 4828,
   "code_files": 4399,
   "code_lines": 624455
  },
  "version": "1.3.2",
- "facts_hash": "799987643e7050dd",
+ "facts_hash": "1e8c98e79f6835c7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -58186,8 +58186,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
-    "raises": [],
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = …",
+    "raises": [
+     "FORBIDDEN: importar feriado exige papel admin ou gestor"
+    ],
     "tables": [
      "SET",
      "calendario_feriado",
@@ -102907,6 +102909,11 @@
    {
     "function": "calculate_deal_risk_score",
     "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "calendario_feriado_importar",
+    "msg": "FORBIDDEN: importar feriado exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -234078,8 +234085,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = EXCLUDED.nome, origem = EXCLUDED.origem; v_total := v_total + 1; END LOOP; RETURN v_total; END;",
-    "raises": [],
+    "body": "DECLARE v_item jsonb; v_total integer := 0; v_data date; v_uf text; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP v_data := NULLIF(v_item->>'data', '')::date; v_uf := NULLIF(upper(v_item->>'uf'), ''); CONTINUE WHEN v_data IS NULL; INSERT INTO public.calendario_feriado (data, nome, uf, origem) VALUES (v_data, COALESCE(NULLIF(v_item->>'nome', ''), 'Feriado'), v_uf, COALESCE(_origem, 'departamento_pessoal')) ON CONFLICT (data, COALESCE(uf, '')) DO UPDATE SET nome = …",
+    "raises": [
+     "FORBIDDEN: importar feriado exige papel admin ou gestor"
+    ],
     "tables": [
      "SET",
      "calendario_feriado",
@@ -235270,6 +235279,11 @@
    {
     "function": "calculate_deal_risk_score",
     "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "calendario_feriado_importar",
+    "msg": "FORBIDDEN: importar feriado exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -373150,10 +373164,19 @@
   }
  },
  "git": {
-  "sha": "f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a",
+  "sha": "dd1746a19434afcb778102e326b1032e362c0433",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "dd1746a",
+    "date": "2026-12-19",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "f46fc7a",
     "date": "2026-12-19",
@@ -373473,31 +373496,6 @@
      "src/hooks/sales/useSalespersonActivityReport.test.tsx",
      "src/hooks/sales/useSalespersonActivityReport.ts"
     ]
-   },
-   {
-    "sha": "eee66b0",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix: normaliza vocabulário de sales.status em 13 edge functions (#1599)",
-    "files": [
-     "supabase/functions/_shared/sale-statuses.ts",
-     "supabase/functions/_shared/sale_status_won_lint_test.ts",
-     "supabase/functions/ai-copilot/index.ts",
-     "supabase/functions/auto-enroll-cadence/index.ts",
-     "supabase/functions/auto-reassign-inactive/index.ts",
-     "supabase/functions/automation-suggestions/index.ts",
-     "supabase/functions/coaching-intelligence/index.ts",
-     "supabase/functions/coaching-session-prep/index.ts",
-     "supabase/functions/nlq-query/queryResolvers.ts",
-     "supabase/functions/pipeline-pulse-aggregator/contract_test.ts",
-     "supabase/functions/pipeline-pulse-aggregator/index.ts",
-     "supabase/functions/predict-deal-velocity/index.ts",
-     "supabase/functions/predictive-intelligence/index.ts",
-     "supabase/functions/pricing-intelligence/index.ts",
-     "supabase/functions/qbr-generator/index.ts",
-     "supabase/functions/sales-assistant-chat/index.ts",
-     "supabase/functions/snapshot-forecast/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -373506,15 +373504,15 @@
     11
    ],
    [
+    "supabase/schema.sql",
+    2
+   ],
+   [
     "scripts/run-sql-tests.sh",
     1
    ],
    [
     "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
-    1
-   ],
-   [
-    "supabase/schema.sql",
     1
    ],
    [

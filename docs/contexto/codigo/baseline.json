@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a",
+  "commit": "dd1746a19434afcb778102e326b1032e362c0433",
   "branch": "main",
-  "data_commit": "2026-12-19T22:12:26Z",
+  "data_commit": "2026-12-19T22:28:04Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "dd1746a",
+    "data": "2026-12-19",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)"
+   },
    {
     "sha": "f46fc7a",
     "data": "2026-12-19",
@@ -126,11 +131,6 @@
     "sha": "52893f8",
     "data": "2026-12-18",
     "assunto": "fix(crm): destravar exclusao e edicao de cliente em /clientes (#1615)"
-   },
-   {
-    "sha": "e92aca2",
-    "data": "2026-12-18",
-    "assunto": "fix(ui): feed da equipe distingue falha de leitura de feed vazio (#1607)"
    }
   ],
   "arquivos_mudados_7d": 731,
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 264
+    "commits": 263
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 11
    }
   ]
  },

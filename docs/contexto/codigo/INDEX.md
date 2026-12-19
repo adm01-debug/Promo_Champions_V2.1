@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a` (2026-12-19T22:12:26Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dd1746a19434afcb778102e326b1032e362c0433` (2026-12-19T22:28:04Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -667,8 +667,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34082 nós · 96782 arestas · 1559 comunidades · grafo do commit `f46fc7aa`
-- comunidades maiores: schema.sql (1437), Card (719), public.sales (534), Skeleton (501), Parcial (501) (495), Button (469), Badge (436), public (435), getCorsHeaders (363), public.salespeople (356), ScrollArea (341), @tanstack/react-query (334)
+- 34082 nós · 96783 arestas · 1582 comunidades · grafo do commit `dd1746a1`
+- comunidades maiores: schema.sql (1494), Card (1051), Button (968), Parcial (501) (495), public (494), public.sales (449), Badge (428), react (410), @tanstack/react-query (394), public.clients (371), getCorsHeaders (363), PageTransition (341)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -676,7 +676,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (41)
 - package.json (38)
 - package-lock.json (33)
-- supabase/schema.sql (26)
+- supabase/schema.sql (27)
 - inventario/estado/rotas.json (21)
 - src/integrations/supabase/types.ts (20)
 - deno.lock (19)
@@ -869,6 +869,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-19 `dd1746a` chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)
 - 2026-12-19 `f46fc7a` fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)
 - 2026-12-19 `7dae074` fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)
 - 2026-12-19 `d384ce4` docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)
@@ -883,7 +884,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-18 `82504f7` fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)
 - 2026-12-18 `3f9646a` feat(admin): lê as violações de CSP que o banco já coletava (#1629)
 - 2026-12-18 `4a59d37` fix(hooks): tela de push para de dizer "Ativado" sem inscrição push (#1630)
-- 2026-12-18 `ced8fae` fix(crm): aviso "pode fechar" apontava para rota inexistente (#1631)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

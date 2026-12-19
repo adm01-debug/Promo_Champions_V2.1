@@ -88647,17 +88647,19 @@
             {
               "file": "supabase/migrations/20260416194617_15964d76-f47d-46e4-8278-553b2a12f680.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.channel_interactions.trg_auto_pause_cadence_on_response"
-          ],
+          "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Versao anterior, sem gatilho: pausava a cadencia em toda resposta, ignorando cadences.stop_on_reply. Superada por public.auto_pause_cadence_on_response desde 20270215000000. Mantida sem DROP por ser DDL de remocao (AGENTS 5.8).",
         "config": [
           "search_path=public"
         ],
@@ -92227,15 +92229,21 @@
             {
               "file": "supabase/migrations/20260416194617_15964d76-f47d-46e4-8278-553b2a12f680.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
-          "triggers": [],
+          "triggers": [
+            "public.channel_interactions.trg_auto_pause_cadence_on_response"
+          ],
           "views": []
         },
-        "comment": null,
+        "comment": "Regra viva de parada por resposta: pausa a inscricao e descarta as tarefas pendentes SO quando cadences.stop_on_reply e true. Ligada em trg_auto_pause_cadence_on_response (public.channel_interactions).",
         "config": [
           "search_path=public"
         ],
@@ -148296,6 +148304,12 @@
         "statements": 6,
         "statements_sha": "45d9cfeccef129aa",
         "version": "20270119000000"
+      },
+      {
+        "name": "religa_pausa_de_cadencia_por_resposta",
+        "statements": 6,
+        "statements_sha": "ce32c1cda83bb036",
+        "version": "20270215000000"
       }
     ],
     "policies": [
@@ -169262,9 +169276,9 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON channel_interactions FOR EACH ROW EXECUTE FUNCTION private.auto_pause_cadence_on_response()",
+        "definition": "CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON channel_interactions FOR EACH ROW EXECUTE FUNCTION auto_pause_cadence_on_response()",
         "events": "INSERT",
-        "function": "private.auto_pause_cadence_on_response",
+        "function": "public.auto_pause_cadence_on_response",
         "level": "ROW",
         "name": "trg_auto_pause_cadence_on_response",
         "schema": "public",
