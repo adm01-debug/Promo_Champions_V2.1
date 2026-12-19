@@ -11939,7 +11939,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 76,
+      "arquivos_lidos": 77,
       "hooks": [
         {
           "nome": "useActiveCadencesBySaleIds",
@@ -12082,6 +12082,10 @@
           "arquivo": "src/hooks/usePlaybooks.ts"
         },
         {
+          "nome": "useUpdateOwnSale",
+          "arquivo": "src/hooks/sales/useUpdateOwnSale.ts"
+        },
+        {
           "nome": "useWeeklyWonDeals",
           "arquivo": "src/hooks/pipeline/useWeeklyWonDeals.ts"
         }
@@ -12101,7 +12105,8 @@
         "get_auto_paused_count",
         "get_current_salesperson_id",
         "get_stage_probability",
-        "transition_sale_status"
+        "transition_sale_status",
+        "update_own_sale"
       ],
       "tabelas": [
         "activities",
@@ -23644,6 +23649,7 @@
     "useUpdateOwnSale": {
       "arquivo": "src/hooks/sales/useUpdateOwnSale.ts",
       "urls": [
+        "/pipeline",
         "/vendas"
       ]
     },
