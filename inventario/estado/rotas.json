@@ -3994,7 +3994,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useActivities",
@@ -8660,6 +8660,7 @@
         "blocked_ips",
         "buying_committee",
         "call_insights",
+        "call_sentiment_timeline",
         "committee_coverage_history",
         "deal_chat_history",
         "deal_committee_coverage",
@@ -10887,7 +10888,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -14857,7 +14858,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 85,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15794,7 +15795,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 67,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useAudio",
@@ -15997,7 +15998,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 58,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16711,6 +16712,7 @@
         "activities",
         "blocked_ips",
         "call_insights",
+        "call_sentiment_timeline",
         "deal_chat_history",
         "deal_outcomes",
         "deal_stage_history",
