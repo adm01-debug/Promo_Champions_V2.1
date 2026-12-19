@@ -104,6 +104,16 @@ describe('canAccessPath', () => {
     expect(canAccessPath('/assinatura-digital', gestor)).toBe(true);
   });
 
+  it('/admin/supressao-emails é só de admin — RLS da tabela não atende gestor', () => {
+    // As policies de public.email_opt_outs (schema.sql) exigem
+    // has_role(auth.uid(), 'admin') em SELECT, INSERT e DELETE. Com a rota
+    // liberada ao gestor, a tela abria com lista vazia e recusava cadastro.
+    expect(requiredRoleFor('/admin/supressao-emails')).toBe('admin');
+    expect(canAccessPath('/admin/supressao-emails', gestor)).toBe(false);
+    expect(canAccessPath('/admin/supressao-emails', nobody)).toBe(false);
+    expect(canAccessPath('/admin/supressao-emails', admin)).toBe(true);
+  });
+
   it('ignora query string e barra final', () => {
     expect(canAccessPath('/metas?tab=1', nobody)).toBe(false);
     expect(canAccessPath('/metas/', nobody)).toBe(false);
