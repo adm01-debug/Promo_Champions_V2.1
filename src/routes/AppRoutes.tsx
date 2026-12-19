@@ -555,9 +555,9 @@ export function AppRoutes() {
                         <Route
                           path="/admin/supressao-emails"
                           element={
-                            <Manager>
+                            <Admin>
                               <AdminSupressaoEmails />
-                            </Manager>
+                            </Admin>
                           }
                         />
                         <Route

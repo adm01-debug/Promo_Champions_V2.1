@@ -7,46 +7,71 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
+import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { errorEnvelope } from '../_shared/http-envelope.ts';
 import { OPEN_SALE_STATUSES } from '../_shared/sale-statuses.ts';
 
 Deno.serve(
-  withRequestId('create-stagnant-tasks', async (req, _ctx) => {
+  withRequestId('create-stagnant-tasks', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
     }
 
     try {
-      // Cria tarefas de follow-up para deals de todos os vendedores — exige
-      // JWT de usuário com papel admin/manager.
-      let caller;
-      try {
-        caller = await getUserClient(req);
-      } catch (error) {
-        if (error instanceof UnauthorizedError) {
-          return new Response(JSON.stringify({ error: 'unauthorized' }), {
-            status: 401,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
-        }
-        throw error;
-      }
-      const { data: isPrivileged, error: roleError } = await caller.client.rpc(
-        'is_admin_or_manager' as never,
-        { _user_id: caller.userId } as never
-      );
-      if (roleError) throw roleError;
-      if (!isPrivileged) {
-        return new Response(JSON.stringify({ error: 'forbidden' }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-
       // Bypass de RLS necessário: varre sales e cria tasks de toda a equipe.
+      // Criado antes do gate porque é por ele que o segredo compartilhado do
+      // pg_cron é lido (mesma ordem de check-lead-sla/index.ts:35-47); nenhuma
+      // operação privilegiada roda antes da autorização abaixo.
       const supabase = getServiceClient(
         'criacao de tarefas estagnadas cobre deals de toda a equipe'
       );
+
+      // Autorização: job interno do pg_cron (service_role/X-Cron-Secret) OU
+      // usuário com papel admin/manager. O cron precisa vir primeiro porque o
+      // agendador manda `Bearer <anon key>` + X-Cron-Secret
+      // (public.post_internal_edge_job) e `getUserClient` recusa esse crachá por
+      // desenho (auth-client.ts:53-60) — exigir JWT humano antes fazia o job
+      // diário das 8h responder 401.
+      try {
+        const autorizado = await isAuthorizedCronRequest(req, async () => {
+          const { data, error } = await supabase
+            .from('_internal_secrets')
+            .select('value')
+            .eq('key', 'coaching_cron_secret')
+            .maybeSingle();
+          if (error) throw error;
+          return (data as { value?: string | null } | null)?.value;
+        });
+        if (!autorizado) {
+          const caller = await getUserClient(req);
+          const { data: isPrivileged, error: roleError } = await caller.client.rpc(
+            'is_admin_or_manager' as never,
+            { _user_id: caller.userId } as never
+          );
+          if (roleError) throw roleError;
+          if (!isPrivileged) {
+            return errorEnvelope('FORBIDDEN', 'forbidden', {
+              requestId: ctx.requestId,
+            });
+          }
+        }
+      } catch (error) {
+        if (error instanceof UnauthorizedError) {
+          return errorEnvelope('UNAUTHORIZED', 'unauthorized', {
+            requestId: ctx.requestId,
+          });
+        }
+        // Segredo indisponível (store fora do ar) não vira autorização: o gate
+        // falha fechado com 503, igual ao modelo de check-lead-sla.
+        ctx.log('error', 'authorization_failed', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return errorEnvelope('INTERNAL_ERROR', 'authorization_unavailable', {
+          status: 503,
+          requestId: ctx.requestId,
+        });
+      }
 
       // Get stagnant threshold from notification preferences (default 14 days)
       const { data: prefs } = await supabase
@@ -172,6 +197,9 @@ Deno.serve(
           (Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)
         );
 
+        // Dona da tarefa = vendedor do deal, nunca quem chamou. É a mesma regra
+        // dos dois caminhos, então o cron (sem humano) cria exatamente as tarefas
+        // que o gestor criaria pela tela — nenhum dado novo depende do chamador.
         return {
           title: `Follow-up: ${deal.client_name}`,
           description: `Deal estagnado há ${daysSinceUpdate} dias. Produto: ${deal.product_name}. Valor: R$ ${Number(deal.amount).toLocaleString('pt-BR')}. Status atual: ${deal.status}`,
@@ -208,9 +236,8 @@ Deno.serve(
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('Error in create-stagnant-tasks function:', error);
-      return new Response(JSON.stringify({ error: errorMessage }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      return errorEnvelope('INTERNAL_ERROR', errorMessage, {
+        requestId: ctx.requestId,
       });
     }
   })
