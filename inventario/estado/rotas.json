@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1055,
+    "hooks_distintos": 1056,
     "problemas": 0
   },
   "urls": [
@@ -1256,6 +1256,10 @@
           "arquivo": "src/hooks/admin/usePlatformDiagnostics.ts"
         },
         {
+          "nome": "useCspViolations",
+          "arquivo": "src/hooks/admin/usePlatformDiagnostics.ts"
+        },
+        {
           "nome": "usePlatformSLO",
           "arquivo": "src/hooks/admin/usePlatformSLO.ts"
         },
@@ -1276,6 +1280,7 @@
       "edges": [],
       "rpcs": [
         "admin_top_queries",
+        "fn_admin_csp_violations",
         "fn_admin_platform_slo",
         "fn_admin_security_definer_exposure",
         "fn_admin_wal_health",
@@ -2265,7 +2270,7 @@
       "componente": "AdminSupressaoEmails",
       "arquivo": "src/pages/AdminSupressaoEmails.tsx",
       "protegida": true,
-      "acesso": "admin_ou_gestor",
+      "acesso": "admin",
       "redireciona": null,
       "menu": [
         {
@@ -3989,7 +3994,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useActivities",
@@ -8655,6 +8660,7 @@
         "blocked_ips",
         "buying_committee",
         "call_insights",
+        "call_sentiment_timeline",
         "committee_coverage_history",
         "deal_chat_history",
         "deal_committee_coverage",
@@ -10882,7 +10888,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -14856,7 +14862,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 85,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15793,7 +15799,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 67,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useAudio",
@@ -15996,7 +16002,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16710,6 +16716,7 @@
         "activities",
         "blocked_ips",
         "call_insights",
+        "call_sentiment_timeline",
         "deal_chat_history",
         "deal_outcomes",
         "deal_stage_history",
@@ -18909,6 +18916,12 @@
       "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
       "urls": [
         "/admin/saude-operacional"
+      ]
+    },
+    "useCspViolations": {
+      "arquivo": "src/hooks/admin/usePlatformDiagnostics.ts",
+      "urls": [
+        "/admin/platform-slo"
       ]
     },
     "useCurrentStreak": {

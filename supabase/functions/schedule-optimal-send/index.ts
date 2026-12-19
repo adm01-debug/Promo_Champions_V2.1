@@ -2,6 +2,7 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { decidirDonoDoAgendamento } from "./owner-guard.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -66,13 +67,47 @@ Deno.serve(withRequestId("schedule-optimal-send", async (req, _ctx) => {
       }
     }
 
-    // Verificar que a venda pertence ao chamador antes de enfileirar o envio
-    const { data: saleOwner } = await callerCtx.client.from("sales").select("id").eq("id", sale_id).maybeSingle();
-    if (!saleOwner) {
+    // Verificar quem é o DONO da venda antes de enfileirar o envio. A leitura usa
+    // o service client de propósito: com o client do usuário, um simples
+    // `select id from sales` devolvia linha para gestor, closer e SDR designados
+    // (policies de `sales`), ou seja, provava visibilidade e não propriedade.
+    // Ver owner-guard.ts.
+    const { data: venda } = await admin
+      .from("sales")
+      .select("id, salesperson_id")
+      .eq("id", sale_id)
+      .maybeSingle();
+
+    let donoAuthId: string | null = null;
+    if (venda?.salesperson_id) {
+      const { data: dono } = await admin
+        .from("salespeople")
+        .select("auth_user_id")
+        .eq("id", venda.salesperson_id)
+        .maybeSingle();
+      donoAuthId = dono?.auth_user_id ?? null;
+    }
+
+    // Papel do chamador lido em user_roles (mesma leitura das outras functions
+    // privilegiadas), e não via RLS, que é justamente o que confundia as duas
+    // coisas aqui.
+    const { data: papeis } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .in("role", ["admin", "manager"])
+      .limit(1);
+
+    const decisao = decidirDonoDoAgendamento({
+      chamadorAuthId: userId,
+      ehGestor: Array.isArray(papeis) && papeis.length > 0,
+      venda: { existe: Boolean(venda), donoAuthId },
+    });
+    if (!decisao.permitido) {
       return new Response(JSON.stringify({ error: "not_found_or_unauthorized" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     const { data: inserted, error } = await admin.from("scheduled_sends").insert({
-      owner_id: userId,
+      owner_id: decisao.ownerId,
       sale_id, channel, payload,
       scheduled_for: scheduledFor.toISOString(),
       optimization_source: source,
