@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-17. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-19. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -14304,6 +14304,14 @@ DECLARE
   v_data date;
   v_uf text;
 BEGIN
+  -- Guarda de papel: a função é DEFINER e por isso não é filtrada pela policy
+  -- `calendario_feriado_write`. service_role (jobs do Departamento Pessoal) entra sem
+  -- usuário no JWT e continua autorizado.
+  IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN
+    RAISE EXCEPTION 'FORBIDDEN: importar feriado exige papel admin ou gestor'
+      USING ERRCODE = '42501';
+  END IF;
+
   FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(_feriados, '[]'::jsonb)) LOOP
     v_data := NULLIF(v_item->>'data', '')::date;
     v_uf := NULLIF(upper(v_item->>'uf'), '');
@@ -29052,7 +29060,7 @@ CREATE TRIGGER trg_auto_enroll_quote_cadence AFTER INSERT OR UPDATE OF status ON
 CREATE TRIGGER trg_auto_forecast_category BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_set_forecast_category();
 CREATE TRIGGER trg_auto_link_sale_to_account BEFORE INSERT OR UPDATE OF client_name ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_link_sale_to_account();
 CREATE TRIGGER trg_auto_map_inbound_seller AFTER INSERT OR UPDATE OF seller_email, raw_payload ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_auto_map_inbound_seller();
-CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION public.auto_pause_cadence_on_response();
+CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION private.auto_pause_cadence_on_response();
 CREATE TRIGGER trg_auto_task_queue_settings_updated_at BEFORE UPDATE ON public.auto_task_queue_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_automation_workflows_updated_at BEFORE UPDATE ON public.automation_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_award_sale_xp AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION trg_award_sale_xp();
@@ -33073,7 +33081,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4646)
+-- 14. COMENTARIOS (4649)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -37673,6 +37681,7 @@ COMMENT ON FUNCTION public.bump_row_version() IS 'Incrementa a coluna version a 
 COMMENT ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) IS 'Motivo para o motor não enviar o próximo toque de uma inscrição (status da cadência, ganhou, perdeu, descadastrou). NULL = pode enviar. A decisão de parar é do dono da cadência, campo a campo (stop_on_*).';
 COMMENT ON FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text) IS 'Encerra a inscrição com o motivo do desfecho (ganhou, perdeu, descadastrou, pediu_para_parar) e descarta os toques pendentes. Idempotente: só age em inscrição ativa.';
 COMMENT ON FUNCTION public.calculate_deal_risk_score(p_sale_id uuid) IS 'Wrapper público de private.calculate_deal_risk_score: valida que o chamador é dono/closer da venda ou admin/manager e devolve {score, level, signals, positive_indicators, updated_at}.';
+COMMENT ON FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text) IS 'Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.';
 COMMENT ON FUNCTION public.capture_salesperson_telemetry() IS 'Captura a telemetria diária (ligações, e-mails, reuniões, WhatsApp das últimas 24h) por vendedor. Idempotente no dia.';
 COMMENT ON FUNCTION public.check_report_embed_rate(_token_id uuid) IS 'Consome uma vaga da janela do token de embed e registra o acesso na mesma transação. Estado em tabela (não em memória do isolate): o limite vale para todas as instâncias da edge. Etapa 031.';
 COMMENT ON FUNCTION public.check_webhook_rate_limit(_subscription_id uuid) IS 'Consome uma vaga da janela da assinatura e registra o disparo na mesma chamada, sob FOR UPDATE da assinatura: contar e reservar sao atomicos. false = estourou o limite, o disparo deve ser abortado.';
