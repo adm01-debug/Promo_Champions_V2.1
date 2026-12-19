@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "4600cb2c12f81816ec494fb237f81bb5d6a49912",
+  "sha": "d384ce43d7fabb8cd0a0ebb9035021650b801159",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-18 14:02 UTC",
-  "files_total": 4825,
+  "generated_at": "2026-12-19 22:10 UTC",
+  "files_total": 4826,
   "code_files": 4397,
   "code_lines": 624250
  },
@@ -373120,10 +373120,19 @@
   }
  },
  "git": {
-  "sha": "4600cb2c12f81816ec494fb237f81bb5d6a49912",
+  "sha": "d384ce43d7fabb8cd0a0ebb9035021650b801159",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d384ce4",
+    "date": "2026-12-19",
+    "author": "adm01-debug",
+    "subject": "docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)",
+    "files": [
+     "docs/decisions/ADR-018-tres-funcoes-de-ltv-de-cliente-sem-trigger.md"
+    ]
+   },
    {
     "sha": "4600cb2",
     "date": "2026-12-18",
@@ -373476,23 +373485,16 @@
      "src/components/auth/reducedMotionAuth.test.tsx",
      "src/hooks/useReducedMotion.ts"
     ]
-   },
-   {
-    "sha": "1797ed3",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "refactor(ui): extrai 3 blocos para baixar a complexidade dos componentes (#1597)",
-    "files": [
-     "src/components/gamification/StreakWidget.tsx",
-     "src/components/portfolio/PortfolioTableRow.tsx",
-     "src/components/sdr/SDRStatCard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
     10
+   ],
+   [
+    "docs/decisions/ADR-018-tres-funcoes-de-ltv-de-cliente-sem-trigger.md",
+    1
    ],
    [
     "src/components/vendedor/ClientContactAlertsWidget.test.tsx",
@@ -373564,10 +373566,6 @@
    ],
    [
     "src/hooks/tasks/createStagnantTasksCronAuth.guard.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/create-stagnant-tasks/index.ts",
     1
    ]
   ]

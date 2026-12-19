@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)",
    "feat(crm): botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 (#1685)",
    "feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)",
    "fix(hooks): tendência de sentimento win/loss lê as duas fontes de sentimento (#1623)",
-   "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)",
-   "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)"
+   "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

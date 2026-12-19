@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4600cb2c12f81816ec494fb237f81bb5d6a49912",
+  "commit": "d384ce43d7fabb8cd0a0ebb9035021650b801159",
   "branch": "main",
-  "data_commit": "2026-12-18T11:01:29-03:00",
+  "data_commit": "2026-12-19T21:36:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d384ce4",
+    "data": "2026-12-19",
+    "assunto": "docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)"
+   },
    {
     "sha": "4600cb2",
     "data": "2026-12-18",
@@ -126,26 +131,21 @@
     "sha": "ddfe173",
     "data": "2026-12-18",
     "assunto": "fix: funil deixa de mostrar \"Velocidade: 0%\" e de pintar toda etapa como fria (#1601)"
-   },
-   {
-    "sha": "da1fda3",
-    "data": "2026-12-18",
-    "assunto": "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)"
    }
   ],
-  "arquivos_mudados_7d": 779,
+  "arquivos_mudados_7d": 728,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 124
    },
    {
-    "pasta": "src/components/admin",
+    "pasta": "src/components/race",
     "mudancas": 118
    },
    {
-    "pasta": "src/components/race",
-    "mudancas": 118
+    "pasta": "src/components/admin",
+    "mudancas": 117
    },
    {
     "pasta": "src/components/analytics",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4820,
+  "arquivos_total": 4821,
   "arquivos_codigo": 3431,
   "linhas_codigo": 560925,
   "rotas": 187,
@@ -331,7 +331,7 @@
   "testes": 684,
   "workflows": 32,
   "scripts": 88,
-  "docs_md": 287
+  "docs_md": 288
  },
  "por_pasta": {
   "commitlint.config.js": {
