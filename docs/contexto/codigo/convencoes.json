@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: ligação feita pelo Hello entra no histórico do cliente (#1687)",
    "docs: registra que a aposta de performance fica sem trigger de propósito (#1669)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)",
    "fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)",
-   "fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)",
-   "docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)"
+   "fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "181427139f5f9321920632481dcde2ed85460225",
+  "commit": "fa16b44d19ea05a3f376882998439cedb26f482a",
   "branch": "main",
-  "data_commit": "2026-12-20T12:28:31Z",
+  "data_commit": "2026-12-20T12:10:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "fa16b44",
+    "data": "2026-12-20",
+    "assunto": "feat: ligação feita pelo Hello entra no histórico do cliente (#1687)"
+   },
    {
     "sha": "1814271",
     "data": "2026-12-20",
@@ -126,14 +131,9 @@
     "sha": "725502f",
     "data": "2026-12-18",
     "assunto": "fix(hooks): conta como não lido só o alerta do próprio destinatário em Momentos Críticos (#1617)"
-   },
-   {
-    "sha": "bc76e4e",
-    "data": "2026-12-18",
-    "assunto": "fix(services): sequence-runner respeita a regra de follow-up do vendedor (#1618)"
    }
   ],
-  "arquivos_mudados_7d": 723,
+  "arquivos_mudados_7d": 726,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 43
+    "mudancas": 42
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4824,
+  "arquivos_total": 4827,
   "arquivos_codigo": 3431,
   "linhas_codigo": 560932,
   "rotas": 187,
@@ -326,10 +326,10 @@
   "hooks": 583,
   "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 924,
+  "migrations": 925,
   "cron_jobs": 71,
-  "testes": 685,
-  "workflows": 32,
+  "testes": 686,
+  "workflows": 33,
   "scripts": 88,
   "docs_md": 289
  },

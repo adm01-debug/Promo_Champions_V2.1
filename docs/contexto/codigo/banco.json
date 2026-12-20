@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 924,
+ "migrations": 925,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -395,6 +395,7 @@
   "enrich_lead_data",
   "enroll_quote_in_cadence",
   "ensure_single_default_filter",
+  "evento_inbox_ligacao_hello",
   "eventos_finalizar",
   "eventos_publicar",
   "eventos_receber",
@@ -1532,6 +1533,13 @@
    "evento": "update",
    "tabela": "enriched_company_intelligence",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_evento_inbox_ligacao_hello",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "evento_inbox",
+   "funcao": "evento_inbox_ligacao_hello"
   },
   {
    "nome": "trg_exp_opps_uat",
@@ -12527,6 +12535,11 @@
    ],
    "indices": [
     {
+     "nome": "client_interactions_hello_call_uidx",
+     "colunas": "(metadata->>'hello_call_session_id'",
+     "unico": true
+    },
+    {
      "nome": "idx_client_interactions_client_id",
      "colunas": "client_id",
      "unico": false
@@ -23090,7 +23103,9 @@
    "criada_em": "20270101000000_promo_eventos_receptor.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_evento_inbox_ligacao_hello"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },

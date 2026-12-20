@@ -4,11 +4,11 @@
  "stack": {
   "linguagens": [
    "TypeScript (3333)",
-   "SQL (968)",
+   "SQL (970)",
    "Markdown (289)",
    "JavaScript (94)",
    "JSON (39)",
-   "YAML (34)",
+   "YAML (35)",
    "Shell (7)",
    "Python (6)"
   ],
@@ -952,6 +952,28 @@
    "actions": []
   },
   {
+   "arquivo": ".github/workflows/provisionar-secret-eventos-inbox.yml",
+   "nome": "Provisionar secret do recebedor eventos-inbox",
+   "gatilhos": [
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [],
+   "jobs": [
+    "provisionar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "PROMO_EVENTOS_WEBHOOK_SECRETS",
+    "SUPABASE_ACCESS_TOKEN"
+   ],
+   "actions": []
+  },
+  {
    "arquivo": ".github/workflows/provisionar-secret-finance-credito.yml",
    "nome": "Provisionar secrets da integracao de credito (Finance)",
    "gatilhos": [
@@ -1794,6 +1816,7 @@
    "GITHUB_TOKEN",
    "N8N_ALERT_WEBHOOK_SECRET",
    "N8N_ALERT_WEBHOOK_URL",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "PROMO_SUPPLY_WEBHOOK_SECRET",
    "RESEND_API_KEY",
    "SLACK_CI_WEBHOOK_URL",

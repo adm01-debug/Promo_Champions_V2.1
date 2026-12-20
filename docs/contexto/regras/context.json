@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "181427139f5f9321920632481dcde2ed85460225",
+  "sha": "fa16b44d19ea05a3f376882998439cedb26f482a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-20 13:11 UTC",
-  "files_total": 4829,
-  "code_files": 4399,
-  "code_lines": 624455
+  "generated_at": "2026-12-20 15:11 UTC",
+  "files_total": 4832,
+  "code_files": 4401,
+  "code_lines": 624641
  },
  "version": "1.3.2",
- "facts_hash": "1e8c98e79f6835c7",
+ "facts_hash": "acc602db254f4b81",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -381,6 +381,13 @@
     ]
    },
    {
+    "file": ".github/workflows/provisionar-secret-eventos-inbox.yml",
+    "name": "Provisionar secret do recebedor eventos-inbox",
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
     "file": ".github/workflows/provisionar-secret-finance-credito.yml",
     "name": "Provisionar secrets da integracao de credito (Finance)",
     "triggers": [
@@ -449,7 +456,7 @@
   "languages": {
    ".tsx": 1750,
    ".ts": 1582,
-   ".sql": 968,
+   ".sql": 970,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -49273,6 +49280,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_evento_inbox_ligacao_hello",
+    "when": "BEFORE INSERT",
+    "table": "evento_inbox",
+    "function": "evento_inbox_ligacao_hello",
+    "condition": "(new.tipo = 'ligacao.registrada'::text)",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_enforce_status_transition",
     "when": "BEFORE UPDATE OF STATUS",
     "table": "commissions",
@@ -58892,6 +58908,21 @@
      "outbox_entregas"
     ]
    },
+   "evento_inbox_ligacao_hello": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare v_ref text := new.ids->>'origem_registro_id'; v_sessao text := new.ids->>'hello_call_session_id'; v_cliente uuid; v_status text := new.dados->>'status'; v_seg int := greatest(coalesce((new.dados->>'duracao_segundos')::int, 0), 0); v_agente text := nullif(btrim(coalesce(new.dados->>'agente', '')), ''); v_quando timestamptz; v_texto text; begin if new.tipo <> 'ligacao.registrada' or coalesce(new.dados->>'origem_sistema', '') <> 'champions' or v_sessao is null or v_ref is null or v_ref !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return new; end if; begin select c.id into v_cliente from public.clients c where c.id = v_ref::uuid; if v_cliente is null then ret …",
+    "raises": [],
+    "tables": [
+     "client_interactions",
+     "clients",
+     "v_cliente"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -66526,6 +66557,14 @@
     "src": "supabase/migrations/20270101000000_promo_eventos_receptor.sql"
    },
    {
+    "name": "client_interactions_hello_call_uidx",
+    "table": "client_interactions",
+    "columns": "(metadata->>'hello_call_session_id'",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql"
+   },
+   {
     "name": "approval_requests_quote_idx",
     "table": "approval_requests",
     "columns": "quote_id, status",
@@ -73630,6 +73669,14 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "client_interactions_hello_call_uidx",
+    "table": "client_interactions",
+    "columns": "((metadata ->> 'hello_call_session_id'::text",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "coaching_opportunities_unique_per_day",
     "table": "coaching_opportunities",
     "columns": "salesperson_id, metric_key, (((detected_at AT TIME ZONE 'UTC'::text",
@@ -75417,6 +75464,7 @@
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
    "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
    "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
+   "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -75443,6 +75491,7 @@
    "supabase/tests/hardening_catalogo_assertions.sql",
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
+   "supabase/tests/ligacao_hello_historico_assertions.sql",
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
    "supabase/tests/quorum_aprovacao_assertions.sql",
@@ -87763,6 +87812,14 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_inbox_ligacao_hello",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql"
    },
    {
     "kind": "grant",
@@ -102600,6 +102657,14 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "comercial_politica_escolher_regra",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -127120,8 +127185,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 924,
-   "lines": 86415,
+   "files": 925,
+   "lines": 86520,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127221,8 +127286,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 41,
-   "lines": 5174,
+   "files": 42,
+   "lines": 5255,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -127253,6 +127318,7 @@
     "supabase/tests/hardening_catalogo_assertions.sql",
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
+    "supabase/tests/ligacao_hello_historico_assertions.sql",
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
     "supabase/tests/quorum_aprovacao_assertions.sql",
@@ -225172,6 +225238,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_evento_inbox_ligacao_hello",
+    "when": "BEFORE INSERT",
+    "table": "evento_inbox",
+    "function": "evento_inbox_ligacao_hello",
+    "condition": "(new.tipo = 'ligacao.registrada'::text)",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_enforce_status_transition",
     "when": "BEFORE UPDATE OF STATUS",
     "table": "commissions",
@@ -234789,6 +234864,21 @@
     ],
     "tables": [
      "outbox_entregas"
+    ]
+   },
+   "evento_inbox_ligacao_hello": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare v_ref text := new.ids->>'origem_registro_id'; v_sessao text := new.ids->>'hello_call_session_id'; v_cliente uuid; v_status text := new.dados->>'status'; v_seg int := greatest(coalesce((new.dados->>'duracao_segundos')::int, 0), 0); v_agente text := nullif(btrim(coalesce(new.dados->>'agente', '')), ''); v_quando timestamptz; v_texto text; begin if new.tipo <> 'ligacao.registrada' or coalesce(new.dados->>'origem_sistema', '') <> 'champions' or v_sessao is null or v_ref is null or v_ref !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return new; end if; begin select c.id into v_cliente from public.clients c where c.id = v_ref::uuid; if v_cliente is null then ret …",
+    "raises": [],
+    "tables": [
+     "client_interactions",
+     "clients",
+     "v_cliente"
     ]
    },
    "bi_vendas_ganhas_por_cliente": {
@@ -261613,6 +261703,14 @@
     "src": "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_inbox_ligacao_hello",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -276448,6 +276546,14 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "comercial_politica_escolher_regra",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -370781,6 +370887,10 @@
    "path": "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "lines": 46
   },
+  "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql": {
+   "path": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
+   "lines": 105
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -370917,6 +371027,11 @@
   "supabase/tests/jsonb_pii_varredura_assertions.sql": {
    "path": "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "lines": 103,
+   "is_test": true
+  },
+  "supabase/tests/ligacao_hello_historico_assertions.sql": {
+   "path": "supabase/tests/ligacao_hello_historico_assertions.sql",
+   "lines": 81,
    "is_test": true
   },
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql": {
@@ -373164,10 +373279,22 @@
   }
  },
  "git": {
-  "sha": "181427139f5f9321920632481dcde2ed85460225",
+  "sha": "fa16b44d19ea05a3f376882998439cedb26f482a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "fa16b44",
+    "date": "2026-12-20",
+    "author": "adm01-debug",
+    "subject": "feat: ligação feita pelo Hello entra no histórico do cliente (#1687)",
+    "files": [
+     ".github/workflows/provisionar-secret-eventos-inbox.yml",
+     "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
+     "supabase/schema.sql",
+     "supabase/tests/ligacao_hello_historico_assertions.sql"
+    ]
+   },
    {
     "sha": "1814271",
     "date": "2026-12-20",
@@ -373482,27 +373609,28 @@
      "src/hooks/dashboard/velocidadeDoFunil.test.ts",
      "src/hooks/dashboard/velocidadeDoFunil.ts"
     ]
-   },
-   {
-    "sha": "da1fda3",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(bitrix24): traz para a aba as ações que só existiam na página órfã (#1596)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/admin/connections/Bitrix24Tab.test.tsx",
-     "src/components/admin/connections/Bitrix24Tab.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    10
+    9
    ],
    [
     "supabase/schema.sql",
-    2
+    3
+   ],
+   [
+    ".github/workflows/provisionar-secret-eventos-inbox.yml",
+    1
+   ],
+   [
+    "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
+    1
+   ],
+   [
+    "supabase/tests/ligacao_hello_historico_assertions.sql",
+    1
    ],
    [
     "docs/decisions/ADR-019-process-performance-bet-event-sem-trigger.md",
@@ -373562,18 +373690,6 @@
    ],
    [
     "src/hooks/useLeadScoring.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useLeadScoring.ts",
-    1
-   ],
-   [
-    "docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md",
-    1
-   ],
-   [
-    "supabase/functions/_shared/promo-tarefas/api.ts",
     1
    ]
   ]
