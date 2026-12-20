@@ -56,7 +56,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_evento_inbox_ligacao_hello | BEFORE | INSERT | ROW | enabled | public.evento_inbox_ligacao_hello |
 
 
 ## Grants

@@ -40,6 +40,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| client_interactions_hello_call_uidx | btree |  | sim | sim | `(metadata ? 'hello_call_session_id'::text)` | `CREATE UNIQUE INDEX client_interactions_hello_call_uidx ON public.client_interactions USING btree (((metadata ->> 'hello_call_session_id'::text))) WHERE (metadata ? 'hello_call_session_id'::text)` |
 | client_interactions_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX client_interactions_pkey ON public.client_interactions USING btree (id)` |
 | idx_client_interactions_client_id | btree | client_id | não | sim |  | `CREATE INDEX idx_client_interactions_client_id ON public.client_interactions USING btree (client_id)` |
 | idx_client_interactions_user_id | btree | user_id | não | sim |  | `CREATE INDEX idx_client_interactions_user_id ON public.client_interactions USING btree (user_id)` |

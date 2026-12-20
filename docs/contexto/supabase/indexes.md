@@ -254,6 +254,7 @@ Uso e tamanho em `stats.md`.
 | public.client_churn_alerts_state | client_churn_alerts_state_salesperson_id_client_name_key | btree | salesperson_id, client_name | sim | sim |  |
 | public.client_churn_alerts_state | idx_churn_alerts_state_salesperson | btree | salesperson_id | não | sim |  |
 | public.client_churn_alerts_state | idx_client_churn_alerts_state_last_task_id_fk | btree | last_task_id | não | sim |  |
+| public.client_interactions | client_interactions_hello_call_uidx | btree |  | sim | sim | `(metadata ? 'hello_call_session_id'::text)` |
 | public.client_interactions | client_interactions_pkey | btree | id | sim | sim |  |
 | public.client_interactions | idx_client_interactions_client_id | btree | client_id | não | sim |  |
 | public.client_interactions | idx_client_interactions_user_id | btree | user_id | não | sim |  |

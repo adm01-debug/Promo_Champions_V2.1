@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-20 15:14 UTC
+
+- **functions** adicionado (1): `public.evento_inbox_ligacao_hello()`
+- **indexes** adicionado (1): `public.client_interactions_hello_call_uidx`
+- **migrations** adicionado (1): `20270216000000_ligacao_hello_no_historico_do_cliente`
+- **triggers** adicionado (1): `public.evento_inbox.trg_evento_inbox_ligacao_hello`
+
 ## 2026-12-19 23:09 UTC
 
 - **functions** alterado (2): `private.auto_pause_cadence_on_response()`, `public.auto_pause_cadence_on_response()`

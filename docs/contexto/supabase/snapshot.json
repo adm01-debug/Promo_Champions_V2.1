@@ -96933,6 +96933,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.evento_inbox.trg_evento_inbox_ligacao_hello"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2f34a9fef504beea",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "evento_inbox_ligacao_hello",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_evento_id uuid, p_destino text, p_ok boolean, p_erro text",
         "callers": {
           "code": [
@@ -120082,6 +120119,18 @@
         "predicate": null,
         "schema": "public",
         "table": "client_churn_alerts_state"
+      },
+      {
+        "columns": [],
+        "definition": "CREATE UNIQUE INDEX client_interactions_hello_call_uidx ON public.client_interactions USING btree (((metadata ->> 'hello_call_session_id'::text))) WHERE (metadata ? 'hello_call_session_id'::text)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "client_interactions_hello_call_uidx",
+        "predicate": "(metadata ? 'hello_call_session_id'::text)",
+        "schema": "public",
+        "table": "client_interactions"
       },
       {
         "columns": [
@@ -148310,6 +148359,12 @@
         "statements": 6,
         "statements_sha": "ce32c1cda83bb036",
         "version": "20270215000000"
+      },
+      {
+        "name": "ligacao_hello_no_historico_do_cliente",
+        "statements": 5,
+        "statements_sha": "ba7b929daedd4b87",
+        "version": "20270216000000"
       }
     ],
     "policies": [
@@ -169988,6 +170043,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "enriched_company_intelligence",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_evento_inbox_ligacao_hello BEFORE INSERT ON evento_inbox FOR EACH ROW WHEN (new.tipo = 'ligacao.registrada'::text) EXECUTE FUNCTION evento_inbox_ligacao_hello()",
+        "events": "INSERT",
+        "function": "public.evento_inbox_ligacao_hello",
+        "level": "ROW",
+        "name": "trg_evento_inbox_ligacao_hello",
+        "schema": "public",
+        "status": "enabled",
+        "table": "evento_inbox",
         "timing": "BEFORE"
       },
       {

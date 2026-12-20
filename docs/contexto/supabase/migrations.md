@@ -928,3 +928,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270118000000 | [restaura_grant_lockout_para_anon](migrations/20270118000000_restaura_grant_lockout_para_anon.sql) | 2 |
 | 20270119000000 | [calendario_feriado_importar_so_admin_gestor](migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql) | 6 |
 | 20270215000000 | [religa_pausa_de_cadencia_por_resposta](migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql) | 6 |
+| 20270216000000 | [ligacao_hello_no_historico_do_cliente](migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql) | 5 |
