@@ -3994,7 +3994,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useActivities",
@@ -8660,6 +8660,7 @@
         "blocked_ips",
         "buying_committee",
         "call_insights",
+        "call_sentiment_timeline",
         "committee_coverage_history",
         "deal_chat_history",
         "deal_committee_coverage",
@@ -10217,17 +10218,60 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 4,
-      "hooks": [],
+      "arquivos_lidos": 13,
+      "hooks": [
+        {
+          "nome": "useAccounts",
+          "arquivo": "src/hooks/abm/useAccounts.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
+          "nome": "useEventosDeUso",
+          "arquivo": "src/hooks/customer-success/useProductUsage.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        }
+      ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate"
+      ],
+      "rpcs": [
+        "calculate_account_score",
+        "get_current_salesperson_id",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt"
+      ],
       "tabelas": [
+        "account_contacts",
+        "account_plans",
+        "accounts",
+        "blocked_ips",
         "client_renewals",
         "clients",
         "cs_tickets",
-        "product_usage",
-        "sales"
+        "ip_whitelist",
+        "login_attempts",
+        "product_usage_events",
+        "rate_limit_logs",
+        "sales",
+        "salespeople",
+        "teams"
       ],
       "imports_quebrados": []
     },
@@ -10887,7 +10931,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -14857,7 +14901,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 85,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15794,7 +15838,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 67,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useAudio",
@@ -15997,7 +16041,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 58,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16711,6 +16755,7 @@
         "activities",
         "blocked_ips",
         "call_insights",
+        "call_sentiment_timeline",
         "deal_chat_history",
         "deal_outcomes",
         "deal_stage_history",
@@ -16957,6 +17002,7 @@
       "arquivo": "src/hooks/abm/useAccounts.ts",
       "urls": [
         "/abm",
+        "/health-score",
         "/onboarding-tracking"
       ]
     },
@@ -17423,6 +17469,7 @@
         "/follow-up",
         "/gamificacao/badges",
         "/gatilhos-inatividade",
+        "/health-score",
         "/kanban-clientes",
         "/lead-routing",
         "/metas",
@@ -18028,6 +18075,7 @@
         "/follow-up",
         "/gamificacao/badges",
         "/gatilhos-inatividade",
+        "/health-score",
         "/kanban-clientes",
         "/lead-routing",
         "/metas",
@@ -19707,7 +19755,8 @@
     "useEventosDeUso": {
       "arquivo": "src/hooks/customer-success/useProductUsage.ts",
       "urls": [
-        "/customer-success-360"
+        "/customer-success-360",
+        "/health-score"
       ]
     },
     "useEvolutionCurves": {
@@ -20181,6 +20230,7 @@
         "/follow-up",
         "/gamificacao/badges",
         "/gatilhos-inatividade",
+        "/health-score",
         "/kanban-clientes",
         "/lead-routing",
         "/metas",
@@ -23206,6 +23256,7 @@
         "/fornecedores",
         "/gamificacao/badges",
         "/gatilhos-inatividade",
+        "/health-score",
         "/kanban-clientes",
         "/lead-routing",
         "/metas",

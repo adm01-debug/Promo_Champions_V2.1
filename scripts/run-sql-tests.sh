@@ -204,6 +204,13 @@ remote_checks() {
   echo "[sql-tests] remote — auto_enroll_log_assertions.sql (auto-enroll registra quando não há regra)"
   remote_suite_psql auto_enroll_log_assertions.sql --single-transaction || rc=1
 
+  # A pausa de cadencia por resposta tem de respeitar cadences.stop_on_reply: o
+  # gatilho vivo apontava para a copia private, que pausa sempre. A suite roda
+  # em transacao propria (BEGIN/ROLLBACK) e declara `-- pre-migration:`, entao
+  # pula com aviso ate a 20270121000000 estar em producao.
+  echo "[sql-tests] remote — auto_pause_cadence_on_response_assertions.sql (resposta so pausa cadencia com stop_on_reply)"
+  remote_suite_psql auto_pause_cadence_on_response_assertions.sql || rc=1
+
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
 

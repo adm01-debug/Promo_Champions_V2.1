@@ -1,3 +1,4 @@
+// RESERVADO, NAO APAGUE: metade "tarefas" do kit, sem consumidor de proposito (a edge `tarefas-api` nao existe). Ver docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md.
 /**
  * tarefas-api — leitura e mudança das tarefas por outro sistema (ex.: "Minhas
  * tarefas" do Zapp, anexo de tarefas §2.4), sempre por POST assinado:
