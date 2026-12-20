@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-19. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-20. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -29129,7 +29129,7 @@ CREATE TRIGGER trg_auto_enroll_quote_cadence AFTER INSERT OR UPDATE OF status ON
 CREATE TRIGGER trg_auto_forecast_category BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_set_forecast_category();
 CREATE TRIGGER trg_auto_link_sale_to_account BEFORE INSERT OR UPDATE OF client_name ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_link_sale_to_account();
 CREATE TRIGGER trg_auto_map_inbound_seller AFTER INSERT OR UPDATE OF seller_email, raw_payload ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_auto_map_inbound_seller();
-CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION private.auto_pause_cadence_on_response();
+CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION auto_pause_cadence_on_response();
 CREATE TRIGGER trg_auto_task_queue_settings_updated_at BEFORE UPDATE ON public.auto_task_queue_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_automation_workflows_updated_at BEFORE UPDATE ON public.automation_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_award_sale_xp AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION trg_award_sale_xp();
@@ -29172,12 +29172,12 @@ CREATE TRIGGER trg_email_bulk_drafts_recovery BEFORE UPDATE ON public.email_bulk
 CREATE TRIGGER trg_email_bulk_drafts_updated BEFORE UPDATE ON public.email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_email_bulk_jobs_updated BEFORE UPDATE ON public.email_bulk_jobs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_email_tracking_to_cadence_intent AFTER INSERT ON public.email_tracking_events FOR EACH ROW EXECUTE FUNCTION trg_process_email_tracking_event();
-CREATE TRIGGER trg_evento_inbox_ligacao_hello BEFORE INSERT ON public.evento_inbox FOR EACH ROW WHEN ((new.tipo = 'ligacao.registrada'::text)) EXECUTE FUNCTION evento_inbox_ligacao_hello();
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.commissions FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 CREATE TRIGGER trg_enqueue_v4_callback AFTER UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION enqueue_v4_callback();
 CREATE TRIGGER trg_estorno_comissao_no_cancelamento AFTER UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_estorno_comissao_no_cancelamento();
 CREATE TRIGGER trg_estorno_comissao_no_cancelamento AFTER UPDATE OF status, deal_status ON public.sales FOR EACH ROW EXECUTE FUNCTION tg_estorno_comissao_no_cancelamento();
+CREATE TRIGGER trg_evento_inbox_ligacao_hello BEFORE INSERT ON public.evento_inbox FOR EACH ROW WHEN ((new.tipo = 'ligacao.registrada'::text)) EXECUTE FUNCTION evento_inbox_ligacao_hello();
 CREATE TRIGGER trg_exp_opps_uat BEFORE UPDATE ON public.expansion_opportunities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_exp_playbooks_uat BEFORE UPDATE ON public.expansion_playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_flag_commission_for_review AFTER UPDATE OF amount, status, deleted_at ON public.sales FOR EACH ROW EXECUTE FUNCTION private.flag_commission_for_review();
@@ -31275,7 +31275,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1844)
+-- 12. GRANTS (1845)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32589,6 +32589,7 @@ GRANT EXECUTE ON FUNCTION public.enqueue_webhook_event(p_event text, p_source_ta
 GRANT EXECUTE ON FUNCTION public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.ensure_single_default_filter() TO service_role;
+GRANT EXECUTE ON FUNCTION public.evento_inbox_ligacao_hello() TO service_role;
 GRANT EXECUTE ON FUNCTION public.eventos_finalizar(p_evento_id uuid, p_destino text, p_ok boolean, p_erro text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.eventos_receber(p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb) TO service_role;
@@ -33123,7 +33124,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (25)
+-- 13. REVOKE EXECUTE DE PUBLIC (24)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -33141,7 +33142,6 @@ REVOKE EXECUTE ON FUNCTION public.check_failed_attempts(p_email text, p_minutes 
 REVOKE EXECUTE ON FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.evento_inbox_ligacao_hello() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
