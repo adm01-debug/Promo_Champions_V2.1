@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fa16b44d19ea05a3f376882998439cedb26f482a` (2026-12-20T12:10:11-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f9a367f8629eef011bc88722fac446dcb372646` (2026-12-20T15:28:13Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -667,8 +667,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34131 nós · 96842 arestas · 1548 comunidades · grafo do commit `fa16b44d`
-- comunidades maiores: schema.sql (1452), Button (1019), Card (948), vitest (525), Parcial (501) (495), public.sales (473), public (470), Índice (395), Badge (390), date-fns (375), @tanstack/react-query (352), Parcial (325) (324)
+- 34131 nós · 96841 arestas · 1606 comunidades · grafo do commit `0f9a367f`
+- comunidades maiores: schema.sql (1533), Button (694), public (537), Card (513), vitest (505), Parcial (501) (495), public.sales (488), Skeleton (448), Badge (413), cn (398), @tanstack/react-query (332), react (327)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -676,7 +676,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (41)
 - package.json (38)
 - package-lock.json (33)
-- supabase/schema.sql (28)
+- supabase/schema.sql (29)
 - inventario/estado/rotas.json (21)
 - deno.lock (19)
 - src/integrations/supabase/types.ts (19)
@@ -870,6 +870,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-20 `0f9a367` chore(types): sincroniza types.ts com o banco oficial [auto] (#1688)
 - 2026-12-20 `fa16b44` feat: ligação feita pelo Hello entra no histórico do cliente (#1687)
 - 2026-12-20 `1814271` docs: registra que a aposta de performance fica sem trigger de propósito (#1669)
 - 2026-12-19 `dd1746a` chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)
@@ -884,7 +885,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-18 `268fe90` fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)
 - 2026-12-18 `94c6787` fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)
 - 2026-12-18 `54d3a1e` docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)
-- 2026-12-18 `82504f7` fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

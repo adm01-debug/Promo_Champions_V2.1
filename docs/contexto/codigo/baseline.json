@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fa16b44d19ea05a3f376882998439cedb26f482a",
+  "commit": "0f9a367f8629eef011bc88722fac446dcb372646",
   "branch": "main",
-  "data_commit": "2026-12-20T12:10:11-03:00",
+  "data_commit": "2026-12-20T15:28:13Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0f9a367",
+    "data": "2026-12-20",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1688)"
+   },
    {
     "sha": "fa16b44",
     "data": "2026-12-20",
@@ -126,14 +131,9 @@
     "sha": "84102e9",
     "data": "2026-12-18",
     "assunto": "fix(crm): índice semântico perdia o vendedor do cliente reatribuído (#1621)"
-   },
-   {
-    "sha": "725502f",
-    "data": "2026-12-18",
-    "assunto": "fix(hooks): conta como não lido só o alerta do próprio destinatário em Momentos Críticos (#1617)"
    }
   ],
-  "arquivos_mudados_7d": 726,
+  "arquivos_mudados_7d": 725,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -156,12 +156,12 @@
     "mudancas": 82
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 69
-   },
-   {
     "pasta": "src/hooks/win-loss",
     "mudancas": 68
+   },
+   {
+    "pasta": "src/components/competitive",
+    "mudancas": 67
    },
    {
     "pasta": "src/components/dashboard",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 263
+    "commits": 262
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 12
    }
   ]
  },

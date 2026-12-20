@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fa16b44d19ea05a3f376882998439cedb26f482a",
+  "sha": "0f9a367f8629eef011bc88722fac446dcb372646",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-20 15:11 UTC",
+  "generated_at": "2026-12-20 16:18 UTC",
   "files_total": 4832,
   "code_files": 4401,
   "code_lines": 624641
  },
  "version": "1.3.2",
- "facts_hash": "acc602db254f4b81",
+ "facts_hash": "13716ec23e030b7e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -49280,15 +49280,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_evento_inbox_ligacao_hello",
-    "when": "BEFORE INSERT",
-    "table": "evento_inbox",
-    "function": "evento_inbox_ligacao_hello",
-    "condition": "(new.tipo = 'ligacao.registrada'::text)",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_enforce_status_transition",
     "when": "BEFORE UPDATE OF STATUS",
     "table": "commissions",
@@ -49321,6 +49312,15 @@
     "table": "orders",
     "function": "tg_estorno_comissao_no_cancelamento",
     "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_evento_inbox_ligacao_hello",
+    "when": "BEFORE INSERT",
+    "table": "evento_inbox",
+    "function": "evento_inbox_ligacao_hello",
+    "condition": "(new.tipo = 'ligacao.registrada'::text)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -98280,6 +98280,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "evento_inbox_ligacao_hello",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "eventos_finalizar",
     "objkind": "function",
     "roles": "service_role",
@@ -102657,14 +102665,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "comercial_politica_escolher_regra",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -225238,15 +225238,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_evento_inbox_ligacao_hello",
-    "when": "BEFORE INSERT",
-    "table": "evento_inbox",
-    "function": "evento_inbox_ligacao_hello",
-    "condition": "(new.tipo = 'ligacao.registrada'::text)",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_enforce_status_transition",
     "when": "BEFORE UPDATE OF STATUS",
     "table": "commissions",
@@ -225279,6 +225270,15 @@
     "table": "orders",
     "function": "tg_estorno_comissao_no_cancelamento",
     "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_evento_inbox_ligacao_hello",
+    "when": "BEFORE INSERT",
+    "table": "evento_inbox",
+    "function": "evento_inbox_ligacao_hello",
+    "condition": "(new.tipo = 'ligacao.registrada'::text)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -272169,6 +272169,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "evento_inbox_ligacao_hello",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "eventos_finalizar",
     "objkind": "function",
     "roles": "service_role",
@@ -276546,14 +276554,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "comercial_politica_escolher_regra",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -373279,10 +373279,19 @@
   }
  },
  "git": {
-  "sha": "fa16b44d19ea05a3f376882998439cedb26f482a",
+  "sha": "0f9a367f8629eef011bc88722fac446dcb372646",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0f9a367",
+    "date": "2026-12-20",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1688)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "fa16b44",
     "date": "2026-12-20",
@@ -373597,28 +373606,16 @@
      "supabase/config.toml",
      "supabase/functions/eventos-despachante/index.ts"
     ]
-   },
-   {
-    "sha": "ddfe173",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix: funil deixa de mostrar \"Velocidade: 0%\" e de pintar toda etapa como fria (#1601)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/hooks/dashboard/useFunnelData.ts",
-     "src/hooks/dashboard/velocidadeDoFunil.test.ts",
-     "src/hooks/dashboard/velocidadeDoFunil.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    9
+    8
    ],
    [
     "supabase/schema.sql",
-    3
+    4
    ],
    [
     ".github/workflows/provisionar-secret-eventos-inbox.yml",

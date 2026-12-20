@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fa16b44d19` · branch `main` · 2026-12-20 15:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f9a367f86` · branch `main` · 2026-12-20 16:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -784,11 +784,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_email_bulk_drafts_updated | BEFORE UPDATE | `email_bulk_drafts` | `update_updated_at_column` |  |
 | trg_email_bulk_jobs_updated | BEFORE UPDATE | `email_bulk_jobs` | `update_updated_at_column` |  |
 | trg_email_tracking_to_cadence_intent | AFTER INSERT | `email_tracking_events` | `trg_process_email_tracking_event` |  |
-| trg_evento_inbox_ligacao_hello | BEFORE INSERT | `evento_inbox` | `evento_inbox_ligacao_hello` | `(new.tipo = 'ligacao.registrada'::text)` |
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `commissions` | `enforce_status_transition` |  |
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
 | trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
 | trg_estorno_comissao_no_cancelamento | AFTER UPDATE OF STATUS | `orders` | `tg_estorno_comissao_no_cancelamento` |  |
+| trg_evento_inbox_ligacao_hello | BEFORE INSERT | `evento_inbox` | `evento_inbox_ligacao_hello` | `(new.tipo = 'ligacao.registrada'::text)` |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
