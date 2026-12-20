@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dd1746a19434afcb778102e326b1032e362c0433",
+  "commit": "181427139f5f9321920632481dcde2ed85460225",
   "branch": "main",
-  "data_commit": "2026-12-19T22:28:04Z",
+  "data_commit": "2026-12-20T12:28:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1814271",
+    "data": "2026-12-20",
+    "assunto": "docs: registra que a aposta de performance fica sem trigger de propósito (#1669)"
+   },
    {
     "sha": "dd1746a",
     "data": "2026-12-19",
@@ -126,14 +131,9 @@
     "sha": "bc76e4e",
     "data": "2026-12-18",
     "assunto": "fix(services): sequence-runner respeita a regra de follow-up do vendedor (#1618)"
-   },
-   {
-    "sha": "52893f8",
-    "data": "2026-12-18",
-    "assunto": "fix(crm): destravar exclusao e edicao de cliente em /clientes (#1615)"
    }
   ],
-  "arquivos_mudados_7d": 731,
+  "arquivos_mudados_7d": 723,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 70
+    "mudancas": 69
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -218,11 +218,11 @@
     "mudancas": 21
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 20
+    "arquivo": "deno.lock",
+    "mudancas": 19
    },
    {
-    "arquivo": "deno.lock",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 19
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4823,
+  "arquivos_total": 4824,
   "arquivos_codigo": 3431,
   "linhas_codigo": 560932,
   "rotas": 187,
@@ -331,7 +331,7 @@
   "testes": 685,
   "workflows": 32,
   "scripts": 88,
-  "docs_md": 288
+  "docs_md": 289
  },
  "por_pasta": {
   "commitlint.config.js": {

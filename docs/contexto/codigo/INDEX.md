@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dd1746a19434afcb778102e326b1032e362c0433` (2026-12-19T22:28:04Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `181427139f5f9321920632481dcde2ed85460225` (2026-12-20T12:28:31Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3333), SQL (968), Markdown (288), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
+- linguagens: TypeScript (3333), SQL (968), Markdown (289), JavaScript (94), JSON (39), YAML (34), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4823 |
+| arquivos_total | 4824 |
 | arquivos_codigo | 3431 |
 | linhas_codigo | 560932 |
 | rotas | 187 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 685 |
 | workflows | 32 |
 | scripts | 88 |
-| docs_md | 288 |
+| docs_md | 289 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
@@ -667,8 +667,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34082 nós · 96783 arestas · 1582 comunidades · grafo do commit `dd1746a1`
-- comunidades maiores: schema.sql (1494), Card (1051), Button (968), Parcial (501) (495), public (494), public.sales (449), Badge (428), react (410), @tanstack/react-query (394), public.clients (371), getCorsHeaders (363), PageTransition (341)
+- 34092 nós · 96792 arestas · 1560 comunidades · grafo do commit `18142713`
+- comunidades maiores: schema.sql (1522), Button (904), Card (893), react (674), public (630), Parcial (501) (495), public.sales (411), Índice (395), formatBRL (386), getCorsHeaders (377), @tanstack/react-query (368), Parcial (325) (323)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -678,8 +678,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (33)
 - supabase/schema.sql (27)
 - inventario/estado/rotas.json (21)
-- src/integrations/supabase/types.ts (20)
 - deno.lock (19)
+- src/integrations/supabase/types.ts (19)
 - scripts/automation.config.json (9)
 - .github/workflows/pr-checks.yml (8)
 - scripts/run-sql-tests.sh (8)
@@ -865,10 +865,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
-- subpastas de docs/: docs/auditoria (62), docs/runbooks (21), docs/estado (19), docs/decisions (17), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (62), docs/runbooks (21), docs/estado (19), docs/decisions (18), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-20 `1814271` docs: registra que a aposta de performance fica sem trigger de propósito (#1669)
 - 2026-12-19 `dd1746a` chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)
 - 2026-12-19 `f46fc7a` fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)
 - 2026-12-19 `7dae074` fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)
@@ -883,7 +884,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-18 `54d3a1e` docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)
 - 2026-12-18 `82504f7` fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)
 - 2026-12-18 `3f9646a` feat(admin): lê as violações de CSP que o banco já coletava (#1629)
-- 2026-12-18 `4a59d37` fix(hooks): tela de push para de dizer "Ativado" sem inscrição push (#1630)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

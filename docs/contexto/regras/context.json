@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "dd1746a19434afcb778102e326b1032e362c0433",
+  "sha": "181427139f5f9321920632481dcde2ed85460225",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-19 23:10 UTC",
-  "files_total": 4828,
+  "generated_at": "2026-12-20 13:11 UTC",
+  "files_total": 4829,
   "code_files": 4399,
   "code_lines": 624455
  },
@@ -373164,10 +373164,19 @@
   }
  },
  "git": {
-  "sha": "dd1746a19434afcb778102e326b1032e362c0433",
+  "sha": "181427139f5f9321920632481dcde2ed85460225",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1814271",
+    "date": "2026-12-20",
+    "author": "adm01-debug",
+    "subject": "docs: registra que a aposta de performance fica sem trigger de propósito (#1669)",
+    "files": [
+     "docs/decisions/ADR-019-process-performance-bet-event-sem-trigger.md"
+    ]
+   },
    {
     "sha": "dd1746a",
     "date": "2026-12-19",
@@ -373484,28 +373493,20 @@
      "src/components/admin/connections/Bitrix24Tab.test.tsx",
      "src/components/admin/connections/Bitrix24Tab.tsx"
     ]
-   },
-   {
-    "sha": "74f7ed7",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix: conta a tendência de atividades no banco em vez de 1000 linhas (#1593)",
-    "files": [
-     "docs/qa/CONSULTAS-SEM-LIMITE.md",
-     "inventario/estado/rotas.json",
-     "src/hooks/sales/useSalespersonActivityReport.test.tsx",
-     "src/hooks/sales/useSalespersonActivityReport.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    11
+    10
    ],
    [
     "supabase/schema.sql",
     2
+   ],
+   [
+    "docs/decisions/ADR-019-process-performance-bet-event-sem-trigger.md",
+    1
    ],
    [
     "scripts/run-sql-tests.sh",
@@ -373573,10 +373574,6 @@
    ],
    [
     "supabase/functions/_shared/promo-tarefas/api.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/promo-tarefas/banco.ts",
     1
    ]
   ]
