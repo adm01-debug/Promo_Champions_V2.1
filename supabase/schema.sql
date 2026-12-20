@@ -7452,7 +7452,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (927)
+-- 7.2 INDEXES (928)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -8342,6 +8342,7 @@ CREATE INDEX webhook_inbound_log_outcome_idx ON public.webhook_inbound_log USING
 CREATE UNIQUE INDEX account_plans_account_id_key ON public.account_plans USING btree (account_id);
 CREATE UNIQUE INDEX accounts_name_lower_uniq ON public.accounts USING btree (lower(name));
 CREATE UNIQUE INDEX call_recordings_uniq_sp_audio ON public.call_recordings USING btree (salesperson_id, audio_url) WHERE (audio_url IS NOT NULL);
+CREATE UNIQUE INDEX client_interactions_hello_call_uidx ON public.client_interactions USING btree (((metadata ->> 'hello_call_session_id'::text))) WHERE (metadata ? 'hello_call_session_id'::text);
 CREATE UNIQUE INDEX coaching_opportunities_unique_per_day ON public.coaching_opportunities USING btree (salesperson_id, metric_key, (((detected_at AT TIME ZONE 'UTC'::text))::date));
 CREATE UNIQUE INDEX comercial_alcada_desconto_uma_aberta ON public.comercial_alcada_desconto USING btree (COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (vigencia_fim IS NULL);
 CREATE UNIQUE INDEX idx_call_insights_recording ON public.call_insights USING btree (recording_id);
@@ -8383,7 +8384,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (537)
+-- 8. FUNCOES (538)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -17658,6 +17659,74 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.evento_inbox_ligacao_hello()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_ref text := new.ids->>'origem_registro_id';
+  v_sessao text := new.ids->>'hello_call_session_id';
+  v_cliente uuid;
+  v_status text := new.dados->>'status';
+  v_seg int := greatest(coalesce((new.dados->>'duracao_segundos')::int, 0), 0);
+  v_agente text := nullif(btrim(coalesce(new.dados->>'agente', '')), '');
+  v_quando timestamptz;
+  v_texto text;
+begin
+  if new.tipo <> 'ligacao.registrada'
+     or coalesce(new.dados->>'origem_sistema', '') <> 'champions'
+     or v_sessao is null
+     or v_ref is null
+     or v_ref !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    return new;
+  end if;
+
+  begin
+    select c.id into v_cliente from public.clients c where c.id = v_ref::uuid;
+    if v_cliente is null then
+      return new;
+    end if;
+
+    v_quando := coalesce((new.dados->>'encerrada_em')::timestamptz, new.ocorrido_em, now());
+    v_texto := 'Ligação pelo Hello: '
+      || case v_status
+           when 'completed' then 'atendida'
+           when 'missed' then 'não atendida'
+           when 'abandoned' then 'abandonada'
+           else coalesce(v_status, 'encerrada')
+         end
+      || case when v_seg > 0 then ' (' || (v_seg / 60) || ' min ' || (v_seg % 60) || ' s)' else '' end
+      || case when v_agente is not null then ' · ' || v_agente else '' end;
+
+    insert into public.client_interactions (client_id, user_id, type, content, metadata, created_at)
+    values (
+      v_cliente, null, 'call', v_texto,
+      jsonb_strip_nulls(jsonb_build_object(
+        'fonte', 'hello',
+        'evento_id', new.evento_id::text,
+        'hello_call_session_id', v_sessao,
+        'telefone', new.dados->>'telefone',
+        'status', v_status,
+        'direcao', new.dados->>'direcao',
+        'duracao_segundos', v_seg,
+        'agente', v_agente,
+        'outcome', case when v_status = 'completed' then 'neutral' else 'no_answer' end
+      )),
+      v_quando
+    )
+    on conflict ((metadata->>'hello_call_session_id')) where metadata ? 'hello_call_session_id'
+    do nothing;
+
+    new.processado_em := now();
+  exception when others then
+    -- O recebimento vale mais que o efeito: sem processado_em, fica para reprocessar.
+    raise warning 'evento_inbox_ligacao_hello: % (%)', sqlerrm, new.evento_id;
+  end;
+  return new;
+end;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.eventos_finalizar(p_evento_id uuid, p_destino text, p_ok boolean, p_erro text DEFAULT NULL::text)
@@ -28943,7 +29012,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (336)
+-- 9. TRIGGERS (337)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -29103,6 +29172,7 @@ CREATE TRIGGER trg_email_bulk_drafts_recovery BEFORE UPDATE ON public.email_bulk
 CREATE TRIGGER trg_email_bulk_drafts_updated BEFORE UPDATE ON public.email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_email_bulk_jobs_updated BEFORE UPDATE ON public.email_bulk_jobs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_email_tracking_to_cadence_intent AFTER INSERT ON public.email_tracking_events FOR EACH ROW EXECUTE FUNCTION trg_process_email_tracking_event();
+CREATE TRIGGER trg_evento_inbox_ligacao_hello BEFORE INSERT ON public.evento_inbox FOR EACH ROW WHEN ((new.tipo = 'ligacao.registrada'::text)) EXECUTE FUNCTION evento_inbox_ligacao_hello();
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.commissions FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 CREATE TRIGGER trg_enqueue_v4_callback AFTER UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION enqueue_v4_callback();
@@ -33053,7 +33123,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (24)
+-- 13. REVOKE EXECUTE DE PUBLIC (25)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -33071,6 +33141,7 @@ REVOKE EXECUTE ON FUNCTION public.check_failed_attempts(p_email text, p_minutes 
 REVOKE EXECUTE ON FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.evento_inbox_ligacao_hello() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
