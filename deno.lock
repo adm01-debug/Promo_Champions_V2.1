@@ -106,7 +106,7 @@
     "npm:react-intersection-observer@^11.0.1": "11.0.1_react@19.3.1_react-dom@19.3.1",
     "npm:react-leaflet@5": "5.0.0_leaflet@1.9.4_react@19.3.1_react-dom@19.3.1",
     "npm:react-markdown@^10.1.0": "10.1.0_@types+react@19.3.3_react@19.3.1",
-    "npm:react-resizable-panels@^4.27.2": "4.27.3_@types+react@19.3.3_react@19.3.1_react-dom@19.3.1",
+    "npm:react-resizable-panels@^4.27.4": "4.27.5_@types+react@19.3.3_react@19.3.1_react-dom@19.3.1",
     "npm:react-router-dom@^7.18.7": "7.18.7_react@19.3.1_react-dom@19.3.1_@types+react@19.3.3",
     "npm:react-window@^2.5.5": "2.5.6_@types+react@19.3.3_react@19.3.1_react-dom@19.3.1",
     "npm:react@^19.3.1": "19.3.1",
@@ -1280,7 +1280,6 @@
     "@eslint-community/eslint-utils@4.10.1_eslint@9.39.5": {
       "integrity": "sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==",
       "dependencies": [
-        "eslint@9.39.5",
         "eslint-visitor-keys@3.4.3"
       ]
     },
@@ -7063,8 +7062,8 @@
         "@types/react"
       ]
     },
-    "react-resizable-panels@4.27.3_@types+react@19.3.3_react@19.3.1_react-dom@19.3.1": {
-      "integrity": "sha512-E5iTHa6Ho6eQNT9bxO5cfpYlBrKQwff/4LL+ZWSkuEaeXwCnnMWNnn0LY8vradwuF/0bV/V+NcJIBie4B44vMw==",
+    "react-resizable-panels@4.27.5_@types+react@19.3.3_react@19.3.1_react-dom@19.3.1": {
+      "integrity": "sha512-XZ0xHXUgs6DKxnRbcadH5NU8E973mOKn4GK816E3WWRWj3ldKgPJ7cWqhLzuDfVrgsj0lirhkm9S1DrbMk53Lw==",
       "dependencies": [
         "@types/react",
         "react@19.3.1",
@@ -8848,7 +8847,7 @@
         "npm:react-intersection-observer@^11.0.1",
         "npm:react-leaflet@5",
         "npm:react-markdown@^10.1.0",
-        "npm:react-resizable-panels@^4.27.2",
+        "npm:react-resizable-panels@^4.27.4",
         "npm:react-router-dom@^7.18.7",
         "npm:react-window@^2.5.5",
         "npm:react@^19.3.1",
