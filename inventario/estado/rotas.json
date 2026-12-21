@@ -261,7 +261,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 19,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -278,6 +278,10 @@
         {
           "nome": "useOrderNps",
           "arquivo": "src/hooks/orders/useOrderNps.ts"
+        },
+        {
+          "nome": "useOrderTrackingDetail",
+          "arquivo": "src/hooks/orders/useOrderTracking.ts"
         },
         {
           "nome": "usePedirExcecaoComercial",
@@ -21017,6 +21021,12 @@
       "arquivo": "src/hooks/orders/useOrderTracking.ts",
       "urls": [
         "/acompanhamento-pedidos"
+      ]
+    },
+    "useOrderTrackingDetail": {
+      "arquivo": "src/hooks/orders/useOrderTracking.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "useOutboundMessages": {
