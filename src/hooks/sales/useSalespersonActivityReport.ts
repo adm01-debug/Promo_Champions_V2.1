@@ -205,21 +205,22 @@ export function useActivityTrend(salespersonId?: string, days: number = 30) {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
-      let query = supabase
-        .from('activities')
-        .select('created_at, activity_type')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .lte('created_at', endDate.toISOString());
+      // Contagem diaria feita no banco (etapa 162). O `select` anterior trazia
+      // uma linha por atividade e era cortado em 1000 pelo PostgREST: acima
+      // disso o grafico mostrava menos atividade do que houve, sem erro e sem
+      // aviso. `bi_atividades_por_dia` devolve no maximo uma linha por dia
+      // (30 no padrao), entao a resposta cabe inteira. A funcao agrupa por
+      // `(created_at AT TIME ZONE 'America/Sao_Paulo')::date`, o mesmo fuso de
+      // negocio que `getLocalISODate` usa para montar o eixo abaixo.
+      const { data: rows, error } = await supabase.rpc('bi_atividades_por_dia', {
+        p_desde: startDate.toISOString(),
+        p_ate: endDate.toISOString(),
+        ...(salespersonId ? { p_salesperson_id: salespersonId } : {}),
+      });
 
-      if (salespersonId) {
-        query = query.eq('salesperson_id', salespersonId);
-      }
-
-      const { data: activities, error } = await query;
       if (error) throw error;
 
-      // Group by date
+      // Eixo com todos os dias do periodo, inclusive os sem atividade.
       const dailyData: Record<string, ActivityTrendData> = {};
 
       for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
@@ -233,15 +234,14 @@ export function useActivityTrend(salespersonId?: string, days: number = 30) {
         };
       }
 
-      (activities || []).forEach(activity => {
-        const dateStr = getLocalISODate(new Date(activity.created_at));
-        if (dailyData[dateStr]) {
-          dailyData[dateStr].total++;
-          if (activity.activity_type === 'call') dailyData[dateStr].calls++;
-          if (activity.activity_type === 'email') dailyData[dateStr].emails++;
-          if (activity.activity_type === 'meeting') dailyData[dateStr].meetings++;
-        }
-      });
+      for (const row of rows ?? []) {
+        const bucket = dailyData[row.dia];
+        if (!bucket) continue;
+        bucket.total = Number(row.total) || 0;
+        bucket.calls = Number(row.calls) || 0;
+        bucket.emails = Number(row.emails) || 0;
+        bucket.meetings = Number(row.meetings) || 0;
+      }
 
       return Object.values(dailyData).sort((a, b) => a.date.localeCompare(b.date));
     },

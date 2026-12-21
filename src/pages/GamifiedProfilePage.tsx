@@ -11,24 +11,75 @@ import {
 } from '@/hooks/gamification/useSalespersonXP';
 import { BadgesGallery } from '@/components/competitive/BadgesGallery';
 import { LeagueHistoryCard } from '@/components/gamification/LeagueHistoryCard';
+import { XPHistoryCompact } from '@/components/gamification/XPHistoryTimeline';
 import { EditarMeuPerfilDialog } from '@/components/profile/EditarMeuPerfilDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Trophy, Flame, Star, Target, Swords, Heart, Crown, Award } from 'lucide-react';
+import {
+  Trophy,
+  Flame,
+  Star,
+  Target,
+  Swords,
+  Heart,
+  Crown,
+  Award,
+  Zap,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function GamifiedProfilePage() {
-  const { user } = useAuth();
-  const { data: profile, isLoading } = useGamifiedProfile(user?.id);
+  // O perfil, o XP e as conquistas sao indexados por salespeople.id. user.id e
+  // auth.users.id: sao chaves diferentes (salespeople.auth_user_id liga as
+  // duas), e passar a de auth deixava a tela inteira vazia. O vendedor do
+  // usuario logado ja vem resolvido por auth_user_id no AuthContext.
+  const { salesperson, isLoading: carregandoVendedor } = useAuth();
+  const salespersonId = salesperson?.id;
+  const { data: profile, isLoading } = useGamifiedProfile(salespersonId);
 
-  if (isLoading)
+  if (carregandoVendedor || isLoading)
     return (
       <div className="p-8 animate-pulse space-y-4">
         <div className="h-40 bg-muted rounded-xl" />
         <div className="h-80 bg-muted rounded-xl" />
       </div>
+    );
+
+  // Sem vendedor vinculado nao existe perfil gamer de ninguem para mostrar —
+  // e o perfil em branco diria "voce nao tem nada", que e outra coisa. Aqui o
+  // motivo e a conta, nao a falta de progresso.
+  if (!salespersonId)
+    return (
+      <>
+        <Helmet>
+          <title>Perfil Gamer | Promo Champions</title>
+        </Helmet>
+        <PageTransition>
+          <div className="p-6 lg:p-8">
+            <Card className="glass border-border/40">
+              <CardHeader>
+                <CardTitle className="text-section-title flex items-center gap-2">
+                  <Trophy className="h-4 w-4 text-primary" />
+                  Perfil Gamer
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
+                <Target className="h-8 w-8 text-muted-foreground" />
+                <p className="text-sm font-medium">
+                  Sua conta não está ligada a um vendedor
+                </p>
+                <p className="text-xs text-muted-foreground max-w-sm">
+                  Ranking, sequência, liga, XP e conquistas são calculados por vendedor.
+                  Peça ao administrador para vincular seu acesso a um cadastro de
+                  vendedor.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </PageTransition>
+      </>
     );
 
   return (
@@ -39,7 +90,7 @@ export default function GamifiedProfilePage() {
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
           {/* Hero Header */}
-          <ProfileHero profile={profile} salespersonId={user?.id} />
+          <ProfileHero profile={profile} salespersonId={salespersonId} />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Stats Sidebar */}
@@ -96,6 +147,20 @@ export default function GamifiedProfilePage() {
                 </CardContent>
               </Card>
 
+              {/* O hero mostra o total de XP; aqui fica de onde vieram os
+                  ultimos pontos, no formato curto de 5 linhas. */}
+              <Card className="glass border-border/40">
+                <CardHeader className="pb-2 border-b border-border/30 bg-muted/20">
+                  <CardTitle className="text-section-title text-sm flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-xp" />
+                    Últimos XP
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-3">
+                  <XPHistoryCompact salespersonId={salespersonId} />
+                </CardContent>
+              </Card>
+
               <LeagueHistoryCard />
 
               <Card className="glass border-border/40 bg-linear-to-br from-coins/10 to-transparent">
@@ -132,7 +197,7 @@ export default function GamifiedProfilePage() {
                 </Badge>
               </div>
 
-              <BadgesGallery salespersonId={user?.id} />
+              <BadgesGallery salespersonId={salespersonId} />
             </div>
           </div>
         </div>
