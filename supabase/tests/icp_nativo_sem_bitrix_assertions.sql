@@ -78,16 +78,22 @@ DECLARE
   v_override boolean;
   v_result int;
 BEGIN
-  -- O peso de ramo vem do ultimo icp_parameters; usa a mesma fonte do trigger.
+  -- Parametro com limiares zerados: um cliente com ramo vira match (30+20+20)
+  -- independente do icp_parameters vigente em producao. Se a base ainda nao tem
+  -- parametro salvo, cria um.
+  UPDATE public.icp_parameters SET min_capital = 0, min_employees = 0;
+  IF NOT EXISTS (SELECT 1 FROM public.icp_parameters) THEN
+    INSERT INTO public.icp_parameters (min_capital, min_employees, target_industries)
+    VALUES (0, 0, ARRAY['Tecnologia']);
+  END IF;
+
   INSERT INTO public.clients (id, name) VALUES (v_id, 'TESTE ICP NATIVO ' || v_id);
 
   IF NOT EXISTS (SELECT 1 FROM public.icp_data WHERE client_id = v_id) THEN
     RAISE EXCEPTION 'icp_cliente_novo_sem_linha';
   END IF;
 
-  UPDATE public.clients
-     SET ramo_atividade = (SELECT (target_industries)[1] FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1)
-   WHERE id = v_id;
+  UPDATE public.clients SET ramo_atividade = 'Tecnologia' WHERE id = v_id;
   SELECT ramo_atividade, icp_score, is_icp_match INTO v_ramo, v_score, v_match
     FROM public.icp_data WHERE client_id = v_id;
   IF v_ramo IS NULL THEN
@@ -113,11 +119,17 @@ BEGIN
     RAISE EXCEPTION 'icp_override_nao_persistido';
   END IF;
 
-  -- Trocar parametro recalcula a base (aqui, o proprio cliente de teste).
-  UPDATE public.icp_parameters
-     SET weight_industry = weight_industry
-   WHERE id = (SELECT id FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1);
-  SELECT icp_match_override INTO v_override FROM public.icp_data WHERE client_id = v_id;
+  -- Trocar parametro recalcula a base: o UPDATE em icp_parameters acima/repetido
+  -- aqui roda trg_icp_parameters_recalcula, o score e recalculado linha a linha
+  -- e o override manual continua prevalecendo.
+  SELECT icp_score INTO v_score FROM public.icp_data WHERE client_id = v_id;
+  UPDATE public.icp_data SET capital_social = 0, num_colaboradores = 0 WHERE client_id = v_id;
+  UPDATE public.icp_parameters SET weight_niche = weight_niche;
+  SELECT icp_score, icp_match_override INTO v_score, v_override
+    FROM public.icp_data WHERE client_id = v_id;
+  IF v_score <= 0 OR v_score IS NULL THEN
+    RAISE EXCEPTION 'icp_recalculo_nao_aplicou_parametro_%', v_score;
+  END IF;
   IF v_override IS DISTINCT FROM false THEN
     RAISE EXCEPTION 'icp_override_perdido_no_recalculo';
   END IF;
