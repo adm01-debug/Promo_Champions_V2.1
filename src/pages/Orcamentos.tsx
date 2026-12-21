@@ -54,6 +54,12 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { cn } from '@/lib/utils';
 import { avaliarDescontoDoOrcamento } from '@/lib/pricing/regrasDePreco';
 import {
+  classifyMarkup,
+  computeMarginAmount,
+  computeMarkupPct,
+  formatMarkupPct,
+} from '@/lib/markupHelpers';
+import {
   buscarProdutoPorNomeOuSku,
   useRegrasDoOrcamento,
 } from '@/hooks/pricing/useRegrasDoOrcamento';
@@ -142,6 +148,35 @@ export default function Orcamentos() {
       }),
     [items, regrasDePreco, form.discount_amount]
   );
+  // Prévia do markup (margem sobre custo) antes de gravar.
+  //
+  // `sales.markup_pct` é coluna gerada: só existe depois do INSERT, então sem
+  // esta prévia o vendedor descobre que a proposta caiu na faixa crítica
+  // (< 20%) com o orçamento já gravado. A regra de preço acima avalia margem
+  // sobre PREÇO por linha; aqui é markup sobre CUSTO do orçamento inteiro —
+  // o mesmo número que a venda vai exibir depois (classifyMarkup).
+  //
+  // Só com custo de TODAS as linhas: faltando uma, o custo total sairia menor
+  // que o real e o markup inflado. Nesse caso a faixa fica "Sem custo", que é
+  // o que os dados permitem afirmar.
+  const previaDeMarkup = useMemo(() => {
+    const todasComCusto =
+      items.length > 0 &&
+      items.every(i => i.unit_cost != null && Number.isFinite(Number(i.unit_cost)));
+    const custoTotal = todasComCusto
+      ? items.reduce((acc, i) => acc + Number(i.unit_cost) * i.quantity, 0)
+      : null;
+    const markupPct =
+      custoTotal === null ? null : computeMarkupPct(avaliacao.total, custoTotal);
+    return {
+      custoTotal,
+      markupPct,
+      margem:
+        custoTotal === null ? null : computeMarginAmount(avaliacao.total, custoTotal),
+      faixa: classifyMarkup(markupPct),
+    };
+  }, [items, avaliacao.total]);
+
   const [newItem, setNewItem] = useState<{
     product_name: string;
     quantity: number;
@@ -605,6 +640,40 @@ export default function Orcamentos() {
                               : `margem de ${a.margemPct?.toLocaleString('pt-BR')}% abaixo do mínimo de ${a.margemMinimaPct}%.`}
                         </p>
                       ))}
+                      <div
+                        role="status"
+                        data-testid="previa-de-markup"
+                        className="flex items-center justify-between gap-3 pt-2"
+                      >
+                        <div className="space-y-0.5">
+                          <p className="text-[10px] font-black uppercase text-muted-foreground">
+                            Markup sobre custo (prévia)
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {previaDeMarkup.custoTotal === null
+                              ? 'Cadastre o custo dos produtos para conferir a faixa antes de gravar.'
+                              : `Custo ${form.currency} ${previaDeMarkup.custoTotal.toLocaleString(
+                                  'pt-BR',
+                                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                                )} · margem ${form.currency} ${(
+                                  previaDeMarkup.margem ?? 0
+                                ).toLocaleString('pt-BR', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}`}
+                          </p>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={cn('h-6 font-black', previaDeMarkup.faixa.className)}
+                        >
+                          {previaDeMarkup.markupPct === null
+                            ? previaDeMarkup.faixa.label
+                            : `${previaDeMarkup.faixa.label} · ${formatMarkupPct(
+                                previaDeMarkup.markupPct
+                              )}`}
+                        </Badge>
+                      </div>
                       <div className="flex justify-between items-end pt-2">
                         <div className="space-y-0.5">
                           <p className="text-[10px] font-black uppercase text-muted-foreground">
