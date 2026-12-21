@@ -1,3 +1,4 @@
+// RESERVADO, NAO APAGUE: metade "tarefas" do kit; as funcoes SQL que ele chama ainda nao existem neste banco. Ver docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md.
 /**
  * A porta das edges para o banco. As regras moram nas funções SQL da
  * migration-modelo (`tarefas_processar_evento`, `tarefas_api_listar`,
