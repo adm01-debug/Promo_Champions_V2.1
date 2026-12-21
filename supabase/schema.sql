@@ -8385,7 +8385,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (541)
+-- 8. FUNCOES (542)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -29132,10 +29132,10 @@ CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.orders FO
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
-CREATE TRIGGER audit_business_changes AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.suppliers FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.teams FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
+CREATE TRIGGER audit_business_changes AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER INSERT OR DELETE OR UPDATE ON public.webhooks FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER INSERT OR DELETE OR UPDATE ON public.winloss_webhook_subscriptions FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_tasks_changes AFTER UPDATE ON public.tasks FOR EACH ROW EXECUTE FUNCTION private.handle_audit_logging();
@@ -31386,7 +31386,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1849)
+-- 12. GRANTS (1851)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -33269,7 +33269,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4651)
+-- 14. COMENTARIOS (4652)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -37846,6 +37846,7 @@ COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da ven
 COMMENT ON FUNCTION private.sync_client_total_value() IS 'Mantem clients.total_value pela diferenca: estorna ao sair de fechada e ajusta pela variacao de amount (D003).';
 COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements. Diferente dos jobs de cron, propaga a falha ao chamador (D080) depois de registrar em maintenance_log.';
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
+COMMENT ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) IS 'Abre pedido de aprovacao generico pela tela /aprovacoes. Unica porta de entrada depois que a 20270105000000 revogou o INSERT direto em approval_requests; grava sempre requester_id = auth.uid().';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
 COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de auditoria: grava UPDATE/DELETE em public.audit_logs com sanitização.';
 COMMENT ON FUNCTION public.audit_scrub(p_data jsonb) IS 'Redige colunas sensíveis (senha/token/segredo/cartão) de payloads de auditoria.';
@@ -37931,7 +37932,7 @@ COMMENT ON FUNCTION public.restore_deleted_record(p_table_name text, p_record_id
 COMMENT ON FUNCTION public.revoke_voice_recording_consent(p_phone text) IS 'Carimba revoked_at nos consentimentos ativos de gravação de voz do telefone (LGPD: retirada tão fácil quanto o consentimento). Chamável por admin/gestor ou vendedor cadastrado.';
 COMMENT ON FUNCTION public.sales_status_no_vocabulario() IS 'Etapa 045: substitui o CHECK estatico sales_status_check, aceitando os estagios de qualquer pipeline.';
 COMMENT ON FUNCTION public.setup_sms_mfa(p_phone text) IS 'Grava o telefone do MFA por SMS. Nao gera codigo: a geracao e a entrega ficam em gerar_codigo_sms_mfa/mfa-sms-code (D001).';
-COMMENT ON FUNCTION public.soft_delete_record(p_table_name text, p_record_id uuid, p_user_id uuid, p_reason text) IS 'Marca registro como deletado (soft delete)';
+COMMENT ON FUNCTION public.soft_delete_record(p_table_name text, p_record_id uuid, p_user_id uuid, p_reason text) IS 'Marca registro como excluído (deleted_at/deleted_by/delete_reason) nas tabelas da allowlist, com guarda de admin/gestor e actor_mismatch. ''sales'' entrou em 20270123000000: a 20261221007000 ensinou a Lixeira a listar e restaurar venda, mas deixou de fora a RPC que exclui.';
 COMMENT ON FUNCTION public.sync_challenge_progress(p_salesperson_id uuid) IS 'Recomputa o progresso de desafios semanais/diários a partir das tabelas reais. Cliente sincroniza só o próprio; service_role/cron, todos.';
 COMMENT ON FUNCTION public.sync_quote_from_webhook(p_external_quote_id text, p_quote_number text, p_title text, p_description text, p_client_name text, p_client_email text, p_client_phone text, p_seller_name text, p_external_seller_id text, p_status text, p_pipeline_status text, p_total_value numeric, p_subtotal numeric, p_discount_percent numeric, p_discount_amount numeric, p_items jsonb, p_valid_until timestamp with time zone, p_notes text, p_sent_at timestamp with time zone, p_approved_at timestamp with time zone, p_rejected_at timestamp with time zone, p_quote_created_at timestamp with time zone, p_sale_product_name text) IS 'Sincronização atômica quote→items→sale do receive-quote-webhook (gift_store). Todas as escritas em uma transação implícita: falha → rollback completo. quote_sync_logs fica fora, na edge function.';
 COMMENT ON FUNCTION public.tg_auto_assign_lead_on_sale() IS 'Chama auto_assign_lead na venda nova sem vendedor. Engole qualquer exceção de propósito: falha de roteamento não pode abortar a criação da venda.';
