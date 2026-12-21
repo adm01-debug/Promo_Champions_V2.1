@@ -22,8 +22,36 @@ const authState: {
 const idsRecebidos: {
   perfil: Array<string | undefined>;
   xp: Array<string | undefined>;
+  historicoXP: Array<string | undefined>;
   badges: Array<string | undefined>;
-} = { perfil: [], xp: [], badges: [] };
+} = { perfil: [], xp: [], historicoXP: [], badges: [] };
+
+const historicoXP: {
+  registros: Array<{
+    id: string;
+    xp_amount: number;
+    source_type: string;
+    description: string | null;
+    created_at: string;
+  }>;
+} = {
+  registros: [
+    {
+      id: 'xp-1',
+      xp_amount: 50,
+      source_type: 'sale',
+      description: 'Venda fechada',
+      created_at: '2026-12-17T12:00:00.000Z',
+    },
+    {
+      id: 'xp-2',
+      xp_amount: 20,
+      source_type: 'streak',
+      description: 'Sequência de 3 dias',
+      created_at: '2026-12-16T12:00:00.000Z',
+    },
+  ],
+};
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
@@ -71,6 +99,10 @@ vi.mock('@/hooks/gamification/useSalespersonXP', async importOriginal => {
       idsRecebidos.xp.push(salespersonId);
       return { data: null };
     },
+    useXPHistory: (salespersonId?: string) => {
+      idsRecebidos.historicoXP.push(salespersonId);
+      return { data: historicoXP.registros, isLoading: false, error: null };
+    },
   };
 });
 
@@ -107,7 +139,24 @@ describe('GamifiedProfilePage', () => {
     authState.isLoading = false;
     idsRecebidos.perfil = [];
     idsRecebidos.xp = [];
+    idsRecebidos.historicoXP = [];
     idsRecebidos.badges = [];
+    historicoXP.registros = [
+      {
+        id: 'xp-1',
+        xp_amount: 50,
+        source_type: 'sale',
+        description: 'Venda fechada',
+        created_at: '2026-12-17T12:00:00.000Z',
+      },
+      {
+        id: 'xp-2',
+        xp_amount: 20,
+        source_type: 'streak',
+        description: 'Sequência de 3 dias',
+        created_at: '2026-12-16T12:00:00.000Z',
+      },
+    ];
   });
 
   it('busca perfil, XP e conquistas pelo id de vendedor, nunca pelo id de login', () => {
@@ -128,6 +177,30 @@ describe('GamifiedProfilePage', () => {
     expect(screen.getByText('Vendedor Logado')).toBeInTheDocument();
     expect(screen.getByText('Rank #3')).toBeInTheDocument();
     expect(screen.getByTestId('badges-gallery')).toBeInTheDocument();
+  });
+
+  /**
+   * O hero mostra o total de XP, mas ate 2026-12-18 nenhuma linha dizia de onde
+   * esse XP veio: o extrato compacto existia no repo sem tela nenhuma.
+   */
+  it('mostra os ultimos lancamentos de XP do vendedor logado na barra lateral', () => {
+    renderPage();
+
+    expect(screen.getByText('Últimos XP')).toBeInTheDocument();
+    expect(screen.getByText('Venda fechada')).toBeInTheDocument();
+    expect(screen.getByText('+50')).toBeInTheDocument();
+    expect(screen.getByText('Sequência de 3 dias')).toBeInTheDocument();
+    expect(screen.getByText('+20')).toBeInTheDocument();
+    expect(idsRecebidos.historicoXP).toContain(SALESPERSON_ID);
+    expect(idsRecebidos.historicoXP).not.toContain(AUTH_USER_ID);
+  });
+
+  it('vendedor sem lancamento de XP ve o aviso de extrato vazio, nao uma lista em branco', () => {
+    historicoXP.registros = [];
+    renderPage();
+
+    expect(screen.getByText('Últimos XP')).toBeInTheDocument();
+    expect(screen.getByText('Nenhum XP registrado')).toBeInTheDocument();
   });
 
   it('usuario sem vendedor vinculado ve o motivo, nao um perfil em branco', () => {
