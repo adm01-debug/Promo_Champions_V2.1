@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cadf0ad6b` · branch `main` · 2026-12-21 16:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a9d5077143` · branch `main` · 2026-12-21 18:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -643,7 +643,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | audit_business_changes | AFTER DELETE OR UPDATE | `products` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `quote_client_approval_evidence` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
-| audit_business_changes | AFTER DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `suppliers` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `teams` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `user_roles` | `audit_log_row_change` |  |

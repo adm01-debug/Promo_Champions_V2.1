@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 926,
+ "migrations": 927,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2117,6 +2117,13 @@
    "evento": "update",
    "tabela": "revenue_forecasts",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "audit_business_changes",
+   "quando": "after",
+   "evento": "insert or delete or update",
+   "tabela": "sales",
+   "funcao": "audit_log_row_change"
   },
   {
    "nome": "audit_sales_changes",
@@ -40491,6 +40498,7 @@
     "workflow-executor"
    ],
    "triggers": [
+    "audit_business_changes",
     "audit_sales_changes",
     "refresh_monthly_summary_on_sale",
     "sales_status_no_vocabulario_trg",

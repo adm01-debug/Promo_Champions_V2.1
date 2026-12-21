@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9cadf0ad6b4fd78c07a0dc633cc477f9b4fad97e",
+  "sha": "a9d50771433e7ac560fda1b3480b3cbb5876eb1d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-21 16:01 UTC",
-  "files_total": 4823,
-  "code_files": 4392,
-  "code_lines": 622441
+  "generated_at": "2026-12-21 18:28 UTC",
+  "files_total": 4824,
+  "code_files": 4393,
+  "code_lines": 622482
  },
  "version": "1.3.2",
- "facts_hash": "ce4280c494d2e5e7",
+ "facts_hash": "20f460706ac62a8f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -456,7 +456,7 @@
   "languages": {
    ".tsx": 1746,
    ".ts": 1574,
-   ".sql": 972,
+   ".sql": 973,
    ".mjs": 89,
    ".js": 6,
    ".py": 6,
@@ -48017,7 +48017,7 @@
    },
    {
     "name": "audit_business_changes",
-    "when": "AFTER DELETE OR UPDATE",
+    "when": "AFTER INSERT OR DELETE OR UPDATE",
     "table": "sales",
     "function": "audit_log_row_change",
     "condition": "",
@@ -75520,6 +75520,7 @@
    "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
    "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
+   "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
    "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
    "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
@@ -127249,8 +127250,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 926,
-   "lines": 86716,
+   "files": 927,
+   "lines": 86757,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -223780,7 +223781,7 @@
    },
    {
     "name": "audit_business_changes",
-    "when": "AFTER DELETE OR UPDATE",
+    "when": "AFTER INSERT OR DELETE OR UPDATE",
     "table": "sales",
     "function": "audit_log_row_change",
     "condition": "",
@@ -370387,6 +370388,10 @@
    "lines": 62,
    "uses_service_role": true
   },
+  "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql": {
+   "path": "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
+   "lines": 41
+  },
   "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql": {
    "path": "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "lines": 46
@@ -372797,10 +372802,42 @@
   }
  },
  "git": {
-  "sha": "9cadf0ad6b4fd78c07a0dc633cc477f9b4fad97e",
+  "sha": "a9d50771433e7ac560fda1b3480b3cbb5876eb1d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a9d5077",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(db): a criação de uma venda não deixa rastro na auditoria (#1602)",
+    "files": [
+     "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "f993c34",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#1698)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "65672d9",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 in the react-core group (#1691)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "9cadf0a",
     "date": "2026-12-21",
@@ -373117,49 +373154,28 @@
      "src/hooks/tasks/createStagnantTasksCronAuth.guard.test.ts",
      "supabase/functions/create-stagnant-tasks/index.ts"
     ]
-   },
-   {
-    "sha": "54d3a1e",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)",
-    "files": [
-     "docs/auditoria/PRS_FECHADAS_SEM_MERGE_ETAPAS_008-099_2026-12-18.md"
-    ]
-   },
-   {
-    "sha": "82504f7",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)",
-    "files": [
-     "src/components/automations/WorkflowBuilder.test.tsx",
-     "src/components/automations/WorkflowBuilder.tsx",
-     "src/components/automations/WorkflowRuleCard.tsx"
-    ]
-   },
-   {
-    "sha": "3f9646a",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(admin): lê as violações de CSP que o banco já coletava (#1629)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
-     "src/components/admin/PlatformDiagnosticsPanel.tsx",
-     "src/hooks/admin/usePlatformDiagnostics.test.tsx",
-     "src/hooks/admin/usePlatformDiagnostics.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "inventario/estado/rotas.json",
+    "supabase/schema.sql",
     8
    ],
    [
-    "supabase/schema.sql",
+    "inventario/estado/rotas.json",
     7
+   ],
+   [
+    "deno.lock",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "docs/FUNCIONALIDADES_SEM_UI.md",
@@ -373176,6 +373192,10 @@
    [
     "scripts/run-sql-tests.sh",
     2
+   ],
+   [
+    "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
+    1
    ],
    [
     "PENDENCIAS.md",
@@ -373215,22 +373235,6 @@
    ],
    [
     "docs/runbooks/bitrix24.md",
-    1
-   ],
-   [
-    "scripts/input-validation-lint-allowlist.txt",
-    1
-   ],
-   [
-    "scripts/service-role-baseline.json",
-    1
-   ],
-   [
-    "src/components/admin/AdminSystemStatus.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/Bitrix24Tab.test.tsx",
     1
    ]
   ]

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): a criação de uma venda não deixa rastro na auditoria (#1602)",
+   "chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#1698)",
+   "chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 in the react-core group (#1691)",
    "chore(bitrix): remove o Bitrix24 do ecossistema (functions, UI, alerta, docs) (#1709)",
-   "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)",
-   "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)",
-   "feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)",
-   "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)"
+   "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

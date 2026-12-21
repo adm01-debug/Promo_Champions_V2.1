@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9cadf0ad6b4fd78c07a0dc633cc477f9b4fad97e",
+  "commit": "a9d50771433e7ac560fda1b3480b3cbb5876eb1d",
   "branch": "main",
-  "data_commit": "2026-12-21T12:52:20-03:00",
+  "data_commit": "2026-12-21T14:02:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a9d5077",
+    "data": "2026-12-21",
+    "assunto": "fix(db): a criação de uma venda não deixa rastro na auditoria (#1602)"
+   },
+   {
+    "sha": "f993c34",
+    "data": "2026-12-21",
+    "assunto": "chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#1698)"
+   },
+   {
+    "sha": "65672d9",
+    "data": "2026-12-21",
+    "assunto": "chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 in the react-core group (#1691)"
+   },
    {
     "sha": "9cadf0a",
     "data": "2026-12-21",
@@ -116,24 +131,9 @@
     "sha": "8527936",
     "data": "2026-12-18",
     "assunto": "feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)"
-   },
-   {
-    "sha": "8fdd3e7",
-    "data": "2026-12-18",
-    "assunto": "fix(hooks): tendência de sentimento win/loss lê as duas fontes de sentimento (#1623)"
-   },
-   {
-    "sha": "1359943",
-    "data": "2026-12-18",
-    "assunto": "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)"
-   },
-   {
-    "sha": "2ee9b0a",
-    "data": "2026-12-18",
-    "assunto": "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)"
    }
   ],
-  "arquivos_mudados_7d": 727,
+  "arquivos_mudados_7d": 583,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -198,32 +198,32 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "package.json",
     "mudancas": 38
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 37
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 35
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "inventario/estado/rotas.json",
     "mudancas": 24
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "deno.lock",
     "mudancas": 21
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 19
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 21
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 255
+    "commits": 253
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 31
+    "commits": 33
    },
    {
     "autor": "github-actions[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4818,
+  "arquivos_total": 4819,
   "arquivos_codigo": 3420,
   "linhas_codigo": 558377,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 582,
   "edge_functions": 188,
   "tabelas": 446,
-  "migrations": 926,
+  "migrations": 927,
   "cron_jobs": 71,
   "testes": 687,
   "workflows": 33,
