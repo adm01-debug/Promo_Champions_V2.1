@@ -17,6 +17,8 @@ vi.mock('@/integrations/supabase/client', () => ({
           return query;
         },
         not: () => query,
+        // O filtro de estagio virou allowlist (.in) no lugar do NOT IN.
+        in: () => query,
         is: () => query,
         order: () => query,
         // A leitura de `activities` pagina com fetchAllRows (a tabela tem 2.229

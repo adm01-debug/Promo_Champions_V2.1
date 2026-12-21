@@ -2,6 +2,7 @@ import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getLocalISODate } from '@/utils/dateHelpers';
 
 const from = vi.fn();
 const rpc = vi.fn();
@@ -19,6 +20,14 @@ let countRows: {
   total: number;
 }[] = [];
 
+let trendRows: {
+  dia: string;
+  total: number;
+  calls: number;
+  emails: number;
+  meetings: number;
+}[] = [];
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {
@@ -31,12 +40,14 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
     rpc: (...args: unknown[]) => {
       rpc(...args);
-      return Promise.resolve({ data: countRows, error: null });
+      const data = args[0] === 'bi_atividades_por_dia' ? trendRows : countRows;
+      return Promise.resolve({ data, error: null });
     },
   },
 }));
 
-const { useSalespersonActivityReport } = await import('./useSalespersonActivityReport');
+const { useSalespersonActivityReport, useActivityTrend } =
+  await import('./useSalespersonActivityReport');
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
@@ -50,6 +61,7 @@ describe('useSalespersonActivityReport — contagem no banco (etapa 162)', () =>
     from.mockClear();
     rpc.mockClear();
     countRows = [];
+    trendRows = [];
   });
 
   it('conta pela RPC agregada e não pede activities inteira', async () => {
@@ -113,5 +125,57 @@ describe('useSalespersonActivityReport — contagem no banco (etapa 162)', () =>
     expect(result.current.data?.teamSummary.total_activities).toBe(1300);
     expect(result.current.data?.teamSummary.total_calls).toBe(1300);
     expect(result.current.data?.teamSummary.top_performer_id).toBe('sp-a');
+  });
+});
+
+describe('useActivityTrend — contagem diária no banco (etapa 162)', () => {
+  beforeEach(() => {
+    from.mockClear();
+    rpc.mockClear();
+    countRows = [];
+    trendRows = [];
+  });
+
+  it('agrega pela RPC diária e não pede activities linha a linha', async () => {
+    const hoje = getLocalISODate(new Date());
+    trendRows = [{ dia: hoje, total: 4200, calls: 3000, emails: 900, meetings: 300 }];
+
+    const { result } = renderHook(() => useActivityTrend(undefined, 30), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(rpc).toHaveBeenCalledWith('bi_atividades_por_dia', {
+      p_desde: expect.any(String),
+      p_ate: expect.any(String),
+    });
+
+    // Era aqui que o corte de 1000 linhas do PostgREST escondia atividade.
+    expect(from).not.toHaveBeenCalledWith('activities');
+
+    const dia = result.current.data?.find(d => d.date === hoje);
+    expect(dia?.total).toBe(4200);
+    expect(dia?.calls).toBe(3000);
+    expect(dia?.emails).toBe(900);
+    expect(dia?.meetings).toBe(300);
+  });
+
+  it('mantém no eixo os dias sem atividade', async () => {
+    trendRows = [];
+
+    const { result } = renderHook(() => useActivityTrend(undefined, 7), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.length).toBeGreaterThanOrEqual(7);
+    expect(result.current.data?.every(d => d.total === 0)).toBe(true);
+  });
+
+  it('filtra por vendedor quando um é informado', async () => {
+    const { result } = renderHook(() => useActivityTrend('sp-a', 30), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(rpc).toHaveBeenCalledWith('bi_atividades_por_dia', {
+      p_desde: expect.any(String),
+      p_ate: expect.any(String),
+      p_salesperson_id: 'sp-a',
+    });
   });
 });

@@ -50,23 +50,28 @@ export default function RaceSpectator() {
         )
         .eq('season_id', seasonId as string);
       if (cancelled) return;
-      if (error) {
-        setState('erro');
-        return;
-      }
-      const sorted = (data ?? []).sort((a, b) => Number(b.progress) - Number(a.progress));
-      setRows(sorted as SpectatorRow[]);
+      // A sessao e lida SEMPRE, inclusive quando a consulta falha: sem ela nao
+      // da para distinguir recusa de privilegio (visitante) de falha de verdade.
       const { data: session } = await supabase.auth.getSession();
       if (cancelled) return;
-      // Etapa 114 / A-81: sem sessao a view devolve 0 linhas SEM erro. So a funcao
-      // separa "pista vazia" de "sem acesso" — a tela decidia isso inline e
-      // precisava de `setRows` + `state` combinados para nao mentir.
+      const autenticado = Boolean(session?.session);
+
+      const sorted = error
+        ? []
+        : (data ?? []).sort((a, b) => Number(b.progress) - Number(a.progress));
+      setRows(sorted as SpectatorRow[]);
+
+      // Etapa 114 / A-81: a funcao separa "pista vazia" de "sem acesso" — a tela
+      // decidia isso inline e precisava de `setRows` + `state` combinados para
+      // nao mentir. Desde que a view perdeu o GRANT de `anon`, o visitante chega
+      // aqui com erro 42501 em vez de 0 linhas, por isso o erro tambem entra.
       setState(
         decidirEstadoEspectador({
           carregando: false,
-          erro: null,
+          erro: error?.message ?? null,
+          erroDePermissao: error?.code === '42501',
           totalLinhas: sorted.length,
-          autenticado: Boolean(session?.session),
+          autenticado,
         })
       );
     }
