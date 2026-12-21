@@ -68,8 +68,8 @@ DECLARE
   v_cad_sim uuid;
   v_insc_nao uuid;
   v_insc_sim uuid;
-  v_venda_nao uuid := gen_random_uuid();
-  v_venda_sim uuid := gen_random_uuid();
+  v_venda_nao uuid;
+  v_venda_sim uuid;
   v_vendedor uuid;
   v_passo uuid;
   v_tarefa_nao uuid;
@@ -86,6 +86,15 @@ BEGIN
   IF v_passo IS NULL THEN
     RAISE EXCEPTION 'sem_cadence_step_para_a_fixture';
   END IF;
+
+  -- prospect_cadences.sale_id e channel_interactions.deal_id tem FK para
+  -- public.sales: as vendas da fixture precisam existir (dentro da transacao).
+  INSERT INTO public.sales (salesperson_id, client_name, product_name, amount)
+       VALUES (v_vendedor, 'TESTE pausa por resposta OFF', 'Fixture', 0)
+       RETURNING id INTO v_venda_nao;
+  INSERT INTO public.sales (salesperson_id, client_name, product_name, amount)
+       VALUES (v_vendedor, 'TESTE pausa por resposta ON', 'Fixture', 0)
+       RETURNING id INTO v_venda_sim;
 
   INSERT INTO public.cadences (name, stop_on_reply)
        VALUES ('TESTE pausa por resposta OFF', false) RETURNING id INTO v_cad_nao;
