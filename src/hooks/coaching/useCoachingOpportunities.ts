@@ -87,6 +87,35 @@ export const useCoachingSummary = () =>
     staleTime: 60_000,
   });
 
+/** Régua do time por métrica, calculada pela edge `detect-coaching-opportunities`. */
+export interface CoachingSkillBenchmark {
+  metric_key: string;
+  team_avg: number;
+  top_quartile: number;
+  sample_size: number;
+  computed_at: string;
+}
+
+/**
+ * Lê `coaching_skill_benchmarks`, gravada a cada rodada da edge
+ * `detect-coaching-opportunities` (index.ts:193). A chave é a mesma já
+ * invalidada por `useDetectCoachingOpportunities`, para que a régua se atualize
+ * junto com as oportunidades.
+ */
+export const useCoachingSkillBenchmarks = () =>
+  useQuery({
+    queryKey: ['coaching-benchmarks'],
+    queryFn: async (): Promise<CoachingSkillBenchmark[]> => {
+      const { data, error } = await supabase
+        .from('coaching_skill_benchmarks')
+        .select('metric_key, team_avg, top_quartile, sample_size, computed_at')
+        .order('metric_key', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+  });
+
 export const useDetectCoachingOpportunities = () => {
   const qc = useQueryClient();
   return useMutation({

@@ -147,7 +147,26 @@ export const WebhookContracts = {
   leadUpdate: z.object({
     lead_id: z.string().min(1, { message: "ID do lead é obrigatório" }),
     status: z.string().min(1, { message: "Status é obrigatório" }),
+    // Faixa 0-100: veio do registro paralelo `_shared/contracts.ts`, que foi
+    // consolidado aqui. Pontuação fora da faixa é erro do emissor, não lead
+    // "muito quente" — recusar aqui evita gravar score impossível.
+    score: z.number().min(0).max(100).optional(),
     metadata: z.record(z.unknown()).optional(),
+  }),
+
+  // Pedido de análise por IA. Estava só no registro paralelo, então
+  // `stress-test-contracts` (que procura o contrato pelo NOME dentro deste
+  // objeto) nunca conseguia fuzzá-lo; aqui ele passa a ser alcançável.
+  aiAnalysis: z.object({
+    entity_id: z.string().min(1, { message: "entity_id é obrigatório" }),
+    entity_type: z.enum(["deal", "call", "lead", "salesperson"], {
+      errorMap: () => ({ message: "entity_type inválido" }),
+    }),
+    analysis_type: z.string().min(1, { message: "analysis_type é obrigatório" }),
+    options: z.object({
+      temperature: z.number().min(0).max(1).optional(),
+      model: z.string().optional(),
+    }).optional(),
   }),
 
   inboundEmail: z.object({

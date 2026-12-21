@@ -4,9 +4,21 @@ import { Target, Zap, TrendingUp, BarChart3, AlertTriangle } from 'lucide-react'
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { FalhaDeLeituraDoPainel } from './FalhaDeLeituraDoPainel';
+import { useSDRAlertConfigs } from '@/hooks/activities/useSDRAlertConfigs';
+import {
+  deveAlertar,
+  type MetricaDeAlertaSDR,
+} from '@/hooks/activities/sdrAlertConfigsHelpers';
 
 export function ActivityEffectiveness() {
   const { data: stats, isError, refetch } = useActivityStats();
+  // Limiares que o gestor salva na aba Alertas (sdr_alert_configs). Sem esta
+  // leitura a tela de alertas gravava um limiar que ninguém comparava.
+  const {
+    configs: limiares,
+    isError: limiaresNaoLidos,
+    isLoading: limiaresCarregando,
+  } = useSDRAlertConfigs();
 
   // Calculation logic
   const total = stats?.total ?? 0;
@@ -27,7 +39,25 @@ export function ActivityEffectiveness() {
   const schedulingRate = connected > 0 ? (scheduled / connected) * 100 : 0;
   const qualificationRate = connected > 0 ? (qualified / connected) * 100 : 0;
 
-  const metrics = [
+  const ghostRate = total > 0 ? ((noAnswer + voicemail) / total) * 100 : 0;
+
+  /**
+   * Marca a taxa como fora do limite só depois de ler o limiar do usuário:
+   * durante a leitura valeria o padrão de fábrica e o painel poderia acusar
+   * um limite que o gestor nunca configurou.
+   */
+  const foraDoLimite = (taxa: number, metrica: MetricaDeAlertaSDR): boolean =>
+    !limiaresCarregando && !limiaresNaoLidos && deveAlertar(taxa, limiares[metrica]);
+
+  const metrics: {
+    label: string;
+    value: number;
+    icon: typeof Zap;
+    description: string;
+    color: string;
+    progressColor: string;
+    metrica?: MetricaDeAlertaSDR;
+  }[] = [
     {
       label: 'Taxa de Conexão',
       value: connectionRate,
@@ -59,6 +89,7 @@ export function ActivityEffectiveness() {
       description: 'Descarte vs tentativas',
       color: 'text-red-500',
       progressColor: 'bg-red-500',
+      metrica: 'rejection_rate',
     },
   ];
 
@@ -107,9 +138,17 @@ export function ActivityEffectiveness() {
                   </p>
                 </div>
               </div>
-              <span className="text-sm font-bold font-display">
-                {metric.value.toFixed(1)}%
-              </span>
+              <div className="flex items-center gap-2">
+                {metric.metrica && foraDoLimite(metric.value, metric.metrica) && (
+                  <span className="flex items-center gap-1 text-[10px] font-bold text-destructive">
+                    <AlertTriangle className="h-3 w-3" />
+                    Acima do limite de {limiares[metric.metrica].threshold}%
+                  </span>
+                )}
+                <span className="text-sm font-bold font-display">
+                  {metric.value.toFixed(1)}%
+                </span>
+              </div>
             </div>
             <Progress
               value={metric.value}
@@ -142,8 +181,14 @@ export function ActivityEffectiveness() {
                 Perda (Ghost)
               </p>
               <p className="text-sm font-bold font-display text-red-400">
-                {total > 0 ? (((noAnswer + voicemail) / total) * 100).toFixed(1) : '0.0'}%
+                {ghostRate.toFixed(1)}%
               </p>
+              {foraDoLimite(ghostRate, 'no_answer_rate') && (
+                <span className="flex items-center justify-center gap-1 text-[9px] font-bold text-destructive">
+                  <AlertTriangle className="h-2.5 w-2.5" />
+                  Acima de {limiares.no_answer_rate.threshold}%
+                </span>
+              )}
             </div>
           </div>
         </div>
