@@ -2486,6 +2486,7 @@ CREATE TABLE IF NOT EXISTS public.icp_data (
     "capital_social" numeric(15,2),
     "num_colaboradores" integer,
     "is_icp_match" boolean default false,
+    "icp_match_override" boolean,
     "bitrix_id" text,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null,
