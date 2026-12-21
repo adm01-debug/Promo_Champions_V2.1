@@ -46,10 +46,11 @@ BEGIN
     SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1;
 
     IF v_params IS NULL THEN
-        -- Default weights if no parameters exist
-        v_params := (SELECT NULL::public.icp_parameters);
-        v_params.target_industries := '{}';
-        v_params.preferred_niches := '{}';
+        -- Nenhum parametro salvo: cai nos pesos padrao. Atribuir um record nulo
+        -- NULL ("v_params := (SELECT NULL::public.icp_parameters)") estourava
+        -- "record v_params is not assigned yet"; cada campo recebe o valor direto.
+        v_params.target_industries := '{}'::text[];
+        v_params.preferred_niches := '{}'::text[];
         v_params.min_capital := 0;
         v_params.min_employees := 0;
         v_params.weight_industry := 30;
@@ -169,6 +170,11 @@ BEGIN
   RETURN v_total;
 END;
 $function$;
+
+-- fn_calculate_icp_score tambem era chamavel por qualquer visitante (o
+-- EXECUTE de PUBLIC nunca foi revogado); e funcao de gatilho, ninguem precisa.
+REVOKE ALL ON FUNCTION public.fn_calculate_icp_score() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_calculate_icp_score() TO service_role;
 
 REVOKE ALL ON FUNCTION public.fn_icp_sync_client() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_icp_sync_client() TO service_role;

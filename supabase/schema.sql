@@ -18849,10 +18849,10 @@ BEGIN
     SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1;
     
     IF v_params IS NULL THEN
-        -- Default weights if no parameters exist
-        v_params := (SELECT NULL::public.icp_parameters);
-        v_params.target_industries := '{}';
-        v_params.preferred_niches := '{}';
+        -- Nenhum parametro salvo: cai nos pesos/defaults padrao (atribuir record
+        -- NULL estourava "record v_params is not assigned yet").
+        v_params.target_industries := '{}'::text[];
+        v_params.preferred_niches := '{}'::text[];
         v_params.min_capital := 0;
         v_params.min_employees := 0;
         v_params.weight_industry := 30;
@@ -18889,6 +18889,9 @@ BEGIN
     NEW.icp_score := v_score;
     NEW.is_icp_match := COALESCE(NEW.icp_match_override, v_match);
     NEW.updated_at := now();
+    RETURN NEW;
+END;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.fn_icp_recalcular_por_parametros()
  RETURNS trigger
@@ -18955,9 +18958,6 @@ BEGIN
   END IF;
 
   RETURN NEW;
-END;
-$function$;
-    RETURN NEW;
 END;
 $function$;
 
