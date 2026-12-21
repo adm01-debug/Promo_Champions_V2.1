@@ -27,6 +27,7 @@ export function Client360View({ clientName }: Client360ViewProps) {
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [valueRange, setValueRange] = useState<[number, number]>([0, 100000]);
+  const [dateFrom, setDateFrom] = useState<Date | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<SelectedOrder | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'timeline'>('timeline');
 
@@ -35,6 +36,7 @@ export function Client360View({ clientName }: Client360ViewProps) {
     setCategoryFilter('all');
     setValueRange([0, 100000]);
     setSearchTerm('');
+    setDateFrom(null);
   };
 
   const categories = useMemo(() => extractCategories(data?.orders), [data?.orders]);
@@ -46,8 +48,9 @@ export function Client360View({ clientName }: Client360ViewProps) {
         statusFilter,
         categoryFilter,
         valueRange,
+        dateFrom,
       }),
-    [data?.orders, searchTerm, statusFilter, categoryFilter, valueRange]
+    [data?.orders, searchTerm, statusFilter, categoryFilter, valueRange, dateFrom]
   );
 
   if (isLoading) return <Client360Skeleton />;
@@ -104,6 +107,7 @@ export function Client360View({ clientName }: Client360ViewProps) {
         categoryFilter={categoryFilter}
         onCategoryFilterChange={setCategoryFilter}
         onValueRangeChange={setValueRange}
+        onDateFromChange={setDateFrom}
         onClearFilters={handleClearFilters}
         onSelectOrder={setSelectedOrder}
       />

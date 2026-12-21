@@ -25,6 +25,7 @@ import {
 import { Truck, Plus, Save, Rocket, Ban, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { FilaDeExcecoesDeFrete } from '@/components/comercial/FilaDeExcecoesDeFrete';
+import { brCepField } from '@/lib/validators/brSchemas';
 
 const SITUACAO_LABEL: Record<string, string> = {
   rascunho: 'Rascunho',
@@ -43,6 +44,13 @@ const CAMPOS_FRETE = [
   { valor: 'margem_reais', rotulo: 'Margem do pedido (R$)' },
   { valor: 'uf', rotulo: 'UF do cliente' },
 ];
+
+/**
+ * CEP do simulador: o formato vem do campo zod compartilhado (`brCepField`, 8
+ * dígitos com dígito repetido barrado), e aqui ele deixa de ser opcional porque
+ * `frete_politica_simular` precisa do CEP para resolver a UF do cliente.
+ */
+const CEP_SIMULADOR = brCepField().refine(v => v.trim() !== '', 'Informe o CEP');
 
 const QUEM_PAGA = [
   { valor: 'cliente', rotulo: 'Cliente paga o frete' },
@@ -145,7 +153,13 @@ export default function PoliticaFrete() {
     });
   };
 
+  const cepVerificado = CEP_SIMULADOR.safeParse(cep);
+  const cepErro = cepVerificado.success
+    ? null
+    : (cepVerificado.error.issues[0]?.message ?? null);
+
   const rodarSimulacao = async () => {
+    if (cepErro) return;
     const r = await simular.mutateAsync({
       cep,
       valor_venda: Number(valorVenda),
@@ -439,7 +453,18 @@ export default function PoliticaFrete() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <Label htmlFor="cep">CEP</Label>
-                    <Input id="cep" value={cep} onChange={e => setCep(e.target.value)} />
+                    <Input
+                      id="cep"
+                      value={cep}
+                      onChange={e => setCep(e.target.value)}
+                      aria-invalid={cepErro ? true : undefined}
+                      aria-describedby={cepErro ? 'cep-erro' : undefined}
+                    />
+                    {cepErro && (
+                      <p id="cep-erro" className="mt-1 text-xs text-destructive">
+                        {cepErro}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <Label htmlFor="valor">Valor da venda (sem frete)</Label>
@@ -460,7 +485,10 @@ export default function PoliticaFrete() {
                     />
                   </div>
                 </div>
-                <Button onClick={rodarSimulacao} disabled={simular.isPending}>
+                <Button
+                  onClick={rodarSimulacao}
+                  disabled={simular.isPending || Boolean(cepErro)}
+                >
                   Simular
                 </Button>
                 {resultado && (
