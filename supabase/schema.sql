@@ -23030,6 +23030,64 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.mirror_activity_to_account()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_account_id uuid;
+BEGIN
+  -- Atividade já nascida apagada não conta como engajamento.
+  IF NEW.deleted_at IS NOT NULL OR NEW.sale_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT s.account_id INTO v_account_id
+  FROM public.sales s
+  WHERE s.id = NEW.sale_id;
+
+  IF v_account_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  INSERT INTO public.account_activities (
+    account_id,
+    salesperson_id,
+    activity_type,
+    title,
+    description,
+    occurred_at,
+    metadata
+  ) VALUES (
+    v_account_id,
+    NEW.salesperson_id,
+    NEW.activity_type::text,
+    CASE NEW.activity_type::text
+      WHEN 'call' THEN 'Ligação registrada'
+      WHEN 'email' THEN 'E-mail registrado'
+      WHEN 'meeting' THEN 'Reunião registrada'
+      WHEN 'linkedin' THEN 'Contato no LinkedIn'
+      WHEN 'whatsapp' THEN 'Contato no WhatsApp'
+      WHEN 'note' THEN 'Anotação registrada'
+      ELSE 'Atividade registrada'
+    END,
+    NEW.notes,
+    NEW.created_at,
+    jsonb_build_object(
+      'source', 'activities',
+      'activity_id', NEW.id,
+      'sale_id', NEW.sale_id,
+      'client_id', NEW.client_id,
+      'outcome', NEW.outcome::text
+    )
+  );
+
+  RETURN NEW;
+END;
+$function$
+
 CREATE OR REPLACE FUNCTION public.next_dialer_item(_queue_id uuid)
  RETURNS TABLE(item_id uuid, sale_id uuid, score numeric, queue_position integer)
  LANGUAGE plpgsql
@@ -29120,6 +29178,7 @@ END;
 $function$;
 
 
+
 -- ==========================================================
 -- 9. TRIGGERS (339)
 -- ==========================================================
@@ -29201,6 +29260,7 @@ CREATE TRIGGER tr_handle_sale_commissions AFTER INSERT OR UPDATE ON public.sales
 CREATE TRIGGER tr_handle_stock_on_sale AFTER UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_stock_management();
 CREATE TRIGGER tr_maintain_streaks AFTER INSERT ON public.activities FOR EACH ROW EXECUTE FUNCTION maintain_sales_streaks();
 CREATE TRIGGER tr_manage_stock BEFORE INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION manage_stock_on_sale();
+CREATE TRIGGER tr_mirror_activity_to_account AFTER INSERT ON public.activities FOR EACH ROW EXECUTE FUNCTION public.mirror_activity_to_account();
 CREATE TRIGGER tr_notify_battle_victory AFTER UPDATE ON public.sales_battles FOR EACH ROW WHEN ((new.status = 'completed'::text)) EXECUTE FUNCTION fn_notify_victory();
 CREATE TRIGGER tr_notify_sale_victory AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((new.deal_status = 'completed'::deal_status)) EXECUTE FUNCTION fn_notify_victory();
 CREATE TRIGGER tr_on_sale_activation AFTER INSERT OR UPDATE OF status, is_first_sale ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_client_activation();
@@ -31389,6 +31449,8 @@ CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE
 -- 12. GRANTS (1851)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
+GRANT EXECUTE ON FUNCTION public.mirror_activity_to_account() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.mirror_activity_to_account() TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
 GRANT USAGE ON SCHEMA public TO anon;
 GRANT USAGE ON SCHEMA public TO authenticated;
@@ -33266,12 +33328,14 @@ REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.mirror_activity_to_account() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
 -- 14. COMENTARIOS (4652)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
+COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade de public.activities em public.account_activities, resolvendo a conta por sales.account_id. Produtor único da tabela, que antes só tinha leitores (calculate_account_score e customer-success-hub).';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
 COMMENT ON TABLE public.access_denied_logs IS 'Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.';
