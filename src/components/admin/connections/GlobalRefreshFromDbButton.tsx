@@ -19,7 +19,6 @@ export function GlobalRefreshFromDbButton({ onRefreshed }: Props) {
         qc.invalidateQueries({ queryKey: ['integration-connections'] }),
         qc.invalidateQueries({ queryKey: ['integration-health'] }),
         qc.invalidateQueries({ queryKey: ['webhooks'] }),
-        qc.invalidateQueries({ queryKey: ['bitrix24-status'] }),
       ]);
       onRefreshed?.();
       toast.success('Atualizado a partir do banco');

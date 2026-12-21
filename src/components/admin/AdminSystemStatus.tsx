@@ -20,7 +20,6 @@ import { supabase } from '@/integrations/supabase/client';
 interface AdminSystemStatusProps {
   edgeStatus:
     | {
-        bitrixLastSync: { status: string; created_at: string } | null;
         openCircuits: Array<{ circuit_name: string }>;
       }
     | undefined;
@@ -144,36 +143,6 @@ export function AdminSystemStatus({ edgeStatus, queryMetrics }: AdminSystemStatu
           ) : (
             <p className="text-xs text-muted-foreground">
               Nenhum job de edge function agendado encontrado.
-            </p>
-          )}
-        </div>
-
-        <div className="p-3 rounded-lg bg-muted/30 border border-border/30">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Bitrix24 Sync</span>
-            </div>
-            {edgeStatus?.bitrixLastSync ? (
-              <Badge
-                variant={
-                  edgeStatus.bitrixLastSync.status === 'success'
-                    ? 'default'
-                    : 'destructive'
-                }
-              >
-                {edgeStatus.bitrixLastSync.status === 'success' ? 'OK' : 'Erro'}
-              </Badge>
-            ) : (
-              <Badge variant="secondary">Sem dados</Badge>
-            )}
-          </div>
-          {edgeStatus?.bitrixLastSync && (
-            <p className="text-xs text-muted-foreground mt-2">
-              Última sync:{' '}
-              {format(new Date(edgeStatus.bitrixLastSync.created_at), 'dd/MM HH:mm', {
-                locale: ptBR,
-              })}
             </p>
           )}
         </div>
