@@ -3991,7 +3991,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useActivities",
@@ -4044,6 +4044,10 @@
         {
           "nome": "useSalespeople",
           "arquivo": "src/hooks/sales/useSalespeople.ts"
+        },
+        {
+          "nome": "useSDRAlertConfigs",
+          "arquivo": "src/hooks/activities/useSDRAlertConfigs.ts"
         },
         {
           "nome": "useSDRLeaderboard",
@@ -22318,6 +22322,12 @@
         "/dashboard",
         "/dashboard/:section",
         "/sdr"
+      ]
+    },
+    "useSDRAlertConfigs": {
+      "arquivo": "src/hooks/activities/useSDRAlertConfigs.ts",
+      "urls": [
+        "/atividades"
       ]
     },
     "useSDRAlertSoundSettings": {
