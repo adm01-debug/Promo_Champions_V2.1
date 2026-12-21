@@ -226,14 +226,15 @@ describe('AdminSaudeOperacionalPage', () => {
           payload_size: 10,
         },
       ];
-      estado.tabelas.webhook_logs = [
+      estado.tabelas.webhook_deliveries = [
         {
           id: 'l1',
           webhook_id: 'abcdef12-0000',
-          status: 'failed',
+          event_type: 'sale.won',
+          success: false,
           response_status: 502,
           error_message: 'bad gateway',
-          attempt: 2,
+          attempts: 2,
           created_at: horasAtras(1),
           webhooks: { name: 'Parceiro X', url: 'https://x.test' },
         },
@@ -255,7 +256,7 @@ describe('AdminSaudeOperacionalPage', () => {
     });
 
     it('mostra vazio e erro por seção', async () => {
-      estado.erros.webhook_logs = 'sem permissão';
+      estado.erros.webhook_deliveries = 'sem permissão';
       renderPage();
       await abrirAba('Webhooks');
       expect(
