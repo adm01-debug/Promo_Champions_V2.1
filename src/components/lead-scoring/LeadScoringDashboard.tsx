@@ -1,5 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { useLeadScoring } from '@/hooks/useLeadScoring';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 import { LeadNeuralDossier } from './LeadNeuralDossier';
 import { LeadScoreDistribution } from './LeadScoreDistribution';
@@ -57,6 +59,14 @@ export function LeadScoringDashboard() {
   }, [refetch]);
 
   const allLeads = useMemo(() => leads || [], [leads]);
+
+  // A pontuacao oficial vem da edge function lead-scoring, que exige papel
+  // admin. Vendedor sem esse papel recebe recusa e a tela cai no score do
+  // navegador: antes isso passava em silencio, agora o painel avisa.
+  const scoreDoServidorIndisponivel = useMemo(
+    () => allLeads.some(l => l.scoreSource === 'local-fallback'),
+    [allLeads]
+  );
 
   const filteredLeads = useMemo(() => {
     return allLeads.filter(l => {
@@ -212,6 +222,20 @@ export function LeadScoringDashboard() {
         onNeuralAnalysis={() => void handleNeuralAnalysis()}
         onExportPDF={exportToPDF}
       />
+
+      {scoreDoServidorIndisponivel && (
+        <Alert variant="destructive" role="status" data-testid="aviso-score-local">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle className="font-black uppercase tracking-widest text-[11px]">
+            Pontuação estimada localmente
+          </AlertTitle>
+          <AlertDescription className="text-xs">
+            A pontuação oficial do servidor não pôde ser carregada (acesso recusado ou
+            serviço fora do ar). Os números abaixo são uma estimativa calculada no
+            navegador e podem divergir do ranking oficial.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <LeadScoringKpis
         avgScore={avgScore}
