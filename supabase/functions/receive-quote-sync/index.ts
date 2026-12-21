@@ -20,6 +20,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { ehUrlPdfDoProjeto } from "../_shared/quote-pdf-url.ts";
 import { statusPermitidoNaSincronizacao } from "./status-oficial.ts";
@@ -449,7 +450,10 @@ async function handlePromoGifts(
 }
 
 // ─── Handler principal ─────────────────────────────────────────────────────
-Deno.serve(withRequestId('receive-quote-sync', async (req, ctx) => {
+// `source` segue o roteamento interno: header de evento => fluxo PromoGifts, senao V4 legado.
+Deno.serve(comRegistroDeEntradaWebhook(
+  { source: (req) => (req.headers.get("x-webhook-event") ? "promogifts" : "v4") },
+  withRequestId('receive-quote-sync', async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
 
   // S1: rate-limit por IP — 300 req / 60s (webhook legítimo raramente ultrapassa; HMAC valida acima)
@@ -493,4 +497,5 @@ Deno.serve(withRequestId('receive-quote-sync', async (req, ctx) => {
     return json(req, { error: "missing_signature" }, 401);
   }
   return handleV4(supabase, rawBody, signatureHeader, req);
-}));
+  }),
+));

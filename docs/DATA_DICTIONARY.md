@@ -6649,7 +6649,6 @@ Total: **393 tabelas** no schema `public`.
 | `error_message`    | TEXT                     | sim      | —                    | —                        | —          |
 | `attempt`          | INTEGER                  | sim      | `1`                  | —                        | —          |
 | `created_at`       | TIMESTAMP WITH TIME ZONE | sim      | `now()`              | —                        | —          |
-| `webhook_event_id` | UUID                     | NOT NULL | —                    | FK → `webhook_events.id` | —          |
 
 ### `webhooks`
 

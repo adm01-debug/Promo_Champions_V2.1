@@ -337,7 +337,7 @@ export function WebhooksTab() {
           rotulo="Origem dos dados"
           valor={
             <span className="text-sm font-medium">
-              webhook_inbound_log · webhook_logs · webhook_dispatch_rate
+              webhook_inbound_log · webhook_deliveries · webhook_dispatch_rate
             </span>
           }
         />
