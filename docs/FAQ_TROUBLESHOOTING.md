@@ -31,7 +31,7 @@ sync do Bitrix parou", a resposta é que ele foi desligado de propósito.
 | Sintoma                   | Causa                                                                          | Onde olhar                                                                  |
 | ------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | Sync não roda             | Desligado de propósito (fora do ecoss.)                                        | `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql`                  |
-| Tela de ICP sem dado novo | `bitrix24-sync` era o único que gravava em `icp_data` (`index.ts:407`, `:460`) | `/icp`, `/portfolio`, `/clientes` — entrada nova depende de decisão do dono |
+| Tela de ICP sem dado novo | *(resolvido)* o ICP passou a ser calculado nativamente: `fn_calculate_icp_score()` / `fn_icp_sync_client()` (migration `20270220000000_icp_nativo_sem_bitrix`) | `/icp`, `/portfolio`, `/clientes` |
 
 ## Email (Resend / SendGrid)
 
