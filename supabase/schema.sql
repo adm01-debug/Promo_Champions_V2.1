@@ -8385,8 +8385,117 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (541)
+-- 8. FUNCOES (542)
 -- ==========================================================
+CREATE OR REPLACE FUNCTION public.refresh_product_usage_summary()
+ RETURNS integer
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO 'public'
+AS $function$
+DECLARE
+  _janela_inicio timestamptz := now() - interval '30 days';
+  _features_catalogo integer;
+  _contas_afetadas integer;
+BEGIN
+  -- Denominador da amplitude: superficie de funcionalidades realmente usada no
+  -- sistema na janela. Minimo 1 para nunca dividir por zero.
+  SELECT GREATEST(COUNT(DISTINCT feature_key), 1) INTO _features_catalogo
+  FROM public.product_usage_events
+  WHERE occurred_at >= _janela_inicio;
+
+  WITH eventos AS (
+    SELECT account_id, lower(user_email) AS email, feature_key, event_type, occurred_at
+    FROM public.product_usage_events
+    WHERE occurred_at >= _janela_inicio
+  ),
+  por_conta AS (
+    SELECT
+      account_id,
+      COUNT(DISTINCT email) FILTER (WHERE occurred_at >= now() - interval '1 day')  AS dau,
+      COUNT(DISTINCT email) FILTER (WHERE occurred_at >= now() - interval '7 days') AS wau,
+      COUNT(DISTINCT email)                                                         AS mau,
+      MAX(occurred_at) FILTER (WHERE event_type IN ('login', 'session_start'))      AS last_login_at,
+      COUNT(DISTINCT feature_key)                                                   AS features_usadas,
+      COUNT(DISTINCT occurred_at::date)                                             AS dias_ativos
+    FROM eventos
+    GROUP BY account_id
+  ),
+  por_feature AS (
+    SELECT
+      account_id,
+      feature_key,
+      COUNT(*)               AS eventos,
+      COUNT(DISTINCT email)  AS usuarios,
+      MAX(occurred_at)       AS ultimo_em,
+      ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY COUNT(*) DESC, feature_key) AS posicao
+    FROM eventos
+    GROUP BY account_id, feature_key
+  ),
+  top AS (
+    SELECT
+      account_id,
+      jsonb_agg(
+        jsonb_build_object(
+          'feature_key', feature_key,
+          'eventos', eventos,
+          'usuarios', usuarios,
+          'ultimo_em', ultimo_em
+        )
+        ORDER BY posicao
+      ) AS top_features
+    FROM por_feature
+    WHERE posicao <= 5
+    GROUP BY account_id
+  )
+  INSERT INTO public.product_usage_summary
+    (account_id, dau, wau, mau, last_login_at, top_features, adoption_score, computed_at)
+  SELECT
+    c.account_id,
+    c.dau,
+    c.wau,
+    c.mau,
+    c.last_login_at,
+    COALESCE(t.top_features, '[]'::jsonb),
+    LEAST(
+      100,
+      GREATEST(
+        0,
+        ROUND(
+          0.6 * LEAST(100.0, 100.0 * c.features_usadas / _features_catalogo)
+          + 0.4 * LEAST(100.0, 100.0 * c.dias_ativos / 30.0)
+        )::integer
+      )
+    ),
+    now()
+  FROM por_conta c
+  LEFT JOIN top t ON t.account_id = c.account_id
+  -- So conta que ainda existe: product_usage_events.account_id nao tem FK.
+  WHERE EXISTS (SELECT 1 FROM public.accounts a WHERE a.id = c.account_id)
+  ON CONFLICT (account_id) DO UPDATE SET
+    dau            = EXCLUDED.dau,
+    wau            = EXCLUDED.wau,
+    mau            = EXCLUDED.mau,
+    last_login_at  = EXCLUDED.last_login_at,
+    top_features   = EXCLUDED.top_features,
+    adoption_score = EXCLUDED.adoption_score,
+    computed_at    = EXCLUDED.computed_at;
+
+  GET DIAGNOSTICS _contas_afetadas = ROW_COUNT;
+
+  -- Conta que saiu da janela volta a "sem dado" em vez de ficar com numero
+  -- velho: o health score trata ausencia de linha como neutro.
+  DELETE FROM public.product_usage_summary s
+  WHERE NOT EXISTS (
+    SELECT 1 FROM public.product_usage_events e
+    WHERE e.account_id = s.account_id
+      AND e.occurred_at >= _janela_inicio
+  );
+
+  RETURN _contas_afetadas;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -31386,8 +31495,9 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1849)
+-- 12. GRANTS (1850)
 -- ==========================================================
+GRANT EXECUTE ON FUNCTION public.refresh_product_usage_summary() TO service_role;
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
 GRANT USAGE ON SCHEMA public TO anon;
@@ -33269,8 +33379,11 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4651)
+-- 14. COMENTARIOS (4652)
 -- ==========================================================
+COMMENT ON FUNCTION public.refresh_product_usage_summary() IS
+  'Consolida public.product_usage_events (30 dias) em public.product_usage_summary: dau/wau/mau, top_features, last_login_at e adoption_score (60% amplitude + 40% frequencia). Roda pelo job de cron refresh-product-usage-summary-daily. Devolve quantas contas foram gravadas.';
+
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
