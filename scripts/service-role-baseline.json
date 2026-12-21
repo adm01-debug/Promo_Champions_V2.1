@@ -19,8 +19,6 @@
   "supabase/functions/analyze-stage-conversion/index.ts": 1,
   "supabase/functions/analyze-win-loss/index.ts": 1,
   "supabase/functions/auto-reassign-inactive/index.ts": 2,
-  "supabase/functions/bitrix24-oauth/index.ts": 3,
-  "supabase/functions/bitrix24-sync/index.ts": 8,
   "supabase/functions/calculate-committee-coverage/index.ts": 1,
   "supabase/functions/calculate-deal-health/index.ts": 1,
   "supabase/functions/campaign-health-alert/index.ts": 1,

@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { clientService } from '@/services/clientService';
 import { getLocalISODate } from '@/utils/dateHelpers';
-import { suggestTarget } from '@/lib/clientImport';
+import { suggestTarget, triageImportRows } from '@/lib/clientImport';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -31,7 +31,7 @@ import { toast } from 'sonner';
 import { useLogAuditEvent } from '@/hooks/admin/useAuditLogs';
 import { sanitizeCsvCell } from '@/utils/csvExport';
 import { exportToExcel } from '@/lib/excelExporter';
-import { parseImportCsv, validateImportRecord } from '@/lib/csvImportParser';
+import { parseImportCsv } from '@/lib/csvImportParser';
 
 type ExportFormat = 'csv' | 'xlsx' | 'json';
 
@@ -171,44 +171,18 @@ const ImportExport = () => {
   }, [rows, mapRow]);
 
   // O import so grava linhas com nome; o resto e descartado silenciosamente.
-  // A contagem abaixo torna o descarte visivel antes de confirmar, e agora mostra
-  // o motivo: sem nome, ou com e-mail/telefone invalido (etapa 129). Antes os dois
-  // casos caiam no mesmo numero, e o texto da confirmacao chamava todos de "sem nome".
-  const triage = useMemo(() => {
-    let accepted = 0;
-    let semNome = 0;
-    let contatoInvalido = 0;
-    rows.forEach(row => {
-      const mapped = mapRow(row);
-      if (!mapped.name?.trim()) {
-        semNome += 1;
-      } else if (validateImportRecord(mapped).length > 0) {
-        contatoInvalido += 1;
-      } else {
-        accepted += 1;
-      }
-    });
-    return { accepted, semNome, contatoInvalido, rejected: semNome + contatoInvalido };
-  }, [rows, mapRow]);
+  // A contagem abaixo torna o descarte visivel antes de confirmar, e mostra o
+  // motivo: sem nome, ou com e-mail/telefone invalido (etapa 129).
+  // EXP-04: a regra mora em `triageImportRows` (src/lib/clientImport.ts) — aqui
+  // era refeita inline e as duas copias podiam divergir sem ninguem notar. A tela
+  // so exibe o resultado, e a gravacao usa as mesmas linhas aceitas.
+  const triage = useMemo(() => triageImportRows(rows.map(mapRow)), [rows, mapRow]);
 
-  const acceptedCount = triage.accepted;
+  const acceptedCount = triage.accepted.length;
   const rejectedCount = triage.rejected;
 
   const importMutation = useMutation({
-    mutationFn: async () => {
-      const records = rows
-        .map(mapRow)
-        .filter(r => r.name?.trim() && validateImportRecord(r).length === 0);
-
-      return await clientService.importClients(
-        records.map(r => ({
-          name: r.name || 'Sem nome',
-          email: r.email || null,
-          phone: r.phone || null,
-          company: r.company || null,
-        }))
-      );
-    },
+    mutationFn: async () => await clientService.importClients(triage.accepted),
     onSuccess: report => {
       setImportedCount(report.published);
       setStep('complete');
