@@ -2092,9 +2092,9 @@
         "rate_limit_logs",
         "salespeople",
         "user_roles",
+        "webhook_deliveries",
         "webhook_dispatch_rate",
         "webhook_inbound_log",
-        "webhook_logs",
         "winloss_webhook_subscriptions"
       ],
       "imports_quebrados": []
