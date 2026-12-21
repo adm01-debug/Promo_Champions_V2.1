@@ -6210,7 +6210,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 79,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6401,7 +6401,9 @@
           "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "call-recordings"
+      ],
       "edges": [
         "aggregate-coaching-scorecard",
         "analyze-call",
@@ -6416,6 +6418,7 @@
         "extract-coaching-actions",
         "extract-committee-from-call",
         "ip-gate",
+        "process-call-recording-ingest",
         "summarize-call-recording"
       ],
       "rpcs": [
@@ -6441,6 +6444,7 @@
         "call_objections",
         "call_question_analysis",
         "call_questions",
+        "call_recording_ingest_jobs",
         "call_recordings",
         "call_sentiment_summary",
         "call_sentiment_timeline",
@@ -6477,7 +6481,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 22,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -6566,7 +6570,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 79,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6757,7 +6761,9 @@
           "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "call-recordings"
+      ],
       "edges": [
         "aggregate-coaching-scorecard",
         "analyze-call",
@@ -6772,6 +6778,7 @@
         "extract-coaching-actions",
         "extract-committee-from-call",
         "ip-gate",
+        "process-call-recording-ingest",
         "summarize-call-recording"
       ],
       "rpcs": [
@@ -6797,6 +6804,7 @@
         "call_objections",
         "call_question_analysis",
         "call_questions",
+        "call_recording_ingest_jobs",
         "call_recordings",
         "call_sentiment_summary",
         "call_sentiment_timeline",
