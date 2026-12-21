@@ -283,7 +283,12 @@ export function WorkflowBuilder() {
         <CreateWorkflowDialog />
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <p className="text-xs text-warning border border-warning/40 rounded p-2">
+        Estas regras ficam salvas, mas ainda não são executadas automaticamente: nenhum
+        gatilho desta tela dispara sozinho hoje.
+      </p>
+
+      <div className="grid grid-cols-2 gap-4">
         <Card className="border-primary/20">
           <CardContent className="p-4 text-center">
             <p className="text-2xl font-bold text-primary">{rules?.length || 0}</p>
@@ -296,14 +301,6 @@ export function WorkflowBuilder() {
               {rules?.filter(r => r.is_active).length || 0}
             </p>
             <p className="text-xs text-muted-foreground">Ativas</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-metric">
-              {rules?.reduce((s, r) => s + r.executions_count, 0) || 0}
-            </p>
-            <p className="text-xs text-muted-foreground">Execuções</p>
           </CardContent>
         </Card>
       </div>

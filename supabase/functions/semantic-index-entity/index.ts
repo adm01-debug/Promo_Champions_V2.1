@@ -21,6 +21,11 @@ import {
   AI_EMBEDDING_MODEL,
   LOVABLE_AI_EMBEDDINGS_URL,
 } from '../_shared/ai-gateway.ts';
+import {
+  type CarteiraReader,
+  decideIndexAction,
+  resolveClientOwner,
+} from './resolve-client-owner.ts';
 
 interface IndexRequest {
   entity_type: SemanticEntityType;
@@ -160,15 +165,36 @@ Deno.serve(
         (row.created_at as string | undefined) ??
         null;
 
+      let salesperson_id: string | null = cfg.ownerCol
+        ? ((row[cfg.ownerCol] as string | null) ?? null)
+        : null;
+      if (entity_type === 'client' && !salesperson_id) {
+        // Carteira lida com o service client, nunca com o `reader`: a RLS de
+        // client_portfolio esconde a linha de quem nao e o dono atual e o
+        // indice acabava com salesperson_id nulo. Ver resolve-client-owner.ts.
+        // O cast enxuga o encadeamento para a interface minima do helper —
+        // casar os genericos do SupabaseClient com ela estoura o TS2589.
+        salesperson_id = await resolveClientOwner(
+          supabase as unknown as CarteiraReader,
+          entity_id
+        );
+      }
+
       // Skip if hash unchanged (and not forced)
       if (!force) {
         const { data: existing } = await supabase
           .from('semantic_index')
-          .select('content_hash, source_updated_at')
+          .select('content_hash, source_updated_at, salesperson_id')
           .eq('entity_type', entity_type)
           .eq('entity_id', entity_id)
           .maybeSingle();
-        if (existing && existing.content_hash === contentHash) {
+        const decisao = decideIndexAction(
+          (existing as { content_hash: string | null; salesperson_id: string | null } | null) ??
+            null,
+          contentHash,
+          salesperson_id
+        );
+        if (decisao === 'unchanged') {
           return new Response(
             JSON.stringify({
               skipped: true,
@@ -180,18 +206,27 @@ Deno.serve(
             }
           );
         }
-      }
-
-      let salesperson_id: string | null = cfg.ownerCol
-        ? ((row[cfg.ownerCol] as string | null) ?? null)
-        : null;
-      if (entity_type === 'client' && !salesperson_id) {
-        const { data: cp } = await reader
-          .from('client_portfolio')
-          .select('salesperson_id')
-          .eq('client_id', entity_id)
-          .maybeSingle();
-        salesperson_id = cp?.salesperson_id ?? null;
+        if (decisao === 'realign') {
+          // Conteudo igual, dono gravado errado: corrige so a coluna do dono.
+          // Pular aqui trancava a correcao, porque o hash ja gravado nunca
+          // mais mudaria; refazer o embedding gastaria credito a toa.
+          const { error: realignErr } = await supabase
+            .from('semantic_index')
+            .update({ salesperson_id, updated_at: new Date().toISOString() })
+            .eq('entity_type', entity_type)
+            .eq('entity_id', entity_id);
+          if (realignErr) throw realignErr;
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              reason: 'owner_realigned',
+              content_hash: contentHash,
+            }),
+            {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          );
+        }
       }
 
       const embedding = await generateEmbedding(content, apiKey);
