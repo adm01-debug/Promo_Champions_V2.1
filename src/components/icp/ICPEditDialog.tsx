@@ -132,10 +132,7 @@ export const ICPEditDialog = React.memo(function ICPEditDialog({
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button
-            onClick={onSave}
-            disabled={isPending || (isCreate && !clientId)}
-          >
+          <Button onClick={onSave} disabled={isPending || (isCreate && !clientId)}>
             {isPending ? 'Salvando...' : 'Salvar'}
           </Button>
         </div>

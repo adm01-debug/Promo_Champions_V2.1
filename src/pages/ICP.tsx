@@ -119,8 +119,12 @@ export default function ICP() {
 
   const handleClientChange = (clientId: string) => {
     setNewICPClientId(clientId);
-    const ramoDoCliente = clients.find(client => client.id === clientId)?.ramo_atividade ?? '';
-    setEditForm(form => ({ ...form, ramo_atividade: ramoDoCliente || form.ramo_atividade }));
+    const ramoDoCliente =
+      clients.find(client => client.id === clientId)?.ramo_atividade ?? '';
+    setEditForm(form => ({
+      ...form,
+      ramo_atividade: ramoDoCliente || form.ramo_atividade,
+    }));
   };
 
   const handleSave = async () => {
@@ -130,7 +134,9 @@ export default function ICP() {
         client_id: newICPClientId,
         ramo_atividade: editForm.ramo_atividade || null,
         grupo_nicho: editForm.grupo_nicho || null,
-        capital_social: editForm.capital_social ? parseFloat(editForm.capital_social) : null,
+        capital_social: editForm.capital_social
+          ? parseFloat(editForm.capital_social)
+          : null,
         num_colaboradores: editForm.num_colaboradores
           ? parseInt(editForm.num_colaboradores)
           : null,
