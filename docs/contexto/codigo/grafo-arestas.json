@@ -12548,6 +12548,7 @@
   "src/pages/GamifiedProfilePage.tsx": [
    "src/components/competitive/BadgesGallery.tsx",
    "src/components/gamification/LeagueHistoryCard.tsx",
+   "src/components/gamification/XPHistoryTimeline.tsx",
    "src/components/profile/EditarMeuPerfilDialog.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/avatar.tsx",

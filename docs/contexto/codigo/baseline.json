@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1f65e9c6276993e33ff79751fbf21f48cda9b5f4",
+  "commit": "160906af6363b1db3e953b55f27286a7091f9dfe",
   "branch": "main",
-  "data_commit": "2026-12-21T10:02:14-03:00",
+  "data_commit": "2026-12-21T11:02:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "160906a",
+    "data": "2026-12-21",
+    "assunto": "feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)"
+   },
+   {
+    "sha": "510e1be",
+    "data": "2026-12-21",
+    "assunto": "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)"
+   },
+   {
+    "sha": "ad5057a",
+    "data": "2026-12-21",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)"
+   },
    {
     "sha": "1f65e9c",
     "data": "2026-12-21",
@@ -116,24 +131,9 @@
     "sha": "54d3a1e",
     "data": "2026-12-18",
     "assunto": "docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)"
-   },
-   {
-    "sha": "82504f7",
-    "data": "2026-12-18",
-    "assunto": "fix(ui): /automacoes para de exibir contador de execução sem executor (#1634)"
-   },
-   {
-    "sha": "3f9646a",
-    "data": "2026-12-18",
-    "assunto": "feat(admin): lê as violações de CSP que o banco já coletava (#1629)"
-   },
-   {
-    "sha": "4a59d37",
-    "data": "2026-12-18",
-    "assunto": "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)"
    }
   ],
-  "arquivos_mudados_7d": 706,
+  "arquivos_mudados_7d": 707,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 82
+    "mudancas": 80
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 39
+    "mudancas": 38
    },
    {
     "arquivo": "package.json",
-    "mudancas": 38
+    "mudancas": 37
    },
    {
     "arquivo": "package-lock.json",
@@ -211,26 +211,26 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 19
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 9
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 10
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 9
    },
    {
@@ -290,18 +290,18 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/hooks/useQuotes.ts",
+    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/RaceSpectator.tsx",
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 256
+    "commits": 255
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 13
+    "commits": 14
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4829,
-  "arquivos_codigo": 3431,
-  "linhas_codigo": 561146,
+  "arquivos_total": 4830,
+  "arquivos_codigo": 3432,
+  "linhas_codigo": 561442,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 446,
   "migrations": 926,
   "cron_jobs": 71,
-  "testes": 687,
+  "testes": 688,
   "workflows": 33,
   "scripts": 88,
   "docs_md": 289
@@ -492,7 +492,11 @@
   },
   "scripts/deno-test-suite.mjs": {
    "arquivos": 1,
-   "linhas": 303
+   "linhas": 334
+  },
+  "scripts/deno-test-suite.test.mjs": {
+   "arquivos": 1,
+   "linhas": 165
   },
   "scripts/e2e-precheck.mjs": {
    "arquivos": 1,
@@ -648,7 +652,7 @@
   },
   "src/components": {
    "arquivos": 1549,
-   "linhas": 234339
+   "linhas": 234341
   },
   "src/config": {
    "arquivos": 7,
@@ -680,7 +684,7 @@
   },
   "src/pages": {
    "arquivos": 244,
-   "linhas": 57403
+   "linhas": 57501
   },
   "src/routes": {
    "arquivos": 5,

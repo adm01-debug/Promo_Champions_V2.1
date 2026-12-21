@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f65e9c627` · branch `main` · 2026-12-21 13:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `160906af63` · branch `main` · 2026-12-21 14:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -678,7 +678,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | set_updated_at | BEFORE UPDATE | `follow_up_settings` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `geo_blocked_regions` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `icp_parameters` | `handle_updated_at` |  |
-| trg_icp_parameters_recalcula | AFTER INSERT OR UPDATE | `icp_parameters` | `fn_icp_recalcular_por_parametros` |  |
 | set_updated_at | BEFORE UPDATE | `league_members` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `monthly_sales_summary` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `objection_library` | `handle_updated_at` |  |
@@ -795,6 +794,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
 | trg_generate_cadence_tasks | AFTER INSERT | `prospect_cadences` | `generate_cadence_tasks` |  |
 | trg_geo_access_logs_updated_at | BEFORE UPDATE | `geo_access_logs` | `update_updated_at_column` |  |
+| trg_icp_parameters_recalcula | AFTER INSERT OR UPDATE | `icp_parameters` | `fn_icp_recalcular_por_parametros` |  |
 | trg_integration_autotest_settings_updated | BEFORE UPDATE | `integration_autotest_settings` | `update_updated_at_column` |  |
 | trg_integration_connections_updated | BEFORE UPDATE | `integration_connections` | `update_updated_at_column` |  |
 | trg_integration_logs_updated_at | BEFORE UPDATE | `integration_logs` | `update_updated_at_column` |  |
@@ -1073,7 +1073,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_admin_web_vitals_p75` | permission denied: admin role required | `supabase/schema.sql` |
 | `fn_backfill_orders_conversion_seq` | [NOT_AUTHENTICATED] Sessão ausente | `supabase/schema.sql` |
 | `fn_backfill_orders_conversion_seq` | [FORBIDDEN] Apenas administradores podem reexecutar o backfill | `supabase/schema.sql` |
-| `fn_icp_sincronizar_faltantes` | FORBIDDEN: sincronizar ICP exige papel admin ou gestor | `supabase/schema.sql` |
 | `fn_convert_quote_to_sale` | [NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada | `supabase/schema.sql` |
 | `fn_convert_quote_to_sale` | [QUOTE_NOT_FOUND] OrÃ§amento nÃ£o encontrado | `supabase/schema.sql` |
 | `fn_convert_quote_to_sale` | [FORBIDDEN] VocÃª nÃ£o tem permissÃ£o para converter este orÃ§amento | `supabase/schema.sql` |
@@ -1084,6 +1083,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_csp_report_ingest` | access denied | `supabase/schema.sql` |
 | `fn_csp_report_ingest` | fingerprint e page_url sao obrigatorios | `supabase/schema.sql` |
 | `fn_csp_reports_purge` | access denied | `supabase/schema.sql` |
+| `fn_icp_sincronizar_faltantes` | FORBIDDEN: sincronizar ICP exige papel admin ou gestor | `supabase/schema.sql` |
 | `fn_record_conversion_attempt` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
 | `fn_test_backdate_cron_alert` | requires negative synthetic jobid | `supabase/schema.sql` |
 | `fn_test_cleanup_cron_alerts` | requires negative synthetic jobid | `supabase/schema.sql` |
@@ -4908,7 +4908,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4579 testes em 610 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4585 testes em 611 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5155,6 +5155,7 @@ _nenhum item encontrado_
 | `src/lib/reports/serieMensalDeVendas.test.ts` | 7 | rotuloDoMes · formata YYYY-MM e preserva valor inesperado · montarSerieMensal · ordena por mês, limita à janela e calcula taxa de ganho … |
 | `src/lib/winloss/severityFromScore.test.ts` | 7 | severityFromScore · classifica critical em score >= 80 · classifica high entre 65 e 79 · classifica medium entre 50 e 64 … |
 | `src/pages/AccountBasedSelling.test.tsx` | 7 | AccountBasedSelling — editar/excluir conta · vendedor (dono) vê Editar mas não vê Excluir · dono edita a conta: envia id e campos do formulário · admin/gestor vê Excluir, com aviso da cascata, e confirma a exclusão … |
+| `src/pages/GamifiedProfilePage.test.tsx` | 7 | GamifiedProfilePage · busca perfil, XP e conquistas pelo id de vendedor, nunca pelo id de login · mostra o perfil do vendedor quando o id resolve · mostra os ultimos lancamentos de XP do vendedor logado na barra lateral … |
 | `src/pages/RaceSpectator.test.tsx` | 7 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela · RaceSpectator — diz o que esta acontecendo (etapa 114) · sem sessao, pista vazia NAO afirma que nao ha piloto … |
 | `src/pages/admin/AdminCalendarioFeriadosPage.test.tsx` | 7 | AdminCalendarioFeriadosPage · lista os feriados do ano separando nacional de UF · avisa quando o ano não tem feriado cadastrado · importa os 13 feriados nacionais pela RPC com a origem do calendário base … |
 | `src/pages/admin/AdminCoachingConfigPage.test.tsx` | 7 | AdminCoachingConfigPage · mostra os pesos configurados e libera salvar quando somam 100 · bloqueia salvar quando a soma não fecha 100 · estado vazio dos pesos explica o que fazer … |
@@ -5211,8 +5212,7 @@ _nenhum item encontrado_
 | `tests/e2e/dashboard-navigation.spec.ts` | 6 | Dashboard — navegação entre módulos · rota raiz carrega sem erro para usuário autenticado · rota /analytics/win-loss é acessível diretamente · rota /competencias é acessível diretamente … |
 | `tests/e2e/quote-to-sale-validations.spec.ts` | 6 | Conversão de orçamento — validações e concorrência · EMPTY_ITEMS: orçamento sem itens é bloqueado e mensagem PT-BR na UI · Tolerância ±R$ 0,02: 3× 33,33 vs total 100,00 converte (0,01 de diff) · TOTAL_MISMATCH: diferença de R$ 0,05 é bloqueada … |
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |
-| `tests/e2e/rls-scope-salesperson.spec.ts` | 6 | SEC-RLS-Scope — salesperson não cruza escopo · sessão é salesperson (skip se admin/manager) · ${c.table}: filtro ${c.ownerCol}=neq.<meu> não retorna linhas de terceiros · ${c.table}: INSERT com dono fabricado é rejeitado … |
-| … +310 linhas — lista completa em `context.json` | | |
+| … +311 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -9814,14 +9814,14 @@
     "XPHistoryTimeline"
    ],
    "export_default": null,
-   "linhas": 253,
+   "linhas": 255,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useXPHistory"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -21603,7 +21603,7 @@
     "GamifiedProfilePage"
    ],
    "export_default": "GamifiedProfilePage",
-   "linhas": 284,
+   "linhas": 309,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

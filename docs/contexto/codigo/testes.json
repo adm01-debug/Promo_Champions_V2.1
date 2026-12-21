@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 687,
+ "total": 688,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 577
+  "unit": 578
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 559
+   "arquivos": 560
   },
   {
    "padrao": "tests/",
@@ -197,6 +197,13 @@
     "scripts/db-audit/gen-migration-probes.mjs"
    ],
    "casos": 19
+  },
+  {
+   "arquivo": "scripts/deno-test-suite.test.mjs",
+   "tipo": "unit",
+   "linhas": 165,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "scripts/graphify-local.unit.mjs",
@@ -4632,13 +4639,13 @@
   {
    "arquivo": "src/pages/GamifiedProfilePage.test.tsx",
    "tipo": "unit",
-   "linhas": 154,
+   "linhas": 227,
    "testa": [
     "src/hooks/gamification/useGamifiedProfile.ts",
     "src/hooks/gamification/useSalespersonXP.ts",
     "src/pages/GamifiedProfilePage.tsx"
    ],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "src/pages/ImportExport.test.tsx",

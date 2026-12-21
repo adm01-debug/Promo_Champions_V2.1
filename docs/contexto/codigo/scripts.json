@@ -396,9 +396,10 @@
   {
    "arquivo": "scripts/deno-test-suite.mjs",
    "descricao": "* Executor da suíte Deno das edge functions.",
-   "linhas": 303,
+   "linhas": 334,
    "env": [
     "CI",
+    "DENO_SUITE_LIVE_RETRY_DELAYS_MS",
     "SUPABASE_SERVICE_ROLE_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1f65e9c6276993e33ff79751fbf21f48cda9b5f4` (2026-12-21T10:02:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `160906af6363b1db3e953b55f27286a7091f9dfe` (2026-12-21T11:02:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3333), SQL (972), Markdown (289), JavaScript (94), JSON (39), YAML (35), Shell (7), Python (6)
+- linguagens: TypeScript (3333), SQL (972), Markdown (289), JavaScript (95), JSON (39), YAML (35), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4829 |
-| arquivos_codigo | 3431 |
-| linhas_codigo | 561146 |
+| arquivos_total | 4830 |
+| arquivos_codigo | 3432 |
+| linhas_codigo | 561442 |
 | rotas | 187 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 446 |
 | migrations | 926 |
 | cron_jobs | 71 |
-| testes | 687 |
+| testes | 688 |
 | workflows | 33 |
 | scripts | 88 |
 | docs_md | 289 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1229), src/pages (191), src/contexts (7)
 - hooks: src/hooks (562), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (94), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (559), tests/ (59), outro (24)
+- testes: co-localizado (*.test) (560), tests/ (59), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -667,21 +667,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34148 nós · 96777 arestas · 1611 comunidades · grafo do commit `1f65e9c6`
-- comunidades maiores: Card (598), schema.sql (576), Parcial (501) (495), react (488), lucide-react (446), Badge (437), lazyPages.ts (409), getCorsHeaders (384), @tanstack/react-query (379), public (360), Input (341), Parcial (325) (323)
+- 34159 nós · 96815 arestas · 1594 comunidades · grafo do commit `160906af`
+- comunidades maiores: schema.sql (1544), Card (672), public (574), public.sales (530), lucide-react (527), Button (527), Skeleton (522), CardDescription (503), Parcial (501) (495), Badge (400), Índice (395), getCorsHeaders (385)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (39)
-- package.json (38)
+- docs/qa/05-PROGRESSO.md (38)
+- package.json (37)
 - package-lock.json (33)
-- supabase/schema.sql (31)
-- inventario/estado/rotas.json (22)
-- src/integrations/supabase/types.ts (20)
+- supabase/schema.sql (32)
+- inventario/estado/rotas.json (23)
+- src/integrations/supabase/types.ts (21)
 - deno.lock (19)
+- scripts/automation.config.json (10)
 - .github/workflows/pr-checks.yml (9)
-- scripts/automation.config.json (9)
 - scripts/run-sql-tests.sh (8)
 - .github/workflows/deploy.yml (7)
 - .github/workflows/qa-exhaustive.yml (7)
@@ -870,6 +870,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-21 `160906a` feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)
+- 2026-12-21 `510e1be` fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)
+- 2026-12-21 `ad5057a` chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)
 - 2026-12-21 `1f65e9c` ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)
 - 2026-12-21 `8c4857b` chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)
 - 2026-12-21 `f12227e` chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)
@@ -882,9 +885,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-20 `1814271` docs: registra que a aposta de performance fica sem trigger de propósito (#1669)
 - 2026-12-19 `dd1746a` chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)
 - 2026-12-19 `f46fc7a` fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)
-- 2026-12-19 `7dae074` fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)
-- 2026-12-19 `d384ce4` docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)
-- 2026-12-18 `4600cb2` feat(crm): botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 (#1685)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
