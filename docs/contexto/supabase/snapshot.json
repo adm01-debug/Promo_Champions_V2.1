@@ -26929,6 +26929,19 @@
         "type": "integer"
       },
       {
+        "comment": "Decisao manual de match ICP feita na tela /icp: NULL = automatico pelo score; TRUE/FALSE = prevalece sobre o score.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "icp_match_override",
+        "nullable": true,
+        "position": 12,
+        "schema": "public",
+        "table": "icp_data",
+        "type": "boolean"
+      },
+      {
         "comment": "Coluna id da tabela public.icp_parameters. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -98189,7 +98202,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "fde6d978898f7c75",
+        "definition_sha": "248226689b47e841",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -98719,6 +98732,119 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.icp_parameters.trg_icp_parameters_recalcula"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "4c580f140c77a320",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_icp_recalcular_por_parametros",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/useICPData.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Cria linhas de icp_data ausentes para clientes ativos. Exige papel admin ou gestor quando chamada por usuario autenticado.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "58ea58508c6b1552",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_icp_sincronizar_faltantes",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.clients.trg_clients_icp_sync"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "250a4f3b3e4f97cf",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_icp_sync_client",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid",
@@ -102470,7 +102596,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 226,
+          "code_total_files": 227,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102495,6 +102621,7 @@
             "public.data_subject_requests_guard_payload",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
+            "public.fn_icp_sincronizar_faltantes",
             "public.get_deleted_records",
             "public.get_salesperson_activity_report",
             "public.get_semantic_coverage",
@@ -102675,7 +102802,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 226,
+          "code_total_files": 227,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102700,6 +102827,7 @@
             "public.data_subject_requests_guard_payload",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
+            "public.fn_icp_sincronizar_faltantes",
             "public.get_deleted_records",
             "public.get_salesperson_activity_report",
             "public.get_semantic_coverage",
@@ -148365,6 +148493,12 @@
         "statements": 5,
         "statements_sha": "ba7b929daedd4b87",
         "version": "20270216000000"
+      },
+      {
+        "name": "icp_nativo_sem_bitrix",
+        "statements": 20,
+        "statements_sha": "a26a26f87a84aa6f",
+        "version": "20270220000000"
       }
     ],
     "policies": [
@@ -169441,6 +169575,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_clients_icp_sync AFTER INSERT OR UPDATE OF ramo_atividade, deleted_at ON clients FOR EACH ROW EXECUTE FUNCTION fn_icp_sync_client()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.fn_icp_sync_client",
+        "level": "ROW",
+        "name": "trg_clients_icp_sync",
+        "schema": "public",
+        "status": "enabled",
+        "table": "clients",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_webhook_outbox_from_client AFTER INSERT ON clients FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_client()",
         "events": "INSERT",
         "function": "public.tg_webhook_outbox_from_client",
@@ -170198,6 +170343,17 @@
         "status": "enabled",
         "table": "icp_parameters",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_icp_parameters_recalcula AFTER INSERT OR UPDATE ON icp_parameters FOR EACH ROW EXECUTE FUNCTION fn_icp_recalcular_por_parametros()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.fn_icp_recalcular_por_parametros",
+        "level": "ROW",
+        "name": "trg_icp_parameters_recalcula",
+        "schema": "public",
+        "status": "enabled",
+        "table": "icp_parameters",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER trg_integration_autotest_settings_updated BEFORE UPDATE ON integration_autotest_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",

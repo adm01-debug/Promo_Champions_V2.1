@@ -179,6 +179,7 @@
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | log_clients_access | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.log_data_access |
 | tr_auto_add_client_portfolio | AFTER | INSERT | ROW | enabled | public.auto_add_client_to_portfolio |
+| trg_clients_icp_sync | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_icp_sync_client |
 | trg_webhook_outbox_from_client | AFTER | INSERT | ROW | enabled | public.tg_webhook_outbox_from_client |
 | update_clients_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

@@ -73,6 +73,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
+| trg_icp_parameters_recalcula | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_icp_recalcular_por_parametros |
 
 
 ## Grants

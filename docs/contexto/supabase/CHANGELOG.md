@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-21 13:28 UTC
+
+- **colunas** adicionado (1): `public.icp_data.icp_match_override`
+- **functions** adicionado (3): `public.fn_icp_recalcular_por_parametros()`, `public.fn_icp_sincronizar_faltantes()`, `public.fn_icp_sync_client()`
+- **functions** alterado (3): `public.fn_calculate_icp_score()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`
+- **migrations** adicionado (1): `20270220000000_icp_nativo_sem_bitrix`
+- **triggers** adicionado (2): `public.clients.trg_clients_icp_sync`, `public.icp_parameters.trg_icp_parameters_recalcula`
+
 ## 2026-12-20 15:14 UTC
 
 - **functions** adicionado (1): `public.evento_inbox_ligacao_hello()`

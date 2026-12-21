@@ -29,6 +29,7 @@
 | 9 | `created_at` | `timestamp with time zone` | não | `now()` |  | Data e hora de criação do registro ICP. |
 | 10 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última atualização do registro ICP. |
 | 11 | `icp_score` | `integer` | sim | `0` |  | Pontuação de aderência do cliente ao perfil ICP; a escala é definida pela aplicação. |
+| 12 | `icp_match_override` | `boolean` | sim |  |  | Decisao manual de match ICP feita na tela /icp: NULL = automatico pelo score; TRUE/FALSE = prevalece sobre o score. |
 
 
 ## Constraints
