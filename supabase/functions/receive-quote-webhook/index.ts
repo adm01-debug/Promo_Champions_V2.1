@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateWebhookPayload, WebhookContracts, createValidationErrorResponse } from "../_shared/webhook-validator.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { detectFileSignature } from "../_shared/file-signature.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import {
@@ -62,7 +63,7 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
+Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("receive-quote-webhook", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -414,4 +415,4 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
-}));
+})));

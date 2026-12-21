@@ -31,6 +31,7 @@ import {
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { QuoteCadenceRow } from '@/hooks/cadences/useQuoteCadences';
+import { prioridadeOuPadrao, rotuloDaPrioridade } from '@/lib/cadenciaHorasUteis';
 import {
   usePauseQuoteCadence,
   useResumeQuoteCadence,
@@ -51,6 +52,13 @@ const statusVariant: Record<string, string> = {
   paused: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
   completed: 'bg-primary/15 text-primary border-primary/30',
   cancelled: 'bg-destructive/15 text-destructive border-destructive/30',
+};
+
+/** RB-043: a prioridade define a régua de retornos (Alta 4/24/48 h úteis). */
+const prioridadeVariant: Record<string, string> = {
+  alta: 'bg-destructive/15 text-destructive border-destructive/30',
+  media: 'bg-muted text-muted-foreground border-border',
+  baixa: 'bg-sky-500/15 text-sky-500 border-sky-500/30',
 };
 
 export function QuoteCadenceCard({
@@ -86,6 +94,8 @@ export function QuoteCadenceCard({
 
   const isFinal = row.status === 'completed' || row.status === 'cancelled';
 
+  const prioridade = prioridadeOuPadrao(row.prioridade);
+
   const urgencyBorder = isOverdue
     ? 'border-destructive/60 shadow-destructive/10'
     : isActionToday && !reducedMotion
@@ -120,6 +130,13 @@ export function QuoteCadenceCard({
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            <Badge
+              variant="outline"
+              className={prioridadeVariant[prioridade] ?? ''}
+              aria-label={`Prioridade do follow-up: ${rotuloDaPrioridade(row.prioridade)}`}
+            >
+              {rotuloDaPrioridade(row.prioridade)}
+            </Badge>
             <Badge variant="outline" className={statusVariant[row.status] ?? ''}>
               {row.status}
             </Badge>
