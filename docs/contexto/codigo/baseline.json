@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d4307110ac659a44a4e4054412224d4719bb0869",
+  "commit": "73f6901043733e62950d81ad2c445f66ce8447b9",
   "branch": "main",
-  "data_commit": "2026-12-21T11:04:27-03:00",
+  "data_commit": "2026-12-21T12:01:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "73f6901",
+    "data": "2026-12-21",
+    "assunto": "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)"
+   },
    {
     "sha": "d430711",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "268fe90",
     "data": "2026-12-18",
     "assunto": "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)"
-   },
-   {
-    "sha": "94c6787",
-    "data": "2026-12-18",
-    "assunto": "fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)"
    }
   ],
   "arquivos_mudados_7d": 707,

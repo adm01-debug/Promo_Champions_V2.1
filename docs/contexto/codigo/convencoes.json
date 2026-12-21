@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)",
    "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)",
    "feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)",
    "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)",
-   "ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
