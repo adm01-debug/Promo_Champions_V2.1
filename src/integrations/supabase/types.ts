@@ -25913,6 +25913,49 @@ export type Database = {
         }
         Returns: undefined
       }
+      approval_request_criar: {
+        Args: {
+          p_deal_id?: string
+          p_deal_name?: string
+          p_discount_percentage?: number
+          p_justification?: string
+          p_original_value?: number
+          p_requested_value: number
+          p_workflow_id: string
+        }
+        Returns: {
+          abaixo_de_2x_custo: boolean | null
+          alcada_origem: string | null
+          alcada_percentual: number | null
+          created_at: string
+          current_level: number
+          custo_total: number | null
+          deal_id: string | null
+          deal_name: string | null
+          discount_percentage: number | null
+          expires_at: string | null
+          id: string
+          justification: string | null
+          margem_percentual: number | null
+          margem_valor: number | null
+          original_value: number | null
+          percentual_concedido: number | null
+          percentual_pedido: number | null
+          quote_id: string | null
+          requested_value: number
+          requester_id: string
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          workflow_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "approval_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_agent_run: { Args: { _run_id: string }; Returns: undefined }
       archive_old_activities: { Args: { p_days_old?: number }; Returns: number }
       arquivar_cadencia: {
