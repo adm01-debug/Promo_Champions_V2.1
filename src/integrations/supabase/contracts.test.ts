@@ -279,7 +279,7 @@ describe('contratos do front com o banco', () => {
   // entraram no types.ts gerado, entao nada esta pendente de migration.
   const PENDENTES_DE_MIGRATION = new Set<string>([
     // Criadas por 20270125000000_approval_request_criar.sql (ja na main) e
-    // 20270126000000_comercial_alcada_encerrar.sql (nesta PR). O types.ts e
+    // 20270229000000_comercial_alcada_encerrar.sql (nesta PR). O types.ts e
     // GERADO de producao (types-sync.yml) e producao so recebe a
     // migration depois do merge (auto-apply-migrations), entao a funcao ainda
     // nao esta la. Editar o types.ts a mao criaria drift com o gerador. O
