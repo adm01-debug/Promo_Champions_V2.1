@@ -40,11 +40,13 @@ interface FilterArgs {
   statusFilter: string;
   categoryFilter: string;
   valueRange: [number, number];
+  /** Recorte inferior de data sobre `created_at`; `null` = sem recorte. */
+  dateFrom?: Date | null;
 }
 
 export function filterOrders(
   orders: Client360Data['orders'] | undefined,
-  { searchTerm, statusFilter, categoryFilter, valueRange }: FilterArgs
+  { searchTerm, statusFilter, categoryFilter, valueRange, dateFrom }: FilterArgs
 ): Client360Data['orders'] {
   if (!orders) return [];
   const terms = searchTerm.toLowerCase().split(' ').filter(Boolean);
@@ -61,8 +63,15 @@ export function filterOrders(
       categoryFilter === 'all' || productName.startsWith(categoryFilter.toLowerCase());
     const amount = Number(order.amount || 0);
     const matchesValue = amount >= valueRange[0] && amount <= valueRange[1];
+    // Pedido sem data utilizavel fica de fora do recorte: nao da para afirmar
+    // que ele cabe na janela pedida.
+    const createdAt = order.created_at ? new Date(order.created_at).getTime() : NaN;
+    const matchesDate =
+      !dateFrom || (Number.isFinite(createdAt) && createdAt >= dateFrom.getTime());
 
-    return matchesSearch && matchesStatus && matchesCategory && matchesValue;
+    return (
+      matchesSearch && matchesStatus && matchesCategory && matchesValue && matchesDate
+    );
   });
 }
 

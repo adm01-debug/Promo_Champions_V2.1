@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCadenceTasksByEnrollment } from '@/hooks/cadences/useCadenceTasksByEnrollment';
-import { quandoVence } from '@/lib/cadenciaHorasUteis';
+import { quandoVence, rotuloDaPrioridade } from '@/lib/cadenciaHorasUteis';
 import {
   useCompleteCadenceTask,
   useSkipCadenceTask,
@@ -120,7 +120,7 @@ export function QuoteCadenceDetailDrawer({ row, open, onOpenChange }: Props) {
           <DrawerDescription id="quote-cadence-drawer-desc">
             {q?.quote_number ?? 'Orçamento'} ·{' '}
             {q?.total_value ? formatBRL(q.total_value, { decimals: 2 }) : '—'} · Etapa{' '}
-            {row.current_step}
+            {row.current_step} · Prioridade {rotuloDaPrioridade(row.prioridade)}
           </DrawerDescription>
         </DrawerHeader>
 

@@ -24,6 +24,16 @@ export function prioridadeOuPadrao(valor: string | null | undefined): Prioridade
   return valor === 'alta' || valor === 'media' || valor === 'baixa' ? valor : 'media';
 }
 
+/**
+ * Rótulo da prioridade já com o padrão aplicado: é por aqui que a tela mostra
+ * a prioridade gravada pelo servidor (prospect_cadences.prioridade), sem
+ * repetir o "sem prioridade = Média" em cada componente.
+ */
+export function rotuloDaPrioridade(valor: string | null | undefined): string {
+  const prioridade = prioridadeOuPadrao(valor);
+  return PRIORIDADES_FOLLOW_UP.find(p => p.valor === prioridade)?.rotulo ?? prioridade;
+}
+
 interface PassoComPrazo {
   day_number: number;
   offset_hours?: number | string | null;

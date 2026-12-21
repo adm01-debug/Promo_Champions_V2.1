@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
-import { useSyncedSetting, type SyncStatus } from '@/hooks/useSyncedSetting';
+import {
+  readSyncedSettingCache,
+  useSyncedSetting,
+  type SyncStatus,
+} from '@/hooks/useSyncedSetting';
 
 /**
  * Categorias de push que o app realmente dispara hoje. A chave é usada no
@@ -90,6 +94,45 @@ export function isPushSuppressed(
     : minutes >= start || minutes < end;
 }
 
+/** Envelope local das preferências: usado pelo hook e pela leitura síncrona. */
+const CACHE_OPTIONS = {
+  storageKey: STORAGE_KEY,
+  schemaVersion: SCHEMA_VERSION,
+  defaults: PUSH_DEFAULTS,
+  sanitize: sanitizePushPreferences,
+};
+
+/**
+ * Preferências já reconciliadas pelo `useSyncedSetting` desta chave, lidas do
+ * cache local sem montar o hook (nem rede, nem efeito).
+ */
+export function readPushPreferences(): PushPreferences {
+  return readSyncedSettingCache<PushPreferences>(CACHE_OPTIONS);
+}
+
+/**
+ * Porta única do push disparado pelo próprio navegador (`new Notification`).
+ *
+ * Esse caminho não passa pela edge function `send-push-notification`, que
+ * aplica a mesma regra no servidor (`_shared/push-preferences.ts`). Sem este
+ * gate, categoria desligada e horário de silêncio valiam só para o push do
+ * servidor: o aviso local continuava aparecendo às 3h da manhã.
+ *
+ * Devolve `true` quando a notificação foi realmente exibida.
+ */
+export function sendLocalPushNotification(
+  category: PushCategory,
+  title: string,
+  options?: NotificationOptions,
+  now: Date = new Date()
+): boolean {
+  if (typeof window === 'undefined' || !('Notification' in window)) return false;
+  if (window.Notification.permission !== 'granted') return false;
+  if (isPushSuppressed(readPushPreferences(), category, now)) return false;
+  new window.Notification(title, options);
+  return true;
+}
+
 export interface UsePushPreferencesResult {
   preferences: PushPreferences;
   update: (patch: Partial<PushPreferences>) => void;
@@ -102,10 +145,7 @@ export interface UsePushPreferencesResult {
 export function usePushPreferences(): UsePushPreferencesResult {
   const { value, update, reset, syncStatus } = useSyncedSetting<PushPreferences>({
     key: SERVER_KEY,
-    storageKey: STORAGE_KEY,
-    schemaVersion: SCHEMA_VERSION,
-    defaults: PUSH_DEFAULTS,
-    sanitize: sanitizePushPreferences,
+    ...CACHE_OPTIONS,
   });
 
   const toggleCategory = useMemo(
