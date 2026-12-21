@@ -16,6 +16,7 @@ const {
   useWalHealth,
   useSecurityDefinerExposure,
   useTopQueries,
+  useCspViolations,
   mensagemDeErro,
   exposicaoArriscada,
 } = await import('./usePlatformDiagnostics');
@@ -109,6 +110,43 @@ describe('usePlatformDiagnostics', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mocks.rpc).toHaveBeenCalledWith('admin_top_queries', { _limit: 5 });
+  });
+
+  it('lê as violações de CSP pela RPC fn_admin_csp_violations com o limite pedido', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: [
+        {
+          id: '8f1c0e22-0000-4000-8000-000000000001',
+          page_url: 'https://app.promobrindes.com.br/dashboard',
+          effective_directive: 'script-src',
+          blocked_uri: 'https://cdn.exemplo.com/tag.js',
+          source_file: 'https://app.promobrindes.com.br/index.html',
+          occurrences: 17,
+          first_seen_at: '2026-12-01T10:00:00Z',
+          last_seen_at: '2026-12-17T22:30:00Z',
+          sample: 'script-src self',
+        },
+      ],
+      error: null,
+    });
+
+    const { result } = renderHook(() => useCspViolations(50), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mocks.rpc).toHaveBeenCalledWith('fn_admin_csp_violations', { _limit: 50 });
+    expect(result.current.data?.[0]?.effective_directive).toBe('script-src');
+    expect(result.current.data?.[0]?.occurrences).toBe(17);
+  });
+
+  it('propaga o erro da RPC de CSP em vez de engolir a violação', async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: 'access denied' } });
+
+    const { result } = renderHook(() => useCspViolations(), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(mensagemDeErro(result.current.error)).toBe(
+      'Só admin pode ver o diagnóstico da plataforma.'
+    );
   });
 
   it('traduz o 42501 da RPC em recado de permissão', () => {

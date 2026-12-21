@@ -1,3 +1,4 @@
+// RESERVADO, NAO APAGUE: sem importador porque nada neste repositorio publica evento ainda; e a trava de idempotencia do primeiro produtor. Ver docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md.
 /**
  * Chave de negócio do evento (E015): o que decide se dois publishes são o MESMO
  * fato ou dois fatos diferentes.

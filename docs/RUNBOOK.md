@@ -87,11 +87,9 @@ npm run build      # build de produção
 - `ALLOWED_ORIGINS` — allowlist de CORS de produção:
   `https://promochampions.com.br,https://promo-champions-v2-1.vercel.app` (2026-10-18: o domínio `championgifts.lovable.app` é legado).
   Sem ele o CORS cai no fallback `*` (só aceitável em dev).
-- ~~`BITRIX24_STATE_SECRET`~~ — **não é mais obrigatório desde 17/12/2026**: o
-  Bitrix24 saiu do ecossistema e é trocado pelos outros sistemas da Promo. A
-  `bitrix24-oauth` continua no projeto (remover é decisão do dono, AGENTS.md
-  §5.8) e sem o secret o authorize/callback falha — o que é o comportamento
-  desejado enquanto a integração estiver fora.
+- ~~`BITRIX24_STATE_SECRET`~~ — **não existe mais**: o Bitrix24 saiu do
+  ecossistema em 17/12/2026 e as edge functions `bitrix24-*` foram removidas em
+  21/12/2026 (ver `docs/runbooks/bitrix24.md`).
 - `coaching_cron_secret`, `anon_key`, `functions_base_url` em
   `public._internal_secrets` — usados pelos triggers/crons internos
   (`broadcast_sale_completed`, `trigger_campaign_health_alert`,

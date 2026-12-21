@@ -6,6 +6,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const queriedTables: string[] = [];
 
+/**
+ * Controla a resposta da edge function lead-scoring no mock. `recusar` simula a
+ * recusa de papel (requireAdmin -> catch generico -> HTTP 500
+ * `admin_role_required`), que e o que um vendedor sem papel admin recebe.
+ */
+const edgeFunction = { recusar: false };
+
 vi.mock('@/lib/supabase/chunkedIn', () => ({
   chunkedIn: async () => [],
 }));
@@ -53,24 +60,34 @@ vi.mock('@/integrations/supabase/client', () => {
         return builder(rowsFor(table));
       },
       functions: {
-        invoke: async () => ({
-          data: {
-            scores: {
-              'deal-1': {
-                score: 85,
-                factors: {
-                  dealValue: 1,
-                  stageProgress: 1,
-                  timeInPipeline: 1,
-                  category: 1,
-                  recentActivity: 1,
+        invoke: async () =>
+          edgeFunction.recusar
+            ? {
+                data: null,
+                error: {
+                  name: 'FunctionsHttpError',
+                  message: 'Edge Function returned a non-2xx status code',
+                  status: 500,
                 },
-                labels: {},
+              }
+            : {
+                data: {
+                  scores: {
+                    'deal-1': {
+                      score: 85,
+                      factors: {
+                        dealValue: 1,
+                        stageProgress: 1,
+                        timeInPipeline: 1,
+                        category: 1,
+                        recentActivity: 1,
+                      },
+                      labels: {},
+                    },
+                  },
+                },
+                error: null,
               },
-            },
-          },
-          error: null,
-        }),
       },
     },
   };
@@ -86,6 +103,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('useLeadScoring', () => {
   beforeEach(() => {
     queriedTables.length = 0;
+    edgeFunction.recusar = false;
   });
 
   it('le a serie historica da tabela alimentada pelo servidor e monta a tendencia', async () => {
@@ -99,5 +117,24 @@ describe('useLeadScoring', () => {
     const lead = result.current.data?.[0];
     expect(lead?.bestDealId).toBe('deal-1');
     expect(lead?.trend).toEqual([40, 70]);
+    expect(lead?.scoreSource).toBe('server');
+  });
+
+  it('marca o lead como local-fallback quando a edge function recusa o vendedor', async () => {
+    edgeFunction.recusar = true;
+    const erroNoConsole = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const { result } = renderHook(() => useLeadScoring(), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const lead = result.current.data?.[0];
+    // O cliente tem negocio (deal-1) para o servidor pontuar: cair no score
+    // local aqui e degradacao, e a UI precisa saber disso para avisar.
+    expect(lead?.scoreSource).toBe('local-fallback');
+    expect(lead?.score).toBe(35);
+    expect(erroNoConsole).toHaveBeenCalled();
+
+    erroNoConsole.mockRestore();
   });
 });
