@@ -102520,14 +102520,6 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/bitrix24-oauth/index.ts",
-              "hits": 2
-            },
-            {
-              "file": "supabase/functions/bitrix24-sync/index.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/functions/calibrate-win-probability/index.ts",
               "hits": 1
             },
@@ -102594,9 +102586,17 @@
             {
               "file": "supabase/functions/expansion-detector/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/functions/export-winloss-pdf/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/external-db-bridge/index.ts",
+              "hits": 1
             }
           ],
-          "code_total_files": 227,
+          "code_total_files": 225,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102726,14 +102726,6 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/bitrix24-oauth/index.ts",
-              "hits": 2
-            },
-            {
-              "file": "supabase/functions/bitrix24-sync/index.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/functions/calibrate-win-probability/index.ts",
               "hits": 1
             },
@@ -102800,9 +102792,17 @@
             {
               "file": "supabase/functions/expansion-detector/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/functions/export-winloss-pdf/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/external-db-bridge/index.ts",
+              "hits": 1
             }
           ],
-          "code_total_files": 227,
+          "code_total_files": 225,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -106123,13 +106123,8 @@
       {
         "args": "_job_name text, _request_id text",
         "callers": {
-          "code": [
-            {
-              "file": "supabase/functions/bitrix24-sync/index.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -108486,10 +108481,6 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/bitrix24-sync/index.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261211150000_bulk_transition_sale_status.sql",
               "hits": 1
             },
@@ -108498,7 +108489,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.bulk_transition_sale_status"
@@ -109150,13 +109141,8 @@
       {
         "args": "_job_name text, _ttl_seconds integer, _request_id text",
         "callers": {
-          "code": [
-            {
-              "file": "supabase/functions/bitrix24-sync/index.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],

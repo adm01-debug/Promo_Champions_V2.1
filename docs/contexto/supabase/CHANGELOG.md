@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-21 16:31 UTC
+
+- **functions** alterado (5): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.release_edge_job_lock(_job_name text, _request_id text)`, `public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer)`, `public.try_edge_job_lock(_job_name text, _ttl_seconds integer, _request_id text)`
+
 ## 2026-12-21 13:28 UTC
 
 - **colunas** adicionado (1): `public.icp_data.icp_match_override`
