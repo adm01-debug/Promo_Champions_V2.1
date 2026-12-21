@@ -134,10 +134,13 @@ interface NotificationLookup {
 /**
  * Momentos críticos detectados na análise das gravações de chamada.
  *
- * A visibilidade é decidida no banco: `call_critical_moments` libera o dono e a
- * gestão, `critical_moment_notifications` libera apenas o destinatário. Por isso
- * não há filtro por usuário aqui — filtrar de novo esconderia a linha que o
- * gestor recebeu por notificação.
+ * A lista de momentos (`call_critical_moments`) é liberada pelo banco ao dono e
+ * à gestão. Já o estado de leitura é pessoal: a policy de UPDATE de
+ * `critical_moment_notifications` só deixa o destinatário gravar `read_at`,
+ * enquanto a de SELECT entrega ao admin as linhas de todos os destinatários.
+ * Por isso a consulta de não lidos filtra por `recipient_user_id`: sem o filtro
+ * o admin veria como "não lido" o que só outro destinatário pode marcar, e o
+ * contador nunca zeraria.
  */
 export function useCriticalMoments(filters: CriticalMomentsFilters = {}) {
   const status = filters.status ?? 'all';
@@ -163,6 +166,8 @@ export function useCriticalMoments(filters: CriticalMomentsFilters = {}) {
 
       const recordingIds = [...new Set(rows.map(row => row.recording_id))];
       const salespersonIds = [...new Set(rows.map(row => row.salesperson_id))];
+      const { data: authData } = await supabase.auth.getUser();
+      const recipientId = authData?.user?.id ?? '';
 
       const [recordings, salespeople, notifications] = await Promise.all([
         chunkedIn<RecordingLookup>(
@@ -186,6 +191,7 @@ export function useCriticalMoments(filters: CriticalMomentsFilters = {}) {
         supabase
           .from('critical_moment_notifications')
           .select('moment_id')
+          .eq('recipient_user_id', recipientId)
           .is('read_at', null)
           .limit(500),
       ]);
@@ -239,13 +245,17 @@ export function useCriticalMomentActions() {
   const markRead = useMutation({
     mutationFn: async (momentIds: string[]) => {
       if (momentIds.length === 0) return 0;
-      const { error } = await supabase
+      // `select` devolve as linhas realmente gravadas: a policy de UPDATE só
+      // atinge as do próprio destinatário, então contar `momentIds` daria
+      // sucesso mesmo sem nada escrito.
+      const { data, error } = await supabase
         .from('critical_moment_notifications')
         .update({ read_at: new Date().toISOString() })
         .in('moment_id', momentIds)
-        .is('read_at', null);
+        .is('read_at', null)
+        .select('moment_id');
       if (error) throw error;
-      return momentIds.length;
+      return (data ?? []).length;
     },
     onSuccess: count => {
       invalidate();

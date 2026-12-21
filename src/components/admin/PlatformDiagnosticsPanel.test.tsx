@@ -66,6 +66,18 @@ const QUERY = {
   hit_ratio: 99.5,
 };
 
+const VIOLACAO_CSP = {
+  id: '8f1c0e22-0000-4000-8000-000000000001',
+  page_url: 'https://app.promobrindes.com.br/dashboard',
+  effective_directive: 'script-src',
+  blocked_uri: 'https://cdn.exemplo.com/tag.js',
+  source_file: 'https://app.promobrindes.com.br/index.html',
+  occurrences: 17,
+  first_seen_at: '2026-12-01T10:00:00Z',
+  last_seen_at: '2026-12-17T22:30:00Z',
+  sample: 'script-src self',
+};
+
 function mockPorRpc(valores: Record<string, unknown>) {
   mocks.rpc.mockImplementation((nome: string) => {
     const resposta = valores[nome];
@@ -133,12 +145,31 @@ describe('PlatformDiagnosticsPanel', () => {
     ).toBeInTheDocument();
   });
 
+  it('lista a violação de CSP reportada em produção', async () => {
+    mockPorRpc({
+      fn_admin_wal_health: [WAL],
+      fn_list_cron_jobs: [],
+      fn_admin_security_definer_exposure: [],
+      admin_top_queries: [],
+      fn_admin_csp_violations: [VIOLACAO_CSP],
+    });
+
+    renderPanel();
+
+    expect(await screen.findByText('script-src')).toBeInTheDocument();
+    expect(await screen.findByText('https://cdn.exemplo.com/tag.js')).toBeInTheDocument();
+    expect(await screen.findByText('17')).toBeInTheDocument();
+    expect(await screen.findByText('17 ocorrência(s)')).toBeInTheDocument();
+    expect(mocks.rpc).toHaveBeenCalledWith('fn_admin_csp_violations', { _limit: 100 });
+  });
+
   it('mostra estado vazio por seção quando o banco não devolve nada', async () => {
     mockPorRpc({
       fn_admin_wal_health: [],
       fn_list_cron_jobs: [],
       fn_admin_security_definer_exposure: [],
       admin_top_queries: [],
+      fn_admin_csp_violations: [],
     });
 
     renderPanel();
@@ -156,6 +187,9 @@ describe('PlatformDiagnosticsPanel', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText('Sem estatísticas de consulta no momento.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Nenhuma violação de CSP reportada nos últimos 30 dias.')
     ).toBeInTheDocument();
   });
 });
