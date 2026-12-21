@@ -7060,7 +7060,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 222,
+      "arquivos_lidos": 224,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7369,6 +7369,10 @@
         {
           "nome": "useSubmitMood",
           "arquivo": "src/hooks/engagement/useMoodEntry.ts"
+        },
+        {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
         },
         {
           "nome": "useSystemSoundSettings",
@@ -7679,7 +7683,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 222,
+      "arquivos_lidos": 224,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7988,6 +7992,10 @@
         {
           "nome": "useSubmitMood",
           "arquivo": "src/hooks/engagement/useMoodEntry.ts"
+        },
+        {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
         },
         {
           "nome": "useSystemSoundSettings",
@@ -15813,7 +15821,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 68,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAudio",
@@ -15912,6 +15920,10 @@
           "arquivo": "src/hooks/useSoundSettings.ts"
         },
         {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
+        },
+        {
           "nome": "useSystemSoundSettings",
           "arquivo": "src/hooks/useSystemSoundSettings.ts"
         },
@@ -15985,6 +15997,7 @@
         "salespeople",
         "saved_filters",
         "territories",
+        "user_app_settings",
         "user_roles",
         "whatsapp_conversations"
       ],
@@ -16159,7 +16172,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16218,6 +16231,10 @@
           "arquivo": "src/hooks/useSoundSettings.ts"
         },
         {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -16258,6 +16275,7 @@
         "sales_goals",
         "salespeople",
         "salesperson_xp",
+        "user_app_settings",
         "user_roles",
         "xp_history"
       ],
@@ -23071,9 +23089,13 @@
     "useSyncedSetting": {
       "arquivo": "src/hooks/useSyncedSetting.ts",
       "urls": [
+        "/dashboard",
+        "/dashboard/:section",
         "/deal-intelligence",
         "/inteligencia-compras",
         "/notificacoes",
+        "/vendas",
+        "/vendedores",
         "/win-loss-intelligence"
       ]
     },
