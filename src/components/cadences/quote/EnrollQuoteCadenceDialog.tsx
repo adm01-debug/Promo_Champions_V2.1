@@ -16,7 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PRIORIDADES_FOLLOW_UP, type PrioridadeFollowUp } from '@/lib/cadenciaHorasUteis';
+import {
+  PRIORIDADES_FOLLOW_UP,
+  rotuloDaPrioridade,
+  type PrioridadeFollowUp,
+} from '@/lib/cadenciaHorasUteis';
 import { useCadences, useCadenceSteps } from '@/hooks/cadences/useCadenceQueries';
 import { useEnrollQuoteInCadence } from '@/hooks/cadences/useQuoteCadences';
 import { CadenceCard } from '@/components/cadences/CadenceCard';
@@ -94,7 +98,7 @@ export function EnrollQuoteCadenceDialog({ quoteId, clientName, trigger }: Props
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="orcamento">
-                  A do orçamento (sem prioridade = Média)
+                  A do orçamento (sem prioridade = {rotuloDaPrioridade(null)})
                 </SelectItem>
                 {PRIORIDADES_FOLLOW_UP.map(p => (
                   <SelectItem key={p.valor} value={p.valor}>
