@@ -555,9 +555,9 @@ export function AppRoutes() {
                         <Route
                           path="/admin/supressao-emails"
                           element={
-                            <Manager>
+                            <Admin>
                               <AdminSupressaoEmails />
-                            </Manager>
+                            </Admin>
                           }
                         />
                         <Route
@@ -1004,14 +1004,6 @@ export function AppRoutes() {
                               <InactivityTriggers />
                             </Manager>
                           }
-                        />
-                        <Route
-                          path="/bitrix24"
-                          element={<Navigate to="/admin/conexoes" replace />}
-                        />
-                        <Route
-                          path="/bitrix24/*"
-                          element={<Navigate to="/admin/conexoes" replace />}
                         />
 
                         {/* ─── Ferramentas & IA ──────────────────────── */}
