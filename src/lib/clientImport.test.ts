@@ -109,3 +109,41 @@ describe('importação de clientes (etapa 148)', () => {
     expect(triage.accepted[0].email).toBeNull();
   });
 });
+
+/**
+ * EXP-04: a tela refazia a triagem inline com a regra de `validateImportRecord`
+ * (e-mail + telefone) enquanto esta função só olhava e-mail. Agora a decisão de
+ * aceitar/rejeitar é uma só, e a contagem por motivo é a que a prévia exibe.
+ */
+describe('triagem de contato (EXP-04)', () => {
+  it('rejeita telefone preenchido em formato inválido', () => {
+    const triage = importarCsv(
+      'nome,email,telefone\nAna,ana@exemplo.com,11999998888\nBia,bia@exemplo.com,123'
+    );
+
+    expect(triage.accepted.map(r => r.name)).toEqual(['Ana']);
+    expect(triage.telefoneInvalido).toBe(1);
+    expect(triage.telefoneInvalidoLinhas).toEqual([3]);
+    expect(triage.emailInvalido).toBe(0);
+  });
+
+  it('agrega os dois motivos de contato no total que a prévia mostra', () => {
+    const triage = importarCsv(
+      'nome,email,telefone\nAna,ana-arroba-exemplo.com,11999998888\nBia,bia@exemplo.com,123\n,ignorada@exemplo.com,11999998888'
+    );
+
+    expect(triage.contatoInvalido).toBe(2);
+    expect(triage.semNome).toBe(1);
+    expect(triage.rejected).toBe(3);
+    expect(triage.accepted).toHaveLength(0);
+  });
+
+  it('conta todas as rejeições por e-mail, mesmo além das 10 linhas reportadas', () => {
+    const linhas = Array.from({ length: 12 }, (_, i) => `Cliente ${i},invalido-${i}`);
+    const triage = importarCsv(['nome,email', ...linhas].join('\n'));
+
+    // A lista de linhas é um resumo para o operador; o contador não pode parar nela.
+    expect(triage.emailInvalido).toBe(12);
+    expect(triage.emailInvalidoLinhas).toHaveLength(10);
+  });
+});

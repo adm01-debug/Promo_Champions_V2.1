@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -88,6 +89,21 @@ export default function Orcamentos() {
   const updateStatus = useUpdateQuoteStatus();
   const deleteQuote = useDeleteQuote();
   const { data: deals } = useDealsForQuotes();
+
+  // Link externo (ex.: notificação "pode fechar" da edge receive-pode-fechar)
+  // chega em /orcamentos?orcamento=<id> e precisa abrir o detalhe direto
+  // naquele orçamento — a página não tem rota de detalhe por id.
+  // Aplica uma vez por id: fechar o diálogo não o reabre.
+  const [searchParams] = useSearchParams();
+  const orcamentoDaUrl = searchParams.get('orcamento');
+  const orcamentoDaUrlAplicado = useRef<string | null>(null);
+  useEffect(() => {
+    if (!orcamentoDaUrl || orcamentoDaUrlAplicado.current === orcamentoDaUrl) return;
+    const alvo = quotes?.find(q => q.id === orcamentoDaUrl);
+    if (!alvo) return;
+    orcamentoDaUrlAplicado.current = orcamentoDaUrl;
+    setSelectedQuote(alvo);
+  }, [orcamentoDaUrl, quotes]);
 
   const [form, setForm] = useState(INITIAL_FORM);
 
