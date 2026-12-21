@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a9d5077143` · branch `main` · 2026-12-21 18:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `95afcc399c` · branch `main` · 2026-12-21 21:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -948,6 +948,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `aplicar_decisao_credito` | decisao_invalida | `supabase/schema.sql` |
 | `append_agent_step` | Run not found | `supabase/schema.sql` |
 | `append_agent_step` | Not authorized | `supabase/schema.sql` |
+| `approval_request_criar` | not_authenticated | `supabase/schema.sql` |
+| `approval_request_criar` | workflow_nao_encontrado: % | `supabase/schema.sql` |
+| `approval_request_criar` | workflow_inativo: % | `supabase/schema.sql` |
+| `approval_request_criar` | valor_solicitado_obrigatorio | `supabase/schema.sql` |
 | `approve_agent_run` | Run not found | `supabase/schema.sql` |
 | `approve_agent_run` | Not authorized | `supabase/schema.sql` |
 | `arquivar_cadencia` | sem_permissao_para_arquivar_cadencia | `supabase/schema.sql` |
@@ -1225,10 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `update_user_mfa_settings` | Not authenticated | `supabase/schema.sql` |
 | `update_user_mfa_settings` | Segredo TOTP e códigos de recuperação só são gerados no servidor. | `supabase/schema.sql` |
 | `update_user_mfa_settings` | Invalid preferred_method. Must be totp, sms, or none. | `supabase/schema.sql` |
-| `validate_mood_value` | mood_score must be between 1 and 5 | `supabase/schema.sql` |
-| `validate_race_event` | race_event rejected: season % does not exist | `supabase/schema.sql` |
-| `validate_race_event` | race_event rejected: season % is not active (status=%) | `supabase/schema.sql` |
-| `validate_race_event` | race_event rejected: no race_car found for salesperson % | `supabase/schema.sql` |
+| … +4 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -4025,7 +4026,6 @@ _nenhum item encontrado_
 | `? Math.round((now - new Date(enteredAt).getTime()) / (1000 * 60 * 60 * 24))` | `src/hooks/useWeightedForecast.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useWeightedForecast.ts` |
 | `const sevenDaysAgo = startOfDay(subDays(new Date(), 7)).toISOString();` | `src/hooks/admin/useAdminStats.ts` |
-| `expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),` | `src/hooks/admin/useApprovalWorkflows.ts` |
 | `const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useV4Callbacks.ts` |
 | `const since = new Date(Date.now() - 24 * 60 * 60_000).toISOString();` | `src/hooks/admin/useV4Callbacks.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/assistant/useBriefingHistory.ts` |
@@ -4175,6 +4175,7 @@ _nenhum item encontrado_
 | `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
 | `(1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
 | `(1000 * 60 * 60)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `(now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
 | … +207 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
@@ -5704,6 +5705,8 @@ _nenhum item encontrado_
 | verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
 | * Antes da migration 20261208210000 os nove eventos de negócio oferecidos na | `src/hooks/useWebhookOutbox.ts` |
 | zeros: uma falha de permissao ou de rede aparecia na tela como 'semana sem | `src/hooks/useWeeklyComparison.ts` |
+| porta de entrada: todo envio morria em "permission denied for table | `src/hooks/admin/useApprovalWorkflows.ts` |
+| ela grava requester_id = auth.uid() e o prazo de 7 dias no servidor. | `src/hooks/admin/useApprovalWorkflows.ts` |
 | regra em si vive no banco (decide_approval_request), não aqui. | `src/hooks/admin/useApprovalWorkflows.ts` |
 | * Lançado quando o fluxo tem solicitações vinculadas e não pode ser excluído. */ | `src/hooks/admin/useApprovalWorkflows.ts` |
 | * Fila da análise de crédito da primeira venda (regra da #761). | `src/hooks/admin/useCreditAnalysis.ts` |
@@ -5800,6 +5803,4 @@ _nenhum item encontrado_
 | * Teto de tentativas lidas para o resumo de falhas (limite do PostgREST é 1000). */ | `src/hooks/security/useAdminSeguranca.ts` |
 | Rate limit (simulação) | `src/hooks/security/useAdminSeguranca.ts` |
 | * Ações com rate limit ativo (`rate_limit_settings`), para o simulador. */ | `src/hooks/security/useAdminSeguranca.ts` |
-| Bloqueio por país (somente consulta) | `src/hooks/security/useAdminSeguranca.ts` |
-| Visitantes identificados (LGPD — somente leitura) | `src/hooks/security/useAdminSeguranca.ts` |
-| … +586 linhas — lista completa em `context.json` | |
+| … +588 linhas — lista completa em `context.json` | |

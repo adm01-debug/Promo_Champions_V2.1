@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-21 21:10 UTC
+
+- **functions** adicionado (1): `public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text)`
+- **functions** alterado (9): `public.audit_log_row_change()`, `public.audit_scrub(p_data jsonb)`, `public.comercial_desconto_solicitar(p_quote_id uuid, p_percentual numeric, p_justificativa text, p_custo_total numeric, p_valor_original numeric)`, `public.get_deleted_records(p_table_name text, p_limit integer)`, `public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.restore_deleted_record(p_table_name text, p_record_id uuid, p_user_id uuid)`, `public.soft_delete_record(p_table_name text, p_record_id uuid, p_user_id uuid, p_reason text)`
+- **migrations** adicionado (3): `20270122000000_trilha_de_auditoria_cobre_criacao_de_venda`, `20270123000000_lixeira_soft_delete_aceita_venda`, `20270125000000_approval_request_criar`
+- **triggers** alterado (1): `public.sales.audit_business_changes`
+
 ## 2026-12-21 16:31 UTC
 
 - **functions** alterado (5): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.release_edge_job_lock(_job_name text, _request_id text)`, `public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer)`, `public.try_edge_job_lock(_job_name text, _ttl_seconds integer, _request_id text)`

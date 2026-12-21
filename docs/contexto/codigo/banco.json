@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 927,
+ "migrations": 929,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -248,6 +248,7 @@
   "anonymize_jsonb_pii",
   "aplicar_decisao_credito",
   "append_agent_step",
+  "approval_request_criar",
   "approve_agent_run",
   "archive_old_activities",
   "arquivar_cadencia",
@@ -54240,6 +54241,11 @@
   },
   {
    "nome": "append_agent_step",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "approval_request_criar",
    "definida": true,
    "usada_em": 1
   },

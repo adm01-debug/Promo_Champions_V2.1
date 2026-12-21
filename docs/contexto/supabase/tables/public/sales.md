@@ -320,7 +320,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
+| audit_business_changes | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
 | refresh_monthly_summary_on_sale | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | private.trigger_refresh_monthly_summary |
 | sales_status_no_vocabulario_trg | BEFORE | INSERT OR UPDATE | ROW | enabled | public.sales_status_no_vocabulario |

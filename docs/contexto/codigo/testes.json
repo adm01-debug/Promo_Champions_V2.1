@@ -3709,7 +3709,7 @@
   {
    "arquivo": "src/integrations/supabase/contracts.test.ts",
    "tipo": "contrato",
-   "linhas": 341,
+   "linhas": 350,
    "testa": [],
    "casos": 11
   },

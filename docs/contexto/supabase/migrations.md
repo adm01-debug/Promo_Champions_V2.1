@@ -927,6 +927,9 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270117000000 | [restaura_execute_record_successful_login](migrations/20270117000000_restaura_execute_record_successful_login.sql) | 0 |
 | 20270118000000 | [restaura_grant_lockout_para_anon](migrations/20270118000000_restaura_grant_lockout_para_anon.sql) | 2 |
 | 20270119000000 | [calendario_feriado_importar_so_admin_gestor](migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql) | 6 |
+| 20270122000000 | [trilha_de_auditoria_cobre_criacao_de_venda](migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql) | 3 |
+| 20270123000000 | [lixeira_soft_delete_aceita_venda](migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql) | 2 |
+| 20270125000000 | [approval_request_criar](migrations/20270125000000_approval_request_criar.sql) | 5 |
 | 20270215000000 | [religa_pausa_de_cadencia_por_resposta](migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql) | 6 |
 | 20270216000000 | [ligacao_hello_no_historico_do_cliente](migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql) | 5 |
 | 20270220000000 | [icp_nativo_sem_bitrix](migrations/20270220000000_icp_nativo_sem_bitrix.sql) | 20 |

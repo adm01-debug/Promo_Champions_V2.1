@@ -840,13 +840,14 @@
     "useToggleWorkflowActive",
     "useUpdateWorkflow"
    ],
-   "linhas": 259,
+   "linhas": 269,
    "dominio": "hooks/admin",
    "tabelas": [
     "approval_requests",
     "approval_workflows"
    ],
    "rpcs": [
+    "approval_request_criar",
     "decide_approval_request"
    ],
    "edges": [],

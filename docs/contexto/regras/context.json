@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a9d50771433e7ac560fda1b3480b3cbb5876eb1d",
+  "sha": "95afcc399cdd13167b8e01d319f59e65686c568b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-21 18:28 UTC",
-  "files_total": 4824,
-  "code_files": 4393,
-  "code_lines": 622482
+  "generated_at": "2026-12-21 21:21 UTC",
+  "files_total": 4826,
+  "code_files": 4395,
+  "code_lines": 622700
  },
  "version": "1.3.2",
- "facts_hash": "20f460706ac62a8f",
+ "facts_hash": "9f0798c3a7e867a3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -456,7 +456,7 @@
   "languages": {
    ".tsx": 1746,
    ".ts": 1574,
-   ".sql": 973,
+   ".sql": 975,
    ".mjs": 89,
    ".js": 6,
    ".py": 6,
@@ -51031,7 +51031,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_sql text; v_actor uuid := auth.uid(); v_affected integer; BEGIN IF auth.role() <> 'service_role' AND (v_actor IS NULL OR NOT public.is_admin_or_manager(v_actor)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; IF auth.role() <> 'service_role' AND p_user_id IS DISTINCT FROM v_actor THEN RAISE EXCEPTION 'actor_mismatch' USING ERRCODE = '42501'; END IF; IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams') THEN RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023'; END IF; v_sql := format( 'UPDATE public.%I SET deleted_at = now(), deleted_by = $1, delete_reason = $2 WHERE id = $3 AND deleted_at IS NULL', p_table_name ); …",
+    "body": "DECLARE v_sql text; v_actor uuid := auth.uid(); v_affected integer; BEGIN IF auth.role() <> 'service_role' AND (v_actor IS NULL OR NOT public.is_admin_or_manager(v_actor)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; IF auth.role() <> 'service_role' AND p_user_id IS DISTINCT FROM v_actor THEN RAISE EXCEPTION 'actor_mismatch' USING ERRCODE = '42501'; END IF; IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams', 'sales') THEN RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023'; END IF; v_sql := format( 'UPDATE public.%I SET deleted_at = now(), deleted_by = $1, delete_reason = $2 WHERE id = $3 AND deleted_at IS NULL', p_table …",
     "raises": [
      "forbidden",
      "actor_mismatch",
@@ -58920,6 +58920,27 @@
     ],
     "tables": [
      "outbox_entregas"
+    ]
+   },
+   "approval_request_criar": {
+    "args": "p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid DEFAULT NULL::uuid, p_deal_name text DEFAULT NULL::text, p_original_value numeric DEFAULT NULL::numeric, p_discount_percentage numeric DEF …",
+    "returns": "approval_requests",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_workflow public.approval_workflows; v_request public.approval_requests; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_workflow FROM public.approval_workflows WHERE id = p_workflow_id; IF v_workflow.id IS NULL THEN RAISE EXCEPTION 'workflow_nao_encontrado: %', p_workflow_id USING ERRCODE = 'no_data_found'; END IF; IF NOT v_workflow.is_active THEN RAISE EXCEPTION 'workflow_inativo: %', p_workflow_id USING ERRCODE = '42501'; END IF; IF p_requested_value IS NULL THEN RAISE EXCEPTION 'valor_solicitado_obrigatorio' USING ERRCODE = '22023'; END IF; INSERT INTO public.approval_requests ( workflow_i …",
+    "raises": [
+     "not_authenticated",
+     "workflow_nao_encontrado: %",
+     "workflow_inativo: %",
+     "valor_solicitado_obrigatorio"
+    ],
+    "tables": [
+     "approval_requests",
+     "approval_workflows",
+     "v_request",
+     "v_workflow"
     ]
    },
    "evento_inbox_ligacao_hello": {
@@ -75521,6 +75542,8 @@
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
    "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
    "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
+   "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
+   "supabase/migrations/20270125000000_approval_request_criar.sql",
    "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
    "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
@@ -87876,6 +87899,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270125000000_approval_request_criar.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270125000000_approval_request_criar.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -96492,6 +96531,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "approve_agent_run",
     "objkind": "function",
     "roles": "authenticated",
@@ -103003,6 +103058,26 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "approval_request_criar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "workflow_nao_encontrado: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "workflow_inativo: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "valor_solicitado_obrigatorio",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "approve_agent_run",
     "msg": "Run not found",
     "src": "supabase/schema.sql"
@@ -109420,6 +109495,7 @@
      "ip-gate"
     ],
     "rpc_transitive": [
+     "approval_request_criar",
      "decide_approval_request",
      "is_ip_blocked",
      "is_ip_whitelisted",
@@ -125724,7 +125800,7 @@
   {
    "module": "src/hooks",
    "files": 757,
-   "lines": 90271,
+   "lines": 90281,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126246,7 +126322,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 410,
+   "lines": 419,
    "tables": [
     "..."
    ],
@@ -127250,8 +127326,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 927,
-   "lines": 86757,
+   "files": 929,
+   "lines": 86956,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127874,9 +127950,6 @@
    },
    "approval_requests": {
     "select": [
-     "src/hooks/admin/useApprovalWorkflows.ts"
-    ],
-    "ref": [
      "src/hooks/admin/useApprovalWorkflows.ts"
     ]
    },
@@ -136245,6 +136318,9 @@
    ],
    "append_agent_step": [
     "supabase/functions/ai-agent-orchestrator/index.ts"
+   ],
+   "approval_request_criar": [
+    "src/hooks/admin/useApprovalWorkflows.ts"
    ],
    "approve_agent_run": [
     "src/hooks/agents/useApproveAgentRun.ts"
@@ -146745,6 +146821,14 @@
    {
     "file": "src/hooks/useWeeklyComparison.ts",
     "text": "zeros: uma falha de permissao ou de rede aparecia na tela como 'semana sem"
+   },
+   {
+    "file": "src/hooks/admin/useApprovalWorkflows.ts",
+    "text": "porta de entrada: todo envio morria em \"permission denied for table"
+   },
+   {
+    "file": "src/hooks/admin/useApprovalWorkflows.ts",
+    "text": "ela grava requester_id = auth.uid() e o prazo de 7 dias no servidor."
    },
    {
     "file": "src/hooks/admin/useApprovalWorkflows.ts",
@@ -189578,10 +189662,6 @@
     "line": "const sevenDaysAgo = startOfDay(subDays(new Date(), 7)).toISOString();"
    },
    {
-    "file": "src/hooks/admin/useApprovalWorkflows.ts",
-    "line": "expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),"
-   },
-   {
     "file": "src/hooks/admin/useV4Callbacks.ts",
     "line": "const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();"
    },
@@ -191004,6 +191084,10 @@
    {
     "file": "supabase/migrations/20270114000000_lockout_por_email_do_jwt.sql",
     "line": "AND la.created_at >= now() - interval '24 hours';"
+   },
+   {
+    "file": "supabase/migrations/20270125000000_approval_request_criar.sql",
+    "line": "'pending', now() + interval '7 days'"
    }
   ],
   "percents": [
@@ -226795,7 +226879,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_sql text; v_actor uuid := auth.uid(); v_affected integer; BEGIN IF auth.role() <> 'service_role' AND (v_actor IS NULL OR NOT public.is_admin_or_manager(v_actor)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; IF auth.role() <> 'service_role' AND p_user_id IS DISTINCT FROM v_actor THEN RAISE EXCEPTION 'actor_mismatch' USING ERRCODE = '42501'; END IF; IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams') THEN RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023'; END IF; v_sql := format( 'UPDATE public.%I SET deleted_at = now(), deleted_by = $1, delete_reason = $2 WHERE id = $3 AND deleted_at IS NULL', p_table_name ); …",
+    "body": "DECLARE v_sql text; v_actor uuid := auth.uid(); v_affected integer; BEGIN IF auth.role() <> 'service_role' AND (v_actor IS NULL OR NOT public.is_admin_or_manager(v_actor)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; IF auth.role() <> 'service_role' AND p_user_id IS DISTINCT FROM v_actor THEN RAISE EXCEPTION 'actor_mismatch' USING ERRCODE = '42501'; END IF; IF p_table_name NOT IN ('clients', 'activities', 'products', 'suppliers', 'teams', 'sales') THEN RAISE EXCEPTION 'unsupported_soft_delete_table' USING ERRCODE = '22023'; END IF; v_sql := format( 'UPDATE public.%I SET deleted_at = now(), deleted_by = $1, delete_reason = $2 WHERE id = $3 AND deleted_at IS NULL', p_table …",
     "raises": [
      "forbidden",
      "actor_mismatch",
@@ -234686,6 +234770,27 @@
      "outbox_entregas"
     ]
    },
+   "approval_request_criar": {
+    "args": "p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid DEFAULT NULL::uuid, p_deal_name text DEFAULT NULL::text, p_original_value numeric DEFAULT NULL::numeric, p_discount_percentage numeric DEF …",
+    "returns": "approval_requests",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_workflow public.approval_workflows; v_request public.approval_requests; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_workflow FROM public.approval_workflows WHERE id = p_workflow_id; IF v_workflow.id IS NULL THEN RAISE EXCEPTION 'workflow_nao_encontrado: %', p_workflow_id USING ERRCODE = 'no_data_found'; END IF; IF NOT v_workflow.is_active THEN RAISE EXCEPTION 'workflow_inativo: %', p_workflow_id USING ERRCODE = '42501'; END IF; IF p_requested_value IS NULL THEN RAISE EXCEPTION 'valor_solicitado_obrigatorio' USING ERRCODE = '22023'; END IF; INSERT INTO public.approval_requests ( workflow_i …",
+    "raises": [
+     "not_authenticated",
+     "workflow_nao_encontrado: %",
+     "workflow_inativo: %",
+     "valor_solicitado_obrigatorio"
+    ],
+    "tables": [
+     "approval_requests",
+     "approval_workflows",
+     "v_request",
+     "v_workflow"
+    ]
+   },
    "evento_inbox_ligacao_hello": {
     "args": "",
     "returns": "trigger",
@@ -235102,6 +235207,26 @@
    {
     "function": "append_agent_step",
     "msg": "Not authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "workflow_nao_encontrado: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "workflow_inativo: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "approval_request_criar",
+    "msg": "valor_solicitado_obrigatorio",
     "src": "supabase/schema.sql"
    },
    {
@@ -249152,6 +249277,8 @@
    "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
    "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
+   "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
+   "supabase/migrations/20270125000000_approval_request_criar.sql",
    "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -249181,6 +249308,7 @@
    "anonymize_data_subject",
    "anonymize_jsonb_pii",
    "append_agent_step",
+   "approval_request_criar",
    "approve_agent_run",
    "arquivar_cadencia",
    "assign_cadence_variant",
@@ -261552,6 +261680,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270125000000_approval_request_criar.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270125000000_approval_request_criar.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -270161,6 +270305,22 @@
     "kind": "grant",
     "privs": "execute",
     "object": "append_agent_step",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "approval_request_criar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "approval_request_criar",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -315154,7 +315314,7 @@
   },
   "src/hooks/admin/useApprovalWorkflows.ts": {
    "path": "src/hooks/admin/useApprovalWorkflows.ts",
-   "lines": 259,
+   "lines": 269,
    "exports": [
     "interface ApprovalWorkflow",
     "interface ApprovalRequest",
@@ -315176,10 +315336,6 @@
     {
      "table": "approval_requests",
      "op": "select"
-    },
-    {
-     "table": "approval_requests",
-     "op": "ref"
     },
     {
      "table": "approval_workflows",
@@ -315208,6 +315364,7 @@
     ]
    },
    "rpc": [
+    "approval_request_criar",
     "decide_approval_request"
    ],
    "errors": [
@@ -315236,6 +315393,8 @@
     }
    ],
    "rule_comments": [
+    "porta de entrada: todo envio morria em \"permission denied for table",
+    "ela grava requester_id = auth.uid() e o prazo de 7 dias no servidor.",
     "regra em si vive no banco (decide_approval_request), não aqui.",
     "* Lançado quando o fluxo tem solicitações vinculadas e não pode ser excluído. */"
    ],
@@ -315248,9 +315407,6 @@
     "useUpdateWorkflow",
     "useToggleWorkflowActive",
     "useDeleteWorkflow"
-   ],
-   "temporal": [
-    "expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),"
    ]
   },
   "src/hooks/admin/useAuditLogs.ts": {
@@ -333917,7 +334073,7 @@
   },
   "src/integrations/supabase/contracts.test.ts": {
    "path": "src/integrations/supabase/contracts.test.ts",
-   "lines": 341,
+   "lines": 350,
    "is_test": true,
    "tables": [
     {
@@ -370392,6 +370548,19 @@
    "path": "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
    "lines": 41
   },
+  "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql": {
+   "path": "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
+   "lines": 73,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270125000000_approval_request_criar.sql": {
+   "path": "supabase/migrations/20270125000000_approval_request_criar.sql",
+   "lines": 126,
+   "temporal": [
+    "'pending', now() + interval '7 days'"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql": {
    "path": "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "lines": 46
@@ -372802,10 +372971,33 @@
   }
  },
  "git": {
-  "sha": "a9d50771433e7ac560fda1b3480b3cbb5876eb1d",
+  "sha": "95afcc399cdd13167b8e01d319f59e65686c568b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "95afcc3",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(db): devolve porta de entrada para o pedido de aprovação genérico (#1611)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/hooks/admin/useApprovalWorkflows.ts",
+     "src/integrations/supabase/contracts.test.ts",
+     "supabase/migrations/20270125000000_approval_request_criar.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "131e304",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(db): a Lixeira lista e restaura venda, mas excluir passa por fora dela (#1603)",
+    "files": [
+     "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "a9d5077",
     "date": "2026-12-21",
@@ -373134,36 +373326,16 @@
      "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts",
      "supabase/functions/_shared/promo-tarefas/inbox.ts"
     ]
-   },
-   {
-    "sha": "268fe90",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)",
-    "files": [
-     "src/pages/AutomationBuilder.triggerConfig.test.tsx",
-     "src/pages/AutomationBuilder.tsx"
-    ]
-   },
-   {
-    "sha": "94c6787",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)",
-    "files": [
-     "src/hooks/tasks/createStagnantTasksCronAuth.guard.test.ts",
-     "supabase/functions/create-stagnant-tasks/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    8
+    10
    ],
    [
     "inventario/estado/rotas.json",
-    7
+    8
    ],
    [
     "deno.lock",
@@ -373194,6 +373366,22 @@
     2
    ],
    [
+    "src/hooks/admin/useApprovalWorkflows.ts",
+    1
+   ],
+   [
+    "src/integrations/supabase/contracts.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20270125000000_approval_request_criar.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
+    1
+   ],
+   [
     "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
     1
    ],
@@ -373219,22 +373407,6 @@
    ],
    [
     "docs/FUNCIONALIDADES_SISTEMA.md",
-    1
-   ],
-   [
-    "docs/RUNBOOK.md",
-    1
-   ],
-   [
-    "docs/SECURITY_HEADERS.md",
-    1
-   ],
-   [
-    "docs/estado/13_INTEGRACOES.md",
-    1
-   ],
-   [
-    "docs/runbooks/bitrix24.md",
     1
    ]
   ]
