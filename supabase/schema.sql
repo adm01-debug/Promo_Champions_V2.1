@@ -12162,6 +12162,48 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid DEFAULT NULL::uuid, p_deal_name text DEFAULT NULL::text, p_original_value numeric DEFAULT NULL::numeric, p_discount_percentage numeric DEFAULT NULL::numeric, p_justification text DEFAULT NULL::text)
+ RETURNS approval_requests
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_workflow public.approval_workflows;
+  v_request public.approval_requests;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+
+  SELECT * INTO v_workflow FROM public.approval_workflows WHERE id = p_workflow_id;
+  IF v_workflow.id IS NULL THEN
+    RAISE EXCEPTION 'workflow_nao_encontrado: %', p_workflow_id USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT v_workflow.is_active THEN
+    RAISE EXCEPTION 'workflow_inativo: %', p_workflow_id USING ERRCODE = '42501';
+  END IF;
+
+  IF p_requested_value IS NULL THEN
+    RAISE EXCEPTION 'valor_solicitado_obrigatorio' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.approval_requests (
+    workflow_id, requester_id, deal_id, deal_name,
+    requested_value, original_value, discount_percentage, justification,
+    status, expires_at
+  ) VALUES (
+    p_workflow_id, v_uid, p_deal_id, p_deal_name,
+    p_requested_value, p_original_value, p_discount_percentage, p_justification,
+    'pending', now() + interval '7 days'
+  )
+  RETURNING * INTO v_request;
+
+  RETURN v_request;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.approve_agent_run(_run_id uuid)
  RETURNS void
  LANGUAGE plpgsql
@@ -32465,6 +32507,8 @@ GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_sub
 GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.append_agent_step(_run_id uuid, _tool_name text, _tool_input jsonb, _tool_output jsonb, _status text, _executed_by text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.approve_agent_run(_run_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.approve_agent_run(_run_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.archive_old_activities(p_days_old integer) TO authenticated;

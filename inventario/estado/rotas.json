@@ -3509,6 +3509,7 @@
         "ip-gate"
       ],
       "rpcs": [
+        "approval_request_criar",
         "decide_approval_request",
         "is_ip_blocked",
         "is_ip_whitelisted",
