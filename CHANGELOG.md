@@ -1,5 +1,44 @@
 # Changelog
 
+## [1.18.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.17.0...promo-champions-v2-v1.18.0) (2026-12-21)
+
+
+### Funcionalidades
+
+* **coaching:** mostra na tela a régua do time que a edge já calculava ([#1647](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1647)) ([4e7ddef](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4e7ddef7d91cf863dfe963790970a73205431a3e))
+* **crm:** botao de WhatsApp da atividade abre a conversa no Zapp Web V2 ([#1684](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1684)) ([8527936](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8527936acfc69b386bd110d1f1441f34de1e7409))
+* **crm:** botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 ([#1685](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1685)) ([4600cb2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4600cb2c12f81816ec494fb237f81bb5d6a49912))
+* **crm:** mostra na venda o histórico de WhatsApp já gravado ([#1654](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1654)) ([35c9de7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/35c9de76c591b60bfd9b0c5f3c30cfd6e4aa4cf4))
+* ligação feita pelo Hello entra no histórico do cliente ([#1687](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1687)) ([fa16b44](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fa16b44d19ea05a3f376882998439cedb26f482a))
+* **ui:** comitê de compra mostra o histórico de extrações por IA ([#1644](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1644)) ([946a687](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/946a68791da04271d7a72c9bad0356aec32f3592))
+* **ui:** detalhe de pedido mostra o cliente e o próximo marco de cada trilha ([#1656](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1656)) ([15fd784](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/15fd7841def6384206f740c3efc23f3d4e81cc64))
+* **ui:** orçamento mostra a faixa de markup antes de gravar ([#1663](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1663)) ([6d6d1d1](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6d6d1d19fb61993e6eb02db60d673ffb87e490c3))
+* **ui:** Perfil Gamer mostra de onde vieram os últimos pontos de XP ([#1662](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1662)) ([160906a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/160906af6363b1db3e953b55f27286a7091f9dfe))
+
+
+### Correções
+
+* **ci:** suite live do deno ganha nova tentativa antes de reprovar ([#1664](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1664)) ([510e1be](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/510e1beb5c8b6d5cc3d2142057bd7ff5ccb248b7))
+* **crm:** filtro rápido "Últimos 30 dias" do Cliente 360 passa a recortar por data ([#1641](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1641)) ([27a783b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/27a783bf00c5f5c1464438b418b96347823d75e2))
+* **cs:** aba de uso de produto passa a ler o dado que existe ([#1683](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1683)) ([7dae074](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7dae07474a9e62d4a52842e417cde9e5c3ce09af))
+* **db:** a cadência volta a parar na resposta só quando foi configurada para isso ([#1668](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1668)) ([f46fc7a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a))
+* **db:** a criação de uma venda não deixa rastro na auditoria ([#1602](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1602)) ([a9d5077](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a9d50771433e7ac560fda1b3480b3cbb5876eb1d))
+* **db:** a Lixeira lista e restaura venda, mas excluir passa por fora dela ([#1603](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1603)) ([131e304](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/131e3049c544f569ba973ad0147b5f001f006d70))
+* **db:** devolve porta de entrada para o pedido de aprovação genérico ([#1611](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1611)) ([95afcc3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/95afcc399cdd13167b8e01d319f59e65686c568b))
+* **db:** suite de pausa por resposta cria as vendas da fixture (FK sales) ([#1710](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1710)) ([73f6901](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/73f6901043733e62950d81ad2c445f66ce8447b9))
+* grava a entrada de webhook que o painel de saúde já lia ([#1676](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1676)) ([72cb0cf](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/72cb0cf0d73f8292f8412306d77bc483ffca9b44))
+* **hooks:** horário de silêncio do push passa a valer para o aviso do navegador ([#1650](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1650)) ([26c6195](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/26c619563acbfa15b3461a231a587b4810c03102))
+* **hooks:** tendência de sentimento win/loss lê as duas fontes de sentimento ([#1623](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1623)) ([8fdd3e7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0))
+* **ui:** botão de timestamp da Inteligência Conversacional passa a mover o áudio ([#1652](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1652)) ([7be1f23](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7be1f231d43bdb10b48c1c8cb7d8d2b3507f3574))
+* **ui:** CEP do simulador de frete passa a usar o validador BR já testado ([#1642](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1642)) ([2e1f178](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2e1f1788b25bbcad124a6da2648c02786dfa11f8))
+* **ui:** follow-up de orçamento mostra a prioridade que o servidor aplicou ([#1655](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1655)) ([2f9e7ae](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2f9e7aebd4ed5b7d6706fd6f1fef4be6eb21e236))
+* **ui:** handoff mostra o BANT inteiro gravado pelo SDR, não só a dor ([#1651](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1651)) ([8628de8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8628de8c2f93e7b11aeb34ed48866d7fd8a26f6b))
+* **ui:** limiar de alerta do SDR passa a ser lido e comparado com a taxa real ([#1657](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1657)) ([e4b69ef](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e4b69ef30e9443abfcca513147ce9a0dfa6d99e7))
+* **ui:** some o botão "Filtros" do BI quando não há filtro avançado para mostrar ([#1646](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1646)) ([fded1a2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fded1a2faa01e4129fdae1642b466a1400d38fe6))
+* **ui:** template de cadência avisa quando a variável não existe ([#1649](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1649)) ([d0aaffd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d0aaffd5146647553eff9eb432c768fd9faae6ab))
+* **ui:** triagem do import de clientes passa a ter uma regra só ([#1660](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1660)) ([d430711](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d4307110ac659a44a4e4054412224d4719bb0869))
+* **win-loss:** grava a prioridade escolhida na tarefa do insight ([#1643](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1643)) ([5278335](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5278335962a4b5d35fa3b96ce61b66b8267f717d))
+
 ## [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 
