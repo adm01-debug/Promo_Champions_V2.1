@@ -160,3 +160,15 @@ export function extractMergeTags(template: string): string[] {
   const matches = template.matchAll(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g);
   return Array.from(new Set(Array.from(matches, m => m[1])));
 }
+
+/**
+ * Tags escritas no template que não existem no catálogo AVAILABLE_MERGE_TAGS.
+ * Quem digita `{{cliente.nom}}` precisa ser avisado antes de salvar a cadência:
+ * resolveTag devolve o placeholder cru nesse caso (linha 139) e o texto sai
+ * assim para o cliente. A comparação é minúscula porque resolveTag normaliza
+ * a chave com trim/toLowerCase antes de procurar.
+ */
+export function findUnknownMergeTags(template: string): string[] {
+  const known = new Set(AVAILABLE_MERGE_TAGS.map(t => t.key));
+  return extractMergeTags(template).filter(key => !known.has(key.trim().toLowerCase()));
+}
