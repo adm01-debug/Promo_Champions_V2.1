@@ -10339,9 +10339,9 @@ export type Database = {
           client_id: string
           created_at: string
           grupo_nicho: string | null
+          icp_match_override: boolean | null
           icp_score: number | null
           id: string
-          icp_match_override: boolean | null
           is_icp_match: boolean | null
           num_colaboradores: number | null
           ramo_atividade: string | null
@@ -10354,9 +10354,9 @@ export type Database = {
           client_id: string
           created_at?: string
           grupo_nicho?: string | null
+          icp_match_override?: boolean | null
           icp_score?: number | null
           id?: string
-          icp_match_override?: boolean | null
           is_icp_match?: boolean | null
           num_colaboradores?: number | null
           ramo_atividade?: string | null
@@ -10368,9 +10368,9 @@ export type Database = {
           client_id?: string
           created_at?: string
           grupo_nicho?: string | null
+          icp_match_override?: boolean | null
           icp_score?: number | null
           id?: string
-          icp_match_override?: boolean | null
           is_icp_match?: boolean | null
           num_colaboradores?: number | null
           ramo_atividade?: string | null
