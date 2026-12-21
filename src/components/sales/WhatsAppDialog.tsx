@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { MessageCircle, Send, Loader2 } from 'lucide-react';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { Textarea } from '@/components/ui/textarea';
+import { WhatsAppConversationTimeline } from '@/components/sales/WhatsAppConversationTimeline';
 
 interface WhatsAppDialogProps {
   open: boolean;
@@ -36,6 +37,8 @@ export function WhatsAppDialog({ open, onOpenChange, sale }: WhatsAppDialogProps
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+          <WhatsAppConversationTimeline saleId={sale.fullId} enabled={open} />
+
           <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10">
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 mb-2 block">
               Mensagem para {sale.cliente}

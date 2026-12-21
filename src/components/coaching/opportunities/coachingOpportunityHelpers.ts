@@ -53,6 +53,19 @@ export const SKILL_COLORS: Record<CoachingSkillFocus, string> = {
   negotiation: 'hsl(var(--destructive))',
 };
 
+/**
+ * Rótulos das cinco métricas de `coaching_skill_benchmarks` (CHECK da migration
+ * 20260418130551:46). As linhas de `coaching_opportunities` trazem
+ * `metric_label` pronto; a tabela de benchmarks guarda só a chave.
+ */
+export const METRIC_LABELS: Record<string, string> = {
+  conversion_rate: 'Taxa de Conversão',
+  stage_duration: 'Duração Média no Estágio (dias)',
+  win_rate: 'Win Rate',
+  avg_ticket: 'Ticket Médio',
+  activities_per_day: 'Atividades por Dia',
+};
+
 export function formatMetricValue(metric_key: string, value: number): string {
   if (metric_key === 'avg_ticket') {
     return formatBRL(value);
