@@ -1,3 +1,9 @@
+import {
+  isValidImportEmail,
+  isValidImportPhone,
+  validateImportRecord,
+} from '@/lib/csvImportParser';
+
 /**
  * Triagem das linhas lidas antes de gravar cadastro (etapas 129 e 130).
  *
@@ -7,6 +13,12 @@
  * (index.ts:85) —, então "joao-arroba-exemplo.com" viraria cadastro com e-mail
  * que não casa com contato nenhum. A linha é rejeitada e o número aparece na
  * pré-visualização para o operador corrigir o arquivo.
+ *
+ * EXP-04: esta é a ÚNICA triagem. A tela /import-export a refazia inline, com a
+ * regra de contato de `validateImportRecord` (e-mail + telefone) enquanto aqui
+ * só o e-mail era olhado — duas regras decidindo o mesmo. A decisão de aceitar
+ * ou rejeitar agora delega a `validateImportRecord`, a regra que já rodava em
+ * produção; o detalhamento por motivo abaixo existe só para o aviso da prévia.
  */
 export interface ImportCandidateRow {
   name: string;
@@ -23,34 +35,63 @@ export interface ImportTriage {
   emailInvalido: number;
   /** Linha do arquivo (1 = cabeçalho) de cada rejeição por e-mail, até 10. */
   emailInvalidoLinhas: number[];
+  /** Linhas com telefone preenchido em formato inválido. */
+  telefoneInvalido: number;
+  /** Linha do arquivo (1 = cabeçalho) de cada rejeição por telefone, até 10. */
+  telefoneInvalidoLinhas: number[];
+  /** Linhas rejeitadas por contato (e-mail ou telefone): o número da prévia. */
+  contatoInvalido: number;
+  /** Total descartado = sem nome + contato inválido. */
+  rejected: number;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Quantas linhas o aviso da prévia chega a listar; o contador conta todas. */
+const LINHAS_REPORTADAS = 10;
 
 export function isValidEmail(value: string | null | undefined): boolean {
-  return !!value && EMAIL.test(value.trim());
+  return !!value && isValidImportEmail(value);
 }
 
 export function triageImportRows(rows: Record<string, string>[]): ImportTriage {
   const accepted: ImportCandidateRow[] = [];
   const emailInvalidoLinhas: number[] = [];
+  const telefoneInvalidoLinhas: number[] = [];
   let semNome = 0;
+  let emailInvalido = 0;
+  let telefoneInvalido = 0;
+  let contatoInvalido = 0;
 
   rows.forEach((row, idx) => {
+    const linhaDoArquivo = idx + 2;
     const name = (row.name || '').trim();
     if (!name) {
       semNome++;
       return;
     }
     const email = (row.email || '').trim();
-    if (email && !isValidEmail(email)) {
-      if (emailInvalidoLinhas.length < 10) emailInvalidoLinhas.push(idx + 2);
+    const phone = (row.phone || '').trim();
+
+    if (validateImportRecord({ email, phone }).length > 0) {
+      contatoInvalido++;
+      if (email && !isValidImportEmail(email)) {
+        emailInvalido++;
+        if (emailInvalidoLinhas.length < LINHAS_REPORTADAS) {
+          emailInvalidoLinhas.push(linhaDoArquivo);
+        }
+      }
+      if (phone && !isValidImportPhone(phone)) {
+        telefoneInvalido++;
+        if (telefoneInvalidoLinhas.length < LINHAS_REPORTADAS) {
+          telefoneInvalidoLinhas.push(linhaDoArquivo);
+        }
+      }
       return;
     }
+
     accepted.push({
       name,
       email: email || null,
-      phone: (row.phone || '').trim() || null,
+      phone: phone || null,
       company: (row.company || '').trim() || null,
     });
   });
@@ -58,8 +99,12 @@ export function triageImportRows(rows: Record<string, string>[]): ImportTriage {
   return {
     accepted,
     semNome,
-    emailInvalido: emailInvalidoLinhas.length,
+    emailInvalido,
     emailInvalidoLinhas,
+    telefoneInvalido,
+    telefoneInvalidoLinhas,
+    contatoInvalido,
+    rejected: semNome + contatoInvalido,
   };
 }
 
