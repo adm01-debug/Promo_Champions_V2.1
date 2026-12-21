@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1059,
+    "hooks_distintos": 1062,
     "problemas": 0
   },
   "urls": [
@@ -4033,7 +4033,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useActivities",
@@ -4086,6 +4086,10 @@
         {
           "nome": "useSalespeople",
           "arquivo": "src/hooks/sales/useSalespeople.ts"
+        },
+        {
+          "nome": "useSDRAlertConfigs",
+          "arquivo": "src/hooks/activities/useSDRAlertConfigs.ts"
         },
         {
           "nome": "useSDRLeaderboard",
@@ -5625,7 +5629,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useAnalyzeSkillGaps",
@@ -5654,6 +5658,10 @@
         {
           "nome": "useCoachingSessions",
           "arquivo": "src/hooks/coaching/useCoachingSessions.ts"
+        },
+        {
+          "nome": "useCoachingSkillBenchmarks",
+          "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts"
         },
         {
           "nome": "useCoachingSummary",
@@ -5742,6 +5750,7 @@
         "blocked_ips",
         "coaching_opportunities",
         "coaching_sessions",
+        "coaching_skill_benchmarks",
         "feature_flags",
         "ip_whitelist",
         "known_devices",
@@ -6276,7 +6285,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 78,
+      "arquivos_lidos": 82,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6467,7 +6476,9 @@
           "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "call-recordings"
+      ],
       "edges": [
         "aggregate-coaching-scorecard",
         "analyze-call",
@@ -6482,6 +6493,7 @@
         "extract-coaching-actions",
         "extract-committee-from-call",
         "ip-gate",
+        "process-call-recording-ingest",
         "registrar-dispositivo-login",
         "summarize-call-recording"
       ],
@@ -6508,6 +6520,7 @@
         "call_objections",
         "call_question_analysis",
         "call_questions",
+        "call_recording_ingest_jobs",
         "call_recordings",
         "call_sentiment_summary",
         "call_sentiment_timeline",
@@ -6545,7 +6558,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 22,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -6634,7 +6647,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 78,
+      "arquivos_lidos": 82,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6825,7 +6838,9 @@
           "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "call-recordings"
+      ],
       "edges": [
         "aggregate-coaching-scorecard",
         "analyze-call",
@@ -6840,6 +6855,7 @@
         "extract-coaching-actions",
         "extract-committee-from-call",
         "ip-gate",
+        "process-call-recording-ingest",
         "registrar-dispositivo-login",
         "summarize-call-recording"
       ],
@@ -6866,6 +6882,7 @@
         "call_objections",
         "call_question_analysis",
         "call_questions",
+        "call_recording_ingest_jobs",
         "call_recordings",
         "call_sentiment_summary",
         "call_sentiment_timeline",
@@ -7145,7 +7162,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 225,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7454,6 +7471,10 @@
         {
           "nome": "useSubmitMood",
           "arquivo": "src/hooks/engagement/useMoodEntry.ts"
+        },
+        {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
         },
         {
           "nome": "useSystemSoundSettings",
@@ -7768,7 +7789,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 225,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -8077,6 +8098,10 @@
         {
           "nome": "useSubmitMood",
           "arquivo": "src/hooks/engagement/useMoodEntry.ts"
+        },
+        {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
         },
         {
           "nome": "useSystemSoundSettings",
@@ -11181,7 +11206,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 28,
+      "arquivos_lidos": 30,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11210,6 +11235,10 @@
         {
           "nome": "useMfaEnforcement",
           "arquivo": "src/hooks/auth/useMfaEnforcement.ts"
+        },
+        {
+          "nome": "useNudgeFeedbackStats",
+          "arquivo": "src/hooks/assistant/useNudgeFeedbackStats.ts"
         },
         {
           "nome": "usePersonalAssistant",
@@ -15985,7 +16014,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16084,6 +16113,10 @@
           "arquivo": "src/hooks/useSoundSettings.ts"
         },
         {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
+        },
+        {
           "nome": "useSystemSoundSettings",
           "arquivo": "src/hooks/useSystemSoundSettings.ts"
         },
@@ -16163,6 +16196,7 @@
         "salespeople",
         "saved_filters",
         "territories",
+        "user_app_settings",
         "user_roles",
         "whatsapp_conversations"
       ],
@@ -16339,7 +16373,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16398,6 +16432,10 @@
           "arquivo": "src/hooks/useSoundSettings.ts"
         },
         {
+          "nome": "useSyncedSetting",
+          "arquivo": "src/hooks/useSyncedSetting.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -16440,6 +16478,7 @@
         "sales_goals",
         "salespeople",
         "salesperson_xp",
+        "user_app_settings",
         "user_roles",
         "xp_history"
       ],
@@ -18490,6 +18529,12 @@
     },
     "useCoachingSessions": {
       "arquivo": "src/hooks/coaching/useCoachingSessions.ts",
+      "urls": [
+        "/coaching-inteligente"
+      ]
+    },
+    "useCoachingSkillBenchmarks": {
+      "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts",
       "urls": [
         "/coaching-inteligente"
       ]
@@ -21135,6 +21180,12 @@
         "/notificacoes"
       ]
     },
+    "useNudgeFeedbackStats": {
+      "arquivo": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+      "urls": [
+        "/meu-assistente"
+      ]
+    },
     "useObjectionAnalysis": {
       "arquivo": "src/hooks/conversational/useObjectionAnalysis.ts",
       "urls": [
@@ -22450,6 +22501,12 @@
         "/sdr"
       ]
     },
+    "useSDRAlertConfigs": {
+      "arquivo": "src/hooks/activities/useSDRAlertConfigs.ts",
+      "urls": [
+        "/atividades"
+      ]
+    },
     "useSDRAlertSoundSettings": {
       "arquivo": "src/hooks/useSDRAlertSoundSettings.ts",
       "urls": [
@@ -23265,9 +23322,13 @@
     "useSyncedSetting": {
       "arquivo": "src/hooks/useSyncedSetting.ts",
       "urls": [
+        "/dashboard",
+        "/dashboard/:section",
         "/deal-intelligence",
         "/inteligencia-compras",
         "/notificacoes",
+        "/vendas",
+        "/vendedores",
         "/win-loss-intelligence"
       ]
     },
