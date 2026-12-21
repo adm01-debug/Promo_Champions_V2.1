@@ -23,7 +23,6 @@ export function useAdminStats() {
         { data: userRoles },
         { data: revenueData },
         { count: pendingApprovals },
-        { data: bitrixLogs },
         { data: circuitEvents },
       ] = await Promise.all([
         supabase.from('user_roles').select('*', { count: 'exact', head: true }),
@@ -68,11 +67,6 @@ export function useAdminStats() {
           .select('*', { count: 'exact', head: true })
           .eq('status', 'pending'),
         supabase
-          .from('bitrix24_sync_logs')
-          .select('status, created_at')
-          .order('created_at', { ascending: false })
-          .limit(1),
-        supabase
           .from('circuit_breaker_events')
           .select('circuit_name, new_state, created_at')
           .order('created_at', { ascending: false })
@@ -105,7 +99,6 @@ export function useAdminStats() {
         totalRevenue,
         pendingApprovals: pendingApprovals || 0,
         edgeStatus: {
-          bitrixLastSync: bitrixLogs?.[0] || null,
           openCircuits,
           circuitEvents: circuitEvents || [],
         },

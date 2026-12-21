@@ -61,13 +61,12 @@ Componentes acessíveis publicamente que merecem atenção em reports e revisõe
     validação em `_shared/`. Funções chamáveis com `service_role` sem verificar o
     chamador são a principal superfície de risco.
 - **Webhooks e callbacks externos**: Twilio (`twilio-call-status`,
-  `twilio-call-twiml`), Bitrix24 OAuth (`bitrix24-oauth`), e-mail inbound
+  `twilio-call-twiml`), e-mail inbound
   (`inbound-email-webhook`), multichannel status, `receive-quote-*` — validados
   por segredo compartilhado ou assinatura (`_shared/webhook-auth.ts`).
 - **Tokens de embed público**: `report-embed-public` serve relatórios por token
   compartilhável — revogáveis, com `no-store` e CORS por origem do token.
-- **Páginas HTML públicas**: `email-unsubscribe` (descadastro RFC 8058) e
-  `bitrix24-oauth` (callback) — headers de segurança em
+- **Páginas HTML públicas**: `email-unsubscribe` (descadastro RFC 8058) — headers de segurança em
   `_shared/security-headers.ts` (ver `docs/SECURITY_HEADERS.md`).
 - **Supabase Auth (GoTrue)**: checklist de configuração server-side em
   `docs/AUTH_CONFIG.md` (JWT expiry, refresh rotation, HIBP, rate limits,
