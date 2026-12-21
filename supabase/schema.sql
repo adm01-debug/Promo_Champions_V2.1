@@ -1187,7 +1187,8 @@ CREATE TABLE IF NOT EXISTS public.clients (
     "activated_at" timestamp with time zone,
     "ramo_atividade" text,
     "cnpj" text,
-    "lead_score" integer
+    "lead_score" integer,
+    "singu_empresa_id" text
 );
 CREATE TABLE IF NOT EXISTS public.coaching_actions (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -3013,7 +3014,9 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "prazo_prometido" date,
     "inicio_contagem" date,
     "prioridade_producao" text,
-    "prazo_avaliacao_id" uuid
+    "prazo_avaliacao_id" uuid,
+    "singu_empresa_id" text,
+    "singu_contato_id" text,
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -6423,6 +6426,9 @@ ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey
 
 -- ==========================================================
 -- 7. VIEWS (38)
+CREATE INDEX idx_clients_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
+CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
+
 -- ==========================================================
 CREATE OR REPLACE VIEW public.activities_active AS
  SELECT id,
@@ -8385,7 +8391,110 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (541)
+-- 8. FUNCOES (543)
+CREATE OR REPLACE FUNCTION public.tg_orders_copia_vinculo_singu()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_orc jsonb;
+BEGIN
+  IF NEW.quote_id IS NULL
+     OR (NEW.singu_empresa_id IS NOT NULL AND NEW.singu_contato_id IS NOT NULL) THEN
+    RETURN NEW;
+  END IF;
+  SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id;
+  IF v_orc IS NULL THEN
+    RETURN NEW;
+  END IF;
+  NEW.singu_empresa_id := coalesce(NEW.singu_empresa_id, nullif(btrim(v_orc->>'singu_empresa_id'), ''));
+  NEW.singu_contato_id := coalesce(NEW.singu_contato_id, nullif(btrim(v_orc->>'singu_contato_id'), ''));
+  IF NEW.singu_empresa_id IS NOT NULL AND NEW.client_id IS NOT NULL THEN
+    UPDATE public.clients c SET singu_empresa_id = NEW.singu_empresa_id
+     WHERE c.id = NEW.client_id AND c.singu_empresa_id IS NULL;
+  END IF;
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'vínculo com o Singu não copiado para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$
+CREATE OR REPLACE FUNCTION public.tg_publica_pedido_formalizado()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  c_formalizado constant text[] := ARRAY['confirmed', 'preparing', 'shipped', 'delivered'];
+  v_orc    jsonb;
+  v_fonte  text;
+  v_meio   text;
+  v_motivo text;
+  v_dados  jsonb;
+  v_chave  text := 'pedido:' || NEW.id::text || ':formalizado';
+BEGIN
+  -- só a ENTRADA no estado formalizado publica; andar de confirmed para shipped não repete
+  IF NEW.status IS NULL OR NOT (NEW.status = ANY (c_formalizado)) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.status = ANY (c_formalizado) THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.quote_id IS NOT NULL THEN
+    SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id;
+    SELECT e.source INTO v_fonte
+      FROM public.quote_client_approval_evidence e
+     WHERE e.id = nullif(v_orc->>'approval_evidence_id', '')::uuid;
+  END IF;
+  -- regra do dono (14/12/2026, DD-20): venda fechada é sempre por e-mail
+  v_meio := CASE v_fonte WHEN 'manual_upload' THEN 'email_anexado' WHEN 'fuxico' THEN 'email_resposta' END;
+
+  v_motivo := CASE
+    WHEN NEW.singu_empresa_id IS NULL THEN 'sem_empresa_do_singu'
+    WHEN NEW.singu_contato_id IS NULL THEN 'sem_contato_do_singu'
+    WHEN v_meio IS NULL THEN 'sem_prova_do_aceite'
+  END;
+  IF v_motivo IS NOT NULL THEN
+    INSERT INTO public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    VALUES ('pedido.formalizado', v_chave, 'promo_champions', v_motivo);
+    RETURN NEW;
+  END IF;
+
+  v_dados := jsonb_build_object(
+    'numero', NEW.order_number,
+    'formalizado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'meio', v_meio,
+    'valor_total', NEW.total
+  );
+  -- o contrato fecha `ids`; o orçamento de origem (id no Promo Gifts) viaja em `dados`
+  IF nullif(v_orc->>'external_quote_id', '') IS NOT NULL THEN
+    v_dados := v_dados || jsonb_build_object('gifts_orcamento_id', v_orc->>'external_quote_id');
+  END IF;
+
+  PERFORM public.eventos_publicar(
+    'pedido.formalizado',
+    'promo_champions',
+    v_dados,
+    jsonb_build_object(
+      'champions_pedido_id', NEW.id::text,
+      'singu_empresa_id', NEW.singu_empresa_id,
+      'singu_contato_id', NEW.singu_contato_id),
+    v_chave,
+    1
+  );
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  -- o barramento nunca derruba a venda (mesma decisão de tg_sales_outbox_from_order)
+  RAISE WARNING 'barramento: pedido.formalizado falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$
+
+
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -29080,6 +29189,9 @@ $function$;
 
 -- ==========================================================
 -- 9. TRIGGERS (339)
+CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
+CREATE TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_publica_pedido_formalizado();
+
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -29864,6 +29976,7 @@ ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
 -- 11. POLICIES (1076)
+
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -31345,6 +31458,7 @@ CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE
 
 -- ==========================================================
 -- 12. GRANTS (1849)
+
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -33198,6 +33312,9 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 
 -- ==========================================================
 -- 13. REVOKE EXECUTE DE PUBLIC (24)
+REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_vinculo_singu() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_publica_pedido_formalizado() FROM PUBLIC;
+
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -33226,6 +33343,10 @@ REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FRO
 
 -- ==========================================================
 -- 14. COMENTARIOS (4651)
+COMMENT ON COLUMN public.clients.singu_empresa_id IS 'Id da empresa no Singu a que este cliente corresponde (preenchido pelo primeiro pedido que trouxer o id).';
+COMMENT ON COLUMN public.orders.singu_contato_id IS 'Id do contato no Singu que pediu, copiado do orçamento de origem.';
+COMMENT ON COLUMN public.orders.singu_empresa_id IS 'Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem.';
+
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';

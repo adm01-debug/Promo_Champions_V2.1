@@ -154,8 +154,11 @@ CREATE TRIGGER trg_publica_pedido_formalizado
 -- ------------------------------------------------------------------ 4. destino Singu (inativo)
 -- Recebedor: edge `eventos-inbox` do Singu. Fica inativo até existir a senha da ligação
 -- (PROMO_EVENTOS_SINGU aqui e a mesma na lista PROMO_EVENTOS_WEBHOOK_SECRETS do Singu).
+-- `url` e placeholder de proposito (o gate de migrations proibe a URL literal do projeto):
+-- a edge `eventos-despachante` pula destino inativo; quando a senha existir, o Singu
+-- publica a URL dele e liga esta linha.
 INSERT INTO public.evento_destinos (nome, url, tipos, segredo_env, nome_chave, ativo)
-SELECT 'singu', 'https://pgxfvjmuubtbowutlide.supabase.co/functions/v1/eventos-inbox',
+SELECT 'singu', 'https://placeholder.invalid/eventos-inbox',
        ARRAY['pedido.formalizado'], 'PROMO_EVENTOS_SINGU', 'ativa', false
 WHERE NOT EXISTS (SELECT 1 FROM public.evento_destinos WHERE nome = 'singu');
 
