@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1057,
+    "hooks_distintos": 1059,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 19,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -282,6 +282,10 @@
         {
           "nome": "useOrderNps",
           "arquivo": "src/hooks/orders/useOrderNps.ts"
+        },
+        {
+          "nome": "useOrderTrackingDetail",
+          "arquivo": "src/hooks/orders/useOrderTracking.ts"
         },
         {
           "nome": "usePedirExcecaoComercial",
@@ -2112,9 +2116,9 @@
         "rate_limit_logs",
         "salespeople",
         "user_roles",
+        "webhook_deliveries",
         "webhook_dispatch_rate",
         "webhook_inbound_log",
-        "webhook_logs",
         "winloss_webhook_subscriptions"
       ],
       "imports_quebrados": []
@@ -5537,7 +5541,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 31,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -6511,6 +6515,7 @@
         "coaching_actions",
         "coaching_scorecard_config",
         "committee_coverage_history",
+        "committee_extraction_runs",
         "competitor_mentions",
         "competitors_registry",
         "conversation_insights_summary",
@@ -6868,6 +6873,7 @@
         "coaching_actions",
         "coaching_scorecard_config",
         "committee_coverage_history",
+        "committee_extraction_runs",
         "competitor_mentions",
         "competitors_registry",
         "conversation_insights_summary",
@@ -8708,6 +8714,7 @@
         "call_insights",
         "call_sentiment_timeline",
         "committee_coverage_history",
+        "committee_extraction_runs",
         "deal_chat_history",
         "deal_committee_coverage",
         "deal_health_history",
@@ -11779,7 +11786,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAuth",
@@ -15978,7 +15985,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16099,6 +16106,10 @@
         {
           "nome": "useWhatsApp",
           "arquivo": "src/hooks/useWhatsApp.ts"
+        },
+        {
+          "nome": "useWhatsAppConversations",
+          "arquivo": "src/hooks/useWhatsAppConversations.ts"
         }
       ],
       "buckets": [],
@@ -21189,6 +21200,12 @@
         "/acompanhamento-pedidos"
       ]
     },
+    "useOrderTrackingDetail": {
+      "arquivo": "src/hooks/orders/useOrderTracking.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useOutboundMessages": {
       "arquivo": "src/hooks/multichannel/useOutboundMessages.ts",
       "urls": [
@@ -24372,6 +24389,12 @@
     },
     "useWhatsApp": {
       "arquivo": "src/hooks/useWhatsApp.ts",
+      "urls": [
+        "/vendas"
+      ]
+    },
+    "useWhatsAppConversations": {
+      "arquivo": "src/hooks/useWhatsAppConversations.ts",
       "urls": [
         "/vendas"
       ]
