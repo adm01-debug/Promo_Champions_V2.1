@@ -26,6 +26,9 @@ export const adminOnlyRoutes: readonly string[] = [
   '/admin/ranking-api',
   '/admin/saude-secrets',
   '/admin/tarefas',
+  // Só admin: as policies de public.email_opt_outs exigem has_role(admin) em
+  // SELECT/INSERT/DELETE, então para o gestor a tela abria com lista vazia.
+  '/admin/supressao-emails',
   '/admin/webhooks-dead-letters',
   '/admin/webhooks-timeline',
   '/admin/webhooks-alert-history',
@@ -63,7 +66,6 @@ export const managerOnlyRoutes: readonly string[] = [
   '/admin/regras-inatividade',
   '/admin/alertas-churn',
   '/admin/alertas-churn/historico',
-  '/admin/supressao-emails',
   '/admin/solicitacoes-titular',
   '/webhooks',
   '/sla-tracking',

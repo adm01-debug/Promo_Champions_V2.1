@@ -22,7 +22,7 @@ import {
   useClientsNeedingContact,
   type ContactUrgency,
 } from '@/hooks/useClientsNeedingContact';
-import { WA_ME_URL } from '@/config/external';
+import { buildZappConversaUrl } from '@/lib/zappWeb';
 import { buildHelloChamadaUrl } from '@/lib/helloWeb';
 
 import { formatBRL } from '@/lib/money';
@@ -186,6 +186,13 @@ export const ClientContactAlertsWidget = memo(function ClientContactAlertsWidget
               ref: alert.clientId,
               nome: alert.clientName,
             });
+            // A conversa entra na caixa de entrada da empresa (Zapp Web V2), nao
+            // no WhatsApp pessoal de quem clicou: `null` quando o telefone
+            // cadastrado esta incompleto, e ai o botao nem aparece.
+            const zappUrl = buildZappConversaUrl(alert.phone, {
+              ref: alert.clientId,
+              texto: `Olá ${alert.clientName}, tudo bem? Faz um tempo que não conversamos.`,
+            });
             return (
               <motion.li
                 key={`${alert.clientId ?? alert.clientName}-${alert.lastPurchaseDate}`}
@@ -259,22 +266,24 @@ export const ClientContactAlertsWidget = memo(function ClientContactAlertsWidget
                             </a>
                           </Button>
                         )}
-                        <Button
-                          asChild
-                          size="icon"
-                          variant="outline"
-                          className="h-8 w-8"
-                          title="WhatsApp"
-                        >
-                          <a
-                            href={`${WA_ME_URL}/${phoneDigits}?text=${encodeURIComponent(`Olá ${alert.clientName}, tudo bem? Faz um tempo que não conversamos.`)}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`WhatsApp para ${alert.clientName}`}
+                        {zappUrl && (
+                          <Button
+                            asChild
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8"
+                            title="WhatsApp"
                           >
-                            <MessageCircle className="h-3.5 w-3.5" />
-                          </a>
-                        </Button>
+                            <a
+                              href={zappUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`WhatsApp para ${alert.clientName}`}
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                            </a>
+                          </Button>
+                        )}
                       </>
                     )}
                     {alert.email && (
