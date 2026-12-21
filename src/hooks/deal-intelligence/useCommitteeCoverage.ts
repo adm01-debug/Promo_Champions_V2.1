@@ -98,6 +98,46 @@ export const useCommitteeCoverageHistory = (saleId: string | null | undefined) =
   });
 };
 
+/** Uma execução de extract-committee-from-call, como gravada pela própria função. */
+export interface CommitteeExtractionRun {
+  id: string;
+  created_at: string;
+  extracted_count: number;
+  created_count: number;
+  updated_count: number;
+  confidence: number;
+  recording_id: string | null;
+  raw_output: unknown;
+  call_recordings: { title: string; recorded_at: string } | null;
+}
+
+/**
+ * Histórico de extrações de comitê por IA da venda. A edge function
+ * extract-committee-from-call grava cada execução em committee_extraction_runs
+ * (supabase/functions/extract-committee-from-call/index.ts:230); sem esta
+ * leitura a prestação de contas da IA não chegava a nenhuma tela.
+ * A ordem casa com o índice idx_cer_sale (sale_id, created_at DESC).
+ */
+export const useCommitteeExtractionRuns = (saleId: string | null | undefined) => {
+  return useQuery({
+    queryKey: ['committee-extraction-runs', saleId],
+    queryFn: async (): Promise<CommitteeExtractionRun[]> => {
+      if (!saleId) return [];
+      const { data, error } = await supabase
+        .from('committee_extraction_runs')
+        .select(
+          'id, created_at, extracted_count, created_count, updated_count, confidence, recording_id, raw_output, call_recordings(title, recorded_at)'
+        )
+        .eq('sale_id', saleId)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return (data ?? []) as CommitteeExtractionRun[];
+    },
+    enabled: !!saleId,
+  });
+};
+
 export interface CommitteeInsights {
   total: number;
   withChampionPct: number;
@@ -175,6 +215,7 @@ export const useExtractCommitteeFromCall = () => {
     onSuccess: d => {
       qc.invalidateQueries({ queryKey: ['committee-coverage'] });
       qc.invalidateQueries({ queryKey: ['committee-coverage-history'] });
+      qc.invalidateQueries({ queryKey: ['committee-extraction-runs'] });
       qc.invalidateQueries({ queryKey: ['committee-insights'] });
       qc.invalidateQueries({ queryKey: ['weak-coverage-deals'] });
       qc.invalidateQueries({ queryKey: ['deal-stakeholders'] });
