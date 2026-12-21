@@ -99,16 +99,23 @@ export function CompetitorMentionsCard({ recordingId, onSeek }: Props) {
                     key={m.id}
                     className="text-xs bg-muted/30 rounded p-2 space-y-1 border border-border/50"
                   >
-                    {m.timestamp_sec != null && (
-                      <button
-                        type="button"
-                        onClick={() => onSeek?.(m.timestamp_sec!)}
-                        className="flex items-center gap-1 text-primary hover:underline"
-                      >
-                        <Clock className="h-3 w-3" />
-                        {formatTimestamp(m.timestamp_sec)}
-                      </button>
-                    )}
+                    {m.timestamp_sec != null &&
+                      (onSeek ? (
+                        <button
+                          type="button"
+                          onClick={() => onSeek(m.timestamp_sec!)}
+                          title="Ir para esta menção na gravação"
+                          className="flex items-center gap-1 text-primary hover:underline"
+                        >
+                          <Clock className="h-3 w-3" />
+                          {formatTimestamp(m.timestamp_sec)}
+                        </button>
+                      ) : (
+                        <span className="flex items-center gap-1 text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {formatTimestamp(m.timestamp_sec)}
+                        </span>
+                      ))}
                     <p className="text-muted-foreground leading-relaxed">
                       {m.context_snippet}
                     </p>

@@ -35,6 +35,22 @@ vi.mock('@/hooks/activities/useActivities', () => ({
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ salesperson: { id: 'sp-1' } }),
 }));
+// ActivityEffectiveness compara as taxas com os limiares de sdr_alert_configs.
+// Aqui o foco é a falha de leitura das estatísticas, então os limiares entram
+// como "ainda carregando" e nenhuma taxa é marcada como fora do limite.
+vi.mock('@/hooks/activities/useSDRAlertConfigs', () => ({
+  useSDRAlertConfigs: () => ({
+    configs: {
+      rejection_rate: { active: true, threshold: 40 },
+      no_answer_rate: { active: true, threshold: 60 },
+      low_activity: { active: false, threshold: 20 },
+    },
+    isLoading: true,
+    isError: false,
+    refetch: vi.fn(),
+    salvar: { mutateAsync: vi.fn() },
+  }),
+}));
 
 describe('paineis de atividade na falha de leitura', () => {
   beforeEach(() => {
