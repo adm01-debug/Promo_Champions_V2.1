@@ -113,7 +113,7 @@ Rollback: cada fase é reversível — desligar `eventos_publicar` do trigger e 
 
 1. **Dialeto de assinatura** (seção 5.1): depende de acordo com o coordenador e com os receptores. Bloqueia a fase 2.
 2. **Formato do envelope**: o kit manda RB-004; os receptores do Champions esperam o formato do `sales-dispatch`/`supply-dispatch`. Precisa contrato acordado antes da fase 2.
-3. **`champions.pedido.status`**: produtor criado em `20270217000000_produtor_status_do_pedido_no_barramento.sql` (trigger em `orders`). `previsao_entrega` nasce de `orders.prazo_prometido`; `prazo_situacao` sai `atrasado` quando o prazo prometido passou e o pedido não foi entregue nem cancelado, senão `normal`. **Continua aberto:** o valor `risco` não é emitido, porque não existe regra de "prazo em risco" no Champions (decisão do dono).
+3. **`champions.pedido.status`**: produtor criado em `20270230000000_produtor_status_do_pedido_no_barramento.sql` (trigger em `orders`). `previsao_entrega` nasce de `orders.prazo_prometido`; `prazo_situacao` sai `atrasado` quando o prazo prometido passou e o pedido não foi entregue nem cancelado, senão `normal`. **Continua aberto:** o valor `risco` não é emitido, porque não existe regra de "prazo em risco" no Champions (decisão do dono).
 4. **`os.aberta`**: o Champions hoje emite `pedido.criado` para a Supply; a OS é um segundo fato, hoje implícito. Publicar `os.aberta` exige identificar a transição exata no fluxo.
 5. **Destino do `eventos-despachante`**: no Champions, quem cria cron hoje não é padronizado entre as filas; o deploy do despachante precisa de decisão de infra (item da regra 8).
 
