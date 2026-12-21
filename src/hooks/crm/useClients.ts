@@ -39,6 +39,29 @@ export const useClientByName = (name: string | null) => {
   });
 };
 
+/** Formatos de cache que convivem sob o prefixo ['clients']. */
+type ClientsCacheData = Client[] | ClientsPage | Client | null;
+
+/**
+ * Aplica o patch otimista em qualquer um dos três formatos de cache do prefixo
+ * ['clients']: lista simples (useClients), página `{ rows, total }`
+ * (useClientsPage) e lookup unitário (useClientByName). Tratar tudo como array
+ * fazia `old.map`/`old.filter` lançar TypeError dentro do `onMutate`, o que
+ * aborta a mutation antes do `mutationFn` — o servidor nunca era chamado.
+ */
+const applyToClientsCache = (
+  old: ClientsCacheData | undefined,
+  patch: (rows: Client[]) => Client[]
+): ClientsCacheData | undefined => {
+  if (!old) return old;
+  if (Array.isArray(old)) return patch(old);
+  if ('rows' in old) {
+    const rows = patch(old.rows);
+    return { ...old, rows, total: old.total - (old.rows.length - rows.length) };
+  }
+  return patch([old])[0] ?? null;
+};
+
 export const useCreateClient = () => {
   const queryClient = useQueryClient();
   const { index } = useIndexEntity();
@@ -71,9 +94,13 @@ export const useUpdateClient = () => {
       ),
     onMutate: async newData => {
       await queryClient.cancelQueries({ queryKey: ['clients'] });
-      const previous = queryClient.getQueriesData<Client[]>({ queryKey: ['clients'] });
-      queryClient.setQueriesData<Client[]>({ queryKey: ['clients'] }, old =>
-        old?.map(c => (c.id === newData.id ? { ...c, ...newData } : c))
+      const previous = queryClient.getQueriesData<ClientsCacheData>({
+        queryKey: ['clients'],
+      });
+      queryClient.setQueriesData<ClientsCacheData>({ queryKey: ['clients'] }, old =>
+        applyToClientsCache(old, rows =>
+          rows.map(c => (c.id === newData.id ? { ...c, ...newData } : c))
+        )
       );
       return { previous };
     },
@@ -97,9 +124,11 @@ export const useDeleteClient = () => {
     mutationFn: (clientId: string) => clientService.deleteClient(clientId),
     onMutate: async clientId => {
       await queryClient.cancelQueries({ queryKey: ['clients'] });
-      const previous = queryClient.getQueriesData<Client[]>({ queryKey: ['clients'] });
-      queryClient.setQueriesData<Client[]>({ queryKey: ['clients'] }, old =>
-        old?.filter(c => c.id !== clientId)
+      const previous = queryClient.getQueriesData<ClientsCacheData>({
+        queryKey: ['clients'],
+      });
+      queryClient.setQueriesData<ClientsCacheData>({ queryKey: ['clients'] }, old =>
+        applyToClientsCache(old, rows => rows.filter(c => c.id !== clientId))
       );
       return { previous };
     },

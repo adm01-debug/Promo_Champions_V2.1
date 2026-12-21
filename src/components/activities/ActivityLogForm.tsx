@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { WA_ME_URL } from '@/config/external';
+import { buildZappConversaUrl } from '@/lib/zappWeb';
 import {
   Command,
   CommandEmpty,
@@ -237,9 +237,20 @@ export function ActivityLogForm({
       toast.error('Cliente sem telefone cadastrado');
       return;
     }
-    const cleanPhone = phone.replace(/\D/g, '');
-    const text = encodeURIComponent(form.getValues('notes') || 'Olá, tudo bem?');
-    window.open(`${WA_ME_URL}/${cleanPhone}?text=${text}`, '_blank');
+    // A conversa abre no Zapp, no número da empresa, e não no WhatsApp pessoal
+    // de quem clicou: assim fica na caixa de entrada compartilhada, com fila e
+    // histórico. `null` quando o telefone cadastrado está incompleto.
+    const url = buildZappConversaUrl(phone, {
+      texto: form.getValues('notes') || 'Olá, tudo bem?',
+      ref: selectedClient?.id,
+    });
+    if (!url) {
+      toast.error(
+        'Telefone incompleto — corrija o cadastro do cliente para abrir no Zapp'
+      );
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleSubmit = (data: ActivityFormData) => {
