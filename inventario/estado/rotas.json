@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1057,
+    "hooks_distintos": 1058,
     "problemas": 0
   },
   "urls": [
@@ -15816,7 +15816,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 68,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAudio",
@@ -15937,6 +15937,10 @@
         {
           "nome": "useWhatsApp",
           "arquivo": "src/hooks/useWhatsApp.ts"
+        },
+        {
+          "nome": "useWhatsAppConversations",
+          "arquivo": "src/hooks/useWhatsAppConversations.ts"
         }
       ],
       "buckets": [],
@@ -24198,6 +24202,12 @@
     },
     "useWhatsApp": {
       "arquivo": "src/hooks/useWhatsApp.ts",
+      "urls": [
+        "/vendas"
+      ]
+    },
+    "useWhatsAppConversations": {
+      "arquivo": "src/hooks/useWhatsAppConversations.ts",
       "urls": [
         "/vendas"
       ]
