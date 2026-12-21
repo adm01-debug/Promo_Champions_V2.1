@@ -29908,6 +29908,7 @@ ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 -- 11. POLICIES (1076)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
+CREATE POLICY "Admin/manager can insert competitors_pricing" ON public.competitors_pricing AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (public.is_admin_or_manager(auth.uid()));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "Deny all access to _internal_secrets" ON public._internal_secrets AS PERMISSIVE FOR ALL TO "anon" , "authenticated" USING (false) WITH CHECK (false);
 CREATE POLICY "Admins and managers can manage ab_tests" ON public.ab_tests AS PERMISSIVE FOR ALL TO public USING (is_admin_or_manager(auth.uid()));
@@ -33303,6 +33304,7 @@ COMMENT ON TABLE public.automation_runs IS 'Histórico de execuções de automa�
 COMMENT ON TABLE public.automation_workflows IS 'Definições de automações comerciais acionadas por eventos ou horários.';
 COMMENT ON TABLE public.available_spins IS 'Saldo de giros da roleta de premios. Leitura: o proprio vendedor e admin/gestor. Escrita: SOMENTE pelas funcoes SECURITY DEFINER spin_prize_wheel, maintain_sales_streaks e auto_victory_post. A policy ALL "Own spins manage" foi removida em 20261202150000 porque tinha WITH CHECK nulo e deixava o vendedor gravar o proprio saldo.';
 COMMENT ON TABLE public.battle_participants IS 'Participantes e pontuação atual em disputas comerciais.';
+COMMENT ON TABLE public.competitors_pricing IS 'Historico de preco de concorrente por produto. Escrita so por admin/gestor (policy "Admin/manager can insert competitors_pricing"), e so INSERT: correcao vira registro novo, para nao apagar a serie que o Radar de Concorrencia compara. Cadastro pela UI em src/components/pricing/CompetitorPriceEntryDialog.tsx;
 COMMENT ON VIEW public.bi_abc_janelas IS 'Etapa 164 (A-24): curva ABC por cliente nas janelas recente (365d) e anterior, ancoradas na venda ganha mais recente.';
 COMMENT ON VIEW public.bi_abc_vendas IS 'Etapa 164 (A-24): receita e vendas por produto e por cliente sobre as vendas ganhas. Substitui a agregacao de public.sales feita no navegador em src/hooks/bi/useABCAnalysis.ts.';
 COMMENT ON TABLE public.bitrix24_sync_logs IS 'Histórico de execuções de sincronização com o Bitrix24.';
