@@ -6,7 +6,8 @@
     "scripts/automation.unit.mjs",
     "scripts/maintenance/maintenance.unit.mjs",
     "scripts/graphify-local.unit.mjs",
-    "scripts/codemod-typography.test.mjs"
+    "scripts/codemod-typography.test.mjs",
+    "scripts/deno-test-suite.test.mjs"
   ],
   "motor": [
     "sh",
@@ -749,6 +750,23 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "test-deno-test-suite",
+      "kind": "test",
+      "files": [
+        "scripts/deno-test-suite.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/deno-test-suite.test.mjs"
+      ],
+      "triggers": [
+        "manual",
+        "PR",
+        "pushmain"
+      ]
     },
     {
       "id": "legacy-e68806b7c3cbf335",
