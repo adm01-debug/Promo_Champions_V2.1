@@ -34,14 +34,28 @@ Deno.test("pipeline-pulse-aggregator usa contrato canônico e protege agregados 
     "usa amount, coluna real de sales",
   );
   assert(!source.includes("total_amount"), "não consulta coluna inexistente");
+  // Os status deixaram de ser lista escrita à mão aqui: antes o aberto vinha
+  // de um array literal (sem 'prospecting') e ganha/perdida de
+  // `.eq("status","won")` / `.eq("status","lost")`, que ignoravam 'completed'
+  // (entrada manual) e 'closed'/'cancelled' (sync Bitrix24). O contrato agora
+  // é a fonte única de _shared/sale-statuses.ts.
+  assert(
+    source.includes('from "../_shared/sale-statuses.ts"'),
+    "status de venda deve vir de _shared/sale-statuses.ts",
+  );
   for (
-    const status of ["lead", "qualified", "pending", "proposal", "negotiation"]
+    const lista of [
+      "OPEN_SALE_STATUSES_QUERY",
+      "WON_SALE_STATUSES",
+      "LOST_SALE_STATUSES",
+    ]
   ) {
-    assert(
-      source.includes(`"${status}"`),
-      `status canônico ausente: ${status}`,
-    );
+    assert(source.includes(`[...${lista}]`), `lista canônica ausente: ${lista}`);
   }
+  assert(
+    !/\.eq\(\s*\n?\s*"status"/.test(source),
+    "nenhum filtro de status por igualdade simples",
+  );
   assert(
     source.includes('label: "Receita ganha 30d"'),
     "não chama receita realizada de forecast IA",

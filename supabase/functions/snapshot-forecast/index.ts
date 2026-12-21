@@ -5,6 +5,7 @@ import { getStageProbabilities } from "../_shared/stage-probabilities.ts";
 import { toBusinessMonthStart, toBusinessMonthEnd } from "../_shared/business-date.ts";
 import { getServiceClient } from "../_shared/auth-client.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
+import { OPEN_SALE_STATUSES_QUERY } from "../_shared/sale-statuses.ts";
 
 Deno.serve(withRequestId("snapshot-forecast", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
@@ -60,7 +61,9 @@ Deno.serve(withRequestId("snapshot-forecast", async (req, _ctx) => {
     const { data: sales, error: salesErr } = await supabase
       .from("sales")
       .select("id, amount, stage, salesperson_id, status")
-      .in("status", ["pending", "in_progress", "negotiation"])
+      // "in_progress" nao existe no CHECK e lead/qualified/proposal/
+      // prospecting ficavam fora do snapshot de forecast.
+      .in("status", [...OPEN_SALE_STATUSES_QUERY])
       .limit(10000);
     if (salesErr) throw salesErr;
 

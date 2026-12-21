@@ -111,12 +111,6 @@ verify_jwt = false
 [functions.inbound-email-webhook]
 verify_jwt = false
 
-# Callback OAuth do Bitrix24: chega como redirect do browser sem JWT; o handler
-# valida o state assinado (HMAC com TTL curto) e revalida o papel admin/manager
-# do autorizador antes de gravar tokens.
-[functions.bitrix24-oauth]
-verify_jwt = false
-
 # Respostas inbound do WhatsApp (Evolution): sem JWT; segredo/assinatura HMAC
 # verificado no handler (WHATSAPP_INBOUND_WEBHOOK_SECRET).
 [functions.whatsapp-inbound-webhook]
@@ -187,9 +181,6 @@ verify_jwt = true
 
 # --- CRON (12): Job interno de cron/trigger: o handler confere X-Cron-Secret contra public._internal_secrets antes de qualquer trabalho; sem isso o gateway rejeitaria a chamada do pg_cron, que nao carrega Authorization.
 [functions.access-denied-alerts]
-verify_jwt = false
-
-[functions.bitrix24-sync]
 verify_jwt = false
 
 [functions.broadcast-sale-notification]
@@ -410,4 +401,10 @@ verify_jwt = false
 # Barramento de eventos do ecossistema (kit promo-tarefas). A entrada nao usa JWT:
 # recusa qualquer POST sem assinatura HMAC valida (PROMO_EVENTOS_WEBHOOK_SECRETS).
 [functions.eventos-inbox]
+verify_jwt = false
+
+# Saida do mesmo barramento: drena public.outbox_entregas e assina o POST para
+# cada destino de public.evento_destinos. Sem JWT porque quem chama e o pg_cron,
+# autenticado pelo X-Cron-Secret (mesmo segredo dos demais jobs internos).
+[functions.eventos-despachante]
 verify_jwt = false

@@ -35,6 +35,7 @@ Sistema ~80% pronto, em manutenção. **O dono não é dev**: decide negócio; o
 
 - **Diagnóstico antes de patch:** logs e estado real, ponto exato (arquivo:linha), causa. Várias causas → liste todas, corrija a pedida.
 - **Antes da PR:** typecheck/lint/testes dos arquivos tocados. Só erro seu conta; herdado do `main` → "Próximos passos".
+- **Mexeu em hook? rode `npm run check:rotas`.** `inventario/estado/rotas.json` rastreia também **o nome de cada RPC que os hooks chamam**, não só arquivo novo em `src/`: hook que passa a chamar `.rpc('x')` desatualiza o arquivo e o gate `check:rotas` reprova a PR em `Lint & Type Check`. Receita: `node scripts/inventario/gerar-rotas.mjs` e commite o resultado (diff de 1 a 2 linhas). Reprovou 3 PRs em 18/12 (#1611 `approval_request_criar`, #1612 `comercial_alcada_encerrar`, #1623 `call_sentiment_timeline`), sempre com o resto do job verde.
 - **Bug "pronto"** = PR mergeada + deploy confirmado + comportamento verificado (log, query ou request real). Faltou um → diga onde parou.
 - **Funcionalidade pronta** = integrada ponta a ponta (componente usado, rota, entrada na UI, hook/serviço, edge function registrada, tabela com RLS, estados erro/loading/vazio, handlers), sem mock, hardcode ou TODO. Fluxo incompleto = pela metade. Não cabe na sessão → entregue o integrado e liste o que falta, com arquivos.
 
