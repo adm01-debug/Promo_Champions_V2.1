@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { applyMergeTags, extractMergeTags, AVAILABLE_MERGE_TAGS } from './mergeTags';
+import {
+  applyMergeTags,
+  extractMergeTags,
+  findUnknownMergeTags,
+  AVAILABLE_MERGE_TAGS,
+} from './mergeTags';
 
 const ctx = {
   sale: {
@@ -162,6 +167,33 @@ describe('extractMergeTags', () => {
 
   it('retorna [] quando não há tags', () => {
     expect(extractMergeTags('sem tags aqui')).toEqual([]);
+  });
+});
+
+describe('findUnknownMergeTags', () => {
+  it('aponta a tag digitada errada', () => {
+    expect(findUnknownMergeTags('Olá {{cliente.nom}}, sou {{vendedor.nome}}')).toEqual([
+      'cliente.nom',
+    ]);
+  });
+
+  it('aceita o catálogo inteiro sem reclamar', () => {
+    const texto = AVAILABLE_MERGE_TAGS.map(t => `{{${t.key}}}`).join(' ');
+    expect(findUnknownMergeTags(texto)).toEqual([]);
+  });
+
+  it('ignora maiúsculas e espaços, como resolveTag faz', () => {
+    expect(findUnknownMergeTags('{{ CLIENTE.NOME }}')).toEqual([]);
+  });
+
+  it('não repete a mesma tag desconhecida', () => {
+    expect(findUnknownMergeTags('{{foo.bar}} e de novo {{foo.bar}}')).toEqual([
+      'foo.bar',
+    ]);
+  });
+
+  it('retorna [] para template vazio', () => {
+    expect(findUnknownMergeTags('')).toEqual([]);
   });
 });
 

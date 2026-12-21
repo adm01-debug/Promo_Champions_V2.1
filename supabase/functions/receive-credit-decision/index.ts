@@ -9,6 +9,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import { validateWebhookPayload } from "../_shared/webhook-validator.ts";
@@ -21,7 +22,7 @@ import {
 const MAX_WEBHOOK_BODY_BYTES = 64 * 1024;
 const MAX_CORRELATION_KEY_LENGTH = 128;
 
-Deno.serve(withRequestId("receive-credit-decision", async (req, ctx) => {
+Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestId("receive-credit-decision", async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
 
   const rl = enforceRateLimit(req, {
@@ -168,4 +169,4 @@ Deno.serve(withRequestId("receive-credit-decision", async (req, ctx) => {
     },
     { requestId: ctx.requestId },
   );
-}));
+})));

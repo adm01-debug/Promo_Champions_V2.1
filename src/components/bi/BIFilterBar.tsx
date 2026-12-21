@@ -93,11 +93,24 @@ export const BIFilterBar: FC<BIFilterBarProps> = ({
     }
   };
 
+  // O popover "Filtros" só tem conteúdo quando o chamador liga algum dos três
+  // filtros opcionais (lista + callback). Sem nenhum deles o gatilho não
+  // renderiza, para não abrir um painel vazio.
+  const podeFiltrarVendedor = Boolean(
+    showSalespersonFilter && salespeople && onSalespersonChange
+  );
+  const podeFiltrarCategoria = Boolean(
+    showCategoryFilter && categories && onCategoryChange
+  );
+  const podeFiltrarFonte = Boolean(showSourceFilter && sources && onSourceChange);
+  const temFiltrosAvancados =
+    podeFiltrarVendedor || podeFiltrarCategoria || podeFiltrarFonte;
+
   const activeFiltersCount = [
     period !== 'this_month',
-    salespersonId,
-    category,
-    source,
+    podeFiltrarVendedor && salespersonId,
+    podeFiltrarCategoria && category,
+    podeFiltrarFonte && source,
   ].filter(Boolean).length;
 
   return (
@@ -155,93 +168,99 @@ export const BIFilterBar: FC<BIFilterBarProps> = ({
           </PopoverContent>
         </Popover>
 
-        <Separator orientation="vertical" className="h-6 hidden sm:block" />
+        {temFiltrosAvancados && (
+          <>
+            <Separator orientation="vertical" className="h-6 hidden sm:block" />
 
-        {/* Additional Filters */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="h-8 gap-2">
-              <Filter className="h-3.5 w-3.5" />
-              Filtros
-              {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="h-5 px-1.5 text-xs">
-                  {activeFiltersCount}
-                </Badge>
-              )}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72" align="start">
-            <div className="space-y-4">
-              <h4 className="font-medium text-sm">Filtros Avançados</h4>
+            {/* Additional Filters */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-2">
+                  <Filter className="h-3.5 w-3.5" />
+                  Filtros
+                  {activeFiltersCount > 0 && (
+                    <Badge variant="secondary" className="h-5 px-1.5 text-xs">
+                      {activeFiltersCount}
+                    </Badge>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-72" align="start">
+                <div className="space-y-4">
+                  <h4 className="font-medium text-sm">Filtros Avançados</h4>
 
-              {showSalespersonFilter && salespeople && onSalespersonChange && (
-                <div className="space-y-2">
-                  <label className="text-xs text-muted-foreground">Vendedor</label>
-                  <Select
-                    value={salespersonId || 'all'}
-                    onValueChange={v => onSalespersonChange(v === 'all' ? undefined : v)}
-                  >
-                    <SelectTrigger className="h-9">
-                      <SelectValue placeholder="Todos os vendedores" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos os vendedores</SelectItem>
-                      {salespeople.map(sp => (
-                        <SelectItem key={sp.id} value={sp.id}>
-                          {sp.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {showSalespersonFilter && salespeople && onSalespersonChange && (
+                    <div className="space-y-2">
+                      <label className="text-xs text-muted-foreground">Vendedor</label>
+                      <Select
+                        value={salespersonId || 'all'}
+                        onValueChange={v =>
+                          onSalespersonChange(v === 'all' ? undefined : v)
+                        }
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue placeholder="Todos os vendedores" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos os vendedores</SelectItem>
+                          {salespeople.map(sp => (
+                            <SelectItem key={sp.id} value={sp.id}>
+                              {sp.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  {showCategoryFilter && categories && onCategoryChange && (
+                    <div className="space-y-2">
+                      <label className="text-xs text-muted-foreground">Categoria</label>
+                      <Select
+                        value={category || 'all'}
+                        onValueChange={v => onCategoryChange(v === 'all' ? undefined : v)}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue placeholder="Todas as categorias" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todas as categorias</SelectItem>
+                          {categories.map(cat => (
+                            <SelectItem key={cat} value={cat}>
+                              {cat}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  {showSourceFilter && sources && onSourceChange && (
+                    <div className="space-y-2">
+                      <label className="text-xs text-muted-foreground">Fonte</label>
+                      <Select
+                        value={source || 'all'}
+                        onValueChange={v => onSourceChange(v === 'all' ? undefined : v)}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue placeholder="Todas as fontes" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todas as fontes</SelectItem>
+                          {sources.map(src => (
+                            <SelectItem key={src} value={src}>
+                              {src}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {showCategoryFilter && categories && onCategoryChange && (
-                <div className="space-y-2">
-                  <label className="text-xs text-muted-foreground">Categoria</label>
-                  <Select
-                    value={category || 'all'}
-                    onValueChange={v => onCategoryChange(v === 'all' ? undefined : v)}
-                  >
-                    <SelectTrigger className="h-9">
-                      <SelectValue placeholder="Todas as categorias" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas as categorias</SelectItem>
-                      {categories.map(cat => (
-                        <SelectItem key={cat} value={cat}>
-                          {cat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {showSourceFilter && sources && onSourceChange && (
-                <div className="space-y-2">
-                  <label className="text-xs text-muted-foreground">Fonte</label>
-                  <Select
-                    value={source || 'all'}
-                    onValueChange={v => onSourceChange(v === 'all' ? undefined : v)}
-                  >
-                    <SelectTrigger className="h-9">
-                      <SelectValue placeholder="Todas as fontes" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas as fontes</SelectItem>
-                      {sources.map(src => (
-                        <SelectItem key={src} value={src}>
-                          {src}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-            </div>
-          </PopoverContent>
-        </Popover>
+              </PopoverContent>
+            </Popover>
+          </>
+        )}
 
         {/* Active Filters Badges */}
         <AnimatePresence>
