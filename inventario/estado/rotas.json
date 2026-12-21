@@ -11867,7 +11867,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 18,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11904,6 +11904,10 @@
         {
           "nome": "useUpdateOwnProfile",
           "arquivo": "src/hooks/profile/useUpdateOwnProfile.ts"
+        },
+        {
+          "nome": "useXPHistory",
+          "arquivo": "src/hooks/gamification/useSalespersonXP.ts"
         }
       ],
       "buckets": [],
@@ -24409,7 +24413,8 @@
     "useXPHistory": {
       "arquivo": "src/hooks/gamification/useSalespersonXP.ts",
       "urls": [
-        "/arena"
+        "/arena",
+        "/perfil-gamer"
       ]
     },
     "useXpAdjustments": {
