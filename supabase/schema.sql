@@ -2486,6 +2486,7 @@ CREATE TABLE IF NOT EXISTS public.icp_data (
     "capital_social" numeric(15,2),
     "num_colaboradores" integer,
     "is_icp_match" boolean default false,
+    "icp_match_override" boolean,
     "bitrix_id" text,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null,
@@ -18848,10 +18849,10 @@ BEGIN
     SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1;
     
     IF v_params IS NULL THEN
-        -- Default weights if no parameters exist
-        v_params := (SELECT NULL::public.icp_parameters);
-        v_params.target_industries := '{}';
-        v_params.preferred_niches := '{}';
+        -- Nenhum parametro salvo: cai nos pesos/defaults padrao (atribuir record
+        -- NULL estourava "record v_params is not assigned yet").
+        v_params.target_industries := '{}'::text[];
+        v_params.preferred_niches := '{}'::text[];
         v_params.min_capital := 0;
         v_params.min_employees := 0;
         v_params.weight_industry := 30;
@@ -18886,10 +18887,77 @@ BEGIN
     END IF;
 
     NEW.icp_score := v_score;
-    NEW.is_icp_match := v_match;
+    NEW.is_icp_match := COALESCE(NEW.icp_match_override, v_match);
     NEW.updated_at := now();
-
     RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_icp_recalcular_por_parametros()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  UPDATE public.icp_data SET updated_at = now();
+  RETURN NULL;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.fn_icp_sincronizar_faltantes()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total integer := 0;
+BEGIN
+  IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN
+    RAISE EXCEPTION 'FORBIDDEN: sincronizar ICP exige papel admin ou gestor'
+      USING ERRCODE = '42501';
+  END IF;
+
+  INSERT INTO public.icp_data (client_id, ramo_atividade)
+  SELECT c.id, c.ramo_atividade
+    FROM public.clients c
+   WHERE c.deleted_at IS NULL
+  ON CONFLICT (client_id) DO NOTHING;
+  GET DIAGNOSTICS v_total = ROW_COUNT;
+  RETURN v_total;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.fn_icp_sync_client()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NEW.deleted_at IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    INSERT INTO public.icp_data (client_id, ramo_atividade)
+    VALUES (NEW.id, NEW.ramo_atividade)
+    ON CONFLICT (client_id) DO NOTHING;
+    RETURN NEW;
+  END IF;
+
+  INSERT INTO public.icp_data (client_id, ramo_atividade)
+  VALUES (NEW.id, NEW.ramo_atividade)
+  ON CONFLICT (client_id) DO NOTHING;
+
+  IF NEW.ramo_atividade IS DISTINCT FROM OLD.ramo_atividade THEN
+    UPDATE public.icp_data
+       SET ramo_atividade = NEW.ramo_atividade
+     WHERE client_id = NEW.id
+       AND (ramo_atividade IS NULL
+            OR ramo_atividade IS NOT DISTINCT FROM OLD.ramo_atividade);
+  END IF;
+
+  RETURN NEW;
 END;
 $function$;
 
@@ -29060,6 +29128,7 @@ CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.external_seller_map FOR EA
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.follow_up_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.geo_blocked_regions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.icp_parameters FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
+CREATE TRIGGER trg_icp_parameters_recalcula AFTER INSERT OR UPDATE ON public.icp_parameters FOR EACH ROW EXECUTE FUNCTION fn_icp_recalcular_por_parametros();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.league_members FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.monthly_sales_summary FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.objection_library FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
@@ -29084,6 +29153,7 @@ CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.workflow_rules FOR EACH RO
 CREATE TRIGGER set_updated_at_webhook_allowed_domains BEFORE UPDATE ON public.webhook_allowed_domains FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER set_updated_at_webhook_dispatch_rate BEFORE UPDATE ON public.webhook_dispatch_rate FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_auto_add_client_portfolio AFTER INSERT ON public.clients FOR EACH ROW EXECUTE FUNCTION auto_add_client_to_portfolio();
+CREATE TRIGGER trg_clients_icp_sync AFTER INSERT OR UPDATE OF ramo_atividade, deleted_at ON public.clients FOR EACH ROW EXECUTE FUNCTION fn_icp_sync_client();
 CREATE TRIGGER tr_auto_followup_on_sale AFTER UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION auto_create_sale_followup();
 CREATE TRIGGER tr_check_battle_achievements AFTER UPDATE OF winner_id ON public.weekly_matchups FOR EACH ROW EXECUTE FUNCTION check_battle_achievements();
 CREATE TRIGGER tr_competitor_mention_health AFTER INSERT OR UPDATE ON public.competitor_mentions FOR EACH ROW EXECUTE FUNCTION private.trigger_recalculate_deal_health();
@@ -32641,6 +32711,10 @@ GRANT EXECUTE ON FUNCTION public.fn_auto_map_inbound_seller() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_backfill_orders_conversion_seq() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_backfill_orders_conversion_seq() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_calculate_icp_score() TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_icp_recalcular_por_parametros() TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_icp_sincronizar_faltantes() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_icp_sincronizar_faltantes() TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_icp_sync_client() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_check_slo_burn_rate() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_cleanup_stale_logs(_days integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_cleanup_stale_logs(_days integer) TO service_role;
@@ -35368,6 +35442,7 @@ COMMENT ON COLUMN public.icp_data.created_at IS 'Data e hora de criação do reg
 COMMENT ON COLUMN public.icp_data.grupo_nicho IS 'Grupo ou nicho de mercado do cliente, quando informado.';
 COMMENT ON COLUMN public.icp_data.icp_score IS 'Pontuação de aderência do cliente ao perfil ICP; a escala é definida pela aplicação.';
 COMMENT ON COLUMN public.icp_data.id IS 'Identificador único do registro ICP.';
+COMMENT ON COLUMN public.icp_data.icp_match_override IS 'Decisao manual de match ICP feita na tela /icp: NULL = automatico pelo score; TRUE/FALSE = prevalece sobre o score.';
 COMMENT ON COLUMN public.icp_data.is_icp_match IS 'Indica se o cliente corresponde aos critérios de perfil de cliente ideal.';
 COMMENT ON COLUMN public.icp_data.num_colaboradores IS 'Número de colaboradores declarado ou estimado.';
 COMMENT ON COLUMN public.icp_data.ramo_atividade IS 'Ramo de atividade do cliente, quando informado.';

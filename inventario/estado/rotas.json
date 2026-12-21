@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1056,
+    "hooks_distintos": 1058,
     "problemas": 0
   },
   "urls": [
@@ -5468,6 +5468,7 @@
         "send-transactional-email"
       ],
       "rpcs": [
+        "fn_icp_sincronizar_faltantes",
         "get_current_salesperson_id",
         "is_ip_blocked",
         "is_ip_whitelisted",
@@ -10301,6 +10302,10 @@
           "arquivo": "src/hooks/crm/useClients.ts"
         },
         {
+          "nome": "useCreateICPData",
+          "arquivo": "src/hooks/useICPData.ts"
+        },
+        {
           "nome": "useICPConfig",
           "arquivo": "src/hooks/useICPConfig.ts"
         },
@@ -10311,6 +10316,10 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
+        },
+        {
+          "nome": "useSincronizarICP",
+          "arquivo": "src/hooks/useICPData.ts"
         },
         {
           "nome": "useUpdateICPConfig",
@@ -10327,6 +10336,7 @@
         "semantic-index-entity"
       ],
       "rpcs": [
+        "fn_icp_sincronizar_faltantes",
         "merge_clients"
       ],
       "tabelas": [
@@ -12141,6 +12151,7 @@
         "bulk_update_deal_stages",
         "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
+        "fn_icp_sincronizar_faltantes",
         "get_auto_paused_count",
         "get_current_salesperson_id",
         "get_stage_probability",
@@ -12372,6 +12383,7 @@
       "rpcs": [
         "bi_vendas_por_status",
         "fn_commission_rates_for_salespeople",
+        "fn_icp_sincronizar_faltantes",
         "route_unassigned_client_portfolio",
         "update_client_portfolio_status"
       ],
@@ -18719,6 +18731,12 @@
         "/feature-flags"
       ]
     },
+    "useCreateICPData": {
+      "arquivo": "src/hooks/useICPData.ts",
+      "urls": [
+        "/icp"
+      ]
+    },
     "useCreateLeague": {
       "arquivo": "src/hooks/gamification/useManageLeagues.ts",
       "urls": [
@@ -22836,6 +22854,12 @@
       "arquivo": "src/hooks/security/useAdminSeguranca.ts",
       "urls": [
         "/admin/seguranca"
+      ]
+    },
+    "useSincronizarICP": {
+      "arquivo": "src/hooks/useICPData.ts",
+      "urls": [
+        "/icp"
       ]
     },
     "useSituacaoRegistro": {
