@@ -8384,7 +8384,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (538)
+-- 8. FUNCOES (539)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -26939,6 +26939,61 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.tg_publica_status_do_pedido()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_situacao text;
+  v_dados    jsonb;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.status IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  v_situacao := CASE
+    WHEN NEW.prazo_prometido IS NOT NULL
+     AND NEW.prazo_prometido < (now() AT TIME ZONE 'America/Sao_Paulo')::date
+     AND NEW.status NOT IN ('delivered', 'cancelled') THEN 'atrasado'
+    ELSE 'normal'
+  END;
+
+  v_dados := jsonb_build_object(
+    'etapa', NEW.status,
+    'prazo_situacao', v_situacao,
+    'atualizado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+  );
+  IF NEW.prazo_prometido IS NOT NULL THEN
+    v_dados := v_dados || jsonb_build_object(
+      'previsao_entrega',
+      to_char((NEW.prazo_prometido::timestamp AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'UTC',
+              'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+    );
+  END IF;
+
+  PERFORM public.eventos_publicar(
+    'champions.pedido.status',
+    'promo_champions',
+    v_dados,
+    jsonb_build_object('champions_pedido_id', NEW.id::text),
+    'pedido_status:' || NEW.id::text || ':' || NEW.status || ':' ||
+      (extract(epoch FROM now())::bigint)::text,
+    1
+  );
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'barramento: champions.pedido.status falhou para o pedido %: % (%)',
+    NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.tg_quotes_guard_client_approval()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -29012,7 +29067,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (337)
+-- 9. TRIGGERS (338)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -29211,6 +29266,7 @@ CREATE TRIGGER trg_pricing_rules_updated_at BEFORE UPDATE ON public.pricing_rule
 CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION process_race_event_on_sale();
 CREATE TRIGGER trg_product_stock_log_sync_stock AFTER INSERT ON public.product_stock_log FOR EACH ROW EXECUTE FUNCTION sync_product_stock_from_log();
 CREATE TRIGGER trg_provisao_comissao_na_formalizacao AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_provisao_comissao_na_formalizacao();
+CREATE TRIGGER trg_publica_status_do_pedido AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_publica_status_do_pedido();
 CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
@@ -31275,7 +31331,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1845)
+-- 12. GRANTS (1846)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -33021,6 +33077,7 @@ GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role
 GRANT EXECUTE ON FUNCTION public.tg_provisao_comissao_na_formalizacao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_items_sku_gifts() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_publica_status_do_pedido() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO service_role;
