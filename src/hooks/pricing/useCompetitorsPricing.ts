@@ -51,7 +51,9 @@ export interface PayloadDePreco {
  * obrigatório ou o preço não é um número maior que zero — quem chama decide a
  * mensagem, para a validação não depender de toast dentro do hook.
  */
-export function montarPayloadDePreco(entrada: NovoPrecoDeConcorrente): PayloadDePreco | null {
+export function montarPayloadDePreco(
+  entrada: NovoPrecoDeConcorrente
+): PayloadDePreco | null {
   if (!entrada.competitorId || !entrada.productId) return null;
 
   const bruto = entrada.preco.trim();
