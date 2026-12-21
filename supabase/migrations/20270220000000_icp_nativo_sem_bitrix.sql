@@ -1,4 +1,5 @@
 -- ICP nativo: o proprio ecossistema mantem public.icp_data a partir de public.clients.
+-- types-drift: pre-migration
 --
 -- Por que: ate 23/11/2026 o unico escritor de icp_data era a edge bitrix24-sync
 -- (syncCompaniesToCRM), que caiu junto com a saida do Bitrix24. Desde entao a
