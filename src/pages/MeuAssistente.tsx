@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePersonalAssistant } from '@/hooks/assistant/usePersonalAssistant';
 import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCard';
 import { BriefingHistoryTimeline } from '@/components/assistant/BriefingHistoryTimeline';
+import { NudgeFeedbackCard } from '@/components/assistant/NudgeFeedbackCard';
 import { cn } from '@/lib/utils';
 
 const SUGGESTED = [
@@ -126,6 +127,7 @@ const HubInner: FC = () => {
             </Card>
 
             {salespersonId && <RunRateProjectionCard salespersonId={salespersonId} />}
+            <NudgeFeedbackCard salespersonId={salespersonId} />
             <BriefingHistoryTimeline salespersonId={salespersonId} />
           </div>
 

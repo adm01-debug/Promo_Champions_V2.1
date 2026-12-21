@@ -1,4 +1,10 @@
-import { TRACKS, formatDateTime, type StageState } from '@/lib/orderTracking/stages';
+import {
+  TRACKS,
+  formatDateTime,
+  getStage,
+  type StageState,
+  type TrackingStageKey,
+} from '@/lib/orderTracking/stages';
 import {
   deriveTrackingStages,
   trackProgress,
@@ -38,6 +44,20 @@ const LEGEND: Array<{ state: StageState; label: string }> = [
   { state: 'unmonitored', label: 'Outro sistema' },
 ];
 
+type Marco = NonNullable<ReturnType<typeof getStage>>;
+
+/**
+ * Marcos em `current`, ou seja, os próximos a registrar — um por trilha, no
+ * máximo. `deriveTrackingStages` devolve um índice por chave, sem rótulo nem
+ * ícone: é `getStage` que resolve a chave no catálogo.
+ */
+function proximosMarcos(facts: Record<TrackingStageKey, TrackingFact>): Marco[] {
+  return (Object.keys(facts) as TrackingStageKey[])
+    .filter(key => facts[key].state === 'current')
+    .map(key => getStage(key))
+    .filter((stage): stage is Marco => Boolean(stage));
+}
+
 interface Props {
   status: TrackingInput['status'];
   events: TrackingInput['events'];
@@ -46,6 +66,7 @@ interface Props {
 
 export function OrderTrackingBoard({ status, events, nps }: Props) {
   const facts = deriveTrackingStages({ status, events, nps });
+  const proximos = proximosMarcos(facts);
 
   return (
     <Card>
@@ -55,6 +76,30 @@ export function OrderTrackingBoard({ status, events, nps }: Props) {
           Cada marco mostra a data registrada neste sistema. Etapas produzidas pelo
           Supply, Design ou Finance aparecem como externas.
         </p>
+        <div className="pt-2">
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">
+            Próximo marco de cada trilha
+          </p>
+          {proximos.length > 0 ? (
+            <ul className="mt-1 space-y-1">
+              {proximos.map(marco => {
+                const MarcoIcon = marco.icon;
+
+                return (
+                  <li key={marco.key} className="flex items-center gap-2 text-sm">
+                    <MarcoIcon className={cn('h-4 w-4', TRACK_ACCENT[marco.track])} />
+                    <span className="font-medium text-foreground">{marco.label}</span>
+                    <span className="text-muted-foreground">{marco.description}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Nenhum marco aguardando registro agora.
+            </p>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid gap-6 md:grid-cols-3">
