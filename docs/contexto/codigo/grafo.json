@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 175
+   "importado_por": 176
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 75
+   "importado_por": 74
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",

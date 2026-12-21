@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5",
+  "commit": "1f65e9c6276993e33ff79751fbf21f48cda9b5f4",
   "branch": "main",
-  "data_commit": "2026-12-21T06:21:16Z",
+  "data_commit": "2026-12-21T10:02:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1f65e9c",
+    "data": "2026-12-21",
+    "assunto": "ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)"
+   },
    {
     "sha": "8c4857b",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "4a59d37",
     "data": "2026-12-18",
     "assunto": "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)"
-   },
-   {
-    "sha": "ced8fae",
-    "data": "2026-12-18",
-    "assunto": "fix(crm): aviso \"pode fechar\" apontava para rota inexistente (#1631)"
    }
   ],
-  "arquivos_mudados_7d": 701,
+  "arquivos_mudados_7d": 706,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -211,18 +211,18 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 21
-   },
-   {
-    "arquivo": "deno.lock",
-    "mudancas": 19
+    "mudancas": 22
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 20
+   },
+   {
+    "arquivo": "deno.lock",
     "mudancas": 19
    },
    {
@@ -234,6 +234,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 7
    },
@@ -243,10 +247,6 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 7
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4827,
+  "arquivos_total": 4829,
   "arquivos_codigo": 3431,
-  "linhas_codigo": 560932,
+  "linhas_codigo": 561146,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 583,
   "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 925,
+  "migrations": 926,
   "cron_jobs": 71,
-  "testes": 686,
+  "testes": 687,
   "workflows": 33,
   "scripts": 88,
   "docs_md": 289
@@ -648,7 +648,7 @@
   },
   "src/components": {
    "arquivos": 1549,
-   "linhas": 234288
+   "linhas": 234339
   },
   "src/config": {
    "arquivos": 7,
@@ -664,11 +664,11 @@
   },
   "src/hooks": {
    "arquivos": 758,
-   "linhas": 90427
+   "linhas": 90491
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 28943
+   "linhas": 28950
   },
   "src/lib": {
    "arquivos": 164,
@@ -680,7 +680,7 @@
   },
   "src/pages": {
    "arquivos": 244,
-   "linhas": 57311
+   "linhas": 57403
   },
   "src/routes": {
    "arquivos": 5,
@@ -734,7 +734,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28533
+   "linhas": 28540
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

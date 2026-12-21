@@ -11224,17 +11224,21 @@
   {
    "arquivo": "src/hooks/useICPData.ts",
    "hooks_exportados": [
+    "useCreateICPData",
     "useICPByClientName",
     "useICPData",
     "useICPDataMap",
+    "useSincronizarICP",
     "useUpdateICPData"
    ],
-   "linhas": 103,
+   "linhas": 167,
    "dominio": "hooks",
    "tabelas": [
     "icp_data"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_icp_sincronizar_faltantes"
+   ],
    "edges": [],
    "hooks_internos": [
     "useMutation",

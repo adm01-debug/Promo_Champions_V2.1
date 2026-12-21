@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8c4857ba0f` · branch `main` · 2026-12-21 06:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f65e9c627` · branch `main` · 2026-12-21 13:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -678,6 +678,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | set_updated_at | BEFORE UPDATE | `follow_up_settings` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `geo_blocked_regions` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `icp_parameters` | `handle_updated_at` |  |
+| trg_icp_parameters_recalcula | AFTER INSERT OR UPDATE | `icp_parameters` | `fn_icp_recalcular_por_parametros` |  |
 | set_updated_at | BEFORE UPDATE | `league_members` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `monthly_sales_summary` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `objection_library` | `handle_updated_at` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_playbooks_updated_at | BEFORE UPDATE | `playbooks` | `update_updated_at_column` |  |
 | update_portfolio_settings_updated_at | BEFORE UPDATE | `portfolio_settings` | `update_updated_at_column` |  |
 | update_prize_wheel_prizes_updated_at | BEFORE UPDATE | `prize_wheel_prizes` | `update_updated_at_column` |  |
-| update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
-| … +33 linhas — lista completa em `context.json` | | | | |
+| … +34 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1073,6 +1073,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_admin_web_vitals_p75` | permission denied: admin role required | `supabase/schema.sql` |
 | `fn_backfill_orders_conversion_seq` | [NOT_AUTHENTICATED] Sessão ausente | `supabase/schema.sql` |
 | `fn_backfill_orders_conversion_seq` | [FORBIDDEN] Apenas administradores podem reexecutar o backfill | `supabase/schema.sql` |
+| `fn_icp_sincronizar_faltantes` | FORBIDDEN: sincronizar ICP exige papel admin ou gestor | `supabase/schema.sql` |
 | `fn_convert_quote_to_sale` | [NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada | `supabase/schema.sql` |
 | `fn_convert_quote_to_sale` | [QUOTE_NOT_FOUND] OrÃ§amento nÃ£o encontrado | `supabase/schema.sql` |
 | `fn_convert_quote_to_sale` | [FORBIDDEN] VocÃª nÃ£o tem permissÃ£o para converter este orÃ§amento | `supabase/schema.sql` |
@@ -1784,6 +1785,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | EngagementTier | cold \| warm \| hot \| champion | `src/components/engagement/EmailScore/engagementScoreHelpers.ts` |
 | ScenarioKey | pessimistic \| realistic \| optimistic | `src/components/forecast/forecastHelpers.ts` |
 | MARCOS_DE_STREAK | { dias: 30, titulo: 'Mestre da Consistência', icone: '👑', xp: 1000 }, { dias: 14, titulo: 'Duas Semanas de Fogo', icone: '🌟', xp: 400 }, { dias: 7, titulo: 'Semana Perfeita', icone: '⚡', xp: 150 }, { dias: 3, titulo: 'Iniciante Dedicado', icone: '🔥', xp: 50 }, | `src/components/gamification/decidirCelebracao.ts` |
+| ICPMatchOverride | auto \| sim \| nao | `src/components/icp/ICPEditDialog.tsx` |
 | ViewMode | sdr \| closer \| gestao | `src/components/layout/sidebar/sidebarMenuData.ts` |
 | LeadConnectionStatus | connected \| connecting \| error | `src/components/lead-scoring/scoring-ui.tsx` |
 | SUGGESTED_QUESTIONS | 'Quanto vendi em março?', 'Minha taxa de conversão essa semana', 'Top 5 clientes do trimestre', 'Quantas atividades fiz nos últimos 7 dias', 'Receita por categoria este mês', 'Pipeline aberto agora', | `src/components/nlq/nlqHelpers.ts` |
@@ -2010,8 +2012,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | OPEN_SALE_STATUSES_QUERY | ...OPEN_SALE_STATUSES, "open", | `supabase/functions/_shared/sale-statuses.ts` |
 | DECIDED_SALE_STATUSES | ...WON_SALE_STATUSES, ...LOST_SALE_STATUSES, | `supabase/functions/_shared/sale-statuses.ts` |
 | SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
-| SuppressionReason | hard_bounce \| complaint \| unsubscribe | `supabase/functions/_shared/unsubscribe.ts` |
-| … +35 linhas — lista completa em `context.json` | | |
+| … +36 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4790,7 +4791,7 @@ _nenhum item encontrado_
 | ; import { Button } from  | `src/components/security/EnvioDeCodigoSms.tsx` |
 | ; import { Skeleton } from  | `src/components/security/EstadoConsulta.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
-| … +920 linhas — lista completa em `context.json` | |
+| … +922 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5806,4 +5807,4 @@ _nenhum item encontrado_
 | * Ações com rate limit ativo (`rate_limit_settings`), para o simulador. */ | `src/hooks/security/useAdminSeguranca.ts` |
 | Bloqueio por país (somente consulta) | `src/hooks/security/useAdminSeguranca.ts` |
 | Visitantes identificados (LGPD — somente leitura) | `src/hooks/security/useAdminSeguranca.ts` |
-| … +591 linhas — lista completa em `context.json` | |
+| … +592 linhas — lista completa em `context.json` | |

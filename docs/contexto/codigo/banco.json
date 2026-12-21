@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 925,
+ "migrations": 926,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -444,6 +444,9 @@
   "fn_csp_reports_purge",
   "fn_gc_call_recording_ingest_jobs",
   "fn_get_orders_conversion_seq_last",
+  "fn_icp_recalcular_por_parametros",
+  "fn_icp_sincronizar_faltantes",
+  "fn_icp_sync_client",
   "fn_itens_do_orcamento_para_item",
   "fn_list_cron_jobs",
   "fn_normalize_quotes_inbound",
@@ -1610,6 +1613,13 @@
    "evento": "update",
    "tabela": "icp_data",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_icp_parameters_recalcula",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "icp_parameters",
+   "funcao": "fn_icp_recalcular_por_parametros"
   },
   {
    "nome": "trg_integration_autotest_settings_updated",
@@ -25457,6 +25467,13 @@
      "default": null,
      "ref": null
     },
+    "icp_match_override": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "icp_score": {
      "tipo": "integer",
      "nn": false,
@@ -25663,7 +25680,9 @@
    "criada_em": "20260511203112_2dd0b918-e14b-411d-bfd7-1c4018d0432d.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_icp_parameters_recalcula"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -54775,6 +54794,11 @@
   },
   {
    "nome": "fn_get_orders_conversion_seq_last",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_icp_sincronizar_faltantes",
    "definida": true,
    "usada_em": 1
   },

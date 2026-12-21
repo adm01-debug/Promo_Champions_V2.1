@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5` (2026-12-21T06:21:16Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1f65e9c6276993e33ff79751fbf21f48cda9b5f4` (2026-12-21T10:02:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3333), SQL (970), Markdown (289), JavaScript (94), JSON (39), YAML (35), Shell (7), Python (6)
+- linguagens: TypeScript (3333), SQL (972), Markdown (289), JavaScript (94), JSON (39), YAML (35), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4827 |
+| arquivos_total | 4829 |
 | arquivos_codigo | 3431 |
-| linhas_codigo | 560932 |
+| linhas_codigo | 561146 |
 | rotas | 187 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 583 |
 | edge_functions | 190 |
 | tabelas | 446 |
-| migrations | 925 |
+| migrations | 926 |
 | cron_jobs | 71 |
-| testes | 686 |
+| testes | 687 |
 | workflows | 33 |
 | scripts | 88 |
 | docs_md | 289 |
@@ -97,18 +97,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/forecast | 0 | 0 | 7 | 1 | 1 | 2 |
 | components/gamification | 0 | 0 | 26 | 38 | 2 | 19 |
 | components/goals | 0 | 0 | 6 | 3 | 0 | 3 |
-| components/icp | 0 | 0 | 5 | 6 | 0 | 3 |
+| components/icp | 0 | 0 | 5 | 8 | 0 | 3 |
 | components/intelligence | 0 | 0 | 10 | 10 | 3 | 6 |
 | components/lead-routing | 0 | 0 | 7 | 7 | 0 | 4 |
 | components/lead-scoring | 0 | 0 | 13 | 5 | 1 | 8 |
 | components/multichannel | 0 | 0 | 11 | 21 | 4 | 9 |
-| components/navigation | 0 | 0 | 9 | 456 | 39 | 197 |
+| components/navigation | 0 | 0 | 9 | 458 | 39 | 197 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
 | components/orders | 0 | 0 | 6 | 3 | 0 | 4 |
-| components/pipeline | 0 | 0 | 33 | 81 | 5 | 38 |
+| components/pipeline | 0 | 0 | 33 | 83 | 5 | 38 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
-| components/portfolio | 0 | 0 | 11 | 17 | 0 | 7 |
+| components/portfolio | 0 | 0 | 11 | 19 | 0 | 7 |
 | components/pricing | 0 | 0 | 13 | 3 | 1 | 1 |
 | components/purchase-intelligence | 0 | 0 | 13 | 7 | 1 | 9 |
 | components/quotes | 0 | 0 | 6 | 51 | 3 | 17 |
@@ -123,7 +123,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/semantic | 0 | 0 | 5 | 10 | 1 | 6 |
 | components/sequences | 0 | 0 | 21 | 42 | 9 | 21 |
 | components/settings | 0 | 0 | 26 | 34 | 6 | 29 |
-| components/shared | 0 | 0 | 8 | 4 | 0 | 2 |
+| components/shared | 0 | 0 | 8 | 6 | 0 | 2 |
 | components/skeletons | 0 | 0 | 5 | 1 | 0 | 0 |
 | components/tasks | 0 | 0 | 8 | 26 | 4 | 14 |
 | components/ui | 0 | 0 | 45 | 5 | 0 | 0 |
@@ -131,7 +131,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/vendedores | 0 | 0 | 13 | 4 | 0 | 2 |
 | components/win-loss | 0 | 0 | 63 | 55 | 7 | 28 |
 | contexts | 0 | 0 | 7 | 11 | 1 | 5 |
-| hooks | 0 | 0 | 159 | 236 | 27 | 123 |
+| hooks | 0 | 0 | 159 | 238 | 27 | 123 |
 | hooks/admin | 0 | 0 | 21 | 74 | 5 | 48 |
 | hooks/admin-tasks | 0 | 0 | 6 | 0 | 0 | 5 |
 | hooks/bi | 0 | 0 | 19 | 18 | 1 | 19 |
@@ -160,7 +160,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/pipeline | 0 | 0 | 7 | 0 | 0 | 0 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 137 | 160 | 171 | 1010 | 122 | 357 |
+| pages | 137 | 160 | 171 | 1012 | 122 | 357 |
 | pages/admin | 21 | 23 | 23 | 182 | 13 | 92 |
 | services | 0 | 0 | 6 | 0 | 1 | 13 |
 
@@ -667,8 +667,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34131 nós · 96841 arestas · 1606 comunidades · grafo do commit `8c4857ba`
-- comunidades maiores: schema.sql (1533), Button (694), public (537), Card (513), vitest (505), Parcial (501) (495), public.sales (488), Skeleton (448), Badge (413), cn (398), @tanstack/react-query (332), react (327)
+- 34148 nós · 96777 arestas · 1611 comunidades · grafo do commit `1f65e9c6`
+- comunidades maiores: Card (598), schema.sql (576), Parcial (501) (495), react (488), lucide-react (446), Badge (437), lazyPages.ts (409), getCorsHeaders (384), @tanstack/react-query (379), public (360), Input (341), Parcial (325) (323)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -676,16 +676,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (39)
 - package.json (38)
 - package-lock.json (33)
-- supabase/schema.sql (30)
-- inventario/estado/rotas.json (21)
+- supabase/schema.sql (31)
+- inventario/estado/rotas.json (22)
+- src/integrations/supabase/types.ts (20)
 - deno.lock (19)
-- src/integrations/supabase/types.ts (19)
 - .github/workflows/pr-checks.yml (9)
 - scripts/automation.config.json (9)
+- scripts/run-sql-tests.sh (8)
 - .github/workflows/deploy.yml (7)
 - .github/workflows/qa-exhaustive.yml (7)
 - docs/estado/policies-snapshot.json (7)
-- scripts/run-sql-tests.sh (7)
 - src/routes/AppRoutes.tsx (7)
 - supabase/config.toml (7)
 
@@ -870,6 +870,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-21 `1f65e9c` ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)
 - 2026-12-21 `8c4857b` chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)
 - 2026-12-21 `f12227e` chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)
 - 2026-12-21 `cdc6c11` chore(deps): bump the codeql group with 2 updates (#1693)
@@ -884,7 +885,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-19 `7dae074` fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)
 - 2026-12-19 `d384ce4` docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)
 - 2026-12-18 `4600cb2` feat(crm): botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 (#1685)
-- 2026-12-18 `8527936` feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

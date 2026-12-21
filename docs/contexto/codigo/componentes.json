@@ -9989,10 +9989,11 @@
   {
    "arquivo": "src/components/icp/ICPEditDialog.tsx",
    "exports": [
-    "ICPEditDialog"
+    "ICPEditDialog",
+    "ICPMatchOverride"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 156,
    "dominio": "components/icp",
    "hooks_locais": [],
    "tabelas": [],
@@ -17963,7 +17964,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 175,
+   "usado_por": 176,
    "orfao": false
   },
   {
@@ -18082,7 +18083,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 75,
+   "usado_por": 74,
    "orfao": false
   },
   {
@@ -21658,11 +21659,13 @@
     "ICP"
    ],
    "export_default": "ICP",
-   "linhas": 305,
+   "linhas": 397,
    "dominio": "pages",
    "hooks_locais": [
     "useClients",
+    "useCreateICPData",
     "useICPData",
+    "useSincronizarICP",
     "useUpdateICPData"
    ],
    "tabelas": [],

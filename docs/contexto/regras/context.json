@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5",
+  "sha": "1f65e9c6276993e33ff79751fbf21f48cda9b5f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-21 06:27 UTC",
-  "files_total": 4832,
-  "code_files": 4401,
-  "code_lines": 624641
+  "generated_at": "2026-12-21 13:15 UTC",
+  "files_total": 4834,
+  "code_files": 4403,
+  "code_lines": 625201
  },
  "version": "1.3.2",
- "facts_hash": "13716ec23e030b7e",
+ "facts_hash": "78b402ff860cf161",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -456,7 +456,7 @@
   "languages": {
    ".tsx": 1750,
    ".ts": 1582,
-   ".sql": 970,
+   ".sql": 972,
    ".mjs": 88,
    ".js": 6,
    ".py": 6,
@@ -3778,6 +3778,13 @@
      {
       "name": "is_icp_match",
       "type": "boolean default false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "icp_match_override",
+      "type": "boolean",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -48326,6 +48333,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_icp_parameters_recalcula",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "icp_parameters",
+    "function": "fn_icp_recalcular_por_parametros",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "league_members",
@@ -53608,7 +53624,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_params RECORD; v_score INTEGER := 0; v_match BOOLEAN := FALSE; BEGIN SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1; IF v_params IS NULL THEN v_params := (SELECT NULL::public.icp_parameters); v_params.target_industries := '{}'; v_params.preferred_niches := '{}'; v_params.min_capital := 0; v_params.min_employees := 0; v_params.weight_industry := 30; v_params.weight_capital := 20; v_params.weight_employees := 20; v_params.weight_niche := 30; END IF; IF NEW.ramo_atividade IS NOT NULL AND NEW.ramo_atividade = ANY(v_params.target_industries) THEN v_score := v_score + v_params.weight_industry; END IF; IF NEW.capital_social >= v_params.min_capital THEN …",
+    "body": "DECLARE v_params RECORD; v_score INTEGER := 0; v_match BOOLEAN := FALSE; BEGIN SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1; IF v_params IS NULL THEN v_params.target_industries := '{}'::text[]; v_params.preferred_niches := '{}'::text[]; v_params.min_capital := 0; v_params.min_employees := 0; v_params.weight_industry := 30; v_params.weight_capital := 20; v_params.weight_employees := 20; v_params.weight_niche := 30; END IF; IF NEW.ramo_atividade IS NOT NULL AND NEW.ramo_atividade = ANY(v_params.target_industries) THEN v_score := v_score + v_params.weight_industry; END IF; IF NEW.capital_social >= v_params.min_capital THEN v_score := v_score + v_params.weig …",
     "raises": [],
     "tables": [
      "icp_parameters",
@@ -58921,6 +58937,49 @@
      "client_interactions",
      "clients",
      "v_cliente"
+    ]
+   },
+   "fn_icp_sync_client": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.deleted_at IS NOT NULL THEN RETURN NEW; END IF; IF TG_OP = 'INSERT' THEN INSERT INTO public.icp_data (client_id, ramo_atividade) VALUES (NEW.id, NEW.ramo_atividade) ON CONFLICT (client_id) DO NOTHING; RETURN NEW; END IF; INSERT INTO public.icp_data (client_id, ramo_atividade) VALUES (NEW.id, NEW.ramo_atividade) ON CONFLICT (client_id) DO NOTHING; IF NEW.ramo_atividade IS DISTINCT FROM OLD.ramo_atividade THEN UPDATE public.icp_data SET ramo_atividade = NEW.ramo_atividade WHERE client_id = NEW.id AND (ramo_atividade IS NULL OR ramo_atividade IS NOT DISTINCT FROM OLD.ramo_atividade); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "icp_data"
+    ]
+   },
+   "fn_icp_recalcular_por_parametros": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.icp_data SET updated_at = now(); RETURN NULL; END;",
+    "raises": [],
+    "tables": [
+     "icp_data"
+    ]
+   },
+   "fn_icp_sincronizar_faltantes": {
+    "args": "",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_total integer := 0; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: sincronizar ICP exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; INSERT INTO public.icp_data (client_id, ramo_atividade) SELECT c.id, c.ramo_atividade FROM public.clients c WHERE c.deleted_at IS NULL ON CONFLICT (client_id) DO NOTHING; GET DIAGNOSTICS v_total = ROW_COUNT; RETURN v_total; END;",
+    "raises": [
+     "FORBIDDEN: sincronizar ICP exige papel admin ou gestor"
+    ],
+    "tables": [
+     "clients",
+     "icp_data"
     ]
    },
    "bi_vendas_ganhas_por_cliente": {
@@ -75465,6 +75524,7 @@
    "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
    "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
+   "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -75489,6 +75549,7 @@
    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/grant_anon_views_telemetria_assertions.sql",
    "supabase/tests/hardening_catalogo_assertions.sql",
+   "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -87822,6 +87883,70 @@
     "src": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_calculate_icp_score",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_calculate_icp_score",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_icp_sync_client",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sync_client",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_icp_recalcular_por_parametros",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_recalcular_por_parametros",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -98696,6 +98821,38 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "fn_icp_recalcular_por_parametros",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sync_client",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "fn_check_slo_burn_rate",
     "objkind": "function",
     "roles": "service_role",
@@ -103472,6 +103629,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "fn_icp_sincronizar_faltantes",
+    "msg": "FORBIDDEN: sincronizar ICP exige papel admin ou gestor",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "fn_convert_quote_to_sale",
     "msg": "[NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada",
     "src": "supabase/schema.sql"
@@ -104419,6 +104581,7 @@
    "column:commissions.firme_em": "Quando a comissão deixou de ser provisória. NULL = ainda provisória.",
    "column:commissions.confirmada_pelo_sistema": "true quando quem tornou a comissão firme foi o processo automático dos 15 dias, não uma pessoa.",
    "column:commissions.alerta_financeiro_em": "Último aviso ao Financeiro de pedido sem compra nem NF (máximo 1 por semana).",
+   "column:icp_data.icp_match_override": "Decisao manual de match ICP feita na tela /icp: NULL = automatico pelo score; TRUE/FALSE = prevalece sobre o score.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -110005,6 +110168,7 @@
      "semantic-index-entity"
     ],
     "rpc_transitive": [
+     "fn_icp_sincronizar_faltantes",
      "merge_clients"
     ],
     "deps_count": 34
@@ -110340,6 +110504,7 @@
     "rpc_transitive": [
      "bi_vendas_por_status",
      "fn_commission_rates_for_salespeople",
+     "fn_icp_sincronizar_faltantes",
      "route_unassigned_client_portfolio",
      "update_client_portfolio_status"
     ],
@@ -111722,6 +111887,7 @@
      "send-transactional-email"
     ],
     "rpc_transitive": [
+     "fn_icp_sincronizar_faltantes",
      "get_current_salesperson_id",
      "mark_entity_for_reindex",
      "merge_clients",
@@ -112957,6 +113123,7 @@
      "bulk_update_deal_stages",
      "devolver_cadencia_ao_uso",
      "enroll_quote_in_cadence",
+     "fn_icp_sincronizar_faltantes",
      "get_auto_paused_count",
      "get_current_salesperson_id",
      "get_stage_probability",
@@ -123784,6 +123951,14 @@
     "file": "src/hooks/useICPData.ts"
    },
    {
+    "name": "useCreateICPData",
+    "file": "src/hooks/useICPData.ts"
+   },
+   {
+    "name": "useSincronizarICP",
+    "file": "src/hooks/useICPData.ts"
+   },
+   {
     "name": "useBlockedIPs",
     "file": "src/hooks/useIPBlocking.ts"
    },
@@ -125310,7 +125485,7 @@
   {
    "module": "src/components",
    "files": 1549,
-   "lines": 234287,
+   "lines": 234338,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125655,7 +125830,7 @@
   {
    "module": "src/hooks",
    "files": 758,
-   "lines": 90427,
+   "lines": 90491,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126387,7 +126562,7 @@
   {
    "module": "src/pages",
    "files": 244,
-   "lines": 57311,
+   "lines": 57403,
    "tables": [
     "achievements",
     "activities",
@@ -127185,8 +127360,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 925,
-   "lines": 86520,
+   "files": 926,
+   "lines": 86716,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127286,8 +127461,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 42,
-   "lines": 5255,
+   "files": 43,
+   "lines": 5412,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -127316,6 +127491,7 @@
     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
     "supabase/tests/grant_anon_views_telemetria_assertions.sql",
     "supabase/tests/hardening_catalogo_assertions.sql",
+    "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -129604,10 +129780,11 @@
      "src/hooks/useICPData.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
-    "upsert": [
+    "insert": [
+     "src/hooks/useICPData.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
-    "insert": [
+    "upsert": [
      "supabase/functions/bitrix24-sync/index.ts"
     ]
    },
@@ -136604,6 +136781,9 @@
     "src/pages/admin/AdminQuoteConversionsPage.tsx",
     "tests/e2e/helpers/quote-to-sale-helpers.ts"
    ],
+   "fn_icp_sincronizar_faltantes": [
+    "src/hooks/useICPData.ts"
+   ],
    "fn_list_cron_jobs": [
     "src/hooks/admin/usePlatformDiagnostics.ts",
     "src/hooks/admin/useSaudeOperacional.ts"
@@ -139360,6 +139540,11 @@
     "file": "src/components/gamification/decidirCelebracao.ts",
     "name": "MARCOS_DE_STREAK",
     "values": "{ dias: 30, titulo: 'Mestre da Consistência', icone: '👑', xp: 1000 }, { dias: 14, titulo: 'Duas Semanas de Fogo', icone: '🌟', xp: 400 }, { dias: 7, titulo: 'Semana Perfeita', icone: '⚡', xp: 150 }, { dias: 3, titulo: 'Iniciante Dedicado', icone: '🔥', xp: 50 },"
+   },
+   {
+    "file": "src/components/icp/ICPEditDialog.tsx",
+    "name": "ICPMatchOverride",
+    "values": "auto | sim | nao"
    },
    {
     "file": "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -142252,6 +142437,14 @@
    {
     "file": "src/hooks/useICPData.ts",
     "msg": "Erro ao atualizar dados ICP"
+   },
+   {
+    "file": "src/hooks/useICPData.ts",
+    "msg": "Erro ao incluir cliente no ICP"
+   },
+   {
+    "file": "src/hooks/useICPData.ts",
+    "msg": "Erro ao sincronizar a base de ICP"
    },
    {
     "file": "src/hooks/useIPBlocking.ts",
@@ -149552,6 +149745,10 @@
    {
     "file": "supabase/migrations/20261220000400_bi_topo_clientes_e_compras_no_banco.sql",
     "text": "FROM por_empresa ORDER BY receita DESC LIMIT p_limit"
+   },
+   {
+    "file": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+    "text": "INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1;"
    },
    {
     "file": "tests/migrations/authz_hardening_contract_test.ts",
@@ -224284,6 +224481,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_icp_parameters_recalcula",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "icp_parameters",
+    "function": "fn_icp_recalcular_por_parametros",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "league_members",
@@ -229566,7 +229772,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_params RECORD; v_score INTEGER := 0; v_match BOOLEAN := FALSE; BEGIN SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1; IF v_params IS NULL THEN v_params := (SELECT NULL::public.icp_parameters); v_params.target_industries := '{}'; v_params.preferred_niches := '{}'; v_params.min_capital := 0; v_params.min_employees := 0; v_params.weight_industry := 30; v_params.weight_capital := 20; v_params.weight_employees := 20; v_params.weight_niche := 30; END IF; IF NEW.ramo_atividade IS NOT NULL AND NEW.ramo_atividade = ANY(v_params.target_industries) THEN v_score := v_score + v_params.weight_industry; END IF; IF NEW.capital_social >= v_params.min_capital THEN …",
+    "body": "DECLARE v_params RECORD; v_score INTEGER := 0; v_match BOOLEAN := FALSE; BEGIN SELECT * INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1; IF v_params IS NULL THEN v_params.target_industries := '{}'::text[]; v_params.preferred_niches := '{}'::text[]; v_params.min_capital := 0; v_params.min_employees := 0; v_params.weight_industry := 30; v_params.weight_capital := 20; v_params.weight_employees := 20; v_params.weight_niche := 30; END IF; IF NEW.ramo_atividade IS NOT NULL AND NEW.ramo_atividade = ANY(v_params.target_industries) THEN v_score := v_score + v_params.weight_industry; END IF; IF NEW.capital_social >= v_params.min_capital THEN v_score := v_score + v_params.weig …",
     "raises": [],
     "tables": [
      "icp_parameters",
@@ -234881,6 +235087,49 @@
      "v_cliente"
     ]
    },
+   "fn_icp_sync_client": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.deleted_at IS NOT NULL THEN RETURN NEW; END IF; IF TG_OP = 'INSERT' THEN INSERT INTO public.icp_data (client_id, ramo_atividade) VALUES (NEW.id, NEW.ramo_atividade) ON CONFLICT (client_id) DO NOTHING; RETURN NEW; END IF; INSERT INTO public.icp_data (client_id, ramo_atividade) VALUES (NEW.id, NEW.ramo_atividade) ON CONFLICT (client_id) DO NOTHING; IF NEW.ramo_atividade IS DISTINCT FROM OLD.ramo_atividade THEN UPDATE public.icp_data SET ramo_atividade = NEW.ramo_atividade WHERE client_id = NEW.id AND (ramo_atividade IS NULL OR ramo_atividade IS NOT DISTINCT FROM OLD.ramo_atividade); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "icp_data"
+    ]
+   },
+   "fn_icp_recalcular_por_parametros": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.icp_data SET updated_at = now(); RETURN NULL; END;",
+    "raises": [],
+    "tables": [
+     "icp_data"
+    ]
+   },
+   "fn_icp_sincronizar_faltantes": {
+    "args": "",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_total integer := 0; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'FORBIDDEN: sincronizar ICP exige papel admin ou gestor' USING ERRCODE = '42501'; END IF; INSERT INTO public.icp_data (client_id, ramo_atividade) SELECT c.id, c.ramo_atividade FROM public.clients c WHERE c.deleted_at IS NULL ON CONFLICT (client_id) DO NOTHING; GET DIAGNOSTICS v_total = ROW_COUNT; RETURN v_total; END;",
+    "raises": [
+     "FORBIDDEN: sincronizar ICP exige papel admin ou gestor"
+    ],
+    "tables": [
+     "clients",
+     "icp_data"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -235864,6 +236113,11 @@
    {
     "function": "fn_backfill_orders_conversion_seq",
     "msg": "[FORBIDDEN] Apenas administradores podem reexecutar o backfill",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "fn_icp_sincronizar_faltantes",
+    "msg": "FORBIDDEN: sincronizar ICP exige papel admin ou gestor",
     "src": "supabase/schema.sql"
    },
    {
@@ -249308,6 +249562,7 @@
    "supabase/migrations/20270117000000_restaura_execute_record_successful_login.sql",
    "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
    "supabase/migrations/20270119000000_calendario_feriado_importar_so_admin_gestor.sql",
+   "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -249315,6 +249570,7 @@
    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/grant_anon_views_telemetria_assertions.sql",
    "supabase/tests/hardening_catalogo_assertions.sql",
+   "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
    "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
@@ -249491,6 +249747,9 @@
    "fn_csp_reports_purge",
    "fn_gc_call_recording_ingest_jobs",
    "fn_get_orders_conversion_seq_last",
+   "fn_icp_recalcular_por_parametros",
+   "fn_icp_sincronizar_faltantes",
+   "fn_icp_sync_client",
    "fn_itens_do_orcamento_para_item",
    "fn_list_cron_jobs",
    "fn_notifica_admins",
@@ -261711,6 +261970,70 @@
     "src": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_calculate_icp_score",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_calculate_icp_score",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_icp_sync_client",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sync_client",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_icp_recalcular_por_parametros",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_recalcular_por_parametros",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -272578,6 +272901,38 @@
     "kind": "grant",
     "privs": "execute",
     "object": "fn_calculate_icp_score",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_recalcular_por_parametros",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sincronizar_faltantes",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_icp_sync_client",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -295812,8 +296167,9 @@
   },
   "src/components/icp/ICPEditDialog.tsx": {
    "path": "src/components/icp/ICPEditDialog.tsx",
-   "lines": 105,
+   "lines": 156,
    "exports": [
+    "type ICPMatchOverride",
     "const ICPEditDialog"
    ],
    "html_constraints": [
@@ -295824,6 +296180,12 @@
     {
      "field": "colaboradores",
      "rules": "type=number"
+    }
+   ],
+   "enums": [
+    {
+     "name": "ICPMatchOverride",
+     "values": "auto | sim | nao"
     }
    ]
   },
@@ -309404,13 +309766,15 @@
   },
   "src/hooks/useICPData.ts": {
    "path": "src/hooks/useICPData.ts",
-   "lines": 103,
+   "lines": 167,
    "exports": [
     "interface ICPData",
     "function useICPData",
     "function useICPDataMap",
     "function useICPByClientName",
-    "function useUpdateICPData"
+    "function useUpdateICPData",
+    "function useCreateICPData",
+    "function useSincronizarICP"
    ],
    "tables": [
     {
@@ -309424,6 +309788,10 @@
     {
      "table": "icp_data",
      "op": "update"
+    },
+    {
+     "table": "icp_data",
+     "op": "insert"
     }
    ],
    "table_cols": {
@@ -309431,17 +309799,24 @@
      "id"
     ]
    },
+   "rpc": [
+    "fn_icp_sincronizar_faltantes"
+   ],
    "env": [
     "DEV"
    ],
    "errors": [
-    "Erro ao atualizar dados ICP"
+    "Erro ao atualizar dados ICP",
+    "Erro ao incluir cliente no ICP",
+    "Erro ao sincronizar a base de ICP"
    ],
    "hooks": [
     "useICPData",
     "useICPDataMap",
     "useICPByClientName",
-    "useUpdateICPData"
+    "useUpdateICPData",
+    "useCreateICPData",
+    "useSincronizarICP"
    ]
   },
   "src/hooks/useIPBlocking.ts": {
@@ -340054,7 +340429,7 @@
   },
   "src/pages/ICP.tsx": {
    "path": "src/pages/ICP.tsx",
-   "lines": 305,
+   "lines": 397,
    "exports": [
     "function ICP"
    ]
@@ -370891,6 +371266,14 @@
    "path": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
    "lines": 105
   },
+  "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql": {
+   "path": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+   "lines": 196,
+   "rule_comments": [
+    "INTO v_params FROM public.icp_parameters ORDER BY created_at DESC LIMIT 1;"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -371016,6 +371399,12 @@
   "supabase/tests/hardening_catalogo_assertions.sql": {
    "path": "supabase/tests/hardening_catalogo_assertions.sql",
    "lines": 230,
+   "is_test": true,
+   "uses_service_role": true
+  },
+  "supabase/tests/icp_nativo_sem_bitrix_assertions.sql": {
+   "path": "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+   "lines": 157,
    "is_test": true,
    "uses_service_role": true
   },
@@ -373279,10 +373668,27 @@
   }
  },
  "git": {
-  "sha": "8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5",
+  "sha": "1f65e9c6276993e33ff79751fbf21f48cda9b5f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1f65e9c",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "scripts/run-sql-tests.sh",
+     "src/components/icp/ICPEditDialog.tsx",
+     "src/hooks/useICPData.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/ICP.tsx",
+     "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+     "supabase/schema.sql",
+     "supabase/tests/icp_nativo_sem_bitrix_assertions.sql"
+    ]
+   },
    {
     "sha": "8c4857b",
     "date": "2026-12-21",
@@ -373587,26 +373993,44 @@
      "src/routes/routeAccess.test.ts",
      "src/routes/routeAccess.ts"
     ]
-   },
-   {
-    "sha": "bbe932b",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(gamification): Perfil Gamer busca o vendedor pelo id de cadastro, não pelo id de login (#1613)",
-    "files": [
-     "src/pages/GamifiedProfilePage.test.tsx",
-     "src/pages/GamifiedProfilePage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    7
+    8
    ],
    [
     "supabase/schema.sql",
-    5
+    6
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    2
+   ],
+   [
+    "src/components/icp/ICPEditDialog.tsx",
+    1
+   ],
+   [
+    "src/hooks/useICPData.ts",
+    1
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    1
+   ],
+   [
+    "src/pages/ICP.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+    1
+   ],
+   [
+    "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+    1
    ],
    [
     ".github/workflows/pr-checks.yml",
@@ -373645,39 +374069,11 @@
     1
    ],
    [
-    "scripts/run-sql-tests.sh",
-    1
-   ],
-   [
     "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
     1
    ],
    [
     "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
-    1
-   ],
-   [
-    "src/pages/ClientHealthScore.tsx",
-    1
-   ],
-   [
-    "docs/decisions/ADR-018-tres-funcoes-de-ltv-de-cliente-sem-trigger.md",
-    1
-   ],
-   [
-    "src/components/vendedor/ClientContactAlertsWidget.test.tsx",
-    1
-   ],
-   [
-    "src/components/vendedor/ClientContactAlertsWidget.tsx",
-    1
-   ],
-   [
-    "src/components/activities/ActivityLogForm.tsx",
-    1
-   ],
-   [
-    "src/lib/zappWeb.test.ts",
     1
    ]
   ]

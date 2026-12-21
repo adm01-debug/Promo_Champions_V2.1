@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)",
    "chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)",
    "chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)",
    "chore(deps): bump the codeql group with 2 updates (#1693)",
-   "chore(deps): bump aws-actions/configure-aws-credentials (#1694)",
-   "chore(deps): bump actions/setup-node (#1690)"
+   "chore(deps): bump aws-actions/configure-aws-credentials (#1694)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

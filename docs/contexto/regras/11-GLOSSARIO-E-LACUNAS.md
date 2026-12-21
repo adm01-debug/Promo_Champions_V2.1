@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8c4857ba0f` · branch `main` · 2026-12-21 06:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f65e9c627` · branch `main` · 2026-12-21 13:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -199,7 +199,7 @@
 | `geo_access_logs` | Tabela public.geo_access_logs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), ip_address text NOT NULL, country_code text NULLABLE, country_name text NULLABLE, city text NULLABLE, region text NULLABLE, blocked boolean NULLABLE DEFAULT false, user_agent text NULLABLE, attempted_path text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). | 10 colunas | migration |
 | `geo_blocked_regions` | Tabela public.geo_blocked_regions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), country_code text NOT NULL, country_name text NOT NULL, reason text NULLABLE, blocked_by uuid NULLABLE, blocked_at timestamp with time zone NULLABLE DEFAULT now(), is_active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: blocked_by → auth.users(id). | 9 colunas | migration |
 | `geocode_cache` | Tabela public.geocode_cache. Estrutura registrada no catálogo do PostgreSQL: query_key text NOT NULL, lat double precision NULLABLE, lng double precision NULLABLE, found boolean NOT NULL DEFAULT true, provider text NOT NULL DEFAULT 'nominatim'::text, created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
-| `icp_data` | Dados de perfil de cliente ideal (ICP) associados a clientes. | 11 colunas | migration |
+| `icp_data` | Dados de perfil de cliente ideal (ICP) associados a clientes. | 12 colunas | migration |
 | `icp_parameters` | Tabela public.icp_parameters. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), target_industries text[] NULLABLE DEFAULT '{}'::text[], min_capital numeric NULLABLE DEFAULT 0, min_employees integer NULLABLE DEFAULT 0, preferred_niches text[] NULLABLE DEFAULT '{}'::text[], weight_industry integer NULLABLE DEFAULT 30, weight_capital integer NULLABLE DEFAULT 20, weight_employees integer NULLABLE DEFAULT 20, weight_niche integer NULLABLE DEFAULT 30, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). | 11 colunas | migration |
 | `ids` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `inbound_reply_events` | Tabela public.inbound_reply_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), provider text NOT NULL, message_id text NULLABLE, from_email text NULLABLE, subject text NULLABLE, received_at timestamp with time zone NOT NULL DEFAULT now(), matched_enrollment_id uuid NULLABLE, event_type text NOT NULL DEFAULT 'reply'::text, payload jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: matched_enrollment_id → public.sequence_enrollments(id). | 10 colunas | migration |
@@ -307,7 +307,7 @@
 | `race_events` | Tabela public.race_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, event_type text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 6 colunas | migration |
 | `race_overlay_telemetry` | Tabela public.race_overlay_telemetry. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, overlay_name text NOT NULL, viewed_count integer NOT NULL DEFAULT 1, last_viewed_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
 | `race_powerups` | Tabela public.race_powerups. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, powerup_type text NOT NULL, collected_at timestamp with time zone NOT NULL DEFAULT now(), used_at timestamp with time zone NULLABLE, effect_data jsonb NOT NULL DEFAULT '{}'::jsonb. Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 7 colunas | migration |
-| … +477 linhas — lista completa em `context.json` | | | |
+| … +478 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
