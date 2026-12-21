@@ -119,10 +119,11 @@ export function usePushNotifications() {
       // Get VAPID key
       const vapidKey = await getVapidKey();
       if (!vapidKey) {
-        // If no VAPID key, fall back to browser notifications only
-        toast.success('Notificações do navegador ativadas');
-        setState(prev => ({ ...prev, isSubscribed: true, isLoading: false }));
-        return true;
+        // Sem chave VAPID não existe inscrição push: antes a tela dizia
+        // "ativado" e o vendedor nunca recebia aviso nenhum.
+        toast.error('Push indisponível: a chave VAPID não está configurada no servidor');
+        setState(prev => ({ ...prev, isSubscribed: false, isLoading: false }));
+        return false;
       }
 
       // Subscribe to push
@@ -150,14 +151,10 @@ export function usePushNotifications() {
       if (import.meta.env.DEV) {
         console.error('Push subscription failed:', error);
       }
-      // Fall back to browser notifications
-      if (Notification.permission === 'granted') {
-        toast.success('Notificações do navegador ativadas');
-        setState(prev => ({ ...prev, isSubscribed: true, isLoading: false }));
-        return true;
-      }
-      toast.error('Erro ao ativar notificações');
-      setState(prev => ({ ...prev, isLoading: false }));
+      // Permissão concedida NÃO é inscrição push ativa: converter a falha em
+      // sucesso era o que fazia a tela mentir.
+      toast.error('Erro ao ativar notificações push');
+      setState(prev => ({ ...prev, isSubscribed: false, isLoading: false }));
       return false;
     }
   }, [
@@ -256,7 +253,8 @@ export function usePushNotifications() {
           registration =
             (await navigator.serviceWorker.getRegistration('/push/')) ?? null;
 
-          if (registration && permission === 'granted') {
+          // Quem responde se há inscrição é o pushManager, não a permissão.
+          if (registration) {
             const subscription = await registration.pushManager.getSubscription();
             isSubscribed = !!subscription;
           }
@@ -270,7 +268,7 @@ export function usePushNotifications() {
       if (!cancelled) {
         setState({
           isSupported: true,
-          isSubscribed: isSubscribed || permission === 'granted',
+          isSubscribed,
           isLoading: false,
           permission,
           serviceWorkerRegistration: registration,

@@ -1,3 +1,4 @@
+// RESERVADO, NAO APAGUE: metade "tarefas" do kit, sem consumidor de proposito (a edge `tarefas-inbox` nao existe). Ver docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md.
 /**
  * tarefas-inbox — recebe os eventos da malha e cria/conclui tarefas pelas regras.
  *
