@@ -34,7 +34,10 @@ existem**; o que sobrou está separado por quem consegue resolver.
    orçamento/venda é a GIFT STORE: `supabase/functions/receive-quote-webhook/index.ts:149`
    e `:169` gravam com `source: "gift_store"`. **Essa ponta está coberta.**
 
-   **O que fica realmente aberto (novo item nº 1): `icp_data`.** O `bitrix24-sync` era o
+   **RESOLVIDO em 21/12/2026:** as edge functions `bitrix24-oauth`/`bitrix24-sync`, a aba
+   Bitrix24 de `/admin/conexoes` e a página `/bitrix24` foram removidas; o ICP passou a ser
+   calculado nativamente (`20270220000000_icp_nativo_sem_bitrix`). Histórico do item original:
+   **O que ficava realmente aberto: `icp_data`.** O `bitrix24-sync` era o
    **único** escritor automático dela (`index.ts:407` e `:460`) e três telas vivas leem a
    tabela — `/icp`, `/portfolio` e `/clientes`. A edição em `src/hooks/useICPData.ts:86`
    só faz `update` de linha existente, não cria. Candidato já no repositório, a confirmar

@@ -1005,14 +1005,6 @@ export function AppRoutes() {
                             </Manager>
                           }
                         />
-                        <Route
-                          path="/bitrix24"
-                          element={<Navigate to="/admin/conexoes" replace />}
-                        />
-                        <Route
-                          path="/bitrix24/*"
-                          element={<Navigate to="/admin/conexoes" replace />}
-                        />
 
                         {/* ─── Ferramentas & IA ──────────────────────── */}
                         <Route path="/assistente" element={<Assistente />} />
