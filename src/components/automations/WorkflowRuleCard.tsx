@@ -14,10 +14,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { ArrowRight, Trash2, Play, Clock } from 'lucide-react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { TRIGGER_OPTIONS, ACTION_OPTIONS } from '@/hooks/useWorkflowRules';
 
 interface WorkflowRule {
@@ -81,22 +79,6 @@ export const WorkflowRuleCard = React.memo(function WorkflowRuleCard({
                 <span>{action?.icon as never}</span>
                 <span className="text-status-success">{action?.label}</span>
               </div>
-            </div>
-
-            <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Play className="h-2.5 w-2.5" />
-                {rule.executions_count} execuções
-              </span>
-              {rule.last_executed_at && (
-                <span className="flex items-center gap-1">
-                  <Clock className="h-2.5 w-2.5" />
-                  {formatDistanceToNow(new Date(rule.last_executed_at), {
-                    addSuffix: true,
-                    locale: ptBR,
-                  })}
-                </span>
-              )}
             </div>
           </div>
 

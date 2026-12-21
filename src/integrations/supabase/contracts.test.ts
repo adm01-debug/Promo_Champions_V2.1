@@ -286,6 +286,7 @@ describe('contratos do front com o banco', () => {
     // entrar no types.ts gerado, `PENDENTES_DE_MIGRATION nao guarda RPC que ja
     // entrou no types.ts` fica vermelho e cobra a limpeza.
     'cadencia_reagendar_tentativa',
+    'approval_request_criar',
   ]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
