@@ -7,7 +7,8 @@
 > deste repositório — o canônico é `usyxfpqlsspldubptrdl` (ver `docs/estado/IDENTIDADE_BANCO_2026-09-13.md`
 > e `AGENTS.md` §7). Não é erro de contagem: é medição no banco errado. Por isso o veredito
 > abaixo ("nenhuma integração externa está configurada") é falso desde que foi escrito, e continua
-> falso hoje — há crons ativos, log do Bitrix24 e webhooks recebendo tráfego.
+> falso hoje — há crons ativos e webhooks recebendo tráfego. (O Bitrix24 foi removido do
+> ecossistema em 21/12/2026; a linha 3 da tabela abaixo é histórica.)
 >
 > **Fontes vivas:** `inventario/estado/banco.json` (objetos do banco canônico) e
 > `inventario/estado/edges.json` (edge functions publicadas).
@@ -82,7 +83,7 @@ Complementos `VERIFICADO`:
 |---|---|---|---|---|---|
 | 1 | **Twilio — voz (click-to-call)** | `supabase/functions/twilio-click-to-call/index.ts:98` (chama `api.twilio.com/2010-04-01/Accounts/{sid}/Calls.json`); `twilio-call-twiml/index.ts:11`; `twilio-call-status/index.ts:27`; UI em `src/components/dialer/ClickToCallButton.tsx`; hook `src/hooks/dialer/useClickToCall.ts` | `twilio_call_sessions` = **0** | 🟨 | Credencial. O código lê o SID/token de `integration_connections` (`twilio-click-to-call/index.ts:54`, `.eq('provider','twilio')`), tabela vazia → a função retorna erro antes de chamar a Twilio. Fio completo, nunca executado. |
 | 2 | **Twilio / Meta Cloud / Z-API / MessageBird — WhatsApp e SMS** | Catálogo declarado em `src/components/multichannel/multichannelHelpers.ts:9-15` (4 provedores) e schema de campos em `:46+`; envio em `supabase/functions/send-multichannel-message/`; status em `multichannel-status-webhook/` | `channel_credentials` = **0**, `channel_interactions` = **0** | 🟨 | Nenhum provedor conectado. UI de conexão existe (`ProviderConnectionDialog.tsx`); ninguém a usou. |
-| 3 | **Bitrix24 (CRM)** | `supabase/functions/bitrix24-oauth/`, `bitrix24-sync/`; UI `src/pages/Bitrix24.tsx`, `src/components/admin/connections/Bitrix24Tab.tsx`, `src/components/bitrix/BitrixSyncHistory.tsx`; hook `src/hooks/useBitrix24.ts` | `bitrix24_sync_logs` = **0** | 🟨 | Depende de `BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET` (3 vars). Nunca sincronizou. |
+| 3 | **Bitrix24 (CRM)** — *removido em 21/12/2026* | Removido: functions, aba de `/admin/conexoes`, página, card e alerta. Ver `docs/runbooks/bitrix24.md`. | `bitrix24_sync_logs` = 836 linhas de erro histórico, 0 sincronizadas | ✅ | Nada a fazer — substituído pelo ICP nativo. |
 | 4 | **Helpdesk — Zendesk** | `supabase/functions/helpdesk-sync/index.ts:16` (`{domain}.zendesk.com/api/v2/tickets/recent.json`); lê `ZENDESK_DOMAIN`, `ZENDESK_EMAIL`, `ZENDESK_API_TOKEN`; UI `src/components/customer-success/HelpdeskConnectorPanel.tsx` | `integration_connections` = **0** | 🟨 | Nunca conectado. |
 | 5 | **Helpdesk — Intercom** | `supabase/functions/helpdesk-sync/index.ts:33` (`api.intercom.io/conversations`); lê `INTERCOM_ACCESS_TOKEN` | idem | 🟨 | Nunca conectado. |
 | 6 | **Helpdesk — Freshdesk** | `supabase/functions/helpdesk-sync/index.ts:52` (`{domain}.freshdesk.com/api/v2/tickets`); lê `FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY` | idem | 🟨 | Nunca conectado. |
