@@ -213,6 +213,8 @@ remote_checks() {
 
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
+  echo "[sql-tests] remote - icp_nativo_sem_bitrix_assertions.sql (icp_data mantido sem Bitrix24)"
+  remote_suite_psql icp_nativo_sem_bitrix_assertions.sql || rc=1
 
   # Etapa 237: quorum de aprovacao e contagem de pessoas distintas, nao de
   # cliques; prazo vencido fecha como expirada. Grava fixture em auth.users
