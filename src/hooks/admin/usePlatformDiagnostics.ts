@@ -1,5 +1,5 @@
 /**
- * Diagnóstico da plataforma: quatro RPCs de admin que existiam no banco sem
+ * Diagnóstico da plataforma: cinco RPCs de admin que existiam no banco sem
  * nenhum consumidor no front.
  *
  *   fn_list_cron_jobs()                    — jobs agendados no pg_cron
@@ -8,10 +8,13 @@
  *   fn_admin_security_definer_exposure()   — funções SECURITY DEFINER e quem
  *                                            pode executá-las
  *   admin_top_queries(_limit)              — consultas mais caras
+ *   fn_admin_csp_violations(_limit,_since) — violações de CSP reportadas pelo
+ *                                            navegador em produção
  *
  * Todas são SECURITY DEFINER com GRANT para `authenticated`. As três primeiras
  * filtram por has_role(auth.uid(),'admin') e devolvem vazio para quem não é
- * admin; admin_top_queries levanta 42501 'access denied'.
+ * admin; admin_top_queries e fn_admin_csp_violations levantam 42501
+ * 'access denied'.
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -52,6 +55,18 @@ export interface TopQuery {
   max_exec_ms: number;
   rows_returned: number;
   hit_ratio: number;
+}
+
+export interface CspViolation {
+  id: string;
+  page_url: string | null;
+  effective_directive: string | null;
+  blocked_uri: string | null;
+  source_file: string | null;
+  occurrences: number | null;
+  first_seen_at: string | null;
+  last_seen_at: string | null;
+  sample: string | null;
 }
 
 /** 'access denied' da RPC virou recado para quem não é admin. */
@@ -127,6 +142,26 @@ export function useTopQueries(limit = 10) {
       const { data, error } = await supabase.rpc('admin_top_queries', { _limit: limit });
       if (error) throw error;
       return (data ?? []) as TopQuery[];
+    },
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Violações de CSP coletadas em produção. O header está em
+ * `Content-Security-Policy-Report-Only` (vercel.json): o navegador só reporta,
+ * não bloqueia. Esta lista é o que permite decidir se dá para sair do
+ * Report-Only sem quebrar a aplicação.
+ */
+export function useCspViolations(limit = 100) {
+  return useQuery({
+    queryKey: ['admin', 'diagnostics', 'csp-violations', limit],
+    queryFn: async (): Promise<CspViolation[]> => {
+      const { data, error } = await supabase.rpc('fn_admin_csp_violations', {
+        _limit: limit,
+      });
+      if (error) throw error;
+      return (data ?? []) as CspViolation[];
     },
     staleTime: 60_000,
   });

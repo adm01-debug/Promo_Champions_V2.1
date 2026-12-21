@@ -4,6 +4,7 @@ import {
   chaveDeDedupe,
   escolherOrcamento,
   lerSinal,
+  rotaDoAviso,
   sufixoBusca,
   telefoneDigitos,
 } from "./logica.ts";
@@ -70,4 +71,15 @@ Deno.test("escolherOrcamento pega o aberto mais recente e ignora encerrado", () 
 
   assertEquals(escolherOrcamento([{ id: "x", status: "won" }]), null);
   assertEquals(escolherOrcamento([]), null);
+});
+
+Deno.test("rotaDoAviso usa as rotas em PT-BR que o app realmente tem", () => {
+  assertEquals(
+    rotaDoAviso("8f3c1e22-0000-4000-8000-000000000001"),
+    "/orcamentos?orcamento=8f3c1e22-0000-4000-8000-000000000001",
+  );
+  assertEquals(rotaDoAviso(null), "/tarefas");
+  assertEquals(rotaDoAviso(undefined), "/tarefas");
+  // Nunca os caminhos em inglês, que caíam no NotFound.
+  assertEquals(rotaDoAviso("abc").startsWith("/quotes"), false);
 });
