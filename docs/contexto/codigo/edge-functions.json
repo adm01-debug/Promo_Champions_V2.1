@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 190,
+ "total": 188,
  "verify_jwt_false": [
   "access-denied-alerts",
   "account-engagement-aggregator",
@@ -20,8 +20,6 @@
   "auto-enroll-cadence",
   "automation-suggestions",
   "behavioral-analysis",
-  "bitrix24-oauth",
-  "bitrix24-sync",
   "broadcast-sale-notification",
   "calculate-deal-health",
   "campaign-health-alert",
@@ -1135,106 +1133,6 @@
    "testes": 0
   },
   {
-   "nome": "bitrix24-oauth",
-   "entrada": "supabase/functions/bitrix24-oauth/index.ts",
-   "arquivos": 3,
-   "linhas": 572,
-   "verify_jwt": false,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "audit_logs",
-    "portfolio_settings"
-   ],
-   "rpcs": [
-    "is_admin_or_manager"
-   ],
-   "env": [
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "BITRIX24_STATE_SECRET",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "auth-client.ts",
-    "circuit-breaker.ts",
-    "cors.ts",
-    "fetch-with-timeout.ts",
-    "internal-service-auth.ts",
-    "oauth-state.ts",
-    "request-id.ts",
-    "security-headers.ts"
-   ],
-   "chamada_pelo_front": [
-    "src/hooks/useBitrix24.ts"
-   ],
-   "chamada_por_edges": [
-    "bitrix24-sync",
-    "test-integration-connection"
-   ],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
-   "testes": 0
-  },
-  {
-   "nome": "bitrix24-sync",
-   "entrada": "supabase/functions/bitrix24-sync/index.ts",
-   "arquivos": 4,
-   "linhas": 1423,
-   "verify_jwt": false,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "_internal_secrets",
-    "bitrix24_sync_logs",
-    "clients",
-    "icp_data",
-    "portfolio_settings",
-    "sales"
-   ],
-   "rpcs": [
-    "is_admin_or_manager",
-    "release_edge_job_lock",
-    "transition_sale_status",
-    "try_edge_job_lock"
-   ],
-   "env": [
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [
-    "bitrix24-oauth"
-   ],
-   "hosts_externos": [],
-   "usa_shared": [
-    "auth-client.ts",
-    "chunked-in.ts",
-    "circuit-breaker.ts",
-    "cors.ts",
-    "cron-request-auth.ts",
-    "fetch-with-timeout.ts",
-    "request-id.ts"
-   ],
-   "chamada_pelo_front": [
-    "src/hooks/useBitrix24.ts"
-   ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
-   "testes": 0
-  },
-  {
    "nome": "broadcast-sale-notification",
    "entrada": "supabase/functions/broadcast-sale-notification/index.ts",
    "arquivos": 1,
@@ -1897,7 +1795,7 @@
    "nome": "cron-failure-alerter",
    "entrada": "supabase/functions/cron-failure-alerter/index.ts",
    "arquivos": 1,
-   "linhas": 265,
+   "linhas": 229,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -1905,7 +1803,6 @@
    ],
    "tabelas": [
     "_internal_secrets",
-    "bitrix24_sync_logs",
     "notifications",
     "user_roles"
    ],
@@ -7679,6 +7576,7 @@
   }
  ],
  "chamadas_sem_pasta": [
+  "bitrix24-oauth",
   "calendario-api",
   "credito-solicitacao",
   "receber-venda-aprovada",

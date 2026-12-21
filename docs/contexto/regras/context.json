@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "73f6901043733e62950d81ad2c445f66ce8447b9",
+  "sha": "9cadf0ad6b4fd78c07a0dc633cc477f9b4fad97e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-21 15:14 UTC",
-  "files_total": 4835,
-  "code_files": 4404,
-  "code_lines": 625563
+  "generated_at": "2026-12-21 16:01 UTC",
+  "files_total": 4823,
+  "code_files": 4392,
+  "code_lines": 622441
  },
  "version": "1.3.2",
- "facts_hash": "0447b94535a83167",
+ "facts_hash": "ce4280c494d2e5e7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -454,8 +454,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1750,
-   ".ts": 1582,
+   ".tsx": 1746,
+   ".ts": 1574,
    ".sql": 972,
    ".mjs": 89,
    ".js": 6,
@@ -490,7 +490,6 @@
     "report-embed-public",
     "email-unsubscribe",
     "inbound-email-webhook",
-    "bitrix24-oauth",
     "whatsapp-inbound-webhook",
     "receive-pode-fechar",
     "multichannel-status-webhook",
@@ -501,7 +500,6 @@
     "ranking-api",
     "webhook-outbox-drain",
     "access-denied-alerts",
-    "bitrix24-sync",
     "broadcast-sale-notification",
     "email-engagement-scorer",
     "engagement-score-recompute",
@@ -109157,7 +109155,6 @@
      "active_sessions",
      "automation_runs",
      "automation_workflows",
-     "bitrix24_sync_logs",
      "blocked_ips",
      "circuit_breaker_events",
      "commercial_approval_requests",
@@ -109590,20 +109587,6 @@
     "invokes_transitive": [],
     "rpc_transitive": [],
     "deps_count": 0
-   },
-   {
-    "path": "",
-    "file": "src/pages/Bitrix24.tsx",
-    "component": "Bitrix24",
-    "tables_transitive": [
-     "bitrix24_sync_logs"
-    ],
-    "invokes_transitive": [
-     "bitrix24-oauth",
-     "bitrix24-sync"
-    ],
-    "rpc_transitive": [],
-    "deps_count": 13
    },
    {
     "path": "",
@@ -114229,77 +114212,6 @@
     "idempotency": false
    },
    {
-    "name": "bitrix24-oauth",
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "methods": [
-     "OPTIONS"
-    ],
-    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
-    "tables": [
-     "audit_logs",
-     "portfolio_settings"
-    ],
-    "env": [
-     "BITRIX24_CLIENT_ID",
-     "BITRIX24_CLIENT_SECRET",
-     "BITRIX24_DOMAIN",
-     "BITRIX24_STATE_SECRET",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [
-     "BITRIX24_STATE_SECRET not configured",
-     "Bitrix24 credentials not configured",
-     "Failed to get access token: ${errorText}",
-     "Failed to refresh token: ${errorText}",
-     "No refresh token available",
-     "bitrix24_5xx_${r.status}",
-     "role_check_failed:${error.message}",
-     "role_check_failed:${roleError.message}"
-    ],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
-   {
-    "name": "bitrix24-sync",
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "methods": [
-     "OPTIONS"
-    ],
-    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
-    "tables": [
-     "_internal_secrets",
-     "bitrix24_sync_logs",
-     "clients",
-     "icp_data",
-     "portfolio_settings",
-     "sales"
-    ],
-    "env": [
-     "BITRIX24_CLIENT_ID",
-     "BITRIX24_CLIENT_SECRET",
-     "BITRIX24_DOMAIN",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [
-     "Bitrix24 API error: ${response.status} - ${errorText}",
-     "Bitrix24 API error: 401 - token refresh failed",
-     "No valid access token available",
-     "bitrix24_5xx_${r.status}"
-    ],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": true
-   },
-   {
     "name": "broadcast-sale-notification",
     "file": "supabase/functions/broadcast-sale-notification/index.ts",
     "methods": [
@@ -114760,7 +114672,6 @@
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
      "_internal_secrets",
-     "bitrix24_sync_logs",
      "notifications",
      "user_roles"
     ],
@@ -119252,20 +119163,6 @@
     "file": "src/routes/AppRoutes.tsx"
    },
    {
-    "path": "/bitrix24",
-    "component": "Navigate",
-    "guard": "",
-    "roles": [],
-    "file": "src/routes/AppRoutes.tsx"
-   },
-   {
-    "path": "/bitrix24/*",
-    "component": "Navigate",
-    "guard": "",
-    "roles": [],
-    "file": "src/routes/AppRoutes.tsx"
-   },
-   {
     "path": "/busca",
     "component": "SemanticSearch",
     "guard": "",
@@ -120468,7 +120365,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1549,
+  "components_count": 1546,
   "hooks": [
    {
     "name": "useContacts",
@@ -123671,10 +123568,6 @@
     "file": "src/hooks/useBenchmarkData.ts"
    },
    {
-    "name": "useBitrix24",
-    "file": "src/hooks/useBitrix24.ts"
-   },
-   {
     "name": "useBulkTransitionSales",
     "file": "src/hooks/useBulkTransitionSales.ts"
    },
@@ -125484,8 +125377,8 @@
   },
   {
    "module": "src/components",
-   "files": 1549,
-   "lines": 234340,
+   "files": 1546,
+   "lines": 233832,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125729,10 +125622,10 @@
     "src/components/admin/commercial/CommercialDiffViewer.tsx",
     "src/components/admin/connections/AutoTestIntervalCard.tsx",
     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
-    "src/components/admin/connections/Bitrix24Tab.test.tsx",
-    "src/components/admin/connections/Bitrix24Tab.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx"
+    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
+    "src/components/admin/connections/CredentialsSourceContext.ts",
+    "src/components/admin/connections/CredentialsSourceFilter.tsx"
    ]
   },
   {
@@ -125829,8 +125722,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 758,
-   "lines": 90491,
+   "files": 757,
+   "lines": 90271,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -125857,7 +125750,6 @@
     "battle_participants",
     "bi_abc_janelas",
     "bi_abc_vendas",
-    "bitrix24_sync_logs",
     "blocked_ips",
     "buying_committee",
     "buying_committee_members",
@@ -126194,7 +126086,6 @@
     "useBackNavigation.ts: isHomePath, resolveBackFallback, hasOpenDialog, useBackNavigation",
     "useBehavioralAnalysis.ts: BehavioralAnalysis, useBehavioralAnalysis",
     "useBenchmarkData.ts: BenchmarkPeriod, BenchmarkResult, useBenchmarkData",
-    "useBitrix24.ts: useBitrix24",
     "useBulkTransitionSales.ts: BulkTransitionResult, useBulkTransitionSales, useBulkSelection",
     "useCelebration.ts: useCelebration",
     "useCelebrationEffects.ts: useCelebrationEffects",
@@ -126224,7 +126115,8 @@
     "useDealTimeline.ts: TimelineEventType, DealTimelineEvent, useDealTimeline",
     "useDebouncedValue.ts: useDebouncedValue",
     "useDemandForecast.ts: useDemandForecast",
-    "useDigitalSignatures.ts: DigitalSignature, DIGITAL_SIGNATURE_INTEGRATION_MESSAGE, useDigitalSignatures"
+    "useDigitalSignatures.ts: DigitalSignature, DIGITAL_SIGNATURE_INTEGRATION_MESSAGE, useDigitalSignatures",
+    "useElevenLabsVoice.ts: VOICE_OPTIONS, VoiceId, useElevenLabsVoice"
    ],
    "docs": [
     "quoteErrorMessages.ts: Mensagens e códigos de erro do fluxo quote → sale. Extraído de `useQuotes.ts` para que os specs E2E (que rodam sob Node/Playwright, sem `import.meta.env`) possam importar as mensagens sem puxar toda a chain do cliente Supabase, que quebra fora do ambiente Vite.",
@@ -126282,7 +126174,6 @@
     "src/hooks/useBackNavigation.ts",
     "src/hooks/useBehavioralAnalysis.ts",
     "src/hooks/useBenchmarkData.ts",
-    "src/hooks/useBitrix24.ts",
     "src/hooks/useBulkTransitionSales.ts",
     "src/hooks/useCadences.ts",
     "src/hooks/useCelebration.ts",
@@ -126347,7 +126238,8 @@
     "src/hooks/useLeadAssignment.test.ts",
     "src/hooks/useLeadAssignment.ts",
     "src/hooks/useLeadEnrichment.ts",
-    "src/hooks/useLeadRouting.test.tsx"
+    "src/hooks/useLeadRouting.test.tsx",
+    "src/hooks/useLeadRouting.ts"
    ]
   },
   {
@@ -126561,8 +126453,8 @@
   },
   {
    "module": "src/pages",
-   "files": 244,
-   "lines": 57475,
+   "files": 243,
+   "lines": 57121,
    "tables": [
     "achievements",
     "activities",
@@ -126632,7 +126524,7 @@
     "BISDR.tsx: BISDR",
     "BIVendedor.tsx: BIVendedor",
     "BadgesGalleryPage.tsx: BadgesGalleryPage",
-    "Bitrix24.tsx: Bitrix24"
+    "BulkComposer.tsx: BulkComposerPage"
    ],
    "docs": [
     "Analytics.tsx: Analytics page - MainLayout is applied at route level",
@@ -126725,7 +126617,6 @@
     "src/pages/BIVendedor.test.tsx",
     "src/pages/BIVendedor.tsx",
     "src/pages/BadgesGalleryPage.tsx",
-    "src/pages/Bitrix24.tsx",
     "src/pages/BulkComposer.tsx",
     "src/pages/BusinessIntelligencePage.tsx",
     "src/pages/Cadencias.test.tsx",
@@ -126756,13 +126647,14 @@
     "src/pages/CustomerSuccessHub.tsx",
     "src/pages/DashboardCustom.tsx",
     "src/pages/DealIntelligence.tsx",
-    "src/pages/DealVelocityPage.test.tsx"
+    "src/pages/DealVelocityPage.test.tsx",
+    "src/pages/DealVelocityPage.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2167,
+   "lines": 2158,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -127000,8 +126892,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 455,
-   "lines": 85790,
+   "files": 448,
+   "lines": 83759,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -127016,11 +126908,9 @@
     "ai_agent_runs",
     "ai_narrative_cache",
     "app_config",
-    "audit_logs",
     "auto_task_queue_settings",
     "automation_runs",
     "automation_workflows",
-    "bitrix24_sync_logs",
     "cadence_enrollment_rules",
     "cadence_steps",
     "cadence_tasks",
@@ -127092,7 +126982,6 @@
     "forecast_narrative_dead_letters",
     "forecast_snapshots",
     "geocode_cache",
-    "icp_data",
     "inbound_reply_events",
     "integration_connections",
     "integration_health_checks",
@@ -127635,7 +127524,6 @@
      "supabase/functions/activity-goal-alerts/index.ts",
      "supabase/functions/analyze-pipeline-coverage/index.ts",
      "supabase/functions/analyze-win-loss/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/broadcast-sale-notification/index.ts",
      "supabase/functions/calibrate-win-probability/index.ts",
      "supabase/functions/campaign-health-alert/index.ts",
@@ -128015,9 +127903,6 @@
      "src/hooks/admin/useAuditLogs.ts",
      "src/pages/admin/AdminComercial.tsx",
      "tests/e2e/quote-to-sale-audit-log.spec.ts"
-    ],
-    "insert": [
-     "supabase/functions/bitrix24-oauth/index.ts"
     ]
    },
    "auto_task_queue_settings": {
@@ -128090,16 +127975,6 @@
    "bi_abc_vendas": {
     "select": [
      "src/hooks/bi/useABCAnalysis.ts"
-    ]
-   },
-   "bitrix24_sync_logs": {
-    "select": [
-     "src/hooks/admin/useAdminStats.ts",
-     "src/hooks/useBitrix24.ts",
-     "supabase/functions/cron-failure-alerter/index.ts"
-    ],
-    "insert": [
-     "supabase/functions/bitrix24-sync/index.ts"
     ]
    },
    "blocked_ips": {
@@ -128661,7 +128536,6 @@
      "src/services/clientService.ts",
      "src/utils/reportDownload.ts",
      "supabase/functions/ai-email-composer/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/email-composer-bulk/index.ts",
      "supabase/functions/inbound-email-webhook/index.ts",
@@ -128677,12 +128551,10 @@
     ],
     "update": [
      "src/components/map/ClientsMap.tsx",
-     "src/services/clientService.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
+     "src/services/clientService.ts"
     ],
     "insert": [
      "src/services/clientService.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/publish-client-to-singu/index.ts"
     ]
    },
@@ -129773,19 +129645,13 @@
      "src/components/icp/ICPPerformanceChart.tsx",
      "src/hooks/crm/useClientPortfolio.ts",
      "src/hooks/useICPData.ts",
-     "src/hooks/useLeadScoring.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
+     "src/hooks/useLeadScoring.ts"
     ],
     "update": [
-     "src/hooks/useICPData.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
+     "src/hooks/useICPData.ts"
     ],
     "insert": [
-     "src/hooks/useICPData.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "upsert": [
-     "supabase/functions/bitrix24-sync/index.ts"
+     "src/hooks/useICPData.ts"
     ]
    },
    "icp_parameters": {
@@ -130463,19 +130329,13 @@
    "portfolio_settings": {
     "select": [
      "src/hooks/usePortfolioSettings.ts",
-     "supabase/functions/auto-reassign-inactive/index.ts",
-     "supabase/functions/bitrix24-oauth/index.ts",
-     "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
+     "supabase/functions/auto-reassign-inactive/index.ts"
     ],
     "update": [
      "src/hooks/usePortfolioSettings.ts"
     ],
     "insert": [
      "src/hooks/usePortfolioSettings.ts"
-    ],
-    "upsert": [
-     "supabase/functions/bitrix24-oauth/persistencia-tokens.ts"
     ]
    },
    "price_alerts": {
@@ -131278,7 +131138,6 @@
      "supabase/functions/auto-enroll-cadence/index.ts",
      "supabase/functions/auto-reassign-inactive/index.ts",
      "supabase/functions/automation-suggestions/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/broadcast-sale-notification/index.ts",
      "supabase/functions/calculate-committee-coverage/index.ts",
      "supabase/functions/calculate-deal-health/index.ts",
@@ -131348,8 +131207,7 @@
     ],
     "insert": [
      "scripts/seed-august-sales.ts",
-     "src/services/salesService.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
+     "src/services/salesService.ts"
     ],
     "update": [
      "scripts/seed-fake-data.ts",
@@ -131360,7 +131218,6 @@
      "src/hooks/useWhatsApp.ts",
      "src/pages/FollowUpInteligente.tsx",
      "src/services/salesService.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/execute-workflow/index.ts",
      "supabase/functions/workflow-executor/contrato_test.ts",
      "supabase/functions/workflow-executor/index.ts"
@@ -131368,9 +131225,6 @@
     "ref": [
      "src/test/bi-ignora-venda-excluida.test.ts",
      "supabase/functions/workflow-executor/contrato_test.ts"
-    ],
-    "upsert": [
-     "supabase/functions/bitrix24-sync/index.ts"
     ]
    },
    "sales_battles": {
@@ -133014,11 +132868,6 @@
     "receita",
     "rotulo"
    ],
-   "bitrix24_sync_logs": [
-    "created_at",
-    "started_at",
-    "status"
-   ],
    "blocked_ips": [
     "expires_at",
     "id",
@@ -133924,10 +133773,8 @@
     "query_key"
    ],
    "icp_data": [
-    "bitrix_id",
     "capital_social",
     "client_id",
-    "grupo_nicho",
     "id",
     "is_icp_match",
     "num_colaboradores",
@@ -134670,7 +134517,6 @@
     "created_at",
     "deal_name",
     "deleted_at",
-    "external_deal_id",
     "forecast_category",
     "id",
     "is_first_sale",
@@ -135476,21 +135322,6 @@
    "AUDIT_VERSION": [
     "docs/graphify/revisao-20260911/reproduzir.mjs"
    ],
-   "BITRIX24_CLIENT_ID": [
-    "supabase/functions/bitrix24-oauth/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_CLIENT_SECRET": [
-    "supabase/functions/bitrix24-oauth/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_DOMAIN": [
-    "supabase/functions/bitrix24-oauth/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_STATE_SECRET": [
-    "supabase/functions/bitrix24-oauth/index.ts"
-   ],
    "BULK_EMAIL_FROM": [
     "supabase/functions/email-bulk-retry/index.ts",
     "supabase/functions/email-bulk-send/index.ts",
@@ -135556,7 +135387,6 @@
     "src/hooks/gamification/useDailyStreakAchievements.ts",
     "src/hooks/sales/useSalesData.ts",
     "src/hooks/sales/useSalespersonPreferences.ts",
-    "src/hooks/useBitrix24.ts",
     "src/hooks/useCircuitBreakerHistory.ts",
     "src/hooks/useDealChatHistory.ts",
     "src/hooks/useElevenLabsVoice.ts",
@@ -136004,8 +135834,6 @@
     "supabase/functions/analyze-stage-conversion/index.ts",
     "supabase/functions/analyze-win-loss/index.ts",
     "supabase/functions/auto-reassign-inactive/index.ts",
-    "supabase/functions/bitrix24-oauth/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-committee-coverage/index.ts",
     "supabase/functions/calculate-deal-health/index.ts",
     "supabase/functions/campaign-health-alert/index.ts",
@@ -136110,8 +135938,6 @@
     "supabase/functions/analyze-stage-conversion/index.ts",
     "supabase/functions/analyze-win-loss/index.ts",
     "supabase/functions/auto-reassign-inactive/index.ts",
-    "supabase/functions/bitrix24-oauth/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-committee-coverage/index.ts",
     "supabase/functions/calculate-deal-health/index.ts",
     "supabase/functions/campaign-health-alert/index.ts",
@@ -136989,8 +136815,6 @@
     "supabase/functions/analyze-win-loss/index.ts",
     "supabase/functions/auto-enroll-cadence/index.ts",
     "supabase/functions/automation-suggestions/index.ts",
-    "supabase/functions/bitrix24-oauth/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calibrate-win-probability/index.ts",
     "supabase/functions/campaign-health-alert/index.ts",
     "supabase/functions/challenge-expiration-alerts/index.ts",
@@ -137176,9 +137000,6 @@
    "register_voice_recording_consent": [
     "src/hooks/dialer/useVoiceConsent.ts"
    ],
-   "release_edge_job_lock": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
    "restore_deleted_record": [
     "src/hooks/admin/useDeletedRecords.ts"
    ],
@@ -137247,11 +137068,7 @@
     "src/components/closer/CloserHandoffs.tsx",
     "src/components/pipeline/QuickActionsMenu.tsx",
     "src/hooks/useMultiplePipelines.ts",
-    "src/hooks/usePipeline.ts",
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "try_edge_job_lock": [
-    "supabase/functions/bitrix24-sync/index.ts"
+    "src/hooks/usePipeline.ts"
    ],
    "unlock_race_item": [
     "src/hooks/race/useRaceUnlocks.ts"
@@ -137368,12 +137185,6 @@
    ],
    "behavioral-analysis": [
     "src/hooks/useBehavioralAnalysis.ts"
-   ],
-   "bitrix24-oauth": [
-    "src/hooks/useBitrix24.ts"
-   ],
-   "bitrix24-sync": [
-    "src/hooks/useBitrix24.ts"
    ],
    "calculate-committee-coverage": [
     "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
@@ -138379,6 +138190,7 @@
   "tables_only_in_schema": [
    "approval_decisions",
    "audit_log",
+   "bitrix24_sync_logs",
    "buying_signals",
    "call_tracking",
    "comercial_alcada_desconto_historico",
@@ -138495,10 +138307,6 @@
    {
     "table": "sequence_enrollments",
     "column": "salesperson_id"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "started_at"
    },
    {
     "table": "coaching_actions",
@@ -140761,11 +140569,6 @@
     "values": "'talk', 'questions', 'objections', 'sentiment', 'moments'"
    },
    {
-    "file": "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-    "name": "CHAVES_TOKEN_BITRIX24",
-    "values": "\"bitrix24_access_token\", \"bitrix24_refresh_token\", \"bitrix24_token_expires\","
-   },
-   {
     "file": "supabase/functions/check-v4-callback-alerts/alerts.ts",
     "name": "AlertKind",
     "values": "high_failure_rate | exhausted_spike | pending_backlog"
@@ -142321,18 +142124,6 @@
    {
     "file": "src/hooks/useBehavioralAnalysis.ts",
     "msg": "Limite de análises atingido. Tente novamente em instantes."
-   },
-   {
-    "file": "src/hooks/useBitrix24.ts",
-    "msg": "Erro ao atualizar token"
-   },
-   {
-    "file": "src/hooks/useBitrix24.ts",
-    "msg": "Erro ao iniciar autorização"
-   },
-   {
-    "file": "src/hooks/useBitrix24.ts",
-    "msg": "Erro na sincronização"
    },
    {
     "file": "src/hooks/useBulkTransitionSales.ts",
@@ -144713,54 +144504,6 @@
    {
     "file": "supabase/functions/behavioral-analysis/index.ts",
     "msg": "OPENROUTER_API_KEY not configured"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "BITRIX24_STATE_SECRET not configured"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "Bitrix24 credentials not configured"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "Failed to get access token: ${errorText}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "Failed to refresh token: ${errorText}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "No refresh token available"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "bitrix24_5xx_${r.status}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "role_check_failed:${error.message}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "msg": "role_check_failed:${roleError.message}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Bitrix24 API error: ${response.status} - ${errorText}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Bitrix24 API error: 401 - token refresh failed"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "No valid access token available"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "bitrix24_5xx_${r.status}"
    },
    {
     "file": "supabase/functions/broadcast-sale-notification/index.ts",
@@ -148473,42 +148216,6 @@
    {
     "file": "supabase/functions/behavioral-analysis/index.ts",
     "text": "Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "text": "Refresh token — apenas chamadas internas (service_role) ou admin/manager."
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-    "text": "callback não pode anunciar \"autorizado\" e o `?action=refresh` não pode"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-    "text": "* Cliente mínimo exigido para gravar: facilita o teste sem service_role. */"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "Margem de segurança: o access token do Bitrix24 expira em ~1h; renovamos"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "Os métodos *.list do Bitrix24 retornam no máximo 50 itens por chamada e"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "Paginação completa com ORDER estável: `.limit(1000)` solto lia só a"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "os dois, o marcador expira e o próximo run reclama."
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "ux_icp_data_bitrix_id. O lease expira por TTL — um run morto não"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "não pode apagar o lock do run que o herdou."
    },
    {
     "file": "supabase/functions/calculate-committee-coverage/index.ts",
@@ -172649,36 +172356,6 @@
     "value": "20"
    },
    {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "name": "OAUTH_STATE_TTL_MS",
-    "value": "10"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "BITRIX_FIELD_RAMO_ATIVIDADE",
-    "value": "'UF_CRM_1590780873288'"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "BITRIX_FIELD_NICHO_SEGMENTO",
-    "value": "'UF_CRM_1631795570468'"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "SYNC_LOCK_TTL_SECONDS",
-    "value": "15"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "PENDING_CLAIM_STALE_MS",
-    "value": "60"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "BITRIX_LIST_MAX_PAGES",
-    "value": "40"
-   },
-   {
     "file": "supabase/functions/check-v4-callback-alerts/index.ts",
     "name": "MAX_ATTEMPTS",
     "value": "5"
@@ -172687,11 +172364,6 @@
     "file": "supabase/functions/credit-dispatch/index.ts",
     "name": "BATCH_SIZE",
     "value": "25"
-   },
-   {
-    "file": "supabase/functions/cron-failure-alerter/index.ts",
-    "name": "BITRIX24_FAILURE_THRESHOLD",
-    "value": "3"
    },
    {
     "file": "supabase/functions/csp-report/index.ts",
@@ -173461,18 +173133,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/admin/AdminSystemStatus.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/admin/AdminSystemStatus.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/admin/BackendAutomationMonitor.tsx",
     "field": "status",
     "value": "success",
@@ -174113,30 +173773,6 @@
     "field": "status",
     "value": "overdue",
     "kind": "escreve"
-   },
-   {
-    "file": "src/components/bitrix/BitrixSyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/bitrix/BitrixSyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/bitrix/BitrixSyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/bitrix/BitrixSyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
    },
    {
     "file": "src/components/cadences/ABTestDialog.tsx",
@@ -182935,24 +182571,6 @@
     "kind": "escreve"
    },
    {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "field": "status",
-    "value": "skipped",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
     "file": "supabase/functions/broadcast-sale-notification/index.ts",
     "field": "status",
     "value": "success",
@@ -183137,18 +182755,6 @@
     "field": "type",
     "value": "system",
     "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/cron-failure-alerter/index.ts",
-    "field": "type",
-    "value": "system",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/cron-failure-alerter/index.ts",
-    "field": "status",
-    "value": "error",
-    "kind": "compara"
    },
    {
     "file": "supabase/functions/cron-failure-alerter/index.ts",
@@ -189231,12 +188837,6 @@
     "body": "skill: string; score: number; gaps90: number; current_level: string;"
    },
    {
-    "file": "supabase/functions/bitrix24-sync/validacao-token.ts",
-    "name": "validarTokenRenovado",
-    "params": "estado: EstadoTokenRenovado,",
-    "body": "const agoraMs = estado.agoraMs ?? Date.now(); if (!estado.accessToken) { return { usavel: false, motivo: \"sem_access_token_no_banco\" }; } const expiraEm = estado.expiresAt ? new Date(estado.expiresAt).getTime() : NaN; if (!Number.isFinite(expiraEm)) { return { usavel: false, motivo: \"expiracao_ausente_ou_invalida\" }; } if (expiraEm - agoraMs <= 0) { return { usavel: false, motivo: \"token_persistido_ja_expirado\" }; } if ( estado.tokenAnterior != null && estado.accessToken === estado.tokenAnterior …"
-   },
-   {
     "file": "supabase/functions/calculate-deal-health/index.ts",
     "name": "aiScore",
     "params": "ctx: DealContext",
@@ -189759,10 +189359,6 @@
    {
     "file": "src/hooks/useBenchmarkData.ts",
     "line": "previousStart = startOfYear(subYears(now, 1));"
-   },
-   {
-    "file": "src/hooks/useBitrix24.ts",
-    "line": "setTimeout(() => clearInterval(pollInterval), 120000);"
    },
    {
     "file": "src/hooks/useCelebrationEffects.ts",
@@ -190535,26 +190131,6 @@
    {
     "file": "supabase/functions/auto-enroll-cadence/index.ts",
     "line": ".gte(\"updated_at\", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/index.ts",
-    "line": "const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts",
-    "line": "expires_in: 3600,"
-   },
-   {
-    "file": "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts",
-    "line": "{ access_[REDACTED], refresh_[REDACTED], expires_in: 3600 },"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "line": "const PENDING_CLAIM_STALE_MS = 60 * 60 * 1000;"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "line": "const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;"
    },
    {
     "file": "supabase/functions/check-lead-sla/index.ts",
@@ -194059,26 +193635,6 @@
    {
     "file": "src/components/admin/filasTravadas.test.ts",
     "name": "fala a lingua do dono, nao o status do banco"
-   },
-   {
-    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-    "name": "Bitrix24Tab — ações que só existiam na página órfã"
-   },
-   {
-    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-    "name": "o botão "
-   },
-   {
-    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-    "name": "não oferece sincronização sem conexão"
-   },
-   {
-    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-    "name": "mostra o histórico de sincronizações, não só a contagem"
-   },
-   {
-    "file": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-    "name": "expõe o mapeamento de estágios do Bitrix para o pipeline"
    },
    {
     "file": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
@@ -211642,10 +211198,6 @@
    },
    {
     "file": "src/hooks/useBehavioralAnalysis.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "src/hooks/useBitrix24.ts",
     "call": "invoke("
    },
    {
@@ -237312,10 +236864,6 @@
     "limit": "1"
    },
    {
-    "file": "src/hooks/useBitrix24.ts",
-    "limit": "20"
-   },
-   {
     "file": "src/hooks/useCloserMetrics.ts",
     "limit": "10"
    },
@@ -237458,10 +237006,6 @@
    {
     "file": "src/hooks/useWorkflows.ts",
     "limit": "20"
-   },
-   {
-    "file": "src/hooks/admin/useAdminStats.ts",
-    "limit": "1"
    },
    {
     "file": "src/hooks/admin/useAdminStats.ts",
@@ -238053,14 +237597,6 @@
    },
    {
     "file": "supabase/functions/automation-suggestions/index.ts",
-    "limit": "50"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "limit": "1000"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
     "limit": "50"
    },
    {
@@ -241261,13 +240797,11 @@
       "compara:src/components/admin/AdminSystemStatus.tsx"
      ],
      "success": [
-      "compara:src/components/admin/AdminSystemStatus.tsx",
       "compara:src/components/admin/BackendAutomationMonitor.tsx",
       "compara:src/components/admin/QuoteSyncLogsPanel.tsx",
       "compara:src/components/admin/connections/ConnectionsOverviewTable.tsx",
       "compara:src/components/admin/connections/IntegrationHealthCard.tsx",
       "compara:src/components/admin/connections/IntegrationHealthHistorySheet.tsx",
-      "compara:src/components/bitrix/BitrixSyncHistory.tsx",
       "compara:src/components/dashboard/IntegrationStatusPanel.tsx",
       "compara:src/components/reporting/ReportSchedulesPanel.tsx",
       "compara:src/components/reporting/ScheduledReportRunsDrawer.tsx",
@@ -241285,7 +240819,6 @@
       "escreve:src/hooks/useWorkflows.ts",
       "escreve:src/pages/FollowUpInteligente.tsx",
       "escreve:supabase/functions/ai-agent-orchestrator/index.ts",
-      "escreve:supabase/functions/bitrix24-sync/index.ts",
       "escreve:supabase/functions/broadcast-sale-notification/index.ts",
       "escreve:supabase/functions/execute-workflow/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
@@ -241299,12 +240832,10 @@
       "compara:src/components/dashboard/IntegrationStatusPanel.tsx",
       "compara:src/hooks/useQueryPerformance.ts",
       "compara:src/hooks/useWorkflows.ts",
-      "compara:supabase/functions/cron-failure-alerter/index.ts",
       "compara:supabase/functions/external-db-bridge/index.ts",
       "compara:supabase/functions/workflow-executor/index.ts",
       "escreve:src/components/admin/BackendAutomationMonitor.tsx",
       "escreve:src/components/dashboard/DevKpiDebugPanel.tsx",
-      "escreve:supabase/functions/bitrix24-sync/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/workflow-executor/index.ts",
       "escreve:supabase/functions/workflow-executor/passos.ts"
@@ -241669,7 +241200,6 @@
       "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
       "compara:src/pages/WorkflowsPage.tsx",
       "escreve:src/hooks/cadences/useCadenceTaskMutations.ts",
-      "escreve:supabase/functions/bitrix24-sync/index.ts",
       "escreve:supabase/functions/execute-workflow/contracts_test.ts",
       "escreve:supabase/functions/execute-workflow/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
@@ -249247,9 +248777,6 @@
    "supabase/functions/auto-reassign-inactive/contract_test.ts",
    "supabase/functions/auto-reassign-inactive/index.ts",
    "supabase/functions/behavioral-analysis/index.ts",
-   "supabase/functions/bitrix24-oauth/index.ts",
-   "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-   "supabase/functions/bitrix24-sync/index.ts",
    "supabase/functions/broadcast-sale-notification/index.ts",
    "supabase/functions/calculate-committee-coverage/index.ts",
    "supabase/functions/calculate-deal-health/index.ts",
@@ -250080,7 +249607,6 @@
    "report-embed-public",
    "email-unsubscribe",
    "inbound-email-webhook",
-   "bitrix24-oauth",
    "whatsapp-inbound-webhook",
    "receive-pode-fechar",
    "multichannel-status-webhook",
@@ -250091,7 +249617,6 @@
    "ranking-api",
    "webhook-outbox-drain",
    "access-denied-alerts",
-   "bitrix24-sync",
    "broadcast-sale-notification",
    "email-engagement-scorer",
    "engagement-score-recompute",
@@ -280102,11 +279627,6 @@
    },
    {
     "kind": "coluna",
-    "msg": "coluna `started_at` usada no código não existe no schema de `bitrix24_sync_logs`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
     "msg": "coluna `sale_id` usada no código não existe no schema de `coaching_actions`",
     "where": []
    },
@@ -284876,7 +284396,7 @@
   },
   "src/components/admin/AdminSystemStatus.tsx": {
    "path": "src/components/admin/AdminSystemStatus.tsx",
-   "lines": 250,
+   "lines": 218,
    "exports": [
     "function AdminSystemStatus"
    ],
@@ -284908,16 +284428,6 @@
     {
      "field": "status",
      "value": "inativo",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
      "kind": "compara"
     }
    ]
@@ -285463,25 +284973,6 @@
     "1"
    ]
   },
-  "src/components/admin/connections/Bitrix24Tab.test.tsx": {
-   "path": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-   "lines": 88,
-   "is_test": true,
-   "tests": [
-    "Bitrix24Tab — ações que só existiam na página órfã",
-    "o botão ",
-    "não oferece sincronização sem conexão",
-    "mostra o histórico de sincronizações, não só a contagem",
-    "expõe o mapeamento de estágios do Bitrix para o pipeline"
-   ]
-  },
-  "src/components/admin/connections/Bitrix24Tab.tsx": {
-   "path": "src/components/admin/connections/Bitrix24Tab.tsx",
-   "lines": 206,
-   "exports": [
-    "function Bitrix24Tab"
-   ]
-  },
   "src/components/admin/connections/ConnectionsOverviewTable.test.tsx": {
    "path": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
    "lines": 77,
@@ -285707,7 +285198,7 @@
   },
   "src/components/admin/connections/GlobalRefreshFromDbButton.tsx": {
    "path": "src/components/admin/connections/GlobalRefreshFromDbButton.tsx",
-   "lines": 44,
+   "lines": 43,
    "exports": [
     "function GlobalRefreshFromDbButton"
    ]
@@ -288644,35 +288135,6 @@
    "lines": 51,
    "exports": [
     "default SourceBarChart"
-   ]
-  },
-  "src/components/bitrix/BitrixSyncHistory.tsx": {
-   "path": "src/components/bitrix/BitrixSyncHistory.tsx",
-   "lines": 180,
-   "exports": [
-    "const BitrixSyncHistory"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    }
    ]
   },
   "src/components/cadences/ABTestDialog.tsx": {
@@ -297081,7 +296543,7 @@
   },
   "src/components/navigation/Breadcrumbs.tsx": {
    "path": "src/components/navigation/Breadcrumbs.tsx",
-   "lines": 382,
+   "lines": 381,
    "exports": [
     "const Breadcrumbs"
    ],
@@ -307816,43 +307278,6 @@
     "previousStart = startOfYear(subYears(now, 1));"
    ]
   },
-  "src/hooks/useBitrix24.ts": {
-   "path": "src/hooks/useBitrix24.ts",
-   "lines": 213,
-   "exports": [
-    "function useBitrix24"
-   ],
-   "tables": [
-    {
-     "table": "bitrix24_sync_logs",
-     "op": "select"
-    }
-   ],
-   "invokes": [
-    "bitrix24-oauth",
-    "bitrix24-sync"
-   ],
-   "env": [
-    "DEV"
-   ],
-   "errors": [
-    "Erro ao atualizar token",
-    "Erro ao iniciar autorização",
-    "Erro na sincronização"
-   ],
-   "hooks": [
-    "useBitrix24"
-   ],
-   "temporal": [
-    "setTimeout(() => clearInterval(pollInterval), 120000);"
-   ],
-   "side_effects": [
-    "invoke("
-   ],
-   "pagination": [
-    "20"
-   ]
-  },
   "src/hooks/useBulkTransitionSales.ts": {
    "path": "src/hooks/useBulkTransitionSales.ts",
    "lines": 148,
@@ -315601,7 +315026,7 @@
   },
   "src/hooks/admin/useAdminStats.ts": {
    "path": "src/hooks/admin/useAdminStats.ts",
-   "lines": 118,
+   "lines": 111,
    "exports": [
     "function useAdminStats"
    ],
@@ -315651,10 +315076,6 @@
      "op": "select"
     },
     {
-     "table": "bitrix24_sync_logs",
-     "op": "select"
-    },
-    {
      "table": "circuit_breaker_events",
      "op": "select"
     }
@@ -315682,10 +315103,6 @@
     "commercial_approval_requests": [
      "status"
     ],
-    "bitrix24_sync_logs": [
-     "created_at",
-     "status"
-    ],
     "circuit_breaker_events": [
      "circuit_name",
      "created_at",
@@ -315711,7 +315128,6 @@
     "const sevenDaysAgo = startOfDay(subDays(new Date(), 7)).toISOString();"
    ],
    "pagination": [
-    "1",
     "10",
     "5"
    ]
@@ -339621,13 +339037,6 @@
     "function BadgesGalleryPage"
    ]
   },
-  "src/pages/Bitrix24.tsx": {
-   "path": "src/pages/Bitrix24.tsx",
-   "lines": 349,
-   "exports": [
-    "function Bitrix24"
-   ]
-  },
   "src/pages/BulkComposer.tsx": {
    "path": "src/pages/BulkComposer.tsx",
    "lines": 135,
@@ -342601,7 +342010,7 @@
   },
   "src/pages/admin/AdminConexoesPage.tsx": {
    "path": "src/pages/admin/AdminConexoesPage.tsx",
-   "lines": 140,
+   "lines": 135,
    "exports": [
     "function AdminConexoesPage"
    ],
@@ -343036,7 +342445,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1316,
+   "lines": 1308,
    "exports": [
     "function AppRoutes"
    ],
@@ -343942,18 +343351,6 @@
      "roles": []
     },
     {
-     "path": "/bitrix24",
-     "component": "Navigate",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/bitrix24/*",
-     "component": "Navigate",
-     "guard": "",
-     "roles": []
-    },
-    {
      "path": "/assistente",
      "component": "Assistente",
      "guard": "",
@@ -344243,7 +343640,7 @@
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 406,
+   "lines": 405,
    "exports": [
     "const Index",
     "const Auth",
@@ -350222,348 +349619,6 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/bitrix24-oauth/index.ts": {
-   "path": "supabase/functions/bitrix24-oauth/index.ts",
-   "lines": 354,
-   "tables": [
-    {
-     "table": "audit_logs",
-     "op": "insert"
-    },
-    {
-     "table": "portfolio_settings",
-     "op": "select"
-    },
-    {
-     "table": "portfolio_settings",
-     "op": "select"
-    },
-    {
-     "table": "portfolio_settings",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "portfolio_settings": [
-     "setting_key",
-     "setting_value"
-    ]
-   },
-   "rpc": [
-    "is_admin_or_manager"
-   ],
-   "env": [
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "BITRIX24_STATE_SECRET",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "errors": [
-    "BITRIX24_STATE_SECRET not configured",
-    "Bitrix24 credentials not configured",
-    "Failed to get access token: ${errorText}",
-    "Failed to refresh token: ${errorText}",
-    "No refresh token available",
-    "bitrix24_5xx_${r.status}",
-    "role_check_failed:${error.message}",
-    "role_check_failed:${roleError.message}"
-   ],
-   "params": [
-    {
-     "name": "OAUTH_STATE_TTL_MS",
-     "value": "10"
-    }
-   ],
-   "rule_comments": [
-    "Refresh token — apenas chamadas internas (service_role) ou admin/manager."
-   ],
-   "temporal": [
-    "const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;"
-   ],
-   "uses_service_role": true
-  },
-  "supabase/functions/bitrix24-oauth/persistencia-tokens.ts": {
-   "path": "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-   "lines": 90,
-   "exports": [
-    "interface TokensBitrix24",
-    "interface GravadorPortfolioSettings",
-    "const CHAVES_TOKEN_BITRIX24",
-    "function persistirTokensBitrix24"
-   ],
-   "tables": [
-    {
-     "table": "portfolio_settings",
-     "op": "select,upsert"
-    }
-   ],
-   "table_cols": {
-    "portfolio_settings": [
-     "setting_key"
-    ]
-   },
-   "enums": [
-    {
-     "name": "CHAVES_TOKEN_BITRIX24",
-     "values": "\"bitrix24_access_token\", \"bitrix24_refresh_token\", \"bitrix24_token_expires\","
-    }
-   ],
-   "rule_comments": [
-    "callback não pode anunciar \"autorizado\" e o `?action=refresh` não pode",
-    "* Cliente mínimo exigido para gravar: facilita o teste sem service_role. */"
-   ],
-   "doc": "T16 — Persistência do par de tokens do Bitrix24. Separado do index.ts para ser testável sem subir o `Deno.serve`. Por que validar antes de gravar: `portfolio_settings.setting_value` é NOT NULL (supabase/schema.sql:3575). Se o Bitrix24 responder 200 sem `refresh_token` ou sem `expires_in`, o lote de …",
-   "uses_service_role": true
-  },
-  "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts": {
-   "path": "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts",
-   "lines": 128,
-   "temporal": [
-    "expires_in: 3600,",
-    "{ access_[REDACTED], refresh_[REDACTED], expires_in: 3600 },"
-   ]
-  },
-  "supabase/functions/bitrix24-sync/config_guard_test.ts": {
-   "path": "supabase/functions/bitrix24-sync/config_guard_test.ts",
-   "lines": 35
-  },
-  "supabase/functions/bitrix24-sync/index.ts": {
-   "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1272,
-   "tables": [
-    {
-     "table": "bitrix24_sync_logs",
-     "op": "insert"
-    },
-    {
-     "table": "portfolio_settings",
-     "op": "select"
-    },
-    {
-     "table": "icp_data",
-     "op": "select"
-    },
-    {
-     "table": "clients",
-     "op": "update"
-    },
-    {
-     "table": "icp_data",
-     "op": "upsert"
-    },
-    {
-     "table": "clients",
-     "op": "insert,select"
-    },
-    {
-     "table": "icp_data",
-     "op": "upsert"
-    },
-    {
-     "table": "icp_data",
-     "op": "select"
-    },
-    {
-     "table": "sales",
-     "op": "select"
-    },
-    {
-     "table": "sales",
-     "op": "select"
-    },
-    {
-     "table": "sales",
-     "op": "update"
-    },
-    {
-     "table": "sales",
-     "op": "update"
-    },
-    {
-     "table": "sales",
-     "op": "upsert"
-    },
-    {
-     "table": "sales",
-     "op": "insert"
-    },
-    {
-     "table": "clients",
-     "op": "select"
-    },
-    {
-     "table": "icp_data",
-     "op": "select"
-    },
-    {
-     "table": "icp_data",
-     "op": "select,update"
-    },
-    {
-     "table": "icp_data",
-     "op": "insert"
-    },
-    {
-     "table": "icp_data",
-     "op": "update"
-    },
-    {
-     "table": "sales",
-     "op": "select"
-    },
-    {
-     "table": "clients",
-     "op": "select"
-    },
-    {
-     "table": "icp_data",
-     "op": "select"
-    },
-    {
-     "table": "sales",
-     "op": "select,update"
-    },
-    {
-     "table": "sales",
-     "op": "update"
-    },
-    {
-     "table": "_internal_secrets",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "portfolio_settings": [
-     "setting_key",
-     "setting_value"
-    ],
-    "icp_data": [
-     "bitrix_id",
-     "capital_social",
-     "client_id",
-     "grupo_nicho",
-     "num_colaboradores",
-     "ramo_atividade"
-    ],
-    "clients": [
-     "company",
-     "email",
-     "id",
-     "name",
-     "phone"
-    ],
-    "sales": [
-     "amount",
-     "client_name",
-     "external_deal_id",
-     "id",
-     "product_name",
-     "status"
-    ],
-    "_internal_secrets": [
-     "key",
-     "value"
-    ]
-   },
-   "rpc": [
-    "is_admin_or_manager",
-    "release_edge_job_lock",
-    "transition_sale_status",
-    "try_edge_job_lock"
-   ],
-   "env": [
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "errors": [
-    "Bitrix24 API error: ${response.status} - ${errorText}",
-    "Bitrix24 API error: 401 - token refresh failed",
-    "No valid access token available",
-    "bitrix24_5xx_${r.status}"
-   ],
-   "params": [
-    {
-     "name": "BITRIX_FIELD_RAMO_ATIVIDADE",
-     "value": "'UF_CRM_1590780873288'"
-    },
-    {
-     "name": "BITRIX_FIELD_NICHO_SEGMENTO",
-     "value": "'UF_CRM_1631795570468'"
-    },
-    {
-     "name": "SYNC_LOCK_TTL_SECONDS",
-     "value": "15"
-    },
-    {
-     "name": "PENDING_CLAIM_STALE_MS",
-     "value": "60"
-    },
-    {
-     "name": "BITRIX_LIST_MAX_PAGES",
-     "value": "40"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "skipped",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    }
-   ],
-   "rule_comments": [
-    "Margem de segurança: o access token do Bitrix24 expira em ~1h; renovamos",
-    "Os métodos *.list do Bitrix24 retornam no máximo 50 itens por chamada e",
-    "Paginação completa com ORDER estável: `.limit(1000)` solto lia só a",
-    "os dois, o marcador expira e o próximo run reclama.",
-    "ux_icp_data_bitrix_id. O lease expira por TTL — um run morto não",
-    "não pode apagar o lock do run que o herdou."
-   ],
-   "temporal": [
-    "const PENDING_CLAIM_STALE_MS = 60 * 60 * 1000;",
-    "const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;"
-   ],
-   "pagination": [
-    "1000",
-    "50"
-   ],
-   "uses_service_role": true
-  },
-  "supabase/functions/bitrix24-sync/validacao-token.ts": {
-   "path": "supabase/functions/bitrix24-sync/validacao-token.ts",
-   "lines": 49,
-   "exports": [
-    "interface EstadoTokenRenovado",
-    "interface ResultadoValidacaoToken",
-    "function validarTokenRenovado"
-   ],
-   "doc": "T16 — Prova de que o refresh do Bitrix24 realmente renovou o token. `bitrix24-oauth?action=refresh` responder 2xx não basta: se a gravação do novo par falhar, o banco continua com o access_token expirado e o sync o reenviava, batendo 401 outra vez e atribuindo a culpa à API do Bitrix. Esta checagem …",
-   "calc_fns": [
-    {
-     "name": "validarTokenRenovado",
-     "params": "estado: EstadoTokenRenovado,",
-     "body": "const agoraMs = estado.agoraMs ?? Date.now(); if (!estado.accessToken) { return { usavel: false, motivo: \"sem_access_token_no_banco\" }; } const expiraEm = estado.expiresAt ? new Date(estado.expiresAt).getTime() : NaN; if (!Number.isFinite(expiraEm)) { return { usavel: false, motivo: \"expiracao_ausente_ou_invalida\" }; } if (expiraEm - agoraMs <= 0) { return { usavel: false, motivo: \"token_persistido_ja_expirado\" }; } if ( estado.tokenAnterior != null && estado.accessToken === estado.tokenAnterior …"
-    }
-   ]
-  },
-  "supabase/functions/bitrix24-sync/validacao_token_test.ts": {
-   "path": "supabase/functions/bitrix24-sync/validacao_token_test.ts",
-   "lines": 67
-  },
   "supabase/functions/broadcast-sale-notification/index.ts": {
    "path": "supabase/functions/broadcast-sale-notification/index.ts",
    "lines": 265,
@@ -351914,7 +350969,7 @@
   },
   "supabase/functions/cron-failure-alerter/index.ts": {
    "path": "supabase/functions/cron-failure-alerter/index.ts",
-   "lines": 265,
+   "lines": 229,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -351922,14 +350977,6 @@
     },
     {
      "table": "user_roles",
-     "op": "select"
-    },
-    {
-     "table": "notifications",
-     "op": "insert"
-    },
-    {
-     "table": "bitrix24_sync_logs",
      "op": "select"
     },
     {
@@ -351945,10 +350992,6 @@
     "user_roles": [
      "role",
      "user_id"
-    ],
-    "bitrix24_sync_logs": [
-     "started_at",
-     "status"
     ]
    },
    "rpc": [
@@ -351959,27 +351002,11 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "params": [
-    {
-     "name": "BITRIX24_FAILURE_THRESHOLD",
-     "value": "3"
-    }
-   ],
    "status_values": [
     {
      "field": "type",
      "value": "system",
      "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "system",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "compara"
     },
     {
      "field": "role",
@@ -373770,10 +372797,54 @@
   }
  },
  "git": {
-  "sha": "73f6901043733e62950d81ad2c445f66ce8447b9",
+  "sha": "9cadf0ad6b4fd78c07a0dc633cc477f9b4fad97e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9cadf0a",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "chore(bitrix): remove o Bitrix24 do ecossistema (functions, UI, alerta, docs) (#1709)",
+    "files": [
+     "PENDENCIAS.md",
+     "SECURITY.md",
+     "docs/API.md",
+     "docs/ARCHITECTURE.md",
+     "docs/FAQ_TROUBLESHOOTING.md",
+     "docs/FUNCIONALIDADES_SEM_UI.md",
+     "docs/FUNCIONALIDADES_SISTEMA.md",
+     "docs/RUNBOOK.md",
+     "docs/SECURITY_HEADERS.md",
+     "docs/estado/13_INTEGRACOES.md",
+     "docs/runbooks/bitrix24.md",
+     "inventario/estado/rotas.json",
+     "scripts/input-validation-lint-allowlist.txt",
+     "scripts/service-role-baseline.json",
+     "src/components/admin/AdminSystemStatus.tsx",
+     "src/components/admin/connections/Bitrix24Tab.test.tsx",
+     "src/components/admin/connections/Bitrix24Tab.tsx",
+     "src/components/admin/connections/GlobalRefreshFromDbButton.tsx",
+     "src/components/bitrix/BitrixSyncHistory.tsx",
+     "src/components/navigation/Breadcrumbs.tsx",
+     "src/hooks/admin/useAdminStats.ts",
+     "src/hooks/useBitrix24.ts",
+     "src/pages/Bitrix24.tsx",
+     "src/pages/admin/AdminConexoesPage.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "supabase/config.toml",
+     "supabase/functions/README.md",
+     "supabase/functions/bitrix24-oauth/index.ts",
+     "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
+     "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts",
+     "supabase/functions/bitrix24-sync/config_guard_test.ts",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/bitrix24-sync/validacao-token.ts",
+     "supabase/functions/bitrix24-sync/validacao_token_test.ts",
+     "supabase/functions/cron-failure-alerter/index.ts"
+    ]
+   },
    {
     "sha": "73f6901",
     "date": "2026-12-21",
@@ -374079,26 +373150,20 @@
      "src/hooks/admin/usePlatformDiagnostics.test.tsx",
      "src/hooks/admin/usePlatformDiagnostics.ts"
     ]
-   },
-   {
-    "sha": "4a59d37",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(hooks): tela de push para de dizer \"Ativado\" sem inscrição push (#1630)",
-    "files": [
-     "src/hooks/usePushNotifications.test.ts",
-     "src/hooks/usePushNotifications.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    7
+    8
    ],
    [
     "supabase/schema.sql",
     7
+   ],
+   [
+    "docs/FUNCIONALIDADES_SEM_UI.md",
+    2
    ],
    [
     "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
@@ -374113,63 +373178,59 @@
     2
    ],
    [
-    "src/lib/clientImport.test.ts",
+    "PENDENCIAS.md",
     1
    ],
    [
-    "src/lib/clientImport.ts",
+    "SECURITY.md",
     1
    ],
    [
-    "src/pages/ImportExport.tsx",
+    "docs/API.md",
     1
    ],
    [
-    "docs/FUNCIONALIDADES_SEM_UI.md",
+    "docs/ARCHITECTURE.md",
     1
    ],
    [
-    "src/components/gamification/XPHistoryTimeline.tsx",
+    "docs/FAQ_TROUBLESHOOTING.md",
     1
    ],
    [
-    "src/pages/GamifiedProfilePage.test.tsx",
+    "docs/FUNCIONALIDADES_SISTEMA.md",
     1
    ],
    [
-    "src/pages/GamifiedProfilePage.tsx",
+    "docs/RUNBOOK.md",
     1
    ],
    [
-    "scripts/automation.config.json",
+    "docs/SECURITY_HEADERS.md",
     1
    ],
    [
-    "scripts/deno-test-suite.mjs",
+    "docs/estado/13_INTEGRACOES.md",
     1
    ],
    [
-    "scripts/deno-test-suite.test.mjs",
+    "docs/runbooks/bitrix24.md",
     1
    ],
    [
-    "src/components/icp/ICPEditDialog.tsx",
+    "scripts/input-validation-lint-allowlist.txt",
     1
    ],
    [
-    "src/hooks/useICPData.ts",
+    "scripts/service-role-baseline.json",
     1
    ],
    [
-    "src/pages/ICP.tsx",
+    "src/components/admin/AdminSystemStatus.tsx",
     1
    ],
    [
-    "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
-    1
-   ],
-   [
-    "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+    "src/components/admin/connections/Bitrix24Tab.test.tsx",
     1
    ]
   ]

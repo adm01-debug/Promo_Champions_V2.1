@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73f6901043` · branch `main` · 2026-12-21 15:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cadf0ad6b` · branch `main` · 2026-12-21 16:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1665,7 +1665,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
 | `status` | `enviado` | compara, escreve | `src/hooks/useMFA.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +7 |
+| `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +5 |
 | `status` | `etapa_inexistente` | escreve | `supabase/functions/_shared/deal-probability-calc_test.ts` |
 | `status` | `event_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `executing` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts` |
@@ -2012,7 +2012,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | OPEN_SALE_STATUSES_QUERY | ...OPEN_SALE_STATUSES, "open", | `supabase/functions/_shared/sale-statuses.ts` |
 | DECIDED_SALE_STATUSES | ...WON_SALE_STATUSES, ...LOST_SALE_STATUSES, | `supabase/functions/_shared/sale-statuses.ts` |
 | SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
-| … +36 linhas — lista completa em `context.json` | | |
+| … +35 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3164,10 +3164,6 @@ _nenhum item encontrado_
   ```
   skill: string; score: number; gaps90: number; current_level: string;
   ```
-- **validarTokenRenovado(estado: EstadoTokenRenovado,)** — `supabase/functions/bitrix24-sync/validacao-token.ts`
-  ```
-  const agoraMs = estado.agoraMs ?? Date.now(); if (!estado.accessToken) { return { usavel: false, motivo: "sem_access_token_no_banco" }; } const expiraEm = estado.expiresAt ? new Date(estado.expiresAt).getTime() : NaN; if (!Number.isFinite(expiraEm)) { return { usavel: false, motivo: "expiracao_ausente_ou_invalida" }; } if (expiraEm - agoraMs <= 0) { return { usavel: false, motivo: "token_persistido_ja_expirado" }; } if ( estado.tokenAnterior != null && estado.accessToken === estado.tokenAnterior …
-  ```
 - **aiScore(ctx: DealContext)** — `supabase/functions/calculate-deal-health/index.ts`
   ```
   score: number; factors: HealthFactor[]; recommended_actions: RecommendedAction[]; recommendation: string;
@@ -3832,15 +3828,8 @@ _nenhum item encontrado_
 | `MAX_TRANSCRIPT_LENGTH` | `20` | `supabase/functions/analyze-call/index.ts` |
 | `WINDOW_SECONDS` | `30` | `supabase/functions/analyze-sentiment-timeline/index.ts` |
 | `REASSIGNMENT_BATCH_SIZE` | `20` | `supabase/functions/auto-reassign-inactive/index.ts` |
-| `OAUTH_STATE_TTL_MS` | `10` | `supabase/functions/bitrix24-oauth/index.ts` |
-| `BITRIX_FIELD_RAMO_ATIVIDADE` | `'UF_CRM_1590780873288'` | `supabase/functions/bitrix24-sync/index.ts` |
-| `BITRIX_FIELD_NICHO_SEGMENTO` | `'UF_CRM_1631795570468'` | `supabase/functions/bitrix24-sync/index.ts` |
-| `SYNC_LOCK_TTL_SECONDS` | `15` | `supabase/functions/bitrix24-sync/index.ts` |
-| `PENDING_CLAIM_STALE_MS` | `60` | `supabase/functions/bitrix24-sync/index.ts` |
-| `BITRIX_LIST_MAX_PAGES` | `40` | `supabase/functions/bitrix24-sync/index.ts` |
 | `MAX_ATTEMPTS` | `5` | `supabase/functions/check-v4-callback-alerts/index.ts` |
 | `BATCH_SIZE` | `25` | `supabase/functions/credit-dispatch/index.ts` |
-| `BITRIX24_FAILURE_THRESHOLD` | `3` | `supabase/functions/cron-failure-alerter/index.ts` |
 | `MAX_BODY_BYTES` | `8` | `supabase/functions/csp-report/index.ts` |
 | `MAX_VIOLATIONS_PER_REQUEST` | `20` | `supabase/functions/csp-report/index.ts` |
 | `DIGEST_TYPE` | `'deal_risk_digest'` | `supabase/functions/deal-risk-digest/index.ts` |
@@ -3873,7 +3862,14 @@ _nenhum item encontrado_
 | `DB_CHUNK` | `100` | `supabase/functions/lead-scoring/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/security_test.ts` |
-| … +98 linhas — lista completa em `context.json` | | |
+| `MAX_MULTICHANNEL_STATUS_BODY_BYTES` | `256` | `supabase/functions/multichannel-status-webhook/index.ts` |
+| `MAX_LIMIT` | `10` | `supabase/functions/next-best-action/index.ts` |
+| `MAX_QUESTION_LENGTH` | `1000` | `supabase/functions/nlq-query/index.ts` |
+| `MAX_ATTEMPTS` | `5` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `BASE_BACKOFF_MS` | `30` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `HTTP_TIMEOUT_MS` | `8000` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `BATCH_SIZE` | `20` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| … +91 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3975,7 +3971,6 @@ _nenhum item encontrado_
 | `previousStart = startOfMonth(subMonths(now, 1));` | `src/hooks/useBenchmarkData.ts` |
 | `previousStart = startOfMonth(subMonths(now, 5));` | `src/hooks/useBenchmarkData.ts` |
 | `previousStart = startOfYear(subYears(now, 1));` | `src/hooks/useBenchmarkData.ts` |
-| `setTimeout(() => clearInterval(pollInterval), 120000);` | `src/hooks/useBitrix24.ts` |
 | `setTimeout(() => setActiveCelebration(null), 2000);` | `src/hooks/useCelebrationEffects.ts` |
 | `setTimeout(() => setActiveCelebration(null), 2500);` | `src/hooks/useCelebrationEffects.ts` |
 | `setTimeout(() => setActiveCelebration(null), 3500);` | `src/hooks/useCelebrationEffects.ts` |
@@ -4169,17 +4164,18 @@ _nenhum item encontrado_
 | `Date.now() + 6 * 60 * 1000,` | `supabase/functions/_shared/webhook-auth_test.ts` |
 | `const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/analyze-win-loss/index.ts` |
 | `.gte("updated_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())` | `supabase/functions/auto-enroll-cadence/index.ts` |
-| `const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;` | `supabase/functions/bitrix24-oauth/index.ts` |
-| `expires_in: 3600,` | `supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts` |
-| `{ access_[REDACTED], refresh_[REDACTED], expires_in: 3600 },` | `supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts` |
-| `const PENDING_CLAIM_STALE_MS = 60 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
-| `const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
 | `(now.getTime() - new Date(referenceTime).getTime()) / (1000 * 60 * 60)` | `supabase/functions/check-lead-sla/index.ts` |
 | `const dayStart = new Date(now - 24 * 60 * 60_000).toISOString();` | `supabase/functions/check-v4-callback-alerts/index.ts` |
 | `const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/coaching-session-prep/index.ts` |
 | `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
 | `(nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
-| … +213 linhas — lista completa em `context.json` | |
+| `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
+| `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
+| `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
+| `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
+| `(1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `(1000 * 60 * 60)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| … +207 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4229,7 +4225,6 @@ _nenhum item encontrado_
 | 100 | `src/components/settings/SecurityAlertHistory.tsx` |
 | 1 | `src/components/settings/SecurityAlertSettings.tsx` |
 | 1 | `src/components/win-loss/WinLossLastRunCard.tsx` |
-| 20 | `src/hooks/useBitrix24.ts` |
 | 10 | `src/hooks/useCloserMetrics.ts` |
 | 500 | `src/hooks/useCommissionBonusAwards.ts` |
 | 200 | `src/hooks/useCompetencyData.ts` |
@@ -4266,7 +4261,6 @@ _nenhum item encontrado_
 | 1 | `src/hooks/useUserRoles.ts` |
 | 50 | `src/hooks/useWebhooks.ts` |
 | 20 | `src/hooks/useWorkflows.ts` |
-| 1 | `src/hooks/admin/useAdminStats.ts` |
 | 10 | `src/hooks/admin/useAdminStats.ts` |
 | 5 | `src/hooks/admin/useAdminStats.ts` |
 | 500 | `src/hooks/admin/useExternalSellerMap.ts` |
@@ -4415,8 +4409,6 @@ _nenhum item encontrado_
 | 1000 | `supabase/functions/automation-suggestions/index.ts` |
 | 10000 | `supabase/functions/automation-suggestions/index.ts` |
 | 50 | `supabase/functions/automation-suggestions/index.ts` |
-| 1000 | `supabase/functions/bitrix24-sync/index.ts` |
-| 50 | `supabase/functions/bitrix24-sync/index.ts` |
 | 500 | `supabase/functions/broadcast-sale-notification/index.ts` |
 | 50000 | `supabase/functions/broadcast-sale-notification/index.ts` |
 | 200 | `supabase/functions/calculate-committee-coverage/index.ts` |
@@ -4485,7 +4477,11 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/helpdesk-sync/index.ts` |
 | 1 | `supabase/functions/helpdesk-sync/vinculo.ts` |
 | 1 | `supabase/functions/inbound-email-webhook/index.ts` |
-| … +93 linhas — lista completa em `context.json` | |
+| 2 | `supabase/functions/inbound-email-webhook/index.ts` |
+| 2000 | `supabase/functions/lead-scoring/index.ts` |
+| 5000 | `supabase/functions/mine-win-loss-patterns/index.ts` |
+| 100 | `supabase/functions/new-device-alert/index.ts` |
+| … +89 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4791,7 +4787,7 @@ _nenhum item encontrado_
 | ; import { Button } from  | `src/components/security/EnvioDeCodigoSms.tsx` |
 | ; import { Skeleton } from  | `src/components/security/EstadoConsulta.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
-| … +922 linhas — lista completa em `context.json` | |
+| … +907 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4908,7 +4904,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4589 testes em 611 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4584 testes em 610 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5212,7 +5208,7 @@ _nenhum item encontrado_
 | `tests/e2e/dashboard-navigation.spec.ts` | 6 | Dashboard — navegação entre módulos · rota raiz carrega sem erro para usuário autenticado · rota /analytics/win-loss é acessível diretamente · rota /competencias é acessível diretamente … |
 | `tests/e2e/quote-to-sale-validations.spec.ts` | 6 | Conversão de orçamento — validações e concorrência · EMPTY_ITEMS: orçamento sem itens é bloqueado e mensagem PT-BR na UI · Tolerância ±R$ 0,02: 3× 33,33 vs total 100,00 converte (0,01 de diff) · TOTAL_MISMATCH: diferença de R$ 0,05 é bloqueada … |
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |
-| … +311 linhas — lista completa em `context.json` | | |
+| … +310 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5280,7 +5276,6 @@ _nenhum item encontrado_
 | `notify_sales_email` | `src/contexts/AuthContext.tsx` |
 | `notify_sales_in_app` | `src/contexts/AuthContext.tsx` |
 | `invoke(` | `src/hooks/useBehavioralAnalysis.ts` |
-| `invoke(` | `src/hooks/useBitrix24.ts` |
 | `sendPush` | `src/hooks/useCelebration.ts` |
 | `invoke(` | `src/hooks/useCoachingIntelligence.ts` |
 | `.add('high-contrast'` | `src/hooks/useCustomTheme.ts` |
@@ -5807,4 +5802,4 @@ _nenhum item encontrado_
 | * Ações com rate limit ativo (`rate_limit_settings`), para o simulador. */ | `src/hooks/security/useAdminSeguranca.ts` |
 | Bloqueio por país (somente consulta) | `src/hooks/security/useAdminSeguranca.ts` |
 | Visitantes identificados (LGPD — somente leitura) | `src/hooks/security/useAdminSeguranca.ts` |
-| … +595 linhas — lista completa em `context.json` | |
+| … +586 linhas — lista completa em `context.json` | |

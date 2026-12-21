@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73f6901043` · branch `main` · 2026-12-21 15:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cadf0ad6b` · branch `main` · 2026-12-21 16:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `race_events` | Tabela public.race_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, event_type text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 6 colunas | migration |
 | `race_overlay_telemetry` | Tabela public.race_overlay_telemetry. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, overlay_name text NOT NULL, viewed_count integer NOT NULL DEFAULT 1, last_viewed_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
 | `race_powerups` | Tabela public.race_powerups. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, powerup_type text NOT NULL, collected_at timestamp with time zone NOT NULL DEFAULT now(), used_at timestamp with time zone NULLABLE, effect_data jsonb NOT NULL DEFAULT '{}'::jsonb. Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 7 colunas | migration |
-| … +478 linhas — lista completa em `context.json` | | | |
+| … +477 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -444,7 +444,6 @@
 | coluna | coluna `client_id` usada no código não existe no schema de `lead_scores` |  |
 | coluna | coluna `temperature` usada no código não existe no schema de `lead_scores` |  |
 | coluna | coluna `salesperson_id` usada no código não existe no schema de `sequence_enrollments` |  |
-| coluna | coluna `started_at` usada no código não existe no schema de `bitrix24_sync_logs` |  |
 | coluna | coluna `sale_id` usada no código não existe no schema de `coaching_actions` |  |
 | tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/integrations/supabase/contracts.test.ts` |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |

@@ -6,12 +6,12 @@
    "src/pages (181)"
   ],
   "componentes": [
-   "src/components (1229)",
-   "src/pages (191)",
+   "src/components (1227)",
+   "src/pages (190)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (562)",
+   "src/hooks (561)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (560)",
+   "co-localizado (*.test) (559)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1429)"
+  ".tsx (1426)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(bitrix): remove o Bitrix24 do ecossistema (functions, UI, alerta, docs) (#1709)",
    "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)",
    "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)",
    "feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)",
-   "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)"
+   "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

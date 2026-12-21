@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 583,
+ "total": 582,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -804,11 +804,10 @@
    "hooks_exportados": [
     "useAdminStats"
    ],
-   "linhas": 118,
+   "linhas": 111,
    "dominio": "hooks/admin",
    "tabelas": [
     "access_denied_logs",
-    "bitrix24_sync_logs",
     "circuit_breaker_events",
     "commercial_approval_requests",
     "sales",
@@ -10098,35 +10097,6 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/analytics/BenchmarkPanel.tsx"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/hooks/useBitrix24.ts",
-   "hooks_exportados": [
-    "useBitrix24"
-   ],
-   "linhas": 213,
-   "dominio": "hooks",
-   "tabelas": [
-    "bitrix24_sync_logs"
-   ],
-   "rpcs": [],
-   "edges": [
-    "bitrix24-oauth",
-    "bitrix24-sync"
-   ],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient",
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/components/admin/connections/Bitrix24Tab.tsx",
-    "src/pages/Bitrix24.tsx"
    ],
    "coberto_por_testes": 0
   },

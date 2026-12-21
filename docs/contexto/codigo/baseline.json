@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "73f6901043733e62950d81ad2c445f66ce8447b9",
+  "commit": "9cadf0ad6b4fd78c07a0dc633cc477f9b4fad97e",
   "branch": "main",
-  "data_commit": "2026-12-21T12:01:49-03:00",
+  "data_commit": "2026-12-21T12:52:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9cadf0a",
+    "data": "2026-12-21",
+    "assunto": "chore(bitrix): remove o Bitrix24 do ecossistema (functions, UI, alerta, docs) (#1709)"
+   },
    {
     "sha": "73f6901",
     "data": "2026-12-21",
@@ -126,26 +131,21 @@
     "sha": "2ee9b0a",
     "data": "2026-12-18",
     "assunto": "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)"
-   },
-   {
-    "sha": "268fe90",
-    "data": "2026-12-18",
-    "assunto": "fix(ui): gatilho de tempo deixa de ser gravado sem o parâmetro que o define (#1637)"
    }
   ],
-  "arquivos_mudados_7d": 707,
+  "arquivos_mudados_7d": 727,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 124
    },
    {
-    "pasta": "src/components/race",
-    "mudancas": 118
+    "pasta": "src/components/admin",
+    "mudancas": 121
    },
    {
-    "pasta": "src/components/admin",
-    "mudancas": 117
+    "pasta": "src/components/race",
+    "mudancas": 118
    },
    {
     "pasta": "src/components/analytics",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 80
+    "mudancas": 79
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 42
+    "mudancas": 43
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -238,6 +238,14 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/routes/AppRoutes.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 7
    },
@@ -254,15 +262,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 7
-   },
-   {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
    {
@@ -286,15 +290,11 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/routes/lazyPages.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 5
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4830,
-  "arquivos_codigo": 3432,
-  "linhas_codigo": 561499,
-  "rotas": 187,
+  "arquivos_total": 4818,
+  "arquivos_codigo": 3420,
+  "linhas_codigo": 558377,
+  "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
-  "modulos": 206,
-  "componentes": 1429,
-  "hooks": 583,
-  "edge_functions": 190,
+  "modulos": 205,
+  "componentes": 1426,
+  "hooks": 582,
+  "edge_functions": 188,
   "tabelas": 446,
   "migrations": 926,
   "cron_jobs": 71,
-  "testes": 688,
+  "testes": 687,
   "workflows": 33,
   "scripts": 88,
   "docs_md": 289
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1549,
-   "linhas": 234341
+   "arquivos": 1546,
+   "linhas": 233833
   },
   "src/config": {
    "arquivos": 7,
@@ -667,8 +667,8 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 758,
-   "linhas": 90491
+   "arquivos": 757,
+   "linhas": 90271
   },
   "src/integrations": {
    "arquivos": 5,
@@ -683,12 +683,12 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 244,
-   "linhas": 57475
+   "arquivos": 243,
+   "linhas": 57121
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2167
+   "linhas": 2158
   },
   "src/services": {
    "arquivos": 10,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 455,
-   "linhas": 85790
+   "arquivos": 448,
+   "linhas": 83759
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -758,11 +758,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1316
-  },
-  {
-   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1272
+   "linhas": 1308
   },
   {
    "arquivo": "src/lib/winloss/atRiskFixtures.ts",
@@ -835,6 +831,10 @@
   {
    "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
    "linhas": 786
+  },
+  {
+   "arquivo": "src/components/win-loss/ScenarioForecastChart.tsx",
+   "linhas": 756
   }
  ],
  "qualidade": {
@@ -843,7 +843,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 93
+  "arquivos_acima_500_linhas": 92
  },
  "todos": [
   {
@@ -914,13 +914,11 @@
   "componentes_ambiguos": [],
   "menu_sem_destino": [
    "Análises -> /dashboard/analises",
-   "Assistente IA -> /assistente",
    "Colete um power-up -> powerup",
    "Competição -> /dashboard/competicao",
    "Engajamento -> /dashboard/engajamento",
    "Experimente os modos de visualização -> view-mode",
    "Home -> /",
-   "IA -> /assistente",
    "Inteligência -> /dashboard/inteligencia",
    "Menu -> #menu",
    "Meu Dashboard -> /dashboard-custom",
@@ -966,6 +964,7 @@
    "winloss-webhook-timeline"
   ],
   "edges_chamadas_sem_pasta": [
+   "bitrix24-oauth",
    "calendario-api",
    "credito-solicitacao",
    "receber-venda-aprovada",

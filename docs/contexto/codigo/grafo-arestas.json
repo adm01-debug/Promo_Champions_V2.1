@@ -494,14 +494,6 @@
    "src/components/ui/card.tsx",
    "src/integrations/supabase/client.ts"
   ],
-  "src/components/admin/connections/Bitrix24Tab.tsx": [
-   "src/components/bitrix/BitrixSyncHistory.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/separator.tsx",
-   "src/hooks/useBitrix24.ts"
-  ],
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": [
    "src/components/admin/connections/useCredentialsSource.ts",
    "src/components/shared/DeleteConfirmDialog.tsx",
@@ -1751,12 +1743,6 @@
    "src/components/bi/BITopClientsSection.tsx",
    "src/components/bi/BIVendasMacro.tsx",
    "src/components/bi/BIVendedorCharts.tsx"
-  ],
-  "src/components/bitrix/BitrixSyncHistory.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/skeleton.tsx"
   ],
   "src/components/cadences/ABTestDialog.tsx": [
    "src/components/ui/badge.tsx",
@@ -10631,10 +10617,6 @@
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
-  "src/hooks/useBitrix24.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/env.ts"
-  ],
   "src/hooks/useBulkTransitionSales.ts": [
    "src/hooks/pipeline/moverEmMassaComContingencia.ts",
    "src/hooks/usePipeline.ts",
@@ -12015,16 +11997,6 @@
    "src/components/competitive/BadgesGallery.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/contexts/AuthContext.tsx"
-  ],
-  "src/pages/Bitrix24.tsx": [
-   "src/components/bitrix/BitrixSyncHistory.tsx",
-   "src/components/transitions/PageTransition.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/separator.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/hooks/useBitrix24.ts"
   ],
   "src/pages/BulkComposer.tsx": [
    "src/components/engagement/BulkComposer/BulkComposerWizard.tsx",
@@ -13660,7 +13632,6 @@
   "src/pages/admin/AdminConexoesPage.tsx": [
    "src/components/admin/connections/AutoTestIntervalCard.tsx",
    "src/components/admin/connections/AutoTestJobStatusCard.tsx",
-   "src/components/admin/connections/Bitrix24Tab.tsx",
    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
    "src/components/admin/connections/CredentialsSourceFilter.tsx",
    "src/components/admin/connections/CredentialsSourceFilterContext.tsx",
@@ -13954,7 +13925,6 @@
    "src/pages/BISDR.tsx",
    "src/pages/BIVendedor.tsx",
    "src/pages/BadgesGalleryPage.tsx",
-   "src/pages/Bitrix24.tsx",
    "src/pages/BulkComposer.tsx",
    "src/pages/BusinessIntelligencePage.tsx",
    "src/pages/Cadencias.tsx",
@@ -14538,33 +14508,6 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
-  ],
-  "supabase/functions/bitrix24-oauth/index.ts": [
-   "supabase/functions/_shared/auth-client.ts",
-   "supabase/functions/_shared/circuit-breaker.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
-   "supabase/functions/_shared/internal-service-auth.ts",
-   "supabase/functions/_shared/oauth-state.ts",
-   "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/security-headers.ts",
-   "supabase/functions/bitrix24-oauth/persistencia-tokens.ts"
-  ],
-  "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts": [
-   "supabase/functions/bitrix24-oauth/persistencia-tokens.ts"
-  ],
-  "supabase/functions/bitrix24-sync/index.ts": [
-   "supabase/functions/_shared/auth-client.ts",
-   "supabase/functions/_shared/chunked-in.ts",
-   "supabase/functions/_shared/circuit-breaker.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/cron-request-auth.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
-   "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/bitrix24-sync/validacao-token.ts"
-  ],
-  "supabase/functions/bitrix24-sync/validacao_token_test.ts": [
-   "supabase/functions/bitrix24-sync/validacao-token.ts"
   ],
   "supabase/functions/broadcast-sale-notification/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",

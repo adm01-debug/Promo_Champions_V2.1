@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3333)",
+   "TypeScript (3321)",
    "SQL (972)",
    "Markdown (289)",
    "JavaScript (95)",
@@ -1296,7 +1296,7 @@
   {
    "arquivo": "PENDENCIAS.md",
    "titulo": "PENDÊNCIAS — Workflows com bloqueio externo",
-   "linhas": 395
+   "linhas": 398
   },
   {
    "arquivo": "README.md",
@@ -1316,7 +1316,7 @@
   {
    "arquivo": "SECURITY.md",
    "titulo": "🔒 Política de Segurança",
-   "linhas": 195
+   "linhas": 194
   },
   {
    "arquivo": "TEST_QUALITY_REPORT.md",
@@ -1326,12 +1326,12 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 997
+   "linhas": 1080
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
    "titulo": "Arquitetura — Promo Champions V2.1",
-   "linhas": 145
+   "linhas": 143
   },
   {
    "arquivo": "docs/AUTH_CONFIG.md",
@@ -1421,7 +1421,7 @@
   {
    "arquivo": "docs/FUNCIONALIDADES_SISTEMA.md",
    "titulo": "📋 Levantamento Completo de Funcionalidades — Sales Arena",
-   "linhas": 601
+   "linhas": 599
   },
   {
    "arquivo": "docs/GAPS_CLASSE_MUNDIAL.md",
@@ -1476,7 +1476,7 @@
   {
    "arquivo": "docs/RUNBOOK.md",
    "titulo": "🚀 Runbook Operacional — Promo Champions",
-   "linhas": 497
+   "linhas": 495
   },
   {
    "arquivo": "docs/SCHEMA_CONVENTIONS.md",
@@ -1691,10 +1691,6 @@
    "ALERT_WINDOW_MINUTES",
    "APP_URL",
    "APP_VERSION",
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
-   "BITRIX24_DOMAIN",
-   "BITRIX24_STATE_SECRET",
    "BULK_EMAIL_FROM",
    "CAMPAIGN_ALERT_COOLDOWN_HOURS",
    "CAMPAIGN_ALERT_LOOKBACK_DAYS",
@@ -2190,9 +2186,6 @@
    }
   ],
   "env_de_integracao": [
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
-   "BITRIX24_STATE_SECRET",
    "CATALOG_SYNC_WEBHOOK_SECRET",
    "CRM_CALLBACK_API_KEY",
    "DESIGN_SYNC_WEBHOOK_SECRET",
@@ -2249,8 +2242,6 @@
    "auto-enroll-cadence",
    "automation-suggestions",
    "behavioral-analysis",
-   "bitrix24-oauth",
-   "bitrix24-sync",
    "broadcast-sale-notification",
    "calculate-deal-health",
    "campaign-health-alert",
@@ -2374,7 +2365,7 @@
    },
    {
     "papel": "status",
-    "ocorrencias": 18
+    "ocorrencias": 17
    },
    {
     "papel": "hybrid",
@@ -2680,6 +2671,7 @@
    "/aprovacoes",
    "/arena",
    "/assinatura-digital",
+   "/assistente",
    "/atividades",
    "/automacao-inteligente",
    "/automacoes",
@@ -2688,7 +2680,6 @@
    "/bi-gestor",
    "/bi-sdr",
    "/bi-vendedor",
-   "/bitrix24}\n                        <Route path=",
    "/busca",
    "/busca-inteligente",
    "/cadencias",

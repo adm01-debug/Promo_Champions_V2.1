@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 688,
+ "total": 687,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 578
+  "unit": 577
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 560
+   "arquivos": 559
   },
   {
    "padrao": "tests/",
@@ -398,15 +398,6 @@
     "src/components/admin/BloqueiosWebhookOrcamentos.tsx"
    ],
    "casos": 3
-  },
-  {
-   "arquivo": "src/components/admin/connections/Bitrix24Tab.test.tsx",
-   "tipo": "unit",
-   "linhas": 88,
-   "testa": [
-    "src/components/admin/connections/Bitrix24Tab.tsx"
-   ],
-   "casos": 4
   },
   {
    "arquivo": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
@@ -5865,7 +5856,6 @@
   "src/components/admin/QuoteToSaleInvariantsCard.tsx": 1,
   "src/components/admin/SellerMapPanel.tsx": 1,
   "src/components/admin/bloqueiosWebhook.ts": 1,
-  "src/components/admin/connections/Bitrix24Tab.tsx": 1,
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": 1,
   "src/components/admin/connections/WebhooksTab.tsx": 1,
   "src/components/admin/filasTravadas.ts": 1,
@@ -6828,7 +6818,6 @@
    "src/hooks/useApiTokens.ts",
    "src/hooks/useBehavioralAnalysis.ts",
    "src/hooks/useBenchmarkData.ts",
-   "src/hooks/useBitrix24.ts",
    "src/hooks/useBulkTransitionSales.ts",
    "src/hooks/useCadences.ts",
    "src/hooks/useCelebration.ts",
@@ -6996,8 +6985,6 @@
    "auto-reassign-inactive",
    "automation-suggestions",
    "behavioral-analysis",
-   "bitrix24-oauth",
-   "bitrix24-sync",
    "broadcast-sale-notification",
    "calculate-committee-coverage",
    "calculate-deal-health",

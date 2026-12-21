@@ -3225,7 +3225,6 @@
     "activity-goal-alerts",
     "analyze-pipeline-coverage",
     "analyze-win-loss",
-    "bitrix24-sync",
     "broadcast-sale-notification",
     "calibrate-win-probability",
     "campaign-health-alert",
@@ -6705,9 +6704,7 @@
    ],
    "criada_em": "20260416181124_7ac5204a-43b3-4cdc-aa9e-70b44426c96b.sql",
    "usada_no_front": 2,
-   "usada_em_edges": [
-    "bitrix24-oauth"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -7298,16 +7295,13 @@
    ],
    "fks": [],
    "criada_em": "20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql",
-   "usada_no_front": 2,
-   "usada_em_edges": [
-    "bitrix24-sync",
-    "cron-failure-alerter"
-   ],
+   "usada_no_front": 0,
+   "usada_em_edges": [],
    "triggers": [
     "trg_bitrix24_sync_logs_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "blocked_ips": {
    "colunas": {
@@ -13160,7 +13154,6 @@
    "usada_no_front": 27,
    "usada_em_edges": [
     "ai-email-composer",
-    "bitrix24-sync",
     "customer-success-360",
     "email-composer-bulk",
     "inbound-email-webhook",
@@ -25570,9 +25563,7 @@
    ],
    "criada_em": "20251214172514_c1966e7a-669e-4dd9-9967-5bc3a36a8192.sql",
    "usada_no_front": 4,
-   "usada_em_edges": [
-    "bitrix24-sync"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "trig_update_icp_score",
     "update_icp_data_updated_at"
@@ -33109,9 +33100,7 @@
    "criada_em": "20251214172514_c1966e7a-669e-4dd9-9967-5bc3a36a8192.sql",
    "usada_no_front": 1,
    "usada_em_edges": [
-    "auto-reassign-inactive",
-    "bitrix24-oauth",
-    "bitrix24-sync"
+    "auto-reassign-inactive"
    ],
    "triggers": [
     "update_portfolio_settings_updated_at"
@@ -40452,7 +40441,6 @@
     "auto-enroll-cadence",
     "auto-reassign-inactive",
     "automation-suggestions",
-    "bitrix24-sync",
     "broadcast-sale-notification",
     "calculate-committee-coverage",
     "calculate-deal-health",
@@ -55050,7 +55038,7 @@
   {
    "nome": "is_admin_or_manager",
    "definida": true,
-   "usada_em": 70
+   "usada_em": 68
   },
   {
    "nome": "is_country_blocked",
@@ -55233,11 +55221,6 @@
    "usada_em": 1
   },
   {
-   "nome": "release_edge_job_lock",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
    "nome": "restore_deleted_record",
    "definida": true,
    "usada_em": 1
@@ -55320,12 +55303,7 @@
   {
    "nome": "transition_sale_status",
    "definida": true,
-   "usada_em": 5
-  },
-  {
-   "nome": "try_edge_job_lock",
-   "definida": true,
-   "usada_em": 1
+   "usada_em": 4
   },
   {
    "nome": "unlock_race_item",

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73f6901043` · branch `main` · 2026-12-21 15:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cadf0ad6b` · branch `main` · 2026-12-21 16:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 464 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 461 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -395,9 +395,6 @@
 - `supabase/functions/auto-reassign-inactive/contract_test.ts`
 - `supabase/functions/auto-reassign-inactive/index.ts`
 - `supabase/functions/behavioral-analysis/index.ts`
-- `supabase/functions/bitrix24-oauth/index.ts`
-- `supabase/functions/bitrix24-oauth/persistencia-tokens.ts`
-- `supabase/functions/bitrix24-sync/index.ts`
 - `supabase/functions/broadcast-sale-notification/index.ts`
 - `supabase/functions/calculate-committee-coverage/index.ts`
 - `supabase/functions/calculate-deal-health/index.ts`
@@ -472,7 +469,10 @@
 - `supabase/functions/salesperson-coaching/index.ts`
 - `supabase/functions/schedule-optimal-send/index.ts`
 - `supabase/functions/scheduled-report-trigger/index.ts`
-- … +314 (lista completa em `context.json`)
+- `supabase/functions/scheduled-reports-runner/entidade.ts`
+- `supabase/functions/scheduled-reports-runner/index.ts`
+- `supabase/functions/sdr-consecutive-alerts/index.ts`
+- … +311 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -917,7 +917,6 @@
 - `report-embed-public`
 - `email-unsubscribe`
 - `inbound-email-webhook`
-- `bitrix24-oauth`
 - `whatsapp-inbound-webhook`
 - `receive-pode-fechar`
 - `multichannel-status-webhook`
@@ -928,7 +927,6 @@
 - `ranking-api`
 - `webhook-outbox-drain`
 - `access-denied-alerts`
-- `bitrix24-sync`
 - `broadcast-sale-notification`
 - `email-engagement-scorer`
 - `engagement-score-recompute`
