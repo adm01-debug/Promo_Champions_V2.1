@@ -8385,8 +8385,26 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (541)
+-- 8. FUNCOES (542)
 -- ==========================================================
+CREATE OR REPLACE FUNCTION private.sync_weekly_xp_from_history()
+ RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  -- Só soma na inscrição que já existe. Vendedor fora de liga não gera linha e
+  -- não levanta erro: o XP dele não pode ser desfeito por causa do ranking.
+  UPDATE public.league_members
+     SET weekly_xp = weekly_xp + NEW.xp_amount,
+         updated_at = now()
+   WHERE salesperson_id = NEW.salesperson_id;
+
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -29121,8 +29139,10 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (339)
+-- 9. TRIGGERS (340)
 -- ==========================================================
+CREATE TRIGGER tr_sync_weekly_xp AFTER INSERT ON public.xp_history FOR EACH ROW EXECUTE FUNCTION private.sync_weekly_xp_from_history();
+
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.client_portfolio FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -33269,8 +33289,20 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4651)
+-- 14. COMENTARIOS (4652)
 -- ==========================================================
+COMMENT ON FUNCTION public.increment_combo(p_salesperson_id uuid) IS
+  'OBSOLETA, mantida sem DROP. Quem alimenta public.combo_tracking hoje é o trigger vivo tr_sync_combo_activities -> public.sync_combo_on_activity() (migration 20261117001000). Esta função diverge do front em três pontos (escada linear até tier 10, nenhum INSERT no primeiro combo do dia, CURRENT_DATE em UTC). Ver docs/decisions/ADR-023-increment-combo-obsoleta.md.';
+
+COMMENT ON FUNCTION public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer) IS
+  'Caminho MANUAL de admin/gestor para creditar XP de liga (grant só para service_role). O caminho automático passou a ser o trigger tr_sync_weekly_xp em public.xp_history (20270128000000);
+
+COMMENT ON FUNCTION private.sync_weekly_xp() IS
+  'ÓRFÃ desde 2026-05-12: o trigger dela foi criado dentro de um IF EXISTS sobre public.xp_logs (migration 20260512143013, linhas 118-128) e essa tabela nunca existiu neste schema — tr_sync_weekly_xp jamais foi criado. Não pode ser pendurada em public.xp_history verbatim: o ramo INSERT não informa league_id (NOT NULL sem default) e levanta 23502 para vendedor sem inscrição, desfazendo a gravação de XP. Substituída por private.sync_weekly_xp_from_history() em 20270128000000.';
+
+COMMENT ON FUNCTION private.sync_weekly_xp_from_history() IS
+  'Alimenta public.league_members.weekly_xp a cada linha de public.xp_history (trigger tr_sync_weekly_xp). Só UPDATE: vendedor sem inscrição em liga é ignorado de propósito, para que o ranking nunca desfaça a gravação de XP.';
+
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
