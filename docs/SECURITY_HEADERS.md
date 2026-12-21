@@ -43,5 +43,5 @@ Padrão aplicado a toda resposta `text/html`:
 form-action 'self'; base-uri 'none'; frame-ancestors 'none'`
 
 Fonte única: `supabase/functions/_shared/security-headers.ts`.
-Funções que renderizam HTML hoje: `email-unsubscribe`, `bitrix24-oauth`.
+Funções que renderizam HTML hoje: `email-unsubscribe`.
 Qualquer nova function que responda HTML deve importar `htmlSecurityHeaders`.

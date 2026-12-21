@@ -170,12 +170,43 @@ async function checkKey(baseUrl, key) {
   }
 }
 
-function runTier(label, files, { liveMode }) {
+// Esperas entre as tentativas do tier live (ms). O tier live bate na edge
+// function PUBLICADA: cold start do contêiner devolve 504 onde o teste espera
+// 401 e reprovava o ci-gate de PRs que não tocam edge function nenhuma (#1623 e
+// #1624, em 18/12 — a mesma function respondeu 401 em menos de 1s no curl).
+// Mesmo remédio do "Post-deploy health check" de .github/workflows/deploy.yml:
+// 3 tentativas com espera curta, para não virar alarme falso por
+// cold start/transiência. A env existe só para o teste do runner não dormir 30s.
+const LIVE_RETRY_DELAYS_MS = (
+  process.env.DENO_SUITE_LIVE_RETRY_DELAYS_MS ?? '10000,20000'
+)
+  .split(',')
+  .map(Number);
+
+const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function runTier(label, files, { liveMode }) {
   const passed = [];
   const failed = [];
   const credSkipped = [];
   for (const file of files) {
-    const { code, out } = runSuite(file);
+    let { code, out } = runSuite(file);
+    // Só no tier live: no unit nada toca a rede e uma falha é defeito de
+    // verdade — retentar lá mascararia bug. Falha de credencial também não
+    // retenta: ela já é tratada abaixo (pula com ::warning::).
+    for (
+      let i = 0;
+      liveMode && code !== 0 && !CREDENTIAL_FAILURE.test(out) && i < LIVE_RETRY_DELAYS_MS.length;
+      i += 1
+    ) {
+      const espera = LIVE_RETRY_DELAYS_MS[i];
+      console.warn(
+        `::warning::${label}: ${file} falhou na tentativa ${i + 1}/${LIVE_RETRY_DELAYS_MS.length + 1} ` +
+          `— nova tentativa em ${Math.round(espera / 1000)}s`
+      );
+      await esperar(espera);
+      ({ code, out } = runSuite(file));
+    }
     if (code === 0) {
       passed.push(file);
       if (verbose) console.log(`ok   ${file}`);
@@ -229,7 +260,7 @@ checkDenoVersion();
 
 if (mode === 'unit' || mode === 'all') {
   console.log(`[deno-suite] tier unit: ${unitFiles.length} suites`);
-  summary.unit = runTier('unit', unitFiles, { liveMode: false });
+  summary.unit = await runTier('unit', unitFiles, { liveMode: false });
 }
 
 function skipAllLive(reason) {
@@ -278,7 +309,7 @@ if (mode === 'live' || mode === 'all') {
         }
       }
       console.log(`[deno-suite] tier live: ${runnable.length} suites`);
-      summary.live = runTier('live', runnable, { liveMode: true });
+      summary.live = await runTier('live', runnable, { liveMode: true });
       summary.live.preSkipped = preSkipped;
     }
   }

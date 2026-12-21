@@ -71,6 +71,7 @@ export function InsightCreateTaskModal({
       title,
       description,
       severity,
+      priority,
       salespersonId: assignee || null,
       dueInDays: days,
     });
