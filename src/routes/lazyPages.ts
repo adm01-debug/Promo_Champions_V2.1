@@ -281,7 +281,6 @@ export const OnboardingTracking = lazyWithPrefetch(
 export const InactivityTriggers = lazyWithPrefetch(
   () => import('@/pages/InactivityTriggers')
 );
-export const Bitrix24 = lazyWithPrefetch(() => import('@/pages/Bitrix24'));
 
 // ─── Ferramentas & IA ───────────────────────────────────────────────
 export const Assistente = lazyWithPrefetch(() => import('@/pages/Assistente'));
