@@ -36,7 +36,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: mocks.from },
 }));
 
-const { useRegistrarPerda, CHAVES_QUE_LEEM_DESFECHO } = await import('./useRegistrarPerda');
+const { useRegistrarPerda, CHAVES_QUE_LEEM_DESFECHO } =
+  await import('./useRegistrarPerda');
 
 let client: QueryClient;
 function wrapper({ children }: { children: ReactNode }) {
