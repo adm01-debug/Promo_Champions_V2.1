@@ -81,15 +81,25 @@ export function useCreateApprovalRequest() {
       justification?: string;
     }) => {
       if (!user) throw new Error('Not authenticated');
-      const { data, error } = await supabase
-        .from('approval_requests')
-        .insert({
-          ...params,
-          requester_id: user.id,
-          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        })
-        .select()
-        .single();
+      // A 20270105000000 revogou o INSERT direto em approval_requests (o
+      // caminho do orcamento virou RPC) e este caminho generico ficou sem
+      // porta de entrada: todo envio morria em "permission denied for table
+      // approval_requests". A RPC approval_request_criar e a porta oficial —
+      // ela grava requester_id = auth.uid() e o prazo de 7 dias no servidor.
+      // `as never`: types.ts so conhece a RPC depois que o types-sync regenerar
+      // o arquivo a partir do banco (padrao do repo para RPC recem-criada).
+      const { data, error } = await supabase.rpc(
+        'approval_request_criar' as never,
+        {
+          p_workflow_id: params.workflow_id,
+          p_requested_value: params.requested_value,
+          p_deal_id: params.deal_id ?? null,
+          p_deal_name: params.deal_name ?? null,
+          p_original_value: params.original_value ?? null,
+          p_discount_percentage: params.discount_percentage ?? null,
+          p_justification: params.justification ?? null,
+        } as never
+      );
       if (error) throw error;
       return data;
     },
