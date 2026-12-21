@@ -4,6 +4,7 @@ import {
   PRIORIDADES_FOLLOW_UP,
   prioridadeOuPadrao,
   quandoVence,
+  rotuloDaPrioridade,
   rotuloDoPrazo,
 } from './cadenciaHorasUteis';
 
@@ -29,6 +30,19 @@ describe('prioridadeOuPadrao', () => {
 
   it('as três prioridades seguem a régua 4/24/48 h do dono', () => {
     expect(PRIORIDADES_FOLLOW_UP.map(p => p.valor)).toEqual(['alta', 'media', 'baixa']);
+  });
+});
+
+describe('rotuloDaPrioridade', () => {
+  it('traduz o valor do banco para o rótulo da régua', () => {
+    expect(rotuloDaPrioridade('alta')).toBe('Alta');
+    expect(rotuloDaPrioridade('baixa')).toBe('Baixa');
+  });
+
+  it('nulo ou desconhecido mostra Média, não o valor cru', () => {
+    expect(rotuloDaPrioridade(null)).toBe('Média');
+    expect(rotuloDaPrioridade(undefined)).toBe('Média');
+    expect(rotuloDaPrioridade('urgente')).toBe('Média');
   });
 });
 

@@ -132,22 +132,36 @@ export function useWebhooksEntrada(filtros: { outcome: string; horas: number }) 
   });
 }
 
-/** `webhook_logs.status` é texto livre: o filtro por situação é feito na tela. */
+/**
+ * Entregas de webhook de saída. Fonte: `webhook_deliveries` — a geração que tem
+ * produtor (`dispatch-webhook`, `dispatch-webhook-retry`) e leitor. A tabela
+ * `webhook_logs`, três meses mais velha, nunca teve escritor e deixava este
+ * painel permanentemente vazio (ADR-018).
+ *
+ * `webhook_deliveries` não tem a coluna `status` de texto: traz `success`
+ * (boolean) + `response_status`. O adaptador abaixo devolve `status` e
+ * `attempt` para a tela e para `entregaSaidaFalhou`, que são texto livre por
+ * contrato.
+ */
 export function useWebhooksSaida(filtros: { horas: number }) {
   return useQuery({
     queryKey: [...CHAVE_SAUDE, 'webhooks-saida', filtros],
     staleTime: STALE,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('webhook_logs')
+        .from('webhook_deliveries')
         .select(
-          'id, webhook_id, status, response_status, error_message, attempt, created_at, webhooks(name, url)'
+          'id, webhook_id, event_type, success, response_status, error_message, attempts, created_at, webhooks(name, url)'
         )
         .gte('created_at', desdeHoras(filtros.horas))
         .order('created_at', { ascending: false })
         .limit(500);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map(l => ({
+        ...l,
+        status: l.success ? 'success' : 'failed',
+        attempt: l.attempts,
+      }));
     },
   });
 }

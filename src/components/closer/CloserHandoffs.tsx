@@ -13,9 +13,56 @@ import {
   UserCheck,
   MessageSquare,
   Briefcase,
+  Wallet,
+  UserCog,
+  Timer,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { lerBantDoHandoff, temBant } from '@/lib/pipeline/bantDoHandoff';
+
+/**
+ * Mostra o BANT que o SDR gravou ao qualificar: orçamento, autoridade, tempo e
+ * dores. Sem isso o Closer recebia o handoff vendo só a dor e refazia a
+ * qualificação na primeira ligação.
+ */
+function BantDoSdr({ enrichmentData }: { enrichmentData: unknown }) {
+  const bant = lerBantDoHandoff(enrichmentData);
+  if (!temBant(bant)) return null;
+
+  const dimensoes = [
+    { rotulo: 'Orçamento', valor: bant.budget, Icone: Wallet },
+    { rotulo: 'Autoridade', valor: bant.authority, Icone: UserCog },
+    { rotulo: 'Tempo', valor: bant.timing, Icone: Timer },
+  ].filter(d => d.valor !== null);
+
+  return (
+    <div className="mt-3 space-y-2">
+      {dimensoes.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {dimensoes.map(({ rotulo, valor, Icone }) => (
+            <Badge
+              key={rotulo}
+              variant="outline"
+              className="h-5 gap-1 px-1.5 text-[10px] font-normal bg-background/40 border-white/10"
+            >
+              <Icone className="h-3 w-3 opacity-60" aria-hidden="true" />
+              <span className="text-muted-foreground">{rotulo}:</span>
+              <span className="font-medium">{valor}</span>
+            </Badge>
+          ))}
+        </div>
+      )}
+
+      {bant.pains && (
+        <div className="p-2 rounded-lg bg-background/40 border border-white/5 text-[10px] text-muted-foreground italic line-clamp-2">
+          <MessageSquare className="h-3 w-3 inline mr-1 opacity-50" aria-hidden="true" />"
+          {bant.pains}"
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function CloserHandoffs() {
   const { user } = useAuth();
@@ -133,12 +180,7 @@ export function CloserHandoffs() {
                     </Badge>
                   </div>
 
-                  {(lead.enrichment_data as { pains?: string } | null)?.pains && (
-                    <div className="mt-3 p-2 rounded-lg bg-background/40 border border-white/5 text-[10px] text-muted-foreground italic line-clamp-2">
-                      <MessageSquare className="h-3 w-3 inline mr-1 opacity-50" />"
-                      {(lead.enrichment_data as { pains?: string }).pains}"
-                    </div>
-                  )}
+                  <BantDoSdr enrichmentData={lead.enrichment_data} />
 
                   <div className="mt-4 flex items-center gap-2">
                     <Button
