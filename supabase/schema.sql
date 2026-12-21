@@ -3676,7 +3676,9 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "approved_by" uuid,
     "approval_channel" text,
     "approval_evidence_id" uuid,
-    "cadencia_id" uuid
+    "cadencia_id" uuid,
+    "singu_empresa_id" text,
+    "singu_contato_id" text
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -7459,7 +7461,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (928)
+-- 7.2 INDEXES (929)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -8031,6 +8033,7 @@ CREATE INDEX idx_quotes_inbound_source_status ON public.quotes_inbound USING btr
 CREATE INDEX idx_quotes_inbound_status ON public.quotes_inbound USING btree (status);
 CREATE INDEX idx_quotes_quote_number ON public.quotes USING btree (quote_number);
 CREATE INDEX idx_quotes_sale_id ON public.quotes USING btree (sale_id);
+CREATE INDEX idx_quotes_singu_empresa_id ON public.quotes USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_quotes_source ON public.quotes USING btree (source);
 CREATE INDEX idx_quotes_status ON public.quotes USING btree (status);
 CREATE INDEX idx_quotes_sync_status ON public.quotes USING btree (sync_status);
@@ -36512,6 +36515,8 @@ COMMENT ON COLUMN public.quotes.rejection_reason IS 'Motivo informado para a rej
 COMMENT ON COLUMN public.quotes.sale_id IS 'Negócio associado ao orçamento, quando houver.';
 COMMENT ON COLUMN public.quotes.seller_name IS 'Nome do vendedor exibido no orçamento.';
 COMMENT ON COLUMN public.quotes.sent_at IS 'Data e hora em que o orçamento foi enviado.';
+COMMENT ON COLUMN public.quotes.singu_contato_id IS 'Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook.';
+COMMENT ON COLUMN public.quotes.singu_empresa_id IS 'Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento.';
 COMMENT ON COLUMN public.quotes.source IS 'Origem do orçamento, conforme utilizada pela aplicação.';
 COMMENT ON COLUMN public.quotes.status IS 'Estado atual do orçamento, conforme utilizado pela aplicação.';
 COMMENT ON COLUMN public.quotes.subscription_type IS 'Tipo de assinatura ou recorrência associado ao orçamento, quando aplicável.';
