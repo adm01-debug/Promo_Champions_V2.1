@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
+import { WON_SALE_STATUSES } from "../_shared/sale-statuses.ts";
 
 interface PortfolioSetting {
   setting_key: string;
@@ -201,9 +202,11 @@ Deno.serve(withRequestId("auto-reassign-inactive", async (req, _ctx) => {
         "is_active",
         true,
       ).in("role", ["closer", "hybrid"]).limit(500),
-      supabase.from("sales").select("salesperson_id, amount").eq(
+      // Ganha tem tres grafias: so "completed" ignorava "won" e "closed" (sync
+      // Bitrix24) e fazia vendedor ativo parecer inativo na reatribuicao.
+      supabase.from("sales").select("salesperson_id, amount").in(
         "status",
-        "completed",
+        [...WON_SALE_STATUSES],
       ).gte("created_at", thirtyDaysAgo.toISOString()).limit(10000),
       supabase.from("client_portfolio").select("salesperson_id").eq(
         "status",

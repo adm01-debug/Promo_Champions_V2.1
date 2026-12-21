@@ -43,17 +43,34 @@ const recordingRows = [
   { id: 'recording-1', title: 'Discovery Acme', recorded_at: '2026-11-19T09:00:00.000Z' },
 ];
 const salespersonRows = [{ id: 'salesperson-1', name: 'Ana Souza' }];
-const notificationRows = [{ moment_id: 'moment-1' }];
+const ADMIN_UID = 'admin-uid-1';
+// moment-2 está pendente para OUTRO destinatário: o admin enxerga a linha pela
+// policy de SELECT, mas não pode gravar `read_at` nela.
+const notificationRows: MomentRow[] = [
+  { moment_id: 'moment-1', recipient_user_id: ADMIN_UID },
+  { moment_id: 'moment-2', recipient_user_id: 'outro-uid' },
+];
 
 let failMoments = false;
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
 
 vi.mock('@/integrations/supabase/client', () => {
   const builder = (table: string) => {
     const filters: Array<[string, unknown]> = [];
+    let updated = false;
+    const match = (rows: MomentRow[]) =>
+      rows.filter(row => filters.every(([column, value]) => row[column] === value));
     const query = {
       select: () => query,
       order: () => query,
       limit: () => query,
+      update: () => {
+        updated = true;
+        return query;
+      },
       eq: (column: string, value: unknown) => {
         filters.push([column, value]);
         return query;
@@ -66,24 +83,36 @@ vi.mock('@/integrations/supabase/client', () => {
 
         if (table === 'call_critical_moments') {
           if (failMoments) return respond(null, { message: 'permission denied' });
-          const rows = momentRows.filter(row =>
-            filters.every(([column, value]) => row[column] === value)
-          );
-          return respond(rows);
+          return respond(match(momentRows));
         }
         if (table === 'call_recordings') return respond(recordingRows);
         if (table === 'salespeople') return respond(salespersonRows);
-        return respond(notificationRows);
+        // A policy de UPDATE restringe a escrita às linhas do próprio usuário.
+        if (updated)
+          return respond(
+            notificationRows.filter(row => row.recipient_user_id === ADMIN_UID)
+          );
+        return respond(match(notificationRows));
       },
     };
     return query;
   };
 
-  return { supabase: { from: (table: string) => builder(table) } };
+  return {
+    supabase: {
+      from: (table: string) => builder(table),
+      auth: { getUser: () => Promise.resolve({ data: { user: { id: ADMIN_UID } } }) },
+    },
+  };
 });
 
-const { useCriticalMoments, formatMomentTimestamp, severityMeta } =
-  await import('./useCriticalMoments');
+const { toast } = await import('sonner');
+const {
+  useCriticalMoments,
+  useCriticalMomentActions,
+  formatMomentTimestamp,
+  severityMeta,
+} = await import('./useCriticalMoments');
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -108,6 +137,29 @@ describe('useCriticalMoments', () => {
       id: 'moment-2',
       isUnread: false,
     });
+  });
+
+  it('ignora alerta pendente de outro destinatário na contagem do admin', async () => {
+    const { result } = renderHook(() => useCriticalMoments(), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    // moment-2 só está pendente para outro destinatário: o admin lê a linha,
+    // mas não pode marcá-la como lida, então não pode contar como não lido.
+    expect(result.current.data?.moments.find(m => m.id === 'moment-2')?.isUnread).toBe(
+      false
+    );
+    expect(result.current.data?.unreadCount).toBe(1);
+  });
+
+  it('conta no aviso apenas os alertas realmente gravados', async () => {
+    const { result } = renderHook(() => useCriticalMomentActions(), { wrapper });
+
+    result.current.markRead.mutate(['moment-1', 'moment-2']);
+
+    await waitFor(() => expect(result.current.markRead.isSuccess).toBe(true));
+    expect(result.current.markRead.data).toBe(1);
+    expect(toast.success).toHaveBeenCalledWith('1 alerta(s) marcado(s) como lido(s)');
   });
 
   it('aplica o filtro de status na consulta em vez de filtrar no cliente', async () => {
