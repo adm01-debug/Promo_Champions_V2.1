@@ -10348,6 +10348,7 @@ export type Database = {
           client_id: string
           created_at: string
           grupo_nicho: string | null
+          icp_match_override: boolean | null
           icp_score: number | null
           id: string
           is_icp_match: boolean | null
@@ -10362,6 +10363,7 @@ export type Database = {
           client_id: string
           created_at?: string
           grupo_nicho?: string | null
+          icp_match_override?: boolean | null
           icp_score?: number | null
           id?: string
           is_icp_match?: boolean | null
@@ -10375,6 +10377,7 @@ export type Database = {
           client_id?: string
           created_at?: string
           grupo_nicho?: string | null
+          icp_match_override?: boolean | null
           icp_score?: number | null
           id?: string
           is_icp_match?: boolean | null
@@ -27034,6 +27037,10 @@ export type Database = {
         }[]
       }
       fn_get_orders_conversion_seq_last: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_icp_sincronizar_faltantes: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
