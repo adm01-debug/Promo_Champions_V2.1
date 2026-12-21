@@ -5,18 +5,27 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/quotes/QuoteDetailDialog', () => ({
-  QuoteDetailDialog: () => null,
+  QuoteDetailDialog: ({
+    quote,
+    open,
+  }: {
+    quote: { id: string } | null;
+    open: boolean;
+  }) => (open ? <div data-testid="detalhe-do-orcamento">{quote?.id}</div> : null),
 }));
 vi.mock('@/components/quotes/QuoteCard', () => ({
   QuoteCard: () => <div data-testid="quote-card" />,
 }));
 
 const refetch = vi.fn();
-const estadoDaConsulta = { isError: true };
+const estadoDaConsulta: { isError: boolean; lista: Array<{ id: string }> } = {
+  isError: true,
+  lista: [],
+};
 
 vi.mock('@/hooks/useQuotes', () => ({
   useQuotes: () => ({
-    data: estadoDaConsulta.isError ? undefined : [],
+    data: estadoDaConsulta.isError ? undefined : estadoDaConsulta.lista,
     isLoading: false,
     isError: estadoDaConsulta.isError,
     refetch,
@@ -47,10 +56,10 @@ vi.mock('@/hooks/useFormDraft', () => ({
 
 const { default: Orcamentos } = await import('./Orcamentos');
 
-function renderizar() {
+function renderizar(rota = '/orcamentos') {
   return render(
     <HelmetProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[rota]}>
         <Orcamentos />
       </MemoryRouter>
     </HelmetProvider>
@@ -60,6 +69,7 @@ function renderizar() {
 describe('Orcamentos', () => {
   it('mostra erro com nova tentativa, nao "Nenhuma Proposta Ativa", quando a consulta falha', () => {
     estadoDaConsulta.isError = true;
+    estadoDaConsulta.lista = [];
     renderizar();
 
     expect(screen.getByText('Não foi possível carregar as propostas')).toBeTruthy();
@@ -69,9 +79,28 @@ describe('Orcamentos', () => {
 
   it('mantem "Nenhuma Proposta Ativa" quando a consulta deu certo e veio vazia', () => {
     estadoDaConsulta.isError = false;
+    estadoDaConsulta.lista = [];
     renderizar();
 
     expect(screen.getByText('Nenhuma Proposta Ativa')).toBeTruthy();
     expect(screen.queryByText('Não foi possível carregar as propostas')).toBeNull();
+  });
+
+  // O aviso "pode fechar" (supabase/functions/receive-pode-fechar) manda o
+  // vendedor para /orcamentos?orcamento=<id>; sem isto ele cairia só na lista.
+  it('abre o detalhe do orcamento citado em ?orcamento=<id>', () => {
+    estadoDaConsulta.isError = false;
+    estadoDaConsulta.lista = [{ id: 'orc-1' }, { id: 'orc-2' }];
+    renderizar('/orcamentos?orcamento=orc-2');
+
+    expect(screen.getByTestId('detalhe-do-orcamento').textContent).toBe('orc-2');
+  });
+
+  it('nao abre detalhe quando o id da URL nao esta na lista', () => {
+    estadoDaConsulta.isError = false;
+    estadoDaConsulta.lista = [{ id: 'orc-1' }];
+    renderizar('/orcamentos?orcamento=nao-existe');
+
+    expect(screen.queryByTestId('detalhe-do-orcamento')).toBeNull();
   });
 });
