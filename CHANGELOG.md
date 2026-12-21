@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.18.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.17.0...promo-champions-v2-v1.18.0) (2026-12-21)
+
+
+### Funcionalidades
+
+* **admin:** lê as violações de CSP que o banco já coletava ([#1629](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1629)) ([3f9646a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/3f9646ad7dd58b89a6288d0cd124f316a19ba812))
+* **bitrix24:** traz para a aba as ações que só existiam na página órfã ([#1596](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1596)) ([da1fda3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/da1fda3aae863ca086ca19be0aaa304778af11a5))
+* **crm:** botao de WhatsApp da atividade abre a conversa no Zapp Web V2 ([#1684](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1684)) ([8527936](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8527936acfc69b386bd110d1f1441f34de1e7409))
+* **crm:** botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 ([#1685](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1685)) ([4600cb2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4600cb2c12f81816ec494fb237f81bb5d6a49912))
+* **db:** escreve a edge eventos-despachante, a metade que faltava do barramento ([#1609](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1609)) ([1b56bd0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1b56bd019641b4b510d95494151fc3b9ba970036))
+* ligação feita pelo Hello entra no histórico do cliente ([#1687](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1687)) ([fa16b44](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fa16b44d19ea05a3f376882998439cedb26f482a))
+* **ui:** Perfil Gamer mostra de onde vieram os últimos pontos de XP ([#1662](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1662)) ([160906a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/160906af6363b1db3e953b55f27286a7091f9dfe))
+
+
+### Correções
+
+* **auth:** respeita prefers-reduced-motion na tela de login ([#1600](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1600)) ([757b5dd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/757b5ddaa4b8bd17742b1f492a9e4ae1f103170a))
+* **auth:** restringe supressão de e-mails a admin, como o RLS já exige ([#1620](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1620)) ([c86d745](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c86d745c476b6cbcf27526947abce3885da47258))
+* **ci:** suite live do deno ganha nova tentativa antes de reprovar ([#1664](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1664)) ([510e1be](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/510e1beb5c8b6d5cc3d2142057bd7ff5ccb248b7))
+* conta a tendência de atividades no banco em vez de 1000 linhas ([#1593](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1593)) ([74f7ed7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/74f7ed71cecf105179e7eca01fcf2761251da9bb))
+* **crm:** aviso "pode fechar" apontava para rota inexistente ([#1631](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1631)) ([ced8fae](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ced8fae3f3760a451641ea2850f77593c0a57517))
+* **crm:** destravar exclusao e edicao de cliente em /clientes ([#1615](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1615)) ([52893f8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/52893f8f26e9d564eb6dc47f070aab142da4800e))
+* **crm:** índice semântico perdia o vendedor do cliente reatribuído ([#1621](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1621)) ([84102e9](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/84102e99d9d02e74f439e67eca921b7c745c2d2e))
+* **crm:** rotina diária de deals parados aceita o crachá do cron ([#1635](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1635)) ([94c6787](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/94c6787e6b20fc4c5d96d821a7beebb0749cf0a9))
+* **cs:** aba de uso de produto passa a ler o dado que existe ([#1683](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1683)) ([7dae074](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7dae07474a9e62d4a52842e417cde9e5c3ce09af))
+* **db:** a cadência volta a parar na resposta só quando foi configurada para isso ([#1668](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1668)) ([f46fc7a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f46fc7aaa3f93f805f26b9a34caaeea3bb1d250a))
+* **db:** suite de pausa por resposta cria as vendas da fixture (FK sales) ([#1710](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1710)) ([73f6901](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/73f6901043733e62950d81ad2c445f66ce8447b9))
+* funil deixa de mostrar "Velocidade: 0%" e de pintar toda etapa como fria ([#1601](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1601)) ([ddfe173](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ddfe1734b1fca7f07a6a20f7b2a6aca4e8bac94b))
+* **gamification:** Perfil Gamer busca o vendedor pelo id de cadastro, não pelo id de login ([#1613](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1613)) ([bbe932b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bbe932b20ff90b3a8df11798b2db108371c92484))
+* **hooks:** avisa quando o lead score exibido é estimativa local, não do servidor ([#1624](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1624)) ([1359943](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1359943ecf0e2a5a8cb3acc76d67dde786818317))
+* **hooks:** conta como não lido só o alerta do próprio destinatário em Momentos Críticos ([#1617](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1617)) ([725502f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/725502f9364ffc5e655363060308fcd196cd37bd))
+* **hooks:** tela de push para de dizer "Ativado" sem inscrição push ([#1630](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1630)) ([4a59d37](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4a59d37692a7512d92ac5b2b2e9df83a4ffc3e29))
+* **hooks:** tendência de sentimento win/loss lê as duas fontes de sentimento ([#1623](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1623)) ([8fdd3e7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8fdd3e7a11f1effe0bb0d45bb195828f6203dbf0))
+* normaliza vocabulário de sales.status em 13 edge functions ([#1599](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1599)) ([eee66b0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/eee66b022483e6134a52ff6397b7389826503880))
+* normaliza vocabulário de sales.status em 14 filtros do front ([#1598](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1598)) ([edeaf68](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/edeaf68d372f68452c926175ab775d57199adec1))
+* **services:** agendamento de envio confere dono da venda, não só visibilidade ([#1628](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1628)) ([51253ff](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/51253ffb1f420216ff63ec98c7d8e103c9b1831c))
+* **services:** sequence-runner respeita a regra de follow-up do vendedor ([#1618](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1618)) ([bc76e4e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bc76e4e39fdb20997443e2e5cc2de6dbb1910561))
+* **ui:** /automacoes para de exibir contador de execução sem executor ([#1634](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1634)) ([82504f7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/82504f7c493dd3724a761cd6c28779fe9ae66519))
+* **ui:** feed da equipe distingue falha de leitura de feed vazio ([#1607](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1607)) ([e92aca2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e92aca2fbdea3eb73aa423ec8b0e98ee34b6ad46))
+* **ui:** gatilho de tempo deixa de ser gravado sem o parâmetro que o define ([#1637](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1637)) ([268fe90](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/268fe90b8973fb69ddc0f8e2462444842d5f3526))
+* **ui:** triagem do import de clientes passa a ter uma regra só ([#1660](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1660)) ([d430711](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d4307110ac659a44a4e4054412224d4719bb0869))
+
 ## [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 
