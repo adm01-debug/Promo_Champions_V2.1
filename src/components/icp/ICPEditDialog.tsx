@@ -4,6 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Target } from 'lucide-react';
 
 interface ICPEditForm {
@@ -21,6 +28,10 @@ interface ICPEditDialogProps {
   onFormChange: (form: ICPEditForm) => void;
   onSave: () => void;
   isPending: boolean;
+  /** Clientes ainda sem linha de ICP: quando vem preenchido, o dialogo cria a linha. */
+  clientOptions?: { value: string; label: string }[];
+  clientId?: string;
+  onClientIdChange?: (clientId: string) => void;
 }
 
 export const ICPEditDialog = React.memo(function ICPEditDialog({
@@ -30,17 +41,44 @@ export const ICPEditDialog = React.memo(function ICPEditDialog({
   onFormChange,
   onSave,
   isPending,
+  clientOptions,
+  clientId,
+  onClientIdChange,
 }: ICPEditDialogProps) {
+  const isCreate = !!clientOptions;
   return (
     <Dialog open={open} onOpenChange={() => onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-section-title flex items-center gap-2">
             <Target className="h-5 w-5 text-primary" />
-            Editar Dados ICP
+            {isCreate ? 'Incluir Cliente no ICP' : 'Editar Dados ICP'}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-4">
+          {isCreate && (
+            <div className="space-y-2">
+              <Label htmlFor="cliente-icp">Cliente</Label>
+              <Select value={clientId} onValueChange={v => onClientIdChange?.(v)}>
+                <SelectTrigger id="cliente-icp">
+                  <SelectValue placeholder="Escolha um cliente sem ICP" />
+                </SelectTrigger>
+                <SelectContent>
+                  {clientOptions.length === 0 ? (
+                    <SelectItem value="__vazio__" disabled>
+                      Todos os clientes ativos ja estao no ICP
+                    </SelectItem>
+                  ) : (
+                    clientOptions.map(option => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="ramo">Ramo de Atividade</Label>
             <Input
@@ -94,7 +132,10 @@ export const ICPEditDialog = React.memo(function ICPEditDialog({
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button onClick={onSave} disabled={isPending}>
+          <Button
+            onClick={onSave}
+            disabled={isPending || (isCreate && !clientId)}
+          >
             {isPending ? 'Salvando...' : 'Salvar'}
           </Button>
         </div>
