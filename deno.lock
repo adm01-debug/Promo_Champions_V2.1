@@ -47,7 +47,7 @@
     "npm:@radix-ui/react-tooltip@^1.4.4": "1.4.4_@types+react@19.3.3_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
     "npm:@sentry/react@^11.24.0": "11.27.0_react@19.3.1",
     "npm:@sentry/vite-plugin@^11.24.0": "11.27.0",
-    "npm:@simplewebauthn/server@14.2.0": "14.2.0",
+    "npm:@simplewebauthn/server@14.2.1": "14.2.1",
     "npm:@supabase/supabase-js@2.49.4": "2.49.4",
     "npm:@supabase/supabase-js@^2.119.2": "2.120.0",
     "npm:@tailwindcss/postcss@^4.3.5": "4.3.5",
@@ -1280,7 +1280,6 @@
     "@eslint-community/eslint-utils@4.10.1_eslint@9.39.5": {
       "integrity": "sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==",
       "dependencies": [
-        "eslint@9.39.5",
         "eslint-visitor-keys@3.4.3"
       ]
     },
@@ -3092,8 +3091,8 @@
     "@simple-libs/stream-utils@2.0.0": {
       "integrity": "sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ=="
     },
-    "@simplewebauthn/server@14.2.0": {
-      "integrity": "sha512-PxdSgEtVECr8UVuPMuH5h8dfbywrd8uw+daU/q8mx/Aoxr2dLmd/PIIuXmf9t4gKBKlDn6hX4DfsBTsVF03AjQ==",
+    "@simplewebauthn/server@14.2.1": {
+      "integrity": "sha512-SXV9oOVsVoS22waxI5QvOVjUSZ+n7BTIbbMkl2MoAJ2D+EoCLaTUOVm454wVScLDmu//H3SpNfvDWrwZfsM2eA==",
       "dependencies": [
         "@hexagon/base64",
         "@levischuck/tiny-cbor",
@@ -8791,7 +8790,7 @@
         "npm:@radix-ui/react-tooltip@^1.4.4",
         "npm:@sentry/react@^11.24.0",
         "npm:@sentry/vite-plugin@^11.24.0",
-        "npm:@simplewebauthn/server@14.2.0",
+        "npm:@simplewebauthn/server@14.2.1",
         "npm:@supabase/supabase-js@^2.119.2",
         "npm:@tailwindcss/postcss@^4.3.5",
         "npm:@tanstack/react-query@^5.108.7",
