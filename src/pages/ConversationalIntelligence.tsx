@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,7 @@ import { DiarizationTimeline } from '@/components/conversational/DiarizationTime
 import { CallStatsPanel } from '@/components/conversational/CallStatsPanel';
 import { DiarizeButton } from '@/components/conversational/DiarizeButton';
 import type { DiarizationTurn } from '@/components/conversational/diarizationHelpers';
+import { irParaSegundo } from '@/components/conversational/audioSeek';
 import { BackButton } from '@/components/navigation/BackButton';
 import { Helmet } from 'react-helmet-async';
 import { formatDistanceToNow } from 'date-fns';
@@ -70,6 +71,9 @@ export default function ConversationalIntelligence() {
   const [title, setTitle] = useState('');
   const [transcript, setTranscript] = useState('');
   const { data: insight } = useCallInsight(selected ?? undefined);
+  // O `<audio>` do player desta mesma coluna: é ele que a timeline de
+  // diarização move ao clicar num turno de fala.
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const handleAnalyze = () => {
     if (!title.trim() || !transcript.trim()) return;
@@ -252,7 +256,10 @@ export default function ConversationalIntelligence() {
                   if (!rec) return null;
                   return (
                     <>
-                      <CallRecordingPlayer audioPath={rec.audio_url ?? null} />
+                      <CallRecordingPlayer
+                        audioPath={rec.audio_url ?? null}
+                        audioRef={audioRef}
+                      />
                       {rec.audio_url && !rec.transcript && (
                         <div className="flex flex-col items-center gap-2 py-3 border border-dashed border-border/40 rounded-lg">
                           <p className="text-xs text-muted-foreground text-center px-3">
@@ -295,6 +302,11 @@ export default function ConversationalIntelligence() {
                               <DiarizationTimeline
                                 turns={rec.diarization as DiarizationTurn[] | null}
                                 totalSeconds={rec.duration_seconds ?? 0}
+                                onSeek={
+                                  rec.audio_url
+                                    ? sec => irParaSegundo(audioRef.current, sec)
+                                    : undefined
+                                }
                               />
                             </>
                           )}

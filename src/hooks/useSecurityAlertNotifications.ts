@@ -4,6 +4,7 @@ import { uniqueChannelTopic } from '@/lib/supabase/realtime';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { useSecurityAlertSoundSettings } from '@/hooks/useSecurityAlertSoundSettings';
+import { sendLocalPushNotification } from '@/hooks/usePushPreferences';
 
 export function useSecurityAlertNotifications() {
   const { toast } = useToast();
@@ -40,13 +41,12 @@ export function useSecurityAlertNotifications() {
           // Play customizable alert sound
           playSound();
 
-          // Also show browser notification if permitted
-          if (Notification.permission === 'granted') {
-            new Notification('Alerta de Segurança', {
-              body: `Pico de ${newAlert.access_count} acessos negados detectado`,
-              icon: '/favicon.ico',
-            });
-          }
+          // Push do navegador: o gate aplica categoria + horário de silêncio,
+          // a mesma regra que a edge function usa no envio pelo servidor.
+          sendLocalPushNotification('security', 'Alerta de Segurança', {
+            body: `Pico de ${newAlert.access_count} acessos negados detectado`,
+            icon: '/favicon.ico',
+          });
         }
       )
       .subscribe();
