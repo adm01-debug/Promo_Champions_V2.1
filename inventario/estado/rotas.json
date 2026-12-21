@@ -5559,7 +5559,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAnalyzeSkillGaps",
@@ -5588,6 +5588,10 @@
         {
           "nome": "useCoachingSessions",
           "arquivo": "src/hooks/coaching/useCoachingSessions.ts"
+        },
+        {
+          "nome": "useCoachingSkillBenchmarks",
+          "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts"
         },
         {
           "nome": "useCoachingSummary",
@@ -5675,6 +5679,7 @@
         "blocked_ips",
         "coaching_opportunities",
         "coaching_sessions",
+        "coaching_skill_benchmarks",
         "feature_flags",
         "ip_whitelist",
         "login_attempts",
@@ -18313,6 +18318,12 @@
     },
     "useCoachingSessions": {
       "arquivo": "src/hooks/coaching/useCoachingSessions.ts",
+      "urls": [
+        "/coaching-inteligente"
+      ]
+    },
+    "useCoachingSkillBenchmarks": {
+      "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts",
       "urls": [
         "/coaching-inteligente"
       ]
