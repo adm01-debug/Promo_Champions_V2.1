@@ -1,16 +1,18 @@
 /**
- * PlatformDiagnosticsPanel — tela para as quatro RPCs de diagnóstico que o
+ * PlatformDiagnosticsPanel — tela para as cinco RPCs de diagnóstico que o
  * banco já expunha sem nenhuma chamada no front: jobs do pg_cron, saúde de WAL
- * e transações, exposição de funções SECURITY DEFINER e consultas mais caras.
+ * e transações, exposição de funções SECURITY DEFINER, consultas mais caras e
+ * violações de CSP reportadas pelo navegador em produção.
  *
  * Admin-only pela própria RPC (has_role / 42501). Para quem não é admin, as
- * três primeiras devolvem vazio e a quarta devolve erro de permissão.
+ * três primeiras devolvem vazio e as duas últimas devolvem erro de permissão.
  */
 import {
   useCronJobs,
   useWalHealth,
   useSecurityDefinerExposure,
   useTopQueries,
+  useCspViolations,
   mensagemDeErro,
   exposicaoArriscada,
 } from '@/hooks/admin/usePlatformDiagnostics';
@@ -290,6 +292,77 @@ function ConsultasMaisCaras() {
   );
 }
 
+function dataEmTexto(valor: string | null): string {
+  if (!valor) return '—';
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) return valor;
+  return data.toLocaleString('pt-BR');
+}
+
+function ViolacoesDeCsp() {
+  const { data, isLoading, error } = useCspViolations(100);
+  const linhas = data ?? [];
+  const total = linhas.reduce((soma, linha) => soma + (linha.occurrences ?? 0), 0);
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardTitle className="text-base">Violações de CSP ({linhas.length})</CardTitle>
+        {total > 0 && <Badge variant="secondary">{total} ocorrência(s)</Badge>}
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <Carregando />
+        ) : error ? (
+          <Erro error={error} />
+        ) : linhas.length === 0 ? (
+          <Vazio texto="Nenhuma violação de CSP reportada nos últimos 30 dias." />
+        ) : (
+          <>
+            <p className="mb-3 text-xs text-muted-foreground">
+              O navegador só reporta, não bloqueia: o header está em
+              Content-Security-Policy-Report-Only. Lista vazia por semanas é o sinal de
+              que dá para ligar o bloqueio de verdade.
+            </p>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Diretiva</TableHead>
+                  <TableHead>Recurso bloqueado</TableHead>
+                  <TableHead>Página</TableHead>
+                  <TableHead className="text-right">Ocorrências</TableHead>
+                  <TableHead>Visto por último</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {linhas.map(linha => (
+                  <TableRow key={linha.id}>
+                    <TableCell className="font-mono text-xs">
+                      {linha.effective_directive ?? '—'}
+                    </TableCell>
+                    <TableCell className="max-w-[280px] truncate font-mono text-xs">
+                      {linha.blocked_uri ?? '—'}
+                    </TableCell>
+                    <TableCell className="max-w-[240px] truncate text-xs text-muted-foreground">
+                      {linha.page_url ?? '—'}
+                    </TableCell>
+                    <TableCell className="text-right text-xs">
+                      {linha.occurrences ?? 0}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {dataEmTexto(linha.last_seen_at)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function PlatformDiagnosticsPanel() {
   return (
     <div className="space-y-4">
@@ -297,6 +370,7 @@ export function PlatformDiagnosticsPanel() {
       <JobsAgendados />
       <FuncoesPrivilegiadas />
       <ConsultasMaisCaras />
+      <ViolacoesDeCsp />
     </div>
   );
 }

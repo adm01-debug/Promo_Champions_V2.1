@@ -2,6 +2,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
+import {
+  isLostSaleStatus,
+  isWonSaleStatus,
+} from '../_shared/sale-statuses.ts';
 
 interface SaleRow {
   id: string;
@@ -149,9 +153,8 @@ Deno.serve(
         productRefPrice.set(name, sorted[idx] ?? sorted[0] ?? 0);
       });
 
-      const wonRows = rows.filter(
-        r => r.status === 'won' || r.status === 'completed' || r.status === 'Fechado'
-      );
+      // 'Fechado' nao existe no CHECK e 'closed' (sync Bitrix24) faltava.
+      const wonRows = rows.filter(r => isWonSaleStatus(r.status));
       const consideredRows = wonRows.length > 0 ? wonRows : rows;
 
       let totalRevenue = 0;
@@ -256,7 +259,7 @@ Deno.serve(
       // competitor: receita de deals perdidos atribuídos a concorrente
       //             (sales.lost_to_competitor_id).
       const competitorLost = rows
-        .filter(r => r.status === 'lost' && r.lost_to_competitor_id)
+        .filter(r => isLostSaleStatus(r.status) && r.lost_to_competitor_id)
         .reduce((s, r) => s + Number(r.amount), 0);
 
       // erosion: valor vendido abaixo do custo cadastrado do produto
