@@ -32,6 +32,7 @@ import {
   chaveDeDedupe,
   escolherOrcamento,
   lerSinal,
+  rotaDoAviso,
   sufixoBusca,
   type SinalPodeFechar,
 } from "./logica.ts";
@@ -273,7 +274,7 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
           title: "Cliente disse 'pode fechar' no WhatsApp",
           message: descricao.slice(0, 2000),
           icon: "message-circle",
-          action_url: orcamento ? `/quotes/${orcamento.id}` : "/tasks",
+          action_url: rotaDoAviso(orcamento?.id),
           action_label: orcamento ? "Ver orçamento" : "Ver tarefas",
           metadata: {
             chave_dedupe: chave,
