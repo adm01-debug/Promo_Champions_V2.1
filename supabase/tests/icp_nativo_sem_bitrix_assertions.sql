@@ -146,9 +146,9 @@ BEGIN
   END;
   PERFORM set_config('request.jwt.claims', ''::text, true);
 
-  IF NOT EXISTS (SELECT 1 FROM public.clients c
-                  WHERE c.deleted_at IS NULL
-                    AND NOT EXISTS (SELECT 1 FROM public.icp_data i WHERE i.client_id = c.id)) THEN
+  IF EXISTS (SELECT 1 FROM public.clients c
+              WHERE c.deleted_at IS NULL
+                AND NOT EXISTS (SELECT 1 FROM public.icp_data i WHERE i.client_id = c.id)) THEN
     RAISE EXCEPTION 'backfill_nao_cobriu_todos_os_clientes_ativos';
   END IF;
 END
