@@ -3779,12 +3779,12 @@
   {
    "arquivo": "src/lib/clientImport.test.ts",
    "tipo": "unit",
-   "linhas": 112,
+   "linhas": 150,
    "testa": [
     "src/lib/clientImport.ts",
     "src/lib/csv.ts"
    ],
-   "casos": 9
+   "casos": 12
   },
   {
    "arquivo": "src/lib/comissaoProvisoria.test.ts",

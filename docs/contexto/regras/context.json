@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "160906af6363b1db3e953b55f27286a7091f9dfe",
+  "sha": "d4307110ac659a44a4e4054412224d4719bb0869",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-21 14:11 UTC",
+  "generated_at": "2026-12-21 14:32 UTC",
   "files_total": 4835,
   "code_files": 4404,
-  "code_lines": 625497
+  "code_lines": 625554
  },
  "version": "1.3.2",
- "facts_hash": "030f038aafe13e9a",
+ "facts_hash": "5c14fee71c57ba78",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -126387,7 +126387,7 @@
   {
    "module": "src/lib",
    "files": 164,
-   "lines": 17574,
+   "lines": 17657,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126443,9 +126443,9 @@
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
     "appVersion.ts: Versão do build (etapa 158 / achado A-15). `__APP_VERSION__` é injetado em tempo de build por `vite.config.ts` a partir do `package.json`. Sem isso, diante de um problema ninguém sabe qual código está no ar. Em ambiente sem o `define` (Vitest, execução isolada) cai em 'dev' em vez de estourar Refere …",
     "awardTotals.ts: Prêmios percentuais gravados antes da etapa 074 guardam o PERCENTUAL em `computed_amount` (a RPC antiga copiava `bonus_amount` sem olhar o tipo). Somar esses registros com valores em reais infla/distorce o total. `base_amount` só existe nos prêmios calculados no servidor, então ele é o marcador de \" …",
-    "clientImport.ts: Triagem das linhas lidas antes de gravar cadastro (etapas 129 e 130). O leitor de CSV garante que a coluna certa foi para o campo certo; esta triagem garante que o conteúdo faz sentido. Nada valida e-mail no caminho de gravação — a ponte `publish-client-to-singu` repassa o valor como veio (index.ts: …",
     "comissoesTotais.ts: Totalização das comissões na tela do vendedor (etapa 146 / achado A-147). O valor que vale é `commission_amount` — o que o trigger `private.handle_sale_commissions()` gravou com a regra que casou ou com o fallback de 5%. Recalcular `percentage * base_amount` aqui abriria espaço para a tela mostrar n …",
-    "csv.ts: Utilitário RFC 4180 para geração de CSV compatível com Excel pt-BR. - Separador ';' (padrão pt-BR) - UTF-8 BOM para acentuação - Escapa aspas duplicando-as e envolve campos com vírgula/quebra em aspas"
+    "csv.ts: Utilitário RFC 4180 para geração de CSV compatível com Excel pt-BR. - Separador ';' (padrão pt-BR) - UTF-8 BOM para acentuação - Escapa aspas duplicando-as e envolve campos com vírgula/quebra em aspas",
+    "dashboardSections.ts: Seções válidas do dashboard (URL slug → chave interna). Exportado de um lugar só para Index.tsx e useDashboardRedirect usarem a mesma lista."
    ],
    "deps": [
     "@testing-library/react",
@@ -126562,7 +126562,7 @@
   {
    "module": "src/pages",
    "files": 244,
-   "lines": 57501,
+   "lines": 57475,
    "tables": [
     "achievements",
     "activities",
@@ -147464,6 +147464,14 @@
    },
    {
     "file": "src/lib/clientImport.ts",
+    "text": "regra de contato de `validateImportRecord` (e-mail + telefone) enquanto aqui"
+   },
+   {
+    "file": "src/lib/clientImport.ts",
+    "text": "ou rejeitar agora delega a `validateImportRecord`, a regra que já rodava em"
+   },
+   {
+    "file": "src/lib/clientImport.ts",
     "text": "* Campo de destino provável a partir do cabeçalho. Antes a regra era"
    },
    {
@@ -147837,6 +147845,10 @@
    {
     "file": "src/pages/FollowUpInteligente.tsx",
     "text": "Falha de leitura NAO pode virar \"Tudo em dia!\": a tela diria ao"
+   },
+   {
+    "file": "src/pages/ImportExport.tsx",
+    "text": "EXP-04: a regra mora em `triageImportRows` (src/lib/clientImport.ts) — aqui"
    },
    {
     "file": "src/pages/NPSDashboard.tsx",
@@ -172190,6 +172202,11 @@
     "file": "src/hooks/win-loss/validateReplayIds.ts",
     "name": "MAX_REPLAY_IDS",
     "value": "50"
+   },
+   {
+    "file": "src/lib/clientImport.ts",
+    "name": "LINHAS_REPORTADAS",
+    "value": "10"
    },
    {
     "file": "src/lib/csv.ts",
@@ -203462,6 +203479,22 @@
    {
     "file": "src/lib/clientImport.test.ts",
     "name": "exporta o e-mail como veio quando a coluna não foi mapeada"
+   },
+   {
+    "file": "src/lib/clientImport.test.ts",
+    "name": "triagem de contato (EXP-04)"
+   },
+   {
+    "file": "src/lib/clientImport.test.ts",
+    "name": "rejeita telefone preenchido em formato inválido"
+   },
+   {
+    "file": "src/lib/clientImport.test.ts",
+    "name": "agrega os dois motivos de contato no total que a prévia mostra"
+   },
+   {
+    "file": "src/lib/clientImport.test.ts",
+    "name": "conta todas as rejeições por e-mail, mesmo além das 10 linhas reportadas"
    },
    {
     "file": "src/lib/comissaoProvisoria.test.ts",
@@ -334619,8 +334652,12 @@
   },
   "src/lib/clientImport.test.ts": {
    "path": "src/lib/clientImport.test.ts",
-   "lines": 112,
+   "lines": 150,
    "is_test": true,
+   "rule_comments": [
+    "* EXP-04: a tela refazia a triagem inline com a regra de `validateImportRecord`",
+    "A lista de linhas é um resumo para o operador; o contador não pode parar nela."
+   ],
    "tests": [
     "isValidEmail",
     "aceita %s",
@@ -334632,12 +334669,16 @@
     "rejeita e informa a linha do arquivo quando o e-mail é inválido",
     "rejeita linha sem nome e conta separado do e-mail inválido",
     "cabeçalho diferente é mapeado por nome, não por posição",
-    "exporta o e-mail como veio quando a coluna não foi mapeada"
+    "exporta o e-mail como veio quando a coluna não foi mapeada",
+    "triagem de contato (EXP-04)",
+    "rejeita telefone preenchido em formato inválido",
+    "agrega os dois motivos de contato no total que a prévia mostra",
+    "conta todas as rejeições por e-mail, mesmo além das 10 linhas reportadas"
    ]
   },
   "src/lib/clientImport.ts": {
    "path": "src/lib/clientImport.ts",
-   "lines": 89,
+   "lines": 134,
    "exports": [
     "interface ImportCandidateRow",
     "interface ImportTriage",
@@ -334645,10 +334686,17 @@
     "function triageImportRows",
     "function suggestTarget"
    ],
-   "rule_comments": [
-    "* Campo de destino provável a partir do cabeçalho. Antes a regra era"
+   "params": [
+    {
+     "name": "LINHAS_REPORTADAS",
+     "value": "10"
+    }
    ],
-   "doc": "Triagem das linhas lidas antes de gravar cadastro (etapas 129 e 130). O leitor de CSV garante que a coluna certa foi para o campo certo; esta triagem garante que o conteúdo faz sentido. Nada valida e-mail no caminho de gravação — a ponte `publish-client-to-singu` repassa o valor como veio (index.ts: …"
+   "rule_comments": [
+    "regra de contato de `validateImportRecord` (e-mail + telefone) enquanto aqui",
+    "ou rejeitar agora delega a `validateImportRecord`, a regra que já rodava em",
+    "* Campo de destino provável a partir do cabeçalho. Antes a regra era"
+   ]
   },
   "src/lib/comissaoProvisoria.test.ts": {
    "path": "src/lib/comissaoProvisoria.test.ts",
@@ -340503,7 +340551,7 @@
   },
   "src/pages/ImportExport.tsx": {
    "path": "src/pages/ImportExport.tsx",
-   "lines": 542,
+   "lines": 516,
    "exports": [
     "default ImportExport"
    ],
@@ -340537,6 +340585,9 @@
      "value": "complete",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "EXP-04: a regra mora em `triageImportRows` (src/lib/clientImport.ts) — aqui"
    ]
   },
   "src/pages/InactivityTriggers.test.tsx": {
@@ -373719,10 +373770,21 @@
   }
  },
  "git": {
-  "sha": "160906af6363b1db3e953b55f27286a7091f9dfe",
+  "sha": "d4307110ac659a44a4e4054412224d4719bb0869",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d430711",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)",
+    "files": [
+     "src/lib/clientImport.test.ts",
+     "src/lib/clientImport.ts",
+     "src/pages/ImportExport.tsx"
+    ]
+   },
    {
     "sha": "160906a",
     "date": "2026-12-21",
@@ -374031,27 +374093,12 @@
      "supabase/functions/receive-pode-fechar/logica.ts",
      "supabase/functions/receive-pode-fechar/logica_test.ts"
     ]
-   },
-   {
-    "sha": "73251af",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/vendedor/AcessoPainelVendedor.tsx",
-     "src/components/vendedor/StatCard.tsx",
-     "src/components/vendedor/StatCardsDoVendedor.tsx",
-     "src/lib/vendedorMetricas.test.ts",
-     "src/lib/vendedorMetricas.ts",
-     "src/pages/VendedorDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    8
+    7
    ],
    [
     "supabase/schema.sql",
@@ -374064,6 +374111,18 @@
    [
     "scripts/run-sql-tests.sh",
     2
+   ],
+   [
+    "src/lib/clientImport.test.ts",
+    1
+   ],
+   [
+    "src/lib/clientImport.ts",
+    1
+   ],
+   [
+    "src/pages/ImportExport.tsx",
+    1
    ],
    [
     "docs/FUNCIONALIDADES_SEM_UI.md",
@@ -374115,18 +374174,6 @@
    ],
    [
     ".github/workflows/pr-checks.yml",
-    1
-   ],
-   [
-    ".github/workflows/release-please.yml",
-    1
-   ],
-   [
-    ".github/workflows/codeql.yml",
-    1
-   ],
-   [
-    ".github/workflows/db-backup.yml",
     1
    ]
   ]

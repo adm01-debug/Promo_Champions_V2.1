@@ -19774,7 +19774,7 @@
    "modulo": "lib",
    "arquivos": 45,
    "testes": 30,
-   "linhas": 3751,
+   "linhas": 3796,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20803,7 +20803,7 @@
    "modulo": "pages",
    "arquivos": 171,
    "testes": 40,
-   "linhas": 43907,
+   "linhas": 43881,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `160906af63` · branch `main` · 2026-12-21 14:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d4307110ac` · branch `main` · 2026-12-21 14:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3743,6 +3743,7 @@ _nenhum item encontrado_
 | `Z_MAX` | `5` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `SCHEMA_VERSION` | `1` | `src/hooks/win-loss/useWinLossViewPrefs.ts` |
 | `MAX_REPLAY_IDS` | `50` | `src/hooks/win-loss/validateReplayIds.ts` |
+| `LINHAS_REPORTADAS` | `10` | `src/lib/clientImport.ts` |
 | `BOM` | `'\ufeff'` | `src/lib/csv.ts` |
 | `SEP` | `';'` | `src/lib/csv.ts` |
 | `EOL` | `'\r\n'` | `src/lib/csv.ts` |
@@ -3872,8 +3873,7 @@ _nenhum item encontrado_
 | `DB_CHUNK` | `100` | `supabase/functions/lead-scoring/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/security_test.ts` |
-| `MAX_MULTICHANNEL_STATUS_BODY_BYTES` | `256` | `supabase/functions/multichannel-status-webhook/index.ts` |
-| … +97 linhas — lista completa em `context.json` | | |
+| … +98 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4908,7 +4908,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4585 testes em 611 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4589 testes em 611 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4962,6 +4962,7 @@ _nenhum item encontrado_
 | `src/services/salesService.test.ts` | 16 | salesService.getSales · mapeia rows do Supabase para o formato do domínio · faz fallback para client_name/product_name quando joins vêm nulos · sanitiza o searchTerm (remove vírgulas/parênteses) e chama .or() … |
 | `supabase/functions/cron-failure-alerter/index.test.ts` | 16 | fn_cron_expected_interval → cada schedule mapeia para o intervalo correto · fn_cron_stalled_threshold → 5min job usa piso de 30min · fn_cron_stalled_threshold → 15min job usa 30min (2× intervalo) · fn_cron_stalled_threshold → 30min job usa 60min (2× intervalo) … |
 | `src/hooks/useDealSLAs.test.ts` | 15 | statusesDeSla · nao gera prazo para negocio ganho nem perdido · marca estourado quando passou do prazo da etapa · marca atencao entre o prazo de escalonamento e o limite … |
+| `src/lib/clientImport.test.ts` | 15 | isValidEmail · aceita %s · recusa %s · importação de clientes (etapa 148) … |
 | `src/lib/markupWeighted.test.ts` | 15 | weightedMarkupPct · pondera pela receita em vez de média aritmética dos percentuais · devolve null quando nenhuma linha tem valor ou custo utilizável · soma as duas vendas do mesmo vendedor como a receita dele pede … |
 | `src/lib/zappWeb.test.ts` | 15 | normalizarTelefoneZapp · aceita celular com 11 dígitos e devolve com o 55 na frente · não duplica o 55 de quem já veio em E.164 · aceita fixo com 10 dígitos … |
 | `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
@@ -5020,7 +5021,6 @@ _nenhum item encontrado_
 | `src/hooks/useRunRateProjection.test.ts` | 11 | computeRunRateProjection · primeiro dia do mês: paceDaily = mtd, projeta para todos os dias do mês · meio do mês com bom ritmo: confidence media, projeção acima da meta · gap grande: dailyPaceRequired calculado corretamente … |
 | `src/hooks/bi/useABCAnalysis.test.tsx` | 11 | useABCAnalysis · calcula a concentração dos maiores clientes a partir da agregação do banco · não devolve insights, movimentações nem automações fictícias · concentração até o limiar documentado é informativa, não alerta … |
 | `src/hooks/sales/useContactFrequencyRules.test.tsx` | 11 | parseContactRules / serializeContactRules · retorna null quando não há regras salvas · lê o formato gravado por ContactRulesDialog e completa o que falta com o padrão · ignora valores inválidos no jsonb … |
-| `src/lib/clientImport.test.ts` | 11 | isValidEmail · aceita %s · recusa %s · importação de clientes (etapa 148) … |
 | `src/lib/navigationGuard.test.tsx` | 11 | navigationGuard · requestNavigation executa direto sem sujeira · requestNavigation confirma antes de sair com sujeira · requestNavigation bloqueia quando o usuário cancela … |
 | `src/lib/auth/passwordErrorMessages.test.ts` | 11 | classifyPasswordError · returns unknown for null/undefined · detects HIBP leaked password via message · detects HIBP via weak_password code even when message is empty … |
 | `src/lib/experiments/atribuicao.test.ts` | 11 | hashEstavel · é determinístico e sem sinal · escolherVariante · o mesmo usuário cai sempre na mesma variante, mesmo com a lista embaralhada … |
@@ -5807,4 +5807,4 @@ _nenhum item encontrado_
 | * Ações com rate limit ativo (`rate_limit_settings`), para o simulador. */ | `src/hooks/security/useAdminSeguranca.ts` |
 | Bloqueio por país (somente consulta) | `src/hooks/security/useAdminSeguranca.ts` |
 | Visitantes identificados (LGPD — somente leitura) | `src/hooks/security/useAdminSeguranca.ts` |
-| … +592 linhas — lista completa em `context.json` | |
+| … +595 linhas — lista completa em `context.json` | |

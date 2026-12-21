@@ -11396,6 +11396,9 @@
    "src/lib/csv.ts",
    "src/lib/markupHelpers.ts"
   ],
+  "src/lib/clientImport.ts": [
+   "src/lib/csvImportParser.ts"
+  ],
   "src/lib/comissaoProvisoria.ts": [
    "src/hooks/useCommissions.ts",
    "src/lib/orderTracking/stages.ts"

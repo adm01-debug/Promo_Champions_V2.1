@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "160906af6363b1db3e953b55f27286a7091f9dfe",
+  "commit": "d4307110ac659a44a4e4054412224d4719bb0869",
   "branch": "main",
-  "data_commit": "2026-12-21T11:02:42-03:00",
+  "data_commit": "2026-12-21T11:04:27-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d430711",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)"
+   },
    {
     "sha": "160906a",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "94c6787",
     "data": "2026-12-18",
     "assunto": "fix(crm): rotina diária de deals parados aceita o crachá do cron (#1635)"
-   },
-   {
-    "sha": "54d3a1e",
-    "data": "2026-12-18",
-    "assunto": "docs(auditoria): prova que as 23 PRs fechadas sem merge das etapas 008-099 estão na main (#1648)"
    }
   ],
   "arquivos_mudados_7d": 707,
@@ -250,6 +250,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/ImportExport.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 7
    },
@@ -275,10 +279,6 @@
    },
    {
     "arquivo": "src/pages/GamifiedProfilePage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 6
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4830,
   "arquivos_codigo": 3432,
-  "linhas_codigo": 561442,
+  "linhas_codigo": 561499,
   "rotas": 187,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -676,7 +676,7 @@
   },
   "src/lib": {
    "arquivos": 164,
-   "linhas": 17574
+   "linhas": 17657
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -684,7 +684,7 @@
   },
   "src/pages": {
    "arquivos": 244,
-   "linhas": 57501
+   "linhas": 57475
   },
   "src/routes": {
    "arquivos": 5,
