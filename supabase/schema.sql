@@ -6013,7 +6013,7 @@ ALTER TABLE ONLY public.buying_committee ADD CONSTRAINT buying_committee_sale_id
 ALTER TABLE ONLY public.buying_committee_members ADD CONSTRAINT buying_committee_members_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.buying_signals ADD CONSTRAINT buying_signals_company_id_fkey FOREIGN KEY (company_id) REFERENCES enriched_company_intelligence(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.cadence_ab_assignments ADD CONSTRAINT cadence_ab_assignments_ab_test_id_fkey FOREIGN KEY (ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.cadence_ab_assignments ADD CONSTRAINT cadence_ab_assignments_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.cadence_ab_assignments ADD CONSTRAINT cadence_ab_assignments_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.cadence_ab_tests ADD CONSTRAINT cadence_ab_tests_variant_a_id_fkey FOREIGN KEY (variant_a_id) REFERENCES cadences(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.cadence_ab_tests ADD CONSTRAINT cadence_ab_tests_variant_b_id_fkey FOREIGN KEY (variant_b_id) REFERENCES cadences(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.cadence_advanced_stats ADD CONSTRAINT cadence_advanced_stats_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT;
@@ -6023,7 +6023,7 @@ ALTER TABLE ONLY public.cadence_outcome_rules ADD CONSTRAINT cadence_outcome_rul
 ALTER TABLE ONLY public.cadence_outcome_rules ADD CONSTRAINT cadence_outcome_rules_push_template_id_fkey FOREIGN KEY (push_template_id) REFERENCES cadence_alert_templates(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.cadence_steps ADD CONSTRAINT cadence_steps_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.cadence_tasks ADD CONSTRAINT cadence_tasks_cadence_step_id_fkey FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE RESTRICT;
-ALTER TABLE ONLY public.cadence_tasks ADD CONSTRAINT cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.cadence_tasks ADD CONSTRAINT cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.cadence_versions ADD CONSTRAINT cadence_versions_cadence_id_fkey FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.cadences ADD CONSTRAINT cadences_origem_id_fkey FOREIGN KEY (origem_id) REFERENCES cadences(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.call_coaching_scorecards ADD CONSTRAINT call_coaching_scorecards_recording_id_fkey FOREIGN KEY (recording_id) REFERENCES call_recordings(id) ON DELETE CASCADE;
@@ -6257,7 +6257,7 @@ ALTER TABLE ONLY public.quota_attainment_alerts ADD CONSTRAINT quota_attainment_
 ALTER TABLE ONLY public.quota_attainment_forecasts ADD CONSTRAINT quota_attainment_forecasts_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quota_attainment_predictions ADD CONSTRAINT quota_attainment_predictions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_crm_contact_id_fkey FOREIGN KEY (crm_contact_id) REFERENCES account_contacts(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
