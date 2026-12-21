@@ -3,7 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { useCallback, useMemo } from 'react';
 import { differenceInDays, parseISO } from 'date-fns';
-import { CACHE_TIMES } from '@/constants';
+import {
+  CACHE_TIMES,
+  LOST_SALE_STATUSES,
+  OPEN_SALE_STATUSES_QUERY,
+  WON_SALE_STATUSES,
+} from '@/constants';
 
 interface InactivityRule {
   stage: string;
@@ -22,6 +27,24 @@ export const INACTIVITY_RULES: InactivityRule[] = [
     mildDays: 2,
     moderateDays: 3,
     criticalDays: 4,
+    enabled: true,
+  },
+  {
+    // Estágios de prospecção que existiam na coluna mas não tinham regra:
+    // o deal ficava parado sem nunca aparecer na lista de inatividade.
+    stage: 'prospecting',
+    label: 'Prospecção',
+    mildDays: 3,
+    moderateDays: 5,
+    criticalDays: 7,
+    enabled: true,
+  },
+  {
+    stage: 'pending',
+    label: 'Pendente',
+    mildDays: 3,
+    moderateDays: 5,
+    criticalDays: 7,
     enabled: true,
   },
   {
@@ -130,7 +153,15 @@ export const useInactiveDeals = () => {
         .select(
           'id, client_name, status, updated_at, created_at, salesperson:salespeople!sales_salesperson_id_fkey(name, auth_user_id)'
         )
-        .not('status', 'in', '("closed")')
+        // Allowlist no lugar do NOT IN ("closed"): os estágios que têm regra de
+        // inatividade (abertos + ganho + perdido). O NOT IN antigo trazia
+        // 'archived' e qualquer status novo da coluna sem regra, e não trazia
+        // 'prospecting'/'pending' de forma explícita.
+        .in('status', [
+          ...OPEN_SALE_STATUSES_QUERY,
+          ...WON_SALE_STATUSES,
+          ...LOST_SALE_STATUSES,
+        ])
         .order('updated_at', { ascending: true });
       if (error) throw error;
       return data || [];

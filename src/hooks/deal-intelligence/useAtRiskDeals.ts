@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
+import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
 import { differenceInHours, differenceInDays } from 'date-fns';
 
 export interface AtRiskDeal {
@@ -45,8 +46,9 @@ export function useAtRiskDeals() {
           products (price, category)
         `
         )
-        .not('status', 'eq', 'completed')
-        .not('status', 'eq', 'lost');
+        // Risco só existe em deal aberto. Excluir só 'completed' e 'lost'
+        // deixava entrar ganho via Bitrix24 ('won'/'closed') e 'cancelled'.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY]);
 
       if (salesError) throw salesError;
 

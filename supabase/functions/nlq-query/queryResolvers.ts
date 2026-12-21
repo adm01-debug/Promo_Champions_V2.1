@@ -2,6 +2,11 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { toBusinessDate, toBusinessMonth } from "../_shared/business-date.ts";
+import {
+  LOST_SALE_STATUSES,
+  OPEN_SALE_STATUSES_QUERY,
+  WON_SALE_STATUSES,
+} from '../_shared/sale-statuses.ts';
 
 export type ResolverResult = {
   rows: Record<string, unknown>[];
@@ -133,9 +138,11 @@ export async function querySalesMetric(
     !filters?.status &&
     (metric === 'revenue' || metric === 'avg_ticket' || metric === 'won_count')
   ) {
-    q = q.in('status', ['completed', 'won', 'closed']);
+    q = q.in('status', [...WON_SALE_STATUSES]);
   }
-  if (!filters?.status && metric === 'lost_count') q = q.eq('status', 'lost');
+  // 'cancelled' tambem e perda: a igualdade simples a 'lost' subcontava.
+  if (!filters?.status && metric === 'lost_count')
+    q = q.in('status', [...LOST_SALE_STATUSES]);
 
   const { data, error } = await q;
   if (error) throw new Error(`sales query failed: ${error.message}`);
@@ -251,7 +258,8 @@ export async function queryPipelineSnapshot(
   let q = supabase
     .from('sales')
     .select('status, amount')
-    .not('status', 'in', '(won,lost,completed,cancelled)')
+    // Faltava 'closed' (sync Bitrix24) na exclusao das decididas.
+    .in('status', [...OPEN_SALE_STATUSES_QUERY])
     .limit(5000);
   if (stage) q = q.eq('status', stage);
   const { data, error } = await q;
