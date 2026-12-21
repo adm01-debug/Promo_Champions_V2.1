@@ -31,6 +31,11 @@ import { errorEnvelope, jsonResponse } from '../_shared/http-envelope.ts';
 import { getServiceClient, getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { runConnectionProbe, type ConnectionRow } from '../_shared/integration-probes.ts';
+import {
+  collectErrors,
+  validateUUID,
+  validationErrorResponse,
+} from '../_shared/validation.ts';
 import { decidirExecucao } from './agendamento.ts';
 
 /** Nome do lease em public.edge_job_locks. */
@@ -100,6 +105,27 @@ Deno.serve(
       });
     }
 
+    // Corpo opcional: o cron não manda payload; o admin sob demanda pode
+    // apontar uma conexão específica em connection_id.
+    let connectionId: string | undefined;
+    const rawBody = await req.text();
+    if (rawBody.trim()) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {
+        return errorEnvelope('BAD_REQUEST', 'invalid_json', { requestId: ctx.requestId });
+      }
+      const connectionIdInput = (parsed as { connection_id?: unknown } | null)?.connection_id;
+      const errors = collectErrors([
+        validateUUID(connectionIdInput, 'connection_id', false),
+      ]);
+      if (errors.length > 0) {
+        return validationErrorResponse(errors, corsHeaders);
+      }
+      if (typeof connectionIdInput === 'string') connectionId = connectionIdInput;
+    }
+
     let lockHeld = false;
     let jobId: string | null = null;
     try {
@@ -132,7 +158,7 @@ Deno.serve(
         agora: new Date(),
       });
 
-      if (!decisao.devida) {
+      if (!connectionId && !decisao.devida) {
         ctx.log('info', 'autotest_tick_ignorado', { motivo: decisao.motivo });
         return jsonResponse(
           { executado: false, motivo: decisao.motivo },
@@ -157,11 +183,14 @@ Deno.serve(
       }
       lockHeld = true;
 
-      const { data: conexoes, error: erroDeConexoes } = await supabase
+      let consultaConexoes = supabase
         .from('integration_connections')
         .select('id, kind, label, config')
-        .eq('enabled', true)
-        .order('label', { ascending: true });
+        .eq('enabled', true);
+      if (connectionId) consultaConexoes = consultaConexoes.eq('id', connectionId);
+      const { data: conexoes, error: erroDeConexoes } = await consultaConexoes.order('label', {
+        ascending: true,
+      });
       if (erroDeConexoes) throw erroDeConexoes;
 
       const lista = (conexoes ?? []) as unknown as ConnectionRow[];
@@ -240,7 +269,7 @@ Deno.serve(
           total: lista.length,
           succeeded: sucessos,
           failed: falhas,
-          intervalo_minutos: decisao.intervaloMinutos,
+          intervalo_minutos: decisao.devida ? decisao.intervaloMinutos : null,
         },
         { requestId: ctx.requestId }
       );
