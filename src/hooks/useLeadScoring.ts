@@ -26,6 +26,17 @@ export interface ChurnRisk {
   factors: string[];
 }
 
+/**
+ * De onde saiu a pontuacao exibida:
+ * - `server`: veio da edge function lead-scoring (pontuacao oficial);
+ * - `local`: cliente sem negocio para pontuar no servidor — estimativa local
+ *   e o unico resultado possivel;
+ * - `local-fallback`: havia negocio para o servidor pontuar, mas a chamada a
+ *   edge function foi recusada ou falhou. A tela mostra estimativa local no
+ *   lugar da pontuacao oficial e precisa avisar o usuario.
+ */
+export type LeadScoreSource = 'server' | 'local' | 'local-fallback';
+
 export interface ScoredLead {
   id: string;
   name: string;
@@ -33,6 +44,7 @@ export interface ScoredLead {
   company?: string;
   score: number;
   category: 'Hot' | 'Warm' | 'Cold';
+  scoreSource: LeadScoreSource;
   factors: LeadScoreFactors | ServerScoreFactors;
   labels?: Record<string, string>;
   lastActivity?: Date;
@@ -96,6 +108,9 @@ export const useLeadScoring = (leadId?: string) => {
         string,
         { score: number; factors: ServerScoreFactors; labels: Record<string, string> }
       > = {};
+      // Vira true quando a edge function foi chamada e recusou/falhou: nesse
+      // caso o score local entra no lugar do oficial e a tela precisa dizer isso.
+      let serverScoringFailed = false;
 
       if (allDealIds.length > 0) {
         try {
@@ -117,12 +132,15 @@ export const useLeadScoring = (leadId?: string) => {
             // mostrava o score calculado no cliente como se fosse o do
             // servidor, sem nenhum sinal de que a parte do servidor nao
             // entrou. O fallback continua (score local e melhor que nenhum),
-            // mas a falha agora aparece no console em producao tambem.
+            // mas a falha agora aparece no console em producao tambem e marca
+            // os leads afetados como `local-fallback` para a UI avisar.
+            serverScoringFailed = true;
             console.error('lead-scoring: edge falhou, usando score local', edgeError);
           } else if (edgeResult?.scores) {
             serverScores = edgeResult.scores;
           }
         } catch (err) {
+          serverScoringFailed = true;
           console.error('lead-scoring: invoke lancou, usando score local', err);
         }
       }
@@ -198,6 +216,7 @@ export const useLeadScoring = (leadId?: string) => {
                   : bestScore >= 50
                     ? ('Warm' as const)
                     : ('Cold' as const),
+              scoreSource: 'server' as const,
               factors: bestFactors,
               labels: bestLabels,
               bestDealId,
@@ -238,6 +257,12 @@ export const useLeadScoring = (leadId?: string) => {
                 : totalScore >= 50
                   ? ('Warm' as const)
                   : ('Cold' as const),
+            // Cliente que tem negocio para o servidor pontuar so cai aqui quando o
+            // servidor nao respondeu: e degradacao, nao falta de negocio.
+            scoreSource:
+              serverScoringFailed && dealIds.length > 0
+                ? ('local-fallback' as const)
+                : ('local' as const),
             factors,
           };
         })
