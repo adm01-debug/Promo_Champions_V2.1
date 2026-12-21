@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { isWonSaleStatus } from '@/constants';
+import { metricasPorEtapa } from './velocidadeDoFunil';
 
 interface FunnelStage {
   stage: string;
@@ -68,6 +69,12 @@ export const useFunnelData = (timeframe: number = 30) => {
         }
       });
 
+      // Idade média por etapa e velocidade, a partir do mesmo histórico já
+      // buscado acima. Antes estes dois campos eram zero fixo, o que fazia a
+      // tela de funil mostrar "Velocidade: 0%" e pintar toda etapa como fria
+      // (src/pages/FunnelAnalysis.tsx:388-389, 408).
+      const metricas = metricasPorEtapa(stageHistory || []);
+
       // Build sale amount map
       const saleAmountMap = new Map<string, number>();
       (sales || []).forEach(s => saleAmountMap.set(s.id, s.amount || 0));
@@ -86,13 +93,15 @@ export const useFunnelData = (timeframe: number = 30) => {
         const conversionRate = previousCount > 0 ? (count / previousCount) * 100 : 0;
         const dropOffRate = Math.max(0, 100 - conversionRate);
 
+        const metrica = metricas.get(stage);
+
         const result = {
           stage: stage.charAt(0).toUpperCase() + stage.slice(1),
           count,
           value,
           conversionRate: Math.round(conversionRate * 10) / 10,
-          averageTime: 0,
-          velocityScore: 0,
+          averageTime: metrica?.averageTime ?? 0,
+          velocityScore: metrica?.velocityScore ?? 0,
           dropOffRate: Math.round(dropOffRate * 10) / 10,
         };
 

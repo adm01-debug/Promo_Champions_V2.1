@@ -7,6 +7,11 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
+import {
+  type FollowUpTerritoryRule,
+  pickRuleTemplateIdByOwner,
+  resolveWhatsappTemplate,
+} from "./territory-rules.ts";
 
 type ServiceClient = SupabaseClient;
 
@@ -329,6 +334,7 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       leadsData,
       accountContactsData,
       salespeopleData,
+      territoryRulesData,
     ] = await Promise.all([
       chunkedIn<StepRow>(
         uniqueSeqIds,
@@ -381,6 +387,16 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
             chunk,
           ),
         { parallel: true, label: "sequence-runner.salespeople" },
+      ),
+      chunkedIn<FollowUpTerritoryRule>(
+        uniqueOwnerIds,
+        (chunk) =>
+          supabase.from("follow_up_territory_rules")
+            .select(
+              "salesperson_id, whatsapp_template_id, priority, created_at",
+            )
+            .in("salesperson_id", chunk),
+        { parallel: true, label: "sequence-runner.territory-rules" },
       ),
     ]);
 
@@ -479,6 +495,34 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
     const spIdByUserId = new Map<string, string>();
     for (const sp of salespeopleData) {
       if (sp.auth_user_id) spIdByUserId.set(sp.auth_user_id, sp.id);
+    }
+
+    // Regra de follow-up do vendedor dono da sequência. A regra guarda o id em
+    // follow_up_templates, mas send-multichannel-message usa `templateId` como
+    // NOME do template no provedor (template: { name: templateId }) — daí a
+    // tradução id → name antes de entrar na precedência.
+    const ruleTemplateIdByOwner = pickRuleTemplateIdByOwner(territoryRulesData);
+    const ruleTemplateNameByOwner = new Map<string, string>();
+    const ruleTemplateIds = [...new Set(ruleTemplateIdByOwner.values())];
+    if (ruleTemplateIds.length > 0) {
+      const ruleTemplates = await chunkedIn<
+        { id: string; name: string | null }
+      >(
+        ruleTemplateIds,
+        (chunk) =>
+          supabase.from("follow_up_templates").select("id, name").in(
+            "id",
+            chunk,
+          ),
+        { parallel: true, label: "sequence-runner.territory-rule-templates" },
+      );
+      const templateNameById = new Map(
+        ruleTemplates.map((t) => [t.id, t.name]),
+      );
+      for (const [ownerId, templateId] of ruleTemplateIdByOwner) {
+        const name = templateNameById.get(templateId);
+        if (name) ruleTemplateNameByOwner.set(ownerId, name);
+      }
     }
     // ────────────────────────────────────────────────────────────────────────
 
@@ -687,6 +731,17 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
           MESSAGING_CHANNELS.has(nextStep.channel) && enr.owner_id &&
           contactCtx.phone
         ) {
+          // A regra do gestor é específica de WhatsApp; SMS mantém o template
+          // do passo como sempre esteve.
+          const ruleTemplateName = nextStep.channel === "whatsapp" &&
+              enr.owner_id
+            ? ruleTemplateNameByOwner.get(enr.owner_id)
+            : undefined;
+          // Deixa rastro na execução: é por aqui que se confere em produção que
+          // a regra do gestor realmente trocou o template do envio.
+          if (ruleTemplateName) {
+            engagement.follow_up_rule_template = ruleTemplateName;
+          }
           try {
             const { data: sendResult, error: sendError } = await supabase
               .functions.invoke(
@@ -697,7 +752,10 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
                     channel: nextStep.channel,
                     to: contactCtx.phone,
                     body: resolvedBody ?? "",
-                    templateId: nextStep.whatsapp_template_id ?? undefined,
+                    templateId: resolveWhatsappTemplate(
+                      ruleTemplateName,
+                      nextStep.whatsapp_template_id,
+                    ),
                     enrollmentId: enr.id,
                     stepId: nextStep.id,
                   },
