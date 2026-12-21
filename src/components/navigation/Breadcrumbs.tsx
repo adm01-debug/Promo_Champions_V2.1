@@ -84,7 +84,6 @@ const routeLabels: Record<string, string> = {
   'fonte-leads': 'Fontes',
   'bi-gestor': 'BI Gestor',
   'bi-vendedor': 'BI Vendedor',
-  bitrix24: 'Bitrix24',
   admin: 'Admin',
   sdr: 'SDR',
   closer: 'Closer',
