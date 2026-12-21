@@ -547,9 +547,7 @@ function SupportTicketsView() {
     queryFn: async () => {
       const { data, error: queryError } = await supabase
         .from('support_tickets')
-        .select(
-          'id, subject, description, status, source, created_at, accounts(name)'
-        )
+        .select('id, subject, description, status, source, created_at, accounts(name)')
         .order('created_at', { ascending: false });
       if (queryError) throw queryError;
       return data;
