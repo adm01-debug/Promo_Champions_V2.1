@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f9a367f8629eef011bc88722fac446dcb372646",
+  "commit": "8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5",
   "branch": "main",
-  "data_commit": "2026-12-20T15:28:13Z",
+  "data_commit": "2026-12-21T06:21:16Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8c4857b",
+    "data": "2026-12-21",
+    "assunto": "chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)"
+   },
+   {
+    "sha": "f12227e",
+    "data": "2026-12-21",
+    "assunto": "chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)"
+   },
+   {
+    "sha": "cdc6c11",
+    "data": "2026-12-21",
+    "assunto": "chore(deps): bump the codeql group with 2 updates (#1693)"
+   },
+   {
+    "sha": "a50e70c",
+    "data": "2026-12-21",
+    "assunto": "chore(deps): bump aws-actions/configure-aws-credentials (#1694)"
+   },
+   {
+    "sha": "2d5bc47",
+    "data": "2026-12-21",
+    "assunto": "chore(deps): bump actions/setup-node (#1690)"
+   },
+   {
+    "sha": "084e657",
+    "data": "2026-12-21",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1689)"
+   },
    {
     "sha": "0f9a367",
     "data": "2026-12-20",
@@ -101,39 +131,9 @@
     "sha": "ced8fae",
     "data": "2026-12-18",
     "assunto": "fix(crm): aviso \"pode fechar\" apontava para rota inexistente (#1631)"
-   },
-   {
-    "sha": "73251af",
-    "data": "2026-12-18",
-    "assunto": "refactor(ui): resgata a extração do painel do vendedor (PR #1463), sem perder o que a main ganhou depois (#1605)"
-   },
-   {
-    "sha": "2eaf086",
-    "data": "2026-12-18",
-    "assunto": "docs: avisa que hook com RPC novo desatualiza o inventário de rotas (#1638)"
-   },
-   {
-    "sha": "51253ff",
-    "data": "2026-12-18",
-    "assunto": "fix(services): agendamento de envio confere dono da venda, não só visibilidade (#1628)"
-   },
-   {
-    "sha": "c86d745",
-    "data": "2026-12-18",
-    "assunto": "fix(auth): restringe supressão de e-mails a admin, como o RLS já exige (#1620)"
-   },
-   {
-    "sha": "bbe932b",
-    "data": "2026-12-18",
-    "assunto": "fix(gamification): Perfil Gamer busca o vendedor pelo id de cadastro, não pelo id de login (#1613)"
-   },
-   {
-    "sha": "84102e9",
-    "data": "2026-12-18",
-    "assunto": "fix(crm): índice semântico perdia o vendedor do cliente reatribuído (#1621)"
    }
   ],
-  "arquivos_mudados_7d": 725,
+  "arquivos_mudados_7d": 701,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 41
+    "mudancas": 39
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -226,16 +226,12 @@
     "mudancas": 19
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 9
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 8
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
@@ -247,6 +243,10 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 7
    },
    {
@@ -301,15 +301,15 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 256
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 26
+    "commits": 31
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 12
+    "commits": 13
    }
   ]
  },

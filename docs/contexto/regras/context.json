@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0f9a367f8629eef011bc88722fac446dcb372646",
+  "sha": "8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-20 16:18 UTC",
+  "generated_at": "2026-12-21 06:27 UTC",
   "files_total": 4832,
   "code_files": 4401,
   "code_lines": 624641
@@ -373279,10 +373279,64 @@
   }
  },
  "git": {
-  "sha": "0f9a367f8629eef011bc88722fac446dcb372646",
+  "sha": "8c4857ba0ff9ebe0ecbe9f59ee55b16c231364c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8c4857b",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)",
+    "files": [
+     ".github/workflows/pr-checks.yml"
+    ]
+   },
+   {
+    "sha": "f12227e",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)",
+    "files": [
+     ".github/workflows/release-please.yml"
+    ]
+   },
+   {
+    "sha": "cdc6c11",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump the codeql group with 2 updates (#1693)",
+    "files": [
+     ".github/workflows/codeql.yml"
+    ]
+   },
+   {
+    "sha": "a50e70c",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump aws-actions/configure-aws-credentials (#1694)",
+    "files": [
+     ".github/workflows/db-backup.yml"
+    ]
+   },
+   {
+    "sha": "2d5bc47",
+    "date": "2026-12-21",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump actions/setup-node (#1690)",
+    "files": [
+     ".github/workflows/public-surface.yml"
+    ]
+   },
+   {
+    "sha": "084e657",
+    "date": "2026-12-21",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1689)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "0f9a367",
     "date": "2026-12-20",
@@ -373543,79 +373597,36 @@
      "src/pages/GamifiedProfilePage.test.tsx",
      "src/pages/GamifiedProfilePage.tsx"
     ]
-   },
-   {
-    "sha": "84102e9",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(crm): índice semântico perdia o vendedor do cliente reatribuído (#1621)",
-    "files": [
-     "supabase/functions/semantic-index-entity/index.ts",
-     "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
-     "supabase/functions/semantic-index-entity/resolve-client-owner.ts"
-    ]
-   },
-   {
-    "sha": "725502f",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(hooks): conta como não lido só o alerta do próprio destinatário em Momentos Críticos (#1617)",
-    "files": [
-     "src/hooks/useCriticalMoments.test.tsx",
-     "src/hooks/useCriticalMoments.ts"
-    ]
-   },
-   {
-    "sha": "bc76e4e",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(services): sequence-runner respeita a regra de follow-up do vendedor (#1618)",
-    "files": [
-     "supabase/functions/sequence-runner/index.ts",
-     "supabase/functions/sequence-runner/territory-rules.ts",
-     "supabase/functions/sequence-runner/territory-rules_test.ts"
-    ]
-   },
-   {
-    "sha": "52893f8",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(crm): destravar exclusao e edicao de cliente em /clientes (#1615)",
-    "files": [
-     "src/hooks/crm/useClients.test.tsx",
-     "src/hooks/crm/useClients.ts"
-    ]
-   },
-   {
-    "sha": "e92aca2",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(ui): feed da equipe distingue falha de leitura de feed vazio (#1607)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/pages/TeamActivityFeed.test.tsx",
-     "src/pages/TeamActivityFeed.tsx"
-    ]
-   },
-   {
-    "sha": "1b56bd0",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(db): escreve a edge eventos-despachante, a metade que faltava do barramento (#1609)",
-    "files": [
-     "supabase/config.toml",
-     "supabase/functions/eventos-despachante/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "inventario/estado/rotas.json",
-    8
+    7
    ],
    [
     "supabase/schema.sql",
-    4
+    5
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    1
+   ],
+   [
+    ".github/workflows/release-please.yml",
+    1
+   ],
+   [
+    ".github/workflows/codeql.yml",
+    1
+   ],
+   [
+    ".github/workflows/db-backup.yml",
+    1
+   ],
+   [
+    ".github/workflows/public-surface.yml",
+    1
    ],
    [
     ".github/workflows/provisionar-secret-eventos-inbox.yml",
@@ -373667,26 +373678,6 @@
    ],
    [
     "src/lib/zappWeb.test.ts",
-    1
-   ],
-   [
-    "src/lib/zappWeb.ts",
-    1
-   ],
-   [
-    "src/hooks/win-loss/useSentimentTrend.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/win-loss/useSentimentTrend.ts",
-    1
-   ],
-   [
-    "src/components/lead-scoring/LeadScoringDashboard.tsx",
-    1
-   ],
-   [
-    "src/hooks/useLeadScoring.test.tsx",
     1
    ]
   ]

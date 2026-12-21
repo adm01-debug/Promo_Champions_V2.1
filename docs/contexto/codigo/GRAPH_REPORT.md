@@ -1,4 +1,4 @@
-# Graph Report - Promo_Champions_V2.1  (2026-12-20)
+# Graph Report - Promo_Champions_V2.1  (2026-12-21)
 
 ## Corpus Check
 - 4765 files · ~4,029,566 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0f9a367f`
+- Built from commit: `8c4857ba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
