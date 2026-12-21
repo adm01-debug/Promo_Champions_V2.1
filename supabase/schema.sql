@@ -2590,8 +2590,14 @@ CREATE TABLE IF NOT EXISTS public.intent_audit_logs (
 CREATE TABLE IF NOT EXISTS public.internal_edge_job_allowlist (
     "function_name" text not null primary key,
     "note" text,
-    "created_at" timestamp with time zone default now() not null
+    "created_at" timestamp with time zone default now() not null,
+    "updated_at" timestamp with time zone default now() not null
 );
+
+INSERT INTO public.internal_edge_job_allowlist (function_name, note)
+VALUES ('eventos-despachante', 'drena public.outbox_entregas e assina o POST para cada destino ativo')
+ON CONFLICT (function_name) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS public.inventory_levels (
     "id" uuid default gen_random_uuid() not null primary key,
     "product_id" uuid,
