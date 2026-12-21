@@ -52,7 +52,7 @@ deve ser usado por quem integra. Esta seção é a parte revisada à mão e vale
 
 ### Superfície sem JWT
 
-`supabase/config.toml` declara **105** funções com `verify_jwt = false` para **186** funções no repositório.
+`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **188** funções no repositório.
 "Sem JWT no gateway" não significa "aberta": cada uma precisa de outro mecanismo no handler (segredo
 compartilhado, assinatura do provedor, service_role).
 
@@ -64,7 +64,7 @@ classificação de cada uma, está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`.
 
 ## Edge functions
 
-Total: 186 functions.
+Total: 188 functions.
 
 ### Alertas / Monitoramento (17)
 
@@ -101,7 +101,7 @@ Total: 186 functions.
 |----------|--------------|--------|------------------------------|----------|
 | `analyze-pipeline-coverage` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | period_days, owner_id | JSON {error, snapshots_inserted, recommendations_inserted… |
 | `analyze-stage-conversion` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | days, owner_id | JSON {error, ok, metrics, insights, owner_id} |
-| `analyze-win-loss` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | mode, title, description | JSON {explanation, error, ok} |
+| `analyze-win-loss` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | mode, title, description | JSON {explanation, error, ok} |
 | `calculate-committee-coverage` | JWT do usuário (RLS) · verify_jwt | só POST | — | JSON {error, success} |
 | `calculate-deal-health` | JWT do usuário · verify_jwt off | qualquer | sale_id, batch | JSON {error, processed} |
 | `check-quote-expiration` | segredo interno (cron/service_role) · verify_jwt | qualquer | — | JSON {error, success, processed, request_id} |
@@ -113,7 +113,7 @@ Total: 186 functions.
 | `export-winloss-pdf` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, url, format, inline} |
 | `extract-committee-from-call` | JWT do usuário (RLS) · verify_jwt off | qualquer | owner_id | JSON {error, extracted, created, updated, confidence} |
 | `extract-deal-stakeholders` | JWT do usuário · verify_jwt | qualquer | recording_id, sale_id, manual_text | JSON {error, success} |
-| `mine-win-loss-patterns` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {ok, patterns, insights, analyzed} |
+| `mine-win-loss-patterns` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {ok, patterns, insights, analyzed} |
 | `notify-quote-conversion` | JWT do usuário (RLS) · verify_jwt off | só POST | success, quote_id, sale_id, order_id, order_number, previous_status, new_status, reused_order, idempotent, … | JSON |
 | `notify-v4-quote-status` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON {error, success} |
 | `pipeline-pulse-aggregator` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {error} |
@@ -230,12 +230,10 @@ Total: 186 functions.
 | `snapshot-forecast` | segredo interno (cron/service_role) + JWT do usuário · verify_jwt | qualquer | period_start, period_end, source | JSON {error, inserted} |
 | `visual-search` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, results, count, degraded} |
 
-### Integrações (14)
+### Integrações (12)
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
-| `bitrix24-oauth` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | form-urlencoded/texto · query: code, action, state | HTML {success, connected, needsReauth, domain, error, mes… |
-| `bitrix24-sync` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | action, triggered_by | JSON {success, error, hint, duration_ms, timestamp, message} |
 | `credit-dispatch` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON |
 | `dispatch-webhook` | assinatura do provedor + segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {error, dispatched} |
 | `dispatch-webhook-retry` | assinatura do provedor + segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON {error, processed} |
@@ -271,7 +269,7 @@ Total: 186 functions.
 | `send-multichannel-message` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | trim, length, enrollmentId, stepId, ownerId, to, channel, body, templateId | JSON |
 | `send-push-notification` | JWT do usuário · verify_jwt | qualquer | supabaseServiceKey, title, body, icon, tag, data | JSON {error, success, sent, suppressed} |
 
-### Ops / Outros (19)
+### Ops / Outros (23)
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
@@ -282,15 +280,19 @@ Total: 186 functions.
 | `analyze-sentiment-timeline` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error} |
 | `analyze-skill-gaps` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, assessments, tracks, salespeople} |
 | `calibrate-win-probability` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | lookback_days, min_sample | JSON {ok, calibrations_written, deal_scores_written, clos… |
-| `create-stagnant-tasks` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | — | JSON {error, message, tasksCreated} |
+| `create-stagnant-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | — | JSON {message, tasksCreated} |
 | `detect-competitor-mentions` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, mentions_count, competitors} |
 | `detect-critical-moments` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, recording_id} |
+| `eventos-despachante` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON |
+| `eventos-inbox` | nenhuma detectada no handler · verify_jwt off | qualquer | — | JSON |
 | `generate-urgent-client-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | query: force | JSON |
 | `geocode-proxy` | JWT do usuário (RLS) · verify_jwt | só POST | cep, city, uf, query | JSON |
+| `ip-gate` | nenhuma detectada no handler · verify_jwt off | qualquer | — | JSON {ip, error, bloqueado, liberadoPorWhitelist} |
 | `mfa-sms-code` | JWT do usuário (RLS) · verify_jwt off | só POST | — | JSON |
 | `notify-critical-pattern` | segredo interno (cron/service_role) · verify_jwt | qualquer | pattern_id, name, confidence | JSON {error, ok} |
 | `publish-client-to-singu` | JWT do usuário (RLS) + papel admin · verify_jwt | só POST | — | JSON |
 | `receive-credit-decision` | assinatura do provedor · verify_jwt off | só POST | ts, form-urlencoded/texto | JSON |
+| `receive-pode-fechar` | assinatura do provedor · verify_jwt off | só POST | ts, form-urlencoded/texto | JSON |
 | `run-retry-tests` | JWT do usuário (RLS) + papel admin · verify_jwt | qualquer | event | JSON {file, ran_at, total_duration_ms, total, error} |
 | `simulate-load` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | total, targetUrl | JSON {error, total, passed, failed, avgLatencyMs, maxLate… |
 | `stress-test-contracts` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON {error} |
@@ -360,8 +362,10 @@ Rotas declaradas em `src/routes/AppRoutes.tsx`. `autenticado` = dentro de
 | `/atividades` | Atividades | autenticado |
 | `/cadencias` | Cadencias | autenticado |
 | `/cadencias-orcamentos` | QuoteCadencias | autenticado |
+| `/politica-frete` | GestorComercial | autenticado |
+| `/politica-prazo` | GestorComercial | autenticado |
 | `/tarefas` | Tarefas | autenticado |
-| `/deals-esquecidos` | DealsEsquecidos | autenticado |
+| `/deals-esquecidos` | — | admin ou gestor |
 | `/icp` | — | admin ou gestor |
 | `/fonte-leads` | — | admin ou gestor |
 | `/playbooks` | — | admin ou gestor |
@@ -403,7 +407,7 @@ Rotas declaradas em `src/routes/AppRoutes.tsx`. `autenticado` = dentro de
 | `/admin/regras-inatividade` | — | admin ou gestor |
 | `/admin/alertas-churn` | — | admin ou gestor |
 | `/admin/alertas-churn/historico` | — | admin ou gestor |
-| `/admin/supressao-emails` | — | admin ou gestor |
+| `/admin/supressao-emails` | — | admin |
 | `/admin/solicitacoes-titular` | — | admin ou gestor |
 | `/minhas-premiacoes` | MinhasPremiacoes | autenticado |
 | `/aprovacoes` | ApprovalWorkflows | autenticado |
@@ -483,8 +487,6 @@ Rotas declaradas em `src/routes/AppRoutes.tsx`. `autenticado` = dentro de
 | `/importar-exportar` | — | admin ou gestor |
 | `/onboarding-tracking` | OnboardingTracking | autenticado |
 | `/gatilhos-inatividade` | — | admin ou gestor |
-| `/bitrix24` | — | autenticado |
-| `/bitrix24/*` | — | autenticado |
 | `/assistente` | Assistente | autenticado |
 | `/meu-assistente` | MeuAssistente | autenticado |
 | `/perguntar` | AskAnything | autenticado |
@@ -502,6 +504,7 @@ Rotas declaradas em `src/routes/AppRoutes.tsx`. `autenticado` = dentro de
 | `/admin/quote-conversions` | — | admin |
 | `/admin/saude-operacional` | — | admin |
 | `/admin/regras-de-preco` | — | admin ou gestor |
+| `/admin/calendario-feriados` | — | admin ou gestor |
 | `/admin/experimentos` | — | admin ou gestor |
 | `/admin/coaching-config` | — | admin |
 | `/admin/apostas` | — | admin |
@@ -512,6 +515,7 @@ Rotas declaradas em `src/routes/AppRoutes.tsx`. `autenticado` = dentro de
 | `/admin/telemetria` | — | admin ou gestor |
 | `/admin/saude-secrets` | — | admin |
 | `/admin/comercial` | — | admin ou gestor |
+| `/admin/alcada-desconto` | ComercialApprover | autenticado |
 | `/usage-analytics` | — | admin |
 | `/feature-flags` | — | admin |
 | `/seguranca` | — | admin |
@@ -536,7 +540,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 
 | RPC | Última definição | Grants | Uso no front |
 |-----|------------------|--------|--------------|
-| `_revoga_anon_em_ddl` | 20261208451000_event_trigger_revoga_anon.sql | — | — |
+| `_revoga_anon_em_ddl` | 20270116000000_fecha_funcoes_de_trigger_para_anon.sql | — | — |
 | `actor_autenticado` | 20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql | — | — |
 | `add_league_weekly_xp` | 20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql | authenticated, service_role | — |
 | `add_salesperson_xp` | 20261001214000_app_config_sla_xp.sql | — | — |
@@ -544,17 +548,18 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `admin_edge_cron_status` | 20261013122000_admin_edge_cron_status.sql | authenticated, service_role | 1 arquivo(s) |
 | `admin_get_cron_job_stats` | 20260712213630_85d48e51-71fa-4a2f-8161-ece309fe0345.sql | authenticated, service_role | 1 arquivo(s) |
 | `admin_get_rollback_rate_series` | 20260712215611_39d586d5-863d-4617-903b-cbfcc9f544a7.sql | authenticated, service_role | 1 arquivo(s) |
-| `admin_reset_query_stats` | 20261219330000_maintenance_log_grava_falha.sql | authenticated | 1 arquivo(s) |
+| `admin_reset_query_stats` | 20261221120000_admin_reset_query_stats_propaga_falha.sql | authenticated | 1 arquivo(s) |
 | `admin_settle_performance_bets` | 20261216051502_liquidacao_de_apostas_admin.sql | authenticated, service_role | 1 arquivo(s) |
 | `admin_top_queries` | 20260712220239_7d875e88-07c9-45c0-a739-7cc51a5dce4a.sql | authenticated | 2 arquivo(s) |
 | `aggregate_sales_stats` | 20260105000005_stored_procedures.sql | — | — |
 | `anonymize_data_subject` | 20261027140000_lgpd_gamificacao_r3.sql | authenticated, service_role | 1 arquivo(s) |
 | `anonymize_jsonb_pii` | 20261208120000_jsonb_pii_varredura_automatica.sql | authenticated, service_role | 1 arquivo(s) |
-| `aplicar_decisao_credito` | 20261128130000_analise_credito_primeira_venda.sql | service_role | — |
+| `aplicar_decisao_credito` | 20261219720000_supply_outbox_ids_pedido_e_item.sql | service_role | — |
 | `append_agent_step` | 20261027130000_agent_runs_owner_check_e_grants.sql | service_role | — |
 | `approve_agent_run` | 20261027130000_agent_runs_owner_check_e_grants.sql | — | 1 arquivo(s) |
 | `archive_old_activities` | 20261202120000_corrige_rpcs_deals_e_activities_archive.sql | — | 1 arquivo(s) |
 | `archive_old_data` | 20260104170153_stored_procedures.sql | — | — |
+| `arquivar_cadencia` | 20261230120200_cadencias_correcoes_revisao.sql | authenticated, service_role | 1 arquivo(s) |
 | `assign_cadence_variant` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | authenticated, service_role | — |
 | `assign_task_to_squad` | 20260418151200_f3721bce-9ab4-4188-aacd-524d2fbc3ffe.sql | — | 1 arquivo(s) |
 | `audit_activity_changes` | 20260509184206_ce500ccc-d327-4234-abad-200a7a136bac.sql | — | — |
@@ -568,22 +573,22 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `auto_create_commission` | 20260512174142_73f7e0f7-d80e-4c9f-8493-97027a0d9672.sql | — | — |
 | `auto_create_sale_followup` | 20260509162507_90a60455-df25-4ebc-844e-d47c5dc02cdf.sql | — | — |
 | `auto_enroll_in_cadence` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
-| `auto_enroll_quote_cadence` | 20260420123930_76e7578c-8365-49dc-84a7-448a1307ab4f.sql | — | — |
+| `auto_enroll_quote_cadence` | 20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql | — | — |
 | `auto_link_sale_to_account` | 20260417174827_5d14e75f-67d1-4c4d-b663-cac1ab830b39.sql | — | — |
-| `auto_pause_cadence_on_response` | 20260416194617_15964d76-f47d-46e4-8278-553b2a12f680.sql | — | — |
+| `auto_pause_cadence_on_response` | 20261230120400_cadencias_motor_regras_e_exclusao.sql | — | — |
 | `auto_pause_enrollment` | 20261013121000_wrappers_private_sequence_rpcs.sql | service_role | — |
 | `auto_promote_sequence_winners` | 20261013121000_wrappers_private_sequence_rpcs.sql | authenticated, service_role | — |
 | `auto_set_forecast_category` | 20260416231940_a82b593c-b778-454c-b3ac-97ab40286cfd.sql | — | — |
 | `auto_victory_post` | 20260814190000_fix_broken_sales_triggers.sql | — | — |
 | `award_achievement_if_not_exists` | 20260513192607_6ac577a4-6ab2-4c3e-b5c7-656f81de14b1.sql | — | — |
-| `award_bonus_if_eligible` | 20261220002300_premiacao_percentual_valor_calculado_no_servidor.sql | authenticated | 1 arquivo(s) |
+| `award_bonus_if_eligible` | 20261221130000_premio_rank_top_mesma_regra_da_tela.sql | authenticated, service_role | 1 arquivo(s) |
 | `award_sale_xp` | 20261202004500_award_sale_xp_mantem_total_e_backfill.sql | authenticated, service_role | 1 arquivo(s) |
 | `award_salesperson_xp` | 20261019153000_lgpd_gamificacao_r2.sql | service_role | — |
 | `award_xp_on_quote_approved_via_cadence` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
 | `award_xp_on_quote_cadence_task_complete` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
 | `backfill_orders_conversion_seq` | 20260708134149_43dd5c32-2363-4663-8718-3469140ad8fd.sql | service_role | — |
 | `bi_atividades_por_dia` | 20261220000600_bi_atividades_agregadas_no_banco.sql | authenticated | 1 arquivo(s) |
-| `bi_atividades_por_vendedor` | 20261220000600_bi_atividades_agregadas_no_banco.sql | authenticated | 1 arquivo(s) |
+| `bi_atividades_por_vendedor` | 20261220000600_bi_atividades_agregadas_no_banco.sql | authenticated | — |
 | `bi_benchmark_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
 | `bi_compras_por_fornecedor` | 20261220000400_bi_topo_clientes_e_compras_no_banco.sql | authenticated | 1 arquivo(s) |
 | `bi_empresas_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
@@ -591,12 +596,18 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `bi_top_clientes_do_periodo` | 20261220000400_bi_topo_clientes_e_compras_no_banco.sql | authenticated | 1 arquivo(s) |
 | `bi_top_produtos_do_ramo` | 20261220000500_bi_setor_sem_baixar_carteira.sql | authenticated | 1 arquivo(s) |
 | `bi_vendas_por_periodo` | 20261220000300_bi_vendas_por_periodo.sql | authenticated | 1 arquivo(s) |
+| `bloquear_mudanca_avaliacao_comercial` | 20261230130000_politica_frete_e_prazo.sql | — | — |
+| `bloquear_mudanca_historico_cadencia` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | — | — |
+| `bloquear_mudanca_versao_publicada` | 20261230130000_politica_frete_e_prazo.sql | — | — |
 | `broadcast_sale_completed` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
 | `bulk_approve_assignments` | 20260418151200_f3721bce-9ab4-4188-aacd-524d2fbc3ffe.sql | — | 1 arquivo(s) |
 | `bulk_recompute_engagement` | 20260417105640_f90fe72d-ce4d-4999-9ab0-239b02795e32.sql | — | — |
 | `bulk_transition_sale_status` | 20261211150000_bulk_transition_sale_status.sql | authenticated | 1 arquivo(s) |
 | `bulk_update_deal_stages` | 20261202120000_corrige_rpcs_deals_e_activities_archive.sql | — | 1 arquivo(s) |
 | `bump_row_version` | 20261001193200_optimistic_locking.sql | — | — |
+| `cadencia_motivo_de_parada` | 20261230120400_cadencias_motor_regras_e_exclusao.sql | authenticated, service_role | — |
+| `cadencia_parar_por_motivo` | 20261230120400_cadencias_motor_regras_e_exclusao.sql | authenticated, service_role | — |
+| `cadencias_ativas_para_gifts` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | authenticated, service_role | — |
 | `calculate_account_score` | 20260416195950_1a2c27e7-aa6b-4149-8cfa-9fe6cf894af3.sql | — | 1 arquivo(s) |
 | `calculate_asset_efficiency` | 20261201021500_fix_metricas_usam_deal_status.sql | — | 2 arquivo(s) |
 | `calculate_daily_challenge_streak` | 20251220142553_58df5395-4e0a-4a82-83ea-f398f8977013.sql | — | 1 arquivo(s) |
@@ -608,6 +619,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `calculate_performance_pace` | 20260511192130_c4275dc5-b910-48d1-b4ac-77964f83aaee.sql | — | — |
 | `calculate_source_roi` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `calculate_team_performance` | 20260104181001_stored_procedures_additional.sql | — | — |
+| `calendario_feriado_importar` | 20270119000000_calendario_feriado_importar_so_admin_gestor.sql | authenticated, service_role | 1 arquivo(s) |
 | `canonical_phone_key` | 20261019153000_lgpd_gamificacao_r2.sql | authenticated, service_role | — |
 | `capture_salesperson_telemetry` | 20261216100000_produtores_telemetria_e_stats_de_cadencia.sql | authenticated, service_role | — |
 | `channel_credentials_limpa_segredos` | 20261220002100_channel_credentials_segredo_fora_do_navegador.sql | — | — |
@@ -626,7 +638,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `claim_credit_outbox` | 20261128130000_analise_credito_primeira_venda.sql | service_role | — |
 | `claim_daily_challenge_reward` | 20261018190100_gamificacao_claim_matchups_rotations.sql | authenticated | 2 arquivo(s) |
 | `claim_email_bulk_drafts_for_retry` | 20261202070000_claim_email_bulk_drafts_for_retry.sql | service_role | — |
-| `claim_pending_cadence_tasks` | 20261213090000_cadencia_follow_up_em_horas_uteis.sql | service_role | — |
+| `claim_pending_cadence_tasks` | 20261230120400_cadencias_motor_regras_e_exclusao.sql | service_role | — |
 | `claim_streak_achievements` | 20261018190100_gamificacao_claim_matchups_rotations.sql | authenticated | 1 arquivo(s) |
 | `claim_supply_outbox` | 20261126090000_champions_supply_outbox.sql | service_role | — |
 | `claim_webhook_outbox` | 20261208530000_webhook_outbox_generico.sql | service_role | — |
@@ -637,6 +649,25 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `cleanup_old_audit_logs` | 20260105000002_audit_trail.sql | — | — |
 | `cleanup_old_records` | 20260105000005_stored_procedures.sql | — | 1 arquivo(s) |
 | `coaching_progress_by_salesperson` | 20260417193918_df10455e-4b6a-486a-8fcc-3ebc3d43dccf.sql | — | 1 arquivo(s) |
+| `comercial_alcada_definir` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_alcada_desconto_checa_sobreposicao` | 20261230170000_alcada_desconto_parametrizada.sql | — | — |
+| `comercial_alcada_desconto_registra` | 20261230170000_alcada_desconto_parametrizada.sql | — | — |
+| `comercial_alcada_historico` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_alcada_listar` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `comercial_alcada_vigente` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `comercial_condicao_casa` | 20261230130000_politica_frete_e_prazo.sql | — | — |
+| `comercial_desconto_avaliar` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `comercial_desconto_avaliar_vendedor` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_desconto_decidir` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_desconto_fila` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_desconto_solicitar` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_desconto_workflow_id` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `comercial_fato_numero` | 20261230130000_politica_frete_e_prazo.sql | — | — |
+| `comercial_horas_uteis_somar` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `comercial_orcamento_valor` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `comercial_politica_escolher_regra` | 20261230130000_politica_frete_e_prazo.sql | — | — |
+| `comercial_politica_nova_versao` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_politica_publicar` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | authenticated, service_role | 1 arquivo(s) |
 | `complete_agent_run` | 20261027130000_agent_runs_owner_check_e_grants.sql | service_role | — |
 | `complete_call_recording_ingest_job` | 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql | service_role | — |
 | `compute_challenge_progress_value` | 20261019153000_lgpd_gamificacao_r2.sql | service_role | — |
@@ -652,27 +683,40 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `count_reset_requests_24h` | 20251231131342_a0f87441-d86b-49d8-a197-f97973da46fc.sql | — | 1 arquivo(s) |
 | `create_activities_from_action_items` | 20261202180000_action_items_viram_tarefas.sql | authenticated | 1 arquivo(s) |
 | `create_agent_run` | 20261027131000_agent_runs_r3_rls_lockdown.sql | — | — |
-| `create_channel_credential` | 20261220002100_channel_credentials_segredo_fora_do_navegador.sql | authenticated | — |
 | `create_version` | 20250102000003_versioning.sql | — | — |
 | `create_winloss_webhook_subscription` | 20261219360000_gera_segredo_webhook_winloss_no_servidor.sql | authenticated | 1 arquivo(s) |
 | `data_subject_requests_guard_payload` | 20261027140000_lgpd_gamificacao_r3.sql | authenticated, service_role | — |
-| `decide_approval_request` | 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `decide_approval_request` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
 | `decide_commercial_approval` | 20261219690000_aprovacao_comercial_atomica.sql | authenticated, service_role | 1 arquivo(s) |
 | `declare_step_winner` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | 1 arquivo(s) |
 | `dequeue_call_recording_ingest_jobs` | 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql | service_role | — |
 | `detect_renewal_risks` | 20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql | — | — |
 | `detect_slow_queries` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
 | `detect_stalled_cron_jobs` | 20261125100000_cron_job_run_details_sem_seq_scan.sql | service_role | — |
+| `devolver_cadencia_ao_uso` | 20261230120200_cadencias_correcoes_revisao.sql | authenticated, service_role | 1 arquivo(s) |
+| `dias_uteis_entre` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
+| `dias_uteis_somar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
+| `dias_uteis_subtrair` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `disable_sms` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
 | `disable_totp` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
+| `duplicar_cadencia` | 20261230120200_cadencias_correcoes_revisao.sql | authenticated, service_role | 1 arquivo(s) |
+| `eh_dia_util` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `encerrar_cadencias_no_prazo` | 20261213090000_cadencia_follow_up_em_horas_uteis.sql | service_role | — |
 | `enforce_status_transition` | 20261001213000_status_transitions_state_machine.sql | — | — |
 | `enforce_telemetry_retention` | 20260712213509_3b994669-1c3f-47ef-90fa-a5e71a1093b2.sql | service_role | — |
-| `enqueue_v4_callback` | 20260706160203_849fd5c0-44df-47ae-8fe5-96a9dddd27e7.sql | service_role | — |
+| `enqueue_v4_callback` | 20261219760000_v4_callback_no_contrato_do_gifts.sql | service_role | — |
 | `enqueue_webhook_event` | 20261208530000_webhook_outbox_generico.sql | service_role | — |
 | `enrich_lead_data` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
-| `enroll_quote_in_cadence` | 20261213090000_cadencia_follow_up_em_horas_uteis.sql | authenticated, service_role | 1 arquivo(s) |
+| `enroll_quote_in_cadence` | 20261230120400_cadencias_motor_regras_e_exclusao.sql | authenticated, service_role | 1 arquivo(s) |
 | `ensure_single_default_filter` | 20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql | — | — |
+| `evento_inbox_ligacao_hello` | 20270216000000_ligacao_hello_no_historico_do_cliente.sql | — | — |
+| `eventos_finalizar` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
+| `eventos_publicar` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
+| `eventos_receber` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
+| `eventos_reenfileirar` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
+| `eventos_reenviar_janela` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
+| `eventos_reprocessar_entrada` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
+| `eventos_reservar_lote` | 20270101000000_promo_eventos_receptor.sql | service_role | — |
 | `expire_pending_approval_requests` | 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql | — | — |
 | `extensions` | 20251228000003_move_extensions_to_schema.sql | — | — |
 | `finalize_race_season` | 20260418162310_4e1bd709-f02a-48bd-a65e-c9a4f0036498.sql | authenticated | 1 arquivo(s) |
@@ -681,12 +725,13 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `finish_supply_outbox` | 20261126090000_champions_supply_outbox.sql | service_role | — |
 | `finish_webhook_outbox` | 20261208530000_webhook_outbox_generico.sql | service_role | — |
 | `finish_winloss_outbox` | 20261201234500_winloss_webhook_outbox.sql | service_role | — |
+| `fn_activity_counts_by_salesperson` | 20261221030000_relatorio_atividades_agregado_no_banco.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_cleanup_stale_logs` | 20260711153757_a957a586-25a5-45a6-8ace-6f4e9f859d0f.sql | authenticated | 1 arquivo(s) |
 | `fn_admin_conversion_trail` | 20260711151406_fd14194a-1b24-422f-bd8a-c274b1fe60e6.sql | authenticated, service_role | — |
 | `fn_admin_cron_alert_breakdown` | 20261005150000_fix_fn_admin_cron_alert_breakdown.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_cron_alert_metrics` | 20260712231310_b4d39c3c-b39d-45f4-a1f5-ae4cb06587aa.sql | authenticated, service_role | 1 arquivo(s) |
-| `fn_admin_csp_violations` | 20261220001800_relatorios_de_csp.sql | authenticated, service_role | — |
-| `fn_admin_get_new_cron_failures` | 20261220000800_alerter_de_error_logs.sql | service_role | — |
+| `fn_admin_csp_violations` | 20261220001800_relatorios_de_csp.sql | authenticated, service_role | 1 arquivo(s) |
+| `fn_admin_get_new_cron_failures` | 20260712231501_204c3ba6-97ac-4159-9d75-4785991db844.sql | service_role | — |
 | `fn_admin_get_new_error_logs` | 20261220000800_alerter_de_error_logs.sql | service_role | — |
 | `fn_admin_list_dead_letter_ingest_jobs` | 20260712231649_1cc215fd-80c1-4e9e-badb-b88ef75c6317.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_mark_cron_failure_alerted` | 20260712214818_6474e22f-a332-4b40-928d-0e4b1c15ea6d.sql | service_role | — |
@@ -698,21 +743,25 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_admin_wal_health` | 20260711134320_f46c46d9-295a-4e9e-a0da-ca57174d135d.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_admin_web_vitals_p75` | 20260711153757_a957a586-25a5-45a6-8ace-6f4e9f859d0f.sql | authenticated | 1 arquivo(s) |
 | `fn_apply_data_retention` | 20261001151000_log_retention_indexes_and_purge.sql | service_role | — |
-| `fn_auto_map_inbound_seller` | 20260707102536_6fc73674-9a8f-4a4d-93a5-98d8e1e9ca36.sql | service_role | — |
+| `fn_auto_map_inbound_seller` | 20261221060000_mapa_vendedor_por_uuid_origem.sql | service_role | — |
 | `fn_backfill_orders_conversion_seq` | 20260708134842_fd3e5f78-b315-4078-8bb1-315778671975.sql | authenticated, service_role | 1 arquivo(s) |
-| `fn_calculate_icp_score` | 20260511203112_2dd0b918-e14b-411d-bfd7-1c4018d0432d.sql | — | — |
+| `fn_calculate_icp_score` | 20270220000000_icp_nativo_sem_bitrix.sql | service_role | — |
 | `fn_check_slo_burn_rate` | 20261002000100_slo_burn_rate.sql | service_role | — |
 | `fn_cleanup_stale_logs` | 20260711153757_a957a586-25a5-45a6-8ace-6f4e9f859d0f.sql | service_role | — |
 | `fn_cleanup_webhook_dedupe` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
-| `fn_commission_rate_for` | 20261219620000_comissao_taxa_unica_por_venda.sql | authenticated | — |
-| `fn_commission_rates_for_salespeople` | 20261219620000_comissao_taxa_unica_por_venda.sql | authenticated | — |
+| `fn_commission_rate_for` | 20261220002600_taxa_mensal_por_vendedor_e_fonte_unica_de_regra.sql | authenticated, service_role | 3 arquivo(s) |
+| `fn_commission_rates_for_salespeople` | 20261220002600_taxa_mensal_por_vendedor_e_fonte_unica_de_regra.sql | authenticated, service_role | 3 arquivo(s) |
 | `fn_convert_quote_to_sale` | 20261214100000_venda_de_orcamento_nasce_com_territorio.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_cron_expected_interval` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_cron_stalled_threshold` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_csp_report_ingest` | 20261220001800_relatorios_de_csp.sql | service_role | — |
-| `fn_csp_reports_purge` | 20261220001800_relatorios_de_csp.sql | service_role | — |
+| `fn_csp_reports_purge` | 20270115000000_corrige_purge_de_csp_no_cron.sql | service_role | — |
 | `fn_gc_call_recording_ingest_jobs` | 20260712232346_aec818ed-0486-4b47-8528-f607bf2d2811.sql | service_role | — |
 | `fn_get_orders_conversion_seq_last` | 20260708134842_fd3e5f78-b315-4078-8bb1-315778671975.sql | authenticated, service_role | 1 arquivo(s) |
+| `fn_icp_recalcular_por_parametros` | 20270220000000_icp_nativo_sem_bitrix.sql | service_role | — |
+| `fn_icp_sincronizar_faltantes` | 20270220000000_icp_nativo_sem_bitrix.sql | authenticated, service_role | 1 arquivo(s) |
+| `fn_icp_sync_client` | 20270220000000_icp_nativo_sem_bitrix.sql | service_role | — |
+| `fn_itens_do_orcamento_para_item` | 20261230210000_item_do_pedido_completo.sql | service_role | — |
 | `fn_list_cron_jobs` | 20260707114840_4586855c-9d65-4288-9eee-e06b1b311446.sql | authenticated, service_role | 2 arquivo(s) |
 | `fn_normalize_quotes_inbound` | 20260707102536_6fc73674-9a8f-4a4d-93a5-98d8e1e9ca36.sql | — | — |
 | `fn_notify_victory` | 20261112190000_feed_batalha_post_unico.sql | — | — |
@@ -720,6 +769,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_quotes_inbound_ordering_guard` | 20261117070000_reconcilia_objetos_orfaos_producao.sql | — | — |
 | `fn_record_conversion_attempt` | 20260711151406_fd14194a-1b24-422f-bd8a-c274b1fe60e6.sql | authenticated, service_role | — |
 | `fn_sales_outbox_payload` | 20261219100000_sales_outbox_payload_contrato_finance.sql | service_role | — |
+| `fn_sku_gifts_do_item_orcamento` | 20261219730000_sku_gifts_no_item_do_pedido.sql | service_role | — |
+| `fn_sku_gifts_do_item_pedido` | 20261219730000_sku_gifts_no_item_do_pedido.sql | service_role | — |
 | `fn_slo_burn_rate` | 20261002000100_slo_burn_rate.sql | service_role | — |
 | `fn_test_backdate_cron_alert` | 20260712230734_420fceb1-d58c-42bb-bf6e-5b61c50d6020.sql | anon, authenticated, service_role | — |
 | `fn_test_cleanup_cron_alerts` | 20260712230734_420fceb1-d58c-42bb-bf6e-5b61c50d6020.sql | anon, authenticated, service_role | — |
@@ -728,6 +779,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_test_simulate_stalled_check` | 20260712230734_420fceb1-d58c-42bb-bf6e-5b61c50d6020.sql | anon, authenticated, service_role | — |
 | `fn_wal_health_interno` | 20261208440000_wal_health_leitura_interna.sql | service_role | — |
 | `fn_website_visitor_log_consent` | 20261001150100_lgpd_consent_and_anonymization.sql | — | — |
+| `frete_politica_avaliar` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | — |
+| `frete_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `generate_api_token` | 20260330135126_2e3c42f1-5cc7-4566-8e0b-2196a312249f.sql | — | 1 arquivo(s) |
 | `generate_cadence_tasks` | 20261213090000_cadencia_follow_up_em_horas_uteis.sql | — | — |
 | `generate_device_fingerprint` | 20251231121413_c4826621-81ba-45f1-86f9-092fac5d9ee4.sql | — | 1 arquivo(s) |
@@ -750,7 +803,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `get_current_salesperson_id` | 20251214025653_0cf4785a-e064-43d9-9147-8030f118c23c.sql | anon, authenticated | 12 arquivo(s) |
 | `get_current_user_email` | 20251214203613_0747efdb-aa79-4b67-96d1-43465422df9a.sql | — | — |
 | `get_dashboard_kpis` | 20261201021500_fix_metricas_usam_deal_status.sql | authenticated, service_role | 4 arquivo(s) |
-| `get_deleted_records` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
+| `get_deleted_records` | 20261221007000_lixeira_aceita_vendas.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_detailed_kpis` | 20260522142405_6778f36e-85b5-459c-86da-b477c1f1e694.sql | — | — |
 | `get_dialer_queue_stats` | 20260417181059_373308ac-cd9e-4c9f-b695-1c5b3ba6d799.sql | — | 1 arquivo(s) |
 | `get_embedded_report_by_token` | 20260416234424_66fbe1df-5677-4a6c-bea6-daf700e06009.sql | anon, authenticated | 1 arquivo(s) |
@@ -760,7 +813,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `get_industry_benchmark_stats` | 20261201220000_benchmark_setorial_real.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_industry_seasonality` | 20261117030000_fix_seasonality_extract_cast.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_industry_top_products` | 20261013152000_fix_kpis_auditoria_top25.sql | authenticated, service_role | 1 arquivo(s) |
-| `get_login_lockout_status` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | anon, authenticated, service_role | 1 arquivo(s) |
+| `get_login_lockout_status` | 20270114000000_lockout_por_email_do_jwt.sql | anon, authenticated, service_role | 1 arquivo(s) |
 | `get_mfa_status` | 20261001203500_mfa_native_migration_flag.sql | authenticated | 1 arquivo(s) |
 | `get_monthly_sales_benchmark` | 20261116220000_lost_deals_benchmark.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_purchase_intelligence_summary` | 20261027210000_r3_db_kpis_fixes.sql | authenticated | 1 arquivo(s) |
@@ -781,7 +834,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `handle_new_user_role` | 20251214103344_640296e4-5119-4bf4-aefe-f0749de6003f.sql | — | — |
 | `handle_performance_update` | 20260512191103_395a3146-26cb-43f1-904d-59fa4d441723.sql | — | — |
 | `handle_sale_commissions` | 20260517141803_59e85b61-a7ba-42e9-ace3-190cf721e280.sql | — | — |
-| `handle_stock_management` | 20261209020000_estoque_merge_e_comissao.sql | — | — |
+| `handle_stock_management` | 20261221001000_vendas_valor_total_e_estoque_idempotentes.sql | — | — |
 | `handle_stock_on_sale` | 20260513192039_fd28a7be-6453-4c57-8641-e230e85db2f5.sql | — | — |
 | `handle_template_versioning` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `handle_territory_conquest` | 20260512191103_395a3146-26cb-43f1-904d-59fa4d441723.sql | — | — |
@@ -801,12 +854,16 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `increment_race_car_wins` | 20260418105237_c858c8c8-9022-4de0-8bc3-07202890cc53.sql | service_role | — |
 | `increment_sales_streak` | 20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql | — | — |
 | `increment_v4_callback_metric` | 20260706163053_2452df1f-1769-439c-87fd-46103e8bedbc.sql | service_role | — |
+| `incrementar_versao_cadencia` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | — | — |
+| `incrementar_versao_cadencia_por_passo` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | — | — |
 | `initialize_totp` | 20261216120000_endurece_funcoes_totp_legadas.sql | — | — |
-| `internal_edge_job_timeout_ms` | 20261214130000_cron_sales_dispatch_fila_finance.sql | service_role | — |
+| `internal_edge_job_timeout_ms` | 20261221020000_cron_sales_dispatch_fila_finance.sql | service_role | — |
 | `is_admin_or_manager` | 20261005160000_restrict_role_helpers_to_self.sql | anon, authenticated | — |
 | `is_authenticated` | 20251214025653_0cf4785a-e064-43d9-9147-8030f118c23c.sql | — | — |
+| `is_coordenador_comercial` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
 | `is_country_blocked` | 20261117070000_reconcilia_objetos_orfaos_producao.sql | — | 1 arquivo(s) |
 | `is_email_opted_out` | 20260726200015_4da82c03-38f9-4478-b6f8-5ba0e25d9cbe.sql | authenticated, service_role | — |
+| `is_free_email_domain` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | — |
 | `is_ip_blocked` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
 | `is_ip_whitelisted` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
 | `is_known_device` | 20251231121413_c4826621-81ba-45f1-86f9-092fac5d9ee4.sql | — | 1 arquivo(s) |
@@ -828,7 +885,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `log_security_event` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
 | `log_soft_delete` | 20251228000001_add_soft_delete.sql | — | — |
 | `maintain_sales_streaks` | 20260815110000_fix_maintain_sales_streaks.sql | — | — |
-| `manage_stock_on_sale` | 20261209020000_estoque_merge_e_comissao.sql | — | — |
+| `manage_stock_on_sale` | 20261221001000_vendas_valor_total_e_estoque_idempotentes.sql | — | — |
 | `manual_xp_adjustment` | 20260418150311_9352a6b4-c8a3-4503-a0ff-c3fc0f22d8f3.sql | — | 1 arquivo(s) |
 | `mark_all_notifications_read` | 20260416204457_1d50cec8-6696-4792-9bd7-9c8aec65f8b2.sql | — | 1 arquivo(s) |
 | `mark_entity_for_reindex` | 20260417155732_08d9a90e-f30b-4744-8c96-8f455d1b5a03.sql | authenticated | 1 arquivo(s) |
@@ -847,17 +904,26 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `notify_critical_winloss_pattern` | 20260420210849_5e5fd280-33bb-4015-9d44-9aea02b83b83.sql | — | — |
 | `notify_sale_completion` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
 | `notify_salesperson_on_bonus_paid` | 20260723132212_21cd0f38-cda7-4ffd-9fff-31d375ce1722.sql | — | — |
+| `override_quote_approval_free_email` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
+| `pedido_prazo_registrar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `pick_step_variant` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | — |
+| `pode_aprovar_comercial` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
+| `pode_gerir_cadencias` | 20261230120200_cadencias_correcoes_revisao.sql | authenticated, service_role | — |
+| `pode_gerir_politica_comercial` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | authenticated, service_role | — |
 | `post_internal_edge_job` | 20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql | service_role | — |
-| `private` | 20261219660000_comissao_sem_regra_vai_para_revisao.sql | authenticated, service_role | — |
+| `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
+| `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
+| `prazo_pontualidade_painel` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | 1 arquivo(s) |
+| `private` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20260508140523_28e78fde-2027-440d-b35a-5630b561af6d.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
 | `process_race_event_on_sale` | 20261014000000_gamificacao_server_side.sql | — | — |
 | `process_weekly_league_reset` | 20260512143013_d0ee44c6-25d4-42a1-8f86-4492bda7491c.sql | — | 1 arquivo(s) |
 | `protect_pa_nudge_content` | 20260723122258_04332939-3a35-43e1-b47e-9ec896a02355.sql | — | — |
-| `purge_old_telemetry` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
+| `purge_old_telemetry` | 20261230160000_auditoria_guardada_para_sempre.sql | service_role | — |
 | `purge_telemetry_retention` | 20260831130001_repair_cron_and_fk_indexes.sql | service_role | — |
+| `quotes_trava_desconto_acima_da_alcada` | 20261230170000_alcada_desconto_parametrizada.sql | — | — |
 | `race_cars_guard_counters` | 20261019153000_lgpd_gamificacao_r2.sql | — | — |
 | `reassign_inactive_client_portfolio` | 20260830000002_harden_lead_routing.sql | service_role | — |
 | `recompute_engagement_score` | 20260417105640_f90fe72d-ce4d-4999-9ab0-239b02795e32.sql | — | — |
@@ -871,6 +937,9 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `record_price_history` | 20251227180950_1c4db781-f1ed-4c0e-8e5a-feed06d3270d.sql | — | — |
 | `record_sale_stage_transition` | 20260418122352_0616b0f7-20cd-4165-b811-f996899f13df.sql | — | — |
 | `record_successful_login_attempt` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 2 arquivo(s) |
+| `recusar_edicao_historico_excecao` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | — | — |
+| `recusar_exclusao_cadencia` | 20261230120500_cadencias_reexame_duro.sql | — | — |
+| `recusar_exclusao_regra_comercial` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | — | — |
 | `refresh_cadence_advanced_stats` | 20261216100000_produtores_telemetria_e_stats_de_cadencia.sql | authenticated, service_role | — |
 | `refresh_competitive_ranking` | 20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql | authenticated | — |
 | `refresh_cron_job_last_run` | 20261125100000_cron_job_run_details_sem_seq_scan.sql | service_role | — |
@@ -878,13 +947,16 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `refresh_monthly_sales_summary` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `refresh_session` | 20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql | — | 1 arquivo(s) |
 | `regenerate_backup_codes` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
+| `register_quote_client_approval` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
 | `register_race_daily_checkin` | 20261216051503_checkin_diario_da_arena_com_recompensa.sql | authenticated | 1 arquivo(s) |
 | `register_voice_recording_consent` | 20261202073000_consentimento_de_gravacao_pelo_dialer.sql | authenticated, service_role | 1 arquivo(s) |
+| `registrar_historico_excecao` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | — | — |
+| `registrar_versao_cadencia` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | — | — |
 | `reindex_tables` | 20260104184000_performance_indexes_additional.sql | — | — |
 | `release_edge_job_lock` | 20261027211000_match_whatsapp_reply_e_lock_release.sql | service_role | — |
 | `reset_pg_stat_statements_weekly` | 20260831130001_repair_cron_and_fk_indexes.sql | service_role | — |
 | `resolve_weekly_matchups` | 20261018190100_gamificacao_claim_matchups_rotations.sql | service_role | — |
-| `restore_deleted_record` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
+| `restore_deleted_record` | 20261221007000_lixeira_aceita_vendas.sql | authenticated, service_role | 1 arquivo(s) |
 | `restore_record` | 20260831130000_harden_public_access_and_privileged_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
 | `retry_pending_internal_edge_jobs` | 20261219310000_restaura_retry_do_trigger_internal_edge_job.sql | postgres, service_role | — |
 | `revoke_voice_recording_consent` | 20261202073000_consentimento_de_gravacao_pelo_dialer.sql | authenticated, service_role | 1 arquivo(s) |
@@ -901,7 +973,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `set_sdr_id_on_insert` | 20260517131244_419ed71c-170d-4a29-a1b9-66aa785fd0ec.sql | — | — |
 | `set_updated_at` | 20260706215158_5ff9ab03-a44a-40de-a023-912020d1cb3e.sql | — | — |
 | `settle_performance_bets` | 20260512174528_edb98a5b-cb15-451f-928c-7bb53757cd11.sql | — | — |
-| `setup_sms_mfa` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
+| `setup_sms_mfa` | 20261220002700_mfa_setup_nao_grava_codigo_sem_entrega.sql | — | 1 arquivo(s) |
 | `snapshot_committee_coverage` | 20260418121800_50392e48-27b4-44b2-a825-26ca2f846981.sql | — | — |
 | `snapshot_engagement_score` | 20260417174122_6ffab81c-1745-49c8-9551-aa285faf02f3.sql | — | — |
 | `snapshot_race_daily` | 20260418182126_59dea17a-40da-48e8-9327-fe84ef6d6194.sql | authenticated | — |
@@ -913,20 +985,30 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `sync_combo_on_activity` | 20261117001000_combo_gamificacao_trigger.sql | — | — |
 | `sync_performance_bets` | 20261112140200_activities_soft_delete_apostas_placar.sql | — | — |
 | `sync_product_stock_from_log` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | — | — |
-| `sync_quote_from_webhook` | 20261219200000_consolida_rebaixamento_cotacao_expirada.sql | service_role | — |
-| `sync_quote_to_sale_status` | 20261220002000_quote_sync_usa_maquina_de_estados.sql | — | — |
+| `sync_quote_from_webhook` | 20261219630000_status_oficial_orcamento_so_no_champions.sql | service_role | — |
+| `sync_quote_to_sale_status` | 20270110000000_devolve_loss_reason_na_rejeicao.sql | service_role | — |
 | `sync_sales_statuses` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `sync_territory_ownership` | 20261208541000_territorio_fonte_unica.sql | — | — |
 | `sync_total_xp` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `sync_weekly_xp` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `tg_auto_assign_lead_on_sale` | 20261202090000_roteamento_de_lead_dispara_na_venda.sql | — | — |
 | `tg_credit_enqueue_from_order` | 20261128130000_analise_credito_primeira_venda.sql | — | — |
+| `tg_estorno_comissao_no_cancelamento` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | — | — |
+| `tg_order_items_personalizacao_gifts` | 20261230210000_item_do_pedido_completo.sql | — | — |
+| `tg_order_items_sku_gifts` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
 | `tg_order_marca_primeira_venda` | 20261128130000_analise_credito_primeira_venda.sql | — | — |
+| `tg_provisao_comissao_na_formalizacao` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | — | — |
+| `tg_quote_approval_evidence_before_insert` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
+| `tg_quote_items_sku_gifts` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
+| `tg_quotes_guard_client_approval` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
 | `tg_sales_outbox_from_order` | 20261219100000_sales_outbox_payload_contrato_finance.sql | — | — |
 | `tg_sales_outbox_touch_updated_at` | 20261211120000_sales_outbox_para_finance.sql | — | — |
-| `tg_supply_enqueue_from_order_item` | 20261128130000_analise_credito_primeira_venda.sql | — | — |
+| `tg_supply_enqueue_from_order_item` | 20261219720000_supply_outbox_ids_pedido_e_item.sql | — | — |
+| `tg_supply_outbox_personalizacao` | 20261230210000_item_do_pedido_completo.sql | — | — |
+| `tg_supply_outbox_produto_sku` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
 | `tg_webhook_outbox_from_approval` | 20261208530000_webhook_outbox_generico.sql | — | — |
 | `tg_webhook_outbox_from_client` | 20261208530000_webhook_outbox_generico.sql | — | — |
+| `tg_webhook_outbox_from_quote_approval` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
 | `tg_webhook_outbox_from_sale` | 20261208530000_webhook_outbox_generico.sql | — | — |
 | `tg_webhook_outbox_from_task` | 20261208530000_webhook_outbox_generico.sql | — | — |
 | `tg_webhook_outbox_touch_updated_at` | 20261208530000_webhook_outbox_generico.sql | — | — |
@@ -993,4 +1075,5 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 
 ### RPCs chamadas no front sem definição encontrada nas migrations
 
-Nenhuma.
+- `bi_vendas_ganhas_por_cliente` — chamada em src/hooks/sales/useSalesInsights.ts, src/hooks/useCloserMetrics.ts
+- `bi_vendas_por_status` — chamada em src/hooks/sales/useSalespeople.ts, src/hooks/useCloserMetrics.ts

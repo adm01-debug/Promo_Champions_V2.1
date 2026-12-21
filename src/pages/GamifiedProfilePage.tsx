@@ -11,12 +11,23 @@ import {
 } from '@/hooks/gamification/useSalespersonXP';
 import { BadgesGallery } from '@/components/competitive/BadgesGallery';
 import { LeagueHistoryCard } from '@/components/gamification/LeagueHistoryCard';
+import { XPHistoryCompact } from '@/components/gamification/XPHistoryTimeline';
 import { EditarMeuPerfilDialog } from '@/components/profile/EditarMeuPerfilDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Trophy, Flame, Star, Target, Swords, Heart, Crown, Award } from 'lucide-react';
+import {
+  Trophy,
+  Flame,
+  Star,
+  Target,
+  Swords,
+  Heart,
+  Crown,
+  Award,
+  Zap,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function GamifiedProfilePage() {
@@ -133,6 +144,20 @@ export default function GamifiedProfilePage() {
                       <span className="text-sm font-bold">{stat.value}</span>
                     </div>
                   ))}
+                </CardContent>
+              </Card>
+
+              {/* O hero mostra o total de XP; aqui fica de onde vieram os
+                  ultimos pontos, no formato curto de 5 linhas. */}
+              <Card className="glass border-border/40">
+                <CardHeader className="pb-2 border-b border-border/30 bg-muted/20">
+                  <CardTitle className="text-section-title text-sm flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-xp" />
+                    Últimos XP
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-3">
+                  <XPHistoryCompact salespersonId={salespersonId} />
                 </CardContent>
               </Card>
 

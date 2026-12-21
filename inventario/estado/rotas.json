@@ -2,12 +2,12 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 197,
+    "urls": 195,
     "paginas_distintas": 185,
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1056,
+    "hooks_distintos": 1057,
     "problemas": 0
   },
   "urls": [
@@ -424,7 +424,6 @@
         "active_sessions",
         "automation_runs",
         "automation_workflows",
-        "bitrix24_sync_logs",
         "blocked_ips",
         "circuit_breaker_events",
         "commercial_approval_requests",
@@ -880,15 +879,11 @@
           "rotulo": "Conexões"
         }
       ],
-      "arquivos_lidos": 59,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useBitrix24",
-          "arquivo": "src/hooks/useBitrix24.ts"
         },
         {
           "nome": "useCheckIPStatus",
@@ -977,8 +972,6 @@
       ],
       "buckets": [],
       "edges": [
-        "bitrix24-oauth",
-        "bitrix24-sync",
         "dispatch-webhook",
         "edge-retry-threshold-alert",
         "external-db-bridge",
@@ -1004,7 +997,6 @@
       "tabelas": [
         "access_denied_logs",
         "active_sessions",
-        "bitrix24_sync_logs",
         "blocked_ips",
         "call_recording_ingest_jobs",
         "edge_retry_events",
@@ -3517,6 +3509,7 @@
         "ip-gate"
       ],
       "rpcs": [
+        "approval_request_criar",
         "decide_approval_request",
         "is_ip_blocked",
         "is_ip_whitelisted",
@@ -4734,40 +4727,6 @@
       "imports_quebrados": []
     },
     {
-      "caminho": "/bitrix24",
-      "componente": null,
-      "arquivo": null,
-      "protegida": true,
-      "acesso": "autenticado",
-      "redireciona": "/admin/conexoes",
-      "menu": [],
-      "atalhos": [],
-      "arquivos_lidos": 0,
-      "hooks": [],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [],
-      "tabelas": [],
-      "imports_quebrados": []
-    },
-    {
-      "caminho": "/bitrix24/*",
-      "componente": null,
-      "arquivo": null,
-      "protegida": true,
-      "acesso": "autenticado",
-      "redireciona": "/admin/conexoes",
-      "menu": [],
-      "atalhos": [],
-      "arquivos_lidos": 0,
-      "hooks": [],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [],
-      "tabelas": [],
-      "imports_quebrados": []
-    },
-    {
       "caminho": "/busca",
       "componente": "SemanticSearch",
       "arquivo": "src/pages/SemanticSearch.tsx",
@@ -5468,6 +5427,7 @@
         "send-transactional-email"
       ],
       "rpcs": [
+        "fn_icp_sincronizar_faltantes",
         "get_current_salesperson_id",
         "is_ip_blocked",
         "is_ip_whitelisted",
@@ -5513,7 +5473,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 28,
+      "arquivos_lidos": 29,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -6479,6 +6439,7 @@
         "coaching_actions",
         "coaching_scorecard_config",
         "committee_coverage_history",
+        "committee_extraction_runs",
         "competitor_mentions",
         "competitors_registry",
         "conversation_insights_summary",
@@ -6834,6 +6795,7 @@
         "coaching_actions",
         "coaching_scorecard_config",
         "committee_coverage_history",
+        "committee_extraction_runs",
         "competitor_mentions",
         "competitors_registry",
         "conversation_insights_summary",
@@ -8662,6 +8624,7 @@
         "call_insights",
         "call_sentiment_timeline",
         "committee_coverage_history",
+        "committee_extraction_runs",
         "deal_chat_history",
         "deal_committee_coverage",
         "deal_health_history",
@@ -10301,6 +10264,10 @@
           "arquivo": "src/hooks/crm/useClients.ts"
         },
         {
+          "nome": "useCreateICPData",
+          "arquivo": "src/hooks/useICPData.ts"
+        },
+        {
           "nome": "useICPConfig",
           "arquivo": "src/hooks/useICPConfig.ts"
         },
@@ -10311,6 +10278,10 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
+        },
+        {
+          "nome": "useSincronizarICP",
+          "arquivo": "src/hooks/useICPData.ts"
         },
         {
           "nome": "useUpdateICPConfig",
@@ -10327,6 +10298,7 @@
         "semantic-index-entity"
       ],
       "rpcs": [
+        "fn_icp_sincronizar_faltantes",
         "merge_clients"
       ],
       "tabelas": [
@@ -11683,7 +11655,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11857,7 +11829,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 18,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11894,6 +11866,10 @@
         {
           "nome": "useUpdateOwnProfile",
           "arquivo": "src/hooks/profile/useUpdateOwnProfile.ts"
+        },
+        {
+          "nome": "useXPHistory",
+          "arquivo": "src/hooks/gamification/useSalespersonXP.ts"
         }
       ],
       "buckets": [],
@@ -12141,6 +12117,7 @@
         "bulk_update_deal_stages",
         "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
+        "fn_icp_sincronizar_faltantes",
         "get_auto_paused_count",
         "get_current_salesperson_id",
         "get_stage_probability",
@@ -12372,6 +12349,7 @@
       "rpcs": [
         "bi_vendas_por_status",
         "fn_commission_rates_for_salespeople",
+        "fn_icp_sincronizar_faltantes",
         "route_unassigned_client_portfolio",
         "update_client_portfolio_status"
       ],
@@ -17630,12 +17608,6 @@
         "/dashboard/:section"
       ]
     },
-    "useBitrix24": {
-      "arquivo": "src/hooks/useBitrix24.ts",
-      "urls": [
-        "/admin/conexoes"
-      ]
-    },
     "useBlockedIPs": {
       "arquivo": "src/hooks/useIPBlocking.ts",
       "urls": [
@@ -18717,6 +18689,12 @@
       "urls": [
         "/configuracoes",
         "/feature-flags"
+      ]
+    },
+    "useCreateICPData": {
+      "arquivo": "src/hooks/useICPData.ts",
+      "urls": [
+        "/icp"
       ]
     },
     "useCreateLeague": {
@@ -22838,6 +22816,12 @@
         "/admin/seguranca"
       ]
     },
+    "useSincronizarICP": {
+      "arquivo": "src/hooks/useICPData.ts",
+      "urls": [
+        "/icp"
+      ]
+    },
     "useSituacaoRegistro": {
       "arquivo": "src/hooks/admin/useSaudeOperacional.ts",
       "urls": [
@@ -24385,7 +24369,8 @@
     "useXPHistory": {
       "arquivo": "src/hooks/gamification/useSalespersonXP.ts",
       "urls": [
-        "/arena"
+        "/arena",
+        "/perfil-gamer"
       ]
     },
     "useXpAdjustments": {
