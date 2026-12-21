@@ -56,9 +56,15 @@ export function DiarizationTimeline({ turns, totalSeconds, onSeek }: Props) {
               <Tooltip key={i}>
                 <TooltipTrigger asChild>
                   <div
-                    {...propsClicavel(() => onSeek?.(t.start_estimate))}
+                    {...(onSeek
+                      ? {
+                          ...propsClicavel(() => onSeek(t.start_estimate)),
+                          title: 'Ir para este turno na gravação',
+                        }
+                      : {})}
                     className={cn(
-                      'h-full transition-all cursor-pointer first:rounded-l-xl last:rounded-r-xl border-r border-white/5 last:border-none hover:scale-y-110 hover:z-10',
+                      'h-full transition-all first:rounded-l-xl last:rounded-r-xl border-r border-white/5 last:border-none hover:scale-y-110 hover:z-10',
+                      onSeek && 'cursor-pointer',
                       cls
                     )}
                     style={{ width: `${w}%`, minWidth: '4px' }}
