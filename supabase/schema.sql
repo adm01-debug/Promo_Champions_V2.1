@@ -2738,7 +2738,8 @@ CREATE TABLE IF NOT EXISTS public.lead_source_configs (
     "monthly_budget" numeric(12,2) default 0,
     "target_cpl" numeric(12,2) default 0,
     "is_active" boolean default true,
-    "created_at" timestamp with time zone default now()
+    "created_at" timestamp with time zone default now(),
+    "updated_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.league_history (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -29121,8 +29122,10 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (339)
+-- 9. TRIGGERS (340)
 -- ==========================================================
+CREATE TRIGGER set_updated_at_lead_source_configs BEFORE UPDATE ON public.lead_source_configs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.client_portfolio FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -29905,8 +29908,14 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1076)
+-- 11. POLICIES (1077)
 -- ==========================================================
+CREATE POLICY lead_source_configs_update_admin_gestor ON public.lead_source_configs AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
+
+CREATE POLICY lead_source_configs_insert_admin_gestor ON public.lead_source_configs AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (is_admin_or_manager(auth.uid()));
+
+CREATE POLICY lead_source_configs_delete_admin_gestor ON public.lead_source_configs AS PERMISSIVE FOR DELETE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
+
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "Deny all access to _internal_secrets" ON public._internal_secrets AS PERMISSIVE FOR ALL TO "anon" , "authenticated" USING (false) WITH CHECK (false);
@@ -33269,8 +33278,10 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4651)
+-- 14. COMENTARIOS (4652)
 -- ==========================================================
+COMMENT ON COLUMN public.lead_source_configs.updated_at IS 'Data e hora da última alteração do orçamento da origem (trigger).';
+
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
