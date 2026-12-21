@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { EnhancedTVMode } from './EnhancedTVMode';
 
 const estado = { falharSalespeople: false };
+/** Guarda o filtro de status que a tela manda ao PostgREST. */
+const filtros: Record<string, unknown[]> = {};
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -15,6 +17,10 @@ vi.mock('@/integrations/supabase/client', () => ({
       const chain: Record<string, unknown> = {};
       chain.select = () => chain;
       chain.eq = () => chain;
+      chain.in = (coluna: string, valores: unknown[]) => {
+        filtros[coluna] = valores;
+        return chain;
+      };
       chain.order = () => chain;
       chain.limit = () => Promise.resolve({ data: [], error: null });
       chain.then = (fn: (v: unknown) => unknown) =>
@@ -36,6 +42,7 @@ const renderizar = () => {
 describe('EnhancedTVMode', () => {
   beforeEach(() => {
     estado.falharSalespeople = false;
+    for (const k of Object.keys(filtros)) delete filtros[k];
   });
 
   it('falha ao carregar o ranking avisa, em vez de mostrar tela vazia', async () => {
@@ -52,5 +59,13 @@ describe('EnhancedTVMode', () => {
     expect(
       screen.queryByText('Não foi possível carregar os dados desta tela')
     ).not.toBeInTheDocument();
+  });
+
+  it('o mural de vendas aceita as três grafias de venda ganha', async () => {
+    renderizar();
+    await screen.findAllByText('RANKING AO VIVO');
+    // 'completed' = entrada manual, 'closed' = sync Bitrix24. Só 'won' escondia
+    // da TV vendas reais.
+    expect(filtros.status).toEqual(['completed', 'won', 'closed']);
   });
 });

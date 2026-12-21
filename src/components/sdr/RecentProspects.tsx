@@ -21,6 +21,7 @@ import {
 import { Linkedin } from '@/components/icons/Linkedin';
 import { cn } from '@/lib/utils';
 import { useLeadEnrichment } from '@/hooks/useLeadEnrichment';
+import { PROSPECT_SALE_STATUSES } from '@/constants';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -55,7 +56,12 @@ export function RecentProspects({
   const { data: prospects, refetch } = useQuery({
     queryKey: ['recent-prospects', searchTerm, filters],
     queryFn: async () => {
-      let query = supabase.from('sales').select('*').in('status', ['lead', 'qualified']);
+      // Topo do funil inteiro: ['lead','qualified'] escondia do SDR o prospect
+      // em 'pending' e em 'prospecting'.
+      let query = supabase
+        .from('sales')
+        .select('*')
+        .in('status', [...PROSPECT_SALE_STATUSES]);
 
       if (searchTerm) {
         query = query.ilike('client_name', `%${searchTerm}%`);

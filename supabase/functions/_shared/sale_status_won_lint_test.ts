@@ -41,6 +41,23 @@ function tokens(literal: string): string[] {
   return [...literal.matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
 }
 
+/**
+ * Vocabulário que só existe em `sales.status` — nunca em status de tarefa,
+ * de automação ou de carteira. É o que torna as duas regras abaixo seguras
+ * sem precisar saber de qual tabela é a consulta ('completed' e 'pending'
+ * ficam de fora de propósito: `cadence_tasks.status` também os usa).
+ */
+const SO_DE_VENDA = ["won", "closed", "lost", "cancelled"];
+const DECIDIDOS = ["completed", "won", "closed", "lost", "cancelled"];
+
+/** `.eq("status", "won")` — em uma linha ou quebrado pelo formatador. */
+const RE_EQ_STATUS =
+  /\.eq\(\s*['"]status['"]\s*,\s*['"]([a-z_]+)['"]/g;
+
+/** A string de lista do PostgREST: `.not("status","in","(a,b,c)")`. */
+const RE_NOT_IN_STATUS =
+  /\.not\(\s*['"]status['"]\s*,\s*['"]in['"]\s*,\s*[`'"]\(([^)]*)\)[`'"]/g;
+
 function infracoesNoTexto(rel: string, texto: string): Infracao[] {
   const achados: Infracao[] = [];
   const linhas = texto.split("\n");
@@ -53,9 +70,71 @@ function infracoesNoTexto(rel: string, texto: string): Infracao[] {
       achados.push({ arquivo: rel, linha: i + 1, literal: m[0], falta });
     }
   }
+
+  // O formatador do Deno quebra `.eq("status", "won")` em três linhas, então
+  // as duas regras abaixo olham o arquivo inteiro, não linha a linha.
+  const linhaDe = (indice: number) =>
+    texto.slice(0, indice).split("\n").length;
+
+  for (const m of texto.matchAll(RE_EQ_STATUS)) {
+    if (!SO_DE_VENDA.includes(m[1])) continue;
+    achados.push({
+      arquivo: rel,
+      linha: linhaDe(m.index ?? 0),
+      literal: m[0],
+      falta: ["as outras grafias — troque por .in() com a lista canônica"],
+    });
+  }
+
+  for (const m of texto.matchAll(RE_NOT_IN_STATUS)) {
+    const itens = m[1].split(",").map((t) => t.trim().replace(/['"]/g, ""));
+    if (!itens.some((t) => SO_DE_VENDA.includes(t))) continue;
+    const falta = DECIDIDOS.filter((t) => !itens.includes(t));
+    if (falta.length === 0) continue;
+    achados.push({
+      arquivo: rel,
+      linha: linhaDe(m.index ?? 0),
+      literal: m[0],
+      falta,
+    });
+  }
+
   return achados;
 }
 
+// Guarda que não pega nada não prova nada: as três regras são exercitadas
+// contra os padrões reais que existiam na main antes deste conserto.
+Deno.test("as regras pegam os padroes que estavam na main", () => {
+  const casos: Array<[string, number]> = [
+    // Regra 1 — array literal com 'won' sem 'closed'.
+    [`.in("status", ["won", "completed"])`, 1],
+    // Regra 2 — igualdade simples, em uma linha e quebrada pelo formatador.
+    [`.eq("status", "won")`, 1],
+    ['.eq(\n  "status",\n  "lost",\n)', 1],
+    // Regra 3 — exclusão de decididas esquecendo 'won' e 'closed'.
+    [`.not("status", "in", "(completed,lost,cancelled)")`, 1],
+    // Sem falso positivo: lista canônica completa e status de outra tabela.
+    [`.in("status", ["completed", "won", "closed"])`, 0],
+    [`.not('status', 'in', '(completed,won,closed,lost,cancelled)')`, 0],
+    [`.from("cadence_tasks").eq("status", "completed")`, 0],
+    [`.from("client_portfolio").eq("status", "active")`, 0],
+  ];
+  for (const [trecho, esperado] of casos) {
+    assertEquals(
+      infracoesNoTexto("sintetico.ts", trecho).length,
+      esperado,
+      `trecho: ${trecho}`,
+    );
+  }
+});
+
+/**
+ * Segunda e terceira regras (dez/2026): a primeira só olhava array literal
+ * com o token 'won', então passavam em branco `.eq("status","won")` —
+ * TerritoryWars, EnhancedTVMode e pipeline-pulse-aggregator viviam assim — e
+ * `.not("status","in","(completed,lost,cancelled)")`, que esquece 'won' e
+ * 'closed' e deixa negócio ganho pelo Bitrix24 passar como pipeline aberto.
+ */
 Deno.test("lista de venda ganha escrita a mao nao pode omitir 'closed'", async () => {
   const infracoes: Infracao[] = [];
   for await (

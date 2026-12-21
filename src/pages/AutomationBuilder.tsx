@@ -85,6 +85,88 @@ const actionLabel: Record<ActionType, string> = {
 // responsável quando o disparo manda `sale_id` no trigger_payload.
 const ACOES_QUE_EXIGEM_VENDA: ActionType[] = ['update_stage', 'assign_owner'];
 
+// Gatilho de tempo sem parâmetro é regra inexecutável: "Agendado (cron)" não diz
+// quando rodar e "Sem atividade por X dias" não diz qual é o X. A coluna
+// `automation_workflows.trigger_config` (supabase/schema.sql:542) já existe com
+// default '{}' e o hook já a envia nas duas mutations
+// (useAutomationWorkflows.ts:95 e :133) — faltava a tela preencher.
+// A chave `days` segue o vocabulário já gravado pela outra família de automação
+// (src/components/automations/WorkflowBuilder.tsx grava, WorkflowRuleCard.tsx lê).
+const PARAMETRO_DO_GATILHO: Partial<
+  Record<
+    TriggerType,
+    { chave: 'cron' | 'days'; rotulo: string; dica: string; padrao: string }
+  >
+> = {
+  scheduled: {
+    chave: 'cron',
+    rotulo: 'Horário (expressão cron) *',
+    dica: 'Cinco campos: minuto hora dia mês dia-da-semana. Ex.: 0 9 * * 1-5 = 09:00 em dias úteis.',
+    padrao: '0 9 * * *',
+  },
+  no_activity_days: {
+    chave: 'days',
+    rotulo: 'Dias sem atividade *',
+    dica: 'Quantos dias sem atividade a venda precisa acumular para o gatilho valer.',
+    padrao: '7',
+  },
+};
+
+// Aceita `*`, `5`, `1-5`, `1,3,5` e passo (`*/15`, `1-5/2`) em cada um dos 5 campos.
+const CAMPO_CRON = /^(\*|\d+(-\d+)?(,\d+(-\d+)?)*)(\/\d+)?$/;
+
+/**
+ * Valor que o campo mostra ao abrir o diálogo. Regra já gravada sem parâmetro
+ * (as que existem hoje, porque a tela nunca gravou) cai no padrão visível em vez
+ * de abrir vazia ou quebrar.
+ */
+const valorDoParametroDoGatilho = (
+  tipo: TriggerType,
+  config: Record<string, unknown> | null | undefined
+): string => {
+  const meta = PARAMETRO_DO_GATILHO[tipo];
+  if (!meta) return '';
+  const bruto = config?.[meta.chave];
+  if (bruto === undefined || bruto === null || bruto === '') return meta.padrao;
+  return String(bruto);
+};
+
+/** Mensagem de erro do parâmetro, ou `null` quando está válido. */
+const erroDoParametroDoGatilho = (tipo: TriggerType, valor: string): string | null => {
+  const meta = PARAMETRO_DO_GATILHO[tipo];
+  if (!meta) return null;
+  const texto = valor.trim();
+  if (!texto) return 'Informe o parâmetro do gatilho.';
+  if (meta.chave === 'days') {
+    if (!/^\d+$/.test(texto) || Number(texto) < 1) {
+      return 'Dias sem atividade: informe um número inteiro maior que zero.';
+    }
+    return null;
+  }
+  const campos = texto.split(/\s+/);
+  if (campos.length !== 5 || !campos.every(c => CAMPO_CRON.test(c))) {
+    return 'Expressão cron inválida: use cinco campos, como "0 9 * * 1-5".';
+  }
+  return null;
+};
+
+/**
+ * `trigger_config` que vai para o banco. Preserva as outras chaves já gravadas:
+ * gatilho sem parâmetro na tela não tem o seu config zerado.
+ */
+const configDoGatilho = (
+  tipo: TriggerType,
+  valor: string,
+  configAtual: Record<string, unknown>
+): Record<string, unknown> => {
+  const meta = PARAMETRO_DO_GATILHO[tipo];
+  if (!meta) return configAtual;
+  return {
+    ...configAtual,
+    [meta.chave]: meta.chave === 'days' ? Number(valor.trim()) : valor.trim(),
+  };
+};
+
 const statusIcon = (s: string) => {
   if (s === 'success') return <CheckCircle2 className="h-4 w-4 text-success" />;
   if (s === 'failed') return <XCircle className="h-4 w-4 text-destructive" />;
@@ -109,9 +191,12 @@ export default function AutomationBuilder() {
     name: '',
     description: '',
     trigger_type: 'manual' as TriggerType,
+    trigger_config: {} as Record<string, unknown>,
     actions: [] as WorkflowAction[],
     conditions: [] as WorkflowCondition[],
   });
+  // Valor digitado do parâmetro do gatilho; vira `trigger_config` ao salvar.
+  const [paramDoGatilho, setParamDoGatilho] = useState('');
   const [actionType, setActionType] = useState<ActionType>('create_task');
   const [actionTitle, setActionTitle] = useState('');
   const [actionMessage, setActionMessage] = useState('');
@@ -175,10 +260,12 @@ export default function AutomationBuilder() {
   const resetForm = () => {
     setEditingId(null);
     limparCamposDaAcao();
+    setParamDoGatilho('');
     setForm({
       name: '',
       description: '',
       trigger_type: 'manual',
+      trigger_config: {},
       actions: [],
       conditions: [],
     });
@@ -187,24 +274,35 @@ export default function AutomationBuilder() {
   const openEdit = (w: AutomationWorkflow) => {
     setEditingId(w.id);
     limparCamposDaAcao();
+    const config = w.trigger_config ?? {};
+    setParamDoGatilho(valorDoParametroDoGatilho(w.trigger_type, config));
     setForm({
       name: w.name,
       description: w.description ?? '',
       trigger_type: w.trigger_type,
+      trigger_config: config,
       actions: w.actions,
       conditions: w.conditions,
     });
     setNewOpen(true);
   };
 
+  const metaDoGatilho = PARAMETRO_DO_GATILHO[form.trigger_type];
+  const erroDoGatilho = erroDoParametroDoGatilho(form.trigger_type, paramDoGatilho);
+
   const handleUpdate = () => {
-    if (!editingId) return;
+    if (!editingId || erroDoGatilho) return;
     updateWf.mutate(
       {
         id: editingId,
         name: form.name,
         description: form.description || null,
         trigger_type: form.trigger_type,
+        trigger_config: configDoGatilho(
+          form.trigger_type,
+          paramDoGatilho,
+          form.trigger_config
+        ),
         actions: form.actions,
         conditions: form.conditions,
       },
@@ -238,24 +336,24 @@ export default function AutomationBuilder() {
   );
 
   const handleCreate = () => {
+    if (erroDoGatilho) return;
     createWf.mutate(
       {
         name: form.name,
         description: form.description || null,
         trigger_type: form.trigger_type,
+        trigger_config: configDoGatilho(
+          form.trigger_type,
+          paramDoGatilho,
+          form.trigger_config
+        ),
         actions: form.actions,
         conditions: form.conditions,
       },
       {
         onSuccess: () => {
           setNewOpen(false);
-          setForm({
-            name: '',
-            description: '',
-            trigger_type: 'manual',
-            actions: [],
-            conditions: [],
-          });
+          resetForm();
         },
       }
     );
@@ -321,11 +419,15 @@ export default function AutomationBuilder() {
                   <Label>Gatilho</Label>
                   <Select
                     value={form.trigger_type}
-                    onValueChange={v =>
-                      setForm({ ...form, trigger_type: v as TriggerType })
-                    }
+                    onValueChange={v => {
+                      const tipo = v as TriggerType;
+                      setForm({ ...form, trigger_type: tipo });
+                      setParamDoGatilho(
+                        valorDoParametroDoGatilho(tipo, form.trigger_config)
+                      );
+                    }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Gatilho">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -337,6 +439,26 @@ export default function AutomationBuilder() {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {metaDoGatilho && (
+                  <div>
+                    <Label htmlFor="parametro-do-gatilho">{metaDoGatilho.rotulo}</Label>
+                    <Input
+                      id="parametro-do-gatilho"
+                      inputMode={metaDoGatilho.chave === 'days' ? 'numeric' : 'text'}
+                      value={paramDoGatilho}
+                      onChange={e => setParamDoGatilho(e.target.value)}
+                      aria-invalid={!!erroDoGatilho}
+                      aria-describedby="parametro-do-gatilho-ajuda"
+                    />
+                    <p
+                      id="parametro-do-gatilho-ajuda"
+                      className={`text-xs mt-1 ${erroDoGatilho ? 'text-destructive' : 'text-muted-foreground'}`}
+                    >
+                      {erroDoGatilho ?? metaDoGatilho.dica}
+                    </p>
+                  </div>
+                )}
 
                 <div className="border rounded-lg p-3 space-y-3">
                   <Label className="flex items-center gap-2">
@@ -470,7 +592,9 @@ export default function AutomationBuilder() {
               <DialogFooter>
                 <Button
                   onClick={editingId ? handleUpdate : handleCreate}
-                  disabled={!form.name || form.actions.length === 0 || isSaving}
+                  disabled={
+                    !form.name || form.actions.length === 0 || isSaving || !!erroDoGatilho
+                  }
                 >
                   {editingId
                     ? updateWf.isPending

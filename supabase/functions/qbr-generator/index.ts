@@ -5,6 +5,10 @@ import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
+import {
+  isLostSaleStatus,
+  isWonSaleStatus,
+} from "../_shared/sale-statuses.ts";
 
 Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
@@ -68,8 +72,8 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     if (sErr) throw sErr;
 
     const total = sales?.length ?? 0;
-    const won = sales?.filter((s) => s.status === "completed") ?? [];
-    const lost = sales?.filter((s) => ["lost", "cancelled"].includes(s.status)) ?? [];
+    const won = sales?.filter((s) => isWonSaleStatus(s.status)) ?? [];
+    const lost = sales?.filter((s) => isLostSaleStatus(s.status)) ?? [];
     const revenue = won.reduce((sum, s) => sum + Number(s.amount), 0);
     const closedCount = won.length + lost.length;
     const winRate = closedCount > 0 ? (won.length / closedCount) * 100 : 0;
