@@ -5,6 +5,7 @@ import { CoachingGapByRepTable } from './CoachingGapByRepTable';
 import { CoachingSkillFocusChart } from './CoachingSkillFocusChart';
 import { CoachingSeverityHeatmap } from './CoachingSeverityHeatmap';
 import { CoachingActionsPanel } from './CoachingActionsPanel';
+import { CoachingTeamBenchmarksCard } from './CoachingTeamBenchmarksCard';
 
 export const CoachingOpportunityPanel: FC = () => (
   <motion.div
@@ -18,6 +19,7 @@ export const CoachingOpportunityPanel: FC = () => (
       <CoachingSkillFocusChart />
       <CoachingSeverityHeatmap />
     </div>
+    <CoachingTeamBenchmarksCard />
     <CoachingGapByRepTable />
     <CoachingActionsPanel />
   </motion.div>
