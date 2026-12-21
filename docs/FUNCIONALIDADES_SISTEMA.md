@@ -283,7 +283,7 @@
 - Dados de ICP por cliente (`icp_data`)
 - Campos: ramo_atividade, grupo_nicho, num_colaboradores, capital_social
 - Flag `is_icp_match` para classificação
-- Integração com Bitrix24 (bitrix_id)
+- `icp_data.bitrix_id` — legado do Bitrix24 (removido do ecossistema); a coluna segue no schema por compatibilidade
 
 ---
 
@@ -438,7 +438,7 @@
 
 ## 🔗 Integrações Externas
 
-- **Bitrix24** — sincronização de empresas e deals (`bitrix24_sync_logs`)
+- ~~**Bitrix24** — sincronização de empresas e deals~~ — removido em 21/12/2026; `bitrix24_sync_logs` fica só como histórico
 - **Resend** — envio de emails transacionais e alertas
 - **OpenAI** — assistente IA de vendas
 - **ElevenLabs** — síntese de voz para assistente
@@ -508,8 +508,6 @@
 | 1   | `access-denied-alerts`        | Alertas de pico de acessos negados        |
 | 2   | `activity-goal-alerts`        | CRON 15h: alertas de metas de atividade   |
 | 3   | `auto-reassign-inactive`      | Reatribuição de clientes inativos         |
-| 4   | `bitrix24-oauth`              | OAuth Bitrix24                            |
-| 5   | `bitrix24-sync`               | Sincronização de dados Bitrix24           |
 | 6   | `challenge-expiration-alerts` | Alertas de desafios expirando             |
 | 7   | `check-lead-sla`              | Verificação de SLA de leads               |
 | 8   | `create-stagnant-tasks`       | Tarefas automáticas para deals estagnados |
