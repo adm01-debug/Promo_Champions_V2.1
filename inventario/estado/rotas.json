@@ -11073,7 +11073,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 26,
+      "arquivos_lidos": 28,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11102,6 +11102,10 @@
         {
           "nome": "useMfaEnforcement",
           "arquivo": "src/hooks/auth/useMfaEnforcement.ts"
+        },
+        {
+          "nome": "useNudgeFeedbackStats",
+          "arquivo": "src/hooks/assistant/useNudgeFeedbackStats.ts"
         },
         {
           "nome": "usePersonalAssistant",
@@ -20975,6 +20979,12 @@
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
         "/notificacoes"
+      ]
+    },
+    "useNudgeFeedbackStats": {
+      "arquivo": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+      "urls": [
+        "/meu-assistente"
       ]
     },
     "useObjectionAnalysis": {
