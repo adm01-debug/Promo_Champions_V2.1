@@ -28,8 +28,6 @@ auto-enroll-cadence
 auto-reassign-inactive
 automation-suggestions
 behavioral-analysis
-bitrix24-oauth
-bitrix24-sync
 broadcast-sale-notification
 calculate-committee-coverage
 calculate-deal-health
