@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import {
   authenticateMultichannelStatusWebhook,
@@ -85,7 +86,9 @@ export function normalizeMessageStatus(
 // Webhook público para Twilio / Meta Cloud / Z-API.
 // Cada callback precisa ser autenticado antes de acessar o banco com service_role.
 Deno.serve(
-  withRequestId("multichannel-status-webhook", async (req, ctx) => {
+  comRegistroDeEntradaWebhook(
+    { source: "multichannel" },
+    withRequestId("multichannel-status-webhook", async (req, ctx) => {
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: getCorsHeaders(req) });
     }
@@ -274,5 +277,6 @@ Deno.serve(
       console.error("multichannel-status-webhook error", error);
       return json(req, { ok: false, error: "processing_failed" }, 500);
     }
-  }),
+    }),
+  ),
 );

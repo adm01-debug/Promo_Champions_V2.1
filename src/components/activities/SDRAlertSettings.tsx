@@ -1,39 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Bell, Save } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { AlertTriangle, Bell, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { useSDRAlertConfigs } from '@/hooks/activities/useSDRAlertConfigs';
+import {
+  CONFIGS_PADRAO,
+  type ConfigDeAlerta,
+  type MetricaDeAlertaSDR,
+} from '@/hooks/activities/sdrAlertConfigsHelpers';
+import { FalhaDeLeituraDoPainel } from './FalhaDeLeituraDoPainel';
 
 export function SDRAlertSettings() {
+  const {
+    configs: configsSalvas,
+    isLoading,
+    isError,
+    refetch,
+    salvar,
+  } = useSDRAlertConfigs();
   const [loading, setLoading] = useState(false);
-  const [configs, setConfigs] = useState({
-    rejection_rate: { active: true, threshold: 40 },
-    no_answer_rate: { active: true, threshold: 60 },
-    low_activity: { active: false, threshold: 20 },
-  });
+  const [configs, setConfigs] =
+    useState<Record<MetricaDeAlertaSDR, ConfigDeAlerta>>(CONFIGS_PADRAO);
+
+  // A tela usava só literais: o que o gestor salvava não voltava na próxima
+  // visita. Agora o estado parte do que está gravado em sdr_alert_configs.
+  const configsSalvasJson = JSON.stringify(configsSalvas);
+  useEffect(() => {
+    if (isLoading || isError) return;
+    setConfigs(
+      JSON.parse(configsSalvasJson) as Record<MetricaDeAlertaSDR, ConfigDeAlerta>
+    );
+  }, [isLoading, isError, configsSalvasJson]);
 
   const handleSave = async () => {
     setLoading(true);
     try {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) return;
-
-      const upsertData = Object.entries(configs).map(([type, config]) => ({
-        user_id: userData.user.id,
-        metric_type: type,
-        threshold_value: config.threshold,
-        is_active: config.active,
-      }));
-
-      const { error } = await supabase
-        .from('sdr_alert_configs')
-        .upsert(upsertData, { onConflict: 'user_id,metric_type' });
-
-      if (error) throw error;
+      await salvar.mutateAsync(configs);
 
       toast.success(
         'Configurações salvas: Seus alertas automáticos foram atualizados com sucesso.'
@@ -45,6 +51,29 @@ export function SDRAlertSettings() {
       setLoading(false);
     }
   };
+
+  // Limiar não lido não pode virar limiar de fábrica na tela: o gestor acharia
+  // que o alerta está valendo 40% quando pode ter salvo outro valor.
+  if (isError) {
+    return (
+      <FalhaDeLeituraDoPainel
+        titulo="Alertas Automáticos SDR"
+        icone={<Bell className="h-4 w-4 text-primary" />}
+      >
+        <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+        <p className="text-xs font-medium text-destructive">
+          Não foi possível carregar seus limiares de alerta
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          A leitura falhou agora. Os limiares não são os de fábrica — não foram lidos, e
+          salvar sobrescreveria o que está gravado.
+        </p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Tentar novamente
+        </Button>
+      </FalhaDeLeituraDoPainel>
+    );
+  }
 
   return (
     <Card className="glass border-border/40 dark:border-glow">
@@ -129,13 +158,18 @@ export function SDRAlertSettings() {
           </div>
         </div>
 
+        <p className="text-[10px] text-muted-foreground">
+          Os limiares valem para o painel "Efetividade SDR", na aba Performance: a taxa
+          acima do limiar aparece marcada como fora do limite.
+        </p>
+
         <Button
           className="w-full h-9 text-xs font-bold gap-2"
           onClick={handleSave}
-          disabled={loading}
+          disabled={loading || isLoading}
         >
           <Save className="h-3 w-3" />
-          {loading ? 'Salvando...' : 'Salvar Configurações'}
+          {isLoading ? 'Carregando...' : loading ? 'Salvando...' : 'Salvar Configurações'}
         </Button>
       </CardContent>
     </Card>
