@@ -8,6 +8,7 @@ import { useSoundSettings } from '@/hooks/useSoundSettings';
 import { useSystemSoundSettings } from '@/hooks/useSystemSoundSettings';
 import { XP_REWARDS, getLevelInfo } from '@/hooks/gamification/useSalespersonXP';
 import { useCelebration } from '@/hooks/useCelebration';
+import { sendLocalPushNotification } from '@/hooks/usePushPreferences';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { triggerConfetti, awardSaleXP, getRankTitle } from '../salesRealtimeUtils';
 
@@ -132,16 +133,18 @@ export function useSalesRealtime(
             duration: 8000,
           });
 
-          if (
-            currentSalespersonId !== newSale.salesperson_id &&
-            'Notification' in window &&
-            Notification.permission === 'granted'
-          ) {
-            new Notification(`🔥 ${salesperson.name} fechou uma venda!`, {
-              body: `${newSale.client_name} - ${formattedAmount}. +${xpFromSale} XP! 🚀`,
-              icon: salesperson.avatar_url || '/placeholder.svg',
-              tag: `sale-${newSale.id}`,
-            });
+          if (currentSalespersonId !== newSale.salesperson_id) {
+            // Push do navegador: o gate aplica categoria + horário de silêncio,
+            // a mesma regra que a edge function usa no envio pelo servidor.
+            sendLocalPushNotification(
+              'milestones',
+              `🔥 ${salesperson.name} fechou uma venda!`,
+              {
+                body: `${newSale.client_name} - ${formattedAmount}. +${xpFromSale} XP! 🚀`,
+                icon: salesperson.avatar_url || '/placeholder.svg',
+                tag: `sale-${newSale.id}`,
+              }
+            );
           }
 
           invalidateQueries();

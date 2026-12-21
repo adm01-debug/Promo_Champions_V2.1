@@ -13,6 +13,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { createValidationErrorResponse, validateWebhookPayload } from "../_shared/webhook-validator.ts";
 import { DesignPayloadSchema, rowFromParsed } from "./mapping.ts";
@@ -54,7 +55,7 @@ function jsonb(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
 }
 
-Deno.serve(withRequestId("receive-design-sync", async (req, ctx) => {
+Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_design" }, withRequestId("receive-design-sync", async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
 
   const rl = enforceRateLimit(req, {
@@ -179,4 +180,4 @@ Deno.serve(withRequestId("receive-design-sync", async (req, ctx) => {
   }
 
   return json(req, { ok: true, status: "processed", design_id: designId }, 200);
-}));
+})));

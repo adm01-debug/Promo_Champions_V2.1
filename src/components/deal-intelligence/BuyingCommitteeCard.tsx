@@ -20,6 +20,7 @@ import { StakeholderListItem } from './StakeholderListItem';
 import { StakeholderFormDialog } from './StakeholderFormDialog';
 import { CommitteeCoverageSparkline } from './committee/CommitteeCoverageSparkline';
 import { RoleCoverageMatrix } from './committee/RoleCoverageMatrix';
+import { CommitteeExtractionHistory } from './committee/CommitteeExtractionHistory';
 import {
   dmuRoleLabel,
   tierBadgeClass,
@@ -140,6 +141,7 @@ export function BuyingCommitteeCard({ saleId, ownerId, latestRecordingId }: Prop
 
         <CommitteeCoverageSparkline saleId={saleId} />
         <RoleCoverageMatrix saleId={saleId} />
+        <CommitteeExtractionHistory saleId={saleId} />
 
         {/* Action buttons */}
         <div className="flex flex-wrap gap-2">

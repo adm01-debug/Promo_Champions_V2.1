@@ -1,3 +1,4 @@
+import { subDays } from 'date-fns';
 import { Search, Filter, Package, History as HistoryIcon } from 'lucide-react';
 import {
   Card,
@@ -32,6 +33,7 @@ interface Client360OrdersCardProps {
   categoryFilter: string;
   onCategoryFilterChange: (value: string) => void;
   onValueRangeChange: (range: [number, number]) => void;
+  onDateFromChange: (date: Date | null) => void;
   onClearFilters: () => void;
   onSelectOrder: (order: SelectedOrder) => void;
 }
@@ -49,6 +51,7 @@ export function Client360OrdersCard({
   categoryFilter,
   onCategoryFilterChange,
   onValueRangeChange,
+  onDateFromChange,
   onClearFilters,
   onSelectOrder,
 }: Client360OrdersCardProps) {
@@ -137,6 +140,7 @@ export function Client360OrdersCard({
               filter: () => {
                 onStatusFilterChange('all');
                 onValueRangeChange([5000, 100000]);
+                onDateFromChange(null);
               },
             },
             {
@@ -144,6 +148,7 @@ export function Client360OrdersCard({
               filter: () => {
                 onStatusFilterChange('pending');
                 onValueRangeChange([0, 100000]);
+                onDateFromChange(null);
               },
             },
             {
@@ -151,6 +156,7 @@ export function Client360OrdersCard({
               filter: () => {
                 onStatusFilterChange('all');
                 onValueRangeChange([0, 100000]);
+                onDateFromChange(subDays(new Date(), 30));
               },
             },
           ].map(chip => (

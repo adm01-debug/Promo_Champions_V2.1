@@ -1,17 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { getCallRecordingSignedUrl } from '@/hooks/conversational/useUploadCallRecording';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle } from 'lucide-react';
 
 interface Props {
   audioPath: string | null;
+  /**
+   * Recebe o `<audio>` montado para que a tela dona do player possa mover o
+   * tempo da ligação a partir dos controles de timestamp (momento crítico,
+   * menção a concorrente, turno de fala). Fica `null` enquanto o áudio não
+   * carregou e quando a gravação não tem áudio — quem usa precisa tolerar isso.
+   */
+  audioRef?: RefObject<HTMLAudioElement | null>;
 }
 
 /**
  * Player de áudio que resolve URL assinada para arquivos privados em `call-recordings`.
  * Aceita também URLs absolutas (http) para casos de mock/legacy.
  */
-export function CallRecordingPlayer({ audioPath }: Props) {
+export function CallRecordingPlayer({ audioPath, audioRef }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -72,7 +79,13 @@ export function CallRecordingPlayer({ audioPath }: Props) {
   }
 
   return (
-    <audio controls src={url} className="w-full h-10 rounded-md" preload="metadata">
+    <audio
+      ref={audioRef}
+      controls
+      src={url}
+      className="w-full h-10 rounded-md"
+      preload="metadata"
+    >
       Seu navegador não suporta áudio HTML5.
     </audio>
   );
