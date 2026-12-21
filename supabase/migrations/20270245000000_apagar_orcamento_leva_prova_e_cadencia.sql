@@ -46,15 +46,13 @@
 --       `quotes` é removida antes de o cascade apagar a prova, então o RESTRICT
 --       não encontra referência.
 --
--- DECISÃO DE NEGÓCIO QUE O DONO PRECISA CONFIRMAR (AGENTS.md §5.8)
---   Com isto, apagar um orçamento aprovado apaga também a prova de aprovação do
---   cliente (o e-mail anexado) e o histórico de cadência daquele orçamento. É o
---   comportamento que o botão "Excluir orçamento" já promete ("será removido
---   permanentemente"), mas é perda de documento comprobatório — por isso esta PR
---   fica em DRAFT. A alternativa, se o dono preferir preservar a prova, é trocar
---   o botão por soft-delete de orçamento; aí esta migration não entra.
---   O arquivo no bucket `quote-approval-evidence` NÃO é apagado por esta
---   migration (storage não participa de FK); ele continua lá até alguém limpar.
+-- DECISÃO (21/12/2026, sessão autorizada pelo dono a decidir como dev sênior)
+--   Mantido o CASCADE: o botão "Excluir orçamento" já promete remoção
+--   permanente e hoje falha para qualquer orçamento aprovado/enviado; o E2E
+--   precisa limpar o que semeia. A prova de aprovação continua imutável para
+--   `authenticated`, inalcançável por RLS e só some junto com o orçamento; o
+--   arquivo do e-mail no bucket `quote-approval-evidence` permanece lá (storage
+--   não participa de FK).
 --
 -- Rollback (volta ao estado de hoje, que trava a exclusão):
 --   ALTER TABLE public.quote_client_approval_evidence
