@@ -8387,6 +8387,72 @@ CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedu
 -- ==========================================================
 -- 8. FUNCOES (542)
 -- ==========================================================
+CREATE OR REPLACE FUNCTION private.registra_desfecho_da_venda()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_outcome text;
+  v_reason text;
+  v_notes text;
+BEGIN
+  v_outcome := CASE NEW.deal_status
+                 WHEN 'completed' THEN 'won'
+                 WHEN 'lost'      THEN 'lost'
+                 ELSE NULL
+               END;
+
+  -- Saiu de um status terminal: o desfecho anterior deixou de valer.
+  IF v_outcome IS NULL THEN
+    IF TG_OP = 'UPDATE' THEN
+      DELETE FROM public.deal_outcomes WHERE sale_id = NEW.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  -- Venda em lixeira (soft delete) nao vira desfecho.
+  IF NEW.deleted_at IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+
+  -- Vocabulario que win_loss_analyses ja usa para o que nao foi classificado:
+  -- perda sem motivo = 'Nao informado'; ganho = 'Nao classificado', porque o
+  -- produto nao pergunta o motivo do ganho em lugar nenhum. Inventar um rotulo
+  -- de ganho aqui seria dado falso no relatorio.
+  IF v_outcome = 'lost' THEN
+    v_reason := COALESCE(NULLIF(btrim(NEW.loss_reason), ''), 'Não informado');
+  ELSE
+    v_reason := 'Não classificado';
+  END IF;
+
+  v_notes := NULLIF(btrim(COALESCE(NEW.notes, '')), '');
+
+  UPDATE public.deal_outcomes
+     SET reason = v_reason,
+         notes = v_notes,
+         salesperson_id = NEW.salesperson_id
+   WHERE sale_id = NEW.id
+     AND outcome = v_outcome;
+
+  IF NOT FOUND THEN
+    INSERT INTO public.deal_outcomes (sale_id, salesperson_id, outcome, reason, notes)
+    VALUES (NEW.id, NEW.salesperson_id, v_outcome, v_reason, v_notes);
+  END IF;
+
+  -- Ganhou depois de ter sido perdido (ou o contrario): so um desfecho vale.
+  DELETE FROM public.deal_outcomes
+   WHERE sale_id = NEW.id
+     AND outcome <> v_outcome;
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'desfecho da venda % nao registrado: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -29337,6 +29403,7 @@ CREATE TRIGGER trg_recompute_engagement_on_signal AFTER INSERT OR UPDATE ON publ
 CREATE TRIGGER trg_record_sale_stage_transition AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION record_sale_stage_transition();
 CREATE TRIGGER trg_recording_generate_coaching AFTER INSERT OR UPDATE OF transcript ON public.call_recordings FOR EACH ROW EXECUTE FUNCTION trg_recording_generate_coaching();
 CREATE TRIGGER trg_refresh_ranking_apos_venda AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH STATEMENT EXECUTE FUNCTION private.refresh_ranking_after_sales_change();
+CREATE TRIGGER trg_registra_desfecho_da_venda AFTER INSERT OR UPDATE OF status, loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.registra_desfecho_da_venda();
 CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON public.renewals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_sales_outbox_from_order AFTER INSERT OR UPDATE OF status, credit_status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_from_order();
 CREATE TRIGGER trg_sales_outbox_updated_at BEFORE UPDATE ON public.sales_outbox FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_touch_updated_at();
@@ -31389,6 +31456,7 @@ CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE
 -- 12. GRANTS (1851)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
+GRANT EXECUTE ON FUNCTION private.registra_desfecho_da_venda() TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
 GRANT USAGE ON SCHEMA public TO anon;
 GRANT USAGE ON SCHEMA public TO authenticated;
@@ -33244,6 +33312,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 -- 13. REVOKE EXECUTE DE PUBLIC (24)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.registra_desfecho_da_venda() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.audit_scrub(p_data jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) FROM PUBLIC;
@@ -33272,6 +33341,7 @@ REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FRO
 -- 14. COMENTARIOS (4652)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
+COMMENT ON FUNCTION private.registra_desfecho_da_venda() IS 'Registra em deal_outcomes o desfecho (won/lost) da venda a partir de sales.deal_status, cobrindo cartao unico, lote do kanban e integracoes. Dispara tambem em loss_reason porque o motivo e gravado depois da transicao.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
 COMMENT ON TABLE public.access_denied_logs IS 'Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.';
