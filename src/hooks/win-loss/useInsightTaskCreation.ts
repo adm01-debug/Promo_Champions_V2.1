@@ -9,6 +9,8 @@ interface CreateArgs {
   title: string;
   description?: string | null;
   severity?: 'opportunity' | 'risk' | 'info' | null;
+  /** Prioridade escolhida no modal; sem ela, cai na derivação pela severidade. */
+  priority?: TaskPriority;
   salespersonId?: string | null;
   dueInDays?: number;
 }
@@ -27,6 +29,7 @@ export function useInsightTaskCreation() {
       title,
       description,
       severity,
+      priority,
       salespersonId,
       dueInDays = 7,
     }: CreateArgs) => {
@@ -38,7 +41,7 @@ export function useInsightTaskCreation() {
         title: title.slice(0, 200),
         description: description ?? null,
         task_type: 'follow_up' as const,
-        priority: severityToPriority(severity),
+        priority: priority ?? severityToPriority(severity),
         status: 'pending' as const,
         due_date: dueISO,
         salesperson_id: salespersonId ?? null,
