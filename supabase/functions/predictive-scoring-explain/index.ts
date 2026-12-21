@@ -5,7 +5,7 @@ import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/a
 import { chunkedIn } from '../_shared/chunked-in.ts';
 
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
-import { callAi } from '../_shared/ai-gateway.ts';
+import { callAi, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 interface Driver {
   factor: string;
@@ -91,7 +91,7 @@ async function generateNarrative(
   topDrivers: Driver[],
   recommendations: Recommendation[]
 ): Promise<string> {
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
   const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`;
 
   if (!apiKey) return fallback;
@@ -104,7 +104,7 @@ Recomendação principal: ${recommendations[0]?.action ?? 'n/d'}.
 Em 2-3 frases curtas em português do Brasil, explique o porquê desse score e qual a próxima ação prioritária. Tom direto, profissional, sem jargão.`;
 
     const resp = await callAi({ functionName: 'predictive-scoring-explain', apiKey: apiKey, body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'system',

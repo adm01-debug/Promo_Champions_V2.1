@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 interface AiAction {
   category: 'opening' | 'discovery' | 'objection' | 'closing' | 'talk_ratio' | 'pace' | 'empathy' | 'other';
@@ -34,7 +34,7 @@ Deno.serve(withRequestId('generate-coaching-actions', async (req, _ctx) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const lovableKey = Deno.env.get('OPENROUTER_API_KEY');
+  const lovableKey = Deno.env.get('DEEPSEEK_API_KEY');
   if (!lovableKey) {
     return new Response(JSON.stringify({ error: 'AI not configured' }), {
       status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -134,7 +134,7 @@ Deno.serve(withRequestId('generate-coaching-actions', async (req, _ctx) => {
   const userPrompt = `Título: ${rec.title ?? '(sem título)'}\n\nTranscrição/resumo:\n${excerpt}\n\nGere as 3 ações agora.`;
 
   const aiRes = await callAi({ functionName: 'generate-coaching-actions', apiKey: lovableKey, body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
+      ...AI_CHAT_DEFAULTS,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },

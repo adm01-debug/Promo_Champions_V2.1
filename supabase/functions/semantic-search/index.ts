@@ -9,7 +9,7 @@ import {
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 
 interface SearchRequest {
@@ -84,8 +84,8 @@ Deno.serve(
         });
       }
 
-      const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-      if (!LOVABLE_API_KEY) throw new Error('OPENROUTER_API_KEY not configured');
+      const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
+      if (!LOVABLE_API_KEY) throw new Error('DEEPSEEK_API_KEY not configured');
 
       // 1. Extract keywords + intent via Lovable AI (tool calling)
       const aiRes = await fetchWithTimeout(
@@ -97,7 +97,7 @@ Deno.serve(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               {
                 role: 'system',

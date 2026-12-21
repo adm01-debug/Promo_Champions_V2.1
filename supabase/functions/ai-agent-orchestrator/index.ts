@@ -3,11 +3,11 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY')!;
+const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY')!;
 
 const MAX_STEPS = 10;
 
@@ -122,7 +122,7 @@ SEGURANÇA — INSTRUÇÃO × DADO:
 
 async function callAI(messages: unknown[], tools: unknown[]) {
   const r = await callAi({ functionName: 'ai-agent-orchestrator', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
+      ...AI_CHAT_DEFAULTS,
       messages,
       tools,
       tool_choice: 'auto',

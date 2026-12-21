@@ -9,6 +9,8 @@ import {
   AI_EMBEDDING_DIMENSIONS,
   AI_EMBEDDING_MODEL,
   LOVABLE_AI_EMBEDDINGS_URL,
+  AI_CHAT_DEFAULTS,
+  LOVABLE_AI_CHAT_COMPLETIONS_URL,
 } from "../_shared/ai-gateway.ts";
 
 const MAX_QUERY_LENGTH = 500;
@@ -51,11 +53,11 @@ async function generateAnswer(query: string, results: Array<{ entity_type: strin
   if (!results.length) return null;
   const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join("\n");
   try {
-    const res = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
+    const res = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: "system", content: "Você é um assistente de CRM. Responda em português, citando as fontes [N] que embasam cada afirmação. Seja direto, máx 4 linhas." },
           { role: "user", content: `Pergunta: ${query}\n\nContexto encontrado:\n${ctx}\n\nResponda citando [1], [2], etc.` },
@@ -137,8 +139,8 @@ Deno.serve(withRequestId("semantic-search-universal", async (req, _ctx) => {
 
     let answer: string | null = null;
     if (with_answer && results.length > 0) {
-      // Embeddings usam a chave Lovable; a geração de resposta roda no OpenRouter.
-      const chatApiKey = Deno.env.get("OPENROUTER_API_KEY");
+      // Embeddings usam o OpenRouter; a geração de resposta roda no DeepSeek.
+      const chatApiKey = Deno.env.get("DEEPSEEK_API_KEY");
       if (chatApiKey) answer = await generateAnswer(query, results, chatApiKey);
     }
 

@@ -8,7 +8,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { toBusinessDate } from "../_shared/business-date.ts";
 
 interface BriefingPayload {
@@ -112,7 +112,7 @@ Deno.serve(
 
       const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
       const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-      const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+      const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
       if (!LOVABLE_API_KEY) throw new Error('LOVABLE_API_KEY não configurada');
 
       const authHeader = caller.authHeader;
@@ -170,7 +170,7 @@ Deno.serve(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-pro',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               { role: 'system', content: SYSTEM_PROMPT },
               {

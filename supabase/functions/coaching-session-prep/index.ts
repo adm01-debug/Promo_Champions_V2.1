@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 import { OPEN_SALE_STATUSES_QUERY } from "../_shared/sale-statuses.ts";
 
 interface PrepRequest {
@@ -127,7 +127,7 @@ Deno.serve(withRequestId("coaching-session-prep", async (req, _ctx) => {
     }));
 
     // Use a specific caching key based on salesperson_id and month
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
     let ai_talking_points: string[] = [];
     
     // Optimization: Skip AI if data hasn't changed much or use short-circuit logic
@@ -151,7 +151,7 @@ Retorne apenas a lista de frases diretas.`;
 
       try {
         const aiResp = await callAi({ functionName: 'coaching-session-prep', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-            model: "google/gemini-2.0-flash-lite", // Faster model variant
+            ...AI_CHAT_DEFAULTS, // Faster model variant
             messages: [{ role: "user", content: prompt }],
             temperature: 0.2,
           }),

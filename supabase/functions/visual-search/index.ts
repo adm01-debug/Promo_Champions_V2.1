@@ -9,6 +9,7 @@ import {
   AI_EMBEDDING_MODEL,
   LOVABLE_AI_CHAT_COMPLETIONS_URL,
   LOVABLE_AI_EMBEDDINGS_URL,
+  AI_CHAT_DEFAULTS,
 } from '../_shared/ai-gateway.ts';
 
 interface VisualSearchRequest {
@@ -64,16 +65,16 @@ Deno.serve(
         );
       }
 
-      // Chat multimodal e embeddings rodam no OpenRouter.
-      const CHAT_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-      if (!CHAT_API_KEY) throw new Error('OPENROUTER_API_KEY not configured');
+      // A imagem é lida pelo DeepSeek; os embeddings seguem no OpenRouter.
+      const CHAT_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
+      if (!CHAT_API_KEY) throw new Error('DEEPSEEK_API_KEY not configured');
 
       // Normalize to data URL
       const imageUrl = image.startsWith('data:')
         ? image
         : `data:image/jpeg;base64,${image}`;
 
-      // 1. Analyze image via Gemini multimodal
+      // 1. Analyze image via DeepSeek multimodal
       const aiRes = await fetchWithTimeout(
         LOVABLE_AI_CHAT_COMPLETIONS_URL,
         {
@@ -83,7 +84,7 @@ Deno.serve(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               {
                 role: 'system',
@@ -228,7 +229,7 @@ Deno.serve(
         {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${CHAT_API_KEY}`,
+            Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY') ?? ''}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({

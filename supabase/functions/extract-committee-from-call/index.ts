@@ -2,7 +2,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getServiceClient, getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
-import { callAi } from '../_shared/ai-gateway.ts';
+import { callAi, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 const SYSTEM_PROMPT = `Você é um analista B2B sênior. Extraia stakeholders mencionados na transcrição de uma call de vendas.
 Retorne APENAS via tool call. Para cada pessoa identificada com nome próprio, classifique:
@@ -40,7 +40,7 @@ Deno.serve(withRequestId("extract-committee-from-call", async (req, _ctx) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY')!;
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY')!;
     // Escritas em stakeholders/committee_extraction_runs e a chamada interna a
     // calculate-committee-coverage exigem service_role; a leitura do recording
     // usa o client do usuário para garantir que o chamador só analise gravações
@@ -72,7 +72,7 @@ Deno.serve(withRequestId("extract-committee-from-call", async (req, _ctx) => {
     }
 
     const aiResp = await callAi({ functionName: 'extract-committee-from-call', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           {

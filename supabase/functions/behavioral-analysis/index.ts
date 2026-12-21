@@ -8,7 +8,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 interface AnalysisRequest {
   interactionId?: string;
@@ -87,8 +87,8 @@ Deno.serve(
         );
       }
 
-      const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-      if (!LOVABLE_API_KEY) throw new Error('OPENROUTER_API_KEY not configured');
+      const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
+      if (!LOVABLE_API_KEY) throw new Error('DEEPSEEK_API_KEY not configured');
 
       const systemPrompt = `Você é um analista comportamental sênior em vendas B2B. Analise a interação a seguir e retorne JSON estrito com:
 - disc: perfil DISC (Dominância, Influência, Estabilidade, Conformidade) — primary, secondary, scores 0-100, description curta
@@ -110,7 +110,7 @@ Retorne APENAS JSON válido, sem markdown.`;
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: userPrompt },

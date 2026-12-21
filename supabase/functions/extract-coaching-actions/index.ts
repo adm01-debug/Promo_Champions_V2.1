@@ -8,6 +8,7 @@ import {
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
+import { AI_CHAT_DEFAULTS, LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
 
 interface DiarSegment {
   speaker?: string;
@@ -56,7 +57,7 @@ Deno.serve(
       const { recording_id } = await req.json();
       if (!recording_id) throw new Error("recording_id obrigatório");
 
-      const lovableKey = Deno.env.get('OPENROUTER_API_KEY');
+      const lovableKey = Deno.env.get('DEEPSEEK_API_KEY');
       if (!lovableKey) throw new Error("LOVABLE_API_KEY ausente");
 
       // Escritas em coaching_actions exigem bypass de RLS; a leitura do recording
@@ -113,7 +114,7 @@ ${diarPreview}
 Para cada ação, retorne timestamp_sec do momento citado e a quote literal (≤120 chars) do trecho.`;
 
       const aiResp = await fetchWithTimeout(
-        "https://openrouter.ai/api/v1/chat/completions",
+        LOVABLE_AI_CHAT_COMPLETIONS_URL,
         {
           method: "POST",
           headers: {
@@ -121,7 +122,7 @@ Para cada ação, retorne timestamp_sec do momento citado e a quote literal (≤
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
+            ...AI_CHAT_DEFAULTS,
             messages: [{ role: "user", content: prompt }],
             tools: [
               {
