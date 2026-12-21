@@ -1,6 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useICPData, useUpdateICPData, type ICPData } from '@/hooks/useICPData';
+import {
+  useICPData,
+  useUpdateICPData,
+  useCreateICPData,
+  useSincronizarICP,
+  type ICPData,
+} from '@/hooks/useICPData';
 import { useClients } from '@/hooks/crm/useClients';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,9 +27,11 @@ import {
   BarChart3,
   Users,
   TrendingUp,
+  UserPlus,
+  RefreshCw,
 } from 'lucide-react';
 import { ICPTable } from '@/components/icp/ICPTable';
-import { ICPEditDialog } from '@/components/icp/ICPEditDialog';
+import { ICPEditDialog, type ICPMatchOverride } from '@/components/icp/ICPEditDialog';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ICPConfigForm } from '@/components/icp/ICPConfigForm';
@@ -33,6 +41,8 @@ export default function ICP() {
   const { data: icpData, isLoading: isLoadingICP } = useICPData();
   const { data: clients = [], isLoading: isLoadingClients } = useClients();
   const updateICP = useUpdateICPData();
+  const createICP = useCreateICPData();
+  const sincronizarICP = useSincronizarICP();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterICP, setFilterICP] = useState<'all' | 'match' | 'no-match'>('all');
@@ -42,8 +52,11 @@ export default function ICP() {
     grupo_nicho: '',
     capital_social: '',
     num_colaboradores: '',
-    is_icp_match: false,
+    match_override: 'auto' as ICPMatchOverride,
   });
+
+  const [newICPClientId, setNewICPClientId] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
 
   const clientMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -67,6 +80,13 @@ export default function ICP() {
     });
   }, [icpData, clientMap, searchTerm, filterICP]);
 
+  const clientesSemICP = useMemo(() => {
+    const comICP = new Set((icpData ?? []).map(item => item.client_id));
+    return clients
+      .filter(client => !comICP.has(client.id))
+      .map(client => ({ value: client.id, label: client.name }));
+  }, [clients, icpData]);
+
   const stats = useMemo(() => {
     if (!icpData) return { total: 0, matches: 0, noMatch: 0 };
     const matches = icpData.filter(i => i.is_icp_match).length;
@@ -80,11 +100,58 @@ export default function ICP() {
       grupo_nicho: icp.grupo_nicho || '',
       capital_social: icp.capital_social?.toString() || '',
       num_colaboradores: icp.num_colaboradores?.toString() || '',
-      is_icp_match: icp.is_icp_match || false,
+      match_override:
+        icp.icp_match_override === true
+          ? 'sim'
+          : icp.icp_match_override === false
+            ? 'nao'
+            : 'auto',
     });
   };
 
+  const handleOpenCreate = () => {
+    setEditingICP(null);
+    setNewICPClientId('');
+    setEditForm({
+      ramo_atividade: '',
+      grupo_nicho: '',
+      capital_social: '',
+      num_colaboradores: '',
+      match_override: 'auto' as ICPMatchOverride,
+    });
+    setIsCreating(true);
+  };
+
+  const handleClientChange = (clientId: string) => {
+    setNewICPClientId(clientId);
+    const ramoDoCliente =
+      clients.find(client => client.id === clientId)?.ramo_atividade ?? '';
+    setEditForm(form => ({
+      ...form,
+      ramo_atividade: ramoDoCliente || form.ramo_atividade,
+    }));
+  };
+
   const handleSave = async () => {
+    if (isCreating) {
+      if (!newICPClientId) return;
+      await createICP.mutateAsync({
+        client_id: newICPClientId,
+        ramo_atividade: editForm.ramo_atividade || null,
+        grupo_nicho: editForm.grupo_nicho || null,
+        capital_social: editForm.capital_social
+          ? parseFloat(editForm.capital_social)
+          : null,
+        num_colaboradores: editForm.num_colaboradores
+          ? parseInt(editForm.num_colaboradores)
+          : null,
+        icp_match_override:
+          editForm.match_override === 'auto' ? null : editForm.match_override === 'sim',
+      });
+      setIsCreating(false);
+      setNewICPClientId('');
+      return;
+    }
     if (!editingICP) return;
     await updateICP.mutateAsync({
       id: editingICP.id,
@@ -96,7 +163,8 @@ export default function ICP() {
       num_colaboradores: editForm.num_colaboradores
         ? parseInt(editForm.num_colaboradores)
         : null,
-      is_icp_match: editForm.is_icp_match,
+      icp_match_override:
+        editForm.match_override === 'auto' ? null : editForm.match_override === 'sim',
     });
     setEditingICP(null);
   };
@@ -269,6 +337,24 @@ export default function ICP() {
                       <Users className="h-5 w-5 text-primary" />
                       Base de Clientes e Fit ICP
                     </CardTitle>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => sincronizarICP.mutate()}
+                        disabled={sincronizarICP.isPending || clientesSemICP.length === 0}
+                        title="Cria a linha de ICP dos clientes ativos que ainda nao tem"
+                      >
+                        <RefreshCw
+                          className={`h-4 w-4 mr-1 ${sincronizarICP.isPending ? 'animate-spin' : ''}`}
+                        />
+                        Sincronizar base
+                      </Button>
+                      <Button variant="default" size="sm" onClick={handleOpenCreate}>
+                        <UserPlus className="h-4 w-4 mr-1" />
+                        Incluir cliente
+                      </Button>
+                    </div>
                   </CardHeader>
                   <CardContent className="p-0">
                     <ICPTable
@@ -291,12 +377,18 @@ export default function ICP() {
         </SkeletonTransition>
 
         <ICPEditDialog
-          open={!!editingICP}
-          onClose={() => setEditingICP(null)}
+          open={!!editingICP || isCreating}
+          onClose={() => {
+            setEditingICP(null);
+            setIsCreating(false);
+          }}
           form={editForm}
           onFormChange={setEditForm}
           onSave={handleSave}
-          isPending={updateICP.isPending}
+          isPending={updateICP.isPending || createICP.isPending}
+          clientOptions={isCreating ? clientesSemICP : undefined}
+          clientId={newICPClientId}
+          onClientIdChange={handleClientChange}
         />
       </>
     </PageTransition>
