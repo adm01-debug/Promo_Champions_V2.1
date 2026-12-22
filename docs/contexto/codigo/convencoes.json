@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)",
    "chore(deps-dev): bump the testing group with 2 updates (#1692)",
    "chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)",
    "chore(deps): bump lucide-react from 1.89.0 to 1.92.0 (#1702)",
-   "chore(deps): bump @xyflow/react from 13.0.3 to 13.1.0 (#1699)",
-   "chore(deps): bump react-resizable-panels from 4.27.2 to 4.27.4 (#1700)"
+   "chore(deps): bump @xyflow/react from 13.0.3 to 13.1.0 (#1699)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

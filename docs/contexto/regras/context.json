@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8daab2d45290d477cb1794070b2dd710981e9f29",
+  "sha": "42c102169861a92dcb59b4ee5397d7b138ded19f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 21:10 UTC",
+  "generated_at": "2026-12-22 22:16 UTC",
   "files_total": 4934,
   "code_files": 4489,
-  "code_lines": 635565
+  "code_lines": 635548
  },
  "version": "1.3.2",
- "facts_hash": "99c5076df5c5ad40",
+ "facts_hash": "ca4f4c82de91e2c8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -126848,7 +126848,7 @@
   {
    "module": "src/components",
    "files": 1574,
-   "lines": 238036,
+   "lines": 238032,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -128374,7 +128374,7 @@
   {
    "module": "supabase/functions",
    "files": 455,
-   "lines": 85291,
+   "lines": 85278,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -137364,7 +137364,6 @@
    ],
    "SUPABASE_ANON_KEY": [
     "supabase/functions/_shared/auth-client.ts",
-    "supabase/functions/_shared/integration-probes.ts",
     "supabase/functions/admin-conversion-trail/index.ts",
     "supabase/functions/ai-copilot/index.ts",
     "supabase/functions/ai-email-composer/index.ts",
@@ -137523,7 +137522,6 @@
     "supabase/functions/_shared/alert-escalation.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
-    "supabase/functions/_shared/integration-probes.ts",
     "supabase/functions/_shared/rate-limit.ts",
     "supabase/functions/_shared/unsubscribe.ts",
     "supabase/functions/access-denied-alerts/index.ts",
@@ -142066,7 +142064,7 @@
    {
     "file": "supabase/functions/_shared/integration-probes.ts",
     "name": "IntegrationKind",
-    "values": "database | bitrix24 | n8n | mcp | webhook | other"
+    "values": "database | n8n | mcp | webhook | other"
    },
    {
     "file": "supabase/functions/_shared/motivos-de-perda.ts",
@@ -146012,10 +146010,6 @@
    {
     "file": "supabase/functions/_shared/edge_tables_lint_test.ts",
     "msg": "types.ts devolveu só ${contrato.size} relações — o gate não teria o que comparar"
-   },
-   {
-    "file": "supabase/functions/_shared/integration-probes.ts",
-    "msg": "Bitrix24 not connected"
    },
    {
     "file": "supabase/functions/_shared/integration-probes.ts",
@@ -289360,7 +289354,7 @@
   },
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": {
    "path": "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-   "lines": 201,
+   "lines": 199,
    "exports": [
     "function ConnectionsOverviewTable"
    ],
@@ -289587,7 +289581,7 @@
   },
   "src/components/admin/connections/IntegrationHealthCard.tsx": {
    "path": "src/components/admin/connections/IntegrationHealthCard.tsx",
-   "lines": 333,
+   "lines": 331,
    "exports": [
     "function IntegrationHealthCard"
    ],
@@ -351214,7 +351208,7 @@
   },
   "supabase/functions/_shared/integration-probes.ts": {
    "path": "supabase/functions/_shared/integration-probes.ts",
-   "lines": 148,
+   "lines": 135,
    "exports": [
     "function isSafeExternalUrl",
     "type IntegrationKind",
@@ -351223,12 +351217,9 @@
     "function runConnectionProbe"
    ],
    "env": [
-    "EXTERNAL_SUPABASE_ANON_KEY",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_URL"
+    "EXTERNAL_SUPABASE_ANON_KEY"
    ],
    "errors": [
-    "Bitrix24 not connected",
     "HTTP ${r.status}",
     "HTTP ${r.status}: ${(await r.text()).slice(0, 200)}",
     "HTTP ${r.status}: ${text.slice(0, 200)}",
@@ -351241,7 +351232,7 @@
    "enums": [
     {
      "name": "IntegrationKind",
-     "values": "database | bitrix24 | n8n | mcp | webhook | other"
+     "values": "database | n8n | mcp | webhook | other"
     }
    ],
    "status_values": [
@@ -378793,10 +378784,22 @@
   }
  },
  "git": {
-  "sha": "8daab2d45290d477cb1794070b2dd710981e9f29",
+  "sha": "42c102169861a92dcb59b4ee5397d7b138ded19f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "42c1021",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)",
+    "files": [
+     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
+     "src/components/admin/connections/IntegrationHealthCard.tsx",
+     "src/hooks/admin/useIntegrationConnections.ts",
+     "supabase/functions/_shared/integration-probes.ts"
+    ]
+   },
    {
     "sha": "8daab2d",
     "date": "2026-12-22",
@@ -379231,24 +379234,12 @@
      "supabase/tests/desfecho_da_venda_assertions.sql",
      "supabase/tests/sync_weekly_xp_assertions.sql"
     ]
-   },
-   {
-    "sha": "2095800",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "chore(types): sincroniza types.ts, schema.sql e rotas.json com o banco oficial (#1722)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/integrations/supabase/contracts.test.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    13
+    12
    ],
    [
     "deno.lock",
@@ -379259,16 +379250,20 @@
     7
    ],
    [
-    "inventario/estado/rotas.json",
-    7
-   ],
-   [
     "package.json",
     6
    ],
    [
+    "inventario/estado/rotas.json",
+    6
+   ],
+   [
     "src/integrations/supabase/types.ts",
-    5
+    4
+   ],
+   [
+    "supabase/functions/_shared/integration-probes.ts",
+    2
    ],
    [
     "docs/estado/policies-snapshot.json",
@@ -379279,8 +379274,16 @@
     2
    ],
    [
-    "src/integrations/supabase/contracts.test.ts",
-    2
+    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
+    1
+   ],
+   [
+    "src/components/admin/connections/IntegrationHealthCard.tsx",
+    1
+   ],
+   [
+    "src/hooks/admin/useIntegrationConnections.ts",
+    1
    ],
    [
     ".github/workflows/graphify-diario.yml",
@@ -379312,18 +379315,6 @@
    ],
    [
     "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
-    1
-   ],
-   [
-    "supabase/tests/origem_de_embed_permitida_assertions.sql",
     1
    ]
   ]

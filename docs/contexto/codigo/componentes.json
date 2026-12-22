@@ -747,7 +747,7 @@
     "ConnectionsOverviewTable"
    ],
    "export_default": null,
-   "linhas": 201,
+   "linhas": 199,
    "dominio": "components/admin",
    "hooks_locais": [
     "useCredentialsSource",
@@ -986,7 +986,7 @@
     "IntegrationHealthCard"
    ],
    "export_default": null,
-   "linhas": 333,
+   "linhas": 331,
    "dominio": "components/admin",
    "hooks_locais": [
     "useIntegrationHealth",

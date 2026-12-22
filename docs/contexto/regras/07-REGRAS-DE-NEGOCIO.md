@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8daab2d452` · branch `main` · 2026-12-22 21:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42c1021698` · branch `main` · 2026-12-22 22:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2006,7 +2006,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | DEFAULT_ALWAYS_ALERT | "critical", "fatal" | `supabase/functions/_shared/error-log-aggregate.ts` |
 | FileSignature | wav \| mp3 \| ogg \| webm \| mp4 | `supabase/functions/_shared/file-signature.ts` |
 | ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
-| IntegrationKind | database \| bitrix24 \| n8n \| mcp \| webhook \| other | `supabase/functions/_shared/integration-probes.ts` |
+| IntegrationKind | database \| n8n \| mcp \| webhook \| other | `supabase/functions/_shared/integration-probes.ts` |
 | MOTIVOS_DE_PERDA | "Valor", "Prazo", "Atendimento", "Desistiu da compra", | `supabase/functions/_shared/motivos-de-perda.ts` |
 | NOTIFICATION_CATEGORIES | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/_shared/notification-categories.ts` |
 | NOTIFICATION_PRIORITIES | "low", "medium", "high", "critical", | `supabase/functions/_shared/notification-categories.ts` |
@@ -4799,7 +4799,7 @@ _nenhum item encontrado_
 | Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
 | Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
 |  className= | `src/components/security/BlockedRegionsPanel.tsx` |
-| … +928 linhas — lista completa em `context.json` | |
+| … +927 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

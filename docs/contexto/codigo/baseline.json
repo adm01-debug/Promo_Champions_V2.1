@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8daab2d45290d477cb1794070b2dd710981e9f29",
+  "commit": "42c102169861a92dcb59b4ee5397d7b138ded19f",
   "branch": "main",
-  "data_commit": "2026-12-22T20:47:03Z",
+  "data_commit": "2026-12-22T19:15:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "42c1021",
+    "data": "2026-12-22",
+    "assunto": "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)"
+   },
    {
     "sha": "8daab2d",
     "data": "2026-12-22",
@@ -126,22 +131,17 @@
     "sha": "3d3e8a3",
     "data": "2026-12-22",
     "assunto": "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)"
-   },
-   {
-    "sha": "dc44bf2",
-    "data": "2026-12-22",
-    "assunto": "feat(db): gate de DDL respeita migrations (resgate da #1616) (#1723)"
    }
   ],
-  "arquivos_mudados_7d": 525,
+  "arquivos_mudados_7d": 528,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 131
+    "mudancas": 132
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 123
+    "mudancas": 125
    },
    {
     "pasta": "src/components/race",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4929,
   "arquivos_codigo": 3483,
-  "linhas_codigo": 568430,
+  "linhas_codigo": 568413,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -652,7 +652,7 @@
   },
   "src/components": {
    "arquivos": 1574,
-   "linhas": 238037
+   "linhas": 238033
   },
   "src/config": {
    "arquivos": 7,
@@ -708,7 +708,7 @@
   },
   "supabase/functions": {
    "arquivos": 455,
-   "linhas": 85291
+   "linhas": 85278
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -964,7 +964,6 @@
    "winloss-webhook-timeline"
   ],
   "edges_chamadas_sem_pasta": [
-   "bitrix24-oauth",
    "calendario-api",
    "credito-solicitacao",
    "receber-venda-aprovada",

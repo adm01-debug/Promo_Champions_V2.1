@@ -7651,7 +7651,6 @@
   }
  ],
  "chamadas_sem_pasta": [
-  "bitrix24-oauth",
   "calendario-api",
   "credito-solicitacao",
   "receber-venda-aprovada",
