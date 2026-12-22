@@ -2502,6 +2502,16 @@
   {
     "schema": "public",
     "tabela": "competitors_pricing",
+    "nome": "Admin/manager can insert competitors_pricing",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "competitors_pricing",
     "nome": "Allow read for all authenticated users",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -4938,6 +4948,36 @@
     "roles": "public",
     "using": "(auth.role() = 'authenticated'::text)",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "lead_source_configs",
+    "nome": "lead_source_configs_delete_admin_gestor",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "lead_source_configs",
+    "nome": "lead_source_configs_insert_admin_gestor",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "lead_source_configs",
+    "nome": "lead_source_configs_update_admin_gestor",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
   },
   {
     "schema": "public",
