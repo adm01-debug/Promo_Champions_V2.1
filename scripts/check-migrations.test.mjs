@@ -1,7 +1,12 @@
 // Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findDestructiveWithoutScope, hasUtf8Bom } from './check-migrations.mjs';
+import {
+  colisoesDeVersaoNaFila,
+  findDestructiveWithoutScope,
+  hasUtf8Bom,
+  migrationsDasPrsAbertas,
+} from './check-migrations.mjs';
 
 test('não acusa DELETE FROM com WHERE', () => {
   assert.deepEqual(findDestructiveWithoutScope('DELETE FROM public.sales WHERE id = 1;'), []);
@@ -77,4 +82,124 @@ test('hasUtf8Bom aceita SQL sem BOM', () => {
 test('hasUtf8Bom ignora arquivo vazio e truncado', () => {
   assert.equal(hasUtf8Bom(Buffer.from([])), false);
   assert.equal(hasUtf8Bom(Buffer.from([0xef, 0xbb])), false);
+});
+
+// --- Regra 9: colisão de versão com a fila de PRs abertas --------------------
+// Contexto: em 2026-12-18 três pares de PRs abertas escolheram a mesma versão
+// (#1591×#1665, #1592×#1668, #1653×#1658). A regra 2 não via nada, porque ela
+// compara só os arquivos da árvore. O ledger registra cada versão uma vez só,
+// então a segunda a ser mergeada seria pulada em silêncio em produção.
+
+test('regra 9: acusa versão já usada por outra PR aberta', () => {
+  const minhas = new Map([['20270120000000', '20270120000000_religa_aviso.sql']]);
+  const fila = [
+    { numero: 1591, paths: ['supabase/migrations/20270120000000_reaplica_guarda.sql'] },
+  ];
+  const problemas = colisoesDeVersaoNaFila(minhas, fila, 1665);
+  assert.equal(problemas.length, 1);
+  assert.match(problemas[0], /20270120000000/);
+  assert.match(problemas[0], /#1591/);
+  assert.match(problemas[0], /PULADA EM SIL/);
+});
+
+test('regra 9: não acusa a própria PR', () => {
+  const minhas = new Map([['20270120000000', '20270120000000_religa_aviso.sql']]);
+  const fila = [
+    { numero: 1665, paths: ['supabase/migrations/20270120000000_religa_aviso.sql'] },
+  ];
+  assert.deepEqual(colisoesDeVersaoNaFila(minhas, fila, 1665), []);
+});
+
+test('regra 9: número da PR vem como texto do GITHUB_REF e ainda assim é excluído', () => {
+  const minhas = new Map([['20270120000000', '20270120000000_religa_aviso.sql']]);
+  const fila = [
+    { numero: 1665, paths: ['supabase/migrations/20270120000000_religa_aviso.sql'] },
+  ];
+  assert.deepEqual(colisoesDeVersaoNaFila(minhas, fila, '1665'), []);
+});
+
+test('regra 9: versões diferentes não colidem', () => {
+  const minhas = new Map([['20270214000000', '20270214000000_religa_aviso.sql']]);
+  const fila = [
+    { numero: 1591, paths: ['supabase/migrations/20270120000000_reaplica_guarda.sql'] },
+    { numero: 1592, paths: ['supabase/migrations/20270121000000_corrige_guarda.sql'] },
+  ];
+  assert.deepEqual(colisoesDeVersaoNaFila(minhas, fila, 1665), []);
+});
+
+test('regra 9: ignora arquivo fora de supabase/migrations e nome fora do padrão', () => {
+  const minhas = new Map([['20270120000000', '20270120000000_religa_aviso.sql']]);
+  const fila = [
+    { numero: 1, paths: ['docs/20270120000000_nota.sql', 'supabase/migrations/leia-me.md'] },
+  ];
+  assert.deepEqual(colisoesDeVersaoNaFila(minhas, fila, 1665), []);
+});
+
+test('regra 9: acusa todas as colisões quando o PR adiciona mais de uma migration', () => {
+  const minhas = new Map([
+    ['20270120000000', '20270120000000_a.sql'],
+    ['20270121000000', '20270121000000_b.sql'],
+  ]);
+  const fila = [
+    { numero: 1591, paths: ['supabase/migrations/20270120000000_outra.sql'] },
+    { numero: 1592, paths: ['supabase/migrations/20270121000000_outra.sql'] },
+  ];
+  assert.equal(colisoesDeVersaoNaFila(minhas, fila, 1665).length, 2);
+});
+
+test('regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR', async () => {
+  const chamadas = [];
+  const paginas = [
+    {
+      data: {
+        repository: {
+          pullRequests: {
+            pageInfo: { hasNextPage: true, endCursor: 'c1' },
+            nodes: [
+              { number: 10, files: { nodes: [{ path: 'supabase/migrations/1_a.sql' }] } },
+            ],
+          },
+        },
+      },
+    },
+    {
+      data: {
+        repository: {
+          pullRequests: {
+            pageInfo: { hasNextPage: false, endCursor: null },
+            nodes: [{ number: 11, files: { nodes: [{ path: 'src/x.ts' }] } }],
+          },
+        },
+      },
+    },
+  ];
+  const fakeFetch = async (url, init) => {
+    chamadas.push({ url, cursor: JSON.parse(init.body).variables.cursor });
+    return { ok: true, json: async () => paginas[chamadas.length - 1] };
+  };
+  const r = await migrationsDasPrsAbertas('dono/repo', 'tok', fakeFetch);
+  assert.equal(chamadas.length, 2);
+  assert.equal(chamadas[0].cursor, null);
+  assert.equal(chamadas[1].cursor, 'c1');
+  assert.equal(chamadas[0].url, 'https://api.github.com/graphql');
+  assert.deepEqual(r, [
+    { numero: 10, paths: ['supabase/migrations/1_a.sql'] },
+    { numero: 11, paths: ['src/x.ts'] },
+  ]);
+});
+
+test('regra 9 (rede): HTTP ruim vira erro, para o chamador transformar em aviso', async () => {
+  const fakeFetch = async () => ({ ok: false, status: 403, json: async () => ({}) });
+  await assert.rejects(() => migrationsDasPrsAbertas('dono/repo', 'tok', fakeFetch), /HTTP 403/);
+});
+
+test('regra 9 (rede): erro do GraphQL vira erro, não resultado vazio', async () => {
+  const fakeFetch = async () => ({
+    ok: true,
+    json: async () => ({ errors: [{ message: 'sem permissão' }] }),
+  });
+  await assert.rejects(
+    () => migrationsDasPrsAbertas('dono/repo', 'tok', fakeFetch),
+    /sem permissão/,
+  );
 });

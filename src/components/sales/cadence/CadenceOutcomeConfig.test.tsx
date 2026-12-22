@@ -1,4 +1,5 @@
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const estado = vi.hoisted(() => ({
@@ -48,5 +49,42 @@ describe('CadenceOutcomeConfig', () => {
     render(<CadenceOutcomeConfig />);
 
     await waitFor(() => expect(toast.error).not.toHaveBeenCalled());
+  });
+
+  it('oferece a ação alternativa (fallback_action) quando a regra é "tentar novamente"', async () => {
+    estado.respostas.cadence_alert_templates = { data: [], error: null };
+    estado.respostas.cadence_outcome_rules = { data: [], error: null };
+
+    render(<CadenceOutcomeConfig />);
+
+    await userEvent.click(screen.getByRole('button', { name: /Nova Regra/i }));
+
+    // O formulário nasce com next_action = 'retry': o campo tem de aparecer junto.
+    expect(await screen.findByText('Ao esgotar as tentativas')).toBeInTheDocument();
+    expect(screen.getByText('Seguir para o próximo passo')).toBeInTheDocument();
+  });
+
+  it('mostra na lista o que acontece depois de esgotar as tentativas', async () => {
+    estado.respostas.cadence_alert_templates = { data: [], error: null };
+    estado.respostas.cadence_outcome_rules = {
+      data: [
+        {
+          id: 'r1',
+          outcome: 'nao_atendeu',
+          to_stage: 'new',
+          next_action: 'retry',
+          retry_delay_hours: 4,
+          max_retries: 3,
+          fallback_action: 'pause',
+        },
+      ],
+      error: null,
+    };
+
+    render(<CadenceOutcomeConfig />);
+
+    expect(
+      await screen.findByText('Tentar em 4h (Max 3) · depois pausar')
+    ).toBeInTheDocument();
   });
 });
