@@ -1,0 +1,234 @@
+# docs:
+#   gatilho: dispatch manual; acao=conferir (padrao) so le, acao=APLICAR grava
+#   prova: o resumo do run mostra, por ligacao, se o token alcanca o projeto e se cada nome existe
+#   falha: GET de secrets != 200 no Champions aborta tudo; no outro lado, a ligacao fica "sem alcance" e nada e gravado nela
+#   avisa: o resumo do run lista apenas NOMES de secrets e codigos HTTP, nunca valores
+# nao-e-bug:
+#   - so-cria-o-que-falta: ligacao com qualquer um dos dois nomes ja existente e pulada; nunca sobrescreve chave que pode estar funcionando
+#   - gifts-so-confere: o Gifts le QUOTE_SYNC_API_KEY primeiro da tabela integration_credentials (_shared/credentials.ts),
+#     que este workflow nao enxerga; gravar so no env podia descasar os dois lados, entao essa ligacao e so conferida
+#   - receptor-antes-do-emissor: o lado que recebe e gravado primeiro, para o emissor nunca assinar com chave que o outro nao tem
+# ==================================================================
+# PROMO CHAMPIONS - Chaves de ligacao do caminho do pedido
+# ==================================================================
+# Por que existe: o pedido sai do Champions para Supply, Finance, Estoki e
+# Loggi assinado com HMAC. Cada ligacao precisa do mesmo valor nos dois
+# projetos. Este workflow gera o valor no runner (openssl), mascara e grava
+# nos dois lados pela Management API, sem o valor passar por conversa,
+# commit, PR ou log.
+#
+#   Ligacao   Champions (usyxfpqlsspldubptrdl)   Outro lado
+#   supply    PROMO_SUPPLY_WEBHOOK_SECRET        lmypcdfsrgfftzhxawao  PROMO_CHAMPIONS_WEBHOOK_SECRET
+#   finance   PROMO_FINANCE_WEBHOOK_SECRET       bwwbeyolnnzppeuhgkcd  CHAMPIONS_VENDA_WEBHOOK_SECRET
+#             (+ PROMO_FINANCE_VENDA_URL quando faltar)
+#   estoki    PROMO_EVENTOS_ESTOKI {"ativa"}     ookjbflsnoefnsixrspc  PROMO_EVENTOS_WEBHOOK_SECRETS {"champions":{"ativa"}}
+#   loggi     PROMO_EVENTOS_LOGGI  {"ativa"}     jvfhclubfpxrtrrazrgr  PROMO_EVENTOS_WEBHOOK_SECRETS {"champions":{"ativa"}}
+#   gifts     QUOTE_SYNC_API_KEY                 doufsxqlfjyuvxuezpln  QUOTE_SYNC_API_KEY   (so conferir)
+#
+# Formato do kit de eventos: segredo_env/nome_chave de evento_destinos
+# (eventos-despachante -> chaveNomeada) e lerChaves do eventos-inbox do outro
+# lado aceitam o mapa nomeado; por isso o receptor ganha {"champions":{"ativa":...}}.
+#
+# Provisorio: os valores nao vencem sozinhos. A troca e um novo run depois de
+# apagar os dois nomes da ligacao (o workflow nunca sobrescreve).
+
+name: Provisionar chaves de ligacao do pedido
+
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'conferir (so le) ou APLICAR (grava as ligacoes que faltam nos dois lados)'
+        required: true
+        default: conferir
+        type: choice
+        options:
+          - conferir
+          - APLICAR
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provisionar-chaves-ligacao-pedido
+  cancel-in-progress: false
+
+jobs:
+  chaves:
+    name: Conferir e gravar as chaves de ligacao
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHAMPIONS_REF: usyxfpqlsspldubptrdl
+      FINANCE_VENDA_URL: https://bwwbeyolnnzppeuhgkcd.supabase.co/functions/v1/receber-venda-aprovada
+      # id|nome no Champions|projeto do outro lado|nome no outro lado|formato
+      LIGACOES: |
+        supply|PROMO_SUPPLY_WEBHOOK_SECRET|lmypcdfsrgfftzhxawao|PROMO_CHAMPIONS_WEBHOOK_SECRET|hex
+        finance|PROMO_FINANCE_WEBHOOK_SECRET|bwwbeyolnnzppeuhgkcd|CHAMPIONS_VENDA_WEBHOOK_SECRET|hex
+        estoki|PROMO_EVENTOS_ESTOKI|ookjbflsnoefnsixrspc|PROMO_EVENTOS_WEBHOOK_SECRETS|kit
+        loggi|PROMO_EVENTOS_LOGGI|jvfhclubfpxrtrrazrgr|PROMO_EVENTOS_WEBHOOK_SECRETS|kit
+        gifts|QUOTE_SYNC_API_KEY|doufsxqlfjyuvxuezpln|QUOTE_SYNC_API_KEY|conferir
+    steps:
+      - name: Validar a entrada e as credenciais
+        env:
+          ACAO: ${{ inputs.acao }}
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [[ "${ACAO}" != "conferir" && "${ACAO}" != "APLICAR" ]]; then
+            echo "::error::acao invalida: ${ACAO}"
+            exit 1
+          fi
+          if [[ -z "${ACCESS_TOKEN}" ]]; then
+            echo "::error::faltando: SUPABASE_ACCESS_TOKEN"
+            exit 1
+          fi
+          echo "acao=${ACAO}; credenciais presentes; nada sera ecoado."
+
+      - name: Conferir alcance do token e nomes existentes (somente leitura)
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          # Le so os NOMES (jq .name) de cada projeto; o JSON bruto e apagado.
+          ler_nomes() {
+            local ref="$1" codigo
+            codigo="$(curl -sS -o "cru-${ref}.json" -w '%{http_code}' \
+              "https://api.supabase.com/v1/projects/${ref}/secrets" \
+              -H "Authorization: Bearer ${ACCESS_TOKEN}" || echo 000)"
+            if [[ "${codigo}" == "200" ]]; then
+              jq -r '.[].name' "cru-${ref}.json" | sort -u > "nomes-${ref}.txt"
+            fi
+            rm -f "cru-${ref}.json"
+            echo "${codigo}" > "http-${ref}.txt"
+          }
+          tem() { grep -qx "$2" "nomes-$1.txt" 2>/dev/null; }
+
+          ler_nomes "${CHAMPIONS_REF}"
+          if [[ "$(cat "http-${CHAMPIONS_REF}.txt")" != "200" ]]; then
+            echo "::error::GET secrets do Champions respondeu $(cat "http-${CHAMPIONS_REF}.txt"); nada sera gravado."
+            exit 1
+          fi
+
+          : > plano.txt
+          {
+            echo "### Chaves de ligacao do pedido (somente nomes)"
+            echo ""
+            echo "| Ligacao | Champions | Outro projeto (HTTP) | Outro lado | Decisao |"
+            echo "|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          while IFS='|' read -r id nome_ch ref nome_outro formato; do
+            [[ -z "${id}" ]] && continue
+            [[ -f "http-${ref}.txt" ]] || ler_nomes "${ref}"
+            http="$(cat "http-${ref}.txt")"
+            ch="ausente"; tem "${CHAMPIONS_REF}" "${nome_ch}" && ch="existe"
+            outro="?"
+            if [[ "${http}" == "200" ]]; then
+              outro="ausente"; tem "${ref}" "${nome_outro}" && outro="existe"
+            fi
+            if [[ "${formato}" == "conferir" ]]; then
+              decisao="so conferir"
+            elif [[ "${http}" != "200" ]]; then
+              decisao="sem alcance"
+            elif [[ "${ch}" == "existe" && "${outro}" == "existe" ]]; then
+              decisao="ja existe"
+            elif [[ "${ch}" == "existe" || "${outro}" == "existe" ]]; then
+              decisao="metade: nao mexe"
+            else
+              decisao="criar"
+              echo "${id}|${nome_ch}|${ref}|${nome_outro}|${formato}" >> plano.txt
+            fi
+            echo "| ${id} | ${nome_ch}: ${ch} | ${ref} (${http}) | ${nome_outro}: ${outro} | ${decisao} |" >> "$GITHUB_STEP_SUMMARY"
+            echo "${id}: champions=${ch} ${ref}=${http} outro=${outro} -> ${decisao}"
+          done <<< "${LIGACOES}"
+
+          url_existe="nao"; tem "${CHAMPIONS_REF}" "PROMO_FINANCE_VENDA_URL" && url_existe="sim"
+          echo "${url_existe}" > url-finance.txt
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "PROMO_FINANCE_VENDA_URL no Champions: ${url_existe}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gerar e gravar as ligacoes que faltam
+        if: inputs.acao == 'APLICAR'
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [[ ! -s plano.txt ]]; then
+            echo "nenhuma ligacao para criar."
+            exit 0
+          fi
+
+          publicar() {
+            local ref="$1" corpo="$2" codigo
+            codigo="$(curl -sS -o resposta.json -w '%{http_code}' \
+              -X POST "https://api.supabase.com/v1/projects/${ref}/secrets" \
+              -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+              -H 'Content-Type: application/json' \
+              -d "${corpo}")"
+            rm -f resposta.json
+            if [[ "${codigo}" != "200" && "${codigo}" != "201" ]]; then
+              echo "::error::Management API respondeu ${codigo} ao gravar em ${ref}."
+              return 1
+            fi
+            echo "gravado em ${ref} (HTTP ${codigo})."
+          }
+
+          while IFS='|' read -r id nome_ch ref nome_outro formato; do
+            valor="$(openssl rand -hex 32)"
+            echo "::add-mask::${valor}"
+            if [[ "${formato}" == "kit" ]]; then
+              v_ch="$(jq -cn --arg v "${valor}" '{ativa:$v}')"
+              v_outro="$(jq -cn --arg v "${valor}" '{champions:{ativa:$v}}')"
+            else
+              v_ch="${valor}"
+              v_outro="${valor}"
+            fi
+            echo "::add-mask::${v_ch}"
+            echo "::add-mask::${v_outro}"
+
+            corpo_outro="$(jq -cn --arg n "${nome_outro}" --arg v "${v_outro}" '[{name:$n,value:$v}]')"
+            if [[ "${id}" == "finance" && "$(cat url-finance.txt)" == "nao" ]]; then
+              corpo_ch="$(jq -cn --arg n "${nome_ch}" --arg v "${v_ch}" --arg u "${FINANCE_VENDA_URL}" \
+                '[{name:$n,value:$v},{name:"PROMO_FINANCE_VENDA_URL",value:$u}]')"
+            else
+              corpo_ch="$(jq -cn --arg n "${nome_ch}" --arg v "${v_ch}" '[{name:$n,value:$v}]')"
+            fi
+            echo "::add-mask::${corpo_outro}"
+            echo "::add-mask::${corpo_ch}"
+
+            # Receptor primeiro: se ele falhar, o emissor nao ganha chave sozinho.
+            publicar "${ref}" "${corpo_outro}"
+            publicar "${CHAMPIONS_REF}" "${corpo_ch}"
+            echo "ligacao ${id}: gravada nos dois lados."
+            unset valor v_ch v_outro corpo_ch corpo_outro
+          done < plano.txt
+
+      - name: Conferir que as ligacoes criadas existem nos dois lados
+        if: inputs.acao == 'APLICAR'
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          [[ -s plano.txt ]] || exit 0
+          existe() {
+            local ref="$1" nome="$2" codigo
+            codigo="$(curl -sS -o cru.json -w '%{http_code}' \
+              "https://api.supabase.com/v1/projects/${ref}/secrets" \
+              -H "Authorization: Bearer ${ACCESS_TOKEN}")"
+            local ok=1
+            if [[ "${codigo}" == "200" ]] && jq -e --arg n "${nome}" 'map(.name) | index($n) != null' cru.json >/dev/null; then
+              ok=0
+            fi
+            rm -f cru.json
+            return "${ok}"
+          }
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Gravadas neste run" >> "$GITHUB_STEP_SUMMARY"
+          while IFS='|' read -r id nome_ch ref nome_outro formato; do
+            if ! existe "${CHAMPIONS_REF}" "${nome_ch}" || ! existe "${ref}" "${nome_outro}"; then
+              echo "::error::ligacao ${id}: algum dos nomes nao aparece apos a gravacao."
+              exit 1
+            fi
+            echo "- ${id}: ${nome_ch} (Champions) e ${nome_outro} (${ref})" >> "$GITHUB_STEP_SUMMARY"
+          done < plano.txt
