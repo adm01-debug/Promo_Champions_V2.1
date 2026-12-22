@@ -27,7 +27,6 @@ import { ptBR } from 'date-fns/locale';
 
 const KIND_LABEL: Record<IntegrationConnection['kind'], string> = {
   database: 'Banco',
-  bitrix24: 'Bitrix24',
   n8n: 'n8n',
   mcp: 'MCP',
   webhook: 'Webhook',
@@ -36,7 +35,6 @@ const KIND_LABEL: Record<IntegrationConnection['kind'], string> = {
 
 const KIND_COLOR: Record<IntegrationConnection['kind'], string> = {
   database: 'bg-chart-1/20 text-chart-1 border-chart-1/30',
-  bitrix24: 'bg-chart-2/20 text-chart-2 border-chart-2/30',
   n8n: 'bg-chart-3/20 text-chart-3 border-chart-3/30',
   mcp: 'bg-chart-4/20 text-chart-4 border-chart-4/30',
   webhook: 'bg-chart-5/20 text-chart-5 border-chart-5/30',
