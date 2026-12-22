@@ -97,7 +97,8 @@ export function TodaysCadenceTasks() {
   const applyOutcomeRules = async (
     outcome: string,
     saleId: string,
-    prospectCadenceId: string
+    prospectCadenceId: string,
+    taskId: string
   ) => {
     try {
       const { data: rules } = await supabase
@@ -120,8 +121,19 @@ export function TodaysCadenceTasks() {
             .update({ status: 'paused' })
             .eq('id', prospectCadenceId);
         } else if (rule.next_action === 'retry') {
-          // Lógica de retry seria disparada por um cron ou worker baseado no retry_delay_hours
-          log.info('retry_scheduled', { retryDelayHours: rule.retry_delay_hours });
+          // A retentativa é executada no banco: cadencia_reagendar_tentativa cria a
+          // próxima tarefa do mesmo passo em now() + retry_delay_hours enquanto couber
+          // em max_retries e, ao estourar, aplica fallback_action. Antes daqui só saía
+          // um log e a cadência morria em silêncio naquele desfecho.
+          const { data: reagendamento, error: erroRetry } = await supabase.rpc(
+            'cadencia_reagendar_tentativa' as never,
+            { p_task_id: taskId, p_outcome: outcome } as never
+          );
+          if (erroRetry) throw erroRetry;
+          log.info('retry_scheduled', {
+            retryDelayHours: rule.retry_delay_hours,
+            resultado: reagendamento,
+          });
         }
 
         // 3. Registrar Log de Auditoria
@@ -178,7 +190,8 @@ export function TodaysCadenceTasks() {
             await applyOutcomeRules(
               callResult,
               String(prospectCadence.sale_id),
-              String(prospectCadence.id)
+              String(prospectCadence.id),
+              notesTaskId
             );
 
             await supabase.from('lead_detailed_logs').insert([
