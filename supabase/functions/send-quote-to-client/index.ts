@@ -264,14 +264,36 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
       .update({ status: "sent", sent_at: new Date().toISOString() })
       .eq("id", body.quote_id);
 
-    // Log em client_interactions (se cliente existir)
+    // Log em client_interactions (se cliente existir).
+    //
+    // As colunas reais da tabela sao `type` (NOT NULL) e `content`: gravar
+    // `interaction_type`/`notes` fazia o PostgREST recusar a linha inteira, e
+    // como o retorno nao era desestruturado o erro sumia. Resultado: a Timeline
+    // do cliente (src/components/clients/ClientTimeline.tsx) nunca mostrava a
+    // proposta enviada. `type: "proposal"` e o vocabulario que essa Timeline ja
+    // conhece (icone + rotulo "Proposta"), por isso nao foi inventado um tipo novo.
     if (quote.client_id) {
-      await svcSupabase.from("client_interactions").insert({
-        client_id: quote.client_id,
-        interaction_type: "quote_sent",
-        notes: `Proposta ${quote.quote_number} enviada via ${channels.join(", ")}`,
-        user_id: auth.userId,
-      });
+      const { error: interactionError } = await svcSupabase
+        .from("client_interactions")
+        .insert({
+          client_id: quote.client_id,
+          user_id: auth.userId,
+          type: "proposal",
+          content:
+            `Proposta ${quote.quote_number} enviada via ${channels.join(", ")}`,
+          metadata: {
+            quote_id: body.quote_id,
+            quote_number: quote.quote_number,
+            channels,
+            pdf_attached: signedPdfUrl !== null,
+          },
+        });
+
+      if (interactionError) {
+        // Nao derruba o envio: a proposta ja saiu. So deixa rastro de que o
+        // registro da interacao falhou, em vez de engolir o erro.
+        console.error("client_interactions insert falhou", interactionError);
+      }
     }
   }
 
