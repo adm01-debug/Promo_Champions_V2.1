@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3321)",
-   "SQL (975)",
-   "Markdown (289)",
+   "TypeScript (3353)",
+   "SQL (981)",
+   "Markdown (296)",
    "JavaScript (95)",
    "JSON (39)",
-   "YAML (35)",
+   "YAML (36)",
    "Shell (7)",
    "Python (6)"
   ],
@@ -887,6 +887,7 @@
    "secrets": [
     "E2E_TEST_EMAIL",
     "E2E_TEST_PASSWORD",
+    "GITHUB_TOKEN",
     "SLACK_CI_WEBHOOK_URL",
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_DB_URL",
@@ -926,6 +927,27 @@
    "npm_scripts": [],
    "secrets": [
     "GITHUB_TOKEN"
+   ],
+   "actions": []
+  },
+  {
+   "arquivo": ".github/workflows/provisionar-chaves-ligacao-pedido.yml",
+   "nome": "Provisionar chaves de ligacao do pedido",
+   "gatilhos": [
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [],
+   "jobs": [
+    "chaves"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_ACCESS_TOKEN"
    ],
    "actions": []
   },
@@ -1346,7 +1368,7 @@
   {
    "arquivo": "docs/DATA_DICTIONARY.md",
    "titulo": "Dicionário de Dados — Promo Champions V2.1",
-   "linhas": 7105
+   "linhas": 7104
   },
   {
    "arquivo": "docs/DATA_RETENTION.md",
@@ -1595,16 +1617,16 @@
    "arquivos_md": 62
   },
   {
+   "pasta": "docs/decisions",
+   "arquivos_md": 24
+  },
+  {
    "pasta": "docs/runbooks",
    "arquivos_md": 21
   },
   {
    "pasta": "docs/estado",
    "arquivos_md": 19
-  },
-  {
-   "pasta": "docs/decisions",
-   "arquivos_md": 18
   },
   {
    "pasta": "docs/qa",
@@ -1652,6 +1674,10 @@
   },
   {
    "pasta": "docs/postmortems",
+   "arquivos_md": 1
+  },
+  {
+   "pasta": "docs/resgate-bd-docker",
    "arquivos_md": 1
   },
   {
@@ -1881,11 +1907,11 @@
     "arquivos": 7
    },
    {
-    "host": "example.test",
-    "arquivos": 5
+    "host": "exemplo.test",
+    "arquivos": 6
    },
    {
-    "host": "exemplo.test",
+    "host": "example.test",
     "arquivos": 5
    },
    {
@@ -2050,6 +2076,10 @@
    },
    {
     "host": "edge-function.test",
+    "arquivos": 1
+   },
+   {
+    "host": "edge.test",
     "arquivos": 1
    },
    {
@@ -2533,6 +2563,10 @@
    },
    {
     "papel": "listbox",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "meter",
     "ocorrencias": 1
    },
    {

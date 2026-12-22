@@ -129,7 +129,6 @@
   "supabase/functions/_shared/chunked-in_smoke_test.ts",
   "supabase/functions/_shared/chunked_in_lint_test.ts",
   "supabase/functions/_shared/circuit-breaker.ts",
-  "supabase/functions/_shared/contracts.ts",
   "supabase/functions/_shared/cors.ts",
   "supabase/functions/_shared/cors_lint_test.ts",
   "supabase/functions/_shared/cors_test.ts",
@@ -218,6 +217,8 @@
   "supabase/functions/_shared/webhook-auth.ts",
   "supabase/functions/_shared/webhook-auth_test.ts",
   "supabase/functions/_shared/webhook-auth_twilio_any_test.ts",
+  "supabase/functions/_shared/webhook-inbound-log.ts",
+  "supabase/functions/_shared/webhook-inbound-log_test.ts",
   "supabase/functions/_shared/webhook-integrity.ts",
   "supabase/functions/_shared/webhook-integrity_test.ts",
   "supabase/functions/_shared/webhook-validator.ts",
@@ -3900,7 +3901,7 @@
    "nome": "multichannel-status-webhook",
    "entrada": "supabase/functions/multichannel-status-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 279,
+   "linhas": 283,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -3928,6 +3929,7 @@
     "request-body.ts",
     "request-id.ts",
     "webhook-auth.ts",
+    "webhook-inbound-log.ts",
     "webhook-integrity.ts"
    ],
    "chamada_pelo_front": [],
@@ -5031,7 +5033,7 @@
    "nome": "receive-credit-decision",
    "entrada": "supabase/functions/receive-credit-decision/index.ts",
    "arquivos": 2,
-   "linhas": 235,
+   "linhas": 236,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5057,6 +5059,7 @@
     "rate-limit.ts",
     "request-body.ts",
     "request-id.ts",
+    "webhook-inbound-log.ts",
     "webhook-validator.ts"
    ],
    "chamada_pelo_front": [],
@@ -5069,7 +5072,7 @@
    "nome": "receive-design-sync",
    "entrada": "supabase/functions/receive-design-sync/index.ts",
    "arquivos": 3,
-   "linhas": 293,
+   "linhas": 294,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5095,6 +5098,7 @@
     "rate-limit.ts",
     "request-body.ts",
     "request-id.ts",
+    "webhook-inbound-log.ts",
     "webhook-validator.ts"
    ],
    "chamada_pelo_front": [],
@@ -5149,7 +5153,7 @@
    "nome": "receive-quote-sync",
    "entrada": "supabase/functions/receive-quote-sync/index.ts",
    "arquivos": 4,
-   "linhas": 629,
+   "linhas": 634,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5176,7 +5180,8 @@
     "quote-pdf-url.ts",
     "rate-limit.ts",
     "request-body.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "webhook-inbound-log.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -5187,8 +5192,8 @@
   {
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
-   "arquivos": 4,
-   "linhas": 657,
+   "arquivos": 5,
+   "linhas": 705,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5218,13 +5223,14 @@
     "file-signature.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "webhook-inbound-log.ts",
     "webhook-validator.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 3
+   "testes": 4
   },
   {
    "nome": "recompute-stage-baselines",
@@ -5525,7 +5531,7 @@
    "nome": "run-retry-tests",
    "entrada": "supabase/functions/run-retry-tests/index.ts",
    "arquivos": 6,
-   "linhas": 2030,
+   "linhas": 2049,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5545,7 +5551,6 @@
    ],
    "usa_shared": [
     "auth-client.ts",
-    "contracts.ts",
     "cors.ts",
     "request-id.ts",
     "webhook-validator.ts"

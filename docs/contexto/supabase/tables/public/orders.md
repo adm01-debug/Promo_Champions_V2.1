@@ -43,6 +43,8 @@
 | 22 | `inicio_contagem` | `date` | sim |  |  |  |
 | 23 | `prioridade_producao` | `text` | sim |  |  |  |
 | 24 | `prazo_avaliacao_id` | `uuid` | sim |  |  |  |
+| 25 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem. |
+| 26 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu que pediu, copiado do orçamento de origem. |
 
 
 ## Constraints
@@ -80,6 +82,7 @@
 | idx_orders_client_id | btree | client_id | não | sim |  | `CREATE INDEX idx_orders_client_id ON public.orders USING btree (client_id)` |
 | idx_orders_credit_status | btree | credit_status | não | sim | `(credit_status = 'aguardando_credito'::text)` | `CREATE INDEX idx_orders_credit_status ON public.orders USING btree (credit_status) WHERE (credit_status = 'aguardando_credito'::text)` |
 | idx_orders_salesperson_id | btree | salesperson_id | não | sim |  | `CREATE INDEX idx_orders_salesperson_id ON public.orders USING btree (salesperson_id)` |
+| idx_orders_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` | `CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)` |
 | idx_orders_status_created | btree | status, created_at | não | sim |  | `CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, created_at DESC)` |
 | idx_orders_user | btree | user_id | não | sim |  | `CREATE INDEX idx_orders_user ON public.orders USING btree (user_id)` |
 | orders_order_number_key | btree | order_number | sim | sim |  | `CREATE UNIQUE INDEX orders_order_number_key ON public.orders USING btree (order_number)` |
@@ -141,7 +144,9 @@
 | trg_log_order_creation | AFTER | INSERT | ROW | enabled | private.log_order_creation |
 | trg_log_order_status_change | BEFORE | UPDATE | ROW | enabled | private.log_order_status_change |
 | trg_order_marca_primeira_venda | BEFORE | INSERT | ROW | enabled | public.tg_order_marca_primeira_venda |
+| trg_orders_copia_vinculo_singu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_vinculo_singu |
 | trg_provisao_comissao_na_formalizacao | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_provisao_comissao_na_formalizacao |
+| trg_publica_pedido_formalizado | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_pedido_formalizado |
 | trg_sales_outbox_from_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_sales_outbox_from_order |
 
 

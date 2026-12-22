@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1426,
+ "total": 1430,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -258,10 +258,11 @@
     "ActivityEffectiveness"
    ],
    "export_default": null,
-   "linhas": 154,
+   "linhas": 199,
    "dominio": "components/activities",
    "hooks_locais": [
-    "useActivityStats"
+    "useActivityStats",
+    "useSDRAlertConfigs"
    ],
    "tabelas": [],
    "edges": [],
@@ -506,7 +507,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -529,12 +530,12 @@
     "SDRAlertSettings"
    ],
    "export_default": null,
-   "linhas": 144,
+   "linhas": 178,
    "dominio": "components/activities",
-   "hooks_locais": [],
-   "tabelas": [
-    "sdr_alert_configs"
+   "hooks_locais": [
+    "useSDRAlertConfigs"
    ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -2883,6 +2884,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/assistant/NudgeFeedbackCard.tsx",
+   "exports": [
+    "NudgeFeedbackCard"
+   ],
+   "export_default": null,
+   "linhas": 118,
+   "dominio": "components/assistant",
+   "hooks_locais": [
+    "useNudgeFeedbackStats"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/assistant/PersonalAssistantDrawer.tsx",
    "exports": [
     "PersonalAssistantDrawer"
@@ -2991,7 +3008,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -3209,7 +3226,7 @@
     "BIFilterBar"
    ],
    "export_default": null,
-   "linhas": 285,
+   "linhas": 304,
    "dominio": "components/bi",
    "hooks_locais": [],
    "tabelas": [],
@@ -3827,7 +3844,7 @@
     "MergeTagPicker"
    ],
    "export_default": null,
-   "linhas": 99,
+   "linhas": 137,
    "dominio": "components/cadences",
    "hooks_locais": [],
    "tabelas": [],
@@ -3859,7 +3876,7 @@
     "EnrollQuoteCadenceDialog"
    ],
    "export_default": null,
-   "linhas": 168,
+   "linhas": 172,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCadenceSteps",
@@ -3895,7 +3912,7 @@
     "QuoteCadenceCard"
    ],
    "export_default": null,
-   "linhas": 223,
+   "linhas": 240,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCancelQuoteCadence",
@@ -4126,7 +4143,7 @@
     "Client360OrdersCard"
    ],
    "export_default": null,
-   "linhas": 187,
+   "linhas": 193,
    "dominio": "components/clients",
    "hooks_locais": [],
    "tabelas": [],
@@ -4154,7 +4171,7 @@
     "Client360View"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 120,
    "dominio": "components/clients",
    "hooks_locais": [
     "useClient360"
@@ -4343,7 +4360,7 @@
     "CloserHandoffs"
    ],
    "export_default": null,
-   "linhas": 162,
+   "linhas": 204,
    "dominio": "components/closer",
    "hooks_locais": [
     "useAuth"
@@ -4621,7 +4638,7 @@
     "CoachingOpportunityPanel"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 27,
    "dominio": "components/coaching",
    "hooks_locais": [],
    "tabelas": [],
@@ -4672,6 +4689,22 @@
    "dominio": "components/coaching",
    "hooks_locais": [
     "useCoachingOpportunities"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
+   "exports": [
+    "CoachingTeamBenchmarksCard"
+   ],
+   "export_default": null,
+   "linhas": 104,
+   "dominio": "components/coaching",
+   "hooks_locais": [
+    "useCoachingSkillBenchmarks"
    ],
    "tabelas": [],
    "edges": [],
@@ -5708,12 +5741,12 @@
     "CallRecordingPlayer"
    ],
    "export_default": null,
-   "linhas": 80,
+   "linhas": 93,
    "dominio": "components/conversational",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -5895,7 +5928,7 @@
     "CompetitorMentionsCard"
    ],
    "export_default": null,
-   "linhas": 125,
+   "linhas": 132,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCompetitorMentions",
@@ -5993,7 +6026,7 @@
     "CriticalMomentsList"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 141,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCriticalMoments",
@@ -6025,7 +6058,7 @@
     "DiarizationTimeline"
    ],
    "export_default": null,
-   "linhas": 92,
+   "linhas": 98,
    "dominio": "components/conversational",
    "hooks_locais": [],
    "tabelas": [],
@@ -6372,7 +6405,7 @@
     "RecordingSummaryDrawer"
    ],
    "export_default": null,
-   "linhas": 150,
+   "linhas": 164,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCallRecordings",
@@ -7673,7 +7706,7 @@
     "BuyingCommitteeCard"
    ],
    "export_default": null,
-   "linhas": 228,
+   "linhas": 230,
    "dominio": "components/deal-intelligence",
    "hooks_locais": [
     "useCommitteeCoverage",
@@ -7712,6 +7745,22 @@
    "linhas": 47,
    "dominio": "components/deal-intelligence",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.tsx",
+   "exports": [
+    "CommitteeExtractionHistory"
+   ],
+   "export_default": null,
+   "linhas": 152,
+   "dominio": "components/deal-intelligence",
+   "hooks_locais": [
+    "useCommitteeExtractionRuns"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -11087,7 +11136,7 @@
     "OrderTrackingBoard"
    ],
    "export_default": null,
-   "linhas": 132,
+   "linhas": 177,
    "dominio": "components/orders",
    "hooks_locais": [],
    "tabelas": [],
@@ -12386,7 +12435,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "orfao": false
   },
   {
@@ -15333,12 +15382,28 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/sales/WhatsAppConversationTimeline.tsx",
+   "exports": [
+    "WhatsAppConversationTimeline"
+   ],
+   "export_default": null,
+   "linhas": 99,
+   "dominio": "components/sales",
+   "hooks_locais": [
+    "useWhatsAppConversations"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/sales/WhatsAppDialog.tsx",
    "exports": [
     "WhatsAppDialog"
    ],
    "export_default": null,
-   "linhas": 67,
+   "linhas": 70,
    "dominio": "components/sales",
    "hooks_locais": [
     "useWhatsApp"
@@ -17572,7 +17637,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 623,
+   "usado_por": 624,
    "orfao": false
   },
   {
@@ -17606,7 +17671,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 644,
+   "usado_por": 646,
    "orfao": false
   },
   {
@@ -17638,7 +17703,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 799,
+   "usado_por": 801,
    "orfao": false
   },
   {
@@ -17902,7 +17967,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 105,
+   "usado_por": 106,
    "orfao": false
   },
   {
@@ -18025,7 +18090,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 375,
+   "usado_por": 377,
    "orfao": false
   },
   {
@@ -18072,7 +18137,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 88,
+   "usado_por": 89,
    "orfao": false
   },
   {
@@ -18816,7 +18881,7 @@
     "InsightCreateTaskModal"
    ],
    "export_default": null,
-   "linhas": 170,
+   "linhas": 171,
    "dominio": "components/win-loss",
    "hooks_locais": [
     "useActiveSalespeople",
@@ -19804,11 +19869,12 @@
     "AcompanhamentoPedidoDetalhe"
    ],
    "export_default": "AcompanhamentoPedidoDetalhe",
-   "linhas": 174,
+   "linhas": 189,
    "dominio": "pages",
    "hooks_locais": [
     "useOrder",
-    "useOrderNps"
+    "useOrderNps",
+    "useOrderTrackingDetail"
    ],
    "tabelas": [],
    "edges": [],
@@ -21116,7 +21182,7 @@
     "ConversationalIntelligence"
    ],
    "export_default": "ConversationalIntelligence",
-   "linhas": 427,
+   "linhas": 439,
    "dominio": "pages",
    "hooks_locais": [
     "useCallInsight",
@@ -21812,7 +21878,7 @@
     "MeuAssistente"
    ],
    "export_default": "MeuAssistente",
-   "linhas": 235,
+   "linhas": 237,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -21969,7 +22035,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 792,
+   "linhas": 861,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22041,7 +22107,7 @@
     "PoliticaFrete"
    ],
    "export_default": "PoliticaFrete",
-   "linhas": 522,
+   "linhas": 550,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",

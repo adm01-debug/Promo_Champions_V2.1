@@ -2,142 +2,142 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "95afcc399cdd13167b8e01d319f59e65686c568b",
+  "commit": "980102463ea9dab5bd9be9a1eae60a980b98a4e1",
   "branch": "main",
-  "data_commit": "2026-12-21T14:06:26-03:00",
+  "data_commit": "2026-12-21T20:41:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
    {
-    "sha": "95afcc3",
+    "sha": "9801024",
     "data": "2026-12-21",
-    "assunto": "fix(db): devolve porta de entrada para o pedido de aprovação genérico (#1611)"
+    "assunto": "ci: cancela runs redundantes de CodeQL e Dependabot auto-merge (#1595)"
    },
    {
-    "sha": "131e304",
+    "sha": "e59e621",
     "data": "2026-12-21",
-    "assunto": "fix(db): a Lixeira lista e restaura venda, mas excluir passa por fora dela (#1603)"
+    "assunto": "ci: nao aborta o apt quando o espelho da Microsoft responde 403 (#1604)"
    },
    {
-    "sha": "a9d5077",
+    "sha": "4b2ce9b",
     "data": "2026-12-21",
-    "assunto": "fix(db): a criação de uma venda não deixa rastro na auditoria (#1602)"
+    "assunto": "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)"
    },
    {
-    "sha": "f993c34",
+    "sha": "8c78582",
     "data": "2026-12-21",
-    "assunto": "chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#1698)"
+    "assunto": "ci: liga as quatro suites de teste que nenhum runner executava (#1633)"
    },
    {
-    "sha": "65672d9",
+    "sha": "198c275",
     "data": "2026-12-21",
-    "assunto": "chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 in the react-core group (#1691)"
+    "assunto": "docs(ci): comentários do job e2e param de prometer cobertura que não existe (#1636)"
    },
    {
-    "sha": "9cadf0a",
+    "sha": "15eab07",
     "data": "2026-12-21",
-    "assunto": "chore(bitrix): remove o Bitrix24 do ecossistema (functions, UI, alerta, docs) (#1709)"
+    "assunto": "fix(ci): gate de migrations passa a recusar versão já ocupada por PR aberta (#1677)"
    },
    {
-    "sha": "73f6901",
+    "sha": "050e16e",
     "data": "2026-12-21",
-    "assunto": "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)"
+    "assunto": "Orçamento do Gifts passa a guardar a empresa e o contato do Singu (#1706)"
    },
    {
-    "sha": "d430711",
+    "sha": "314a3cc",
     "data": "2026-12-21",
-    "assunto": "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)"
+    "assunto": "chore: regera grafo do Graphify (graphifyy 0.9.115) (#1716)"
    },
    {
-    "sha": "160906a",
+    "sha": "4fe8490",
     "data": "2026-12-21",
-    "assunto": "feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)"
+    "assunto": "feat(db): pedido formalizado avisa o Singu pelo barramento (pedido.formalizado) (#1711)"
    },
    {
-    "sha": "510e1be",
+    "sha": "003d0d6",
     "data": "2026-12-21",
-    "assunto": "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)"
+    "assunto": "infra: workflow que confere e grava as chaves de ligação do pedido (#1715)"
    },
    {
-    "sha": "ad5057a",
+    "sha": "e4b69ef",
     "data": "2026-12-21",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)"
+    "assunto": "fix(ui): limiar de alerta do SDR passa a ser lido e comparado com a taxa real (#1657)"
    },
    {
-    "sha": "1f65e9c",
+    "sha": "26c6195",
     "data": "2026-12-21",
-    "assunto": "ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)"
+    "assunto": "fix(hooks): horário de silêncio do push passa a valer para o aviso do navegador (#1650)"
    },
    {
-    "sha": "8c4857b",
+    "sha": "44b2fa4",
     "data": "2026-12-21",
-    "assunto": "chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)"
+    "assunto": "Taxa de aceite das sugestões do assistente aparece em Meu Assistente (#1659)"
    },
    {
-    "sha": "f12227e",
+    "sha": "7be1f23",
     "data": "2026-12-21",
-    "assunto": "chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)"
+    "assunto": "fix(ui): botão de timestamp da Inteligência Conversacional passa a mover o áudio (#1652)"
    },
    {
-    "sha": "cdc6c11",
+    "sha": "4e7ddef",
     "data": "2026-12-21",
-    "assunto": "chore(deps): bump the codeql group with 2 updates (#1693)"
+    "assunto": "feat(coaching): mostra na tela a régua do time que a edge já calculava (#1647)"
    },
    {
-    "sha": "a50e70c",
+    "sha": "72cb0cf",
     "data": "2026-12-21",
-    "assunto": "chore(deps): bump aws-actions/configure-aws-credentials (#1694)"
+    "assunto": "fix: grava a entrada de webhook que o painel de saúde já lia (#1676)"
    },
    {
-    "sha": "2d5bc47",
+    "sha": "15fd784",
     "data": "2026-12-21",
-    "assunto": "chore(deps): bump actions/setup-node (#1690)"
+    "assunto": "feat(ui): detalhe de pedido mostra o cliente e o próximo marco de cada trilha (#1656)"
    },
    {
-    "sha": "084e657",
+    "sha": "35c9de7",
     "data": "2026-12-21",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1689)"
+    "assunto": "feat(crm): mostra na venda o histórico de WhatsApp já gravado (#1654)"
    },
    {
-    "sha": "0f9a367",
-    "data": "2026-12-20",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1688)"
+    "sha": "d0aaffd",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): template de cadência avisa quando a variável não existe (#1649)"
    },
    {
-    "sha": "fa16b44",
-    "data": "2026-12-20",
-    "assunto": "feat: ligação feita pelo Hello entra no histórico do cliente (#1687)"
+    "sha": "fded1a2",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): some o botão \"Filtros\" do BI quando não há filtro avançado para mostrar (#1646)"
    },
    {
-    "sha": "1814271",
-    "data": "2026-12-20",
-    "assunto": "docs: registra que a aposta de performance fica sem trigger de propósito (#1669)"
+    "sha": "2e1f178",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): CEP do simulador de frete passa a usar o validador BR já testado (#1642)"
    },
    {
-    "sha": "dd1746a",
-    "data": "2026-12-19",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)"
+    "sha": "6d6d1d1",
+    "data": "2026-12-21",
+    "assunto": "feat(ui): orçamento mostra a faixa de markup antes de gravar (#1663)"
    },
    {
-    "sha": "f46fc7a",
-    "data": "2026-12-19",
-    "assunto": "fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)"
+    "sha": "2f9e7ae",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): follow-up de orçamento mostra a prioridade que o servidor aplicou (#1655)"
    },
    {
-    "sha": "7dae074",
-    "data": "2026-12-19",
-    "assunto": "fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)"
+    "sha": "8628de8",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): handoff mostra o BANT inteiro gravado pelo SDR, não só a dor (#1651)"
    },
    {
-    "sha": "d384ce4",
-    "data": "2026-12-19",
-    "assunto": "docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)"
+    "sha": "946a687",
+    "data": "2026-12-21",
+    "assunto": "feat(ui): comitê de compra mostra o histórico de extrações por IA (#1644)"
    }
   ],
-  "arquivos_mudados_7d": 442,
+  "arquivos_mudados_7d": 530,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 124
+    "mudancas": 129
    },
    {
     "pasta": "src/components/admin",
@@ -145,47 +145,47 @@
    },
    {
     "pasta": "src/components/race",
-    "mudancas": 118
+    "mudancas": 115
+   },
+   {
+    "pasta": "src/components/conversational",
+    "mudancas": 85
    },
    {
     "pasta": "src/components/analytics",
     "mudancas": 84
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 79
-   },
-   {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "pasta": "src/components/competitive",
     "mudancas": 67
    },
    {
+    "pasta": "src/components/win-loss",
+    "mudancas": 66
+   },
+   {
     "pasta": "src/components/dashboard",
     "mudancas": 64
    },
    {
-    "pasta": "src/components/win-loss",
-    "mudancas": 64
-   },
-   {
     "pasta": "src/hooks/race",
-    "mudancas": 62
+    "mudancas": 58
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 50
-   },
-   {
-    "pasta": "src/components/pipeline",
-    "mudancas": 50
+    "mudancas": 53
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 50
+    "mudancas": 51
+   },
+   {
+    "pasta": "src/components/pipeline",
+    "mudancas": 45
    },
    {
     "pasta": "src/components/ui",
@@ -198,63 +198,55 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "package.json",
-    "mudancas": 38
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 36
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 35
-   },
-   {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 35
+    "mudancas": 37
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 25
+    "mudancas": 36
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 29
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 29
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 27
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 21
+    "mudancas": 19
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 10
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 8
+    "mudancas": 10
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "scripts/check-migrations.mjs",
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/integrations/supabase/contracts.test.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 7
    },
    {
@@ -274,38 +266,46 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/check-migrations.mjs",
+    "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/GamifiedProfilePage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/VendedorDashboard.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 6
    },
    {
     "arquivo": "docs/DEAD_TABLES.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "docs/RUNBOOK.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/integrations/supabase/contracts.test.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/GamifiedProfilePage.tsx",
     "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 253
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 33
+    "commits": 25
    },
    {
     "autor": "github-actions[bot]",
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4821,
-  "arquivos_codigo": 3420,
-  "linhas_codigo": 558396,
+  "arquivos_total": 4867,
+  "arquivos_codigo": 3452,
+  "linhas_codigo": 563016,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
   "modulos": 205,
-  "componentes": 1426,
-  "hooks": 582,
+  "componentes": 1430,
+  "hooks": 585,
   "edge_functions": 188,
   "tabelas": 446,
-  "migrations": 929,
+  "migrations": 931,
   "cron_jobs": 71,
-  "testes": 687,
-  "workflows": 33,
+  "testes": 708,
+  "workflows": 34,
   "scripts": 88,
-  "docs_md": 289
+  "docs_md": 296
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -428,11 +428,11 @@
   },
   "scripts/check-migrations.mjs": {
    "arquivos": 1,
-   "linhas": 311
+   "linhas": 448
   },
   "scripts/check-migrations.test.mjs": {
    "arquivos": 1,
-   "linhas": 81
+   "linhas": 206
   },
   "scripts/check-public-surface.mjs": {
    "arquivos": 1,
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1546,
-   "linhas": 233833
+   "arquivos": 1565,
+   "linhas": 236096
   },
   "src/config": {
    "arquivos": 7,
@@ -667,24 +667,24 @@
    "linhas": 966
   },
   "src/hooks": {
-   "arquivos": 757,
-   "linhas": 90281
+   "arquivos": 763,
+   "linhas": 91041
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 28959
   },
   "src/lib": {
-   "arquivos": 164,
-   "linhas": 17657
+   "arquivos": 166,
+   "linhas": 17849
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 243,
-   "linhas": 57121
+   "arquivos": 245,
+   "linhas": 57526
   },
   "src/routes": {
    "arquivos": 5,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 448,
-   "linhas": 83759
+   "arquivos": 451,
+   "linhas": 84497
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -789,6 +789,10 @@
    "linhas": 924
   },
   {
+   "arquivo": "src/pages/Orcamentos.tsx",
+   "linhas": 861
+  },
+  {
    "arquivo": "scripts/maintenance/lib.mjs",
    "linhas": 859
   },
@@ -821,10 +825,6 @@
    "linhas": 792
   },
   {
-   "arquivo": "src/pages/Orcamentos.tsx",
-   "linhas": 792
-  },
-  {
    "arquivo": "src/components/activities/ActivityLogForm.tsx",
    "linhas": 787
   },
@@ -843,7 +843,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 92
+  "arquivos_acima_500_linhas": 93
  },
  "todos": [
   {

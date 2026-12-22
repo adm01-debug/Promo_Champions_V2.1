@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 582,
+ "total": 585,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -88,7 +88,7 @@
    "hooks_exportados": [
     "useRecordingSummaryDrawer"
    ],
-   "linhas": 150,
+   "linhas": 164,
    "dominio": "components/conversational",
    "tabelas": [],
    "rpcs": [],
@@ -104,7 +104,7 @@
    "usado_por_arquivos": [
     "src/components/conversational/ConversationalIntelligenceHub.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/customer-success/cs360HubUtils.ts",
@@ -643,6 +643,31 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/dashboard/widgets/ActivityQualityWidget.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/activities/useSDRAlertConfigs.ts",
+   "hooks_exportados": [
+    "useSDRAlertConfigs"
+   ],
+   "linhas": 81,
+   "dominio": "hooks/activities",
+   "tabelas": [
+    "sdr_alert_configs"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/activities/ActivityEffectiveness.tsx",
+    "src/components/activities/SDRAlertSettings.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -1234,7 +1259,7 @@
     "useWebhooksEntrada",
     "useWebhooksSaida"
    ],
-   "linhas": 505,
+   "linhas": 519,
    "dominio": "hooks/admin",
    "tabelas": [
     "activities",
@@ -1247,9 +1272,9 @@
     "internal_edge_job_allowlist",
     "migration_log",
     "plan_rollback_ddl",
+    "webhook_deliveries",
     "webhook_dispatch_rate",
     "webhook_inbound_log",
-    "webhook_logs",
     "winloss_webhook_subscriptions"
    ],
    "rpcs": [
@@ -1494,6 +1519,28 @@
     "src/components/assistant/BriefingHistoryTimeline.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+   "hooks_exportados": [
+    "useNudgeFeedbackStats"
+   ],
+   "linhas": 96,
+   "dominio": "hooks/assistant",
+   "tabelas": [
+    "personal_assistant_nudges"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/assistant/NudgeFeedbackCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/assistant/usePersonalAssistant.ts",
@@ -2593,7 +2640,7 @@
     "useQuoteCadenceStats",
     "useQuoteCadences"
    ],
-   "linhas": 143,
+   "linhas": 148,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks",
@@ -2619,7 +2666,7 @@
     "src/lib/quoteCadenceExport.ts",
     "src/pages/QuoteCadencesPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/cadences/useQuoteCadenceShortcuts.ts",
@@ -2790,13 +2837,15 @@
    "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts",
    "hooks_exportados": [
     "useCoachingOpportunities",
+    "useCoachingSkillBenchmarks",
     "useCoachingSummary",
     "useDetectCoachingOpportunities"
    ],
-   "linhas": 112,
+   "linhas": 141,
    "dominio": "hooks/coaching",
    "tabelas": [
-    "coaching_opportunities"
+    "coaching_opportunities",
+    "coaching_skill_benchmarks"
    ],
    "rpcs": [],
    "edges": [
@@ -2808,13 +2857,14 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/coaching/opportunities/CoachingActionsPanel.tsx",
     "src/components/coaching/opportunities/CoachingGapByRepTable.tsx",
     "src/components/coaching/opportunities/CoachingOpportunitySummary.tsx",
     "src/components/coaching/opportunities/CoachingSeverityHeatmap.tsx",
     "src/components/coaching/opportunities/CoachingSkillFocusChart.tsx",
+    "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
     "src/components/coaching/opportunities/coachingOpportunityHelpers.ts"
    ],
    "coberto_por_testes": 0
@@ -3649,7 +3699,7 @@
     "src/components/clients/Client360View.tsx",
     "src/components/clients/Client360ViewHelpers.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/crm/useClientKanban.ts",
@@ -4373,15 +4423,17 @@
    "hooks_exportados": [
     "useCommitteeCoverage",
     "useCommitteeCoverageHistory",
+    "useCommitteeExtractionRuns",
     "useCommitteeInsights",
     "useExtractCommitteeFromCall",
     "useRecalculateCoverage",
     "useWeakCoverageDeals"
    ],
-   "linhas": 208,
+   "linhas": 249,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "committee_coverage_history",
+    "committee_extraction_runs",
     "deal_committee_coverage"
    ],
    "rpcs": [],
@@ -4396,12 +4448,13 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/conversational/RecordingSummaryDrawer.tsx",
     "src/components/deal-intelligence/BuyingCommitteeCard.tsx",
     "src/components/deal-intelligence/WeakCoverageDealsTable.tsx",
     "src/components/deal-intelligence/committee/CommitteeCoverageSparkline.tsx",
+    "src/components/deal-intelligence/committee/CommitteeExtractionHistory.tsx",
     "src/components/deal-intelligence/committee/CommitteeInsightsPanel.tsx",
     "src/pages/DealIntelligence.tsx"
    ],
@@ -6353,7 +6406,7 @@
     "useOrderTracking",
     "useOrderTrackingDetail"
    ],
-   "linhas": 120,
+   "linhas": 116,
    "dominio": "hooks/orders",
    "tabelas": [
     "orders"
@@ -6364,9 +6417,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/order-tracking/OrderTrackingCard.tsx",
+    "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "src/pages/AcompanhamentoPedidos.tsx"
    ],
    "coberto_por_testes": 1
@@ -9016,7 +9070,7 @@
    "hooks_exportados": [
     "useSalesRealtime"
    ],
-   "linhas": 167,
+   "linhas": 170,
    "dominio": "hooks/sales",
    "tabelas": [
     "salespeople"
@@ -10157,7 +10211,7 @@
    "hooks_exportados": [
     "useCelebration"
    ],
-   "linhas": 312,
+   "linhas": 321,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12416,7 +12470,7 @@
    "hooks_exportados": [
     "usePushPreferences"
    ],
-   "linhas": 120,
+   "linhas": 160,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12425,9 +12479,13 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 5,
    "usado_por_arquivos": [
-    "src/components/settings/PushPreferencesCard.tsx"
+    "src/components/settings/PushPreferencesCard.tsx",
+    "src/hooks/sales/useSalesRealtime.ts",
+    "src/hooks/useCelebration.ts",
+    "src/hooks/useSDRAlertNotifications.ts",
+    "src/hooks/useSecurityAlertNotifications.ts"
    ],
    "coberto_por_testes": 1
   },
@@ -12922,7 +12980,7 @@
    "hooks_exportados": [
     "useSDRAlertNotifications"
    ],
-   "linhas": 88,
+   "linhas": 92,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -13314,7 +13372,7 @@
    "hooks_exportados": [
     "useSyncedSetting"
    ],
-   "linhas": 254,
+   "linhas": 269,
    "dominio": "hooks",
    "tabelas": [
     "user_app_settings"
@@ -13875,7 +13933,7 @@
    "hooks_exportados": [
     "useWhatsApp"
    ],
-   "linhas": 69,
+   "linhas": 78,
    "dominio": "hooks",
    "tabelas": [
     "clients",
@@ -13887,12 +13945,36 @@
     "send-multichannel-message"
    ],
    "hooks_internos": [
+    "useQueryClient",
     "useState"
    ],
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/sales/WhatsAppDialog.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useWhatsAppConversations.ts",
+   "hooks_exportados": [
+    "useWhatsAppConversations"
+   ],
+   "linhas": 54,
+   "dominio": "hooks",
+   "tabelas": [
+    "whatsapp_conversations"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/sales/WhatsAppConversationTimeline.tsx",
+    "src/hooks/useWhatsApp.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -14257,7 +14339,7 @@
    "hooks_exportados": [
     "useInsightTaskCreation"
    ],
-   "linhas": 71,
+   "linhas": 74,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "tasks"
@@ -14273,7 +14355,7 @@
    "usado_por_arquivos": [
     "src/components/win-loss/InsightCreateTaskModal.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/win-loss/useLossCoaching.ts",

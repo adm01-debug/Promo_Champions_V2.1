@@ -11875,6 +11875,19 @@
         "type": "integer"
       },
       {
+        "comment": "Id da empresa no Singu a que este cliente corresponde (preenchido pelo primeiro pedido que trouxer o id).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_empresa_id",
+        "nullable": true,
+        "position": 25,
+        "schema": "public",
+        "table": "clients",
+        "type": "text"
+      },
+      {
         "comment": null,
         "default": null,
         "generated": null,
@@ -32766,6 +32779,32 @@
         "type": "uuid"
       },
       {
+        "comment": "Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_empresa_id",
+        "nullable": true,
+        "position": 25,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Id do contato no Singu que pediu, copiado do orçamento de origem.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_contato_id",
+        "nullable": true,
+        "position": 26,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
         "comment": "Coluna id da tabela public.outbound_messages. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -39979,6 +40018,32 @@
         "schema": "public",
         "table": "quotes",
         "type": "uuid"
+      },
+      {
+        "comment": "Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_empresa_id",
+        "nullable": true,
+        "position": 49,
+        "schema": "public",
+        "table": "quotes",
+        "type": "text"
+      },
+      {
+        "comment": "Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_contato_id",
+        "nullable": true,
+        "position": 50,
+        "schema": "public",
+        "table": "quotes",
+        "type": "text"
       },
       {
         "comment": "Coluna id da tabela public.quotes_inbound. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -97067,10 +97132,17 @@
       {
         "args": "p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.tg_publica_pedido_formalizado"
+          ],
           "triggers": [],
           "views": []
         },
@@ -107741,6 +107813,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_orders_copia_vinculo_singu"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "28021db70f857805",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_orders_copia_vinculo_singu",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
               "hits": 1
             }
@@ -107766,6 +107875,43 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_provisao_comissao_na_formalizacao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_publica_pedido_formalizado"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6d2659d5a130a733",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_publica_pedido_formalizado",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
@@ -120660,6 +120806,20 @@
       },
       {
         "columns": [
+          "singu_empresa_id"
+        ],
+        "definition": "CREATE INDEX idx_clients_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_clients_singu_empresa_id",
+        "predicate": "(singu_empresa_id IS NOT NULL)",
+        "schema": "public",
+        "table": "clients"
+      },
+      {
+        "columns": [
           "total_value"
         ],
         "definition": "CREATE INDEX idx_clients_total_value ON public.clients USING btree (total_value DESC)",
@@ -127625,6 +127785,20 @@
       },
       {
         "columns": [
+          "singu_empresa_id"
+        ],
+        "definition": "CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_orders_singu_empresa_id",
+        "predicate": "(singu_empresa_id IS NOT NULL)",
+        "schema": "public",
+        "table": "orders"
+      },
+      {
+        "columns": [
           "status",
           "created_at"
         ],
@@ -130119,6 +130293,20 @@
         "method": "btree",
         "name": "idx_quotes_sale_id",
         "predicate": null,
+        "schema": "public",
+        "table": "quotes"
+      },
+      {
+        "columns": [
+          "singu_empresa_id"
+        ],
+        "definition": "CREATE INDEX idx_quotes_singu_empresa_id ON public.quotes USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_quotes_singu_empresa_id",
+        "predicate": "(singu_empresa_id IS NOT NULL)",
         "schema": "public",
         "table": "quotes"
       },
@@ -148566,6 +148754,18 @@
         "statements": 20,
         "statements_sha": "a26a26f87a84aa6f",
         "version": "20270220000000"
+      },
+      {
+        "name": "pedido_formalizado_no_barramento",
+        "statements": 19,
+        "statements_sha": "ff6b760e1908151b",
+        "version": "20270221000000"
+      },
+      {
+        "name": "orcamento_guarda_empresa_e_contato_do_singu",
+        "statements": 5,
+        "statements_sha": "5a65aa7b968dc933",
+        "version": "20270228000000"
       }
     ],
     "policies": [
@@ -170742,11 +170942,33 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_orders_copia_vinculo_singu",
+        "level": "ROW",
+        "name": "trg_orders_copia_vinculo_singu",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_provisao_comissao_na_formalizacao AFTER INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION tg_provisao_comissao_na_formalizacao()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_provisao_comissao_na_formalizacao",
         "level": "ROW",
         "name": "trg_provisao_comissao_na_formalizacao",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION tg_publica_pedido_formalizado()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_publica_pedido_formalizado",
+        "level": "ROW",
+        "name": "trg_publica_pedido_formalizado",
         "schema": "public",
         "status": "enabled",
         "table": "orders",

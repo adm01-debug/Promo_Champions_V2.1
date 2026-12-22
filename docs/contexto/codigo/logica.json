@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 116,
+ "total": 117,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 94,
+  "lib": 95,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 639,
+   "usado_por": 641,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -853,10 +853,11 @@
     "inicioDoExpediente",
     "prioridadeOuPadrao",
     "quandoVence",
+    "rotuloDaPrioridade",
     "rotuloDoPrazo"
    ],
    "export_default": null,
-   "linhas": 93,
+   "linhas": 103,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -867,7 +868,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/cadences",
     "hooks/cadences"
@@ -1537,7 +1538,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 11,
+   "usado_por": 12,
    "usado_por_modulos": [
     "components/bi",
     "components/pricing",
@@ -1586,10 +1587,11 @@
     "AVAILABLE_MERGE_TAGS",
     "MergeTagContext",
     "applyMergeTags",
-    "extractMergeTags"
+    "extractMergeTags",
+    "findUnknownMergeTags"
    ],
    "export_default": null,
-   "linhas": 163,
+   "linhas": 175,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1880,6 +1882,35 @@
     "lib"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/bantDoHandoff.ts",
+   "camada": "lib",
+   "exports": [
+    "BANT_VAZIO",
+    "BantDoHandoff",
+    "ROTULO_DA_AUTORIDADE",
+    "ROTULO_DO_ORCAMENTO",
+    "ROTULO_DO_TIMING",
+    "lerBantDoHandoff",
+    "temBant"
+   ],
+   "export_default": null,
+   "linhas": 79,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/closer"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -3201,9 +3232,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "components/clients"
+    "components/clients",
+    "pages"
    ],
    "coberto_por_testes": 1,
    "orfao": false

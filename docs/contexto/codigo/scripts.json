@@ -186,8 +186,13 @@
   {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
-   "linhas": 311,
-   "env": [],
+   "linhas": 448,
+   "env": [
+    "GH_TOKEN",
+    "GITHUB_REF",
+    "GITHUB_REPOSITORY",
+    "GITHUB_TOKEN"
+   ],
    "npm_scripts": [
     "check:migrations"
    ],

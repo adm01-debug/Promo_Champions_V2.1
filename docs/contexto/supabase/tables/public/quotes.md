@@ -67,6 +67,8 @@
 | 46 | `approval_channel` | `text` | sim |  |  | RN-24: canal que formalizou a aprovação (só 'email'). |
 | 47 | `approval_evidence_id` | `uuid` | sim |  |  | RN-24: prova (quote_client_approval_evidence) que sustenta a aprovação. |
 | 48 | `cadencia_id` | `uuid` | sim |  |  | Cadência de follow-up escolhida para este orçamento. Vazio = aplica a cadência padrão e abre tarefa ao vendedor. |
+| 49 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento. |
+| 50 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook. |
 
 
 ## Constraints
@@ -110,6 +112,7 @@
 | idx_quotes_external_seller_id | btree | external_seller_id | não | sim |  | `CREATE INDEX idx_quotes_external_seller_id ON public.quotes USING btree (external_seller_id)` |
 | idx_quotes_quote_number | btree | quote_number | não | sim |  | `CREATE INDEX idx_quotes_quote_number ON public.quotes USING btree (quote_number)` |
 | idx_quotes_sale_id | btree | sale_id | não | sim |  | `CREATE INDEX idx_quotes_sale_id ON public.quotes USING btree (sale_id)` |
+| idx_quotes_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` | `CREATE INDEX idx_quotes_singu_empresa_id ON public.quotes USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)` |
 | idx_quotes_source | btree | source | não | sim |  | `CREATE INDEX idx_quotes_source ON public.quotes USING btree (source)` |
 | idx_quotes_status | btree | status | não | sim |  | `CREATE INDEX idx_quotes_status ON public.quotes USING btree (status)` |
 | idx_quotes_sync_status | btree | sync_status | não | sim |  | `CREATE INDEX idx_quotes_sync_status ON public.quotes USING btree (sync_status)` |

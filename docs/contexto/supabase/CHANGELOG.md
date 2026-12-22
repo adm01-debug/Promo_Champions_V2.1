@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 02:16 UTC
+
+- **colunas** adicionado (5): `public.clients.singu_empresa_id`, `public.orders.singu_contato_id`, `public.orders.singu_empresa_id`, `public.quotes.singu_contato_id`, `public.quotes.singu_empresa_id`
+- **functions** adicionado (2): `public.tg_orders_copia_vinculo_singu()`, `public.tg_publica_pedido_formalizado()`
+- **functions** alterado (1): `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`
+- **indexes** adicionado (3): `public.idx_clients_singu_empresa_id`, `public.idx_orders_singu_empresa_id`, `public.idx_quotes_singu_empresa_id`
+- **migrations** adicionado (2): `20270221000000_pedido_formalizado_no_barramento`, `20270228000000_orcamento_guarda_empresa_e_contato_do_singu`
+- **triggers** adicionado (2): `public.orders.trg_orders_copia_vinculo_singu`, `public.orders.trg_publica_pedido_formalizado`
+
 ## 2026-12-21 21:10 UTC
 
 - **functions** adicionado (1): `public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text)`

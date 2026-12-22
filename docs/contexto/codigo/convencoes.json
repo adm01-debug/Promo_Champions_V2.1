@@ -6,22 +6,22 @@
    "src/pages (181)"
   ],
   "componentes": [
-   "src/components (1227)",
+   "src/components (1231)",
    "src/pages (190)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (561)",
+   "src/hooks (564)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (94)",
+   "src/lib (95)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (559)",
+   "co-localizado (*.test) (579)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1426)"
+  ".tsx (1430)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(db): devolve porta de entrada para o pedido de aprovação genérico (#1611)",
-   "fix(db): a Lixeira lista e restaura venda, mas excluir passa por fora dela (#1603)",
-   "fix(db): a criação de uma venda não deixa rastro na auditoria (#1602)",
-   "chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#1698)",
-   "chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 in the react-core group (#1691)"
+   "ci: cancela runs redundantes de CodeQL e Dependabot auto-merge (#1595)",
+   "ci: nao aborta o apt quando o espelho da Microsoft responde 403 (#1604)",
+   "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)",
+   "ci: liga as quatro suites de teste que nenhum runner executava (#1633)",
+   "docs(ci): comentários do job e2e param de prometer cobertura que não existe (#1636)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -43,6 +43,7 @@
 | 22 | `ramo_atividade` | `text` | sim |  |  | Ramo de atividade informado para o cliente. |
 | 23 | `cnpj` | `text` | sim |  |  |  |
 | 24 | `lead_score` | `integer` | sim |  |  | Score de lead do cliente (10 pts por venda + 5 por atividade + 20 se houve contato nos últimos 7 dias). Calculado por public.update_lead_score. |
+| 25 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu a que este cliente corresponde (preenchido pelo primeiro pedido que trouxer o id). |
 
 
 ## Constraints
@@ -93,6 +94,7 @@
 | idx_clients_name_search | gin |  | não | sim |  | `CREATE INDEX idx_clients_name_search ON public.clients USING gin (to_tsvector('portuguese'::regconfig, name))` |
 | idx_clients_name_trgm | gin | name | não | sim |  | `CREATE INDEX idx_clients_name_trgm ON public.clients USING gin (name gin_trgm_ops)` |
 | idx_clients_phone | btree | phone | não | sim |  | `CREATE INDEX idx_clients_phone ON public.clients USING btree (phone)` |
+| idx_clients_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` | `CREATE INDEX idx_clients_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)` |
 | idx_clients_total_value | btree | total_value | não | sim |  | `CREATE INDEX idx_clients_total_value ON public.clients USING btree (total_value DESC)` |
 | idx_clients_user_id | btree | user_id | não | sim |  | `CREATE INDEX idx_clients_user_id ON public.clients USING btree (user_id)` |
 | ux_clients_email | btree |  | sim | sim | `((email IS NOT NULL) AND (deleted_at IS NULL))` | `CREATE UNIQUE INDEX ux_clients_email ON public.clients USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (deleted_at IS NULL))` |

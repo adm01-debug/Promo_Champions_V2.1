@@ -280,6 +280,7 @@ Uso e tamanho em `stats.md`.
 | public.clients | idx_clients_name_search | gin |  | não | sim |  |
 | public.clients | idx_clients_name_trgm | gin | name | não | sim |  |
 | public.clients | idx_clients_phone | btree | phone | não | sim |  |
+| public.clients | idx_clients_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` |
 | public.clients | idx_clients_total_value | btree | total_value | não | sim |  |
 | public.clients | idx_clients_user_id | btree | user_id | não | sim |  |
 | public.clients | ux_clients_email | btree |  | sim | sim | `((email IS NOT NULL) AND (deleted_at IS NULL))` |
@@ -771,6 +772,7 @@ Uso e tamanho em `stats.md`.
 | public.orders | idx_orders_client_id | btree | client_id | não | sim |  |
 | public.orders | idx_orders_credit_status | btree | credit_status | não | sim | `(credit_status = 'aguardando_credito'::text)` |
 | public.orders | idx_orders_salesperson_id | btree | salesperson_id | não | sim |  |
+| public.orders | idx_orders_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` |
 | public.orders | idx_orders_status_created | btree | status, created_at | não | sim |  |
 | public.orders | idx_orders_user | btree | user_id | não | sim |  |
 | public.orders | orders_order_number_key | btree | order_number | sim | sim |  |
@@ -947,6 +949,7 @@ Uso e tamanho em `stats.md`.
 | public.quotes | idx_quotes_external_seller_id | btree | external_seller_id | não | sim |  |
 | public.quotes | idx_quotes_quote_number | btree | quote_number | não | sim |  |
 | public.quotes | idx_quotes_sale_id | btree | sale_id | não | sim |  |
+| public.quotes | idx_quotes_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` |
 | public.quotes | idx_quotes_source | btree | source | não | sim |  |
 | public.quotes | idx_quotes_status | btree | status | não | sim |  |
 | public.quotes | idx_quotes_sync_status | btree | sync_status | não | sim |  |

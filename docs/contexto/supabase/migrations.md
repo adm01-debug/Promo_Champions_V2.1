@@ -933,3 +933,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270215000000 | [religa_pausa_de_cadencia_por_resposta](migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql) | 6 |
 | 20270216000000 | [ligacao_hello_no_historico_do_cliente](migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql) | 5 |
 | 20270220000000 | [icp_nativo_sem_bitrix](migrations/20270220000000_icp_nativo_sem_bitrix.sql) | 20 |
+| 20270221000000 | [pedido_formalizado_no_barramento](migrations/20270221000000_pedido_formalizado_no_barramento.sql) | 19 |
+| 20270228000000 | [orcamento_guarda_empresa_e_contato_do_singu](migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql) | 5 |

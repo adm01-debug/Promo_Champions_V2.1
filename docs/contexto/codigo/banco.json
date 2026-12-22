@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 929,
+ "migrations": 931,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -672,7 +672,9 @@
   "tg_order_items_personalizacao_gifts",
   "tg_order_items_sku_gifts",
   "tg_order_marca_primeira_venda",
+  "tg_orders_copia_vinculo_singu",
   "tg_provisao_comissao_na_formalizacao",
+  "tg_publica_pedido_formalizado",
   "tg_quote_approval_evidence_before_insert",
   "tg_quote_items_sku_gifts",
   "tg_quotes_guard_client_approval",
@@ -1789,6 +1791,13 @@
    "evento": "insert or update of status",
    "tabela": "orders",
    "funcao": "tg_provisao_comissao_na_formalizacao"
+  },
+  {
+   "nome": "trg_publica_pedido_formalizado",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "orders",
+   "funcao": "tg_publica_pedido_formalizado"
   },
   {
    "nome": "trg_outbound_messages_updated_at",
@@ -12958,6 +12967,13 @@
      "default": null,
      "ref": null
     },
+    "singu_empresa_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "total_value": {
      "tipo": "decimal(12,2)",
      "nn": false,
@@ -13121,6 +13137,11 @@
     {
      "nome": "idx_clients_phone",
      "colunas": "phone",
+     "unico": false
+    },
+    {
+     "nome": "idx_clients_singu_empresa_id",
+     "colunas": "singu_empresa_id",
      "unico": false
     },
     {
@@ -13778,7 +13799,7 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260418130551_ca97fbcf-269b-4188-a615-9dfd0b78707f.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "detect-coaching-opportunities"
    ],
@@ -15861,7 +15882,7 @@
     "sale_id->sales"
    ],
    "criada_em": "20260418121800_50392e48-27b4-44b2-a825-26ca2f846981.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "extract-committee-from-call"
    ],
@@ -30518,6 +30539,20 @@
      "default": "0",
      "ref": null
     },
+    "singu_contato_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "singu_empresa_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "status": {
      "tipo": "text",
      "nn": true,
@@ -30598,6 +30633,11 @@
      "unico": false
     },
     {
+     "nome": "idx_orders_singu_empresa_id",
+     "colunas": "singu_empresa_id",
+     "unico": false
+    },
+    {
      "nome": "idx_orders_status_created",
      "colunas": "status, created_at DESC",
      "unico": false
@@ -30630,7 +30670,8 @@
     "trg_log_order_creation",
     "trg_log_order_status_change",
     "trg_order_marca_primeira_venda",
-    "trg_provisao_comissao_na_formalizacao"
+    "trg_provisao_comissao_na_formalizacao",
+    "trg_publica_pedido_formalizado"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -31940,7 +31981,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20260723122258_04332939-3a35-43e1-b47e-9ec896a02355.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_pa_nudges_protect",
@@ -36686,6 +36727,20 @@
      "default": null,
      "ref": null
     },
+    "singu_contato_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "singu_empresa_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "source": {
      "tipo": "text",
      "nn": false,
@@ -36813,6 +36868,11 @@
     {
      "nome": "idx_quotes_sale_id",
      "colunas": "sale_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_quotes_singu_empresa_id",
+     "colunas": "singu_empresa_id",
      "unico": false
     },
     {
@@ -50430,7 +50490,7 @@
     "webhook_id->webhooks"
    ],
    "criada_em": "20260416180740_8f30bfcc-c013-4df1-9dd9-4c7ed8b2621e.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "dispatch-webhook",
     "dispatch-webhook-retry"
@@ -50831,7 +50891,9 @@
    "fks": [],
    "criada_em": "20260706215158_5ff9ab03-a44a-40de-a023-912020d1cb3e.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "_shared"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -50940,11 +51002,11 @@
     "webhook_id->webhooks"
    ],
    "criada_em": "20260104143931_webhooks_system.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "webhook_outbox": {
    "colunas": {
@@ -51685,7 +51747,7 @@
     "sender_id->auth"
    ],
    "criada_em": "20260515113801_7da2c363-ac4a-44a6-99ae-5da8daa78f95.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,

@@ -80,6 +80,7 @@
     "useProductRecommendations",
     "useProducts",
     "useProspectCadences",
+    "usePushPreferences",
     "useQuery",
     "useQueryClient",
     "useQuoteCadenceStats",
@@ -110,7 +111,8 @@
     "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
-    "useWhatsApp"
+    "useWhatsApp",
+    "useWhatsAppConversations"
    ],
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
@@ -145,6 +147,7 @@
     "useProductRecommendations",
     "useProducts",
     "useProspectCadences",
+    "usePushPreferences",
     "useQuoteCadenceStats",
     "useQuoteCadences",
     "useRecordAchievement",
@@ -170,7 +173,8 @@
     "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
-    "useWhatsApp"
+    "useWhatsApp",
+    "useWhatsAppConversations"
    ],
    "tabelas": [
     "achievements",
@@ -196,6 +200,7 @@
     "salespeople",
     "saved_filters",
     "territories",
+    "user_app_settings",
     "user_roles",
     "whatsapp_conversations"
    ],
@@ -234,7 +239,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 108
   },
   {
    "protegida": false,
@@ -506,6 +511,8 @@
     "useNavigate",
     "useOrder",
     "useOrderNps",
+    "useOrderTracking",
+    "useOrderTrackingDetail",
     "usePedirExcecaoComercial",
     "useQuery",
     "useQueryClient",
@@ -516,6 +523,8 @@
     "useExcecoesDoPedido",
     "useOrder",
     "useOrderNps",
+    "useOrderTracking",
+    "useOrderTrackingDetail",
     "usePedirExcecaoComercial"
    ],
    "tabelas": [
@@ -536,7 +545,7 @@
     "alertdialog",
     "dialog"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 31
   },
   {
    "protegida": true,
@@ -2473,9 +2482,9 @@
     "rate_limit_logs",
     "salespeople",
     "user_roles",
+    "webhook_deliveries",
     "webhook_dispatch_rate",
     "webhook_inbound_log",
-    "webhook_logs",
     "winloss_webhook_subscriptions"
    ],
    "rpcs": [
@@ -4463,6 +4472,7 @@
     "useRecentActivities",
     "useReducedMotion",
     "useRef",
+    "useSDRAlertConfigs",
     "useSDRLeaderboard",
     "useSalespeople",
     "useSalespeopleRanking",
@@ -4489,6 +4499,7 @@
     "usePagination",
     "useRecentActivities",
     "useReducedMotion",
+    "useSDRAlertConfigs",
     "useSDRLeaderboard",
     "useSalespeople",
     "useSalespeopleRanking",
@@ -4532,7 +4543,7 @@
     "combobox",
     "navigation"
    ],
-   "arquivos_puxados": 75
+   "arquivos_puxados": 77
   },
   {
    "protegida": true,
@@ -5871,6 +5882,7 @@
     "useCoachingIntelligence",
     "useCoachingOpportunities",
     "useCoachingSessions",
+    "useCoachingSkillBenchmarks",
     "useCoachingSummary",
     "useContext",
     "useCreateCoachingSession",
@@ -5914,6 +5926,7 @@
     "useCoachingIntelligence",
     "useCoachingOpportunities",
     "useCoachingSessions",
+    "useCoachingSkillBenchmarks",
     "useCoachingSummary",
     "useCreateCoachingSession",
     "useDetectCoachingOpportunities",
@@ -5944,6 +5957,7 @@
     "blocked_ips",
     "coaching_opportunities",
     "coaching_sessions",
+    "coaching_skill_benchmarks",
     "feature_flags",
     "ip_whitelist",
     "login_attempts",
@@ -5985,7 +5999,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 70
   },
   {
    "protegida": false,
@@ -6565,6 +6579,7 @@
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
+    "useUploadCallRecording",
     "useUpsertCompetitor",
     "useUserRoles"
    ],
@@ -6638,6 +6653,7 @@
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
+    "useUploadCallRecording",
     "useUpsertCompetitor",
     "useUserRoles"
    ],
@@ -6653,6 +6669,7 @@
     "call_objections",
     "call_question_analysis",
     "call_questions",
+    "call_recording_ingest_jobs",
     "call_recordings",
     "call_sentiment_summary",
     "call_sentiment_timeline",
@@ -6662,6 +6679,7 @@
     "coaching_actions",
     "coaching_scorecard_config",
     "committee_coverage_history",
+    "committee_extraction_runs",
     "competitor_mentions",
     "competitors_registry",
     "conversation_insights_summary",
@@ -6722,7 +6740,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 147
+   "arquivos_puxados": 151
   },
   {
    "protegida": false,
@@ -6796,7 +6814,7 @@
     "button",
     "dialog"
    ],
-   "arquivos_puxados": 36
+   "arquivos_puxados": 37
   },
   {
    "protegida": false,
@@ -6893,6 +6911,7 @@
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
+    "useUploadCallRecording",
     "useUpsertCompetitor",
     "useUserRoles"
    ],
@@ -6966,6 +6985,7 @@
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
+    "useUploadCallRecording",
     "useUpsertCompetitor",
     "useUserRoles"
    ],
@@ -6981,6 +7001,7 @@
     "call_objections",
     "call_question_analysis",
     "call_questions",
+    "call_recording_ingest_jobs",
     "call_recordings",
     "call_sentiment_summary",
     "call_sentiment_timeline",
@@ -6990,6 +7011,7 @@
     "coaching_actions",
     "coaching_scorecard_config",
     "committee_coverage_history",
+    "committee_extraction_runs",
     "competitor_mentions",
     "competitors_registry",
     "conversation_insights_summary",
@@ -7050,7 +7072,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 147
+   "arquivos_puxados": 151
   },
   {
    "protegida": false,
@@ -7539,6 +7561,7 @@
     "call_insights",
     "call_sentiment_timeline",
     "committee_coverage_history",
+    "committee_extraction_runs",
     "deal_chat_history",
     "deal_committee_coverage",
     "deal_health_history",
@@ -10234,6 +10257,7 @@
     "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
+    "useNudgeFeedbackStats",
     "usePageTransitionConfig",
     "usePersonalAssistant",
     "useQuery",
@@ -10262,6 +10286,7 @@
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useMfaEnforcement",
+    "useNudgeFeedbackStats",
     "usePersonalAssistant",
     "useReducedMotion",
     "useRunRateProjection",
@@ -10312,11 +10337,12 @@
     "coordenador_comercial",
     "hybrid",
     "manager",
+    "meter",
     "salesperson",
     "sdr",
     "user"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,
@@ -11022,7 +11048,7 @@
     "manager",
     "status"
    ],
-   "arquivos_puxados": 78
+   "arquivos_puxados": 79
   },
   {
    "protegida": false,
@@ -11577,7 +11603,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -13771,6 +13797,7 @@
     "useCheckIPStatus",
     "useCommitteeCoverage",
     "useCommitteeCoverageHistory",
+    "useCommitteeExtractionRuns",
     "useComputeAccuracy",
     "useConfidenceScores",
     "useContext",
@@ -13853,6 +13880,7 @@
     "useCheckIPStatus",
     "useCommitteeCoverage",
     "useCommitteeCoverageHistory",
+    "useCommitteeExtractionRuns",
     "useComputeAccuracy",
     "useConfidenceScores",
     "useConversationAnalyses",
@@ -13918,6 +13946,7 @@
     "blocked_ips",
     "buying_committee_members",
     "committee_coverage_history",
+    "committee_extraction_runs",
     "conversation_analyses",
     "deal_committee_coverage",
     "deal_health_history",
@@ -13987,7 +14016,7 @@
     "closer",
     "manager"
    ],
-   "arquivos_puxados": 162
+   "arquivos_puxados": 164
   },
   {
    "protegida": false,
@@ -15045,6 +15074,7 @@
     "useMyRankingNotification",
     "useNavigationType",
     "usePageTransitionConfig",
+    "usePushPreferences",
     "useQuery",
     "useQueryClient",
     "useRecordAchievement",
@@ -15084,6 +15114,7 @@
     "useLoginAttempts",
     "useMarkRankingNotificationRead",
     "useMyRankingNotification",
+    "usePushPreferences",
     "useRecordAchievement",
     "useReducedMotion",
     "useSalespeople",
@@ -15111,6 +15142,7 @@
     "sales_goals",
     "salespeople",
     "salesperson_xp",
+    "user_app_settings",
     "user_roles",
     "xp_history"
    ],
@@ -15138,7 +15170,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 75
+   "arquivos_puxados": 77
   },
   {
    "protegida": false,

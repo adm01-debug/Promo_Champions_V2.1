@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "95afcc399cdd13167b8e01d319f59e65686c568b",
+  "sha": "980102463ea9dab5bd9be9a1eae60a980b98a4e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-21 21:21 UTC",
-  "files_total": 4826,
-  "code_files": 4395,
-  "code_lines": 622700
+  "generated_at": "2026-12-22 02:15 UTC",
+  "files_total": 4872,
+  "code_files": 4433,
+  "code_lines": 627675
  },
  "version": "1.3.2",
- "facts_hash": "9f0798c3a7e867a3",
+ "facts_hash": "f23d83c3b35f4e3b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -374,6 +374,13 @@
     ]
    },
    {
+    "file": ".github/workflows/provisionar-chaves-ligacao-pedido.yml",
+    "name": "Provisionar chaves de ligacao do pedido",
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
     "file": ".github/workflows/provisionar-secret-design-sync.yml",
     "name": "Provisionar secret do webhook Promo Design",
     "triggers": [
@@ -454,9 +461,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1746,
-   ".ts": 1574,
-   ".sql": 975,
+   ".tsx": 1767,
+   ".ts": 1585,
+   ".sql": 981,
    ".mjs": 89,
    ".js": 6,
    ".py": 6,
@@ -3168,6 +3175,13 @@
      {
       "name": "lead_score",
       "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_empresa_id",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -8738,6 +8752,20 @@
       "name": "cadencia_id",
       "type": "uuid",
       "fk": "cadences.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_empresa_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_contato_id",
+      "type": "text",
+      "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
      }
@@ -26112,6 +26140,20 @@
       "name": "prazo_avaliacao_id",
       "type": "uuid",
       "fk": "comercial_politica_avaliacao.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_empresa_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_contato_id",
+      "type": "text",
+      "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
      }
@@ -47935,6 +47977,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "trg_publica_pedido_formalizado",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_publica_pedido_formalizado",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -59001,6 +59052,38 @@
      "icp_data"
     ]
    },
+   "tg_orders_copia_vinculo_singu": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_orc jsonb; BEGIN IF NEW.quote_id IS NULL OR (NEW.singu_empresa_id IS NOT NULL AND NEW.singu_contato_id IS NOT NULL) THEN RETURN NEW; END IF; SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id; IF v_orc IS NULL THEN RETURN NEW; END IF; NEW.singu_empresa_id := coalesce(NEW.singu_empresa_id, nullif(btrim(v_orc->>'singu_empresa_id'), '')); NEW.singu_contato_id := coalesce(NEW.singu_contato_id, nullif(btrim(v_orc->>'singu_contato_id'), '')); IF NEW.singu_empresa_id IS NOT NULL AND NEW.client_id IS NOT NULL THEN UPDATE public.clients c SET singu_empresa_id = NEW.singu_empresa_id WHERE c.id = NEW.client_id AND c.singu_empresa_id IS NULL; END IF; RETURN NEW; EXCEP …",
+    "raises": [],
+    "tables": [
+     "clients",
+     "quotes",
+     "v_orc"
+    ]
+   },
+   "tg_publica_pedido_formalizado": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c_formalizado constant text[] := ARRAY['confirmed', 'preparing', 'shipped', 'delivered']; v_orc jsonb; v_fonte text; v_meio text; v_motivo text; v_dados jsonb; v_chave text := 'pedido:' || NEW.id::text || ':formalizado'; BEGIN IF NEW.status IS NULL OR NOT (NEW.status = ANY (c_formalizado)) THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND OLD.status = ANY (c_formalizado) THEN RETURN NEW; END IF; IF NEW.quote_id IS NOT NULL THEN SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id; SELECT e.source INTO v_fonte FROM public.quote_client_approval_evidence e WHERE e.id = nullif(v_orc->>'approval_evidence_id', '')::uuid; END IF; v_meio := CASE v_fonte WHEN 'manual_up …",
+    "raises": [],
+    "tables": [
+     "evento_publicacao_falha",
+     "quote_client_approval_evidence",
+     "quotes",
+     "v_fonte",
+     "v_orc"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -66643,6 +66726,46 @@
     "src": "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql"
    },
    {
+    "name": "idx_orders_singu_empresa_id",
+    "table": "orders",
+    "columns": "singu_empresa_id",
+    "unique": false,
+    "where": "WHERE singu_empresa_id IS NOT NULL",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql"
+   },
+   {
+    "name": "idx_clients_singu_empresa_id",
+    "table": "clients",
+    "columns": "singu_empresa_id",
+    "unique": false,
+    "where": "WHERE singu_empresa_id IS NOT NULL",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql"
+   },
+   {
+    "name": "idx_quotes_singu_empresa_id",
+    "table": "quotes",
+    "columns": "singu_empresa_id",
+    "unique": false,
+    "where": "WHERE singu_empresa_id IS NOT NULL",
+    "src": "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql"
+   },
+   {
+    "name": "idx_clients_singu_empresa_id",
+    "table": "clients",
+    "columns": "singu_empresa_id",
+    "unique": false,
+    "where": "WHERE (singu_empresa_id IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_orders_singu_empresa_id",
+    "table": "orders",
+    "columns": "singu_empresa_id",
+    "unique": false,
+    "where": "WHERE (singu_empresa_id IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "approval_requests_quote_idx",
     "table": "approval_requests",
     "columns": "quote_id, status",
@@ -71203,6 +71326,14 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "idx_quotes_singu_empresa_id",
+    "table": "quotes",
+    "columns": "singu_empresa_id",
+    "unique": false,
+    "where": "WHERE (singu_empresa_id IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "idx_quotes_source",
     "table": "quotes",
     "columns": "source",
@@ -75547,6 +75678,8 @@
    "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
    "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
    "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
+   "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+   "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -75575,6 +75708,7 @@
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/ligacao_hello_historico_assertions.sql",
+   "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
    "supabase/tests/quorum_aprovacao_assertions.sql",
@@ -87983,6 +88117,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_orders_copia_vinculo_singu",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_publica_pedido_formalizado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql"
    },
    {
     "kind": "grant",
@@ -102755,6 +102905,22 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "tg_orders_copia_vinculo_singu",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_publica_pedido_formalizado",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "private.flag_commission_for_review",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -104656,6 +104822,11 @@
    "column:commissions.confirmada_pelo_sistema": "true quando quem tornou a comissão firme foi o processo automático dos 15 dias, não uma pessoa.",
    "column:commissions.alerta_financeiro_em": "Último aviso ao Financeiro de pedido sem compra nem NF (máximo 1 por semana).",
    "column:icp_data.icp_match_override": "Decisao manual de match ICP feita na tela /icp: NULL = automatico pelo score; TRUE/FALSE = prevalece sobre o score.",
+   "column:orders.singu_empresa_id": "Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem.",
+   "column:orders.singu_contato_id": "Id do contato no Singu que pediu, copiado do orçamento de origem.",
+   "column:clients.singu_empresa_id": "Id da empresa no Singu a que este cliente corresponde (preenchido pelo primeiro pedido que trouxer o id).",
+   "column:quotes.singu_empresa_id": "Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento.",
+   "column:quotes.singu_contato_id": "Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -109156,6 +109327,23 @@
    },
    {
     "path": "",
+    "file": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+    "component": "AcompanhamentoPedidoDetalhe.test",
+    "tables_transitive": [
+     "comercial_excecao",
+     "nps_surveys",
+     "order_items",
+     "order_status_events",
+     "orders",
+     "page_analytics",
+     "quotes"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 31
+   },
+   {
+    "path": "",
     "file": "src/pages/AdminAlertasChurn.tsx",
     "component": "AdminAlertasChurn",
     "tables_transitive": [],
@@ -109751,6 +109939,7 @@
      "blocked_ips",
      "coaching_opportunities",
      "coaching_sessions",
+     "coaching_skill_benchmarks",
      "feature_flags",
      "ip_whitelist",
      "login_attempts",
@@ -109780,7 +109969,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 68
+    "deps_count": 69
    },
    {
     "path": "",
@@ -110314,6 +110503,7 @@
      "salespeople",
      "salesperson_xp",
      "tasks",
+     "user_app_settings",
      "user_roles",
      "xp_history"
     ],
@@ -110333,7 +110523,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 65
+    "deps_count": 67
    },
    {
     "path": "",
@@ -110501,6 +110691,15 @@
    },
    {
     "path": "",
+    "file": "src/pages/PoliticaFrete.test.tsx",
+    "component": "PoliticaFrete.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
+    "path": "",
     "file": "src/pages/PoliticaFrete.tsx",
     "component": "PoliticaFrete",
     "tables_transitive": [
@@ -110521,7 +110720,7 @@
      "prazo_politica_simular",
      "prazo_pontualidade_painel"
     ],
-    "deps_count": 13
+    "deps_count": 15
    },
    {
     "path": "",
@@ -111322,7 +111521,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 70
+    "deps_count": 71
    },
    {
     "path": "",
@@ -111510,7 +111709,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "/agenda",
@@ -111674,7 +111873,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 74
+    "deps_count": 76
    },
    {
     "path": "/auth",
@@ -111983,7 +112182,7 @@
      "record_successful_login_attempt",
      "transition_sale_status"
     ],
-    "deps_count": 41
+    "deps_count": 42
    },
    {
     "path": "/comissoes",
@@ -112142,7 +112341,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 35
+    "deps_count": 36
    },
    {
     "path": "/conversational-intelligence/insights",
@@ -112159,6 +112358,7 @@
      "call_objections",
      "call_question_analysis",
      "call_questions",
+     "call_recording_ingest_jobs",
      "call_recordings",
      "call_sentiment_summary",
      "call_sentiment_timeline",
@@ -112166,6 +112366,7 @@
      "coaching_actions",
      "coaching_scorecard_config",
      "committee_coverage_history",
+     "committee_extraction_runs",
      "competitor_mentions",
      "competitors_registry",
      "conversation_insights_summary",
@@ -112192,6 +112393,7 @@
      "detect-critical-moments",
      "extract-coaching-actions",
      "extract-committee-from-call",
+     "process-call-recording-ingest",
      "summarize-call-recording"
     ],
     "rpc_transitive": [
@@ -112201,7 +112403,7 @@
      "get_current_salesperson_id",
      "search_call_library"
     ],
-    "deps_count": 110
+    "deps_count": 113
    },
    {
     "path": "/corrida/espectador/:seasonId, /race-arena/spectator/:seasonId",
@@ -112230,6 +112432,7 @@
      "salespeople",
      "salesperson_xp",
      "tasks",
+     "user_app_settings",
      "user_roles",
      "xp_history"
     ],
@@ -112249,7 +112452,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 67
+    "deps_count": 69
    },
    {
     "path": "/dashboard-custom",
@@ -112297,6 +112500,7 @@
      "call_insights",
      "call_sentiment_timeline",
      "committee_coverage_history",
+     "committee_extraction_runs",
      "deal_chat_history",
      "deal_committee_coverage",
      "deal_health_history",
@@ -112900,7 +113104,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 38
+    "deps_count": 40
    },
    {
     "path": "/meus-pedidos/:id",
@@ -113091,7 +113295,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 63
+    "deps_count": 64
    },
    {
     "path": "/perfil-gamer",
@@ -113526,6 +113730,7 @@
      "saved_filters",
      "teams",
      "territories",
+     "user_app_settings",
      "user_roles",
      "whatsapp_conversations"
     ],
@@ -113553,7 +113758,7 @@
      "record_successful_login_attempt",
      "update_own_sale"
     ],
-    "deps_count": 95
+    "deps_count": 99
    },
    {
     "path": "/vendedor/:id",
@@ -116138,7 +116343,8 @@
     "tables": [
      "outbound_messages",
      "sequence_enrollments",
-     "webhook_inbound_dedupe"
+     "webhook_inbound_dedupe",
+     "webhook_inbound_log"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -116895,7 +117101,8 @@
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
-     "webhook_inbound_dedupe"
+     "webhook_inbound_dedupe",
+     "webhook_inbound_log"
     ],
     "env": [
      "FINANCE_CREDITO_WEBHOOK_SECRET",
@@ -116919,7 +117126,8 @@
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
      "designs_inbound",
-     "webhook_inbound_dedupe"
+     "webhook_inbound_dedupe",
+     "webhook_inbound_log"
     ],
     "env": [
      "DESIGN_SYNC_WEBHOOK_SECRET",
@@ -116972,7 +117180,8 @@
      "quote_sync_inbound_log",
      "quotes",
      "quotes_inbound",
-     "webhook_inbound_dedupe"
+     "webhook_inbound_dedupe",
+     "webhook_inbound_log"
     ],
     "env": [
      "PROMOGIFTS_WEBHOOK_SECRET",
@@ -117001,7 +117210,8 @@
      "quotes",
      "quotes_inbound",
      "salespeople",
-     "webhook_inbound_dedupe"
+     "webhook_inbound_dedupe",
+     "webhook_inbound_log"
     ],
     "env": [
      "QUOTE_SYNC_API_KEY",
@@ -118759,6 +118969,13 @@
    {
     "path": "/acompanhamento-pedidos/:id",
     "component": "AcompanhamentoPedidoDetalhe",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx"
+   },
+   {
+    "path": "/acompanhamento-pedidos/:id",
+    "component": "AcompanhamentoPedidoDetalhe",
     "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -120442,7 +120659,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1546,
+  "components_count": 1565,
   "hooks": [
    {
     "name": "useContacts",
@@ -120615,6 +120832,10 @@
    {
     "name": "useActivityQualityScore",
     "file": "src/hooks/activities/useActivityQualityScore.ts"
+   },
+   {
+    "name": "useSDRAlertConfigs",
+    "file": "src/hooks/activities/useSDRAlertConfigs.ts"
    },
    {
     "name": "useBulkApprovals",
@@ -120939,6 +121160,10 @@
    {
     "name": "useBriefingHistory",
     "file": "src/hooks/assistant/useBriefingHistory.ts"
+   },
+   {
+    "name": "useNudgeFeedbackStats",
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.ts"
    },
    {
     "name": "usePersonalAssistant",
@@ -121378,6 +121603,10 @@
    },
    {
     "name": "useCoachingSummary",
+    "file": "src/hooks/coaching/useCoachingOpportunities.ts"
+   },
+   {
+    "name": "useCoachingSkillBenchmarks",
     "file": "src/hooks/coaching/useCoachingOpportunities.ts"
    },
    {
@@ -121906,6 +122135,10 @@
    },
    {
     "name": "useCommitteeCoverageHistory",
+    "file": "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
+   },
+   {
+    "name": "useCommitteeExtractionRuns",
     "file": "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
    },
    {
@@ -124681,6 +124914,10 @@
     "file": "src/hooks/useWhatsApp.ts"
    },
    {
+    "name": "useWhatsAppConversations",
+    "file": "src/hooks/useWhatsAppConversations.ts"
+   },
+   {
     "name": "useWinLossAnalysis",
     "file": "src/hooks/useWinLossAnalysis.ts"
    },
@@ -125165,8 +125402,8 @@
   },
   {
    "module": "docs",
-   "files": 1,
-   "lines": 83,
+   "files": 4,
+   "lines": 117,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -125179,7 +125416,10 @@
    ],
    "imports_modules": [],
    "file_list": [
-    "docs/graphify/revisao-20260911/reproduzir.mjs"
+    "docs/graphify/revisao-20260911/reproduzir.mjs",
+    "docs/resgate-bd-docker/1187c3b8a938.sql",
+    "docs/resgate-bd-docker/883c085a910c.sql",
+    "docs/resgate-bd-docker/f50e4a72dec6.sql"
    ]
   },
   {
@@ -125202,7 +125442,7 @@
   {
    "module": "scripts",
    "files": 115,
-   "lines": 27845,
+   "lines": 28107,
    "tables": [
     "a",
     "achievements",
@@ -125252,7 +125492,7 @@
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "check-edge-public-surface.mjs: CREDENCIAIS, ALLOWLIST, INTERNAS_POR_DESENHO, funcoesAbertas, avaliarSuperficie",
     "check-edge-surface.mjs: parseConfigSurface, diffSurface, formatReport",
-    "check-migrations.mjs: hasUtf8Bom, findDestructiveWithoutScope",
+    "check-migrations.mjs: colisoesDeVersaoNaFila, migrationsDasPrsAbertas, hasUtf8Bom, findDestructiveWithoutScope",
     "check-public-surface.mjs: parseConfigFunctions, listRepoFunctions, classifyGateway, diffSurface, parseConfigToml, toDeployedMap",
     "check-rls-policies-diff.mjs: chavePolicy, diffPolicies",
     "generate-role-permissions-seed.mjs: SQL_HEADER, generateSql",
@@ -125454,8 +125694,8 @@
   },
   {
    "module": "src/components",
-   "files": 1546,
-   "lines": 233832,
+   "files": 1565,
+   "lines": 236095,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125510,7 +125750,6 @@
     "salespeople_public",
     "salesperson_preferences",
     "salesperson_xp",
-    "sdr_alert_configs",
     "sdr_alert_history",
     "security_alert_history",
     "security_alert_settings",
@@ -125656,6 +125895,7 @@
     "src/components/activities/PredictiveVelocity.tsx",
     "src/components/activities/SDRAlertSettings.tsx",
     "src/components/activities/activityConstants.ts",
+    "src/components/activities/alertasSDR.test.tsx",
     "src/components/activities/duelo.test.ts",
     "src/components/activities/duelo.ts",
     "src/components/activities/exportUtils.ts",
@@ -125701,8 +125941,7 @@
     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-    "src/components/admin/connections/CredentialsSourceContext.ts",
-    "src/components/admin/connections/CredentialsSourceFilter.tsx"
+    "src/components/admin/connections/CredentialsSourceContext.ts"
    ]
   },
   {
@@ -125799,8 +126038,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 757,
-   "lines": 90281,
+   "files": 763,
+   "lines": 91041,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -125870,6 +126109,7 @@
     "coaching_opportunities",
     "coaching_scorecard_config",
     "coaching_sessions",
+    "coaching_skill_benchmarks",
     "cohort_analyses",
     "collectible_badges",
     "comercial_alcada_desconto",
@@ -125885,6 +126125,7 @@
     "commission_rules",
     "commissions",
     "committee_coverage_history",
+    "committee_extraction_runs",
     "competitive_chat_messages",
     "competitive_seasons",
     "competitor_mentions",
@@ -126074,6 +126315,7 @@
     "scheduled_reports",
     "scheduled_sends",
     "score_change_logs",
+    "sdr_alert_configs",
     "sdr_alert_history",
     "sdr_performance_settings",
     "security_alert_history",
@@ -126126,7 +126368,6 @@
     "webhook_deliveries",
     "webhook_dispatch_rate",
     "webhook_inbound_log",
-    "webhook_logs",
     "webhooks",
     "website_visitor_logs",
     "weekly_challenges",
@@ -126355,8 +126596,8 @@
   },
   {
    "module": "src/lib",
-   "files": 164,
-   "lines": 17657,
+   "files": 166,
+   "lines": 17849,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -126370,7 +126611,7 @@
     "analytics.ts: setAnalyticsSalesperson, trackPageEnter, trackInteraction",
     "appVersion.ts: APP_VERSION",
     "awardTotals.ts: AwardAmountRow, isLegacyPercentageAward, sumAwardsInBrl, countLegacyPercentageAwards",
-    "cadenciaHorasUteis.ts: PrioridadeFollowUp, PRIORIDADES_FOLLOW_UP, prioridadeOuPadrao, rotuloDoPrazo, quandoVence, inicioDoExpediente",
+    "cadenciaHorasUteis.ts: PrioridadeFollowUp, PRIORIDADES_FOLLOW_UP, prioridadeOuPadrao, rotuloDaPrioridade, rotuloDoPrazo, quandoVence",
     "clientImport.ts: ImportCandidateRow, ImportTriage, isValidEmail, triageImportRows, suggestTarget",
     "comissaoProvisoria.ts: rotuloProvisao",
     "comissoesTotais.ts: TotaisComissao, ComissaoParaTotal, totalizarComissoes",
@@ -126388,7 +126629,7 @@
     "helloWeb.ts: normalizarTelefoneHello, buildHelloChamadaUrl",
     "markupHelpers.ts: MarkupTier, classifyMarkup, computeMarkupPct, computeMarginAmount, formatMarkupPct, formatBRL",
     "mensagemDeErro.ts: mensagemDeErro",
-    "mergeTags.ts: MergeTagContext, AVAILABLE_MERGE_TAGS, applyMergeTags, extractMergeTags",
+    "mergeTags.ts: MergeTagContext, AVAILABLE_MERGE_TAGS, applyMergeTags, extractMergeTags, findUnknownMergeTags",
     "money.ts: formatBRL, formatBRLCompact",
     "navigationGuard.ts: registerDirtySource, unregisterDirtySource, hasDirtySources, setConfirmHandler, setNavigateFn, setCurrentHref",
     "pdfExporter.ts: exportToPDF",
@@ -126530,8 +126771,8 @@
   },
   {
    "module": "src/pages",
-   "files": 243,
-   "lines": 57121,
+   "files": 245,
+   "lines": 57526,
    "tables": [
     "achievements",
     "activities",
@@ -126654,6 +126895,7 @@
     "src/pages/AccountBasedSelling.tsx",
     "src/pages/AccountDetail.test.tsx",
     "src/pages/AccountDetail.tsx",
+    "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "src/pages/AcompanhamentoPedidos.tsx",
     "src/pages/AdminAlertasChurn.tsx",
@@ -126724,8 +126966,7 @@
     "src/pages/CustomerSuccessHub.tsx",
     "src/pages/DashboardCustom.tsx",
     "src/pages/DealIntelligence.tsx",
-    "src/pages/DealVelocityPage.test.tsx",
-    "src/pages/DealVelocityPage.tsx"
+    "src/pages/DealVelocityPage.test.tsx"
    ]
   },
   {
@@ -126969,8 +127210,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 448,
-   "lines": 83759,
+   "files": 451,
+   "lines": 84497,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -127163,6 +127404,7 @@
     "webauthn_credentials",
     "webhook_deliveries",
     "webhook_inbound_dedupe",
+    "webhook_inbound_log",
     "webhooks",
     "weekly_challenges",
     "win_loss_analyses",
@@ -127189,7 +127431,6 @@
     "campaign-health.ts: CampaignAlertType, CampaignAlertSeverity, CampaignSnapshot, CampaignAlertThresholds, DEFAULT_THRESHOLDS, CampaignAlert",
     "chunked-in.ts: PostgrestLike, ChunkedInOptions, chunkedIn",
     "circuit-breaker.ts: CircuitState, EdgeCircuitConfig, CircuitBreakerOpenError, withEdgeCircuitBreaker, getEdgeCircuitState, resetEdgeCircuit",
-    "contracts.ts: CRMEventContract, CRMEvent, LeadUpdateContract, AIAnalysisContract",
     "cors.ts: allowedOriginPatterns, matchOrigin, getCorsHeaders, corsHeaders",
     "cron-job-auth.ts: isAuthorizedCronJob",
     "cron-request-auth.ts: isAuthorizedCronRequest",
@@ -127219,7 +127460,8 @@
     "secret-refs.ts: resolveSecretRefs, resolveChannelCredentials",
     "security-headers.ts: htmlSecurityHeaders",
     "semantic-content.ts: SemanticEntityType, SEMANTIC_TABLE_BY_TYPE, buildSemanticContent, sha256HexText",
-    "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep"
+    "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep",
+    "stage-probabilities.ts: StageProbabilityClient, STAGE_PROBABILITY_FALLBACK, getStageProbabilities"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
@@ -127259,7 +127501,6 @@
     "supabase/functions/_shared/chunked-in_smoke_test.ts",
     "supabase/functions/_shared/chunked_in_lint_test.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
-    "supabase/functions/_shared/contracts.ts",
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/cors_lint_test.ts",
     "supabase/functions/_shared/cors_test.ts",
@@ -127321,13 +127562,14 @@
     "supabase/functions/_shared/send-pacer_test.ts",
     "supabase/functions/_shared/stage-probabilities.ts",
     "supabase/functions/_shared/test-utils.ts",
-    "supabase/functions/_shared/trace.ts"
+    "supabase/functions/_shared/trace.ts",
+    "supabase/functions/_shared/transactional-email-sender.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 929,
-   "lines": 86956,
+   "files": 931,
+   "lines": 87159,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -127427,8 +127669,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 43,
-   "lines": 5421,
+   "files": 44,
+   "lines": 5539,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -127461,6 +127703,7 @@
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/ligacao_hello_historico_assertions.sql",
+    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
     "supabase/tests/quorum_aprovacao_assertions.sql",
@@ -128693,6 +128936,9 @@
     ]
    },
    "coaching_skill_benchmarks": {
+    "select": [
+     "src/hooks/coaching/useCoachingOpportunities.ts"
+    ],
     "ref": [
      "supabase/functions/detect-coaching-opportunities/index.ts"
     ]
@@ -128831,6 +129077,9 @@
     ]
    },
    "committee_extraction_runs": {
+    "select": [
+     "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
+    ],
     "insert": [
      "supabase/functions/extract-committee-from-call/index.ts"
     ]
@@ -130304,10 +130553,11 @@
     ]
    },
    "personal_assistant_nudges": {
-    "insert": [
+    "select": [
+     "src/hooks/assistant/useNudgeFeedbackStats.ts",
      "src/hooks/assistant/usePersonalAssistant.ts"
     ],
-    "select": [
+    "insert": [
      "src/hooks/assistant/usePersonalAssistant.ts"
     ],
     "update": [
@@ -131682,8 +131932,14 @@
     ]
    },
    "sdr_alert_configs": {
-    "upsert": [
-     "src/components/activities/SDRAlertSettings.tsx"
+    "select": [
+     "src/hooks/activities/useSDRAlertConfigs.ts"
+    ],
+    "update": [
+     "src/hooks/activities/useSDRAlertConfigs.ts"
+    ],
+    "insert": [
+     "src/hooks/activities/useSDRAlertConfigs.ts"
     ]
    },
    "sdr_alert_history": {
@@ -132419,6 +132675,7 @@
    },
    "webhook_deliveries": {
     "select": [
+     "src/hooks/admin/useSaudeOperacional.ts",
      "src/hooks/useWebhooks.ts",
      "supabase/functions/dispatch-webhook-retry/index.ts"
     ],
@@ -132465,11 +132722,9 @@
    "webhook_inbound_log": {
     "select": [
      "src/hooks/admin/useSaudeOperacional.ts"
-    ]
-   },
-   "webhook_logs": {
-    "select": [
-     "src/hooks/admin/useSaudeOperacional.ts"
+    ],
+    "insert": [
+     "supabase/functions/_shared/webhook-inbound-log.ts"
     ]
    },
    "webhooks": {
@@ -132519,6 +132774,9 @@
    "whatsapp_conversations": {
     "insert": [
      "src/hooks/useWhatsApp.ts"
+    ],
+    "select": [
+     "src/hooks/useWhatsAppConversations.ts"
     ]
    },
    "whatsapp_template_versions": {
@@ -133282,6 +133540,13 @@
    "coaching_sessions": [
     "id"
    ],
+   "coaching_skill_benchmarks": [
+    "computed_at",
+    "metric_key",
+    "sample_size",
+    "team_avg",
+    "top_quartile"
+   ],
    "cohort_analyses": [
     "id"
    ],
@@ -133378,6 +133643,17 @@
     "snapshot_at",
     "stakeholder_count",
     "tier"
+   ],
+   "committee_extraction_runs": [
+    "confidence",
+    "created_at",
+    "created_count",
+    "extracted_count",
+    "id",
+    "raw_output",
+    "recording_id",
+    "sale_id",
+    "updated_count"
    ],
    "competitive_chat_messages": [
     "id",
@@ -134121,7 +134397,10 @@
     "salesperson_id"
    ],
    "personal_assistant_nudges": [
-    "id"
+    "created_at",
+    "feedback",
+    "id",
+    "salesperson_id"
    ],
    "pipeline_coverage_recommendations": [
     "acted_on",
@@ -134251,6 +134530,7 @@
     "current_step",
     "id",
     "next_action_date",
+    "prioridade",
     "quote_id",
     "sale_id",
     "started_at",
@@ -134761,6 +135041,13 @@
     "operation",
     "salesperson_id"
    ],
+   "sdr_alert_configs": [
+    "id",
+    "is_active",
+    "metric_type",
+    "threshold_value",
+    "user_id"
+   ],
    "sdr_alert_history": [
     "created_at"
    ],
@@ -135116,10 +135403,13 @@
    ],
    "webhook_deliveries": [
     "attempts",
+    "created_at",
+    "error_message",
     "event_type",
     "id",
     "next_retry_at",
     "payload",
+    "response_status",
     "retry_exhausted",
     "success",
     "webhook_id"
@@ -135142,15 +135432,6 @@
     "received_at",
     "request_id",
     "source"
-   ],
-   "webhook_logs": [
-    "attempt",
-    "created_at",
-    "error_message",
-    "id",
-    "response_status",
-    "status",
-    "webhook_id"
    ],
    "webhooks": [
     "failure_count",
@@ -135186,6 +135467,14 @@
     "status",
     "week_start",
     "winner_id"
+   ],
+   "whatsapp_conversations": [
+    "body",
+    "direction",
+    "id",
+    "sale_id",
+    "sent_at",
+    "status"
    ],
    "whatsapp_template_versions": [
     "template_id"
@@ -135551,11 +135840,23 @@
    "GEN_TYPES": [
     "scripts/supabase_snapshot/snapshot.py"
    ],
+   "GH_TOKEN": [
+    "scripts/check-migrations.mjs"
+   ],
    "GITHUB_OUTPUT": [
     "scripts/e2e-precheck.mjs"
    ],
+   "GITHUB_REF": [
+    "scripts/check-migrations.mjs"
+   ],
+   "GITHUB_REPOSITORY": [
+    "scripts/check-migrations.mjs"
+   ],
    "GITHUB_STEP_SUMMARY": [
     "scripts/check-edge-surface.mjs"
+   ],
+   "GITHUB_TOKEN": [
+    "scripts/check-migrations.mjs"
    ],
    "GRAPHIFY_FIXTURE_": [
     "scripts/graphify-local.unit.mjs"
@@ -138301,6 +138602,7 @@
    "supplier_orders",
    "user_2fa_log",
    "webhook_events",
+   "webhook_logs",
    "webhook_outbox",
    "win_loss_insight_comments"
   ],
@@ -138620,30 +138922,6 @@
     "name": "passwordSchema",
     "kind": "string",
     "body": "",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/_shared/contracts.ts",
-    "name": "CRMEventContract",
-    "kind": "object",
-    "body": "{ event_id: z.string().uuid({ message: \"event_id deve ser um UUID válido\" }), timestamp: z.string().datetime({ message: \"timestamp deve estar no formato ISO-8601\" }), source: z.enum([\"bitrix24\", \"salesforce\", \"hubspot\", \"custom\"]), payload: z.record(z.unknown()).describe(\"Dados específicos do evento\"), actor: z.object({ id: z.string().optional(), email: z.string().email().optional(), }).optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/_shared/contracts.ts",
-    "name": "LeadUpdateContract",
-    "kind": "object",
-    "body": "{ lead_id: z.string().min(1, \"lead_id é obrigatório\"), score: z.number().min(0).max(100).optional(), status: z.string().optional(), metadata: z.record(z.unknown()).optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/_shared/contracts.ts",
-    "name": "AIAnalysisContract",
-    "kind": "object",
-    "body": "{ entity_id: z.string().min(1), entity_type: z.enum([\"deal\", \"call\", \"lead\", \"salesperson\"]), analysis_type: z.string(), options: z.object({ temperature: z.number().min(0).max(1).optional(), model: z.string().optional(), }).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -139796,6 +140074,11 @@
     "values": "decision_maker | champion | influencer | blocker | user | technical"
    },
    {
+    "file": "src/hooks/activities/sdrAlertConfigsHelpers.ts",
+    "name": "MetricaDeAlertaSDR",
+    "values": "rejection_rate | no_answer_rate | low_activity"
+   },
+   {
     "file": "src/hooks/activities/useActivities.ts",
     "name": "ActivityType",
     "values": "call | email | meeting | linkedin | whatsapp | note | other"
@@ -140571,6 +140854,11 @@
     "values": "hard_bounce | complaint | unsubscribe"
    },
    {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "name": "DESFECHOS_ENTRADA",
+    "values": "\"accepted\", \"duplicate\", \"rejected\", \"error\", \"ignored\","
+   },
+   {
     "file": "supabase/functions/_shared/webhook-integrity.ts",
     "name": "NormalizedMessageStatus",
     "values": "sent | delivered | read | failed"
@@ -140757,6 +141045,14 @@
    {
     "file": "scripts/check-edge-surface.mjs",
     "msg": "Management API respondeu ${resp.status} ${resp.statusText}"
+   },
+   {
+    "file": "scripts/check-migrations.mjs",
+    "msg": "HTTP ${resposta.status}"
+   },
+   {
+    "file": "scripts/check-migrations.mjs",
+    "msg": "resposta sem repository.pullRequests"
    },
    {
     "file": "scripts/e2e-precheck.mjs",
@@ -142843,6 +143139,10 @@
     "msg": "Erro ao salvar metas"
    },
    {
+    "file": "src/hooks/activities/useSDRAlertConfigs.ts",
+    "msg": "Não autenticado"
+   },
+   {
     "file": "src/hooks/admin/useApprovalWorkflows.ts",
     "msg": "Erro ao alterar status do workflow"
    },
@@ -144471,6 +144771,10 @@
     "msg": "timestamp errado"
    },
    {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "msg": "conexao caiu"
+   },
+   {
     "file": "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts",
     "msg": "formato_de_chave_invalido: ${formato} (${motivo})"
    },
@@ -145745,10 +146049,6 @@
     "value": "default"
    },
    {
-    "file": "src/hooks/useCelebration.ts",
-    "value": "granted"
-   },
-   {
     "file": "src/hooks/useLeadAssignment.ts",
     "value": "closer"
    },
@@ -145769,16 +146069,12 @@
     "value": "granted"
    },
    {
+    "file": "src/hooks/usePushPreferences.ts",
+    "value": "granted"
+   },
+   {
     "file": "src/hooks/useSDRAlertNotifications.ts",
     "value": "default"
-   },
-   {
-    "file": "src/hooks/useSDRAlertNotifications.ts",
-    "value": "granted"
-   },
-   {
-    "file": "src/hooks/useSecurityAlertNotifications.ts",
-    "value": "granted"
    },
    {
     "file": "src/hooks/useUserRoles.ts",
@@ -145831,10 +146127,6 @@
    {
     "file": "src/hooks/sales/useSalesRealtime.ts",
     "value": "default"
-   },
-   {
-    "file": "src/hooks/sales/useSalesRealtime.ts",
-    "value": "granted"
    },
    {
     "file": "src/lib/pipeline/comiteDeCompra.ts",
@@ -146052,6 +146344,14 @@
    },
    {
     "file": "src/components/activities/ActivityEffectiveness.tsx",
+    "text": "* Marca a taxa como fora do limite só depois de ler o limiar do usuário:"
+   },
+   {
+    "file": "src/components/activities/ActivityEffectiveness.tsx",
+    "text": "um limite que o gestor nunca configurou."
+   },
+   {
+    "file": "src/components/activities/ActivityEffectiveness.tsx",
     "text": "Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria"
    },
    {
@@ -146065,6 +146365,10 @@
    {
     "file": "src/components/activities/ArenaAITips.tsx",
     "text": "Regra real: gap entre líder e lanterna indica desempenho disperso"
+   },
+   {
+    "file": "src/components/activities/SDRAlertSettings.tsx",
+    "text": "Limiar não lido não pode virar limiar de fábrica na tela: o gestor acharia"
    },
    {
     "file": "src/components/admin/AdminFilasTravadas.tsx",
@@ -146161,6 +146465,10 @@
    {
     "file": "src/components/clients/OrderDetailsDialog.tsx",
     "text": "O bloco de totais mostrava \"Subtotal Bruto\", \"Desconto de"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
+    "text": "carregam apenas a média, e só das três piores métricas de cada vendedor."
    },
    {
     "file": "src/components/comercial/HistoricoDaExcecao.tsx",
@@ -146261,6 +146569,10 @@
    {
     "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
     "text": "* Quando informada, o diálogo edita esta regra em vez de criar uma nova. */"
+   },
+   {
+    "file": "src/components/orders/OrderTrackingBoard.tsx",
+    "text": "máximo. `deriveTrackingStages` devolve um índice por chave, sem rótulo nem"
    },
    {
     "file": "src/components/orders/PedirExcecaoComercial.tsx",
@@ -146715,6 +147027,10 @@
     "text": "* Verdadeiro quando o envio deve ser suprimido pelas preferências do usuário."
    },
    {
+    "file": "src/hooks/usePushPreferences.ts",
+    "text": "aplica a mesma regra no servidor (`_shared/push-preferences.ts`). Sem este"
+   },
+   {
     "file": "src/hooks/useQuotes.ts",
     "text": "sem limite, o teto de 1000 linhas do PostgREST truncava silencioso."
    },
@@ -146767,6 +147083,10 @@
     "text": "Request notification permission on mount"
    },
    {
+    "file": "src/hooks/useSDRAlertNotifications.ts",
+    "text": "a mesma regra que a edge function usa no envio pelo servidor."
+   },
+   {
     "file": "src/hooks/useSDRMetrics.ts",
     "text": "Limit to recent activities for speed"
    },
@@ -146777,6 +147097,10 @@
    {
     "file": "src/hooks/useSavedFilters.ts",
     "text": "RLS que nega o UPDATE devolve 0 linhas sem erro: não pode virar \"atualizado\"."
+   },
+   {
+    "file": "src/hooks/useSecurityAlertNotifications.ts",
+    "text": "a mesma regra que a edge function usa no envio pelo servidor."
    },
    {
     "file": "src/hooks/useSecurityMonitoring.ts",
@@ -146853,6 +147177,14 @@
    {
     "file": "src/hooks/assistant/useBriefingHistory.ts",
     "text": "- staleTime alto pois histórico muda no máximo 1x por dia."
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+    "text": "* Limite defensivo: um vendedor não gera centenas de nudges em 30 dias. */"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+    "text": "* Função pura e exportada para permitir teste direto da regra de agregação,"
    },
    {
     "file": "src/hooks/auth/useAuthForm.ts",
@@ -147076,7 +147408,7 @@
    },
    {
     "file": "src/hooks/orders/useOrderTracking.ts",
-    "text": "sem depender do limite da listagem."
+    "text": "`limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do"
    },
    {
     "file": "src/hooks/pipeline/moverEmMassaComContingencia.ts",
@@ -147169,6 +147501,10 @@
    {
     "file": "src/hooks/sales/useCommissionRate.ts",
     "text": "\"sem regra\", nunca como taxa zero silenciosa."
+   },
+   {
+    "file": "src/hooks/sales/useSalesRealtime.ts",
+    "text": "a mesma regra que a edge function usa no envio pelo servidor."
    },
    {
     "file": "src/hooks/sales/useSalespeople.ts",
@@ -147696,6 +148032,10 @@
    },
    {
     "file": "src/pages/Orcamentos.tsx",
+    "text": "(< 20%) com o orçamento já gravado. A regra de preço acima avalia margem"
+   },
+   {
+    "file": "src/pages/Orcamentos.tsx",
     "text": "Desconto efetivo: escalonamento + manual, já limitado pela margem mínima (auto_apply)."
    },
    {
@@ -148153,6 +148493,22 @@
    {
     "file": "supabase/functions/_shared/webhook-auth.ts",
     "text": "* A validação precisa ocorrer sobre o corpo bruto, antes de qualquer parse ou"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "text": "// REGRA DE OURO: registrar é observabilidade, nunca caminho crítico. Qualquer"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "text": "* LIMITE CONHECIDO: `receive-quote-webhook` e `multichannel-status-webhook`"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "text": "reconstruir a chave duplicaria a regra e sairia de sincronia na primeira"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "text": "evento de negócio."
    },
    {
     "file": "supabase/functions/_shared/webhook-integrity.ts",
@@ -171606,6 +171962,11 @@
     "value": "5"
    },
    {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+    "name": "MAX_ROWS",
+    "value": "500"
+   },
+   {
     "file": "src/hooks/bi/useABCAnalysis.ts",
     "name": "CONCENTRATION_WARNING_THRESHOLD_PCT",
     "value": "50"
@@ -172344,6 +172705,21 @@
     "file": "supabase/functions/_shared/webhook-auth.ts",
     "name": "MAX_SIGNATURE_AGE_MS",
     "value": "5"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "name": "LIMITE_LEITURA_CORPO",
+    "value": "1024"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "name": "LIMITE_TEXTO",
+    "value": "200"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "name": "LIMITE_MENSAGEM_ERRO",
+    "value": "500"
    },
    {
     "file": "supabase/functions/_shared/winloss-contract.ts",
@@ -175466,6 +175842,12 @@
     "field": "state",
     "value": "unmonitored",
     "kind": "escreve"
+   },
+   {
+    "file": "src/components/orders/OrderTrackingBoard.tsx",
+    "field": "state",
+    "value": "current",
+    "kind": "compara"
    },
    {
     "file": "src/components/orders/OrderTrackingBoard.tsx",
@@ -181828,6 +182210,54 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "field": "status",
+    "value": "duplicate_ignored",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "field": "status",
+    "value": "string",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "field": "status",
+    "value": "duplicate_ignored",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "field": "status",
+    "value": "processed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "field": "status",
+    "value": "duplicate_ignored",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "field": "status",
+    "value": "duplicate_ignored",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "field": "status",
+    "value": "ignored_event",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+    "field": "status",
+    "value": "aplicado",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/_shared/webhook-integrity.ts",
     "field": "type",
     "value": "spamreport",
@@ -185842,6 +186272,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/run-retry-tests/contract_test.ts",
+    "field": "status",
+    "value": "hot",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/run-retry-tests/index.ts",
     "field": "status",
     "value": "passed",
@@ -188238,6 +188674,12 @@
     "body": "window.scrollTo({ top: target, behavior: 'instant' }); lastApplied = window.scrollY;"
    },
    {
+    "file": "src/hooks/activities/sdrAlertConfigsHelpers.ts",
+    "name": "limiteValido",
+    "params": "valor: unknown",
+    "body": "const n = typeof valor === 'string' ? Number(valor.replace(',', '.')) : Number(valor); if (!Number.isFinite(n) || n < 0) return null; return n;"
+   },
+   {
     "file": "src/hooks/activities/useActivityGoals.ts",
     "name": "calcProgress",
     "params": "current: number, goal: number",
@@ -189142,6 +189584,10 @@
     "line": "? `${Math.floor((new Date().getTime() - new Date(data.orders[0]!.created_at).getTime()) / (1000 * 60 * 60 * 24))} dias`"
    },
    {
+    "file": "src/components/clients/Client360OrdersCard.tsx",
+    "line": "onDateFromChange(subDays(new Date(), 30));"
+   },
+   {
     "file": "src/components/clients/InsightBanner.tsx",
     "line": "? `${Math.floor((new Date().getTime() - new Date(data.orders[data.orders.length - 1].created_at).getTime()) / (1000 * 60 * 60 * 24 * 30))} meses`"
    },
@@ -189671,6 +190117,14 @@
    },
    {
     "file": "src/hooks/assistant/useBriefingHistory.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+    "line": "const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.ts",
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
@@ -191088,6 +191542,10 @@
    {
     "file": "supabase/migrations/20270125000000_approval_request_criar.sql",
     "line": "'pending', now() + interval '7 days'"
+   },
+   {
+    "file": "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql",
+    "line": "-- FROM public.quotes WHERE source = 'gift_store' AND created_at > now() - interval '7 days';"
    }
   ],
   "percents": [
@@ -191130,6 +191588,10 @@
    {
     "file": "src/components/activities/EmojiParticles.tsx",
     "line": "transition={{ duration: 0.8 + Math.random() * 0.4, ease: 'easeOut' }}"
+   },
+   {
+    "file": "src/components/activities/SDRAlertSettings.tsx",
+    "line": "// que o alerta está valendo 40% quando pode ter salvo outro valor."
    },
    {
     "file": "src/components/analytics/ABCActionableAutomations.tsx",
@@ -191306,6 +191768,14 @@
    {
     "file": "src/components/coaching/impact/SkillImpactHeatmap.tsx",
     "line": "transition={{ duration: 0.2, delay: i * 0.03 }}"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
+    "line": "* grava em `coaching_skill_benchmarks`: média, top 25% e tamanho da amostra por"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
+    "line": "Média e top 25% da equipe, calculados na última detecção de oportunidades."
    },
    {
     "file": "src/components/coaching/sessions/CoachingSessionPlanner.tsx",
@@ -192536,6 +193006,10 @@
     "line": "* vendas 'won' e **86 'closed'** — 15,6% das 550 ganhas. Qualquer filtro que"
    },
    {
+    "file": "supabase/functions/_shared/webhook-inbound-log.ts",
+    "line": "// • `_shared/request-id.ts` garante o header `X-Request-Id` em 100% das respostas."
+   },
+   {
     "file": "supabase/functions/activity-goal-alerts/index.ts",
     "line": "// Alert if below 50%"
    },
@@ -192828,6 +193302,42 @@
    {
     "file": "scripts/check-migrations.test.mjs",
     "name": "hasUtf8Bom ignora arquivo vazio e truncado"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9: acusa versão já usada por outra PR aberta"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9: não acusa a própria PR"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9: número da PR vem como texto do GITHUB_REF e ainda assim é excluído"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9: versões diferentes não colidem"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9: ignora arquivo fora de supabase/migrations e nome fora do padrão"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9: acusa todas as colisões quando o PR adiciona mais de uma migration"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9 (rede): HTTP ruim vira erro, para o chamador transformar em aviso"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "regra 9 (rede): erro do GraphQL vira erro, não resultado vazio"
    },
    {
     "file": "scripts/check-public-surface.test.mjs",
@@ -193372,6 +193882,30 @@
    {
     "file": "src/components/activities/ArenaPulseFeed.test.ts",
     "name": "devolve lista vazia sem vendedores"
+   },
+   {
+    "file": "src/components/activities/alertasSDR.test.tsx",
+    "name": "limiares de alerta do SDR saem da tela e chegam no painel"
+   },
+   {
+    "file": "src/components/activities/alertasSDR.test.tsx",
+    "name": "a tela de alertas carrega o limiar salvo em vez do literal de fábrica"
+   },
+   {
+    "file": "src/components/activities/alertasSDR.test.tsx",
+    "name": "salvar atualiza a linha existente pelo id, sem duplicar a métrica"
+   },
+   {
+    "file": "src/components/activities/alertasSDR.test.tsx",
+    "name": "falha de leitura não mostra limiar de fábrica como se fosse o salvo"
+   },
+   {
+    "file": "src/components/activities/alertasSDR.test.tsx",
+    "name": "o painel de efetividade marca a taxa acima do limiar salvo"
+   },
+   {
+    "file": "src/components/activities/alertasSDR.test.tsx",
+    "name": "métrica desligada não é marcada, mesmo com a taxa acima do limiar"
    },
    {
     "file": "src/components/activities/duelo.test.ts",
@@ -194382,6 +194916,22 @@
     "name": "cancelar mantem a pergunta no historico"
    },
    {
+    "file": "src/components/assistant/NudgeFeedbackCard.test.tsx",
+    "name": "NudgeFeedbackCard"
+   },
+   {
+    "file": "src/components/assistant/NudgeFeedbackCard.test.tsx",
+    "name": "mostra a taxa de aceite e os contadores do feedback gravado"
+   },
+   {
+    "file": "src/components/assistant/NudgeFeedbackCard.test.tsx",
+    "name": "distingue falha de leitura de ausencia de nudge"
+   },
+   {
+    "file": "src/components/assistant/NudgeFeedbackCard.test.tsx",
+    "name": "estado vazio explica quando a taxa vai aparecer"
+   },
+   {
     "file": "src/components/auth/reducedMotionAuth.test.tsx",
     "name": "prefers-reduced-motion na tela de login"
    },
@@ -194416,6 +194966,26 @@
    {
     "file": "src/components/automations/WorkflowBuilder.test.tsx",
     "name": "mantem a listagem e os indicadores que tem lastro"
+   },
+   {
+    "file": "src/components/bi/BIFilterBar.test.tsx",
+    "name": "BIFilterBar"
+   },
+   {
+    "file": "src/components/bi/BIFilterBar.test.tsx",
+    "name": "não renderiza o gatilho "
+   },
+   {
+    "file": "src/components/bi/BIFilterBar.test.tsx",
+    "name": "não renderiza o gatilho quando falta a lista ou o callback do filtro"
+   },
+   {
+    "file": "src/components/bi/BIFilterBar.test.tsx",
+    "name": "renderiza o gatilho e filtra por vendedor quando o filtro está ligado"
+   },
+   {
+    "file": "src/components/bi/BIFilterBar.test.tsx",
+    "name": "não conta no badge filtro cujo valor chegou sem o controle correspondente"
    },
    {
     "file": "src/components/cadences/CadenceAbAssignmentsPanel.test.tsx",
@@ -194518,6 +195088,46 @@
     "name": "admin/gestor continua vendo todos os vendedores"
    },
    {
+    "file": "src/components/cadences/MergeTagPicker.test.tsx",
+    "name": "MergeTagPicker — aviso de variável desconhecida"
+   },
+   {
+    "file": "src/components/cadences/MergeTagPicker.test.tsx",
+    "name": "avisa, sem abrir o popover, quando o template tem tag fora do catálogo"
+   },
+   {
+    "file": "src/components/cadences/MergeTagPicker.test.tsx",
+    "name": "conta no plural e lista as tags erradas na dica"
+   },
+   {
+    "file": "src/components/cadences/MergeTagPicker.test.tsx",
+    "name": "não avisa quando todas as variáveis existem"
+   },
+   {
+    "file": "src/components/cadences/MergeTagPicker.test.tsx",
+    "name": "não avisa com template vazio"
+   },
+   {
+    "file": "src/components/cadences/MergeTagPicker.test.tsx",
+    "name": "detalha as tags erradas dentro do popover"
+   },
+   {
+    "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
+    "name": "QuoteCadenceCard — prioridade do follow-up"
+   },
+   {
+    "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
+    "name": "mostra a prioridade que o servidor gravou na matrícula"
+   },
+   {
+    "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
+    "name": "matrícula sem prioridade cai em Média, como o servidor e o BizProc 4852"
+   },
+   {
+    "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
+    "name": "valor desconhecido no banco não vaza cru para a tela"
+   },
+   {
     "file": "src/components/clients/Client360HealthNbaSection.test.tsx",
     "name": "Client360HealthNbaSection"
    },
@@ -194536,6 +195146,30 @@
    {
     "file": "src/components/clients/Client360HealthNbaSection.test.tsx",
     "name": "não cria tarefa e avisa quando o vendedor não pode ser identificado"
+   },
+   {
+    "file": "src/components/clients/Client360View.filtro30dias.test.tsx",
+    "name": "Client360View — filtro rápido "
+   },
+   {
+    "file": "src/components/clients/Client360View.filtro30dias.test.tsx",
+    "name": "recorta o histórico na janela de 30 dias ao clicar no chip"
+   },
+   {
+    "file": "src/components/clients/Client360View.filtro30dias.test.tsx",
+    "name": "outro chip rápido não herda a janela de 30 dias"
+   },
+   {
+    "file": "src/components/clients/Client360View.filtro30dias.test.tsx",
+    "name": "filterOrders — recorte por data"
+   },
+   {
+    "file": "src/components/clients/Client360View.filtro30dias.test.tsx",
+    "name": "sem dateFrom não descarta nada"
+   },
+   {
+    "file": "src/components/clients/Client360View.filtro30dias.test.tsx",
+    "name": "com dateFrom mantém só o que é igual ou mais novo que o corte"
    },
    {
     "file": "src/components/clients/ClientLeadScoreCard.test.tsx",
@@ -194612,6 +195246,42 @@
    {
     "file": "src/components/clients/OrderDetailsDialog.test.tsx",
     "name": "o selo de versao so aparece quando a venda tem versao"
+   },
+   {
+    "file": "src/components/closer/CloserHandoffs.test.tsx",
+    "name": "CloserHandoffs"
+   },
+   {
+    "file": "src/components/closer/CloserHandoffs.test.tsx",
+    "name": "mostra o BANT inteiro que o SDR gravou no handoff"
+   },
+   {
+    "file": "src/components/closer/CloserHandoffs.test.tsx",
+    "name": "sem qualificação não inventa rótulo de BANT"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+    "name": "CoachingTeamBenchmarksCard"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+    "name": "mostra média, top 25% e amostra vindos de coaching_skill_benchmarks"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+    "name": "falha de leitura avisa em vez de dizer que a régua não foi calculada"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+    "name": "sem linha nenhuma mostra o estado vazio de verdade"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+    "name": "CoachingOpportunityPanel"
+   },
+   {
+    "file": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+    "name": "a aba de oportunidades monta a régua do time"
    },
    {
     "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
@@ -195182,6 +195852,18 @@
     "name": "passa o recordingId para o hook e troca o rotulo do escopo"
    },
    {
+    "file": "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx",
+    "name": "RecordingSummaryDrawer — ir para o momento na gravação"
+   },
+   {
+    "file": "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx",
+    "name": "monta o player e o horário do momento crítico move o áudio"
+   },
+   {
+    "file": "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx",
+    "name": "o horário da menção a concorrente move o áudio"
+   },
+   {
     "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
     "name": "ResumoSentimentoLigacao"
    },
@@ -195200,6 +195882,30 @@
    {
     "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
     "name": "avisa quando a consulta falha"
+   },
+   {
+    "file": "src/components/conversational/audioSeek.test.ts",
+    "name": "irParaSegundo"
+   },
+   {
+    "file": "src/components/conversational/audioSeek.test.ts",
+    "name": "move o tempo e dá play no trecho pedido"
+   },
+   {
+    "file": "src/components/conversational/audioSeek.test.ts",
+    "name": "não quebra quando ainda não há áudio montado"
+   },
+   {
+    "file": "src/components/conversational/audioSeek.test.ts",
+    "name": "não deixa o tempo sair da faixa da gravação"
+   },
+   {
+    "file": "src/components/conversational/audioSeek.test.ts",
+    "name": "ignora segundo inválido em vez de zerar o player"
+   },
+   {
+    "file": "src/components/conversational/audioSeek.test.ts",
+    "name": "engole a rejeição de play quando o navegador bloqueia autoplay"
    },
    {
     "file": "src/components/conversational/intentHelpers.test.ts",
@@ -195696,6 +196402,30 @@
    {
     "file": "src/components/deal-intelligence/NextBestActionPanel.test.tsx",
     "name": "exibe ações e raciocínio vindos de deal_health_scores"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+    "name": "CommitteeExtractionHistory"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+    "name": "lê committee_extraction_runs da venda, da mais recente para a mais antiga"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+    "name": "mostra extraídos, criados, atualizados, confiança e a gravação de origem"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+    "name": "abre a saída bruta da IA para reconferência"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+    "name": "falha de leitura avisa em vez de dizer que nunca houve extração"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+    "name": "venda sem extração mostra o estado vazio de verdade"
    },
    {
     "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
@@ -196244,6 +196974,18 @@
    {
     "file": "src/components/orders/OrderItemsCard.test.tsx",
     "name": "mostra o estado vazio"
+   },
+   {
+    "file": "src/components/orders/OrderTrackingBoard.test.tsx",
+    "name": "OrderTrackingBoard — próximo marco a registrar"
+   },
+   {
+    "file": "src/components/orders/OrderTrackingBoard.test.tsx",
+    "name": "resolve pela chave o rótulo e a descrição do marco em current"
+   },
+   {
+    "file": "src/components/orders/OrderTrackingBoard.test.tsx",
+    "name": "avisa quando nenhum marco aguarda registro, em vez de deixar a área vazia"
    },
    {
     "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
@@ -197570,6 +198312,26 @@
     "name": "handles missing AI prediction data gracefully"
    },
    {
+    "file": "src/components/sales/WhatsAppDialog.test.tsx",
+    "name": "WhatsAppDialog — histórico da conversa"
+   },
+   {
+    "file": "src/components/sales/WhatsAppDialog.test.tsx",
+    "name": "mostra na tela as mensagens já registradas na venda"
+   },
+   {
+    "file": "src/components/sales/WhatsAppDialog.test.tsx",
+    "name": "avisa quando a venda ainda não tem mensagem registrada"
+   },
+   {
+    "file": "src/components/sales/WhatsAppDialog.test.tsx",
+    "name": "mostra o erro de leitura em vez de fingir conversa vazia"
+   },
+   {
+    "file": "src/components/sales/WhatsAppDialog.test.tsx",
+    "name": "acrescenta a mensagem recém-enviada ao histórico sem recarregar a tela"
+   },
+   {
     "file": "src/components/sales/territorioDaVenda.test.ts",
     "name": "sugerirTerritorio"
    },
@@ -198180,6 +198942,14 @@
    {
     "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
     "name": "explica que a leitura é restrita a admin quando a consulta falha"
+   },
+   {
+    "file": "src/components/win-loss/InsightCreateTaskModal.test.tsx",
+    "name": "InsightCreateTaskModal"
+   },
+   {
+    "file": "src/components/win-loss/InsightCreateTaskModal.test.tsx",
+    "name": "envia a prioridade escolhida no Select, não a derivada da severidade"
    },
    {
     "file": "src/components/winloss/CalibracaoPorEtapaPanel.test.tsx",
@@ -199040,6 +199810,26 @@
    {
     "file": "src/hooks/usePushPreferences.test.ts",
     "name": "não suprime quando o silêncio está desligado"
+   },
+   {
+    "file": "src/hooks/usePushPreferences.test.ts",
+    "name": "sendLocalPushNotification"
+   },
+   {
+    "file": "src/hooks/usePushPreferences.test.ts",
+    "name": "exibe a notificação quando a categoria está ligada e fora do silêncio"
+   },
+   {
+    "file": "src/hooks/usePushPreferences.test.ts",
+    "name": "não exibe push de categoria desligada, sem afetar as demais"
+   },
+   {
+    "file": "src/hooks/usePushPreferences.test.ts",
+    "name": "não exibe push dentro do horário de silêncio"
+   },
+   {
+    "file": "src/hooks/usePushPreferences.test.ts",
+    "name": "não exibe nada sem permissão concedida"
    },
    {
     "file": "src/hooks/useQueryPerformance.test.ts",
@@ -200000,6 +200790,38 @@
    {
     "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
     "name": "usa mensagem genérica para falhas que não são de permissão"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "aggregateNudgeFeedback"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "conta aceitos, descartados e pendentes e calcula a taxa sobre os respondidos"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "nao divide por zero quando nenhum nudge foi respondido"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "sem nudges devolve contadores zerados em vez de erro"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "useNudgeFeedbackStats"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "agrega o feedback gravado do vendedor filtrando pelo proprio id"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "propaga falha de leitura em vez de exibir zero nudge"
+   },
+   {
+    "file": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+    "name": "nao consulta enquanto o vendedor nao esta resolvido"
    },
    {
     "file": "src/hooks/assistant/usePersonalAssistantHelpers.test.ts",
@@ -202862,6 +203684,18 @@
     "name": "lote que falhou em bloco vira uma falha por ID do lote"
    },
    {
+    "file": "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
+    "name": "useInsightTaskCreation"
+   },
+   {
+    "file": "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
+    "name": "grava a prioridade escolhida no modal, não a derivada da severidade"
+   },
+   {
+    "file": "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
+    "name": "cai na derivação pela severidade quando o chamador não envia prioridade"
+   },
+   {
     "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
     "name": "useLostAnalyses"
    },
@@ -203052,6 +203886,18 @@
    {
     "file": "src/lib/cadenciaHorasUteis.test.ts",
     "name": "as três prioridades seguem a régua 4/24/48 h do dono"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "rotuloDaPrioridade"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "traduz o valor do banco para o rótulo da régua"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "nulo ou desconhecido mostra Média, não o valor cru"
    },
    {
     "file": "src/lib/cadenciaHorasUteis.test.ts",
@@ -203828,6 +204674,30 @@
    {
     "file": "src/lib/mergeTags.test.ts",
     "name": "retorna [] quando não há tags"
+   },
+   {
+    "file": "src/lib/mergeTags.test.ts",
+    "name": "findUnknownMergeTags"
+   },
+   {
+    "file": "src/lib/mergeTags.test.ts",
+    "name": "aponta a tag digitada errada"
+   },
+   {
+    "file": "src/lib/mergeTags.test.ts",
+    "name": "aceita o catálogo inteiro sem reclamar"
+   },
+   {
+    "file": "src/lib/mergeTags.test.ts",
+    "name": "ignora maiúsculas e espaços, como resolveTag faz"
+   },
+   {
+    "file": "src/lib/mergeTags.test.ts",
+    "name": "não repete a mesma tag desconhecida"
+   },
+   {
+    "file": "src/lib/mergeTags.test.ts",
+    "name": "retorna [] para template vazio"
    },
    {
     "file": "src/lib/mergeTags.test.ts",
@@ -204880,6 +205750,34 @@
    {
     "file": "src/lib/orderTracking/trackingState.test.ts",
     "name": "conta apenas marcos monitorados"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "lerBantDoHandoff"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "traduz os códigos gravados pelo formulário do SDR"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "código desconhecido é exibido como veio, sem sumir"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "ignora as chaves do fluxo de enriquecimento e campo vazio"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "aceita jsonb nulo ou de outro tipo"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "temBant"
+   },
+   {
+    "file": "src/lib/pipeline/bantDoHandoff.test.ts",
+    "name": "false sem nenhuma dimensão, true com qualquer uma"
    },
    {
     "file": "src/lib/pipeline/calibracaoDeProbabilidade.test.ts",
@@ -206286,6 +207184,22 @@
     "name": "registra a abertura da conta em product_usage_events"
    },
    {
+    "file": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+    "name": "AcompanhamentoPedidoDetalhe — cliente do pedido"
+   },
+   {
+    "file": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+    "name": "mostra o nome do cliente que o card de acompanhamento já exibia"
+   },
+   {
+    "file": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+    "name": "distingue falha de leitura de cliente ausente"
+   },
+   {
+    "file": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+    "name": "diz "
+   },
+   {
     "file": "src/pages/AdminComissoes.test.tsx",
     "name": "AdminComissoes — filtro de busca"
    },
@@ -206724,6 +207638,42 @@
    {
     "file": "src/pages/Orcamentos.test.tsx",
     "name": "nao abre detalhe quando o id da URL nao esta na lista"
+   },
+   {
+    "file": "src/pages/Orcamentos.test.tsx",
+    "name": "prévia de markup antes de gravar"
+   },
+   {
+    "file": "src/pages/Orcamentos.test.tsx",
+    "name": "mostra a faixa crítica (< 20%) com o custo do catálogo, antes de gravar"
+   },
+   {
+    "file": "src/pages/Orcamentos.test.tsx",
+    "name": "mostra a faixa excelente (>= 40%) quando o preço cobre o custo com folga"
+   },
+   {
+    "file": "src/pages/Orcamentos.test.tsx",
+    "name": "nao inventa markup quando a linha nao tem custo no catalogo"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.test.tsx",
+    "name": "PoliticaFrete — CEP do simulador"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.test.tsx",
+    "name": "recusa CEP fora do formato e não chama a simulação"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.test.tsx",
+    "name": "recusa CEP com os oito dígitos iguais, que não existe nos Correios"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.test.tsx",
+    "name": "cobra o CEP quando o campo fica vazio"
+   },
+   {
+    "file": "src/pages/PoliticaFrete.test.tsx",
+    "name": "aceita CEP válido e simula com o valor digitado"
    },
    {
     "file": "src/pages/PowerDialer.test.tsx",
@@ -209248,6 +210198,14 @@
    {
     "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
     "name": "PIPELINE_STATUS_MAP cobre exatamente os status internos conhecidos"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/vinculo-singu.test.ts",
+    "name": "vínculo Singu: grava só o que veio"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/vinculo-singu.test.ts",
+    "name": "quoteSync não descarta mais os ids do Singu"
    },
    {
     "file": "supabase/functions/semantic-index-entity/resolve-client-owner.test.ts",
@@ -223783,6 +224741,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "trg_publica_pedido_formalizado",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_publica_pedido_formalizado",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -234849,6 +235816,38 @@
      "icp_data"
     ]
    },
+   "tg_orders_copia_vinculo_singu": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_orc jsonb; BEGIN IF NEW.quote_id IS NULL OR (NEW.singu_empresa_id IS NOT NULL AND NEW.singu_contato_id IS NOT NULL) THEN RETURN NEW; END IF; SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id; IF v_orc IS NULL THEN RETURN NEW; END IF; NEW.singu_empresa_id := coalesce(NEW.singu_empresa_id, nullif(btrim(v_orc->>'singu_empresa_id'), '')); NEW.singu_contato_id := coalesce(NEW.singu_contato_id, nullif(btrim(v_orc->>'singu_contato_id'), '')); IF NEW.singu_empresa_id IS NOT NULL AND NEW.client_id IS NOT NULL THEN UPDATE public.clients c SET singu_empresa_id = NEW.singu_empresa_id WHERE c.id = NEW.client_id AND c.singu_empresa_id IS NULL; END IF; RETURN NEW; EXCEP …",
+    "raises": [],
+    "tables": [
+     "clients",
+     "quotes",
+     "v_orc"
+    ]
+   },
+   "tg_publica_pedido_formalizado": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c_formalizado constant text[] := ARRAY['confirmed', 'preparing', 'shipped', 'delivered']; v_orc jsonb; v_fonte text; v_meio text; v_motivo text; v_dados jsonb; v_chave text := 'pedido:' || NEW.id::text || ':formalizado'; BEGIN IF NEW.status IS NULL OR NOT (NEW.status = ANY (c_formalizado)) THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND OLD.status = ANY (c_formalizado) THEN RETURN NEW; END IF; IF NEW.quote_id IS NOT NULL THEN SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id; SELECT e.source INTO v_fonte FROM public.quote_client_approval_evidence e WHERE e.id = nullif(v_orc->>'approval_evidence_id', '')::uuid; END IF; v_meio := CASE v_fonte WHEN 'manual_up …",
+    "raises": [],
+    "tables": [
+     "evento_publicacao_falha",
+     "quote_client_approval_evidence",
+     "quotes",
+     "v_fonte",
+     "v_orc"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -237134,6 +238133,10 @@
     "limit": "20"
    },
    {
+    "file": "src/hooks/activities/useSDRAlertConfigs.ts",
+    "limit": "50"
+   },
+   {
     "file": "src/hooks/admin/useAdminStats.ts",
     "limit": "10"
    },
@@ -237280,6 +238283,10 @@
    {
     "file": "src/hooks/customer-success/useProductUsage.ts",
     "limit": "5000"
+   },
+   {
+    "file": "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
+    "limit": "20"
    },
    {
     "file": "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
@@ -241778,6 +242785,31 @@
      "SENT": [
       "escreve:supabase/functions/_shared/webhook-auth_test.ts"
      ],
+     "duplicate_ignored": [
+      "escreve:supabase/functions/_shared/webhook-inbound-log.ts",
+      "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts",
+      "escreve:supabase/functions/receive-credit-decision/index.ts",
+      "escreve:supabase/functions/receive-design-sync/index.ts",
+      "escreve:supabase/functions/receive-quote-sync/index.ts",
+      "escreve:supabase/functions/receive-quote-webhook/index.ts"
+     ],
+     "string": [
+      "compara:supabase/functions/_shared/webhook-inbound-log.ts",
+      "compara:supabase/functions/receive-quote-sync/index.ts",
+      "compara:supabase/functions/receive-quote-sync/status-oficial.ts"
+     ],
+     "processed": [
+      "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts",
+      "escreve:supabase/functions/receive-catalog-sync/index.ts",
+      "escreve:supabase/functions/receive-design-sync/index.ts",
+      "escreve:supabase/functions/receive-quote-sync/index.ts"
+     ],
+     "ignored_event": [
+      "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts"
+     ],
+     "aplicado": [
+      "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts"
+     ],
      "morto": [
       "compara:supabase/functions/_shared/promo-tarefas/eventos.ts"
      ],
@@ -241840,17 +242872,6 @@
       "compara:supabase/functions/process-call-recording-ingest/index.ts",
       "compara:supabase/functions/send-push-notification/index.ts"
      ],
-     "processed": [
-      "escreve:supabase/functions/receive-catalog-sync/index.ts",
-      "escreve:supabase/functions/receive-design-sync/index.ts",
-      "escreve:supabase/functions/receive-quote-sync/index.ts"
-     ],
-     "duplicate_ignored": [
-      "escreve:supabase/functions/receive-credit-decision/index.ts",
-      "escreve:supabase/functions/receive-design-sync/index.ts",
-      "escreve:supabase/functions/receive-quote-sync/index.ts",
-      "escreve:supabase/functions/receive-quote-webhook/index.ts"
-     ],
      "pedido_nao_encontrado": [
       "compara:supabase/functions/receive-credit-decision/index.ts"
      ],
@@ -241904,10 +242925,6 @@
      ],
      "missing_signature": [
       "escreve:supabase/functions/receive-quote-sync/index.ts"
-     ],
-     "string": [
-      "compara:supabase/functions/receive-quote-sync/index.ts",
-      "compara:supabase/functions/receive-quote-sync/status-oficial.ts"
      ],
      "hot": [
       "escreve:supabase/functions/run-retry-tests/contract_test.ts"
@@ -242495,6 +243512,7 @@
       "escreve:src/lib/orderTracking/trackingState.ts"
      ],
      "current": [
+      "compara:src/components/orders/OrderTrackingBoard.tsx",
       "compara:src/lib/orderTracking/trackingState.ts",
       "escreve:src/components/orders/OrderTrackingBoard.tsx",
       "escreve:src/lib/orderTracking/trackingState.ts"
@@ -248887,6 +249905,7 @@
    "supabase/functions/_shared/unsubscribe.ts",
    "supabase/functions/_shared/webhook-auth.ts",
    "supabase/functions/_shared/webhook-auth_test.ts",
+   "supabase/functions/_shared/webhook-inbound-log.ts",
    "supabase/functions/access-denied-alerts/index.ts",
    "supabase/functions/account-engagement-aggregator/index.ts",
    "supabase/functions/activity-goal-alerts/index.ts",
@@ -249654,7 +250673,9 @@
    "tg_order_items_personalizacao_gifts",
    "tg_order_items_sku_gifts",
    "tg_order_marca_primeira_venda",
+   "tg_orders_copia_vinculo_singu",
    "tg_provisao_comissao_na_formalizacao",
+   "tg_publica_pedido_formalizado",
    "tg_quote_items_sku_gifts",
    "tg_sales_outbox_from_order",
    "tg_supply_enqueue_from_order_item",
@@ -261764,6 +262785,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_orders_copia_vinculo_singu",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_publica_pedido_formalizado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql"
    },
    {
     "kind": "grant",
@@ -276536,6 +277573,22 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "tg_orders_copia_vinculo_singu",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_publica_pedido_formalizado",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "private.flag_commission_for_review",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -279248,6 +280301,39 @@
    },
    {
     "kind": "status",
+    "msg": "valor `duplicate_ignored` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/_shared/webhook-inbound-log.ts",
+     "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts",
+     "escreve:supabase/functions/receive-credit-decision/index.ts",
+     "escreve:supabase/functions/receive-design-sync/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/_shared/webhook-inbound-log.ts",
+     "compara:supabase/functions/receive-quote-sync/index.ts",
+     "compara:supabase/functions/receive-quote-sync/status-oficial.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `ignored_event` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `aplicado` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/_shared/webhook-inbound-log_test.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `identified` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:supabase/functions/customer-success-360/index.ts",
@@ -279339,16 +280425,6 @@
     "where": [
      "compara:supabase/functions/process-call-recording-ingest/index.ts",
      "compara:supabase/functions/send-push-notification/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `duplicate_ignored` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:supabase/functions/receive-credit-decision/index.ts",
-     "escreve:supabase/functions/receive-design-sync/index.ts",
-     "escreve:supabase/functions/receive-quote-sync/index.ts",
-     "escreve:supabase/functions/receive-quote-webhook/index.ts"
     ]
    },
    {
@@ -279461,14 +280537,6 @@
     "msg": "valor `missing_signature` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/receive-quote-sync/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:supabase/functions/receive-quote-sync/index.ts",
-     "compara:supabase/functions/receive-quote-sync/status-oficial.ts"
     ]
    },
    {
@@ -280681,6 +281749,18 @@
     "cwd: repo, encoding: 'utf8', timeout: 10000,"
    ]
   },
+  "docs/resgate-bd-docker/1187c3b8a938.sql": {
+   "path": "docs/resgate-bd-docker/1187c3b8a938.sql",
+   "lines": 6
+  },
+  "docs/resgate-bd-docker/883c085a910c.sql": {
+   "path": "docs/resgate-bd-docker/883c085a910c.sql",
+   "lines": 22
+  },
+  "docs/resgate-bd-docker/f50e4a72dec6.sql": {
+   "path": "docs/resgate-bd-docker/f50e4a72dec6.sql",
+   "lines": 6
+  },
   "public/register-sw.js": {
    "path": "public/register-sw.js",
    "lines": 22,
@@ -280936,10 +282016,22 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 311,
+   "lines": 448,
    "exports": [
+    "function colisoesDeVersaoNaFila",
+    "function migrationsDasPrsAbertas",
     "function hasUtf8Bom",
     "function findDestructiveWithoutScope"
+   ],
+   "env": [
+    "GH_TOKEN",
+    "GITHUB_REF",
+    "GITHUB_REPOSITORY",
+    "GITHUB_TOKEN"
+   ],
+   "errors": [
+    "HTTP ${resposta.status}",
+    "resposta sem repository.pullRequests"
    ],
    "params": [
     {
@@ -280949,16 +282041,31 @@
    ],
    "rule_comments": [
     "TABLE/FUNCTION fica de fora desta regra de propósito: não aceita",
-    "Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff"
+    "//   9. Migration nova não pode usar versão que uma PR ABERTA já ocupa.",
+    "A regra 2 não cobre isso: ela compara só os arquivos presentes na",
+    "paginada, não uma chamada por PR, para não estourar o limite de taxa).",
+    "um gate que depende de rede não pode reprovar PR por instabilidade de",
+    "Regra 9 (parte pura, testável sem rede): dadas as versões que ESTE PR",
+    "supabase/migrations/ de cada PR aberta. O próprio PR deve ser excluído pelo",
+    "Regra 9 (parte de rede): lista as migrations de cada PR aberta.",
+    "estourariam o limite de taxa. GraphQL resolve em 1 a 2 requisições.",
+    "Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff",
+    "Regra 9: versão -> nome do arquivo, para todas as migrations que este PR",
+    "--- Regra 9: colisão de versão com a fila de PRs abertas ----------------",
+    "// Por que não basta a regra 2: ela compara só os arquivos presentes na",
+    "// Esta regra precisa da API do GitHub. Sem token (rodada local) ou se a",
+    "consulta falhar, vira AVISO: um gate que depende de rede não pode"
    ],
    "doc": "!/usr/bin/env node Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório): 1. Todo arquivo em supabase/migrations/ segue ^\\d{8,14}_.*\\.sql$ (sem testes, docs ou versões com letras misturadas ao timestamp). 2. Versões (prefi …"
   },
   "scripts/check-migrations.test.mjs": {
    "path": "scripts/check-migrations.test.mjs",
-   "lines": 81,
+   "lines": 206,
    "is_test": true,
    "rule_comments": [
-    "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs"
+    "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs",
+    "--- Regra 9: colisão de versão com a fila de PRs abertas --------------------",
+    "(#1591×#1665, #1592×#1668, #1653×#1658). A regra 2 não via nada, porque ela"
    ],
    "doc": "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs",
    "tests": [
@@ -280974,7 +282081,16 @@
     "acusa DELETE sem WHERE dentro de bloco DO $$ ... $$",
     "hasUtf8Bom acusa BOM UTF-8 no inicio do arquivo",
     "hasUtf8Bom aceita SQL sem BOM",
-    "hasUtf8Bom ignora arquivo vazio e truncado"
+    "hasUtf8Bom ignora arquivo vazio e truncado",
+    "regra 9: acusa versão já usada por outra PR aberta",
+    "regra 9: não acusa a própria PR",
+    "regra 9: número da PR vem como texto do GITHUB_REF e ainda assim é excluído",
+    "regra 9: versões diferentes não colidem",
+    "regra 9: ignora arquivo fora de supabase/migrations e nome fora do padrão",
+    "regra 9: acusa todas as colisões quando o PR adiciona mais de uma migration",
+    "regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR",
+    "regra 9 (rede): HTTP ruim vira erro, para o chamador transformar em aviso",
+    "regra 9 (rede): erro do GraphQL vira erro, não resultado vazio"
    ]
   },
   "scripts/check-public-surface.mjs": {
@@ -284111,11 +285227,13 @@
   },
   "src/components/activities/ActivityEffectiveness.tsx": {
    "path": "src/components/activities/ActivityEffectiveness.tsx",
-   "lines": 154,
+   "lines": 199,
    "exports": [
     "function ActivityEffectiveness"
    ],
    "rule_comments": [
+    "* Marca a taxa como fora do limite só depois de ler o limiar do usuário:",
+    "um limite que o gestor nunca configurou.",
     "Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria"
    ],
    "percents": [
@@ -284429,18 +285547,18 @@
   },
   "src/components/activities/SDRAlertSettings.tsx": {
    "path": "src/components/activities/SDRAlertSettings.tsx",
-   "lines": 144,
+   "lines": 178,
    "exports": [
     "function SDRAlertSettings"
    ],
-   "tables": [
-    {
-     "table": "sdr_alert_configs",
-     "op": "upsert"
-    }
-   ],
    "errors": [
     "Erro ao salvar: Ocorreu um erro ao tentar salvar suas configurações."
+   ],
+   "rule_comments": [
+    "Limiar não lido não pode virar limiar de fábrica na tela: o gestor acharia"
+   ],
+   "percents": [
+    "// que o alerta está valendo 40% quando pode ter salvo outro valor."
    ]
   },
   "src/components/activities/activityConstants.ts": {
@@ -284452,6 +285570,19 @@
     "const outcomeLabels",
     "const activityTypeOptions",
     "const outcomeOptions"
+   ]
+  },
+  "src/components/activities/alertasSDR.test.tsx": {
+   "path": "src/components/activities/alertasSDR.test.tsx",
+   "lines": 196,
+   "is_test": true,
+   "tests": [
+    "limiares de alerta do SDR saem da tela e chegam no painel",
+    "a tela de alertas carrega o limiar salvo em vez do literal de fábrica",
+    "salvar atualiza a linha existente pelo id, sem duplicar a métrica",
+    "falha de leitura não mostra limiar de fábrica como se fosse o salvo",
+    "o painel de efetividade marca a taxa acima do limiar salvo",
+    "métrica desligada não é marcada, mesmo com a taxa acima do limiar"
    ]
   },
   "src/components/activities/duelo.test.ts": {
@@ -284501,8 +285632,11 @@
   },
   "src/components/activities/paineisDeAtividade.test.tsx": {
    "path": "src/components/activities/paineisDeAtividade.test.tsx",
-   "lines": 85,
+   "lines": 101,
    "is_test": true,
+   "rule_comments": [
+    "como \"ainda carregando\" e nenhuma taxa é marcada como fora do limite."
+   ],
    "tests": [
     "paineis de atividade na falha de leitura",
     "ActivityStats nao mostra contador zerado quando a leitura falha",
@@ -287599,6 +288733,24 @@
     "user"
    ]
   },
+  "src/components/assistant/NudgeFeedbackCard.test.tsx": {
+   "path": "src/components/assistant/NudgeFeedbackCard.test.tsx",
+   "lines": 78,
+   "is_test": true,
+   "tests": [
+    "NudgeFeedbackCard",
+    "mostra a taxa de aceite e os contadores do feedback gravado",
+    "distingue falha de leitura de ausencia de nudge",
+    "estado vazio explica quando a taxa vai aparecer"
+   ]
+  },
+  "src/components/assistant/NudgeFeedbackCard.tsx": {
+   "path": "src/components/assistant/NudgeFeedbackCard.tsx",
+   "lines": 118,
+   "exports": [
+    "const NudgeFeedbackCard"
+   ]
+  },
   "src/components/assistant/PersonalAssistantDrawer.tsx": {
    "path": "src/components/assistant/PersonalAssistantDrawer.tsx",
    "lines": 234,
@@ -288036,9 +289188,21 @@
     "const BICloserHeader"
    ]
   },
+  "src/components/bi/BIFilterBar.test.tsx": {
+   "path": "src/components/bi/BIFilterBar.test.tsx",
+   "lines": 82,
+   "is_test": true,
+   "tests": [
+    "BIFilterBar",
+    "não renderiza o gatilho ",
+    "não renderiza o gatilho quando falta a lista ou o callback do filtro",
+    "renderiza o gatilho e filtra por vendedor quando o filtro está ligado",
+    "não conta no badge filtro cujo valor chegou sem o controle correspondente"
+   ]
+  },
   "src/components/bi/BIFilterBar.tsx": {
    "path": "src/components/bi/BIFilterBar.tsx",
-   "lines": 285,
+   "lines": 304,
    "exports": [
     "const BIFilterBar"
    ]
@@ -288629,9 +289793,22 @@
     "invoke("
    ]
   },
+  "src/components/cadences/MergeTagPicker.test.tsx": {
+   "path": "src/components/cadences/MergeTagPicker.test.tsx",
+   "lines": 54,
+   "is_test": true,
+   "tests": [
+    "MergeTagPicker — aviso de variável desconhecida",
+    "avisa, sem abrir o popover, quando o template tem tag fora do catálogo",
+    "conta no plural e lista as tags erradas na dica",
+    "não avisa quando todas as variáveis existem",
+    "não avisa com template vazio",
+    "detalha as tags erradas dentro do popover"
+   ]
+  },
   "src/components/cadences/MergeTagPicker.tsx": {
    "path": "src/components/cadences/MergeTagPicker.tsx",
-   "lines": 99,
+   "lines": 137,
    "exports": [
     "function MergeTagPicker"
    ],
@@ -288733,7 +289910,7 @@
   },
   "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx": {
    "path": "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
-   "lines": 168,
+   "lines": 172,
    "exports": [
     "function EnrollQuoteCadenceDialog"
    ],
@@ -288748,9 +289925,23 @@
     "function QuoteCadenceBulkBar"
    ]
   },
+  "src/components/cadences/quote/QuoteCadenceCard.test.tsx": {
+   "path": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
+   "lines": 67,
+   "is_test": true,
+   "rule_comments": [
+    "`prioridade` nula precisa cair em Media -- a mesma regra do BizProc 4852."
+   ],
+   "tests": [
+    "QuoteCadenceCard — prioridade do follow-up",
+    "mostra a prioridade que o servidor gravou na matrícula",
+    "matrícula sem prioridade cai em Média, como o servidor e o BizProc 4852",
+    "valor desconhecido no banco não vaza cru para a tela"
+   ]
+  },
   "src/components/cadences/quote/QuoteCadenceCard.tsx": {
    "path": "src/components/cadences/quote/QuoteCadenceCard.tsx",
-   "lines": 223,
+   "lines": 240,
    "exports": [
     "function QuoteCadenceCard"
    ],
@@ -288932,9 +290123,12 @@
   },
   "src/components/clients/Client360OrdersCard.tsx": {
    "path": "src/components/clients/Client360OrdersCard.tsx",
-   "lines": 187,
+   "lines": 193,
    "exports": [
     "function Client360OrdersCard"
+   ],
+   "temporal": [
+    "onDateFromChange(subDays(new Date(), 30));"
    ]
   },
   "src/components/clients/Client360Skeleton.tsx": {
@@ -288944,16 +290138,39 @@
     "function Client360Skeleton"
    ]
   },
+  "src/components/clients/Client360View.filtro30dias.test.tsx": {
+   "path": "src/components/clients/Client360View.filtro30dias.test.tsx",
+   "lines": 187,
+   "is_test": true,
+   "params": [
+    {
+     "name": "RECENTE",
+     "value": "'Caneca Recente'"
+    },
+    {
+     "name": "ANTIGO",
+     "value": "'Caneca Antiga'"
+    }
+   ],
+   "tests": [
+    "Client360View — filtro rápido ",
+    "recorta o histórico na janela de 30 dias ao clicar no chip",
+    "outro chip rápido não herda a janela de 30 dias",
+    "filterOrders — recorte por data",
+    "sem dateFrom não descarta nada",
+    "com dateFrom mantém só o que é igual ou mais novo que o corte"
+   ]
+  },
   "src/components/clients/Client360View.tsx": {
    "path": "src/components/clients/Client360View.tsx",
-   "lines": 116,
+   "lines": 120,
    "exports": [
     "function Client360View"
    ]
   },
   "src/components/clients/Client360ViewHelpers.ts": {
    "path": "src/components/clients/Client360ViewHelpers.ts",
-   "lines": 73,
+   "lines": 82,
    "exports": [
     "interface SelectedOrder",
     "const formatCurrency",
@@ -289233,9 +290450,19 @@
     "transition={{ delay: idx * 0.05 }}"
    ]
   },
+  "src/components/closer/CloserHandoffs.test.tsx": {
+   "path": "src/components/closer/CloserHandoffs.test.tsx",
+   "lines": 62,
+   "is_test": true,
+   "tests": [
+    "CloserHandoffs",
+    "mostra o BANT inteiro que o SDR gravou no handoff",
+    "sem qualificação não inventa rótulo de BANT"
+   ]
+  },
   "src/components/closer/CloserHandoffs.tsx": {
    "path": "src/components/closer/CloserHandoffs.tsx",
-   "lines": 162,
+   "lines": 204,
    "exports": [
     "function CloserHandoffs"
    ],
@@ -289534,7 +290761,7 @@
   },
   "src/components/coaching/opportunities/CoachingOpportunityPanel.tsx": {
    "path": "src/components/coaching/opportunities/CoachingOpportunityPanel.tsx",
-   "lines": 25,
+   "lines": 27,
    "exports": [
     "const CoachingOpportunityPanel"
    ]
@@ -289560,9 +290787,36 @@
     "const CoachingSkillFocusChart"
    ]
   },
+  "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx": {
+   "path": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+   "lines": 108,
+   "is_test": true,
+   "tests": [
+    "CoachingTeamBenchmarksCard",
+    "mostra média, top 25% e amostra vindos de coaching_skill_benchmarks",
+    "falha de leitura avisa em vez de dizer que a régua não foi calculada",
+    "sem linha nenhuma mostra o estado vazio de verdade",
+    "CoachingOpportunityPanel",
+    "a aba de oportunidades monta a régua do time"
+   ]
+  },
+  "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx": {
+   "path": "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
+   "lines": 104,
+   "exports": [
+    "const CoachingTeamBenchmarksCard"
+   ],
+   "rule_comments": [
+    "carregam apenas a média, e só das três piores métricas de cada vendedor."
+   ],
+   "percents": [
+    "* grava em `coaching_skill_benchmarks`: média, top 25% e tamanho da amostra por",
+    "Média e top 25% da equipe, calculados na última detecção de oportunidades."
+   ]
+  },
   "src/components/coaching/opportunities/coachingOpportunityHelpers.ts": {
    "path": "src/components/coaching/opportunities/coachingOpportunityHelpers.ts",
-   "lines": 69,
+   "lines": 82,
    "exports": [
     "const SEVERITY_LABELS",
     "const SEVERITY_COLOR",
@@ -289570,6 +290824,7 @@
     "const SEVERITY_ORDER",
     "const SKILL_LABELS",
     "const SKILL_COLORS",
+    "const METRIC_LABELS",
     "function formatMetricValue",
     "function formatGap"
    ]
@@ -291091,7 +292346,7 @@
   },
   "src/components/conversational/CallRecordingPlayer.tsx": {
    "path": "src/components/conversational/CallRecordingPlayer.tsx",
-   "lines": 80,
+   "lines": 93,
    "exports": [
     "function CallRecordingPlayer"
    ]
@@ -291179,7 +292434,7 @@
   },
   "src/components/conversational/CompetitorMentionsCard.tsx": {
    "path": "src/components/conversational/CompetitorMentionsCard.tsx",
-   "lines": 125,
+   "lines": 132,
    "exports": [
     "function CompetitorMentionsCard"
    ]
@@ -291244,7 +292499,7 @@
   },
   "src/components/conversational/CriticalMomentsList.tsx": {
    "path": "src/components/conversational/CriticalMomentsList.tsx",
-   "lines": 134,
+   "lines": 141,
    "exports": [
     "const CriticalMomentsList"
    ],
@@ -291295,7 +292550,7 @@
   },
   "src/components/conversational/DiarizationTimeline.tsx": {
    "path": "src/components/conversational/DiarizationTimeline.tsx",
-   "lines": 92,
+   "lines": 98,
    "exports": [
     "function DiarizationTimeline"
    ]
@@ -291432,9 +292687,19 @@
     }
    ]
   },
+  "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx": {
+   "path": "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx",
+   "lines": 134,
+   "is_test": true,
+   "tests": [
+    "RecordingSummaryDrawer — ir para o momento na gravação",
+    "monta o player e o horário do momento crítico move o áudio",
+    "o horário da menção a concorrente move o áudio"
+   ]
+  },
   "src/components/conversational/RecordingSummaryDrawer.tsx": {
    "path": "src/components/conversational/RecordingSummaryDrawer.tsx",
-   "lines": 150,
+   "lines": 164,
    "exports": [
     "const RecordingSummaryDrawer",
     "const useRecordingSummaryDrawer"
@@ -291515,6 +292780,26 @@
    "lines": 100,
    "exports": [
     "function TranscriptViewer"
+   ]
+  },
+  "src/components/conversational/audioSeek.test.ts": {
+   "path": "src/components/conversational/audioSeek.test.ts",
+   "lines": 54,
+   "is_test": true,
+   "tests": [
+    "irParaSegundo",
+    "move o tempo e dá play no trecho pedido",
+    "não quebra quando ainda não há áudio montado",
+    "não deixa o tempo sair da faixa da gravação",
+    "ignora segundo inválido em vez de zerar o player",
+    "engole a rejeição de play quando o navegador bloqueia autoplay"
+   ]
+  },
+  "src/components/conversational/audioSeek.ts": {
+   "path": "src/components/conversational/audioSeek.ts",
+   "lines": 32,
+   "exports": [
+    "function irParaSegundo"
    ]
   },
   "src/components/conversational/coachingHelpers.ts": {
@@ -293588,7 +294873,7 @@
   },
   "src/components/deal-intelligence/BuyingCommitteeCard.tsx": {
    "path": "src/components/deal-intelligence/BuyingCommitteeCard.tsx",
-   "lines": 228,
+   "lines": 230,
    "exports": [
     "function BuyingCommitteeCard"
    ]
@@ -293866,6 +295151,26 @@
    "lines": 47,
    "exports": [
     "function CommitteeExtractionBadge"
+   ]
+  },
+  "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx": {
+   "path": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+   "lines": 141,
+   "is_test": true,
+   "tests": [
+    "CommitteeExtractionHistory",
+    "lê committee_extraction_runs da venda, da mais recente para a mais antiga",
+    "mostra extraídos, criados, atualizados, confiança e a gravação de origem",
+    "abre a saída bruta da IA para reconferência",
+    "falha de leitura avisa em vez de dizer que nunca houve extração",
+    "venda sem extração mostra o estado vazio de verdade"
+   ]
+  },
+  "src/components/deal-intelligence/committee/CommitteeExtractionHistory.tsx": {
+   "path": "src/components/deal-intelligence/committee/CommitteeExtractionHistory.tsx",
+   "lines": 152,
+   "exports": [
+    "function CommitteeExtractionHistory"
    ]
   },
   "src/components/deal-intelligence/committee/CommitteeInsightsPanel.tsx": {
@@ -296928,9 +298233,19 @@
     "function OrderSummaryCard"
    ]
   },
+  "src/components/orders/OrderTrackingBoard.test.tsx": {
+   "path": "src/components/orders/OrderTrackingBoard.test.tsx",
+   "lines": 40,
+   "is_test": true,
+   "tests": [
+    "OrderTrackingBoard — próximo marco a registrar",
+    "resolve pela chave o rótulo e a descrição do marco em current",
+    "avisa quando nenhum marco aguarda registro, em vez de deixar a área vazia"
+   ]
+  },
   "src/components/orders/OrderTrackingBoard.tsx": {
    "path": "src/components/orders/OrderTrackingBoard.tsx",
-   "lines": 132,
+   "lines": 177,
    "exports": [
     "function OrderTrackingBoard"
    ],
@@ -296962,9 +298277,17 @@
     },
     {
      "field": "state",
+     "value": "current",
+     "kind": "compara"
+    },
+    {
+     "field": "state",
      "value": "unmonitored",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "máximo. `deriveTrackingStages` devolve um índice por chave, sem rótulo nem"
    ]
   },
   "src/components/orders/PedirExcecaoComercial.test.tsx": {
@@ -302120,9 +303443,28 @@
     "const SaleHUDCard"
    ]
   },
+  "src/components/sales/WhatsAppConversationTimeline.tsx": {
+   "path": "src/components/sales/WhatsAppConversationTimeline.tsx",
+   "lines": 99,
+   "exports": [
+    "function WhatsAppConversationTimeline"
+   ]
+  },
+  "src/components/sales/WhatsAppDialog.test.tsx": {
+   "path": "src/components/sales/WhatsAppDialog.test.tsx",
+   "lines": 159,
+   "is_test": true,
+   "tests": [
+    "WhatsAppDialog — histórico da conversa",
+    "mostra na tela as mensagens já registradas na venda",
+    "avisa quando a venda ainda não tem mensagem registrada",
+    "mostra o erro de leitura em vez de fingir conversa vazia",
+    "acrescenta a mensagem recém-enviada ao histórico sem recarregar a tela"
+   ]
+  },
   "src/components/sales/WhatsAppDialog.tsx": {
    "path": "src/components/sales/WhatsAppDialog.tsx",
-   "lines": 67,
+   "lines": 70,
    "exports": [
     "function WhatsAppDialog"
    ]
@@ -306127,9 +307469,21 @@
     "function InsightCommentsThread"
    ]
   },
+  "src/components/win-loss/InsightCreateTaskModal.test.tsx": {
+   "path": "src/components/win-loss/InsightCreateTaskModal.test.tsx",
+   "lines": 49,
+   "is_test": true,
+   "errors": [
+    "Select de prioridade não encontrado"
+   ],
+   "tests": [
+    "InsightCreateTaskModal",
+    "envia a prioridade escolhida no Select, não a derivada da severidade"
+   ]
+  },
   "src/components/win-loss/InsightCreateTaskModal.tsx": {
    "path": "src/components/win-loss/InsightCreateTaskModal.tsx",
-   "lines": 170,
+   "lines": 171,
    "exports": [
     "function InsightCreateTaskModal"
    ]
@@ -307470,13 +308824,12 @@
   },
   "src/hooks/useCelebration.ts": {
    "path": "src/hooks/useCelebration.ts",
-   "lines": 312,
+   "lines": 321,
    "exports": [
     "function useCelebration"
    ],
    "role_checks": [
-    "default",
-    "granted"
+    "default"
    ],
    "rule_comments": [
     "Request notification permission on mount"
@@ -311809,7 +313162,7 @@
   },
   "src/hooks/usePushPreferences.test.ts": {
    "path": "src/hooks/usePushPreferences.test.ts",
-   "lines": 65,
+   "lines": 159,
    "is_test": true,
    "tests": [
     "sanitizePushPreferences",
@@ -311818,12 +313171,17 @@
     "isPushSuppressed",
     "respeita categoria desligada sem afetar as demais",
     "trata janela que cruza a meia-noite como intervalo contínuo",
-    "não suprime quando o silêncio está desligado"
+    "não suprime quando o silêncio está desligado",
+    "sendLocalPushNotification",
+    "exibe a notificação quando a categoria está ligada e fora do silêncio",
+    "não exibe push de categoria desligada, sem afetar as demais",
+    "não exibe push dentro do horário de silêncio",
+    "não exibe nada sem permissão concedida"
    ]
   },
   "src/hooks/usePushPreferences.ts": {
    "path": "src/hooks/usePushPreferences.ts",
-   "lines": 120,
+   "lines": 160,
    "exports": [
     "const PUSH_CATEGORIES",
     "type PushCategory",
@@ -311831,6 +313189,8 @@
     "const PUSH_DEFAULTS",
     "function sanitizePushPreferences",
     "function isPushSuppressed",
+    "function readPushPreferences",
+    "function sendLocalPushNotification",
     "interface UsePushPreferencesResult",
     "function usePushPreferences"
    ],
@@ -311846,9 +313206,13 @@
      "value": "1"
     }
    ],
+   "role_checks": [
+    "granted"
+   ],
    "rule_comments": [
     "payload de `send-push-notification` (`data.category`) e por isso não pode",
-    "* Verdadeiro quando o envio deve ser suprimido pelas preferências do usuário."
+    "* Verdadeiro quando o envio deve ser suprimido pelas preferências do usuário.",
+    "aplica a mesma regra no servidor (`_shared/push-preferences.ts`). Sem este"
    ],
    "hooks": [
     "usePushPreferences"
@@ -312681,16 +314045,16 @@
   },
   "src/hooks/useSDRAlertNotifications.ts": {
    "path": "src/hooks/useSDRAlertNotifications.ts",
-   "lines": 88,
+   "lines": 92,
    "exports": [
     "function useSDRAlertNotifications"
    ],
    "role_checks": [
-    "default",
-    "granted"
+    "default"
    ],
    "rule_comments": [
-    "Request notification permission on mount"
+    "Request notification permission on mount",
+    "a mesma regra que a edge function usa no envio pelo servidor."
    ],
    "hooks": [
     "useSDRAlertNotifications"
@@ -313082,8 +314446,8 @@
    "errors": [
     "Detectado pico de ${newAlert.access_count} acessos negados (threshold: ${newAlert.threshold_used}) nas últimas ${newAlert.time_window_hours}h"
    ],
-   "role_checks": [
-    "granted"
+   "rule_comments": [
+    "a mesma regra que a edge function usa no envio pelo servidor."
    ],
    "hooks": [
     "useSecurityAlertNotifications"
@@ -313460,9 +314824,10 @@
   },
   "src/hooks/useSyncedSetting.ts": {
    "path": "src/hooks/useSyncedSetting.ts",
-   "lines": 254,
+   "lines": 269,
    "exports": [
     "type SyncStatus",
+    "function readSyncedSettingCache",
     "function useSyncedSetting"
    ],
    "tables": [
@@ -314508,7 +315873,7 @@
   },
   "src/hooks/useWhatsApp.ts": {
    "path": "src/hooks/useWhatsApp.ts",
-   "lines": 69,
+   "lines": 78,
    "exports": [
     "function useWhatsApp"
    ],
@@ -314560,6 +315925,34 @@
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/hooks/useWhatsAppConversations.ts": {
+   "path": "src/hooks/useWhatsAppConversations.ts",
+   "lines": 54,
+   "exports": [
+    "interface WhatsAppMessage",
+    "const whatsappConversationsKey",
+    "function useWhatsAppConversations"
+   ],
+   "tables": [
+    {
+     "table": "whatsapp_conversations",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "whatsapp_conversations": [
+     "body",
+     "direction",
+     "id",
+     "sale_id",
+     "sent_at",
+     "status"
+    ]
+   },
+   "hooks": [
+    "useWhatsAppConversations"
    ]
   },
   "src/hooks/useWinLossAnalysis.ts": {
@@ -314915,6 +316308,35 @@
    ],
    "uses_service_role": true
   },
+  "src/hooks/activities/sdrAlertConfigsHelpers.ts": {
+   "path": "src/hooks/activities/sdrAlertConfigsHelpers.ts",
+   "lines": 87,
+   "exports": [
+    "type MetricaDeAlertaSDR",
+    "interface ConfigDeAlerta",
+    "const CONFIGS_PADRAO",
+    "const METRICAS_DE_ALERTA",
+    "interface LinhaDeAlertaSDR",
+    "function limiteValido",
+    "function configsEfetivas",
+    "function idsPorMetrica",
+    "function deveAlertar"
+   ],
+   "enums": [
+    {
+     "name": "MetricaDeAlertaSDR",
+     "values": "rejection_rate | no_answer_rate | low_activity"
+    }
+   ],
+   "doc": "Limiares de alerta do SDR gravados em `sdr_alert_configs` (uma linha por usuário e métrica, protegida por RLS). A tela que grava é `src/components/activities/SDRAlertSettings.tsx`; quem lê e compara com a taxa real é `src/components/activities/ActivityEffectiveness.tsx`.",
+   "calc_fns": [
+    {
+     "name": "limiteValido",
+     "params": "valor: unknown",
+     "body": "const n = typeof valor === 'string' ? Number(valor.replace(',', '.')) : Number(valor); if (!Number.isFinite(n) || n < 0) return null; return n;"
+    }
+   ]
+  },
   "src/hooks/activities/useActivities.test.tsx": {
    "path": "src/hooks/activities/useActivities.test.tsx",
    "lines": 149,
@@ -315128,6 +316550,45 @@
    },
    "hooks": [
     "useActivityQualityScore"
+   ]
+  },
+  "src/hooks/activities/useSDRAlertConfigs.ts": {
+   "path": "src/hooks/activities/useSDRAlertConfigs.ts",
+   "lines": 81,
+   "exports": [
+    "function useSDRAlertConfigs"
+   ],
+   "tables": [
+    {
+     "table": "sdr_alert_configs",
+     "op": "select"
+    },
+    {
+     "table": "sdr_alert_configs",
+     "op": "update"
+    },
+    {
+     "table": "sdr_alert_configs",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "sdr_alert_configs": [
+     "id",
+     "is_active",
+     "metric_type",
+     "threshold_value",
+     "user_id"
+    ]
+   },
+   "errors": [
+    "Não autenticado"
+   ],
+   "hooks": [
+    "useSDRAlertConfigs"
+   ],
+   "pagination": [
+    "50"
    ]
   },
   "src/hooks/admin/rankingApiCatalog.test.ts": {
@@ -316041,7 +317502,7 @@
   },
   "src/hooks/admin/useSaudeOperacional.ts": {
    "path": "src/hooks/admin/useSaudeOperacional.ts",
-   "lines": 505,
+   "lines": 519,
    "exports": [
     "const CHAVE_SAUDE",
     "interface JobCron",
@@ -316088,7 +317549,7 @@
      "op": "select"
     },
     {
-     "table": "webhook_logs",
+     "table": "webhook_deliveries",
      "op": "select"
     },
     {
@@ -316176,13 +317637,14 @@
      "request_id",
      "source"
     ],
-    "webhook_logs": [
-     "attempt",
+    "webhook_deliveries": [
+     "attempts",
      "created_at",
      "error_message",
+     "event_type",
      "id",
      "response_status",
-     "status",
+     "success",
      "webhook_id"
     ],
     "webhook_dispatch_rate": [
@@ -316890,6 +318352,61 @@
    ],
    "pagination": [
     "30"
+   ]
+  },
+  "src/hooks/assistant/useNudgeFeedbackStats.test.tsx": {
+   "path": "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+   "lines": 117,
+   "is_test": true,
+   "tests": [
+    "aggregateNudgeFeedback",
+    "conta aceitos, descartados e pendentes e calcula a taxa sobre os respondidos",
+    "nao divide por zero quando nenhum nudge foi respondido",
+    "sem nudges devolve contadores zerados em vez de erro",
+    "useNudgeFeedbackStats",
+    "agrega o feedback gravado do vendedor filtrando pelo proprio id",
+    "propaga falha de leitura em vez de exibir zero nudge",
+    "nao consulta enquanto o vendedor nao esta resolvido"
+   ]
+  },
+  "src/hooks/assistant/useNudgeFeedbackStats.ts": {
+   "path": "src/hooks/assistant/useNudgeFeedbackStats.ts",
+   "lines": 96,
+   "exports": [
+    "interface NudgeFeedbackRow",
+    "interface NudgeFeedbackStats",
+    "function aggregateNudgeFeedback",
+    "function useNudgeFeedbackStats"
+   ],
+   "tables": [
+    {
+     "table": "personal_assistant_nudges",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "personal_assistant_nudges": [
+     "created_at",
+     "feedback",
+     "salesperson_id"
+    ]
+   },
+   "params": [
+    {
+     "name": "MAX_ROWS",
+     "value": "500"
+    }
+   ],
+   "rule_comments": [
+    "* Limite defensivo: um vendedor não gera centenas de nudges em 30 dias. */",
+    "* Função pura e exportada para permitir teste direto da regra de agregação,"
+   ],
+   "hooks": [
+    "useNudgeFeedbackStats"
+   ],
+   "temporal": [
+    "const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();",
+    "staleTime: 5 * 60 * 1000,"
    ]
   },
   "src/hooks/assistant/usePersonalAssistant.ts": {
@@ -319053,7 +320570,7 @@
   },
   "src/hooks/cadences/useQuoteCadences.ts": {
    "path": "src/hooks/cadences/useQuoteCadences.ts",
-   "lines": 143,
+   "lines": 148,
    "exports": [
     "interface QuoteCadenceRow",
     "function useQuoteCadences",
@@ -319089,6 +320606,7 @@
      "current_step",
      "id",
      "next_action_date",
+     "prioridade",
      "quote_id",
      "started_at",
      "status"
@@ -319479,13 +320997,15 @@
   },
   "src/hooks/coaching/useCoachingOpportunities.ts": {
    "path": "src/hooks/coaching/useCoachingOpportunities.ts",
-   "lines": 112,
+   "lines": 141,
    "exports": [
     "type CoachingSeverity",
     "type CoachingSkillFocus",
     "interface CoachingOpportunity",
     "const useCoachingOpportunities",
     "const useCoachingSummary",
+    "interface CoachingSkillBenchmark",
+    "const useCoachingSkillBenchmarks",
     "const useDetectCoachingOpportunities"
    ],
    "tables": [
@@ -319496,6 +321016,10 @@
     {
      "table": "coaching_opportunities",
      "op": "select"
+    },
+    {
+     "table": "coaching_skill_benchmarks",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -319504,6 +321028,13 @@
      "salesperson_id",
      "severity",
      "skill_focus"
+    ],
+    "coaching_skill_benchmarks": [
+     "computed_at",
+     "metric_key",
+     "sample_size",
+     "team_avg",
+     "top_quartile"
     ]
    },
    "invokes": [
@@ -319525,6 +321056,7 @@
    "hooks": [
     "useCoachingOpportunities",
     "useCoachingSummary",
+    "useCoachingSkillBenchmarks",
     "useDetectCoachingOpportunities"
    ],
    "side_effects": [
@@ -322345,13 +323877,15 @@
   },
   "src/hooks/deal-intelligence/useCommitteeCoverage.ts": {
    "path": "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
-   "lines": 208,
+   "lines": 249,
    "exports": [
     "interface CommitteeCoverage",
     "const useCommitteeCoverage",
     "const useWeakCoverageDeals",
     "interface CoverageHistoryPoint",
     "const useCommitteeCoverageHistory",
+    "interface CommitteeExtractionRun",
+    "const useCommitteeExtractionRuns",
     "interface CommitteeInsights",
     "const useCommitteeInsights",
     "const useExtractCommitteeFromCall",
@@ -322368,6 +323902,10 @@
     },
     {
      "table": "committee_coverage_history",
+     "op": "select"
+    },
+    {
+     "table": "committee_extraction_runs",
      "op": "select"
     },
     {
@@ -322389,6 +323927,17 @@
      "snapshot_at",
      "stakeholder_count",
      "tier"
+    ],
+    "committee_extraction_runs": [
+     "confidence",
+     "created_at",
+     "created_count",
+     "extracted_count",
+     "id",
+     "raw_output",
+     "recording_id",
+     "sale_id",
+     "updated_count"
     ]
    },
    "invokes": [
@@ -322403,6 +323952,7 @@
     "useCommitteeCoverage",
     "useWeakCoverageDeals",
     "useCommitteeCoverageHistory",
+    "useCommitteeExtractionRuns",
     "useCommitteeInsights",
     "useExtractCommitteeFromCall",
     "useRecalculateCoverage"
@@ -322414,6 +323964,7 @@
     "invoke("
    ],
    "pagination": [
+    "20",
     "50"
    ]
   },
@@ -325984,7 +327535,7 @@
   },
   "src/hooks/orders/useOrderTracking.ts": {
    "path": "src/hooks/orders/useOrderTracking.ts",
-   "lines": 120,
+   "lines": 116,
    "exports": [
     "interface TrackingOrder",
     "function useOrderTracking",
@@ -326010,7 +327561,7 @@
    ],
    "rule_comments": [
     "* Lista somente pedidos existentes e autorizados pelas políticas RLS.",
-    "sem depender do limite da listagem."
+    "`limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do"
    ],
    "hooks": [
     "useOrderTracking",
@@ -330227,7 +331778,7 @@
   },
   "src/hooks/sales/useSalesRealtime.ts": {
    "path": "src/hooks/sales/useSalesRealtime.ts",
-   "lines": 167,
+   "lines": 170,
    "exports": [
     "function useSalesRealtime"
    ],
@@ -330246,8 +331797,10 @@
     ]
    },
    "role_checks": [
-    "default",
-    "granted"
+    "default"
+   ],
+   "rule_comments": [
+    "a mesma regra que a edge function usa no envio pelo servidor."
    ],
    "hooks": [
     "useSalesRealtime"
@@ -332684,9 +334237,19 @@
     "invoke("
    ]
   },
+  "src/hooks/win-loss/useInsightTaskCreation.test.tsx": {
+   "path": "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "useInsightTaskCreation",
+    "grava a prioridade escolhida no modal, não a derivada da severidade",
+    "cai na derivação pela severidade quando o chamador não envia prioridade"
+   ]
+  },
   "src/hooks/win-loss/useInsightTaskCreation.ts": {
    "path": "src/hooks/win-loss/useInsightTaskCreation.ts",
-   "lines": 71,
+   "lines": 74,
    "exports": [
     "function useInsightTaskCreation"
    ],
@@ -334183,7 +335746,7 @@
   },
   "src/lib/cadenciaHorasUteis.test.ts": {
    "path": "src/lib/cadenciaHorasUteis.test.ts",
-   "lines": 72,
+   "lines": 86,
    "is_test": true,
    "tests": [
     "rotuloDoPrazo",
@@ -334192,6 +335755,9 @@
     "prioridadeOuPadrao",
     "sem prioridade (ou inválida) vale Média",
     "as três prioridades seguem a régua 4/24/48 h do dono",
+    "rotuloDaPrioridade",
+    "traduz o valor do banco para o rótulo da régua",
+    "nulo ou desconhecido mostra Média, não o valor cru",
     "quandoVence",
     "passo em horas já agendado mostra dia e hora",
     "passo em horas ainda sem instante avisa que está calculando",
@@ -334202,11 +335768,12 @@
   },
   "src/lib/cadenciaHorasUteis.ts": {
    "path": "src/lib/cadenciaHorasUteis.ts",
-   "lines": 93,
+   "lines": 103,
    "exports": [
     "type PrioridadeFollowUp",
     "const PRIORIDADES_FOLLOW_UP",
     "function prioridadeOuPadrao",
+    "function rotuloDaPrioridade",
     "function rotuloDoPrazo",
     "function quandoVence",
     "function inicioDoExpediente"
@@ -334890,7 +336457,7 @@
   },
   "src/lib/mergeTags.test.ts": {
    "path": "src/lib/mergeTags.test.ts",
-   "lines": 181,
+   "lines": 213,
    "is_test": true,
    "tests": [
     "applyMergeTags",
@@ -334923,6 +336490,12 @@
     "extrai tags únicas",
     "retorna [] para string vazia",
     "retorna [] quando não há tags",
+    "findUnknownMergeTags",
+    "aponta a tag digitada errada",
+    "aceita o catálogo inteiro sem reclamar",
+    "ignora maiúsculas e espaços, como resolveTag faz",
+    "não repete a mesma tag desconhecida",
+    "retorna [] para template vazio",
     "AVAILABLE_MERGE_TAGS catálogo",
     "tem tags únicas",
     "todas têm label e example não vazios"
@@ -334930,12 +336503,13 @@
   },
   "src/lib/mergeTags.ts": {
    "path": "src/lib/mergeTags.ts",
-   "lines": 163,
+   "lines": 175,
    "exports": [
     "interface MergeTagContext",
     "const AVAILABLE_MERGE_TAGS",
     "function applyMergeTags",
-    "function extractMergeTags"
+    "function extractMergeTags",
+    "function findUnknownMergeTags"
    ],
    "calc_fns": [
     {
@@ -336275,6 +337849,34 @@
     "* Primeira data registrada de cada status — a mesma regra da linha do tempo. */",
     "* Quantos marcos da trilha estão concluídos, considerando apenas os monitorados. */"
    ]
+  },
+  "src/lib/pipeline/bantDoHandoff.test.ts": {
+   "path": "src/lib/pipeline/bantDoHandoff.test.ts",
+   "lines": 45,
+   "is_test": true,
+   "tests": [
+    "lerBantDoHandoff",
+    "traduz os códigos gravados pelo formulário do SDR",
+    "código desconhecido é exibido como veio, sem sumir",
+    "ignora as chaves do fluxo de enriquecimento e campo vazio",
+    "aceita jsonb nulo ou de outro tipo",
+    "temBant",
+    "false sem nenhuma dimensão, true com qualquer uma"
+   ]
+  },
+  "src/lib/pipeline/bantDoHandoff.ts": {
+   "path": "src/lib/pipeline/bantDoHandoff.ts",
+   "lines": 79,
+   "exports": [
+    "const ROTULO_DO_ORCAMENTO",
+    "const ROTULO_DA_AUTORIDADE",
+    "const ROTULO_DO_TIMING",
+    "interface BantDoHandoff",
+    "const BANT_VAZIO",
+    "function lerBantDoHandoff",
+    "function temBant"
+   ],
+   "doc": "BANT que o SDR grava em `sales.enrichment_data` ao qualificar o lead (src/components/sdr/MQLQualificationForm.tsx). Módulo puro: traduz os códigos dos selects para rótulo em PT-BR e ignora as outras chaves do jsonb (as do fluxo de enriquecimento: linkedin_url, company_size, industry)."
   },
   "src/lib/pipeline/calibracaoDeProbabilidade.test.ts": {
    "path": "src/lib/pipeline/calibracaoDeProbabilidade.test.ts",
@@ -338322,9 +339924,28 @@
     "function AccountDetail"
    ]
   },
+  "src/pages/AcompanhamentoPedidoDetalhe.test.tsx": {
+   "path": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+   "lines": 106,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/acompanhamento-pedidos/:id",
+     "component": "AcompanhamentoPedidoDetalhe",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "tests": [
+    "AcompanhamentoPedidoDetalhe — cliente do pedido",
+    "mostra o nome do cliente que o card de acompanhamento já exibia",
+    "distingue falha de leitura de cliente ausente",
+    "diz "
+   ]
+  },
   "src/pages/AcompanhamentoPedidoDetalhe.tsx": {
    "path": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
-   "lines": 174,
+   "lines": 189,
    "exports": [
     "function AcompanhamentoPedidoDetalhe"
    ]
@@ -339611,7 +341232,7 @@
   },
   "src/pages/ConversationalIntelligence.tsx": {
    "path": "src/pages/ConversationalIntelligence.tsx",
-   "lines": 427,
+   "lines": 439,
    "exports": [
     "function ConversationalIntelligence"
    ],
@@ -340330,7 +341951,7 @@
   },
   "src/pages/MeuAssistente.tsx": {
    "path": "src/pages/MeuAssistente.tsx",
-   "lines": 235,
+   "lines": 237,
    "exports": [
     "function MeuAssistente"
    ],
@@ -340599,19 +342220,23 @@
   },
   "src/pages/Orcamentos.test.tsx": {
    "path": "src/pages/Orcamentos.test.tsx",
-   "lines": 107,
+   "lines": 175,
    "is_test": true,
    "tests": [
     "Orcamentos",
     "mostra erro com nova tentativa, nao ",
     "mantem ",
     "abre o detalhe do orcamento citado em ?orcamento=<id>",
-    "nao abre detalhe quando o id da URL nao esta na lista"
+    "nao abre detalhe quando o id da URL nao esta na lista",
+    "prévia de markup antes de gravar",
+    "mostra a faixa crítica (< 20%) com o custo do catálogo, antes de gravar",
+    "mostra a faixa excelente (>= 40%) quando o preço cobre o custo com folga",
+    "nao inventa markup quando a linha nao tem custo no catalogo"
    ]
   },
   "src/pages/Orcamentos.tsx": {
    "path": "src/pages/Orcamentos.tsx",
-   "lines": 792,
+   "lines": 861,
    "exports": [
     "function Orcamentos"
    ],
@@ -340627,6 +342252,7 @@
    ],
    "rule_comments": [
     "* Custo unitário do catálogo (products.default_cost), usado pela regra de margem. */",
+    "(< 20%) com o orçamento já gravado. A regra de preço acima avalia margem",
     "Desconto efetivo: escalonamento + manual, já limitado pela margem mínima (auto_apply)."
    ],
    "calc_fns": [
@@ -340665,9 +342291,21 @@
     "function Playbooks"
    ]
   },
+  "src/pages/PoliticaFrete.test.tsx": {
+   "path": "src/pages/PoliticaFrete.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "PoliticaFrete — CEP do simulador",
+    "recusa CEP fora do formato e não chama a simulação",
+    "recusa CEP com os oito dígitos iguais, que não existe nos Correios",
+    "cobra o CEP quando o campo fica vazio",
+    "aceita CEP válido e simula com o valor digitado"
+   ]
+  },
   "src/pages/PoliticaFrete.tsx": {
    "path": "src/pages/PoliticaFrete.tsx",
-   "lines": 522,
+   "lines": 550,
    "exports": [
     "function PoliticaFrete"
    ],
@@ -342404,7 +344042,7 @@
   },
   "src/pages/admin/AdminSaudeOperacionalPage.test.tsx": {
    "path": "src/pages/admin/AdminSaudeOperacionalPage.test.tsx",
-   "lines": 635,
+   "lines": 636,
    "is_test": true,
    "cron": [
     "*/5 * * * *"
@@ -345525,39 +347163,6 @@
    "doc": "REL-02 — Edge Function circuit breaker helper. Purpose: wrap dependent calls (external APIs, DB RPCs) so a failing dependency does not cascade. Records state transitions to the `circuit_breaker_events` table via service_role (fire-and-forget). In-memory registry is per-isolate: this is intentional — …",
    "uses_service_role": true
   },
-  "supabase/functions/_shared/contracts.ts": {
-   "path": "supabase/functions/_shared/contracts.ts",
-   "lines": 42,
-   "exports": [
-    "const CRMEventContract",
-    "type CRMEvent",
-    "const LeadUpdateContract",
-    "const AIAnalysisContract"
-   ],
-   "zod": [
-    {
-     "name": "CRMEventContract",
-     "kind": "object",
-     "body": "{ event_id: z.string().uuid({ message: \"event_id deve ser um UUID válido\" }), timestamp: z.string().datetime({ message: \"timestamp deve estar no formato ISO-8601\" }), source: z.enum([\"bitrix24\", \"salesforce\", \"hubspot\", \"custom\"]), payload: z.record(z.unknown()).describe(\"Dados específicos do evento\"), actor: z.object({ id: z.string().optional(), email: z.string().email().optional(), }).optional(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "LeadUpdateContract",
-     "kind": "object",
-     "body": "{ lead_id: z.string().min(1, \"lead_id é obrigatório\"), score: z.number().min(0).max(100).optional(), status: z.string().optional(), metadata: z.record(z.unknown()).optional(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "AIAnalysisContract",
-     "kind": "object",
-     "body": "{ entity_id: z.string().min(1), entity_type: z.enum([\"deal\", \"call\", \"lead\", \"salesperson\"]), analysis_type: z.string(), options: z.object({ temperature: z.number().min(0).max(1).optional(), model: z.string().optional(), }).optional(), }",
-     "refines": [],
-     "chain": []
-    }
-   ]
-  },
   "supabase/functions/_shared/cors.ts": {
    "path": "supabase/functions/_shared/cors.ts",
    "lines": 126,
@@ -347024,6 +348629,111 @@
    "lines": 84,
    "doc": "Testes de verifyTwilioSignatureAny — a variante multi-token/multi-URL usada pelos webhooks de voz (twilio-call-status / twilio-call-twiml). Gera a assinatura exatamente como a Twilio (HMAC-SHA1 base64 sobre url + params ordenados) e valida aceitação/rejeição."
   },
+  "supabase/functions/_shared/webhook-inbound-log.ts": {
+   "path": "supabase/functions/_shared/webhook-inbound-log.ts",
+   "lines": 325,
+   "exports": [
+    "const DESFECHOS_ENTRADA",
+    "type DesfechoEntrada",
+    "interface LinhaEntradaWebhook",
+    "type ClienteDeRegistro",
+    "function classificarDesfecho",
+    "function mensagemDeErro",
+    "function extrairContextoEntrada",
+    "function registrarEntradaWebhook",
+    "interface OpcoesRegistroEntrada",
+    "function comRegistroDeEntradaWebhook"
+   ],
+   "tables": [
+    {
+     "table": "webhook_inbound_log",
+     "op": "insert"
+    }
+   ],
+   "enums": [
+    {
+     "name": "DESFECHOS_ENTRADA",
+     "values": "\"accepted\", \"duplicate\", \"rejected\", \"error\", \"ignored\","
+    }
+   ],
+   "params": [
+    {
+     "name": "LIMITE_LEITURA_CORPO",
+     "value": "1024"
+    },
+    {
+     "name": "LIMITE_TEXTO",
+     "value": "200"
+    },
+    {
+     "name": "LIMITE_MENSAGEM_ERRO",
+     "value": "500"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "duplicate_ignored",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "string",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "// REGRA DE OURO: registrar é observabilidade, nunca caminho crítico. Qualquer",
+    "* LIMITE CONHECIDO: `receive-quote-webhook` e `multichannel-status-webhook`",
+    "reconstruir a chave duplicaria a regra e sairia de sincronia na primeira",
+    "evento de negócio."
+   ],
+   "doc": "Produtor de `public.webhook_inbound_log` — a ponta que faltava. O painel /admin/saude-operacional (aba \"Webhooks\" → bloco \"Entrada\") lê essa tabela desde a PR #1165 (commit abc98dc9b, 09/12/2026): hook `useWebhooksEntrada` (src/hooks/admin/useSaudeOperacional.ts), componente `WebhooksTab.tsx` e as r …",
+   "percents": [
+    "// • `_shared/request-id.ts` garante o header `X-Request-Id` em 100% das respostas."
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/_shared/webhook-inbound-log_test.ts": {
+   "path": "supabase/functions/_shared/webhook-inbound-log_test.ts",
+   "lines": 325,
+   "errors": [
+    "conexao caiu"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "duplicate_ignored",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "processed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "duplicate_ignored",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "duplicate_ignored",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ignored_event",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "aplicado",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Testes do produtor de `public.webhook_inbound_log`. O que importa aqui: (1) o desfecho gravado tem de bater com o que a função de fato respondeu, dentro do vocabulário do CHECK `chk_webhook_inbound_log_outcome_allowed`; (2) falha de log NUNCA pode derrubar o webhook."
+  },
   "supabase/functions/_shared/webhook-integrity.ts": {
    "path": "supabase/functions/_shared/webhook-integrity.ts",
    "lines": 255,
@@ -347100,7 +348810,7 @@
   },
   "supabase/functions/_shared/webhook-validator.ts": {
    "path": "supabase/functions/_shared/webhook-validator.ts",
-   "lines": 256,
+   "lines": 280,
    "exports": [
     "interface WebhookValidationError",
     "interface WebhookValidationResult",
@@ -355931,7 +357641,7 @@
   },
   "supabase/functions/multichannel-status-webhook/index.ts": {
    "path": "supabase/functions/multichannel-status-webhook/index.ts",
-   "lines": 279,
+   "lines": 283,
    "exports": [
     "function parseMultichannelStatusPayload",
     "function normalizeMessageStatus"
@@ -359180,7 +360890,7 @@
   },
   "supabase/functions/receive-credit-decision/index.ts": {
    "path": "supabase/functions/receive-credit-decision/index.ts",
-   "lines": 172,
+   "lines": 173,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -359232,7 +360942,7 @@
   },
   "supabase/functions/receive-design-sync/index.ts": {
    "path": "supabase/functions/receive-design-sync/index.ts",
-   "lines": 182,
+   "lines": 183,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -359539,7 +361249,7 @@
   },
   "supabase/functions/receive-quote-sync/index.ts": {
    "path": "supabase/functions/receive-quote-sync/index.ts",
-   "lines": 497,
+   "lines": 502,
    "tables": [
     {
      "table": "quote_sync_inbound_log",
@@ -359878,7 +361588,7 @@
   },
   "supabase/functions/receive-quote-webhook/index.ts": {
    "path": "supabase/functions/receive-quote-webhook/index.ts",
-   "lines": 418,
+   "lines": 438,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -359890,6 +361600,10 @@
     },
     {
      "table": "quote_sync_logs",
+     "op": "update"
+    },
+    {
+     "table": "quotes",
      "op": "update"
     },
     {
@@ -359928,12 +361642,12 @@
     "quote_sync_logs": [
      "id"
     ],
-    "salespeople": [
-     "auth_user_id",
-     "id"
-    ],
     "quotes": [
      "created_by",
+     "id"
+    ],
+    "salespeople": [
+     "auth_user_id",
      "id"
     ]
    },
@@ -360102,6 +361816,24 @@
    "pagination": [
     "5"
    ]
+  },
+  "supabase/functions/receive-quote-webhook/vinculo-singu.test.ts": {
+   "path": "supabase/functions/receive-quote-webhook/vinculo-singu.test.ts",
+   "lines": 28,
+   "is_test": true,
+   "tests": [
+    "vínculo Singu: grava só o que veio",
+    "quoteSync não descarta mais os ids do Singu"
+   ]
+  },
+  "supabase/functions/receive-quote-webhook/vinculo-singu.ts": {
+   "path": "supabase/functions/receive-quote-webhook/vinculo-singu.ts",
+   "lines": 28,
+   "exports": [
+    "interface VinculoSingu",
+    "function vinculoSinguDoOrcamento"
+   ],
+   "doc": "Vínculo do orçamento com o cadastro do Singu (dono de clientes e contatos). Devolve só as colunas que vieram preenchidas, para um reenvio sem os campos não apagar o vínculo já gravado. `null` quando não há nada a gravar."
   },
   "supabase/functions/recompute-stage-baselines/index.ts": {
    "path": "supabase/functions/recompute-stage-baselines/index.ts",
@@ -360542,8 +362274,13 @@
   },
   "supabase/functions/run-retry-tests/contract_test.ts": {
    "path": "supabase/functions/run-retry-tests/contract_test.ts",
-   "lines": 87,
+   "lines": 106,
    "status_values": [
+    {
+     "field": "status",
+     "value": "hot",
+     "kind": "escreve"
+    },
     {
      "field": "status",
      "value": "hot",
@@ -370577,6 +372314,17 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql": {
+   "path": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+   "lines": 174
+  },
+  "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql": {
+   "path": "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql",
+   "lines": 29,
+   "temporal": [
+    "-- FROM public.quotes WHERE source = 'gift_store' AND created_at > now() - interval '7 days';"
+   ]
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -370724,6 +372472,11 @@
   "supabase/tests/ligacao_hello_historico_assertions.sql": {
    "path": "supabase/tests/ligacao_hello_historico_assertions.sql",
    "lines": 81,
+   "is_test": true
+  },
+  "supabase/tests/pedido_formalizado_barramento_assertions.sql": {
+   "path": "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+   "lines": 118,
    "is_test": true
   },
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql": {
@@ -372971,442 +374724,463 @@
   }
  },
  "git": {
-  "sha": "95afcc399cdd13167b8e01d319f59e65686c568b",
+  "sha": "980102463ea9dab5bd9be9a1eae60a980b98a4e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
    {
-    "sha": "95afcc3",
+    "sha": "9801024",
     "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(db): devolve porta de entrada para o pedido de aprovação genérico (#1611)",
+    "subject": "ci: cancela runs redundantes de CodeQL e Dependabot auto-merge (#1595)",
     "files": [
-     "inventario/estado/rotas.json",
-     "src/hooks/admin/useApprovalWorkflows.ts",
-     "src/integrations/supabase/contracts.test.ts",
-     "supabase/migrations/20270125000000_approval_request_criar.sql",
-     "supabase/schema.sql"
+     ".github/workflows/codeql.yml",
+     ".github/workflows/dependabot-automerge.yml"
     ]
    },
    {
-    "sha": "131e304",
+    "sha": "e59e621",
     "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(db): a Lixeira lista e restaura venda, mas excluir passa por fora dela (#1603)",
+    "subject": "ci: nao aborta o apt quando o espelho da Microsoft responde 403 (#1604)",
     "files": [
-     "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
-     "supabase/schema.sql"
+     ".github/workflows/apply-migration.yml",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/qa-exhaustive.yml"
     ]
    },
    {
-    "sha": "a9d5077",
+    "sha": "4b2ce9b",
     "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(db): a criação de uma venda não deixa rastro na auditoria (#1602)",
+    "subject": "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)",
     "files": [
-     "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
-     "supabase/schema.sql"
+     ".github/workflows/qa-exhaustive.yml"
     ]
    },
    {
-    "sha": "f993c34",
-    "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#1698)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "65672d9",
-    "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 in the react-core group (#1691)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "9cadf0a",
+    "sha": "8c78582",
     "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "chore(bitrix): remove o Bitrix24 do ecossistema (functions, UI, alerta, docs) (#1709)",
+    "subject": "ci: liga as quatro suites de teste que nenhum runner executava (#1633)",
     "files": [
-     "PENDENCIAS.md",
-     "SECURITY.md",
-     "docs/API.md",
-     "docs/ARCHITECTURE.md",
-     "docs/FAQ_TROUBLESHOOTING.md",
-     "docs/FUNCIONALIDADES_SEM_UI.md",
-     "docs/FUNCIONALIDADES_SISTEMA.md",
-     "docs/RUNBOOK.md",
-     "docs/SECURITY_HEADERS.md",
-     "docs/estado/13_INTEGRACOES.md",
-     "docs/runbooks/bitrix24.md",
-     "inventario/estado/rotas.json",
-     "scripts/input-validation-lint-allowlist.txt",
-     "scripts/service-role-baseline.json",
-     "src/components/admin/AdminSystemStatus.tsx",
-     "src/components/admin/connections/Bitrix24Tab.test.tsx",
-     "src/components/admin/connections/Bitrix24Tab.tsx",
-     "src/components/admin/connections/GlobalRefreshFromDbButton.tsx",
-     "src/components/bitrix/BitrixSyncHistory.tsx",
-     "src/components/navigation/Breadcrumbs.tsx",
-     "src/hooks/admin/useAdminStats.ts",
-     "src/hooks/useBitrix24.ts",
-     "src/pages/Bitrix24.tsx",
-     "src/pages/admin/AdminConexoesPage.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/lazyPages.ts",
-     "supabase/config.toml",
-     "supabase/functions/README.md",
-     "supabase/functions/bitrix24-oauth/index.ts",
-     "supabase/functions/bitrix24-oauth/persistencia-tokens.ts",
-     "supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts",
-     "supabase/functions/bitrix24-sync/config_guard_test.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/bitrix24-sync/validacao-token.ts",
-     "supabase/functions/bitrix24-sync/validacao_token_test.ts",
-     "supabase/functions/cron-failure-alerter/index.ts"
+     ".github/workflows/pr-checks.yml",
+     "scripts/automation.config.json"
     ]
    },
    {
-    "sha": "73f6901",
+    "sha": "198c275",
     "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(db): suite de pausa por resposta cria as vendas da fixture (FK sales) (#1710)",
-    "files": [
-     "supabase/tests/auto_pause_cadence_on_response_assertions.sql"
-    ]
-   },
-   {
-    "sha": "d430711",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): triagem do import de clientes passa a ter uma regra só (#1660)",
-    "files": [
-     "src/lib/clientImport.test.ts",
-     "src/lib/clientImport.ts",
-     "src/pages/ImportExport.tsx"
-    ]
-   },
-   {
-    "sha": "160906a",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(ui): Perfil Gamer mostra de onde vieram os últimos pontos de XP (#1662)",
-    "files": [
-     "docs/FUNCIONALIDADES_SEM_UI.md",
-     "inventario/estado/rotas.json",
-     "src/components/gamification/XPHistoryTimeline.tsx",
-     "src/pages/GamifiedProfilePage.test.tsx",
-     "src/pages/GamifiedProfilePage.tsx"
-    ]
-   },
-   {
-    "sha": "510e1be",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ci): suite live do deno ganha nova tentativa antes de reprovar (#1664)",
-    "files": [
-     "scripts/automation.config.json",
-     "scripts/deno-test-suite.mjs",
-     "scripts/deno-test-suite.test.mjs"
-    ]
-   },
-   {
-    "sha": "ad5057a",
-    "date": "2026-12-21",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1708)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "1f65e9c",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "ICP: base de icp_data mantida sem Bitrix24 com gatilhos, recalculo e sincronizacao nativa (#1707)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "scripts/run-sql-tests.sh",
-     "src/components/icp/ICPEditDialog.tsx",
-     "src/hooks/useICPData.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/ICP.tsx",
-     "supabase/migrations/20270220000000_icp_nativo_sem_bitrix.sql",
-     "supabase/schema.sql",
-     "supabase/tests/icp_nativo_sem_bitrix_assertions.sql"
-    ]
-   },
-   {
-    "sha": "8c4857b",
-    "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump treosh/lighthouse-ci-action from 12.6.2 to 13.8.0 (#1695)",
+    "subject": "docs(ci): comentários do job e2e param de prometer cobertura que não existe (#1636)",
     "files": [
      ".github/workflows/pr-checks.yml"
     ]
    },
    {
-    "sha": "f12227e",
+    "sha": "15eab07",
     "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump googleapis/release-please-action from 5.0.1 to 5.0.3 (#1696)",
-    "files": [
-     ".github/workflows/release-please.yml"
-    ]
-   },
-   {
-    "sha": "cdc6c11",
-    "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump the codeql group with 2 updates (#1693)",
-    "files": [
-     ".github/workflows/codeql.yml"
-    ]
-   },
-   {
-    "sha": "a50e70c",
-    "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump aws-actions/configure-aws-credentials (#1694)",
-    "files": [
-     ".github/workflows/db-backup.yml"
-    ]
-   },
-   {
-    "sha": "2d5bc47",
-    "date": "2026-12-21",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump actions/setup-node (#1690)",
-    "files": [
-     ".github/workflows/public-surface.yml"
-    ]
-   },
-   {
-    "sha": "084e657",
-    "date": "2026-12-21",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1689)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "0f9a367",
-    "date": "2026-12-20",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1688)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "fa16b44",
-    "date": "2026-12-20",
     "author": "adm01-debug",
-    "subject": "feat: ligação feita pelo Hello entra no histórico do cliente (#1687)",
+    "subject": "fix(ci): gate de migrations passa a recusar versão já ocupada por PR aberta (#1677)",
     "files": [
-     ".github/workflows/provisionar-secret-eventos-inbox.yml",
-     "supabase/migrations/20270216000000_ligacao_hello_no_historico_do_cliente.sql",
+     ".github/workflows/pr-checks.yml",
+     "scripts/check-migrations.mjs",
+     "scripts/check-migrations.test.mjs"
+    ]
+   },
+   {
+    "sha": "050e16e",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "Orçamento do Gifts passa a guardar a empresa e o contato do Singu (#1706)",
+    "files": [
+     "supabase/functions/_shared/webhook-validator.ts",
+     "supabase/functions/receive-quote-webhook/index.ts",
+     "supabase/functions/receive-quote-webhook/vinculo-singu.test.ts",
+     "supabase/functions/receive-quote-webhook/vinculo-singu.ts",
+     "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "314a3cc",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "chore: regera grafo do Graphify (graphifyy 0.9.115) (#1716)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
+   {
+    "sha": "4fe8490",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(db): pedido formalizado avisa o Singu pelo barramento (pedido.formalizado) (#1711)",
+    "files": [
+     "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
      "supabase/schema.sql",
-     "supabase/tests/ligacao_hello_historico_assertions.sql"
+     "supabase/tests/pedido_formalizado_barramento_assertions.sql"
     ]
    },
    {
-    "sha": "1814271",
-    "date": "2026-12-20",
+    "sha": "003d0d6",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "docs: registra que a aposta de performance fica sem trigger de propósito (#1669)",
+    "subject": "infra: workflow que confere e grava as chaves de ligação do pedido (#1715)",
     "files": [
-     "docs/decisions/ADR-019-process-performance-bet-event-sem-trigger.md"
+     ".github/workflows/provisionar-chaves-ligacao-pedido.yml"
     ]
    },
    {
-    "sha": "dd1746a",
-    "date": "2026-12-19",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1686)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "f46fc7a",
-    "date": "2026-12-19",
+    "sha": "e4b69ef",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(db): a cadência volta a parar na resposta só quando foi configurada para isso (#1668)",
+    "subject": "fix(ui): limiar de alerta do SDR passa a ser lido e comparado com a taxa real (#1657)",
     "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20270215000000_religa_pausa_de_cadencia_por_resposta.sql",
-     "supabase/schema.sql",
-     "supabase/tests/auto_pause_cadence_on_response_assertions.sql"
+     "docs/decisions/ADR-017-limiares-de-alerta-do-sdr-consumidor-no-front.md",
+     "inventario/estado/rotas.json",
+     "src/components/activities/ActivityEffectiveness.tsx",
+     "src/components/activities/SDRAlertSettings.tsx",
+     "src/components/activities/alertasSDR.test.tsx",
+     "src/components/activities/paineisDeAtividade.test.tsx",
+     "src/hooks/activities/sdrAlertConfigsHelpers.ts",
+     "src/hooks/activities/useSDRAlertConfigs.ts"
     ]
    },
    {
-    "sha": "7dae074",
-    "date": "2026-12-19",
+    "sha": "26c6195",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(cs): aba de uso de produto passa a ler o dado que existe (#1683)",
+    "subject": "fix(hooks): horário de silêncio do push passa a valer para o aviso do navegador (#1650)",
     "files": [
      "inventario/estado/rotas.json",
-     "src/pages/ClientHealthScore.tsx"
+     "src/hooks/sales/useSalesRealtime.ts",
+     "src/hooks/useCelebration.ts",
+     "src/hooks/usePushPreferences.test.ts",
+     "src/hooks/usePushPreferences.ts",
+     "src/hooks/useSDRAlertNotifications.ts",
+     "src/hooks/useSecurityAlertNotifications.ts",
+     "src/hooks/useSyncedSetting.ts"
     ]
    },
    {
-    "sha": "d384ce4",
-    "date": "2026-12-19",
+    "sha": "44b2fa4",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "docs: registra as tres funcoes de LTV de cliente que ficaram sem trigger (#1667)",
-    "files": [
-     "docs/decisions/ADR-018-tres-funcoes-de-ltv-de-cliente-sem-trigger.md"
-    ]
-   },
-   {
-    "sha": "4600cb2",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(crm): botao de WhatsApp do alerta de contato abre a conversa no Zapp Web V2 (#1685)",
+    "subject": "Taxa de aceite das sugestões do assistente aparece em Meu Assistente (#1659)",
     "files": [
      "inventario/estado/rotas.json",
-     "src/components/vendedor/ClientContactAlertsWidget.test.tsx",
-     "src/components/vendedor/ClientContactAlertsWidget.tsx"
+     "src/components/assistant/NudgeFeedbackCard.test.tsx",
+     "src/components/assistant/NudgeFeedbackCard.tsx",
+     "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
+     "src/hooks/assistant/useNudgeFeedbackStats.ts",
+     "src/pages/MeuAssistente.tsx"
     ]
    },
    {
-    "sha": "8527936",
-    "date": "2026-12-18",
+    "sha": "7be1f23",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "feat(crm): botao de WhatsApp da atividade abre a conversa no Zapp Web V2 (#1684)",
+    "subject": "fix(ui): botão de timestamp da Inteligência Conversacional passa a mover o áudio (#1652)",
     "files": [
      "inventario/estado/rotas.json",
-     "src/components/activities/ActivityLogForm.tsx",
-     "src/lib/zappWeb.test.ts",
-     "src/lib/zappWeb.ts"
+     "src/components/conversational/CallRecordingPlayer.tsx",
+     "src/components/conversational/CompetitorMentionsCard.tsx",
+     "src/components/conversational/CriticalMomentsList.tsx",
+     "src/components/conversational/DiarizationTimeline.tsx",
+     "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx",
+     "src/components/conversational/RecordingSummaryDrawer.tsx",
+     "src/components/conversational/audioSeek.test.ts",
+     "src/components/conversational/audioSeek.ts",
+     "src/pages/ConversationalIntelligence.tsx"
     ]
    },
    {
-    "sha": "8fdd3e7",
-    "date": "2026-12-18",
+    "sha": "4e7ddef",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(hooks): tendência de sentimento win/loss lê as duas fontes de sentimento (#1623)",
+    "subject": "feat(coaching): mostra na tela a régua do time que a edge já calculava (#1647)",
     "files": [
      "inventario/estado/rotas.json",
-     "src/hooks/win-loss/useSentimentTrend.test.tsx",
-     "src/hooks/win-loss/useSentimentTrend.ts"
+     "src/components/coaching/opportunities/CoachingOpportunityPanel.tsx",
+     "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
+     "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
+     "src/components/coaching/opportunities/coachingOpportunityHelpers.ts",
+     "src/hooks/coaching/useCoachingOpportunities.ts"
     ]
    },
    {
-    "sha": "1359943",
-    "date": "2026-12-18",
+    "sha": "72cb0cf",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "fix(hooks): avisa quando o lead score exibido é estimativa local, não do servidor (#1624)",
+    "subject": "fix: grava a entrada de webhook que o painel de saúde já lia (#1676)",
     "files": [
-     "src/components/lead-scoring/LeadScoringDashboard.tsx",
-     "src/hooks/useLeadScoring.test.tsx",
-     "src/hooks/useLeadScoring.ts"
+     "docs/DATA_DICTIONARY.md",
+     "docs/DEAD_TABLES.md",
+     "docs/decisions/ADR-018-webhook-deliveries-geracao-unica.md",
+     "docs/decisions/ADR-019-integration-logs-superada-por-email-logs.md",
+     "inventario/estado/rotas.json",
+     "src/components/admin/saude-operacional/WebhooksTab.tsx",
+     "src/hooks/admin/useSaudeOperacional.ts",
+     "src/pages/admin/AdminSaudeOperacionalPage.test.tsx",
+     "supabase/functions/_shared/webhook-inbound-log.ts",
+     "supabase/functions/_shared/webhook-inbound-log_test.ts",
+     "supabase/functions/multichannel-status-webhook/index.ts",
+     "supabase/functions/receive-credit-decision/index.ts",
+     "supabase/functions/receive-design-sync/index.ts",
+     "supabase/functions/receive-quote-sync/index.ts",
+     "supabase/functions/receive-quote-webhook/index.ts"
     ]
    },
    {
-    "sha": "2ee9b0a",
-    "date": "2026-12-18",
+    "sha": "15fd784",
+    "date": "2026-12-21",
     "author": "adm01-debug",
-    "subject": "docs: registra que o kit promo-tarefas fica adotado pela metade de propósito (#1639)",
+    "subject": "feat(ui): detalhe de pedido mostra o cliente e o próximo marco de cada trilha (#1656)",
     "files": [
-     "docs/decisions/ADR-016-kit-promo-tarefas-adotado-pela-metade.md",
-     "supabase/functions/_shared/promo-tarefas/api.ts",
-     "supabase/functions/_shared/promo-tarefas/banco.ts",
-     "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts",
-     "supabase/functions/_shared/promo-tarefas/inbox.ts"
+     "inventario/estado/rotas.json",
+     "src/components/orders/OrderTrackingBoard.test.tsx",
+     "src/components/orders/OrderTrackingBoard.tsx",
+     "src/hooks/orders/useOrderTracking.ts",
+     "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
+     "src/pages/AcompanhamentoPedidoDetalhe.tsx"
+    ]
+   },
+   {
+    "sha": "35c9de7",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(crm): mostra na venda o histórico de WhatsApp já gravado (#1654)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/sales/WhatsAppConversationTimeline.tsx",
+     "src/components/sales/WhatsAppDialog.test.tsx",
+     "src/components/sales/WhatsAppDialog.tsx",
+     "src/hooks/useWhatsApp.ts",
+     "src/hooks/useWhatsAppConversations.ts"
+    ]
+   },
+   {
+    "sha": "d0aaffd",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): template de cadência avisa quando a variável não existe (#1649)",
+    "files": [
+     "src/components/cadences/MergeTagPicker.test.tsx",
+     "src/components/cadences/MergeTagPicker.tsx",
+     "src/lib/mergeTags.test.ts",
+     "src/lib/mergeTags.ts"
+    ]
+   },
+   {
+    "sha": "fded1a2",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): some o botão \"Filtros\" do BI quando não há filtro avançado para mostrar (#1646)",
+    "files": [
+     "src/components/bi/BIFilterBar.test.tsx",
+     "src/components/bi/BIFilterBar.tsx"
+    ]
+   },
+   {
+    "sha": "2e1f178",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): CEP do simulador de frete passa a usar o validador BR já testado (#1642)",
+    "files": [
+     "src/pages/PoliticaFrete.test.tsx",
+     "src/pages/PoliticaFrete.tsx"
+    ]
+   },
+   {
+    "sha": "6d6d1d1",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(ui): orçamento mostra a faixa de markup antes de gravar (#1663)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/pages/Orcamentos.test.tsx",
+     "src/pages/Orcamentos.tsx"
+    ]
+   },
+   {
+    "sha": "2f9e7ae",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): follow-up de orçamento mostra a prioridade que o servidor aplicou (#1655)",
+    "files": [
+     "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
+     "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
+     "src/components/cadences/quote/QuoteCadenceCard.tsx",
+     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
+     "src/hooks/cadences/useQuoteCadences.ts",
+     "src/lib/cadenciaHorasUteis.test.ts",
+     "src/lib/cadenciaHorasUteis.ts"
+    ]
+   },
+   {
+    "sha": "8628de8",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): handoff mostra o BANT inteiro gravado pelo SDR, não só a dor (#1651)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/closer/CloserHandoffs.test.tsx",
+     "src/components/closer/CloserHandoffs.tsx",
+     "src/lib/pipeline/bantDoHandoff.test.ts",
+     "src/lib/pipeline/bantDoHandoff.ts"
+    ]
+   },
+   {
+    "sha": "946a687",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(ui): comitê de compra mostra o histórico de extrações por IA (#1644)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/deal-intelligence/BuyingCommitteeCard.tsx",
+     "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
+     "src/components/deal-intelligence/committee/CommitteeExtractionHistory.tsx",
+     "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
+    ]
+   },
+   {
+    "sha": "5278335",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(win-loss): grava a prioridade escolhida na tarefa do insight (#1643)",
+    "files": [
+     "src/components/win-loss/InsightCreateTaskModal.test.tsx",
+     "src/components/win-loss/InsightCreateTaskModal.tsx",
+     "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
+     "src/hooks/win-loss/useInsightTaskCreation.ts"
+    ]
+   },
+   {
+    "sha": "27a783b",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(crm): filtro rápido \"Últimos 30 dias\" do Cliente 360 passa a recortar por data (#1641)",
+    "files": [
+     "src/components/clients/Client360OrdersCard.tsx",
+     "src/components/clients/Client360View.filtro30dias.test.tsx",
+     "src/components/clients/Client360View.tsx",
+     "src/components/clients/Client360ViewHelpers.ts"
+    ]
+   },
+   {
+    "sha": "87a0af9",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "refactor(services): um registro só de contratos de webhook, com aiAnalysis alcançável (#1640)",
+    "files": [
+     "supabase/functions/_shared/contracts.ts",
+     "supabase/functions/_shared/webhook-validator.ts",
+     "supabase/functions/run-retry-tests/contract_test.ts"
+    ]
+   },
+   {
+    "sha": "480506d",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#1714)",
+    "files": [
+     "docs/resgate-bd-docker/1187c3b8a938.sql",
+     "docs/resgate-bd-docker/883c085a910c.sql",
+     "docs/resgate-bd-docker/README.md",
+     "docs/resgate-bd-docker/f50e4a72dec6.sql"
+    ]
+   },
+   {
+    "sha": "d490746",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "docs: registra as tres funcoes de carimbo e versionamento que ficaram sem trigger (#1672)",
+    "files": [
+     "docs/decisions/ADR-022-tres-funcoes-de-carimbo-e-versionamento-sem-trigger.md"
     ]
    }
   ],
   "hot_files": [
    [
-    "supabase/schema.sql",
-    10
-   ],
-   [
     "inventario/estado/rotas.json",
-    8
+    11
    ],
    [
-    "deno.lock",
+    ".github/workflows/pr-checks.yml",
+    4
+   ],
+   [
+    ".github/workflows/qa-exhaustive.yml",
     2
    ],
    [
-    "package-lock.json",
+    "supabase/functions/_shared/webhook-validator.ts",
     2
    ],
    [
-    "package.json",
+    "supabase/functions/receive-quote-webhook/index.ts",
     2
    ],
    [
-    "docs/FUNCIONALIDADES_SEM_UI.md",
+    "supabase/schema.sql",
     2
    ],
    [
-    "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "scripts/run-sql-tests.sh",
-    2
-   ],
-   [
-    "src/hooks/admin/useApprovalWorkflows.ts",
+    ".github/workflows/codeql.yml",
     1
    ],
    [
-    "src/integrations/supabase/contracts.test.ts",
+    ".github/workflows/dependabot-automerge.yml",
     1
    ],
    [
-    "supabase/migrations/20270125000000_approval_request_criar.sql",
+    ".github/workflows/apply-migration.yml",
     1
    ],
    [
-    "supabase/migrations/20270123000000_lixeira_soft_delete_aceita_venda.sql",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
+    "scripts/check-migrations.mjs",
     1
    ],
    [
-    "PENDENCIAS.md",
+    "scripts/check-migrations.test.mjs",
     1
    ],
    [
-    "SECURITY.md",
+    "supabase/functions/receive-quote-webhook/vinculo-singu.test.ts",
     1
    ],
    [
-    "docs/API.md",
+    "supabase/functions/receive-quote-webhook/vinculo-singu.ts",
     1
    ],
    [
-    "docs/ARCHITECTURE.md",
+    "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql",
     1
    ],
    [
-    "docs/FAQ_TROUBLESHOOTING.md",
+    "graphify-out/GRAPH_REPORT.md",
     1
    ],
    [
-    "docs/FUNCIONALIDADES_SISTEMA.md",
+    "graphify-out/manifest.json",
+    1
+   ],
+   [
+    "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
+    1
+   ],
+   [
+    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+    1
+   ],
+   [
+    ".github/workflows/provisionar-chaves-ligacao-pedido.yml",
     1
    ]
   ]
