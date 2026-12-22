@@ -79,7 +79,12 @@ export function useLeadSourceAnalysis(months: number = 3) {
 
       const { data: configs } = await supabase.from('lead_source_configs').select('*');
 
-      const configMap = new Map((configs || []).map(c => [c.source_name, c]));
+      // Origem marcada como inativa não entra no investimento: o gestor pausa o canal
+      // pela tela de orçamento e o ROI do período tem de parar de cobrar esse gasto.
+      // `is_active` é nullable e nasce `true` no banco, então null conta como ativa.
+      const configMap = new Map(
+        (configs || []).filter(c => c.is_active !== false).map(c => [c.source_name, c])
+      );
 
       // Group by source
       const sourceMap = new Map<

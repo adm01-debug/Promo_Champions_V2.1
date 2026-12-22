@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
   actions: write
+  # Só leitura, e só para a regra 9 do gate de migrations: ela lista as
+  # migrations das PRs abertas para recusar versão já ocupada por outra PR
+  # (ver o cabeçalho de scripts/check-migrations.mjs).
+  pull-requests: read
 
 # Um run por ref: push novo na mesma PR cancela o run anterior. push:main
 # nunca cancela outro push:main (ambos apontam para refs/heads/main — cancel
@@ -173,8 +177,22 @@ jobs:
       # PR #376) nunca entrou na main, e db-probe.yml só roda o gerador, não o teste.
       # O gerador decide quais objetos a sonda de migration verifica em produção —
       # regressão silenciosa nele faz a sonda mentir sobre o que foi aplicado.
+      # Mesmo buraco das probes, medido em 18/12/2026: cruzando as 28 suites
+      # *.test.mjs / *.unit.mjs de scripts/ contra todos os runners (workflows +
+      # package.json, com o glob graphify:test = scripts/graphify/*.test.mjs),
+      # estas quatro não eram executadas por nada. O glob `scripts/*.unit.mjs`
+      # que aparece no codeql.yml é `paths-ignore`, não runner. As quatro:
+      #  - check-rls-policies-diff.test.mjs: 10 casos sobre diffPolicies/chavePolicy,
+      #    o detector de mudança de policy de RLS. Sem ele, quebrar o detector não
+      #    acusa nada e policy nova/removida passa silenciosa (o gate .mjs roda em
+      #    sql-tests via scripts/run-sql-tests.sh:126, mas o teste dele não rodava).
+      #  - automation.unit.mjs: 28 casos do motor de automação local (é a suíte que
+      #    domina o tempo, ~11s; as outras três somam ~16s, mas node --test roda os
+      #    arquivos em paralelo, então o lote sai em ~11,5s contra ~0,2s antes).
+      #  - codemod-typography.test.mjs: 22 casos do codemod de tipografia.
+      #  - graphify-local.unit.mjs: 26 casos do graphify local.
       - name: Testes dos guards de pin, de execução de processo e do gerador de probes
-        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs
+        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs scripts/check-rls-policies-diff.test.mjs scripts/automation.unit.mjs scripts/codemod-typography.test.mjs scripts/graphify-local.unit.mjs scripts/db/migration-ddl.test.mjs scripts/automation.unit.mjs
 
       # Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): o gateway NAO e a
       # autoridade — medido em 12/12/2026, `generate-coaching-actions` (declarada
@@ -217,6 +235,10 @@ jobs:
           node-version: '22'
 
       - name: Validate migrations
+        # GITHUB_TOKEN: só a regra 9 usa (colisão de versão com PRs abertas).
+        # Sem ele a regra vira ::warning:: e o gate segue — rede não reprova PR.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}"
@@ -469,7 +491,17 @@ jobs:
           node-version: '22'
 
       - name: Install psql (para o tier remoto, quando SUPABASE_DB_URL existir)
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends postgresql-client
+        run: |
+          # packages.microsoft.com responde 403 no runner do GitHub, o que faz o `apt-get update`
+          # sair com 100 e derrubar o job antes de instalar o psql. Removemos apenas esse espelho de
+          # terceiro; os repositorios oficiais do Ubuntu seguem intactos.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+                     /etc/apt/sources.list.d/microsoft-prod.sources \
+                     /etc/apt/sources.list.d/microsoft*.list \
+                     /etc/apt/sources.list.d/microsoft*.sources \
+                     /etc/apt/sources.list.d/azure-cli.list
+          sudo apt-get update -qq || echo "::warning::apt-get update falhou em espelho de terceiro; usando os indices da imagem"
+          sudo apt-get install -y --no-install-recommends postgresql-client
 
       - name: SQL suites — static + remote
         run: scripts/run-sql-tests.sh all
@@ -537,12 +569,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: lint-and-typecheck
-    # Só em PRs internas humanas (job pesado). A execução exige configuração
-    # completa: URL, publishable key e conta E2E. Configuração parcial falha
-    # imediatamente para não produzir timeouts ou falso sinal de cobertura.
-    # Sem nenhum segredo, a suíte é marcada explicitamente como skipped.
+    # ATENÇÃO: este job NÃO roda em PR nenhuma — só em disparo manual
+    # (workflow_dispatch). Foi desligado em 06/11/2026 pelo commit 460622417
+    # ("fix: desabilita gate e2e em PRs", PR #374) como contorno temporário
+    # para falhas pré-existentes da suíte, e o contorno nunca foi revertido.
+    # Enquanto o `if` abaixo estiver assim, nenhuma PR tem cobertura E2E:
+    # ficam de fora as 48 specs de tests/e2e, inclusive o escopo de RLS do
+    # vendedor (rls-scope-salesperson), o mascaramento de custo/markup
+    # (sales-markup-rls-salesperson) e os bloqueios anônimos
+    # (rls-authorization-edge-cases) — ver docs/RLS_MATRIX.md:32-34.
+    # Medido em 18/12/2026 (preview local, sem conta E2E): o projeto
+    # chromium-desktop tem 12 falhas reais e reprodutíveis que NÃO dependem
+    # de credencial (as specs mockam a sessão), então religar o job em toda
+    # PR hoje deixaria toda PR vermelha. page-smoke é o único candidato sem
+    # falha (34 testes anônimos passam; os outros 172 exigem sessão real e
+    # não foram comprovados). Religar exige antes corrigir essas 12.
     # environment: pr-preview — secrets ficam restritos a este job; fork PRs
     # não acessam o ambiente (GitHub bloqueia deployments de fork por padrão).
+    # A execução exige configuração completa (URL, publishable key e conta
+    # E2E); configuração parcial falha imediatamente e, sem nenhum segredo,
+    # a suíte é marcada explicitamente como skipped.
     if: github.event_name == 'workflow_dispatch'
     environment: pr-preview
     env:
@@ -870,8 +916,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     # lighthouse fica de fora — falha por ambiente, e alarme cronicamente falso
-    # ensina a ignorar alarmes. e2e entra: credencial inválida agora falha de
-    # verdade (antes virava skip verde), então precisa de notificação.
+    # ensina a ignorar alarmes. e2e continua na lista, mas hoje NÃO notifica
+    # nada em PR: o job está restrito a workflow_dispatch (ver o `if` do job
+    # e2e acima) e um job pulado não dispara `failure()`. A notificação de e2e
+    # só vale no disparo manual; em PR, não há sinal de E2E para notificar.
     needs:
       [lint-and-typecheck, security-audit, test, edge-functions-lint, deno-tests, sql-tests, e2e, build, bundle-size]
     if: failure()
