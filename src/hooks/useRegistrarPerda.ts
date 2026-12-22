@@ -81,6 +81,33 @@ export async function registrarPerdaEm(
   return { gravadas, barradas: falhas.length };
 }
 
+/**
+ * Consultas que leem `public.deal_outcomes`.
+ *
+ * Gravar o motivo dispara `trg_registra_desfecho_da_venda`
+ * (`supabase/migrations/20270134000000_registra_desfecho_da_venda.sql`), que
+ * corrige o motivo na linha de desfecho da venda — a linha nasce com
+ * "Não informado" porque o diálogo abre depois da transição para Perdido. Sem
+ * invalidar estas chaves, a tela segue mostrando o motivo antigo até um F5.
+ *
+ * Cada chave é a de um leitor real da tabela: `useWinLossAnalysis.ts:38`
+ * (`win-loss-analysis`, já invalidada acima), `useDealTimeline.ts:65`,
+ * `useCompetencyData.ts:33`, `useSalespersonCoaching.ts:59`,
+ * `useBICloser.ts:163`, `usePerformanceComparison.ts:74`,
+ * `useSelfBenchmark.ts:41` e `ICPPerformanceChart.tsx:24`. Prefixo sem o
+ * segundo elemento de propósito: invalida a consulta de qualquer venda ou
+ * vendedor em cache, não só a da tela aberta.
+ */
+export const CHAVES_QUE_LEEM_DESFECHO = [
+  'deal-timeline',
+  'competency-data',
+  'salesperson-coaching',
+  'bi-closer',
+  'performance-comparison',
+  'self-benchmark',
+  'icp-performance-stats',
+] as const;
+
 export function useRegistrarPerda() {
   const queryClient = useQueryClient();
 
@@ -96,6 +123,9 @@ export function useRegistrarPerda() {
       queryClient.invalidateQueries({ queryKey: ['pipeline-deals'] });
       queryClient.invalidateQueries({ queryKey: ['win-loss-analysis'] });
       queryClient.invalidateQueries({ queryKey: ['objecoes-vendas-perdidas'] });
+      for (const chave of CHAVES_QUE_LEEM_DESFECHO) {
+        queryClient.invalidateQueries({ queryKey: [chave] });
+      }
     },
   });
 }

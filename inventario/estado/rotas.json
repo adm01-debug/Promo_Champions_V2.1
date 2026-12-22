@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1062,
+    "hooks_distintos": 1067,
     "problemas": 0
   },
   "urls": [
@@ -72,7 +72,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 9,
       "hooks": [
         {
           "nome": "useAccountContacts",
@@ -141,8 +141,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "calculate_account_score",
@@ -158,7 +157,6 @@
         "accounts",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -176,7 +174,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
@@ -205,8 +203,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -217,7 +214,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "page_analytics",
         "rate_limit_logs",
@@ -321,7 +317,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAdminStats",
@@ -412,7 +408,6 @@
       "edges": [
         "external-db-bridge",
         "ip-gate",
-        "registrar-dispositivo-login",
         "sdr-consecutive-alerts",
         "semantic-coverage",
         "semantic-reindex-batch"
@@ -443,7 +438,6 @@
         "feature_flags",
         "inbound_reply_events",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "quote_sync_logs",
         "rate_limit_logs",
@@ -557,7 +551,7 @@
           "rotulo": "Análise de Crédito"
         }
       ],
-      "arquivos_lidos": 22,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -598,8 +592,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -616,7 +609,6 @@
         "credit_outbox",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "orders",
         "rate_limit_logs",
@@ -824,7 +816,7 @@
           "rotulo": "Comissões"
         }
       ],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAllCommissions",
@@ -853,8 +845,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -867,7 +858,6 @@
         "blocked_ips",
         "commissions",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -893,7 +883,7 @@
           "rotulo": "Conexões"
         }
       ],
-      "arquivos_lidos": 58,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -990,7 +980,6 @@
         "edge-retry-threshold-alert",
         "external-db-bridge",
         "ip-gate",
-        "registrar-dispositivo-login",
         "test-integration-connection"
       ],
       "rpcs": [
@@ -1022,7 +1011,6 @@
         "integration_connections",
         "integration_health_checks",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -1053,7 +1041,7 @@
           "rotulo": "Designs Recebidos"
         }
       ],
-      "arquivos_lidos": 20,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1094,8 +1082,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -1112,7 +1099,6 @@
         "designs_inbound",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -1135,7 +1121,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 14,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAlternarExperimento",
@@ -1192,8 +1178,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -1208,7 +1193,6 @@
         "experiment_variants",
         "experiments",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -1431,7 +1415,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1488,8 +1472,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -1506,7 +1489,6 @@
         "external_seller_map",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "quote_sync_inbound_log",
         "quotes_inbound",
@@ -1532,7 +1514,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 149,
+      "arquivos_lidos": 146,
       "hooks": [
         {
           "nome": "useAddRaceTeamMember",
@@ -1710,7 +1692,6 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "registrar-dispositivo-login",
         "start-race-season"
       ],
       "rpcs": [
@@ -1724,7 +1705,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "page_analytics",
         "race_badges",
@@ -1762,7 +1742,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 19,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1800,8 +1780,7 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "ranking-api",
-        "registrar-dispositivo-login"
+        "ranking-api"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -1817,7 +1796,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -1970,7 +1948,7 @@
           "rotulo": "Saúde operacional"
         }
       ],
-      "arquivos_lidos": 28,
+      "arquivos_lidos": 26,
       "hooks": [
         {
           "nome": "useAllowlistJobs",
@@ -2079,8 +2057,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "archive_old_activities",
@@ -2109,7 +2086,6 @@
         "feature_flags",
         "internal_edge_job_allowlist",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "migration_log",
         "plan_rollback_ddl",
@@ -2388,7 +2364,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 34,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2457,8 +2433,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "assign_task_to_squad",
@@ -2478,7 +2453,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -2541,7 +2515,7 @@
           "rotulo": "Callbacks V4"
         }
       ],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2599,8 +2573,7 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "notify-v4-quote-status",
-        "registrar-dispositivo-login"
+        "notify-v4-quote-status"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -2616,7 +2589,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -2759,7 +2731,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 36,
       "hooks": [
         {
           "nome": "useAsyncReplayQueue",
@@ -2833,7 +2805,6 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "registrar-dispositivo-login",
         "winloss-webhook-replay",
         "winloss-webhook-replay-batch"
       ],
@@ -2852,7 +2823,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -3051,7 +3021,7 @@
           "rotulo": "Analytics Vendas"
         }
       ],
-      "arquivos_lidos": 79,
+      "arquivos_lidos": 76,
       "hooks": [
         {
           "nome": "useABCAnalysis",
@@ -3158,7 +3128,6 @@
       "edges": [
         "ip-gate",
         "process-race-event",
-        "registrar-dispositivo-login",
         "salesperson-coaching",
         "semantic-index-entity"
       ],
@@ -3182,7 +3151,6 @@
         "deal_outcomes",
         "deal_stage_history",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "objections_library",
         "rate_limit_logs",
@@ -3394,7 +3362,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 30,
+      "arquivos_lidos": 27,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3444,8 +3412,7 @@
       "buckets": [],
       "edges": [
         "generate-loss-coaching",
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -3458,7 +3425,6 @@
         "deal_outcomes",
         "deal_stage_history",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -3487,7 +3453,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 14,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useApprovalRequests",
@@ -3544,8 +3510,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "approval_request_criar",
@@ -3560,7 +3525,6 @@
         "approval_workflows",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -3603,7 +3567,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 87,
+      "arquivos_lidos": 84,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3780,8 +3744,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "bi_vendas_por_status",
@@ -3815,7 +3778,6 @@
         "feed_comments",
         "feed_reactions",
         "ip_whitelist",
-        "known_devices",
         "kudos",
         "league_members",
         "leagues",
@@ -3864,7 +3826,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3893,8 +3855,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -3907,7 +3868,6 @@
         "digital_signatures",
         "document_signers",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -3935,7 +3895,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 29,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3983,7 +3943,6 @@
         "elevenlabs-stt",
         "elevenlabs-voice",
         "ip-gate",
-        "registrar-dispositivo-login",
         "sales-assistant-chat"
       ],
       "rpcs": [
@@ -4002,7 +3961,6 @@
         "deal_chat_history",
         "deal_stage_history",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -4033,7 +3991,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useActivities",
@@ -4112,7 +4070,6 @@
       "edges": [
         "ip-gate",
         "publish-client-to-singu",
-        "registrar-dispositivo-login",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -4131,7 +4088,6 @@
         "blocked_ips",
         "clients",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales_goals",
@@ -4197,7 +4153,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 19,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4235,7 +4191,6 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "registrar-dispositivo-login",
         "webauthn"
       ],
       "rpcs": [
@@ -4248,7 +4203,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -4270,7 +4224,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 19,
       "hooks": [
         {
           "nome": "useApplyAutomationTemplate",
@@ -4316,8 +4270,7 @@
       "buckets": [],
       "edges": [
         "automation-suggestions",
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -4334,7 +4287,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -4367,7 +4319,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4404,8 +4356,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -4416,7 +4367,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -4470,7 +4420,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4511,8 +4461,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "bi_compras_por_fornecedor",
@@ -4530,7 +4479,6 @@
         "deal_outcomes",
         "deal_stage_history",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -4640,7 +4588,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4681,8 +4629,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "bi_compras_por_fornecedor",
@@ -4699,7 +4646,6 @@
         "blocked_ips",
         "clients",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -4727,7 +4673,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 26,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4760,8 +4706,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "fn_commission_rate_for",
@@ -4779,7 +4724,6 @@
         "competitive_ranking",
         "conversation_analyses",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -4876,7 +4820,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -5075,11 +5019,11 @@
       "edges": [
         "auto-enroll-cadence",
         "ip-gate",
-        "process-cadence-tasks",
-        "registrar-dispositivo-login"
+        "process-cadence-tasks"
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "cadencia_reagendar_tentativa",
         "devolver_cadencia_ao_uso",
         "duplicar_cadencia",
         "enroll_quote_in_cadence",
@@ -5109,7 +5053,6 @@
         "error_logs",
         "intent_audit_logs",
         "ip_whitelist",
-        "known_devices",
         "lead_detailed_logs",
         "login_attempts",
         "message_templates",
@@ -5138,7 +5081,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5255,8 +5198,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "enroll_quote_in_cadence",
@@ -5278,7 +5220,6 @@
         "channel_interactions",
         "intent_audit_logs",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "message_templates",
         "prospect_cadences",
@@ -5316,7 +5257,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5345,8 +5286,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "get_current_salesperson_id",
@@ -5358,7 +5298,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -5386,7 +5325,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 66,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5493,7 +5432,6 @@
         "ip-gate",
         "publish-client-to-singu",
         "recompute-stage-baselines",
-        "registrar-dispositivo-login",
         "semantic-index-entity",
         "send-transactional-email"
       ],
@@ -5518,7 +5456,6 @@
         "deal_velocity_alerts",
         "icp_data",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -5545,7 +5482,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 29,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -5586,8 +5523,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "bi_vendas_ganhas_por_cliente",
@@ -5604,7 +5540,6 @@
         "blocked_ips",
         "error_logs",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -5629,7 +5564,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAnalyzeSkillGaps",
@@ -5731,8 +5666,7 @@
         "coaching-intelligence",
         "coaching-session-prep",
         "detect-coaching-opportunities",
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "bi_vendas_por_status",
@@ -5753,7 +5687,6 @@
         "coaching_skill_benchmarks",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales_goals",
@@ -5779,7 +5712,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5804,8 +5737,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -5818,7 +5750,6 @@
         "blocked_ips",
         "commissions",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -5917,7 +5848,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5942,8 +5873,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -5956,7 +5886,6 @@
         "blocked_ips",
         "deal_outcomes",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -6010,7 +5939,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 91,
+      "arquivos_lidos": 89,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6174,7 +6103,6 @@
         "ip-gate",
         "mfa-sms-code",
         "push-subscribe",
-        "registrar-dispositivo-login",
         "send-password-reset",
         "webauthn"
       ],
@@ -6185,9 +6113,11 @@
         "disable_totp",
         "fn_commission_rates_for_salespeople",
         "generate_api_token",
+        "generate_device_fingerprint",
         "get_mfa_status",
         "is_ip_blocked",
         "is_ip_whitelisted",
+        "is_known_device",
         "mfa_sms_status",
         "record_failed_login_attempt",
         "record_successful_login_attempt",
@@ -6285,7 +6215,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 82,
+      "arquivos_lidos": 79,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6494,7 +6424,6 @@
         "extract-committee-from-call",
         "ip-gate",
         "process-call-recording-ingest",
-        "registrar-dispositivo-login",
         "summarize-call-recording"
       ],
       "rpcs": [
@@ -6534,7 +6463,6 @@
         "conversation_insights_summary",
         "deal_committee_coverage",
         "ip_whitelist",
-        "known_devices",
         "lead_detailed_logs",
         "login_attempts",
         "objection_library",
@@ -6647,7 +6575,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 82,
+      "arquivos_lidos": 79,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6856,7 +6784,6 @@
         "extract-committee-from-call",
         "ip-gate",
         "process-call-recording-ingest",
-        "registrar-dispositivo-login",
         "summarize-call-recording"
       ],
       "rpcs": [
@@ -6896,7 +6823,6 @@
         "conversation_insights_summary",
         "deal_committee_coverage",
         "ip_whitelist",
-        "known_devices",
         "lead_detailed_logs",
         "login_attempts",
         "objection_library",
@@ -6926,7 +6852,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAgendarRetencao",
@@ -6978,7 +6904,6 @@
         "customer-success-hub",
         "ip-gate",
         "qbr-generator",
-        "registrar-dispositivo-login",
         "revenue-intelligence"
       ],
       "rpcs": [
@@ -6999,7 +6924,6 @@
         "clients",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "qbr_reports",
         "rate_limit_logs",
@@ -7024,7 +6948,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAccountTiers",
@@ -7124,7 +7048,6 @@
         "ip-gate",
         "onboarding-launcher",
         "qbr-scheduler",
-        "registrar-dispositivo-login",
         "renewal-automation"
       ],
       "rpcs": [
@@ -7144,7 +7067,6 @@
         "expansion_playbooks",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "product_usage_events",
         "rate_limit_logs",
@@ -7162,7 +7084,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 227,
+      "arquivos_lidos": 224,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7529,7 +7451,6 @@
         "ip-gate",
         "nlq-query",
         "notify-ranking-position",
-        "registrar-dispositivo-login",
         "revenue-forecast-ai",
         "rotate-daily-challenges",
         "webauthn"
@@ -7594,7 +7515,6 @@
         "feed_reactions",
         "forecast_accuracy",
         "ip_whitelist",
-        "known_devices",
         "kudos",
         "lead_scores",
         "league_members",
@@ -7664,7 +7584,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 39,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7719,7 +7639,6 @@
       "edges": [
         "ip-gate",
         "next-best-action",
-        "registrar-dispositivo-login",
         "report-builder-execute"
       ],
       "rpcs": [
@@ -7737,7 +7656,6 @@
         "dashboard_layouts",
         "error_logs",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "quota_attainment_predictions",
         "rate_limit_logs",
@@ -7789,7 +7707,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 227,
+      "arquivos_lidos": 224,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -8156,7 +8074,6 @@
         "ip-gate",
         "nlq-query",
         "notify-ranking-position",
-        "registrar-dispositivo-login",
         "revenue-forecast-ai",
         "rotate-daily-challenges",
         "webauthn"
@@ -8221,7 +8138,6 @@
         "feed_reactions",
         "forecast_accuracy",
         "ip_whitelist",
-        "known_devices",
         "kudos",
         "lead_scores",
         "league_members",
@@ -8336,7 +8252,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 191,
+      "arquivos_lidos": 188,
       "hooks": [
         {
           "nome": "useActiveSalespeople",
@@ -8717,7 +8633,6 @@
         "ip-gate",
         "mine-win-loss-patterns",
         "recompute-stage-baselines",
-        "registrar-dispositivo-login",
         "semantic-index-entity",
         "winloss-webhook-replay",
         "winloss-webhook-replay-batch"
@@ -8751,7 +8666,6 @@
         "deal_stakeholders",
         "deal_velocity_alerts",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "mql_qualifications",
         "pipeline_inspections",
@@ -8879,7 +8793,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8928,8 +8842,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "claim_weekly_challenge_reward",
@@ -8945,7 +8858,6 @@
         "blocked_ips",
         "challenge_progress",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -8981,7 +8893,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9015,7 +8927,6 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "registrar-dispositivo-login",
         "rotate-daily-challenges"
       ],
       "rpcs": [
@@ -9034,7 +8945,6 @@
         "daily_challenges",
         "daily_streak_achievements",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -9087,7 +8997,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9116,8 +9026,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -9129,7 +9038,6 @@
         "blocked_ips",
         "email_tracking_events",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -9180,7 +9088,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9214,8 +9122,7 @@
       "buckets": [],
       "edges": [
         "account-engagement-aggregator",
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "get_account_engagement_summary",
@@ -9230,7 +9137,6 @@
         "accounts",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -9247,7 +9153,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAccount",
@@ -9285,8 +9191,7 @@
       "buckets": [],
       "edges": [
         "account-engagement-aggregator",
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "get_account_engagement_summary",
@@ -9301,7 +9206,6 @@
         "accounts",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "product_usage_events",
         "rate_limit_logs",
@@ -9397,7 +9301,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9488,7 +9392,6 @@
       "edges": [
         "dialer-queue-builder",
         "ip-gate",
-        "registrar-dispositivo-login",
         "twilio-click-to-call"
       ],
       "rpcs": [
@@ -9510,7 +9413,6 @@
         "dialer_queue_items",
         "dialer_queues",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -9583,7 +9485,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 18,
+      "arquivos_lidos": 15,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9629,7 +9531,6 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "registrar-dispositivo-login",
         "schedule-optimal-send",
         "send-time-optimizer"
       ],
@@ -9644,7 +9545,6 @@
         "blocked_ips",
         "contact_best_send_window",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -9754,7 +9654,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 14,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9795,8 +9695,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -9808,7 +9707,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -9830,7 +9728,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 29,
+      "arquivos_lidos": 26,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9879,8 +9777,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "bi_benchmark_do_ramo",
@@ -9898,7 +9795,6 @@
         "blocked_ips",
         "clients",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople"
@@ -9930,7 +9826,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 27,
+      "arquivos_lidos": 24,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9971,8 +9867,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -9987,7 +9882,6 @@
         "follow_up_audit_view",
         "follow_up_settings",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -10033,15 +9927,27 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 16,
       "hooks": [
+        {
+          "nome": "useExcluirLeadSourceConfig",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
+        },
         {
           "nome": "useLeadSourceAnalysis",
           "arquivo": "src/hooks/useLeadSourceAnalysis.ts"
         },
         {
+          "nome": "useLeadSourceConfigs",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
+        },
+        {
           "nome": "useLeadSourceTrend",
           "arquivo": "src/hooks/useLeadSourceAnalysis.ts"
+        },
+        {
+          "nome": "useSalvarLeadSourceConfig",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
         }
       ],
       "buckets": [],
@@ -10191,7 +10097,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10216,8 +10122,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -10229,7 +10134,6 @@
         "blocked_ips",
         "collectible_badges",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -10252,7 +10156,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10281,8 +10185,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -10296,7 +10199,6 @@
         "activities",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "notifications",
         "rate_limit_logs",
@@ -10321,7 +10223,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAccounts",
@@ -10350,8 +10252,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "calculate_account_score",
@@ -10366,16 +10267,15 @@
         "account_plans",
         "accounts",
         "blocked_ips",
-        "client_renewals",
         "clients",
-        "cs_tickets",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "product_usage_events",
         "rate_limit_logs",
+        "renewals",
         "sales",
         "salespeople",
+        "support_tickets",
         "teams"
       ],
       "imports_quebrados": []
@@ -10672,7 +10572,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 36,
+      "arquivos_lidos": 33,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10740,7 +10640,6 @@
         "ip-gate",
         "process-race-event",
         "publish-client-to-singu",
-        "registrar-dispositivo-login",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -10760,7 +10659,6 @@
         "client_portfolio",
         "clients",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -10787,7 +10685,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
@@ -10836,8 +10734,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -10848,7 +10745,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "lead_assignments",
         "lead_routing_rules",
         "login_attempts",
@@ -10981,7 +10877,7 @@
           "rotulo": "Metas Atuais"
         }
       ],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 22,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -11010,8 +10906,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "fn_commission_rates_for_salespeople",
@@ -11024,7 +10919,6 @@
         "app_config",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "quota_attainment_predictions",
         "rate_limit_logs",
@@ -11051,7 +10945,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -11130,7 +11024,6 @@
       "edges": [
         "ip-gate",
         "publish-client-to-singu",
-        "registrar-dispositivo-login",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -11150,7 +11043,6 @@
         "blocked_ips",
         "clients",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -11206,7 +11098,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 30,
+      "arquivos_lidos": 28,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11264,8 +11156,7 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "personal-assistant-stream",
-        "registrar-dispositivo-login"
+        "personal-assistant-stream"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -11283,7 +11174,6 @@
         "competitive_ranking",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "personal_assistant_briefings",
         "personal_assistant_nudges",
@@ -11451,7 +11341,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 31,
+      "arquivos_lidos": 28,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11526,7 +11416,6 @@
       "edges": [
         "ai-email-composer",
         "ip-gate",
-        "registrar-dispositivo-login",
         "send-multichannel-message",
         "send-transactional-email"
       ],
@@ -11541,7 +11430,6 @@
         "channel_credentials",
         "channel_interactions",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "message_templates",
         "outbound_messages",
@@ -11570,7 +11458,7 @@
           "rotulo": "Notificações"
         }
       ],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 40,
       "hooks": [
         {
           "nome": "useArchiveNotification",
@@ -11669,7 +11557,6 @@
       "edges": [
         "ip-gate",
         "push-subscribe",
-        "registrar-dispositivo-login",
         "sdr-consecutive-alerts",
         "send-alert-notifications"
       ],
@@ -11687,7 +11574,6 @@
         "blocked_ips",
         "error_logs",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "notification_preferences",
         "notifications",
@@ -11815,7 +11701,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11916,12 +11802,12 @@
       "edges": [
         "ip-gate",
         "notify-quote-conversion",
-        "registrar-dispositivo-login",
         "send-quote-to-client"
       ],
       "rpcs": [
         "arquivar_cadencia",
         "comercial_alcada_definir",
+        "comercial_alcada_encerrar",
         "comercial_alcada_historico",
         "comercial_desconto_avaliar_vendedor",
         "comercial_desconto_decidir",
@@ -11949,7 +11835,6 @@
         "cadences",
         "comercial_alcada_desconto",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "price_protection_rules",
         "pricing_rules",
@@ -11991,7 +11876,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12036,8 +11921,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -12051,7 +11935,6 @@
         "blocked_ips",
         "collectible_badges",
         "ip_whitelist",
-        "known_devices",
         "kudos",
         "league_history",
         "login_attempts",
@@ -12581,8 +12464,16 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 28,
       "hooks": [
+        {
+          "nome": "useCompetitorPrices",
+          "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts"
+        },
+        {
+          "nome": "useCompetitorsRegistry",
+          "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts"
+        },
         {
           "nome": "useCriticalMarkupSales",
           "arquivo": "src/hooks/bi/useCriticalMarkupSales.ts"
@@ -12590,6 +12481,14 @@
         {
           "nome": "usePricingIntelligence",
           "arquivo": "src/hooks/usePricingIntelligence.ts"
+        },
+        {
+          "nome": "useProducts",
+          "arquivo": "src/hooks/useProducts.ts"
+        },
+        {
+          "nome": "useRegistrarPrecoDeConcorrente",
+          "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts"
         }
       ],
       "buckets": [],
@@ -12598,6 +12497,12 @@
       ],
       "rpcs": [],
       "tabelas": [
+        "competitor_mentions",
+        "competitors_pricing",
+        "competitors_registry",
+        "products",
+        "sales",
+        "sales_enablement_assets",
         "sales_with_markup"
       ],
       "imports_quebrados": []
@@ -12627,7 +12532,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 28,
+      "arquivos_lidos": 25,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12680,8 +12585,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -12692,7 +12596,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "product_stock_log",
         "products",
@@ -12728,7 +12631,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 39,
+      "arquivos_lidos": 36,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12814,8 +12717,7 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "next-best-action",
-        "registrar-dispositivo-login"
+        "next-best-action"
       ],
       "rpcs": [
         "calculate_daily_challenge_streak",
@@ -12832,7 +12734,6 @@
         "error_logs",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "page_analytics",
         "race_cars",
@@ -12860,7 +12761,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 14,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12889,8 +12790,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -12901,7 +12801,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "race_cars",
         "race_leaderboard_view",
@@ -12921,7 +12820,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 156,
+      "arquivos_lidos": 153,
       "hooks": [
         {
           "nome": "useAuth",
@@ -13121,7 +13020,6 @@
         "collect-race-powerup",
         "ip-gate",
         "race-commentary",
-        "registrar-dispositivo-login",
         "start-race-season"
       ],
       "rpcs": [
@@ -13135,7 +13033,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "page_analytics",
         "race_badges",
@@ -13169,7 +13066,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -13202,8 +13099,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -13215,7 +13111,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "race_cars",
         "race_unlocks",
@@ -13233,7 +13128,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 156,
+      "arquivos_lidos": 153,
       "hooks": [
         {
           "nome": "useAuth",
@@ -13433,7 +13328,6 @@
         "collect-race-powerup",
         "ip-gate",
         "race-commentary",
-        "registrar-dispositivo-login",
         "start-race-season"
       ],
       "rpcs": [
@@ -13447,7 +13341,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "page_analytics",
         "race_badges",
@@ -13506,7 +13399,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 144,
+      "arquivos_lidos": 141,
       "hooks": [
         {
           "nome": "useAuth",
@@ -13661,7 +13554,6 @@
       "edges": [
         "ip-gate",
         "race-commentary",
-        "registrar-dispositivo-login",
         "start-race-season"
       ],
       "rpcs": [
@@ -13674,7 +13566,6 @@
         "blocked_ips",
         "feature_flags",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "page_analytics",
         "race_badges",
@@ -14171,7 +14062,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14192,8 +14083,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "get_active_salespeople",
@@ -14206,7 +14096,6 @@
         "blocked_ips",
         "daily_metrics",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "notification_preferences",
         "rate_limit_logs",
@@ -14259,7 +14148,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14300,8 +14189,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "compute_cohort_retention",
@@ -14315,7 +14203,6 @@
         "clients",
         "cohort_analyses",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -14369,7 +14256,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 35,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14414,8 +14301,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -14426,7 +14312,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "monthly_sales_summary",
         "page_analytics",
@@ -14527,7 +14412,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 101,
+      "arquivos_lidos": 98,
       "hooks": [
         {
           "nome": "useAcknowledgeQuotaAlert",
@@ -14745,7 +14630,6 @@
         "pipeline-pulse-aggregator",
         "predict-quota-attainment",
         "qbr-generator",
-        "registrar-dispositivo-login",
         "revenue-intelligence",
         "snapshot-forecast"
       ],
@@ -14770,7 +14654,6 @@
         "forecast_confidence_scores",
         "forecast_deal_contributions",
         "ip_whitelist",
-        "known_devices",
         "lead_assignments",
         "lead_routing_rules",
         "login_attempts",
@@ -14806,7 +14689,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14849,7 +14732,6 @@
       "edges": [
         "analyze-pipeline-coverage",
         "ip-gate",
-        "registrar-dispositivo-login",
         "revops-hub"
       ],
       "rpcs": [
@@ -14861,7 +14743,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "pipeline_coverage_recommendations",
         "pipeline_coverage_snapshots",
@@ -14930,7 +14811,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 29,
       "hooks": [
         {
           "nome": "useAllPlaybookProgress",
@@ -15021,7 +14902,6 @@
       "edges": [
         "ip-gate",
         "process-race-event",
-        "registrar-dispositivo-login",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -15039,7 +14919,6 @@
         "blocked_ips",
         "circuit_breaker_events",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "notifications",
         "playbook_items",
@@ -15069,7 +14948,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 89,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15218,7 +15097,6 @@
         "enrich-lead",
         "ip-gate",
         "publish-client-to-singu",
-        "registrar-dispositivo-login",
         "semantic-index-entity",
         "twilio-click-to-call"
       ],
@@ -15253,7 +15131,6 @@
         "dialer_queues",
         "error_logs",
         "ip_whitelist",
-        "known_devices",
         "lead_scores",
         "login_attempts",
         "notification_preferences",
@@ -15288,7 +15165,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 27,
+      "arquivos_lidos": 25,
       "hooks": [
         {
           "nome": "useAuth",
@@ -15358,8 +15235,7 @@
       "buckets": [],
       "edges": [
         "ip-gate",
-        "mfa-sms-code",
-        "registrar-dispositivo-login"
+        "mfa-sms-code"
       ],
       "rpcs": [
         "disable_sms",
@@ -15384,7 +15260,6 @@
         "circuit_breaker_events",
         "geo_blocked_regions",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "rate_limit_settings",
@@ -15414,7 +15289,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
@@ -15542,7 +15417,6 @@
         "ai-email-composer",
         "engagement-score-recompute",
         "ip-gate",
-        "registrar-dispositivo-login",
         "schedule-optimal-send",
         "send-time-optimizer",
         "sequence-ab-promote",
@@ -15566,7 +15440,6 @@
         "engagement_score_leaderboard",
         "inbound_reply_events",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "outbound_messages",
         "rate_limit_logs",
@@ -15659,7 +15532,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -15737,7 +15610,6 @@
         "next-best-action",
         "process-race-event",
         "publish-client-to-singu",
-        "registrar-dispositivo-login",
         "semantic-index-entity"
       ],
       "rpcs": [
@@ -15757,7 +15629,6 @@
         "clients",
         "error_logs",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -16014,7 +15885,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 72,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16151,7 +16022,6 @@
         "ip-gate",
         "process-race-event",
         "publish-client-to-singu",
-        "registrar-dispositivo-login",
         "semantic-index-entity",
         "send-multichannel-message",
         "send-transactional-email"
@@ -16185,7 +16055,6 @@
         "circuit_breaker_events",
         "clients",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "products",
         "prospect_cadences",
@@ -16228,7 +16097,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16319,8 +16188,7 @@
       "edges": [
         "ip-gate",
         "next-best-action",
-        "personal-assistant-stream",
-        "registrar-dispositivo-login"
+        "personal-assistant-stream"
       ],
       "rpcs": [
         "award_bonus_if_eligible",
@@ -16341,7 +16209,6 @@
         "competitive_ranking",
         "error_logs",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "personal_assistant_nudges",
         "rate_limit_logs",
@@ -16373,7 +16240,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 59,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16452,8 +16319,7 @@
       "edges": [
         "admin-invite-user",
         "ip-gate",
-        "notify-ranking-position",
-        "registrar-dispositivo-login"
+        "notify-ranking-position"
       ],
       "rpcs": [
         "bi_vendas_por_status",
@@ -16468,7 +16334,6 @@
         "app_config",
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "league_members",
         "leagues",
         "login_attempts",
@@ -16509,7 +16374,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16534,8 +16399,7 @@
       ],
       "buckets": [],
       "edges": [
-        "ip-gate",
-        "registrar-dispositivo-login"
+        "ip-gate"
       ],
       "rpcs": [
         "is_ip_blocked",
@@ -16548,7 +16412,6 @@
         "feed_comments",
         "feed_reactions",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -16571,7 +16434,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16638,7 +16501,6 @@
       "edges": [
         "dispatch-webhook",
         "ip-gate",
-        "registrar-dispositivo-login",
         "stress-test-contracts"
       ],
       "rpcs": [
@@ -16651,7 +16513,6 @@
       "tabelas": [
         "blocked_ips",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "salespeople",
@@ -16679,7 +16540,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 143,
+      "arquivos_lidos": 140,
       "hooks": [
         {
           "nome": "useActiveSalespeople",
@@ -16941,7 +16802,6 @@
         "export-winloss-pdf",
         "ip-gate",
         "mine-win-loss-patterns",
-        "registrar-dispositivo-login",
         "winloss-webhook-replay",
         "winloss-webhook-replay-batch"
       ],
@@ -16961,7 +16821,6 @@
         "deal_outcomes",
         "deal_stage_history",
         "ip_whitelist",
-        "known_devices",
         "login_attempts",
         "rate_limit_logs",
         "sales",
@@ -18654,11 +18513,18 @@
         "/conversational-intelligence/insights"
       ]
     },
+    "useCompetitorPrices": {
+      "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+      "urls": [
+        "/pricing-intelligence"
+      ]
+    },
     "useCompetitorsRegistry": {
       "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts",
       "urls": [
         "/conversational-intelligence",
-        "/conversational-intelligence/insights"
+        "/conversational-intelligence/insights",
+        "/pricing-intelligence"
       ]
     },
     "useCompleteAgendaEvent": {
@@ -19994,6 +19860,12 @@
         "/admin/calendario-feriados"
       ]
     },
+    "useExcluirLeadSourceConfig": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+      "urls": [
+        "/fonte-leads"
+      ]
+    },
     "useExcluirRegraEscalonamento": {
       "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
       "urls": [
@@ -20701,6 +20573,12 @@
     },
     "useLeadSourceAnalysis": {
       "arquivo": "src/hooks/useLeadSourceAnalysis.ts",
+      "urls": [
+        "/fonte-leads"
+      ]
+    },
+    "useLeadSourceConfigs": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
       "urls": [
         "/fonte-leads"
       ]
@@ -21537,6 +21415,7 @@
       "urls": [
         "/comparador-precos",
         "/evolucao-precos",
+        "/pricing-intelligence",
         "/produtos",
         "/vendas"
       ]
@@ -22146,6 +22025,12 @@
         "/pipeline"
       ]
     },
+    "useRegistrarPrecoDeConcorrente": {
+      "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+      "urls": [
+        "/pricing-intelligence"
+      ]
+    },
     "useRegistrarTeste": {
       "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
       "urls": [
@@ -22749,6 +22634,12 @@
       "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
       "urls": [
         "/admin/coaching-config"
+      ]
+    },
+    "useSalvarLeadSourceConfig": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+      "urls": [
+        "/fonte-leads"
       ]
     },
     "useSalvarRegraEscalonamento": {
