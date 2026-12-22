@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Passo de cadência: arquivamento no lugar do DELETE revogado.
 --
 -- Causa: 20261230120400_cadencias_motor_regras_e_exclusao.sql tirou o DELETE de
