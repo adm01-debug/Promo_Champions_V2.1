@@ -30507,7 +30507,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1080)
+-- 11. POLICIES (1082)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -31796,7 +31796,9 @@ CREATE POLICY "authenticated read status transitions" ON public.status_transitio
 CREATE POLICY "Admin/manager can view stock movements" ON public.stock_movements AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can insert stock movements" ON public.stock_movements AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can view supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
+CREATE POLICY "Admins and managers can delete supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR DELETE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can insert supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));
+CREATE POLICY "Admins and managers can update supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR UPDATE TO public USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can view supplier_orders" ON public.supplier_orders AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can delete supplier_orders" ON public.supplier_orders AS PERMISSIVE FOR DELETE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can insert supplier_orders" ON public.supplier_orders AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));

@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useSuppliers } from '@/hooks/useSuppliers';
 import { SupplierTable } from '@/components/fornecedores/SupplierTable';
+import { SupplierOrdersCard } from '@/components/fornecedores/SupplierOrdersCard';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { isValidCNPJ, isValidPhoneBR } from '@/lib/validators/brDocuments';
 
@@ -305,6 +306,8 @@ export default function Fornecedores() {
               suppliers={suppliers as never[]}
               isLoading={suppliersLoading}
             />
+
+            <SupplierOrdersCard suppliers={suppliers} />
 
             <Card className="glass border-border/40 hover-lift-sm">
               <CardHeader>
