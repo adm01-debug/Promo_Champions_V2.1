@@ -98,9 +98,18 @@ test.describe('UI alternativa: TOTAL_MISMATCH via ação do card', () => {
       'xpath=ancestor::div[.//button[contains(normalize-space(.), "Detalhes")]][1]'
     );
 
-    await card.getByRole('button', { name: /^Aprovar$/i }).click();
+    await card.getByRole('button', { name: /Registrar aprovação/i }).click();
+
+    // RN-24: a aprovação só vale com o e-mail corporativo do cliente. Preenche
+    // o diálogo e registra a prova, em vez de clicar num "Aprovar" que não
+    // existe mais (o antigo era recusado pela guarda do banco).
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel(/E-mail de quem aprovou/i).fill('compras@cliente-corporativo.com.br');
+    await dialog.getByRole('button', { name: /Confirmar: este e-mail é a aprovação/i }).click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
     // Aguarda a transição de status concluir (botão some do card).
-    await expect(card.getByRole('button', { name: /^Aprovar$/i })).toHaveCount(0, {
+    await expect(card.getByRole('button', { name: /Registrar aprovação/i })).toHaveCount(0, {
       timeout: 15_000,
     });
 

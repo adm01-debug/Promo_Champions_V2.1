@@ -105,9 +105,13 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
       if (iErr) throw new Error(`seed items: ${iErr.message}`);
     }
 
-    await aprovarQuoteComProva(client, quote.id, opts.status ?? 'approved');
+    // Uma única transição por orçamento: as duas variantes anexam a prova com
+    // o mesmo file_sha256, e uniq_quote_approval_evidence_sha
+    // (quote_id, file_sha256) recusa a segunda.
     if (opts.targetStatus === 'won') {
       await aprovarComProvaNoStatus(client, quote.id, 'won');
+    } else {
+      await aprovarQuoteComProva(client, quote.id, opts.status ?? 'approved');
     }
     return quote.id;
   }
