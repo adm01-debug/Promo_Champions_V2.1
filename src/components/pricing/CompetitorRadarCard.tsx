@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { fmtCurrency } from './pricing-ui';
+import { CompetitorPriceEntryDialog } from './CompetitorPriceEntryDialog';
 import type { PricingIntelligenceResponse } from '@/hooks/usePricingIntelligence';
 
 interface CompetitorRadarCardProps {
@@ -19,11 +20,19 @@ interface CompetitorRadarCardProps {
  * delta percentual calculado em cima deles. Nenhum desses produtos existe no
  * catálogo — e o dono olha esta tela para decidir preço.
  *
- * A edge function `pricing-intelligence` (index.ts:301-321) monta a lista a
- * partir de `competitor_prices` cruzado com `products` e
- * `competitors_registry`, e devolve lista vazia quando não há registro. Vazio
- * aqui significa "ninguém cadastrou preço de concorrente", e é isso que a tela
- * passa a dizer.
+ * A edge function `pricing-intelligence` (index.ts:291) monta a lista a partir
+ * de `competitors_pricing` cruzado com `products` e `competitors_registry`, e
+ * devolve lista vazia quando não há registro. Vazio aqui significa "ninguém
+ * cadastrou preço de concorrente", e é isso que a tela passa a dizer.
+ *
+ * O nome da tabela estava errado aqui e no texto do vazio (`competitor_prices`,
+ * que não existe no banco); o certo é `competitors_pricing`.
+ *
+ * Até 18/12/2026 não existia NENHUM caminho para registrar esse preço — a
+ * tabela tinha leitor e nenhum escritor, e a própria RLS só tinha policy de
+ * SELECT. O botão "Registrar preço" (CompetitorPriceEntryDialog) é esse
+ * produtor; sem ele o card ficaria em "Sem ameaça" para sempre e `price_alerts`
+ * nunca receberia `competitor_threat` (trigger `on_competitor_price_update`).
  */
 export function CompetitorRadarCard({ threats }: CompetitorRadarCardProps) {
   const items = threats ?? [];
@@ -65,15 +74,18 @@ export function CompetitorRadarCard({ threats }: CompetitorRadarCardProps) {
               </p>
             </div>
           </div>
-          {temAmeaca ? (
-            <Badge className="bg-destructive text-white border-none text-[10px] font-black uppercase">
-              Crítico
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="text-[10px] uppercase">
-              Sem ameaça
-            </Badge>
-          )}
+          <div className="flex items-center gap-2">
+            {temAmeaca ? (
+              <Badge className="bg-destructive text-white border-none text-[10px] font-black uppercase">
+                Crítico
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="text-[10px] uppercase">
+                Sem ameaça
+              </Badge>
+            )}
+            <CompetitorPriceEntryDialog />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
@@ -85,8 +97,9 @@ export function CompetitorRadarCard({ threats }: CompetitorRadarCardProps) {
             <p className="text-xs text-muted-foreground">
               Ou nenhum concorrente foi cadastrado ainda. O radar compara o preço dos seus
               produtos com os preços registrados em{' '}
-              <code className="text-[10px]">competitor_prices</code>; sem registro, não há
-              comparação a mostrar.
+              <code className="text-[10px]">competitors_pricing</code>; sem registro, não
+              há comparação a mostrar. Use <strong>Registrar preço</strong>, acima, para
+              cadastrar o primeiro.
             </p>
           </div>
         ) : (

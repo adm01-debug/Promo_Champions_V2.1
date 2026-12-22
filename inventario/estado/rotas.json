@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1062,
+    "hooks_distintos": 1067,
     "problemas": 0
   },
   "urls": [
@@ -5023,6 +5023,7 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "cadencia_reagendar_tentativa",
         "devolver_cadencia_ao_uso",
         "duplicar_cadencia",
         "enroll_quote_in_cadence",
@@ -9926,15 +9927,27 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 16,
       "hooks": [
+        {
+          "nome": "useExcluirLeadSourceConfig",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
+        },
         {
           "nome": "useLeadSourceAnalysis",
           "arquivo": "src/hooks/useLeadSourceAnalysis.ts"
         },
         {
+          "nome": "useLeadSourceConfigs",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
+        },
+        {
           "nome": "useLeadSourceTrend",
           "arquivo": "src/hooks/useLeadSourceAnalysis.ts"
+        },
+        {
+          "nome": "useSalvarLeadSourceConfig",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
         }
       ],
       "buckets": [],
@@ -10210,7 +10223,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAccounts",
@@ -10254,15 +10267,15 @@
         "account_plans",
         "accounts",
         "blocked_ips",
-        "client_renewals",
         "clients",
-        "cs_tickets",
         "ip_whitelist",
         "login_attempts",
         "product_usage_events",
         "rate_limit_logs",
+        "renewals",
         "sales",
         "salespeople",
+        "support_tickets",
         "teams"
       ],
       "imports_quebrados": []
@@ -11794,6 +11807,7 @@
       "rpcs": [
         "arquivar_cadencia",
         "comercial_alcada_definir",
+        "comercial_alcada_encerrar",
         "comercial_alcada_historico",
         "comercial_desconto_avaliar_vendedor",
         "comercial_desconto_decidir",
@@ -12450,8 +12464,16 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 28,
       "hooks": [
+        {
+          "nome": "useCompetitorPrices",
+          "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts"
+        },
+        {
+          "nome": "useCompetitorsRegistry",
+          "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts"
+        },
         {
           "nome": "useCriticalMarkupSales",
           "arquivo": "src/hooks/bi/useCriticalMarkupSales.ts"
@@ -12459,6 +12481,14 @@
         {
           "nome": "usePricingIntelligence",
           "arquivo": "src/hooks/usePricingIntelligence.ts"
+        },
+        {
+          "nome": "useProducts",
+          "arquivo": "src/hooks/useProducts.ts"
+        },
+        {
+          "nome": "useRegistrarPrecoDeConcorrente",
+          "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts"
         }
       ],
       "buckets": [],
@@ -12467,6 +12497,12 @@
       ],
       "rpcs": [],
       "tabelas": [
+        "competitor_mentions",
+        "competitors_pricing",
+        "competitors_registry",
+        "products",
+        "sales",
+        "sales_enablement_assets",
         "sales_with_markup"
       ],
       "imports_quebrados": []
@@ -18477,11 +18513,18 @@
         "/conversational-intelligence/insights"
       ]
     },
+    "useCompetitorPrices": {
+      "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+      "urls": [
+        "/pricing-intelligence"
+      ]
+    },
     "useCompetitorsRegistry": {
       "arquivo": "src/hooks/conversational/useCompetitorsRegistry.ts",
       "urls": [
         "/conversational-intelligence",
-        "/conversational-intelligence/insights"
+        "/conversational-intelligence/insights",
+        "/pricing-intelligence"
       ]
     },
     "useCompleteAgendaEvent": {
@@ -19817,6 +19860,12 @@
         "/admin/calendario-feriados"
       ]
     },
+    "useExcluirLeadSourceConfig": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+      "urls": [
+        "/fonte-leads"
+      ]
+    },
     "useExcluirRegraEscalonamento": {
       "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
       "urls": [
@@ -20524,6 +20573,12 @@
     },
     "useLeadSourceAnalysis": {
       "arquivo": "src/hooks/useLeadSourceAnalysis.ts",
+      "urls": [
+        "/fonte-leads"
+      ]
+    },
+    "useLeadSourceConfigs": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
       "urls": [
         "/fonte-leads"
       ]
@@ -21360,6 +21415,7 @@
       "urls": [
         "/comparador-precos",
         "/evolucao-precos",
+        "/pricing-intelligence",
         "/produtos",
         "/vendas"
       ]
@@ -21969,6 +22025,12 @@
         "/pipeline"
       ]
     },
+    "useRegistrarPrecoDeConcorrente": {
+      "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+      "urls": [
+        "/pricing-intelligence"
+      ]
+    },
     "useRegistrarTeste": {
       "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
       "urls": [
@@ -22572,6 +22634,12 @@
       "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
       "urls": [
         "/admin/coaching-config"
+      ]
+    },
+    "useSalvarLeadSourceConfig": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+      "urls": [
+        "/fonte-leads"
       ]
     },
     "useSalvarRegraEscalonamento": {
