@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1062,
+    "hooks_distintos": 1065,
     "problemas": 0
   },
   "urls": [
@@ -9926,15 +9926,27 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 16,
       "hooks": [
+        {
+          "nome": "useExcluirLeadSourceConfig",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
+        },
         {
           "nome": "useLeadSourceAnalysis",
           "arquivo": "src/hooks/useLeadSourceAnalysis.ts"
         },
         {
+          "nome": "useLeadSourceConfigs",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
+        },
+        {
           "nome": "useLeadSourceTrend",
           "arquivo": "src/hooks/useLeadSourceAnalysis.ts"
+        },
+        {
+          "nome": "useSalvarLeadSourceConfig",
+          "arquivo": "src/hooks/useLeadSourceConfigs.ts"
         }
       ],
       "buckets": [],
@@ -19817,6 +19829,12 @@
         "/admin/calendario-feriados"
       ]
     },
+    "useExcluirLeadSourceConfig": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+      "urls": [
+        "/fonte-leads"
+      ]
+    },
     "useExcluirRegraEscalonamento": {
       "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
       "urls": [
@@ -20524,6 +20542,12 @@
     },
     "useLeadSourceAnalysis": {
       "arquivo": "src/hooks/useLeadSourceAnalysis.ts",
+      "urls": [
+        "/fonte-leads"
+      ]
+    },
+    "useLeadSourceConfigs": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
       "urls": [
         "/fonte-leads"
       ]
@@ -22572,6 +22596,12 @@
       "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
       "urls": [
         "/admin/coaching-config"
+      ]
+    },
+    "useSalvarLeadSourceConfig": {
+      "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+      "urls": [
+        "/fonte-leads"
       ]
     },
     "useSalvarRegraEscalonamento": {
