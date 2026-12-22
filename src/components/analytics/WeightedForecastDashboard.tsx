@@ -43,24 +43,44 @@ export function WeightedForecastDashboard() {
   const [impactFactors, setImpactFactors] = useState<
     Array<{ factor_name: string; impact_score: number; description: string }>
   >([]);
+  /**
+   * O card dos fatores de impacto sumia em silêncio: o render era
+   * `impactFactors.length > 0 && (...)`, então tabela vazia, consulta ainda em
+   * curso e erro de leitura davam exatamente o mesmo resultado na tela — nada.
+   * Hoje `public.performance_impact_factors` não tem produtor nenhum (nenhuma
+   * edge function, job ou gatilho grava nela), então o estado normal é vazio, e
+   * o dono precisa ver isso em vez de um bloco que nunca aparece.
+   */
+  const [impactStatus, setImpactStatus] = useState<'carregando' | 'pronto' | 'erro'>(
+    'carregando'
+  );
 
   useEffect(() => {
+    let ativo = true;
     const fetchImpact = async () => {
-      const { data: factors } = await supabase
+      const { data: factors, error } = await supabase
         .from('performance_impact_factors')
         .select('*')
         .order('impact_score', { ascending: false })
         .limit(3);
-      if (factors)
-        setImpactFactors(
-          factors.map(f => ({
-            factor_name: f.factor_name ?? '',
-            impact_score: f.impact_score ?? 0,
-            description: f.description ?? '',
-          }))
-        );
+      if (!ativo) return;
+      if (error) {
+        setImpactStatus('erro');
+        return;
+      }
+      setImpactFactors(
+        (factors ?? []).map(f => ({
+          factor_name: f.factor_name ?? '',
+          impact_score: f.impact_score ?? 0,
+          description: f.description ?? '',
+        }))
+      );
+      setImpactStatus('pronto');
     };
     fetchImpact();
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   const funnelData = useMemo(() => {
@@ -295,15 +315,36 @@ export function WeightedForecastDashboard() {
         </Card>
       </div>
 
-      {impactFactors.length > 0 && (
-        <Card className="border-primary/20 bg-primary/5">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-section-title text-sm flex items-center gap-2">
-              <Brain className="h-4 w-4 text-primary" />
-              IA Insight: Fatores de Impacto na Performance
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+      <Card className="border-primary/20 bg-primary/5">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-section-title text-sm flex items-center gap-2">
+            <Brain className="h-4 w-4 text-primary" />
+            IA Insight: Fatores de Impacto na Performance
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {impactStatus === 'carregando' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          )}
+
+          {impactStatus === 'erro' && (
+            <p className="text-xs text-muted-foreground">
+              Não foi possível carregar os fatores de impacto. Recarregue a página para
+              tentar de novo.
+            </p>
+          )}
+
+          {impactStatus === 'pronto' && impactFactors.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              Nenhum fator de impacto calculado ainda.
+            </p>
+          )}
+
+          {impactStatus === 'pronto' && impactFactors.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {impactFactors.map((f, i) => (
                 <div
@@ -329,9 +370,9 @@ export function WeightedForecastDashboard() {
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
+        </CardContent>
+      </Card>
 
       <ForecastTopDeals deals={topDeals} />
     </div>
