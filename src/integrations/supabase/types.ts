@@ -28267,6 +28267,7 @@ export type Database = {
       }
       update_own_sale: {
         Args: {
+          p_amount?: number
           p_category?: string
           p_client_name?: string
           p_product_name?: string
