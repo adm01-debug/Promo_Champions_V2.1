@@ -4583,6 +4583,7 @@ export type Database = {
           phone: string | null
           phone_verified: boolean | null
           ramo_atividade: string | null
+          singu_empresa_id: string | null
           total_value: number
           updated_at: string
           user_id: string | null
@@ -4610,6 +4611,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
           user_id?: string | null
@@ -4636,6 +4638,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
           user_id?: string | null
@@ -12757,6 +12760,8 @@ export type Database = {
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
           status: string
           subtotal: number
           total: number
@@ -12784,6 +12789,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           status?: string
           subtotal?: number
           total?: number
@@ -12810,6 +12817,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           status?: string
           subtotal?: number
           total?: number
@@ -15697,6 +15706,8 @@ export type Database = {
           sale_id: string | null
           seller_name: string | null
           sent_at: string | null
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
           source: string | null
           status: string
           subscription_type: string | null
@@ -15748,6 +15759,8 @@ export type Database = {
           sale_id?: string | null
           seller_name?: string | null
           sent_at?: string | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           source?: string | null
           status?: string
           subscription_type?: string | null
@@ -15798,6 +15811,8 @@ export type Database = {
           sale_id?: string | null
           seller_name?: string | null
           sent_at?: string | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           source?: string | null
           status?: string
           subscription_type?: string | null
@@ -25912,6 +25927,49 @@ export type Database = {
           _tool_output: Json
         }
         Returns: undefined
+      }
+      approval_request_criar: {
+        Args: {
+          p_deal_id?: string
+          p_deal_name?: string
+          p_discount_percentage?: number
+          p_justification?: string
+          p_original_value?: number
+          p_requested_value: number
+          p_workflow_id: string
+        }
+        Returns: {
+          abaixo_de_2x_custo: boolean | null
+          alcada_origem: string | null
+          alcada_percentual: number | null
+          created_at: string
+          current_level: number
+          custo_total: number | null
+          deal_id: string | null
+          deal_name: string | null
+          discount_percentage: number | null
+          expires_at: string | null
+          id: string
+          justification: string | null
+          margem_percentual: number | null
+          margem_valor: number | null
+          original_value: number | null
+          percentual_concedido: number | null
+          percentual_pedido: number | null
+          quote_id: string | null
+          requested_value: number
+          requester_id: string
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          workflow_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "approval_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       approve_agent_run: { Args: { _run_id: string }; Returns: undefined }
       archive_old_activities: { Args: { p_days_old?: number }; Returns: number }

@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1058,
+    "hooks_distintos": 1062,
     "problemas": 0
   },
   "urls": [
@@ -15849,7 +15849,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 70,
+      "arquivos_lidos": 72,
       "hooks": [
         {
           "nome": "useAudio",
