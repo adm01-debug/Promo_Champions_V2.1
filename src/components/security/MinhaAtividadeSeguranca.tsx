@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Activity, KeyRound, MonitorCheck, MonitorX } from 'lucide-react';
@@ -78,30 +77,23 @@ const METODOS_MFA: Record<string, string> = {
 
 function CartaoDispositivo({ userId }: { userId: string | undefined }) {
   const dispositivos = useQuery({
-    queryKey: ['minha-atividade', 'dispositivos-ips', userId],
+    queryKey: ['minha-atividade', 'dispositivos', userId],
     enabled: Boolean(userId),
     queryFn: () => knownDeviceService.listForUser(userId as string),
   });
-  const ips = useMemo(
-    () =>
-      (dispositivos.data ?? [])
-        .map(d => d.ip_address)
-        .filter((ip): ip is string => Boolean(ip)),
-    [dispositivos.data]
-  );
-  const status = useEsteDispositivo(userId, ips);
+  const status = useEsteDispositivo(dispositivos.data);
 
-  if (dispositivos.isLoading || status.isLoading) {
+  if (dispositivos.isLoading) {
     return <Skeleton className="h-14 w-full" aria-label="Verificando dispositivo" />;
   }
-  if (dispositivos.error || status.error) {
+  if (dispositivos.error) {
     return (
       <p role="alert" className="text-sm text-destructive">
         Não foi possível verificar se este dispositivo é conhecido.
       </p>
     );
   }
-  const conhecido = status.data?.reconhecido === true;
+  const conhecido = status.reconhecido;
   const Icone = conhecido ? MonitorCheck : MonitorX;
   return (
     <div className="flex items-start gap-3 rounded-lg border p-3">
