@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7321c2453c560c9c6b7497c5ebcffbfd92665b23",
+  "sha": "30d848ec25221966a580f6cef62525cdbc87dbb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 09:30 UTC",
-  "files_total": 4915,
-  "code_files": 4471,
-  "code_lines": 632605
+  "generated_at": "2026-12-22 11:50 UTC",
+  "files_total": 4934,
+  "code_files": 4489,
+  "code_lines": 635565
  },
  "version": "1.3.2",
- "facts_hash": "3e09f722a5c649fc",
+ "facts_hash": "12afcac49ccf0c79",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -323,6 +323,14 @@
     ]
    },
    {
+    "file": ".github/workflows/graphify-diario.yml",
+    "name": "Grafo do Graphify (diario)",
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
     "file": ".github/workflows/graphify.yml",
     "name": "Graphify Foundation",
     "triggers": [
@@ -461,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1774,
-   ".ts": 1599,
-   ".sql": 996,
+   ".tsx": 1780,
+   ".ts": 1601,
+   ".sql": 1006,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -2500,6 +2508,27 @@
      {
       "name": "horas_uteis",
       "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "arquivado_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "arquivado_por",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "arquivado_motivo",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -44140,6 +44169,26 @@
     "src": "supabase/migrations/20270247000000_preco_de_concorrente_ganha_quem_escreve.sql"
    },
    {
+    "name": "winloss_reports_owner_read",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'winloss-reports' AND ( (auth.uid())::text = (storage.foldername(name))[1] OR is_admin_or_manager(auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql"
+   },
+   {
+    "name": "winloss_reports_owner_write",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'winloss-reports' AND (auth.uid())::text = (storage.foldername(name))[1]",
+    "src": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql"
+   },
+   {
     "name": "cron_job_policy",
     "table": "cron.job",
     "cmd": "ALL",
@@ -47400,12 +47449,32 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "Admins and managers can delete supplier_order_items",
+    "table": "supplier_order_items",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "Admins and managers can insert supplier_order_items",
     "table": "supplier_order_items",
     "cmd": "INSERT",
     "roles": "public",
     "mode": "permissive",
     "using": "",
+    "check": "is_admin_or_manager(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "Admins and managers can update supplier_order_items",
+    "table": "supplier_order_items",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
     "check": "is_admin_or_manager(auth.uid())",
     "src": "supabase/schema.sql"
    },
@@ -48233,6 +48302,15 @@
     "when": "BEFORE INSERT OR UPDATE",
     "table": "saved_filters",
     "function": "ensure_single_default_filter",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "guard_follow_up_audit_log_update",
+    "when": "BEFORE UPDATE",
+    "table": "follow_up_audit_logs",
+    "function": "guard_follow_up_audit_log_update",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -49223,6 +49301,15 @@
     "when": "BEFORE DELETE OR UPDATE",
     "table": "comercial_politica_avaliacao",
     "function": "bloquear_mudanca_avaliacao_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_excecao_carimba_decisor",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "comercial_excecao",
+    "function": "carimbar_decisor_excecao",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -51868,22 +51955,6 @@
      "user_mfa_settings"
     ]
    },
-   "update_own_sale": {
-    "args": "p_sale_id uuid, p_client_name text DEFAULT NULL::text, p_product_name text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_source text DEFAULT NULL::text",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_salesperson_id uuid; BEGIN v_salesperson_id := get_current_salesperson_id(); IF v_salesperson_id IS NULL THEN RAISE EXCEPTION 'Not authenticated as a salesperson'; END IF; UPDATE public.sales SET client_name = COALESCE(p_client_name, client_name), product_name = COALESCE(p_product_name, product_name), category = COALESCE(p_category, category), source = COALESCE(p_source, source), updated_at = now() WHERE id = p_sale_id AND salesperson_id = v_salesperson_id; IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found or not owned by you'; END IF; RETURN true; END;",
-    "raises": [
-     "Not authenticated as a salesperson",
-     "Sale not found or not owned by you"
-    ],
-    "tables": [
-     "sales"
-    ]
-   },
    "add_salesperson_xp": {
     "args": "p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text",
     "returns": "boolean",
@@ -52336,22 +52407,6 @@
     "raises": [],
     "tables": [
      "qbr_schedule"
-    ]
-   },
-   "get_embedded_report_by_token": {
-    "args": "_token uuid",
-    "returns": "TABLE(report_id uuid, report_name text, report_entity text, report_config jsonb, is_valid boolean, reason text)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _t RECORD; _r RECORD; BEGIN SELECT * INTO _t FROM public.embedded_report_tokens WHERE public_token = _token AND is_active = true; IF NOT FOUND THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token inválido'; RETURN; END IF; IF _t.expires_at IS NOT NULL AND _t.expires_at < now() THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token expirado'; RETURN; END IF; SELECT * INTO _r FROM public.custom_reports WHERE id = _t.report_id; IF NOT FOUND THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Relatório removido'; RETURN; END IF; UPDATE public.embedded_report_tokens SET view_count = view_coun …",
-    "raises": [],
-    "tables": [
-     "_r",
-     "_t",
-     "custom_reports",
-     "embedded_report_tokens"
     ]
    },
    "compute_cohort_retention": {
@@ -53642,7 +53697,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE step_record RECORD; BEGIN IF NEW.quote_id IS NOT NULL THEN RETURN NEW; END IF; FOR step_record IN SELECT id, day_number, title, description, template_content, task_type FROM public.cadence_steps WHERE cadence_id = NEW.cadence_id LOOP INSERT INTO public.cadence_tasks ( prospect_cadence_id, cadence_step_id, scheduled_date, status, priority, task_type ) VALUES ( NEW.id, step_record.id, CURRENT_DATE + (step_record.day_number || ' days')::interval, 'pending', 'medium', step_record.task_type ); END LOOP; RETURN NEW; END;",
+    "body": "DECLARE step_record RECORD; BEGIN IF NEW.quote_id IS NOT NULL THEN RETURN NEW; END IF; FOR step_record IN SELECT id, day_number, title, description, template_content, task_type FROM public.cadence_steps WHERE cadence_id = NEW.cadence_id AND arquivado_em IS NULL LOOP INSERT INTO public.cadence_tasks ( prospect_cadence_id, cadence_step_id, scheduled_date, status, priority, task_type ) VALUES ( NEW.id, step_record.id, CURRENT_DATE + (step_record.day_number || ' days')::interval, 'pending', 'medium', step_record.task_type ); END LOOP; RETURN NEW; END;",
     "raises": [],
     "tables": [
      "cadence_steps",
@@ -55646,7 +55701,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email = '' OR v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_emai …",
+    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_em …",
     "raises": [
      "not_authenticated",
      "email_invalid",
@@ -59290,6 +59345,102 @@
     "raises": [],
     "tables": [
      "deal_outcomes"
+    ]
+   },
+   "carimbar_decisor_excecao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF TG_OP = 'INSERT' THEN IF NEW.decisao IS NOT NULL THEN IF NEW.decidido_por IS NULL THEN NEW.decidido_por := auth.uid(); END IF; IF NEW.decidido_em IS NULL THEN NEW.decidido_em := now(); END IF; END IF; RETURN NEW; END IF; IF NEW.decisao IS DISTINCT FROM OLD.decisao AND NEW.decisao IS NOT NULL THEN IF NEW.decidido_por IS NOT DISTINCT FROM OLD.decidido_por THEN NEW.decidido_por := COALESCE(auth.uid(), NEW.decidido_por); END IF; IF NEW.decidido_em IS NOT DISTINCT FROM OLD.decidido_em THEN NEW.decidido_em := now(); END IF; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "arquivar_passo_cadencia": {
+    "args": "_step_id uuid, _motivo text DEFAULT NULL::text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_linha public.cadence_steps%ROWTYPE; BEGIN IF auth.uid() IS NOT NULL AND NOT public.pode_gerir_cadencias(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao_para_arquivar_passo_cadencia'; END IF; SELECT * INTO v_linha FROM public.cadence_steps WHERE id = _step_id; IF NOT FOUND THEN RAISE EXCEPTION 'passo_de_cadencia_inexistente'; END IF; IF v_linha.arquivado_em IS NOT NULL THEN RETURN jsonb_build_object( 'step_id', v_linha.id, 'cadence_id', v_linha.cadence_id, 'arquivado_em', v_linha.arquivado_em, 'ja_arquivado', true ); END IF; UPDATE public.cadence_steps SET arquivado_em = now(), arquivado_por = auth.uid(), arquivado_motivo = NULLIF(btrim(COALESCE(_motivo, '')), '') WHERE id = _step_i …",
+    "raises": [
+     "sem_permissao_para_arquivar_passo_cadencia",
+     "passo_de_cadencia_inexistente"
+    ],
+    "tables": [
+     "cadence_steps",
+     "v_linha"
+    ]
+   },
+   "guard_follow_up_audit_log_update": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF current_user NOT IN ('authenticated', 'anon') THEN RETURN NEW; END IF; IF NEW.id IS DISTINCT FROM OLD.id OR NEW.sale_id IS DISTINCT FROM OLD.sale_id OR NEW.user_id IS DISTINCT FROM OLD.user_id OR NEW.action_type IS DISTINCT FROM OLD.action_type OR NEW.details IS DISTINCT FROM OLD.details OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN RAISE EXCEPTION 'Log de auditoria de follow-up: só status e retry_count podem ser alterados' USING ERRCODE = '42501'; END IF; RETURN NEW; END;",
+    "raises": [
+     "Log de auditoria de follow-up: só status e retry_count podem ser alterados"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "origem_de_embed_permitida": {
+    "args": "_permitidos text[], _origem text, _em_iframe boolean",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "WITH ctx AS ( SELECT substring(lower(COALESCE(_origem, '')) FROM '^[a-z][a-z0-9+.-]*://([^/?#:]+)') AS host ) SELECT CASE WHEN _permitidos IS NULL OR array_length(_permitidos, 1) IS NULL THEN true WHEN NOT COALESCE(_em_iframe, false) THEN true ELSE EXISTS ( SELECT 1 FROM ctx, unnest(_permitidos) AS d(dominio) WHERE ctx.host IS NOT NULL AND ctx.host <> '' AND NULLIF(lower(d.dominio), '') IS NOT NULL AND ( ctx.host = lower(d.dominio) OR right(ctx.host, length(d.dominio) + 1) = '.' || lower(d.dominio) ) ) END",
+    "raises": [],
+    "tables": [
+     "ctx"
+    ]
+   },
+   "get_embedded_report_by_token": {
+    "args": "_token uuid, _origem text DEFAULT NULL::text, _em_iframe boolean DEFAULT false",
+    "returns": "TABLE(report_id uuid, report_name text, report_entity text, report_config jsonb, is_valid boolean, reason text)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _t RECORD; _r RECORD; BEGIN SELECT * INTO _t FROM public.embedded_report_tokens WHERE public_token = _token AND is_active = true; IF NOT FOUND THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token inválido'; RETURN; END IF; IF _t.expires_at IS NOT NULL AND _t.expires_at < now() THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token expirado'; RETURN; END IF; IF NOT public.origem_de_embed_permitida(_t.allowed_domains, _origem, _em_iframe) THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Domínio de origem não autorizado'; RETURN; END IF; SELECT * INTO _r FROM public.custom_reports WHERE …",
+    "raises": [],
+    "tables": [
+     "_r",
+     "_t",
+     "custom_reports",
+     "embedded_report_tokens"
+    ]
+   },
+   "update_own_sale": {
+    "args": "p_sale_id uuid, p_client_name text DEFAULT NULL::text, p_product_name text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_source text DEFAULT NULL::text, p_amount numeric DEFAULT NULL::nume …",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_salesperson_id uuid; v_amount_atual numeric; v_alcada record; v_queda_pct numeric; BEGIN v_salesperson_id := get_current_salesperson_id(); IF v_salesperson_id IS NULL THEN RAISE EXCEPTION 'Not authenticated as a salesperson'; END IF; IF p_amount IS NOT NULL THEN IF p_amount <= 0 THEN RAISE EXCEPTION 'valor_invalido: o valor do negocio tem de ser maior que zero' USING ERRCODE = '22023'; END IF; SELECT amount INTO v_amount_atual FROM public.sales WHERE id = p_sale_id AND salesperson_id = v_salesperson_id; IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found or not owned by you'; END IF; IF NOT is_admin_or_manager() AND v_amount_atual > 0 AND p_amount < v_amount_atual THEN SELECT * INTO …",
+    "raises": [
+     "Not authenticated as a salesperson",
+     "valor_invalido: o valor do negocio tem de ser maior que zero",
+     "Sale not found or not owned by you",
+     "valor_abaixo_da_alcada: queda de % por cento supera a alcada de % por cento (%)",
+     "Sale not found or not owned by you"
+    ],
+    "tables": [
+     "comercial_alcada_vigente",
+     "sales",
+     "v_alcada",
+     "v_amount_atual"
     ]
    },
    "bi_vendas_ganhas_por_cliente": {
@@ -66958,6 +67109,14 @@
     "src": "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql"
    },
    {
+    "name": "idx_cadence_steps_cadence_vigentes",
+    "table": "cadence_steps",
+    "columns": "cadence_id, step_order",
+    "unique": false,
+    "where": "WHERE arquivado_em IS NULL",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
     "name": "approval_requests_quote_idx",
     "table": "approval_requests",
     "columns": "quote_id, status",
@@ -67819,6 +67978,14 @@
     "columns": "cadence_id, step_order",
     "unique": false,
     "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_cadence_steps_cadence_vigentes",
+    "table": "cadence_steps",
+    "columns": "cadence_id, step_order",
+    "unique": false,
+    "where": "WHERE (arquivado_em IS NULL)",
     "src": "supabase/schema.sql"
    },
    {
@@ -75911,6 +76078,15 @@
    "supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql",
    "supabase/migrations/20270249000000_cron_eventos_despachante.sql",
    "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+   "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql",
+   "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+   "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql",
+   "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql",
+   "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql",
+   "supabase/migrations/20270256000000_supplier_order_items_update_delete.sql",
+   "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
+   "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
+   "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
@@ -75942,6 +76118,7 @@
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/ligacao_hello_historico_assertions.sql",
+   "supabase/tests/origem_de_embed_permitida_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
@@ -88484,6 +88661,182 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "carimbar_decisor_excecao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "update",
+    "object": "follow_up_audit_logs",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.guard_follow_up_audit_log_update",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "internal_edge_job_timeout_ms",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -91491,7 +91844,7 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
+    "privs": "select, insert, delete, maintain",
     "object": "follow_up_audit_logs",
     "objkind": "table",
     "roles": "authenticated",
@@ -97116,6 +97469,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "assign_cadence_variant",
     "objkind": "function",
     "roles": "authenticated",
@@ -101468,6 +101837,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "override_quote_approval_free_email",
     "objkind": "function",
     "roles": "authenticated",
@@ -103569,6 +103954,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "guard_follow_up_audit_log_update",
+    "msg": "Log de auditoria de follow-up: só status e retry_count podem ser alterados",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "add_league_weekly_xp",
     "msg": "Not authorized",
     "src": "supabase/schema.sql"
@@ -103696,6 +104086,16 @@
    {
     "function": "arquivar_cadencia",
     "msg": "cadencia_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "arquivar_passo_cadencia",
+    "msg": "sem_permissao_para_arquivar_passo_cadencia",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "arquivar_passo_cadencia",
+    "msg": "passo_de_cadencia_inexistente",
     "src": "supabase/schema.sql"
    },
    {
@@ -105085,6 +105485,21 @@
    },
    {
     "function": "update_own_sale",
+    "msg": "valor_invalido: o valor do negocio tem de ser maior que zero",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "update_own_sale",
+    "msg": "Sale not found or not owned by you",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "update_own_sale",
+    "msg": "valor_abaixo_da_alcada: queda de % por cento supera a alcada de % por cento (%)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "update_own_sale",
     "msg": "Sale not found or not owned by you",
     "src": "supabase/schema.sql"
    },
@@ -105305,6 +105720,9 @@
    "column:cadence_tasks.tentativa": "Número da tentativa deste passo: 1 é o toque original, 2+ são retentativas criadas por cadencia_reagendar_tentativa.",
    "column:lead_source_configs.updated_at": "Data e hora da última alteração do orçamento da origem (trigger).",
    "table:competitors_pricing": "Historico de preco de concorrente por produto. Escrita so por admin/gestor (policy \"Admin/manager can insert competitors_pricing\"), e so INSERT: correcao vira registro novo, para nao apagar a serie que o Radar de Concorrencia compara. Cadastro pela UI em src/components/pricing/CompetitorPriceEntryDialog.tsx; leitura por supabase/functions/pricing-intelligence.",
+   "column:cadence_steps.arquivado_em": "Quando o passo saiu de uso. NULL = passo vigente. Preenchido só por public.arquivar_passo_cadencia: o DELETE está revogado desde 20261230120400.",
+   "column:cadence_steps.arquivado_por": "auth.uid() de quem arquivou o passo.",
+   "column:cadence_steps.arquivado_motivo": "Motivo opcional informado no arquivamento do passo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -110856,13 +111274,17 @@
     "file": "src/pages/Fornecedores.tsx",
     "component": "Fornecedores",
     "tables_transitive": [
+     "products",
+     "supplier_order_items",
+     "supplier_orders",
      "supplier_products",
      "supplier_risk_assessments",
-     "suppliers"
+     "suppliers",
+     "teams"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 29
    },
    {
     "path": "",
@@ -112659,6 +113081,7 @@
     ],
     "rpc_transitive": [
      "arquivar_cadencia",
+     "arquivar_passo_cadencia",
      "cadencia_reagendar_tentativa",
      "devolver_cadencia_ao_uso",
      "duplicar_cadencia",
@@ -114008,6 +114431,7 @@
     ],
     "rpc_transitive": [
      "arquivar_cadencia",
+     "arquivar_passo_cadencia",
      "bulk_transition_sale_status",
      "bulk_update_deal_stages",
      "devolver_cadencia_ao_uso",
@@ -114016,9 +114440,10 @@
      "get_auto_paused_count",
      "get_current_salesperson_id",
      "get_stage_probability",
-     "transition_sale_status"
+     "transition_sale_status",
+     "update_own_sale"
     ],
-    "deps_count": 101
+    "deps_count": 102
    },
    {
     "path": "/produtos",
@@ -114382,6 +114807,7 @@
     ],
     "rpc_transitive": [
      "arquivar_cadencia",
+     "arquivar_passo_cadencia",
      "bi_vendas_por_status",
      "devolver_cadencia_ao_uso",
      "enroll_quote_in_cadence",
@@ -121323,6 +121749,11 @@
    },
    {
     "kind": "GitHub Actions cron",
+    "detail": "17 6 * * *",
+    "file": ".github/workflows/graphify-diario.yml"
+   },
+   {
+    "kind": "GitHub Actions cron",
     "detail": "23 10 * * 1",
     "file": ".github/workflows/inventario-estado-semanal.yml"
    },
@@ -121352,7 +121783,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1571,
+  "components_count": 1574,
   "hooks": [
    {
     "name": "useContacts",
@@ -122067,7 +122498,7 @@
     "file": "src/hooks/cadences/useCadenceMutations.ts"
    },
    {
-    "name": "useDeleteCadenceStep",
+    "name": "useArchiveCadenceStep",
     "file": "src/hooks/cadences/useCadenceMutations.ts"
    },
    {
@@ -124527,6 +124958,14 @@
     "file": "src/hooks/suppliers/useSupplierMutations.ts"
    },
    {
+    "name": "useSupplierOrderList",
+    "file": "src/hooks/suppliers/useSupplierOrders.ts"
+   },
+   {
+    "name": "useSupplierOrderMutations",
+    "file": "src/hooks/suppliers/useSupplierOrders.ts"
+   },
+   {
     "name": "useSupplierList",
     "file": "src/hooks/suppliers/useSupplierQueries.ts"
    },
@@ -126408,8 +126847,8 @@
   },
   {
    "module": "src/components",
-   "files": 1571,
-   "lines": 237279,
+   "files": 1574,
+   "lines": 238036,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126755,8 +127194,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 767,
-   "lines": 91588,
+   "files": 771,
+   "lines": 92434,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -127057,6 +127496,8 @@
     "stage_velocity_baselines",
     "status_transitions",
     "stock_movements",
+    "supplier_order_items",
+    "supplier_orders",
     "supplier_products",
     "supplier_risk_assessments",
     "suppliers",
@@ -127490,7 +127931,7 @@
   {
    "module": "src/pages",
    "files": 245,
-   "lines": 57651,
+   "lines": 57654,
    "tables": [
     "achievements",
     "activities",
@@ -127781,8 +128222,8 @@
   },
   {
    "module": "src/test",
-   "files": 28,
-   "lines": 2519,
+   "files": 29,
+   "lines": 2693,
    "tables": [
     "sales"
    ],
@@ -127849,7 +128290,8 @@
     "src/test/supabaseTabelasMock.ts",
     "src/test/security/accounts-delete-policy.test.ts",
     "src/test/security/battle-participants-insert-policy.test.ts",
-    "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts"
+    "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts",
+    "src/test/security/follow-up-audit-logs-immutability.test.ts"
    ]
   },
   {
@@ -127932,7 +128374,7 @@
   {
    "module": "supabase/functions",
    "files": 455,
-   "lines": 85167,
+   "lines": 85291,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -128200,6 +128642,7 @@
     "npm:@simplewebauthn",
     "npm:@supabase",
     "npm:date-fns@3",
+    "npm:pdf-lib@1.17.1",
     "npm:resend@2",
     "npm:zod@3"
    ],
@@ -128291,8 +128734,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 943,
-   "lines": 88427,
+   "files": 952,
+   "lines": 89392,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -128392,8 +128835,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 47,
-   "lines": 5800,
+   "files": 48,
+   "lines": 5891,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -128428,6 +128871,7 @@
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/ligacao_hello_historico_assertions.sql",
+    "supabase/tests/origem_de_embed_permitida_assertions.sql",
     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
@@ -129152,9 +129596,6 @@
      "supabase/functions/auto-enroll-cadence/index.ts"
     ],
     "update": [
-     "src/hooks/cadences/useCadenceMutations.ts"
-    ],
-    "delete": [
      "src/hooks/cadences/useCadenceMutations.ts"
     ]
    },
@@ -132979,6 +133420,25 @@
      "src/hooks/useInventory.ts"
     ]
    },
+   "supplier_order_items": {
+    "ref": [
+     "src/hooks/suppliers/useSupplierOrders.ts"
+    ]
+   },
+   "supplier_orders": {
+    "select": [
+     "src/hooks/suppliers/useSupplierOrders.ts"
+    ],
+    "insert": [
+     "src/hooks/suppliers/useSupplierOrders.ts"
+    ],
+    "delete": [
+     "src/hooks/suppliers/useSupplierOrders.ts"
+    ],
+    "update": [
+     "src/hooks/suppliers/useSupplierOrders.ts"
+    ]
+   },
    "supplier_products": {
     "insert": [
      "src/hooks/suppliers/useSupplierMutations.ts"
@@ -135974,6 +136434,9 @@
     "quantity",
     "reason"
    ],
+   "supplier_orders": [
+    "id"
+   ],
    "supplier_products": [
     "id"
    ],
@@ -137394,6 +137857,9 @@
     "src/hooks/admin/useSaudeOperacional.ts"
    ],
    "arquivar_cadencia": [
+    "src/hooks/cadences/useCadenceMutations.ts"
+   ],
+   "arquivar_passo_cadencia": [
     "src/hooks/cadences/useCadenceMutations.ts"
    ],
    "assign_task_to_squad": [
@@ -139374,8 +139840,6 @@
    "sales_territories",
    "slow_query_alerts",
    "sms_verification_codes",
-   "supplier_order_items",
-   "supplier_orders",
    "user_2fa_log",
    "webhook_events",
    "webhook_logs",
@@ -139941,6 +140405,11 @@
     "file": "src/components/email/AIEmailComposerDialog.tsx",
     "field": "ai-to",
     "rules": "type=email"
+   },
+   {
+    "file": "src/components/fornecedores/SupplierOrdersCard.tsx",
+    "field": "pedido-previsao",
+    "rules": "type=date"
    },
    {
     "file": "src/components/gamification/CreateChallengeDialog.tsx",
@@ -141243,6 +141712,11 @@
     "file": "src/hooks/sequences/useEnrollableContacts.ts",
     "name": "EnrollableContactType",
     "values": "client | lead"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "name": "SupplierOrderStatus",
+    "values": "pending | confirmed | shipped | delivered | cancelled"
    },
    {
     "file": "src/hooks/tasks/types.ts",
@@ -143224,6 +143698,10 @@
     "msg": " className="
    },
    {
+    "file": "src/components/win-loss/ExportPdfButton.tsx",
+    "msg": "A função não devolveu o relatório"
+   },
+   {
     "file": "src/components/win-loss/ReplayInvocationsPanel.tsx",
     "msg": "Falha ao copiar"
    },
@@ -144153,6 +144631,10 @@
    },
    {
     "file": "src/hooks/cadences/useCadenceMutations.ts",
+    "msg": "Erro ao arquivar etapa"
+   },
+   {
+    "file": "src/hooks/cadences/useCadenceMutations.ts",
     "msg": "Erro ao atualizar cadência"
    },
    {
@@ -144166,10 +144648,6 @@
    {
     "file": "src/hooks/cadences/useCadenceMutations.ts",
     "msg": "Erro ao devolver a cadência"
-   },
-   {
-    "file": "src/hooks/cadences/useCadenceMutations.ts",
-    "msg": "Erro ao remover etapa"
    },
    {
     "file": "src/hooks/cadences/useCadenceTaskMutations.ts",
@@ -144982,6 +145460,22 @@
    {
     "file": "src/hooks/suppliers/useSupplierMutations.ts",
     "msg": "Sem permissão para excluir ou produto já removido."
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "msg": "Inclua ao menos um item no pedido."
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "msg": "Sem permissão para excluir ou pedido já removido."
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "msg": "Sem permissão para registrar a entrega deste pedido."
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "msg": "Sem permissão para registrar pedido de compra."
    },
    {
     "file": "src/hooks/tasks/useTaskMutations.ts",
@@ -147441,6 +147935,10 @@
    },
    {
     "file": "src/components/pipeline/DealCard.tsx",
+    "text": "negócio de outro vendedor e redução de valor acima da alçada."
+   },
+   {
+    "file": "src/components/pipeline/DealCard.tsx",
     "text": "Date + historico do negocio. A timeline so consulta o banco quando"
    },
    {
@@ -148421,7 +148919,11 @@
    },
    {
     "file": "src/hooks/sales/useUpdateOwnSale.ts",
-    "text": "* Corrige cliente e produto de um negócio próprio pela RPC update_own_sale, que"
+    "text": "* Valor do negócio em reais. Ausente = não mexe em `sales.amount`. */"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.ts",
+    "text": "* Corrige cliente, produto e valor de um negócio próprio pela RPC"
    },
    {
     "file": "src/hooks/sdr/sdrPerformanceSettingsHelpers.ts",
@@ -173904,6 +174406,26 @@
     "value": "\"22222222-2222-2222-2222-222222222222\""
    },
    {
+    "file": "supabase/functions/export-winloss-pdf/index.ts",
+    "name": "LARGURA",
+    "value": "595.28"
+   },
+   {
+    "file": "supabase/functions/export-winloss-pdf/index.ts",
+    "name": "ALTURA",
+    "value": "841.89"
+   },
+   {
+    "file": "supabase/functions/export-winloss-pdf/index.ts",
+    "name": "MARGEM",
+    "value": "56"
+   },
+   {
+    "file": "supabase/functions/export-winloss-pdf/index.ts",
+    "name": "PEDACO",
+    "value": "0"
+   },
+   {
     "file": "supabase/functions/geocode-proxy/index.ts",
     "name": "HIT_TTL_MS",
     "value": "90"
@@ -181097,6 +181619,18 @@
     "field": "status",
     "value": "all",
     "kind": "compara"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "field": "status",
+    "value": "delivered",
+    "kind": "escreve"
    },
    {
     "file": "src/hooks/tasks/useTaskMutations.ts",
@@ -189387,6 +189921,12 @@
     "body": "if (!targetStage) return; onApply(targetStage); setTargetStage(''); onTargetChange?.('');"
    },
    {
+    "file": "src/components/pipeline/DealCard.tsx",
+    "name": "salvarValor",
+    "params": "",
+    "body": "if (valorDigitado === null) return; if (!valorMudou) { setIsEditing(false); return; } corrigirNegocio( { saleId: deal.id, amount: valorDigitado }, { onSuccess: () => setIsEditing(false), // Erro já vira toast no hook; o Input volta ao valor gravado para o // vendedor não ficar olhando um número que o banco recusou. onError: () => setEditedAmount(deal.amount.toString()), } );"
+   },
+   {
     "file": "src/components/pipeline/DealRow.tsx",
     "name": "formatCurrency",
     "params": "value: number",
@@ -189883,6 +190423,24 @@
     "name": "textoValido",
     "params": "valor: string",
     "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.ts",
+    "name": "valorEmReais",
+    "params": "entrada: string",
+    "body": "const limpo = entrada.replace(/[R$\\s\\u00a0]/gi, ''); if (!limpo) return null; if (!/^\\d{1,3}(\\.\\d{3})*(,\\d+)?$|^\\d+([.,]\\d+)?$/.test(limpo)) return null; const normalizado = limpo.includes(',') ? limpo.replace(/\\./g, '').replace(',', '.') : limpo.replace(/\\.(?=\\d{3}(\\D|$))/g, ''); const numero = Number(normalizado); if (!Number.isFinite(numero) || numero <= 0) return null; return Math.round(numero * 100) / 100;"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "name": "totalDoPedido",
+    "params": "items: NovoItemDePedido[]",
+    "body": "return emCentavos( items.reduce((soma, item) => soma + emCentavos(item.quantity * item.unit_price), 0) );"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.ts",
+    "name": "invalidarPaineis",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: ['supplier-orders'] }); // bi_compras_por_fornecedor e prazo_pontualidade_painel agregam estas // mesmas linhas: sem invalidar, o painel segue mostrando o total antigo. queryClient.invalidateQueries({ queryKey: ['bi-top-clients'] }); queryClient.invalidateQueries({ queryKey: ['prazo-pontualidade'] });"
    },
    {
     "file": "src/hooks/webhooks/useWebhookAllowedDomains.ts",
@@ -192625,6 +193183,18 @@
    {
     "file": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
     "line": "_janela_inicio timestamptz := now() - interval '30 days';"
+   },
+   {
+    "file": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+    "line": "AND la.created_at >= now() - interval '1 minute'"
+   },
+   {
+    "file": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours'"
+   },
+   {
+    "file": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours';"
    },
    {
     "file": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
@@ -198303,6 +198873,22 @@
     "name": "não marca estimativa quando o número veio do servidor"
    },
    {
+    "file": "src/components/pipeline/DealCard.valorInline.test.tsx",
+    "name": "DealCard — edição rápida de valor (BTN-01)"
+   },
+   {
+    "file": "src/components/pipeline/DealCard.valorInline.test.tsx",
+    "name": "grava o valor digitado pela RPC update_own_sale"
+   },
+   {
+    "file": "src/components/pipeline/DealCard.valorInline.test.tsx",
+    "name": "avisa e devolve o valor gravado quando a RPC recusa a redução"
+   },
+   {
+    "file": "src/components/pipeline/DealCard.valorInline.test.tsx",
+    "name": "não chama a RPC com valor ilegível nem quando o valor não mudou"
+   },
+   {
     "file": "src/components/pipeline/InactivityPanel.test.tsx",
     "name": "InactivityPanel"
    },
@@ -200145,6 +200731,34 @@
    {
     "file": "src/components/win-loss/BroadcastSemAssinantePanel.test.tsx",
     "name": "explica que a leitura é restrita a admin quando a consulta falha"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "ExportPdfButton"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "abre a URL assinada quando o relatório foi para o storage"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "baixa o PDF que veio no payload quando não há URL assinada"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "avisa o erro quando a function não devolve nem URL nem arquivo"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "contrato da edge function export-winloss-pdf"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "gera PDF com pdf-lib e grava como application/pdf"
+   },
+   {
+    "file": "src/components/win-loss/ExportPdfButton.test.tsx",
+    "name": "não grava mais Markdown"
    },
    {
     "file": "src/components/win-loss/InsightCreateTaskModal.test.tsx",
@@ -202347,6 +202961,22 @@
     "name": "devolve false quando a RLS recusa"
    },
    {
+    "file": "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
+    "name": "arquivamento de passo de cadência"
+   },
+   {
+    "file": "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
+    "name": "arquiva pela RPC em vez do DELETE revogado"
+   },
+   {
+    "file": "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
+    "name": "avisa quando a RPC recusa o arquivamento"
+   },
+   {
+    "file": "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
+    "name": "a lista de etapas da cadência esconde passo arquivado"
+   },
+   {
     "file": "src/hooks/cadences/useCadenceAbAssignments.test.ts",
     "name": "ultimoSnapshotPorCadencia"
    },
@@ -203903,6 +204533,38 @@
     "name": "manda o token só no cabeçalho X-Embed-Token"
    },
    {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "contextoDeEmbed — a página mede o que o servidor não enxerga"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "fora de iframe não reporta origem"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "dentro de iframe reporta o primeiro ancestral"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "sem ancestorOrigins (Firefox) cai no referrer de quem embute"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "useRelatorioPorToken"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "manda a origem e o iframe para a RPC aplicar allowed_domains"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "aberto direto (sem iframe) não manda origem"
+   },
+   {
+    "file": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+    "name": "recusa por domínio do banco chega como link inválido com motivo"
+   },
+   {
     "file": "src/hooks/reports/salesReportHelpers.ponderado.test.ts",
     "name": "buildKpis markup ponderado"
    },
@@ -204412,6 +205074,14 @@
    },
    {
     "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "valorEmReais"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "lê valor pt-BR e recusa o que não é valor"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
     "name": "mensagemDeErro"
    },
    {
@@ -204429,6 +205099,10 @@
    {
     "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
     "name": "omite campo vazio para a RPC manter o valor atual"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "manda o valor do negócio em p_amount"
    },
    {
     "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
@@ -204797,6 +205471,38 @@
    {
     "file": "src/hooks/suppliers/useSupplierMutations.test.tsx",
     "name": "mostra erro de permissão quando a edição não afeta nenhuma linha (RLS)"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "useSupplierOrders — escritor de pedido de compra"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "soma o total do pedido em centavos"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "grava o pedido em supplier_orders e os itens em supplier_order_items"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "desfaz o pedido quando a gravação dos itens falha"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "recusa pedido sem item"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "registra a entrega carimbando actual_delivery e status entregue"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "avisa quando o RLS bloqueia a entrega em silêncio"
+   },
+   {
+    "file": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+    "name": "avisa quando o RLS bloqueia a exclusão em silêncio"
    },
    {
     "file": "src/hooks/tasks/createStagnantTasksCronAuth.guard.test.ts",
@@ -210545,6 +211251,26 @@
    {
     "file": "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts",
     "name": "anon executando fn_cleanup_webhook_dedupe recebe permission denied"
+   },
+   {
+    "file": "src/test/security/follow-up-audit-logs-immutability.test.ts",
+    "name": "follow_up_audit_logs — autoria, horário e conteúdo imutáveis"
+   },
+   {
+    "file": "src/test/security/follow-up-audit-logs-immutability.test.ts",
+    "name": "authenticated não tem mais UPDATE amplo na tabela"
+   },
+   {
+    "file": "src/test/security/follow-up-audit-logs-immutability.test.ts",
+    "name": "authenticated só recebe UPDATE em status e retry_count"
+   },
+   {
+    "file": "src/test/security/follow-up-audit-logs-immutability.test.ts",
+    "name": "existe trigger BEFORE UPDATE de guarda viva na tabela"
+   },
+   {
+    "file": "src/test/security/follow-up-audit-logs-immutability.test.ts",
+    "name": "a guarda recusa alteração de autoria, horário e conteúdo"
    },
    {
     "file": "src/utils/dateHelpers.test.ts",
@@ -222357,6 +223083,26 @@
     "src": "supabase/migrations/20270247000000_preco_de_concorrente_ganha_quem_escreve.sql"
    },
    {
+    "name": "winloss_reports_owner_read",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'winloss-reports' AND ( (auth.uid())::text = (storage.foldername(name))[1] OR is_admin_or_manager(auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql"
+   },
+   {
+    "name": "winloss_reports_owner_write",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'winloss-reports' AND (auth.uid())::text = (storage.foldername(name))[1]",
+    "src": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql"
+   },
+   {
     "name": "cron_job_policy",
     "table": "cron.job",
     "cmd": "ALL",
@@ -225617,12 +226363,32 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "Admins and managers can delete supplier_order_items",
+    "table": "supplier_order_items",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "Admins and managers can insert supplier_order_items",
     "table": "supplier_order_items",
     "cmd": "INSERT",
     "roles": "public",
     "mode": "permissive",
     "using": "",
+    "check": "is_admin_or_manager(auth.uid())",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "Admins and managers can update supplier_order_items",
+    "table": "supplier_order_items",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
     "check": "is_admin_or_manager(auth.uid())",
     "src": "supabase/schema.sql"
    },
@@ -226450,6 +227216,15 @@
     "when": "BEFORE INSERT OR UPDATE",
     "table": "saved_filters",
     "function": "ensure_single_default_filter",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "guard_follow_up_audit_log_update",
+    "when": "BEFORE UPDATE",
+    "table": "follow_up_audit_logs",
+    "function": "guard_follow_up_audit_log_update",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -227440,6 +228215,15 @@
     "when": "BEFORE DELETE OR UPDATE",
     "table": "comercial_politica_avaliacao",
     "function": "bloquear_mudanca_avaliacao_comercial",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_comercial_excecao_carimba_decisor",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "comercial_excecao",
+    "function": "carimbar_decisor_excecao",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -230085,22 +230869,6 @@
      "user_mfa_settings"
     ]
    },
-   "update_own_sale": {
-    "args": "p_sale_id uuid, p_client_name text DEFAULT NULL::text, p_product_name text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_source text DEFAULT NULL::text",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_salesperson_id uuid; BEGIN v_salesperson_id := get_current_salesperson_id(); IF v_salesperson_id IS NULL THEN RAISE EXCEPTION 'Not authenticated as a salesperson'; END IF; UPDATE public.sales SET client_name = COALESCE(p_client_name, client_name), product_name = COALESCE(p_product_name, product_name), category = COALESCE(p_category, category), source = COALESCE(p_source, source), updated_at = now() WHERE id = p_sale_id AND salesperson_id = v_salesperson_id; IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found or not owned by you'; END IF; RETURN true; END;",
-    "raises": [
-     "Not authenticated as a salesperson",
-     "Sale not found or not owned by you"
-    ],
-    "tables": [
-     "sales"
-    ]
-   },
    "add_salesperson_xp": {
     "args": "p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text",
     "returns": "boolean",
@@ -230553,22 +231321,6 @@
     "raises": [],
     "tables": [
      "qbr_schedule"
-    ]
-   },
-   "get_embedded_report_by_token": {
-    "args": "_token uuid",
-    "returns": "TABLE(report_id uuid, report_name text, report_entity text, report_config jsonb, is_valid boolean, reason text)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _t RECORD; _r RECORD; BEGIN SELECT * INTO _t FROM public.embedded_report_tokens WHERE public_token = _token AND is_active = true; IF NOT FOUND THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token inválido'; RETURN; END IF; IF _t.expires_at IS NOT NULL AND _t.expires_at < now() THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token expirado'; RETURN; END IF; SELECT * INTO _r FROM public.custom_reports WHERE id = _t.report_id; IF NOT FOUND THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Relatório removido'; RETURN; END IF; UPDATE public.embedded_report_tokens SET view_count = view_coun …",
-    "raises": [],
-    "tables": [
-     "_r",
-     "_t",
-     "custom_reports",
-     "embedded_report_tokens"
     ]
    },
    "compute_cohort_retention": {
@@ -231859,7 +232611,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE step_record RECORD; BEGIN IF NEW.quote_id IS NOT NULL THEN RETURN NEW; END IF; FOR step_record IN SELECT id, day_number, title, description, template_content, task_type FROM public.cadence_steps WHERE cadence_id = NEW.cadence_id LOOP INSERT INTO public.cadence_tasks ( prospect_cadence_id, cadence_step_id, scheduled_date, status, priority, task_type ) VALUES ( NEW.id, step_record.id, CURRENT_DATE + (step_record.day_number || ' days')::interval, 'pending', 'medium', step_record.task_type ); END LOOP; RETURN NEW; END;",
+    "body": "DECLARE step_record RECORD; BEGIN IF NEW.quote_id IS NOT NULL THEN RETURN NEW; END IF; FOR step_record IN SELECT id, day_number, title, description, template_content, task_type FROM public.cadence_steps WHERE cadence_id = NEW.cadence_id AND arquivado_em IS NULL LOOP INSERT INTO public.cadence_tasks ( prospect_cadence_id, cadence_step_id, scheduled_date, status, priority, task_type ) VALUES ( NEW.id, step_record.id, CURRENT_DATE + (step_record.day_number || ' days')::interval, 'pending', 'medium', step_record.task_type ); END LOOP; RETURN NEW; END;",
     "raises": [],
     "tables": [
      "cadence_steps",
@@ -233863,7 +234615,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email = '' OR v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_emai …",
+    "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_em …",
     "raises": [
      "not_authenticated",
      "email_invalid",
@@ -237509,6 +238261,102 @@
      "deal_outcomes"
     ]
    },
+   "carimbar_decisor_excecao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF TG_OP = 'INSERT' THEN IF NEW.decisao IS NOT NULL THEN IF NEW.decidido_por IS NULL THEN NEW.decidido_por := auth.uid(); END IF; IF NEW.decidido_em IS NULL THEN NEW.decidido_em := now(); END IF; END IF; RETURN NEW; END IF; IF NEW.decisao IS DISTINCT FROM OLD.decisao AND NEW.decisao IS NOT NULL THEN IF NEW.decidido_por IS NOT DISTINCT FROM OLD.decidido_por THEN NEW.decidido_por := COALESCE(auth.uid(), NEW.decidido_por); END IF; IF NEW.decidido_em IS NOT DISTINCT FROM OLD.decidido_em THEN NEW.decidido_em := now(); END IF; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "arquivar_passo_cadencia": {
+    "args": "_step_id uuid, _motivo text DEFAULT NULL::text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_linha public.cadence_steps%ROWTYPE; BEGIN IF auth.uid() IS NOT NULL AND NOT public.pode_gerir_cadencias(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao_para_arquivar_passo_cadencia'; END IF; SELECT * INTO v_linha FROM public.cadence_steps WHERE id = _step_id; IF NOT FOUND THEN RAISE EXCEPTION 'passo_de_cadencia_inexistente'; END IF; IF v_linha.arquivado_em IS NOT NULL THEN RETURN jsonb_build_object( 'step_id', v_linha.id, 'cadence_id', v_linha.cadence_id, 'arquivado_em', v_linha.arquivado_em, 'ja_arquivado', true ); END IF; UPDATE public.cadence_steps SET arquivado_em = now(), arquivado_por = auth.uid(), arquivado_motivo = NULLIF(btrim(COALESCE(_motivo, '')), '') WHERE id = _step_i …",
+    "raises": [
+     "sem_permissao_para_arquivar_passo_cadencia",
+     "passo_de_cadencia_inexistente"
+    ],
+    "tables": [
+     "cadence_steps",
+     "v_linha"
+    ]
+   },
+   "guard_follow_up_audit_log_update": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF current_user NOT IN ('authenticated', 'anon') THEN RETURN NEW; END IF; IF NEW.id IS DISTINCT FROM OLD.id OR NEW.sale_id IS DISTINCT FROM OLD.sale_id OR NEW.user_id IS DISTINCT FROM OLD.user_id OR NEW.action_type IS DISTINCT FROM OLD.action_type OR NEW.details IS DISTINCT FROM OLD.details OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN RAISE EXCEPTION 'Log de auditoria de follow-up: só status e retry_count podem ser alterados' USING ERRCODE = '42501'; END IF; RETURN NEW; END;",
+    "raises": [
+     "Log de auditoria de follow-up: só status e retry_count podem ser alterados"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "origem_de_embed_permitida": {
+    "args": "_permitidos text[], _origem text, _em_iframe boolean",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "WITH ctx AS ( SELECT substring(lower(COALESCE(_origem, '')) FROM '^[a-z][a-z0-9+.-]*://([^/?#:]+)') AS host ) SELECT CASE WHEN _permitidos IS NULL OR array_length(_permitidos, 1) IS NULL THEN true WHEN NOT COALESCE(_em_iframe, false) THEN true ELSE EXISTS ( SELECT 1 FROM ctx, unnest(_permitidos) AS d(dominio) WHERE ctx.host IS NOT NULL AND ctx.host <> '' AND NULLIF(lower(d.dominio), '') IS NOT NULL AND ( ctx.host = lower(d.dominio) OR right(ctx.host, length(d.dominio) + 1) = '.' || lower(d.dominio) ) ) END",
+    "raises": [],
+    "tables": [
+     "ctx"
+    ]
+   },
+   "get_embedded_report_by_token": {
+    "args": "_token uuid, _origem text DEFAULT NULL::text, _em_iframe boolean DEFAULT false",
+    "returns": "TABLE(report_id uuid, report_name text, report_entity text, report_config jsonb, is_valid boolean, reason text)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _t RECORD; _r RECORD; BEGIN SELECT * INTO _t FROM public.embedded_report_tokens WHERE public_token = _token AND is_active = true; IF NOT FOUND THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token inválido'; RETURN; END IF; IF _t.expires_at IS NOT NULL AND _t.expires_at < now() THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token expirado'; RETURN; END IF; IF NOT public.origem_de_embed_permitida(_t.allowed_domains, _origem, _em_iframe) THEN RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Domínio de origem não autorizado'; RETURN; END IF; SELECT * INTO _r FROM public.custom_reports WHERE …",
+    "raises": [],
+    "tables": [
+     "_r",
+     "_t",
+     "custom_reports",
+     "embedded_report_tokens"
+    ]
+   },
+   "update_own_sale": {
+    "args": "p_sale_id uuid, p_client_name text DEFAULT NULL::text, p_product_name text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_source text DEFAULT NULL::text, p_amount numeric DEFAULT NULL::nume …",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_salesperson_id uuid; v_amount_atual numeric; v_alcada record; v_queda_pct numeric; BEGIN v_salesperson_id := get_current_salesperson_id(); IF v_salesperson_id IS NULL THEN RAISE EXCEPTION 'Not authenticated as a salesperson'; END IF; IF p_amount IS NOT NULL THEN IF p_amount <= 0 THEN RAISE EXCEPTION 'valor_invalido: o valor do negocio tem de ser maior que zero' USING ERRCODE = '22023'; END IF; SELECT amount INTO v_amount_atual FROM public.sales WHERE id = p_sale_id AND salesperson_id = v_salesperson_id; IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found or not owned by you'; END IF; IF NOT is_admin_or_manager() AND v_amount_atual > 0 AND p_amount < v_amount_atual THEN SELECT * INTO …",
+    "raises": [
+     "Not authenticated as a salesperson",
+     "valor_invalido: o valor do negocio tem de ser maior que zero",
+     "Sale not found or not owned by you",
+     "valor_abaixo_da_alcada: queda de % por cento supera a alcada de % por cento (%)",
+     "Sale not found or not owned by you"
+    ],
+    "tables": [
+     "comercial_alcada_vigente",
+     "sales",
+     "v_alcada",
+     "v_amount_atual"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -237780,6 +238628,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "guard_follow_up_audit_log_update",
+    "msg": "Log de auditoria de follow-up: só status e retry_count podem ser alterados",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "add_league_weekly_xp",
     "msg": "Not authorized",
     "src": "supabase/schema.sql"
@@ -237907,6 +238760,16 @@
    {
     "function": "arquivar_cadencia",
     "msg": "cadencia_inexistente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "arquivar_passo_cadencia",
+    "msg": "sem_permissao_para_arquivar_passo_cadencia",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "arquivar_passo_cadencia",
+    "msg": "passo_de_cadencia_inexistente",
     "src": "supabase/schema.sql"
    },
    {
@@ -239292,6 +240155,21 @@
    {
     "function": "update_own_sale",
     "msg": "Not authenticated as a salesperson",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "update_own_sale",
+    "msg": "valor_invalido: o valor do negocio tem de ser maior que zero",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "update_own_sale",
+    "msg": "Sale not found or not owned by you",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "update_own_sale",
+    "msg": "valor_abaixo_da_alcada: queda de % por cento supera a alcada de % por cento (%)",
     "src": "supabase/schema.sql"
    },
    {
@@ -243744,6 +244622,7 @@
       "escreve:src/hooks/customer-success/useAgendarRetencao.ts",
       "escreve:src/hooks/engagement/useSendTimeOptimization.ts",
       "escreve:src/hooks/sequences/useSendTimeOptimization.ts",
+      "escreve:src/hooks/suppliers/useSupplierOrders.ts",
       "escreve:src/hooks/tasks/useTaskMutations.ts",
       "escreve:src/hooks/useDigitalSignatures.ts",
       "escreve:src/hooks/useNPSSurveys.ts",
@@ -244203,6 +245082,7 @@
       "compara:src/hooks/useWebhookOutbox.ts",
       "compara:src/pages/AcompanhamentoPedidos.tsx",
       "compara:src/pages/admin/AdminCreditAnalysisPage.tsx",
+      "escreve:src/hooks/suppliers/useSupplierOrders.ts",
       "escreve:src/lib/orderTracking/trackingState.ts",
       "escreve:supabase/functions/sales-dispatch/index.ts",
       "filtra:src/hooks/admin/useFilasTravadas.ts"
@@ -250640,8 +251520,12 @@
     "INSERT": [
      "public: is_admin_or_manager(auth.uid())"
     ],
-    "UPDATE": [],
-    "DELETE": []
+    "UPDATE": [
+     "public: is_admin_or_manager(auth.uid())"
+    ],
+    "DELETE": [
+     "public: is_admin_or_manager(auth.uid())"
+    ]
    },
    "supplier_orders": {
     "rls": "enabled",
@@ -251553,13 +252437,6 @@
     "files": []
    },
    {
-    "table": "cadence_steps",
-    "issue": "front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
-    "files": [
-     "src/hooks/cadences/useCadenceMutations.ts"
-    ]
-   },
-   {
     "table": "client_portfolio",
     "issue": "front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
     "files": [
@@ -252035,6 +252912,13 @@
    "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
    "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
    "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+   "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql",
+   "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+   "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql",
+   "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql",
+   "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
+   "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
+   "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -264660,6 +265544,182 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "calendario_feriado_importar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_login_lockout_status",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "carimbar_decisor_excecao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "update",
+    "object": "follow_up_audit_logs",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.guard_follow_up_audit_log_update",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_embedded_report_by_token",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "update_own_sale",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "internal_edge_job_timeout_ms",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -267667,7 +268727,7 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
+    "privs": "select, insert, delete, maintain",
     "object": "follow_up_audit_logs",
     "objkind": "table",
     "roles": "authenticated",
@@ -273292,6 +274352,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "arquivar_passo_cadencia",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "assign_cadence_variant",
     "objkind": "function",
     "roles": "authenticated",
@@ -277637,6 +278713,22 @@
     "kind": "grant",
     "privs": "execute",
     "object": "notify_salesperson_on_bonus_paid",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "origem_de_embed_permitida",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "origem_de_embed_permitida",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -283029,13 +284121,6 @@
     "kind": "rls",
     "msg": "`app_config`: RLS ligado sem nenhuma política → só service_role acessa",
     "where": []
-   },
-   {
-    "kind": "rls",
-    "msg": "`cadence_steps`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
-    "where": [
-     "src/hooks/cadences/useCadenceMutations.ts"
-    ]
    },
    {
     "kind": "rls",
@@ -291748,7 +292833,7 @@
   },
   "src/components/cadences/EditCadenceDialog.tsx": {
    "path": "src/components/cadences/EditCadenceDialog.tsx",
-   "lines": 478,
+   "lines": 479,
    "exports": [
     "function EditCadenceDialog"
    ],
@@ -298651,6 +299736,20 @@
     }
    ]
   },
+  "src/components/fornecedores/SupplierOrdersCard.tsx": {
+   "path": "src/components/fornecedores/SupplierOrdersCard.tsx",
+   "lines": 380,
+   "exports": [
+    "function SupplierOrdersCard"
+   ],
+   "html_constraints": [
+    {
+     "field": "pedido-previsao",
+     "rules": "type=date"
+    }
+   ],
+   "doc": "Cadastro e lista de pedidos de compra ao fornecedor. Entrada na UI do que até aqui só tinha leitor: `supplier_orders` e `supplier_order_items` alimentam o painel de compras por fornecedor (`bi_compras_por_fornecedor`) e a pontualidade de entrega (`prazo_pontualidade_painel`), mas nenhuma tela gravav …"
+  },
   "src/components/fornecedores/SupplierTable.tsx": {
    "path": "src/components/fornecedores/SupplierTable.tsx",
    "lines": 137,
@@ -300651,7 +301750,7 @@
   },
   "src/components/pipeline/DealCard.test.tsx": {
    "path": "src/components/pipeline/DealCard.test.tsx",
-   "lines": 191,
+   "lines": 199,
    "is_test": true,
    "routes": [
     {
@@ -300686,7 +301785,7 @@
   },
   "src/components/pipeline/DealCard.tsx": {
    "path": "src/components/pipeline/DealCard.tsx",
-   "lines": 536,
+   "lines": 575,
    "exports": [
     "const DealCard"
    ],
@@ -300701,10 +301800,30 @@
     }
    ],
    "rule_comments": [
+    "negócio de outro vendedor e redução de valor acima da alçada.",
     "Date + historico do negocio. A timeline so consulta o banco quando"
+   ],
+   "calc_fns": [
+    {
+     "name": "salvarValor",
+     "params": "",
+     "body": "if (valorDigitado === null) return; if (!valorMudou) { setIsEditing(false); return; } corrigirNegocio( { saleId: deal.id, amount: valorDigitado }, { onSuccess: () => setIsEditing(false), // Erro já vira toast no hook; o Input volta ao valor gravado para o // vendedor não ficar olhando um número que o banco recusou. onError: () => setEditedAmount(deal.amount.toString()), } );"
+    }
    ],
    "temporal": [
     "(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24) > 10;"
+   ]
+  },
+  "src/components/pipeline/DealCard.valorInline.test.tsx": {
+   "path": "src/components/pipeline/DealCard.valorInline.test.tsx",
+   "lines": 152,
+   "is_test": true,
+   "doc": "BTN-01: o editor rápido de valor no card do Pipeline fechava sem gravar nada (o botão do visto era `onClick={() => setIsEditing(false)}`). Estes testes cobrem o caminho inteiro: card -> useUpdateOwnSale -> RPC update_own_sale. Em arquivo próprio porque este cenário precisa de QueryClientProvider e d …",
+   "tests": [
+    "DealCard — edição rápida de valor (BTN-01)",
+    "grava o valor digitado pela RPC update_own_sale",
+    "avisa e devolve o valor gravado quando a RPC recusa a redução",
+    "não chama a RPC com valor ilegível nem quando o valor não mudou"
    ]
   },
   "src/components/pipeline/DealPlaybookModal.tsx": {
@@ -309517,14 +310636,35 @@
     }
    ]
   },
+  "src/components/win-loss/ExportPdfButton.test.tsx": {
+   "path": "src/components/win-loss/ExportPdfButton.test.tsx",
+   "lines": 151,
+   "is_test": true,
+   "rule_comments": [
+    "PDF mínimo válido: o que importa aqui é o tipo e a assinatura dos bytes."
+   ],
+   "doc": "Botão \"Exportar relatório PDF\" do Win/Loss. Antes do conserto a function entregava Markdown e o front descartava o arquivo quando o upload ao storage falhava, mostrando \"Relatório em fila\" para uma fila que não existe. Os dois testes abaixo falham em origin/main.",
+   "tests": [
+    "ExportPdfButton",
+    "abre a URL assinada quando o relatório foi para o storage",
+    "baixa o PDF que veio no payload quando não há URL assinada",
+    "avisa o erro quando a function não devolve nem URL nem arquivo",
+    "contrato da edge function export-winloss-pdf",
+    "gera PDF com pdf-lib e grava como application/pdf",
+    "não grava mais Markdown"
+   ]
+  },
   "src/components/win-loss/ExportPdfButton.tsx": {
    "path": "src/components/win-loss/ExportPdfButton.tsx",
-   "lines": 54,
+   "lines": 80,
    "exports": [
     "function ExportPdfButton"
    ],
    "invokes": [
     "export-winloss-pdf"
+   ],
+   "errors": [
+    "A função não devolveu o relatório"
    ],
    "side_effects": [
     "invoke("
@@ -321720,6 +322860,17 @@
     "1"
    ]
   },
+  "src/hooks/cadences/arquivarPassoCadencia.test.tsx": {
+   "path": "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
+   "lines": 113,
+   "is_test": true,
+   "tests": [
+    "arquivamento de passo de cadência",
+    "arquiva pela RPC em vez do DELETE revogado",
+    "avisa quando a RPC recusa o arquivamento",
+    "a lista de etapas da cadência esconde passo arquivado"
+   ]
+  },
   "src/hooks/cadences/useABTests.ts": {
    "path": "src/hooks/cadences/useABTests.ts",
    "lines": 131,
@@ -321969,7 +323120,7 @@
   },
   "src/hooks/cadences/useCadenceMutations.ts": {
    "path": "src/hooks/cadences/useCadenceMutations.ts",
-   "lines": 234,
+   "lines": 243,
    "exports": [
     "function useCreateCadence",
     "function useUpdateCadence",
@@ -321977,7 +323128,7 @@
     "function useRestoreCadence",
     "function useCreateCadenceStep",
     "function useUpdateCadenceStep",
-    "function useDeleteCadenceStep"
+    "function useArchiveCadenceStep"
    ],
    "tables": [
     {
@@ -321995,10 +323146,6 @@
     {
      "table": "cadence_steps",
      "op": "select,update"
-    },
-    {
-     "table": "cadence_steps",
-     "op": "delete"
     }
    ],
    "table_cols": {
@@ -322011,6 +323158,7 @@
    },
    "rpc": [
     "arquivar_cadencia",
+    "arquivar_passo_cadencia",
     "devolver_cadencia_ao_uso"
    ],
    "env": [
@@ -322019,11 +323167,11 @@
    "errors": [
     "Erro ao adicionar etapa",
     "Erro ao arquivar cadência",
+    "Erro ao arquivar etapa",
     "Erro ao atualizar cadência",
     "Erro ao atualizar etapa",
     "Erro ao criar cadência",
-    "Erro ao devolver a cadência",
-    "Erro ao remover etapa"
+    "Erro ao devolver a cadência"
    ],
    "hooks": [
     "useCreateCadence",
@@ -322032,12 +323180,12 @@
     "useRestoreCadence",
     "useCreateCadenceStep",
     "useUpdateCadenceStep",
-    "useDeleteCadenceStep"
+    "useArchiveCadenceStep"
    ]
   },
   "src/hooks/cadences/useCadenceQueries.ts": {
    "path": "src/hooks/cadences/useCadenceQueries.ts",
-   "lines": 306,
+   "lines": 309,
    "exports": [
     "type ActionType",
     "type CadenceStatus",
@@ -322090,9 +323238,6 @@
     }
    ],
    "table_cols": {
-    "cadence_steps": [
-     "cadence_id"
-    ],
     "prospect_cadences": [
      "current_step",
      "sale_id",
@@ -332486,15 +333631,31 @@
     "useFunnelComparison"
    ]
   },
+  "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx": {
+   "path": "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+   "lines": 143,
+   "is_test": true,
+   "tests": [
+    "contextoDeEmbed — a página mede o que o servidor não enxerga",
+    "fora de iframe não reporta origem",
+    "dentro de iframe reporta o primeiro ancestral",
+    "sem ancestorOrigins (Firefox) cai no referrer de quem embute",
+    "useRelatorioPorToken",
+    "manda a origem e o iframe para a RPC aplicar allowed_domains",
+    "aberto direto (sem iframe) não manda origem",
+    "recusa por domínio do banco chega como link inválido com motivo"
+   ]
+  },
   "src/hooks/reporting/useLinksInternosDeRelatorio.ts": {
    "path": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
-   "lines": 114,
+   "lines": 139,
    "exports": [
     "interface LinkInternoDeRelatorio",
     "function useLinksInternosDeRelatorio",
     "function useCriarLinkInterno",
     "function useRevogarLinkInterno",
     "interface RelatorioDoLink",
+    "function contextoDeEmbed",
     "function useRelatorioPorToken"
    ],
    "tables": [
@@ -334437,33 +335598,41 @@
   },
   "src/hooks/sales/useUpdateOwnSale.test.tsx": {
    "path": "src/hooks/sales/useUpdateOwnSale.test.tsx",
-   "lines": 119,
+   "lines": 163,
    "is_test": true,
+   "rule_comments": [
+    "Milhar com ponto não pode virar centavo: era o erro que faria o vendedor"
+   ],
    "tests": [
     "textoValido",
     "exige de 2 a 200 caracteres sem contar espaços nas pontas",
+    "valorEmReais",
+    "lê valor pt-BR e recusa o que não é valor",
     "mensagemDeErro",
     "traduz as exceções da RPC",
     "useUpdateOwnSale",
     "envia os campos aparados e avisa o sucesso",
     "omite campo vazio para a RPC manter o valor atual",
+    "manda o valor do negócio em p_amount",
     "mostra a mensagem traduzida quando a RPC recusa"
    ]
   },
   "src/hooks/sales/useUpdateOwnSale.ts": {
    "path": "src/hooks/sales/useUpdateOwnSale.ts",
-   "lines": 54,
+   "lines": 87,
    "exports": [
     "interface CorrecaoDeNegocio",
     "function mensagemDeErro",
     "function textoValido",
+    "function valorEmReais",
     "function useUpdateOwnSale"
    ],
    "rpc": [
     "update_own_sale"
    ],
    "rule_comments": [
-    "* Corrige cliente e produto de um negócio próprio pela RPC update_own_sale, que"
+    "* Valor do negócio em reais. Ausente = não mexe em `sales.amount`. */",
+    "* Corrige cliente, produto e valor de um negócio próprio pela RPC"
    ],
    "hooks": [
     "useUpdateOwnSale"
@@ -334473,6 +335642,11 @@
      "name": "textoValido",
      "params": "valor: string",
      "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;"
+    },
+    {
+     "name": "valorEmReais",
+     "params": "entrada: string",
+     "body": "const limpo = entrada.replace(/[R$\\s\\u00a0]/gi, ''); if (!limpo) return null; if (!/^\\d{1,3}(\\.\\d{3})*(,\\d+)?$|^\\d+([.,]\\d+)?$/.test(limpo)) return null; const normalizado = limpo.includes(',') ? limpo.replace(/\\./g, '').replace(',', '.') : limpo.replace(/\\.(?=\\d{3}(\\D|$))/g, ''); const numero = Number(normalizado); if (!Number.isFinite(numero) || numero <= 0) return null; return Math.round(numero * 100) / 100;"
     }
    ]
   },
@@ -335793,6 +336967,107 @@
    ],
    "percents": [
     "// record_price_history() grava em price_alerts quando a variação passa de 5%."
+   ]
+  },
+  "src/hooks/suppliers/useSupplierOrders.test.tsx": {
+   "path": "src/hooks/suppliers/useSupplierOrders.test.tsx",
+   "lines": 228,
+   "is_test": true,
+   "tests": [
+    "useSupplierOrders — escritor de pedido de compra",
+    "soma o total do pedido em centavos",
+    "grava o pedido em supplier_orders e os itens em supplier_order_items",
+    "desfaz o pedido quando a gravação dos itens falha",
+    "recusa pedido sem item",
+    "registra a entrega carimbando actual_delivery e status entregue",
+    "avisa quando o RLS bloqueia a entrega em silêncio",
+    "avisa quando o RLS bloqueia a exclusão em silêncio"
+   ]
+  },
+  "src/hooks/suppliers/useSupplierOrders.ts": {
+   "path": "src/hooks/suppliers/useSupplierOrders.ts",
+   "lines": 248,
+   "exports": [
+    "type SupplierOrderStatus",
+    "interface SupplierOrderItem",
+    "interface SupplierOrder",
+    "interface NovoItemDePedido",
+    "interface NovoPedidoDeCompra",
+    "function totalDoPedido",
+    "function useSupplierOrderList",
+    "function useSupplierOrderMutations"
+   ],
+   "tables": [
+    {
+     "table": "supplier_orders",
+     "op": "select"
+    },
+    {
+     "table": "supplier_orders",
+     "op": "insert,select"
+    },
+    {
+     "table": "supplier_order_items",
+     "op": "ref"
+    },
+    {
+     "table": "supplier_orders",
+     "op": "delete"
+    },
+    {
+     "table": "supplier_orders",
+     "op": "select,update"
+    },
+    {
+     "table": "supplier_orders",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "supplier_orders": [
+     "id"
+    ]
+   },
+   "errors": [
+    "Inclua ao menos um item no pedido.",
+    "Sem permissão para excluir ou pedido já removido.",
+    "Sem permissão para registrar a entrega deste pedido.",
+    "Sem permissão para registrar pedido de compra."
+   ],
+   "enums": [
+    {
+     "name": "SupplierOrderStatus",
+     "values": "pending | confirmed | shipped | delivered | cancelled"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "@module useSupplierOrders Leitura e escrita de pedido de compra ao fornecedor (`supplier_orders` e `supplier_order_items`). As duas tabelas já tinham leitor em produção — `bi_compras_por_fornecedor` (painel de BI, src/hooks/bi/useBITopClients.ts) e o bloco de fornecedor de `prazo_pontualidade_painel …",
+   "hooks": [
+    "useSupplierOrderList",
+    "useSupplierOrderMutations"
+   ],
+   "calc_fns": [
+    {
+     "name": "totalDoPedido",
+     "params": "items: NovoItemDePedido[]",
+     "body": "return emCentavos( items.reduce((soma, item) => soma + emCentavos(item.quantity * item.unit_price), 0) );"
+    },
+    {
+     "name": "invalidarPaineis",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: ['supplier-orders'] }); // bi_compras_por_fornecedor e prazo_pontualidade_painel agregam estas // mesmas linhas: sem invalidar, o painel segue mostrando o total antigo. queryClient.invalidateQueries({ queryKey: ['bi-top-clients'] }); queryClient.invalidateQueries({ queryKey: ['prazo-pontualidade'] });"
+    }
    ]
   },
   "src/hooks/suppliers/useSupplierQueries.ts": {
@@ -343943,7 +345218,7 @@
   },
   "src/pages/Fornecedores.tsx": {
    "path": "src/pages/Fornecedores.tsx",
-   "lines": 360,
+   "lines": 363,
    "exports": [
     "function Fornecedores"
    ]
@@ -348831,6 +350106,21 @@
    ],
    "uses_service_role": true
   },
+  "src/test/security/follow-up-audit-logs-immutability.test.ts": {
+   "path": "src/test/security/follow-up-audit-logs-immutability.test.ts",
+   "lines": 174,
+   "is_test": true,
+   "rule_comments": [
+    "coluna: a policy valida apenas `is_admin_or_manager(auth.uid())`, então um"
+   ],
+   "tests": [
+    "follow_up_audit_logs — autoria, horário e conteúdo imutáveis",
+    "authenticated não tem mais UPDATE amplo na tabela",
+    "authenticated só recebe UPDATE em status e retry_count",
+    "existe trigger BEFORE UPDATE de guarda viva na tabela",
+    "a guarda recusa alteração de autoria, horário e conteúdo"
+   ]
+  },
   "src/types/bi.ts": {
    "path": "src/types/bi.ts",
    "lines": 84,
@@ -353664,7 +354954,7 @@
   },
   "supabase/functions/auto-enroll-cadence/index.ts": {
    "path": "supabase/functions/auto-enroll-cadence/index.ts",
-   "lines": 250,
+   "lines": 252,
    "tables": [
     {
      "table": "sales",
@@ -358248,7 +359538,7 @@
   },
   "supabase/functions/export-winloss-pdf/index.ts": {
    "path": "supabase/functions/export-winloss-pdf/index.ts",
-   "lines": 177,
+   "lines": 299,
    "tables": [
     {
      "table": "win_loss_analyses",
@@ -358267,6 +359557,24 @@
    "dyn_from": 2,
    "rpc": [
     "is_admin_or_manager"
+   ],
+   "params": [
+    {
+     "name": "LARGURA",
+     "value": "595.28"
+    },
+    {
+     "name": "ALTURA",
+     "value": "841.89"
+    },
+    {
+     "name": "MARGEM",
+     "value": "56"
+    },
+    {
+     "name": "PEDACO",
+     "value": "0"
+    }
    ],
    "rule_comments": [
     "AUD-VALIDACAO: o body chega como { filters }. Validação de entrada antes"
@@ -375002,6 +376310,54 @@
    "lines": 138,
    "uses_service_role": true
   },
+  "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql": {
+   "path": "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql",
+   "lines": 66,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql": {
+   "path": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+   "lines": 202,
+   "temporal": [
+    "AND la.created_at >= now() - interval '1 minute'",
+    "AND la.created_at >= now() - interval '24 hours'",
+    "AND la.created_at >= now() - interval '24 hours';"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql": {
+   "path": "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql",
+   "lines": 89
+  },
+  "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql": {
+   "path": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql",
+   "lines": 39,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql": {
+   "path": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql",
+   "lines": 245,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270256000000_supplier_order_items_update_delete.sql": {
+   "path": "supabase/migrations/20270256000000_supplier_order_items_update_delete.sql",
+   "lines": 30
+  },
+  "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql": {
+   "path": "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
+   "lines": 58,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql": {
+   "path": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
+   "lines": 129,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql": {
+   "path": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
+   "lines": 107,
+   "uses_service_role": true
+  },
   "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql": {
    "path": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "lines": 104,
@@ -375061,7 +376417,7 @@
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
-   "lines": 335,
+   "lines": 355,
    "is_test": true,
    "uses_service_role": true
   },
@@ -375175,6 +376531,11 @@
   "supabase/tests/ligacao_hello_historico_assertions.sql": {
    "path": "supabase/tests/ligacao_hello_historico_assertions.sql",
    "lines": 81,
+   "is_test": true
+  },
+  "supabase/tests/origem_de_embed_permitida_assertions.sql": {
+   "path": "supabase/tests/origem_de_embed_permitida_assertions.sql",
+   "lines": 71,
    "is_test": true
   },
   "supabase/tests/pedido_formalizado_barramento_assertions.sql": {
@@ -377432,10 +378793,139 @@
   }
  },
  "git": {
-  "sha": "7321c2453c560c9c6b7497c5ebcffbfd92665b23",
+  "sha": "30d848ec25221966a580f6cef62525cdbc87dbb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "30d848e",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)",
+    "files": [
+     ".github/workflows/graphify-diario.yml"
+    ]
+   },
+   {
+    "sha": "74e62ad",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/pipeline/DealCard.test.tsx",
+     "src/components/pipeline/DealCard.tsx",
+     "src/components/pipeline/DealCard.valorInline.test.tsx",
+     "src/hooks/sales/useUpdateOwnSale.test.tsx",
+     "src/hooks/sales/useUpdateOwnSale.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "931b021",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)",
+    "files": [
+     "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
+     "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
+     "supabase/schema.sql",
+     "supabase/tests/origem_de_embed_permitida_assertions.sql"
+    ]
+   },
+   {
+    "sha": "5af6e94",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)",
+    "files": [
+     "src/test/security/follow-up-audit-logs-immutability.test.ts",
+     "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "d15339e",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/cadences/CadenceStepRow.tsx",
+     "src/components/cadences/EditCadenceDialog.tsx",
+     "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
+     "src/hooks/cadences/useCadenceMutations.ts",
+     "src/hooks/cadences/useCadenceQueries.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/functions/auto-enroll-cadence/index.ts",
+     "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "61ebda2",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): exceção comercial passa a registrar quem decidiu (#1614)",
+    "files": [
+     "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "1ee4aac",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix: destrava o aviso de conta bloqueada na tela de login (#1592)",
+    "files": [
+     "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "da1d2b0",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): reaplica a guarda de papel do import de feriado, que ficou só no repo (#1591)",
+    "files": [
+     "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "f17b97e",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(db): botão PDF do Win/Loss passa a entregar PDF de verdade (#1619)",
+    "files": [
+     "deno.lock",
+     "src/components/win-loss/ExportPdfButton.test.tsx",
+     "src/components/win-loss/ExportPdfButton.tsx",
+     "supabase/functions/export-winloss-pdf/index.ts",
+     "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql",
+     "supabase/schema.sql",
+     "supabase/tests/canonical_post_migration_assertions.sql"
+    ]
+   },
+   {
+    "sha": "4d7fd19",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(ui): cadastro de pedido de compra, o escritor que faltava aos painéis de fornecedor (#1625)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/fornecedores/SupplierOrdersCard.tsx",
+     "src/hooks/suppliers/useSupplierOrders.test.tsx",
+     "src/hooks/suppliers/useSupplierOrders.ts",
+     "src/pages/Fornecedores.tsx",
+     "supabase/migrations/20270256000000_supplier_order_items_update_delete.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "7321c24",
     "date": "2026-12-22",
@@ -377752,165 +379242,20 @@
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
     ]
-   },
-   {
-    "sha": "4fe8490",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(db): pedido formalizado avisa o Singu pelo barramento (pedido.formalizado) (#1711)",
-    "files": [
-     "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
-     "supabase/schema.sql",
-     "supabase/tests/pedido_formalizado_barramento_assertions.sql"
-    ]
-   },
-   {
-    "sha": "003d0d6",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "infra: workflow que confere e grava as chaves de ligação do pedido (#1715)",
-    "files": [
-     ".github/workflows/provisionar-chaves-ligacao-pedido.yml"
-    ]
-   },
-   {
-    "sha": "e4b69ef",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): limiar de alerta do SDR passa a ser lido e comparado com a taxa real (#1657)",
-    "files": [
-     "docs/decisions/ADR-017-limiares-de-alerta-do-sdr-consumidor-no-front.md",
-     "inventario/estado/rotas.json",
-     "src/components/activities/ActivityEffectiveness.tsx",
-     "src/components/activities/SDRAlertSettings.tsx",
-     "src/components/activities/alertasSDR.test.tsx",
-     "src/components/activities/paineisDeAtividade.test.tsx",
-     "src/hooks/activities/sdrAlertConfigsHelpers.ts",
-     "src/hooks/activities/useSDRAlertConfigs.ts"
-    ]
-   },
-   {
-    "sha": "26c6195",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(hooks): horário de silêncio do push passa a valer para o aviso do navegador (#1650)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/hooks/sales/useSalesRealtime.ts",
-     "src/hooks/useCelebration.ts",
-     "src/hooks/usePushPreferences.test.ts",
-     "src/hooks/usePushPreferences.ts",
-     "src/hooks/useSDRAlertNotifications.ts",
-     "src/hooks/useSecurityAlertNotifications.ts",
-     "src/hooks/useSyncedSetting.ts"
-    ]
-   },
-   {
-    "sha": "44b2fa4",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "Taxa de aceite das sugestões do assistente aparece em Meu Assistente (#1659)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/assistant/NudgeFeedbackCard.test.tsx",
-     "src/components/assistant/NudgeFeedbackCard.tsx",
-     "src/hooks/assistant/useNudgeFeedbackStats.test.tsx",
-     "src/hooks/assistant/useNudgeFeedbackStats.ts",
-     "src/pages/MeuAssistente.tsx"
-    ]
-   },
-   {
-    "sha": "7be1f23",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): botão de timestamp da Inteligência Conversacional passa a mover o áudio (#1652)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/conversational/CallRecordingPlayer.tsx",
-     "src/components/conversational/CompetitorMentionsCard.tsx",
-     "src/components/conversational/CriticalMomentsList.tsx",
-     "src/components/conversational/DiarizationTimeline.tsx",
-     "src/components/conversational/RecordingSummaryDrawer.seek.test.tsx",
-     "src/components/conversational/RecordingSummaryDrawer.tsx",
-     "src/components/conversational/audioSeek.test.ts",
-     "src/components/conversational/audioSeek.ts",
-     "src/pages/ConversationalIntelligence.tsx"
-    ]
-   },
-   {
-    "sha": "4e7ddef",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(coaching): mostra na tela a régua do time que a edge já calculava (#1647)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/coaching/opportunities/CoachingOpportunityPanel.tsx",
-     "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx",
-     "src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx",
-     "src/components/coaching/opportunities/coachingOpportunityHelpers.ts",
-     "src/hooks/coaching/useCoachingOpportunities.ts"
-    ]
-   },
-   {
-    "sha": "72cb0cf",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix: grava a entrada de webhook que o painel de saúde já lia (#1676)",
-    "files": [
-     "docs/DATA_DICTIONARY.md",
-     "docs/DEAD_TABLES.md",
-     "docs/decisions/ADR-018-webhook-deliveries-geracao-unica.md",
-     "docs/decisions/ADR-019-integration-logs-superada-por-email-logs.md",
-     "inventario/estado/rotas.json",
-     "src/components/admin/saude-operacional/WebhooksTab.tsx",
-     "src/hooks/admin/useSaudeOperacional.ts",
-     "src/pages/admin/AdminSaudeOperacionalPage.test.tsx",
-     "supabase/functions/_shared/webhook-inbound-log.ts",
-     "supabase/functions/_shared/webhook-inbound-log_test.ts",
-     "supabase/functions/multichannel-status-webhook/index.ts",
-     "supabase/functions/receive-credit-decision/index.ts",
-     "supabase/functions/receive-design-sync/index.ts",
-     "supabase/functions/receive-quote-sync/index.ts",
-     "supabase/functions/receive-quote-webhook/index.ts"
-    ]
-   },
-   {
-    "sha": "15fd784",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(ui): detalhe de pedido mostra o cliente e o próximo marco de cada trilha (#1656)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/orders/OrderTrackingBoard.test.tsx",
-     "src/components/orders/OrderTrackingBoard.tsx",
-     "src/hooks/orders/useOrderTracking.ts",
-     "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
-     "src/pages/AcompanhamentoPedidoDetalhe.tsx"
-    ]
-   },
-   {
-    "sha": "35c9de7",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(crm): mostra na venda o histórico de WhatsApp já gravado (#1654)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/sales/WhatsAppConversationTimeline.tsx",
-     "src/components/sales/WhatsAppDialog.test.tsx",
-     "src/components/sales/WhatsAppDialog.tsx",
-     "src/hooks/useWhatsApp.ts",
-     "src/hooks/useWhatsAppConversations.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "inventario/estado/rotas.json",
-    12
+    "supabase/schema.sql",
+    14
    ],
    [
-    "supabase/schema.sql",
-    6
+    "inventario/estado/rotas.json",
+    7
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    5
    ],
    [
     ".github/workflows/pr-checks.yml",
@@ -377925,63 +379270,59 @@
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
     ".github/workflows/qa-exhaustive.yml",
     2
    ],
    [
-    "supabase/functions/receive-quote-webhook/index.ts",
-    2
-   ],
-   [
-    ".env.example",
+    ".github/workflows/graphify-diario.yml",
     1
    ],
    [
-    "docs/SECRETS_ROTATION.md",
+    "src/components/pipeline/DealCard.test.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/ai-gateway.ts",
+    "src/components/pipeline/DealCard.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/ai-gateway_test.ts",
+    "src/components/pipeline/DealCard.valorInline.test.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
+    "src/hooks/sales/useUpdateOwnSale.test.tsx",
     1
    ],
    [
-    "supabase/functions/ai-agent-orchestrator/index.ts",
+    "src/hooks/sales/useUpdateOwnSale.ts",
     1
    ],
    [
-    "supabase/functions/ai-copilot/index.ts",
+    "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
     1
    ],
    [
-    "supabase/functions/ai-email-composer/index.ts",
+    "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
     1
    ],
    [
-    "supabase/functions/analyze-call/index.ts",
+    "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
     1
    ],
    [
-    "supabase/functions/analyze-conversation/index.ts",
+    "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
     1
    ],
    [
-    "supabase/functions/analyze-pipeline-coverage/index.ts",
+    "supabase/tests/origem_de_embed_permitida_assertions.sql",
     1
    ],
    [
-    "supabase/functions/analyze-sentiment-timeline/index.ts",
+    "src/test/security/follow-up-audit-logs-immutability.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
     1
    ]
   ]

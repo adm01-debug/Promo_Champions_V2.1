@@ -6623,6 +6623,45 @@
         "type": "numeric"
       },
       {
+        "comment": "Quando o passo saiu de uso. NULL = passo vigente. Preenchido só por public.arquivar_passo_cadencia: o DELETE está revogado desde 20261230120400.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "arquivado_em",
+        "nullable": true,
+        "position": 19,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "auth.uid() de quem arquivou o passo.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "arquivado_por",
+        "nullable": true,
+        "position": 20,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "uuid"
+      },
+      {
+        "comment": "Motivo opcional informado no arquivamento do passo.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "arquivado_motivo",
+        "nullable": true,
+        "position": 21,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "text"
+      },
+      {
         "comment": "Identificador único da tarefa de cadência.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -89812,6 +89851,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.follow_up_audit_logs.guard_follow_up_audit_log_update"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "4ca62467df936091",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "guard_follow_up_audit_log_update",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql",
               "hits": 2
             }
@@ -91973,6 +92049,41 @@
         "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "_step_id uuid, _motivo text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/cadences/useCadenceMutations.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Tira um passo de uso sem apagar histórico: é o substituto do DELETE revogado em 20261230120400. Quem gere cadências (admin, gestor, Coordenador Comercial) executa; idempotente.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "38b1a01acb2b965f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "arquivar_passo_cadencia",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -94157,6 +94268,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.comercial_excecao.trg_comercial_excecao_carimba_decisor"
+          ],
+          "views": []
+        },
+        "comment": "Preenche comercial_excecao.decidido_por/decidido_em com auth.uid()/now() quando a decisao e registrada ou alterada, sem sobrescrever valor informado na mesma escrita.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "952f9e989d4f67f9",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "carimbar_decisor_excecao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261220002100_channel_credentials_segredo_fora_do_navegador.sql",
               "hits": 1
             }
@@ -95218,13 +95366,18 @@
             {
               "file": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.comercial_desconto_avaliar",
-            "public.quotes_trava_desconto_acima_da_alcada"
+            "public.quotes_trava_desconto_acima_da_alcada",
+            "public.update_own_sale"
           ],
           "triggers": [],
           "views": []
@@ -96936,7 +97089,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "31277ce6e3bfbdec",
+        "definition_sha": "d9444536024ce3f5",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -97235,7 +97388,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4a2824f14dcf1ad0",
+        "definition_sha": "eb1117f02fd1765e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100004,7 +100157,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "e6d913fda48fa122",
+        "definition_sha": "efd44fded095074b",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -100762,7 +100915,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 106,
+          "code_total_files": 108,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -101003,26 +101156,30 @@
         "volatility": "stable"
       },
       {
-        "args": "_token uuid",
+        "args": "_token uuid, _origem text, _em_iframe boolean",
         "callers": {
           "code": [
             {
               "file": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Resolve o link interno de relatório. Recusa com \"Domínio de origem não autorizado\" quando o token tem allowed_domains e a página está embutida em origem fora da lista; nesse caso não conta visualização.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "6da4318030c46aac",
+        "definition_sha": "fdae7330f144bf28",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -101312,20 +101469,24 @@
             {
               "file": "supabase/migrations/20270118000000_restaura_grant_lockout_para_anon.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
           "views": []
         },
-        "comment": "Resumo pré-login por par e-mail/IP, com contenção agregada de 1 minuto: somente contagem e timestamps; não expõe linhas.",
+        "comment": "Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim \"email\" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa e fica sujeito ao teto de 20 consultas/minuto/IP a e-mails diferentes.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "a7c37aeb00977688",
+        "definition_sha": "607991b7ecd8e17c",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -102804,9 +102965,13 @@
             {
               "file": "supabase/migrations/20261219370000_restaura_timeout_por_funcao_no_dispatcher.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.post_internal_edge_job"
@@ -102959,7 +103124,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 230,
+          "code_total_files": 237,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -103014,6 +103179,7 @@
             "public.update_call_recording_summary",
             "public.update_client_portfolio_status",
             "public.update_lead_score",
+            "public.update_own_sale",
             "public.user_owns_engagement_contact",
             "public.user_owns_sequence_step",
             "public.win_rate_breakdown"
@@ -103166,7 +103332,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 230,
+          "code_total_files": 237,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -103221,6 +103387,7 @@
             "public.update_call_recording_summary",
             "public.update_client_portfolio_status",
             "public.update_lead_score",
+            "public.update_own_sale",
             "public.user_owns_engagement_contact",
             "public.user_owns_sequence_step",
             "public.win_rate_breakdown"
@@ -104825,6 +104992,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "_permitidos text[], _origem text, _em_iframe boolean",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.get_embedded_report_by_token"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "734aabedf9fca662",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "origem_de_embed_permitida",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
         "args": "p_evidence_id uuid, p_justificativa text",
         "callers": {
           "code": [
@@ -104986,12 +105190,17 @@
             {
               "file": "supabase/migrations/20261230120400_cadencias_motor_regras_e_exclusao.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.arquivar_cadencia",
+            "public.arquivar_passo_cadencia",
             "public.devolver_cadencia_ao_uso",
             "public.duplicar_cadencia"
           ],
@@ -106568,8 +106777,13 @@
       {
         "args": "_job_name text, _request_id text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/run-integration-autotests/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -109627,7 +109841,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 31,
+          "code_total_files": 32,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -109711,8 +109925,13 @@
       {
         "args": "_job_name text, _ttl_seconds integer, _request_id text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/run-integration-autotests/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -110160,7 +110379,7 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text",
+        "args": "p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text, p_amount numeric",
         "callers": {
           "code": [
             {
@@ -110179,7 +110398,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "645e4d7f7b01c03c",
+        "definition_sha": "40abb374d1b4ece8",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -111153,6 +111372,20 @@
           "privileges": "SELECT",
           "schema": "public",
           "table": "channel_credentials"
+        },
+        {
+          "column": "retry_count",
+          "grantee": "authenticated",
+          "privileges": "UPDATE",
+          "schema": "public",
+          "table": "follow_up_audit_logs"
+        },
+        {
+          "column": "status",
+          "grantee": "authenticated",
+          "privileges": "UPDATE",
+          "schema": "public",
+          "table": "follow_up_audit_logs"
         }
       ],
       "default_privileges": [
@@ -113720,7 +113953,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "DELETE, INSERT, SELECT",
           "schema": "public",
           "table": "follow_up_audit_logs"
         },
@@ -119446,6 +119679,21 @@
         "method": "btree",
         "name": "idx_cadence_steps_cadence",
         "predicate": null,
+        "schema": "public",
+        "table": "cadence_steps"
+      },
+      {
+        "columns": [
+          "cadence_id",
+          "step_order"
+        ],
+        "definition": "CREATE INDEX idx_cadence_steps_cadence_vigentes ON public.cadence_steps USING btree (cadence_id, step_order) WHERE (arquivado_em IS NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_cadence_steps_cadence_vigentes",
+        "predicate": "(arquivado_em IS NULL)",
         "schema": "public",
         "table": "cadence_steps"
       },
@@ -143167,7 +143415,19 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.supplier_order_items.Admins and managers can delete supplier_order_items",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.supplier_order_items.Admins and managers can insert supplier_order_items",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.supplier_order_items.Admins and managers can update supplier_order_items",
         "severity": "BAIXA"
       },
       {
@@ -144068,6 +144328,18 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "storage.objects.report_owners_can_write_exports",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.winloss_reports_owner_read",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.winloss_reports_owner_write",
         "severity": "BAIXA"
       },
       {
@@ -149218,6 +149490,60 @@
         "statements": 6,
         "statements_sha": "d65bfbbfe3285d25",
         "version": "20270250000000"
+      },
+      {
+        "name": "reaplica_guarda_de_papel_no_import_de_feriado",
+        "statements": 5,
+        "statements_sha": "fa726d950b20cd4a",
+        "version": "20270251000000"
+      },
+      {
+        "name": "corrige_guarda_de_jwt_no_lockout_anonimo",
+        "statements": 4,
+        "statements_sha": "4d21138a85bea022",
+        "version": "20270252000000"
+      },
+      {
+        "name": "excecao_comercial_carimba_decisor",
+        "statements": 6,
+        "statements_sha": "6c3c12bf2cac25ae",
+        "version": "20270253000000"
+      },
+      {
+        "name": "winloss_reports_aceita_pdf",
+        "statements": 5,
+        "statements_sha": "7bb34219608b8c63",
+        "version": "20270254000000"
+      },
+      {
+        "name": "cadencia_arquivar_passo",
+        "statements": 14,
+        "statements_sha": "a5c073052e1f2f9b",
+        "version": "20270255000000"
+      },
+      {
+        "name": "supplier_order_items_update_delete",
+        "statements": 2,
+        "statements_sha": "6667a3613b68fb16",
+        "version": "20270256000000"
+      },
+      {
+        "name": "auditoria_followup_so_status_e_retry",
+        "statements": 6,
+        "statements_sha": "3e2322727f7f68e2",
+        "version": "20270257000000"
+      },
+      {
+        "name": "restricao_dominio_link_relatorio",
+        "statements": 12,
+        "statements_sha": "489c3c0d65737653",
+        "version": "20270258000000"
+      },
+      {
+        "name": "update_own_sale_aceita_valor",
+        "statements": 6,
+        "statements_sha": "8ac57d212cf904e0",
+        "version": "20270259000000"
       },
       {
         "name": "cron_auto_teste_de_integracoes",
@@ -160079,6 +160405,18 @@
         "with_check": null
       },
       {
+        "cmd": "DELETE",
+        "name": "Admins and managers can delete supplier_order_items",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "public"
+        ],
+        "schema": "public",
+        "table": "supplier_order_items",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
         "cmd": "INSERT",
         "name": "Admins and managers can insert supplier_order_items",
         "permissive": "PERMISSIVE",
@@ -160088,6 +160426,18 @@
         "schema": "public",
         "table": "supplier_order_items",
         "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Admins and managers can update supplier_order_items",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "public"
+        ],
+        "schema": "public",
+        "table": "supplier_order_items",
+        "using": "is_admin_or_manager(auth.uid())",
         "with_check": "is_admin_or_manager(auth.uid())"
       },
       {
@@ -162166,6 +162516,30 @@
         "table": "objects",
         "using": null,
         "with_check": "((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "winloss_reports_owner_read",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'winloss-reports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "winloss_reports_owner_write",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
       }
     ],
     "queues": {
@@ -162999,7 +163373,7 @@
       },
       {
         "allowed_mime_types": [
-          "text/markdown"
+          "application/pdf"
         ],
         "created_at": "2026-08-31T14:20:12.710494+00:00",
         "file_size_limit": 5242880,
@@ -170469,6 +170843,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_comercial_excecao_carimba_decisor BEFORE INSERT OR UPDATE ON comercial_excecao FOR EACH ROW EXECUTE FUNCTION carimbar_decisor_excecao()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.carimbar_decisor_excecao",
+        "level": "ROW",
+        "name": "trg_comercial_excecao_carimba_decisor",
+        "schema": "public",
+        "status": "enabled",
+        "table": "comercial_excecao",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_comercial_excecao_historico AFTER DELETE OR UPDATE ON comercial_excecao FOR EACH ROW EXECUTE FUNCTION registrar_historico_excecao()",
         "events": "DELETE OR UPDATE",
         "function": "public.registrar_historico_excecao",
@@ -171027,6 +171412,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "feature_flags",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER guard_follow_up_audit_log_update BEFORE UPDATE ON follow_up_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_follow_up_audit_log_update()",
+        "events": "UPDATE",
+        "function": "private.guard_follow_up_audit_log_update",
+        "level": "ROW",
+        "name": "guard_follow_up_audit_log_update",
+        "schema": "public",
+        "status": "enabled",
+        "table": "follow_up_audit_logs",
         "timing": "BEFORE"
       },
       {

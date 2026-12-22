@@ -59,6 +59,7 @@ BEGIN
          NULL
   FROM public.cadence_steps cs
   WHERE cs.cadence_id = _cadence_id
+    AND cs.arquivado_em IS NULL
     AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))
   ORDER BY cs.step_order;
 

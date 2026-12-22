@@ -987,7 +987,7 @@
    "nome": "auto-enroll-cadence",
    "entrada": "supabase/functions/auto-enroll-cadence/index.ts",
    "arquivos": 1,
-   "linhas": 250,
+   "linhas": 252,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -3102,7 +3102,7 @@
    "nome": "export-winloss-pdf",
    "entrada": "supabase/functions/export-winloss-pdf/index.ts",
    "arquivos": 1,
-   "linhas": 177,
+   "linhas": 299,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

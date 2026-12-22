@@ -946,4 +946,13 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270248000000 | [religa_aviso_de_venda_fechada](migrations/20270248000000_religa_aviso_de_venda_fechada.sql) | 3 |
 | 20270249000000 | [cron_eventos_despachante](migrations/20270249000000_cron_eventos_despachante.sql) | 3 |
 | 20270250000000 | [registra_desfecho_da_venda](migrations/20270250000000_registra_desfecho_da_venda.sql) | 6 |
+| 20270251000000 | [reaplica_guarda_de_papel_no_import_de_feriado](migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql) | 5 |
+| 20270252000000 | [corrige_guarda_de_jwt_no_lockout_anonimo](migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql) | 4 |
+| 20270253000000 | [excecao_comercial_carimba_decisor](migrations/20270253000000_excecao_comercial_carimba_decisor.sql) | 6 |
+| 20270254000000 | [winloss_reports_aceita_pdf](migrations/20270254000000_winloss_reports_aceita_pdf.sql) | 5 |
+| 20270255000000 | [cadencia_arquivar_passo](migrations/20270255000000_cadencia_arquivar_passo.sql) | 14 |
+| 20270256000000 | [supplier_order_items_update_delete](migrations/20270256000000_supplier_order_items_update_delete.sql) | 2 |
+| 20270257000000 | [auditoria_followup_so_status_e_retry](migrations/20270257000000_auditoria_followup_so_status_e_retry.sql) | 6 |
+| 20270258000000 | [restricao_dominio_link_relatorio](migrations/20270258000000_restricao_dominio_link_relatorio.sql) | 12 |
+| 20270259000000 | [update_own_sale_aceita_valor](migrations/20270259000000_update_own_sale_aceita_valor.sql) | 6 |
 | 20270260000000 | [cron_auto_teste_de_integracoes](migrations/20270260000000_cron_auto_teste_de_integracoes.sql) | 6 |

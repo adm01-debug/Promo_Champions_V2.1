@@ -25,7 +25,9 @@ BEGIN
       current_setting('request.jwt.claims', true)::jsonb ->> 'email',
       ''
     )));
-    IF v_jwt_email = '' OR v_jwt_email <> v_email THEN
+    -- Sem claim "email" (JWT da chave publicavel) a chamada segue: e o
+    -- visitante da tela de login. Com claim, so pode consultar o proprio.
+    IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN
       RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
     END IF;
   END IF;

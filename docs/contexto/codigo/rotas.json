@@ -39,6 +39,7 @@
    "hooks": [
     "useActiveCadencesBySaleIds",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAudio",
     "useAuth",
     "useCadenceStats",
@@ -57,7 +58,6 @@
     "useCreateCadenceStep",
     "useCreateSale",
     "useDebouncedValue",
-    "useDeleteCadenceStep",
     "useDeleteSale",
     "useEffect",
     "useEnrollInCadence",
@@ -117,6 +117,7 @@
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAudio",
     "useAuth",
     "useCadenceStats",
@@ -133,7 +134,6 @@
     "useCreateCadenceStep",
     "useCreateSale",
     "useDebouncedValue",
-    "useDeleteCadenceStep",
     "useDeleteSale",
     "useEnrollInCadence",
     "useEnrollQuoteInCadence",
@@ -207,6 +207,7 @@
    ],
    "rpcs": [
     "arquivar_cadencia",
+    "arquivar_passo_cadencia",
     "bi_vendas_por_status",
     "devolver_cadencia_ao_uso",
     "enroll_quote_in_cadence",
@@ -5365,6 +5366,7 @@
     "useABTests",
     "useActiveCadencesBySaleIds",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAtualizarStatsDeCadencia",
     "useAuth",
     "useCadenceAbAssignments",
@@ -5388,7 +5390,6 @@
     "useCreateEnrollmentRule",
     "useCreateTemplate",
     "useDeclareWinner",
-    "useDeleteCadenceStep",
     "useDeleteEnrollmentRule",
     "useDeleteTemplate",
     "useDuplicateCadence",
@@ -5440,6 +5441,7 @@
     "useABTests",
     "useActiveCadencesBySaleIds",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAtualizarStatsDeCadencia",
     "useAuth",
     "useCadenceAbAssignments",
@@ -5461,7 +5463,6 @@
     "useCreateEnrollmentRule",
     "useCreateTemplate",
     "useDeclareWinner",
-    "useDeleteCadenceStep",
     "useDeleteEnrollmentRule",
     "useDeleteTemplate",
     "useDuplicateCadence",
@@ -5523,6 +5524,7 @@
    ],
    "rpcs": [
     "arquivar_cadencia",
+    "arquivar_passo_cadencia",
     "cadencia_reagendar_tentativa",
     "devolver_cadencia_ao_uso",
     "duplicar_cadencia",
@@ -9157,6 +9159,7 @@
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
+    "useProducts",
     "useQuery",
     "useQueryClient",
     "useReducedMotion",
@@ -9165,20 +9168,28 @@
     "useState",
     "useSupplierList",
     "useSupplierMutations",
+    "useSupplierOrderList",
+    "useSupplierOrderMutations",
     "useSupplierProducts",
     "useSuppliers",
     "useToast"
    ],
    "hooks_locais": [
+    "useProducts",
     "useReducedMotion",
     "useRiskAssessments",
     "useSupplierList",
     "useSupplierMutations",
+    "useSupplierOrderList",
+    "useSupplierOrderMutations",
     "useSupplierProducts",
     "useSuppliers",
     "useToast"
    ],
    "tabelas": [
+    "products",
+    "supplier_order_items",
+    "supplier_orders",
     "supplier_products",
     "supplier_risk_assessments",
     "suppliers"
@@ -9188,7 +9199,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -10990,6 +11001,7 @@
     "useActiveCadencesBySaleIds",
     "useAlcadasVigentes",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAuth",
     "useAvaliarDescontoVendedor",
     "useCadenceStats",
@@ -11007,7 +11019,6 @@
     "useDealsForQuotes",
     "useDecidirDesconto",
     "useDefinirAlcada",
-    "useDeleteCadenceStep",
     "useDeleteQuote",
     "useEffect",
     "useEncerrarAlcada",
@@ -11070,6 +11081,7 @@
     "useActiveCadencesBySaleIds",
     "useAlcadasVigentes",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAuth",
     "useAvaliarDescontoVendedor",
     "useCadenceStats",
@@ -11085,7 +11097,6 @@
     "useDealsForQuotes",
     "useDecidirDesconto",
     "useDefinirAlcada",
-    "useDeleteCadenceStep",
     "useDeleteQuote",
     "useEncerrarAlcada",
     "useEnrollInCadence",
@@ -11154,6 +11165,7 @@
    ],
    "rpcs": [
     "arquivar_cadencia",
+    "arquivar_passo_cadencia",
     "comercial_alcada_definir",
     "comercial_alcada_encerrar",
     "comercial_alcada_historico",
@@ -11335,6 +11347,7 @@
     "useActiveCadencesBySaleIds",
     "useAnalyzeAtRiskDeal",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAtRiskDeals",
     "useAuth",
     "useBoardDeals",
@@ -11364,7 +11377,6 @@
     "useDealProbabilities",
     "useDealSLAs",
     "useDealTimeline",
-    "useDeleteCadenceStep",
     "useDroppable",
     "useEffect",
     "useEnrollInCadence",
@@ -11434,6 +11446,7 @@
     "useUpdateCadenceStep",
     "useUpdateICPData",
     "useUpdateLeadStage",
+    "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
     "useWeeklyWonDeals"
@@ -11442,6 +11455,7 @@
     "useActiveCadencesBySaleIds",
     "useAnalyzeAtRiskDeal",
     "useArchiveCadence",
+    "useArchiveCadenceStep",
     "useAtRiskDeals",
     "useAuth",
     "useBoardDeals",
@@ -11469,7 +11483,6 @@
     "useDealProbabilities",
     "useDealSLAs",
     "useDealTimeline",
-    "useDeleteCadenceStep",
     "useEnrollInCadence",
     "useEnrollQuoteInCadence",
     "useFunnelRules",
@@ -11520,6 +11533,7 @@
     "useUpdateCadenceStep",
     "useUpdateICPData",
     "useUpdateLeadStage",
+    "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
     "useWeeklyWonDeals"
@@ -11567,6 +11581,7 @@
    ],
    "rpcs": [
     "arquivar_cadencia",
+    "arquivar_passo_cadencia",
     "bi_vendas_por_status",
     "bulk_transition_sale_status",
     "bulk_update_deal_stages",
@@ -11582,7 +11597,8 @@
     "merge_clients",
     "record_failed_login_attempt",
     "record_successful_login_attempt",
-    "transition_sale_status"
+    "transition_sale_status",
+    "update_own_sale"
    ],
    "edges": [
     "deal-probability",
@@ -11606,7 +11622,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 139
+   "arquivos_puxados": 140
   },
   {
    "protegida": false,

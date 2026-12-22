@@ -18,6 +18,7 @@ BEGIN
         SELECT id, day_number, title, description, template_content, task_type
         FROM public.cadence_steps
         WHERE cadence_id = NEW.cadence_id
+          AND arquivado_em IS NULL
     LOOP
         INSERT INTO public.cadence_tasks (
             prospect_cadence_id,

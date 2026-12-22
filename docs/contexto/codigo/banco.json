@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 943,
+ "migrations": 952,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -252,6 +252,7 @@
   "approve_agent_run",
   "archive_old_activities",
   "arquivar_cadencia",
+  "arquivar_passo_cadencia",
   "assign_cadence_variant",
   "assign_task_to_squad",
   "audit_activity_changes",
@@ -311,6 +312,7 @@
   "calendario_feriado_importar",
   "canonical_phone_key",
   "capture_salesperson_telemetry",
+  "carimbar_decisor_excecao",
   "channel_credentials_limpa_segredos",
   "check_2fa_failed_attempts",
   "check_battle_achievements",
@@ -586,6 +588,7 @@
   "notify_critical_winloss_pattern",
   "notify_sale_completion",
   "notify_salesperson_on_bonus_paid",
+  "origem_de_embed_permitida",
   "override_quote_approval_free_email",
   "pedido_prazo_registrar",
   "pick_step_variant",
@@ -1259,6 +1262,13 @@
    "funcao": "comercial_alcada_desconto_checa_sobreposicao"
   },
   {
+   "nome": "trg_comercial_excecao_carimba_decisor",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "comercial_excecao",
+   "funcao": "carimbar_decisor_excecao"
+  },
+  {
    "nome": "trg_comercial_excecao_historico",
    "quando": "after",
    "evento": "update or delete",
@@ -1586,6 +1596,13 @@
    "evento": "update",
    "tabela": "feature_flags",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "guard_follow_up_audit_log_update",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "follow_up_audit_logs",
+   "funcao": "private"
   },
   {
    "nome": "tr_template_versioning",
@@ -8569,6 +8586,27 @@
      "default": "'depois_do_envio'",
      "ref": null
     },
+    "arquivado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "arquivado_motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "arquivado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "cadence_id": {
      "tipo": "uuid",
      "nn": true,
@@ -8727,6 +8765,11 @@
    "indices": [
     {
      "nome": "idx_cadence_steps_cadence",
+     "colunas": "cadence_id, step_order",
+     "unico": false
+    },
+    {
+     "nome": "idx_cadence_steps_cadence_vigentes",
      "colunas": "cadence_id, step_order",
      "unico": false
     }
@@ -14465,6 +14508,7 @@
    "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
+    "trg_comercial_excecao_carimba_decisor",
     "trg_comercial_excecao_historico"
    ],
    "sem_rls": false,
@@ -24229,7 +24273,9 @@
    "criada_em": "20260508120104_ebb64f16-54a4-44c8-9042-8d3431a46e42.sql",
    "usada_no_front": 2,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "guard_follow_up_audit_log_update"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -46279,6 +46325,18 @@
      "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "winloss_reports_owner_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "winloss_reports_owner_write",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -46351,8 +46409,20 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Admins and managers can delete supplier_order_items",
+     "comando": "delete",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Admins and managers can insert supplier_order_items",
      "comando": "insert",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Admins and managers can update supplier_order_items",
+     "comando": "update",
      "para": "public",
      "tipo": "permissive"
     }
@@ -46363,11 +46433,11 @@
     "product_id->products"
    ],
    "criada_em": "20251220181739_63a312a6-4970-40fd-860b-04dbb14ddc2f.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "supplier_orders": {
    "colunas": {
@@ -46499,13 +46569,13 @@
     "supplier_id->suppliers"
    ],
    "criada_em": "20251220181739_63a312a6-4970-40fd-860b-04dbb14ddc2f.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_supplier_orders_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "supplier_products": {
    "colunas": {
@@ -54421,6 +54491,11 @@
   },
   {
    "nome": "arquivar_cadencia",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "arquivar_passo_cadencia",
    "definida": true,
    "usada_em": 1
   },

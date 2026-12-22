@@ -909,7 +909,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.stock_movements | Admin/manager can view stock movements | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.stock_movements | Admins and managers can insert stock movements | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.supplier_order_items | Admin/manager can view supplier_order_items | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
+| public.supplier_order_items | Admins and managers can delete supplier_order_items | DELETE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.supplier_order_items | Admins and managers can insert supplier_order_items | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
+| public.supplier_order_items | Admins and managers can update supplier_order_items | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.supplier_orders | Admin/manager can view supplier_orders | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.supplier_orders | Admins and managers can delete supplier_orders | DELETE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.supplier_orders | Admins and managers can insert supplier_orders | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
@@ -1083,3 +1085,5 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | storage.objects | owner can read own report snapshots | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text)))` |  |
 | storage.objects | report_owners_can_read_exports | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))` |  |
 | storage.objects | report_owners_can_write_exports | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))` |
+| storage.objects | winloss_reports_owner_read | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'winloss-reports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))` |  |
+| storage.objects | winloss_reports_owner_write | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))` |

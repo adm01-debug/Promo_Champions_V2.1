@@ -2,11 +2,61 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7321c2453c560c9c6b7497c5ebcffbfd92665b23",
+  "commit": "30d848ec25221966a580f6cef62525cdbc87dbb7",
   "branch": "main",
-  "data_commit": "2026-12-22T09:22:32Z",
+  "data_commit": "2026-12-22T06:43:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "30d848e",
+    "data": "2026-12-22",
+    "assunto": "infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)"
+   },
+   {
+    "sha": "74e62ad",
+    "data": "2026-12-22",
+    "assunto": "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)"
+   },
+   {
+    "sha": "931b021",
+    "data": "2026-12-22",
+    "assunto": "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)"
+   },
+   {
+    "sha": "5af6e94",
+    "data": "2026-12-22",
+    "assunto": "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)"
+   },
+   {
+    "sha": "d15339e",
+    "data": "2026-12-22",
+    "assunto": "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)"
+   },
+   {
+    "sha": "61ebda2",
+    "data": "2026-12-22",
+    "assunto": "fix(db): exceção comercial passa a registrar quem decidiu (#1614)"
+   },
+   {
+    "sha": "1ee4aac",
+    "data": "2026-12-22",
+    "assunto": "fix: destrava o aviso de conta bloqueada na tela de login (#1592)"
+   },
+   {
+    "sha": "da1d2b0",
+    "data": "2026-12-22",
+    "assunto": "fix(db): reaplica a guarda de papel do import de feriado, que ficou só no repo (#1591)"
+   },
+   {
+    "sha": "f17b97e",
+    "data": "2026-12-22",
+    "assunto": "fix(db): botão PDF do Win/Loss passa a entregar PDF de verdade (#1619)"
+   },
+   {
+    "sha": "4d7fd19",
+    "data": "2026-12-22",
+    "assunto": "feat(ui): cadastro de pedido de compra, o escritor que faltava aos painéis de fornecedor (#1625)"
+   },
    {
     "sha": "7321c24",
     "data": "2026-12-22",
@@ -81,59 +131,9 @@
     "sha": "4b2ce9b",
     "data": "2026-12-21",
     "assunto": "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)"
-   },
-   {
-    "sha": "8c78582",
-    "data": "2026-12-21",
-    "assunto": "ci: liga as quatro suites de teste que nenhum runner executava (#1633)"
-   },
-   {
-    "sha": "198c275",
-    "data": "2026-12-21",
-    "assunto": "docs(ci): comentários do job e2e param de prometer cobertura que não existe (#1636)"
-   },
-   {
-    "sha": "15eab07",
-    "data": "2026-12-21",
-    "assunto": "fix(ci): gate de migrations passa a recusar versão já ocupada por PR aberta (#1677)"
-   },
-   {
-    "sha": "050e16e",
-    "data": "2026-12-21",
-    "assunto": "Orçamento do Gifts passa a guardar a empresa e o contato do Singu (#1706)"
-   },
-   {
-    "sha": "314a3cc",
-    "data": "2026-12-21",
-    "assunto": "chore: regera grafo do Graphify (graphifyy 0.9.115) (#1716)"
-   },
-   {
-    "sha": "4fe8490",
-    "data": "2026-12-21",
-    "assunto": "feat(db): pedido formalizado avisa o Singu pelo barramento (pedido.formalizado) (#1711)"
-   },
-   {
-    "sha": "003d0d6",
-    "data": "2026-12-21",
-    "assunto": "infra: workflow que confere e grava as chaves de ligação do pedido (#1715)"
-   },
-   {
-    "sha": "e4b69ef",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): limiar de alerta do SDR passa a ser lido e comparado com a taxa real (#1657)"
-   },
-   {
-    "sha": "26c6195",
-    "data": "2026-12-21",
-    "assunto": "fix(hooks): horário de silêncio do push passa a valer para o aviso do navegador (#1650)"
-   },
-   {
-    "sha": "44b2fa4",
-    "data": "2026-12-21",
-    "assunto": "Taxa de aceite das sugestões do assistente aparece em Meu Assistente (#1659)"
    }
   ],
-  "arquivos_mudados_7d": 611,
+  "arquivos_mudados_7d": 639,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -156,16 +156,16 @@
     "mudancas": 85
    },
    {
+    "pasta": "src/components/win-loss",
+    "mudancas": 68
+   },
+   {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 69
+    "mudancas": 68
    },
    {
     "pasta": "src/components/competitive",
     "mudancas": 67
-   },
-   {
-    "pasta": "src/components/win-loss",
-    "mudancas": 66
    },
    {
     "pasta": "src/components/dashboard",
@@ -176,69 +176,61 @@
     "mudancas": 58
    },
    {
+    "pasta": "src/hooks/sales",
+    "mudancas": 54
+   },
+   {
     "pasta": "src/components/deal-intelligence",
     "mudancas": 53
    },
    {
-    "pasta": "src/hooks/sales",
-    "mudancas": 52
+    "pasta": "supabase/schema.sql",
+    "mudancas": 49
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 45
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 45
+    "mudancas": 47
    },
    {
     "pasta": "src/components/cadences",
-    "mudancas": 44
+    "mudancas": 46
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 41
+    "mudancas": 49
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 40
+    "mudancas": 43
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 27
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 26
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 22
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "scripts/check-migrations.mjs",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 7
    },
    {
@@ -254,11 +246,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
    {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
+    "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 6
    },
    {
@@ -274,15 +266,15 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/DEAD_TABLES.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/RUNBOOK.md",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 5
    },
    {
@@ -296,12 +288,20 @@
    {
     "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/GamifiedProfilePage.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/PoliticaFrete.tsx",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
@@ -309,27 +309,27 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 15
+    "commits": 14
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4910,
-  "arquivos_codigo": 3475,
-  "linhas_codigo": 566508,
+  "arquivos_total": 4929,
+  "arquivos_codigo": 3483,
+  "linhas_codigo": 568430,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
   "modulos": 206,
-  "componentes": 1432,
-  "hooks": 587,
+  "componentes": 1433,
+  "hooks": 588,
   "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 943,
+  "migrations": 952,
   "cron_jobs": 74,
-  "testes": 724,
-  "workflows": 34,
+  "testes": 731,
+  "workflows": 35,
   "scripts": 89,
   "docs_md": 301
  },
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1571,
-   "linhas": 237280
+   "arquivos": 1574,
+   "linhas": 238037
   },
   "src/config": {
    "arquivos": 7,
@@ -667,12 +667,12 @@
    "linhas": 1125
   },
   "src/hooks": {
-   "arquivos": 767,
-   "linhas": 91588
+   "arquivos": 771,
+   "linhas": 92434
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29043
+   "linhas": 29061
   },
   "src/lib": {
    "arquivos": 170,
@@ -684,7 +684,7 @@
   },
   "src/pages": {
    "arquivos": 245,
-   "linhas": 57651
+   "linhas": 57654
   },
   "src/routes": {
    "arquivos": 5,
@@ -695,8 +695,8 @@
    "linhas": 1671
   },
   "src/test": {
-   "arquivos": 28,
-   "linhas": 2519
+   "arquivos": 29,
+   "linhas": 2693
   },
   "src/types": {
    "arquivos": 4,
@@ -708,7 +708,7 @@
   },
   "supabase/functions": {
    "arquivos": 455,
-   "linhas": 85167
+   "linhas": 85291
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28631
+   "linhas": 28649
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

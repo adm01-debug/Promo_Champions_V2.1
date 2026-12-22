@@ -36,6 +36,9 @@
 | 16 | `ancora` | `text` | não | `'depois_do_envio'::text` |  | De onde o passo conta: depois do envio do orçamento ou antes do vencimento da proposta. |
 | 17 | `dias_uteis` | `integer` | sim |  |  | Dias úteis entre a âncora e o toque. Com âncora antes do vencimento, 0 significa o último dia útil dentro da validade. |
 | 18 | `horas_uteis` | `numeric` | sim |  |  | Com âncora depois do envio: horas úteis (janela 8h-18h) até o toque. Tem precedência sobre dias_uteis. |
+| 19 | `arquivado_em` | `timestamp with time zone` | sim |  |  | Quando o passo saiu de uso. NULL = passo vigente. Preenchido só por public.arquivar_passo_cadencia: o DELETE está revogado desde 20261230120400. |
+| 20 | `arquivado_por` | `uuid` | sim |  |  | auth.uid() de quem arquivou o passo. |
+| 21 | `arquivado_motivo` | `text` | sim |  |  | Motivo opcional informado no arquivamento do passo. |
 
 
 ## Constraints
@@ -63,6 +66,7 @@
 |---|---|---|---|---|---|---|
 | cadence_steps_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX cadence_steps_pkey ON public.cadence_steps USING btree (id)` |
 | idx_cadence_steps_cadence | btree | cadence_id, step_order | não | sim |  | `CREATE INDEX idx_cadence_steps_cadence ON public.cadence_steps USING btree (cadence_id, step_order)` |
+| idx_cadence_steps_cadence_vigentes | btree | cadence_id, step_order | não | sim | `(arquivado_em IS NULL)` | `CREATE INDEX idx_cadence_steps_cadence_vigentes ON public.cadence_steps USING btree (cadence_id, step_order) WHERE (arquivado_em IS NULL)` |
 
 
 ## Policies (RLS)

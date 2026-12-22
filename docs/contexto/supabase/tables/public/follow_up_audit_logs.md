@@ -89,12 +89,22 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| guard_follow_up_audit_log_update | BEFORE | UPDATE | ROW | enabled | private.guard_follow_up_audit_log_update |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, SELECT, UPDATE |
+| authenticated | DELETE, INSERT, SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| retry_count | authenticated | UPDATE |
+| status | authenticated | UPDATE |

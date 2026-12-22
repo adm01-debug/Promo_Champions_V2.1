@@ -90,6 +90,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_comercial_excecao_carimba_decisor | BEFORE | INSERT OR UPDATE | ROW | enabled | public.carimbar_decisor_excecao |
 | trg_comercial_excecao_historico | AFTER | DELETE OR UPDATE | ROW | enabled | public.registrar_historico_excecao |
 
 

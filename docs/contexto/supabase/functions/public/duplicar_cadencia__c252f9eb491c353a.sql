@@ -39,6 +39,7 @@ BEGIN
          prioridades, encerra_cadencia, ancora, dias_uteis, horas_uteis
     FROM public.cadence_steps
    WHERE cadence_id = _cadence_id
+     AND arquivado_em IS NULL
    ORDER BY step_order;
 
   RETURN v_nova;

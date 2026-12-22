@@ -159,6 +159,7 @@ Uso e tamanho em `stats.md`.
 | public.cadence_outcome_rules | idx_cadence_outcome_rules_push_template_id | btree | push_template_id | não | sim |  |
 | public.cadence_steps | cadence_steps_pkey | btree | id | sim | sim |  |
 | public.cadence_steps | idx_cadence_steps_cadence | btree | cadence_id, step_order | não | sim |  |
+| public.cadence_steps | idx_cadence_steps_cadence_vigentes | btree | cadence_id, step_order | não | sim | `(arquivado_em IS NULL)` |
 | public.cadence_tasks | cadence_tasks_pkey | btree | id | sim | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_cadence_step_id | btree | cadence_step_id | não | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_completed_at | btree | completed_at | não | sim |  |

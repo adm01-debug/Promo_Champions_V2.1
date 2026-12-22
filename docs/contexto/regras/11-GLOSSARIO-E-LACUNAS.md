@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7321c2453c` · branch `main` · 2026-12-22 09:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `30d848ec25` · branch `main` · 2026-12-22 11:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -50,7 +50,7 @@
 | `cadence_enrollment_rules` | Tabela public.cadence_enrollment_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), cadence_id uuid NOT NULL, name text NOT NULL, description text NULLABLE, is_active boolean NOT NULL DEFAULT true, priority integer NOT NULL DEFAULT 100, trigger_stage text NULLABLE, trigger_category text NULLABLE, trigger_source text NULLABLE, min_amount numeric(12,2) NULLABLE, max_amount numeric(12,2) NULLABLE, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: cadence_id → public.cadences(id). | 14 colunas | migration |
 | `cadence_funnel_rules` | Tabela public.cadence_funnel_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), cadence_id uuid NULLABLE, from_stage text NOT NULL, to_stage text NOT NULL, condition_type text NOT NULL, condition_value integer NULLABLE DEFAULT 1, is_active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(), time_window_hours integer NULLABLE DEFAULT 24, notify_push boolean NULLABLE DEFAULT false, notify_email boolean NULLABLE DEFAULT false, alert_priority text NULLABLE DEFAULT 'normal'::text. Relacionamentos FK: cadence_id → public.cadences(id). | 13 colunas | migration |
 | `cadence_outcome_rules` | Tabela public.cadence_outcome_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), outcome text NOT NULL, to_stage text NOT NULL, next_action text NULLABLE, retry_delay_hours integer NULLABLE DEFAULT 0, max_retries integer NULLABLE DEFAULT 1, fallback_action text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(), push_template_id uuid NULLABLE, email_template_id uuid NULLABLE, timezone text NULLABLE DEFAULT 'America/Sao_Paulo'::text. Relacionamentos FK: email_template_id → public.cadence_alert_templates(id); push_template_id → public.cadence_alert_templates(id). | 12 colunas | migration |
-| `cadence_steps` | Etapas ordenadas que definem as ações de uma cadência. | 18 colunas | migration |
+| `cadence_steps` | Etapas ordenadas que definem as ações de uma cadência. | 21 colunas | migration |
 | `cadence_tasks` | Ações agendadas e resultados de execução das etapas de uma cadência. | 14 colunas | migration |
 | `cadence_versions` | Histórico de versões das cadências. Só recebe acréscimo: UPDATE e DELETE são bloqueados por gatilho. | 8 colunas | migration |
 | `cadences` | Definição de cadências comerciais e seu tipo de uso. | 20 colunas | migration |
@@ -307,7 +307,7 @@
 | `race_events` | Tabela public.race_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, event_type text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 6 colunas | migration |
 | `race_overlay_telemetry` | Tabela public.race_overlay_telemetry. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, overlay_name text NOT NULL, viewed_count integer NOT NULL DEFAULT 1, last_viewed_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
 | `race_powerups` | Tabela public.race_powerups. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, powerup_type text NOT NULL, collected_at timestamp with time zone NOT NULL DEFAULT now(), used_at timestamp with time zone NULLABLE, effect_data jsonb NOT NULL DEFAULT '{}'::jsonb. Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 7 colunas | migration |
-| … +482 linhas — lista completa em `context.json` | | | |
+| … +483 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -479,7 +479,6 @@
 | tabela | tabela `user_permissions_cache` usada no código não existe nas migrations/types do repo | `supabase/migrations/20251228000002_advanced_permissions.sql` |
 | tabela | tabela `users` usada no código não existe nas migrations/types do repo | `scripts/graphify/static-contracts.test.mjs` |
 | rls | `app_config`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `cadence_steps`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/hooks/cadences/useCadenceMutations.ts` |
 | rls | `client_portfolio`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/crm/useClientPortfolio.ts` |
 | rls | `status_transitions`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/pipeline/moverEmMassaComContingencia.ts` |
 | dinheiro | `slow_query_alerts.total_exec_ms` guarda dinheiro em `double precision not null` (ponto flutuante) — arredondamento imprevisível; padrão é numeric |  |

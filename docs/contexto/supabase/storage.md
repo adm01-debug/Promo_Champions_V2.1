@@ -10,4 +10,4 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
 | quote-pdfs | não | 20.0 MB | application/pdf | 2026-08-04 10:55:36.047493+00:00 |
 | report-exports | não | 50.0 MB | application/pdf, application/json, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet | 2026-08-04 10:58:27.756046+00:00 |
 | report-snapshots | não | 20.0 MB | application/json, text/csv | 2026-08-04 10:58:30.464877+00:00 |
-| winloss-reports | não | 5.0 MB | text/markdown | 2026-08-31 14:20:12.710494+00:00 |
+| winloss-reports | não | 5.0 MB | application/pdf | 2026-08-31 14:20:12.710494+00:00 |

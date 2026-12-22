@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -57,6 +57,16 @@
 | USING | `is_admin_or_manager(auth.uid())` |
 | WITH CHECK |  |
 
+### `Admins and managers can delete supplier_order_items`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
 ### `Admins and managers can insert supplier_order_items`
 
 | campo | valor |
@@ -65,6 +75,16 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `Admins and managers can update supplier_order_items`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `is_admin_or_manager(auth.uid())` |
 | WITH CHECK | `is_admin_or_manager(auth.uid())` |
 
 

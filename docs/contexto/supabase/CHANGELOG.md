@@ -2,6 +2,20 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 11:50 UTC
+
+- **colunas** adicionado (3): `public.cadence_steps.arquivado_em`, `public.cadence_steps.arquivado_motivo`, `public.cadence_steps.arquivado_por`
+- **functions** adicionado (6): `private.guard_follow_up_audit_log_update()`, `public.arquivar_passo_cadencia(_step_id uuid, _motivo text)`, `public.carimbar_decisor_excecao()`, `public.get_embedded_report_by_token(_token uuid, _origem text, _em_iframe boolean)`, `public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean)`, `public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text, p_amount numeric)`
+- **functions** removido (2): `public.get_embedded_report_by_token(_token uuid)`, `public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text)`
+- **functions** alterado (13): `public.comercial_alcada_vigente(p_salesperson_id uuid)`, `public.duplicar_cadencia(_cadence_id uuid, _nome text)`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text)`, `public.generate_cadence_tasks()`, `public.get_current_salesperson_id()`, `public.get_login_lockout_status(p_email text)`, `public.internal_edge_job_timeout_ms(p_function_name text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.pode_gerir_cadencias(_user_id uuid)`, `public.release_edge_job_lock(_job_name text, _request_id text)`, `public.trigger_internal_edge_job(p_function_name text)`, `public.try_edge_job_lock(_job_name text, _ttl_seconds integer, _request_id text)`
+- **grants** alterado (1): `public.follow_up_audit_logs:authenticated`
+- **indexes** adicionado (1): `public.idx_cadence_steps_cadence_vigentes`
+- **lints** adicionado (4): `policy_auth_fn_not_wrapped:public.supplier_order_items.Admins and managers can delete supplier_order_items`, `policy_auth_fn_not_wrapped:public.supplier_order_items.Admins and managers can update supplier_order_items`, `policy_auth_fn_not_wrapped:storage.objects.winloss_reports_owner_read`, `policy_auth_fn_not_wrapped:storage.objects.winloss_reports_owner_write`
+- **migrations** adicionado (9): `20270251000000_reaplica_guarda_de_papel_no_import_de_feriado`, `20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo`, `20270253000000_excecao_comercial_carimba_decisor`, `20270254000000_winloss_reports_aceita_pdf`, `20270255000000_cadencia_arquivar_passo`, `20270256000000_supplier_order_items_update_delete`, `20270257000000_auditoria_followup_so_status_e_retry`, `20270258000000_restricao_dominio_link_relatorio`, `20270259000000_update_own_sale_aceita_valor`
+- **policies (RLS)** adicionado (4): `public.supplier_order_items.Admins and managers can delete supplier_order_items`, `public.supplier_order_items.Admins and managers can update supplier_order_items`, `storage.objects.winloss_reports_owner_read`, `storage.objects.winloss_reports_owner_write`
+- **storage buckets** alterado (1): `winloss-reports`
+- **triggers** adicionado (2): `public.comercial_excecao.trg_comercial_excecao_carimba_decisor`, `public.follow_up_audit_logs.guard_follow_up_audit_log_update`
+
 ## 2026-12-22 09:23 UTC
 
 - **cron jobs** adicionado (1): `311:run-integration-autotests-5min`

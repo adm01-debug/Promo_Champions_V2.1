@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1432,
+ "total": 1433,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -3800,12 +3800,12 @@
     "EditCadenceDialog"
    ],
    "export_default": null,
-   "linhas": 478,
+   "linhas": 479,
    "dominio": "components/cadences",
    "hooks_locais": [
+    "useArchiveCadenceStep",
     "useCadenceSteps",
     "useCreateCadenceStep",
-    "useDeleteCadenceStep",
     "useUpdateCadence",
     "useUpdateCadenceStep"
    ],
@@ -9498,6 +9498,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/fornecedores/SupplierOrdersCard.tsx",
+   "exports": [
+    "SupplierOrdersCard"
+   ],
+   "export_default": null,
+   "linhas": 380,
+   "dominio": "components/fornecedores",
+   "hooks_locais": [
+    "useProducts",
+    "useSupplierOrderList",
+    "useSupplierOrderMutations"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/fornecedores/SupplierTable.tsx",
    "exports": [
     "SupplierTable"
@@ -11403,12 +11421,13 @@
     "DealCard"
    ],
    "export_default": null,
-   "linhas": 536,
+   "linhas": 575,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useDealPlaybookProgress",
     "useLeadScoreExplanation",
-    "usePlaybooksByStage"
+    "usePlaybooksByStage",
+    "useUpdateOwnSale"
    ],
    "tabelas": [],
    "edges": [],
@@ -17675,7 +17694,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 625,
+   "usado_por": 626,
    "orfao": false
   },
   {
@@ -17709,7 +17728,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 648,
+   "usado_por": 649,
    "orfao": false
   },
   {
@@ -17741,7 +17760,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 802,
+   "usado_por": 803,
    "orfao": false
   },
   {
@@ -17812,7 +17831,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 151,
+   "usado_por": 152,
    "orfao": false
   },
   {
@@ -17883,7 +17902,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 241,
+   "usado_por": 242,
    "orfao": false
   },
   {
@@ -17897,7 +17916,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 188,
+   "usado_por": 189,
    "orfao": false
   },
   {
@@ -18037,7 +18056,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 178,
+   "usado_por": 179,
    "orfao": false
   },
   {
@@ -18128,7 +18147,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 378,
+   "usado_por": 379,
    "orfao": false
   },
   {
@@ -18175,7 +18194,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 90,
+   "usado_por": 91,
    "orfao": false
   },
   {
@@ -18206,7 +18225,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 80,
+   "usado_por": 81,
    "orfao": false
   },
   {
@@ -18854,7 +18873,7 @@
     "ExportPdfButton"
    ],
    "export_default": null,
-   "linhas": 54,
+   "linhas": 80,
    "dominio": "components/win-loss",
    "hooks_locais": [],
    "tabelas": [],
@@ -21615,7 +21634,7 @@
     "Fornecedores"
    ],
    "export_default": "Fornecedores",
-   "linhas": 360,
+   "linhas": 363,
    "dominio": "pages",
    "hooks_locais": [
     "useSuppliers"

@@ -380,7 +380,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.feed_comments | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.feed_reactions | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.feed_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.follow_up_audit_logs | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.follow_up_audit_logs | authenticated | DELETE, INSERT, SELECT |
 | public.follow_up_audit_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.follow_up_audit_view | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.follow_up_audit_view | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -985,6 +985,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.channel_credentials.provider | authenticated | SELECT |
 | public.channel_credentials.updated_at | authenticated | SELECT |
 | public.channel_credentials.verified_at | authenticated | SELECT |
+| public.follow_up_audit_logs.retry_count | authenticated | UPDATE |
+| public.follow_up_audit_logs.status | authenticated | UPDATE |
 
 
 ## Sequences (roles da API)

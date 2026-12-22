@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3374)",
-   "SQL (996)",
+   "TypeScript (3382)",
+   "SQL (1006)",
    "Markdown (301)",
    "JavaScript (97)",
    "JSON (39)",
-   "YAML (36)",
+   "YAML (37)",
    "Shell (7)",
    "Python (6)"
   ],
@@ -687,6 +687,30 @@
    "secrets": [
     "SUPABASE_ACCESS_TOKEN"
    ],
+   "actions": [
+    "actions/checkout"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/graphify-diario.yml",
+   "nome": "Grafo do Graphify (diario)",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "17 6 * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "regerar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [],
    "actions": [
     "actions/checkout"
    ]
@@ -1942,6 +1966,10 @@
     "arquivos": 3
    },
    {
+    "host": "outro.com",
+    "arquivos": 3
+   },
+   {
     "host": "x.supabase.co",
     "arquivos": 3
    },
@@ -1990,10 +2018,6 @@
     "arquivos": 2
    },
    {
-    "host": "outro.com",
-    "arquivos": 2
-   },
-   {
     "host": "test.supabase.co",
     "arquivos": 2
    },
@@ -2039,6 +2063,10 @@
    },
    {
     "host": "app.a.com",
+    "arquivos": 1
+   },
+   {
+    "host": "app.empresa.com",
     "arquivos": 1
    },
    {
@@ -2146,6 +2174,10 @@
     "arquivos": 1
    },
    {
+    "host": "intranet.empresa.com",
+    "arquivos": 1
+   },
+   {
     "host": "lmypcdfsrgfftzhxawao.supabase.co",
     "arquivos": 1
    },
@@ -2203,6 +2235,10 @@
    },
    {
     "host": "seu-endpoint.com",
+    "arquivos": 1
+   },
+   {
+    "host": "site-de-fora.com",
     "arquivos": 1
    },
    {
@@ -2442,16 +2478,16 @@
     "ocorrencias": 5
    },
    {
+    "papel": "button",
+    "ocorrencias": 5
+   },
+   {
     "papel": "main",
     "ocorrencias": 5
    },
    {
     "papel": "salesperson",
     "ocorrencias": 5
-   },
-   {
-    "papel": "button",
-    "ocorrencias": 4
    },
    {
     "papel": "group",
