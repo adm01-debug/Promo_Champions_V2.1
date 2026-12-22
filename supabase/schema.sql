@@ -15387,6 +15387,52 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.comercial_alcada_encerrar(p_id uuid, p_vigencia_fim date DEFAULT CURRENT_DATE, p_motivo text DEFAULT NULL::text)
+ RETURNS comercial_alcada_desconto
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.comercial_alcada_desconto;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT * INTO v_linha FROM public.comercial_alcada_desconto WHERE id = p_id;
+  IF v_linha.id IS NULL THEN
+    RAISE EXCEPTION 'alcada_nao_encontrada: %', p_id USING ERRCODE = 'no_data_found';
+  END IF;
+
+  IF v_linha.vigencia_fim IS NOT NULL THEN
+    RAISE EXCEPTION 'alcada_ja_encerrada: % (vigencia_fim = %)', p_id, v_linha.vigencia_fim
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_vigencia_fim IS NULL THEN
+    RAISE EXCEPTION 'vigencia_fim_obrigatoria' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_vigencia_fim < v_linha.vigencia_inicio THEN
+    RAISE EXCEPTION 'vigencia_fim_antes_do_inicio: % < %', p_vigencia_fim, v_linha.vigencia_inicio
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  UPDATE public.comercial_alcada_desconto
+     SET vigencia_fim = p_vigencia_fim,
+         motivo = COALESCE(p_motivo, motivo)
+   WHERE id = p_id
+  RETURNING * INTO v_linha;
+
+  RETURN v_linha;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.comercial_alcada_historico(p_limite integer DEFAULT 50)
  RETURNS TABLE(id uuid, alcada_id uuid, acao text, vendedor text, percentual numeric, percentual_anterior numeric, vigencia_inicio date, vigencia_fim date, motivo text, ator text, registrado_em timestamp with time zone)
  LANGUAGE plpgsql
@@ -32715,6 +32761,8 @@ GRANT EXECUTE ON FUNCTION public.comercial_alcada_desconto_checa_sobreposicao() 
 GRANT EXECUTE ON FUNCTION public.comercial_alcada_desconto_checa_sobreposicao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.comercial_alcada_desconto_registra() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.comercial_alcada_desconto_registra() TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_encerrar(p_id uuid, p_vigencia_fim date, p_motivo text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_alcada_encerrar(p_id uuid, p_vigencia_fim date, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.comercial_alcada_historico(p_limite integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.comercial_alcada_historico(p_limite integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.comercial_alcada_listar() TO authenticated;
