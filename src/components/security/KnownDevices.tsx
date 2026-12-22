@@ -162,8 +162,8 @@ export const KnownDevices = () => {
             <ShieldCheck className="h-4 w-4" />
             <AlertTitle>Proteção Ativa</AlertTitle>
             <AlertDescription>
-              Você será notificado por email sempre que um login ocorrer de um novo
-              dispositivo ou localização.
+              Você será notificado por email sempre que um login ocorrer de um dispositivo
+              novo. Localização não é monitorada: o sistema não coleta geolocalização.
             </AlertDescription>
           </Alert>
         </CardContent>
