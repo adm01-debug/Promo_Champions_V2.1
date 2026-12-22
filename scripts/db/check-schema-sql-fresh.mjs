@@ -31,7 +31,8 @@
  * Uso local:  node scripts/db/check-schema-sql-fresh.mjs
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { MARCADOR_SEM_DDL, avaliarIsencao } from './migration-ddl.mjs';
 
 const SCHEMA = 'supabase/schema.sql';
 const MIGRATIONS_DIR = 'supabase/migrations/';
@@ -91,24 +92,46 @@ const tocouSchema = files.includes(SCHEMA);
 
 if (tocouMigration && !tocouSchema) {
   const migrations = files.filter(f => f.startsWith(MIGRATIONS_DIR));
-  console.error(
-    [
-      'check-schema-sql-fresh: FALHOU.',
-      '',
-      `Esta PR altera ${migrations.length} arquivo(s) em ${MIGRATIONS_DIR} e nao regenerou ${SCHEMA}.`,
-      '',
-      'Por que importa: as migrations nao replayam e nao ha PITR. O schema.sql e a unica',
-      'forma de reconstruir o banco; se ele fica para tras, a rede de seguranca e falsa.',
-      '',
-      'Como corrigir:',
-      '  SUPABASE_ACCESS_TOKEN=<token do painel> npm run schema:regen',
-      '  git add supabase/schema.sql',
-      '',
-      'Arquivos de migration nesta PR:',
-      ...migrations.map(m => `  - ${m}`),
-    ].join('\n')
+
+  // Isencao: migration que so mexe em DADO (INSERT em allowlist, cron.schedule,
+  // backfill) nao tem o que regenerar — o schema.sql sairia identico. Vale
+  // apenas quando TODOS os arquivos de migration da PR trazem o marcador E a
+  // conferencia estatica confirma que nao ha DDL. Arquivo que sumiu do disco
+  // (migration apagada) nao pode ser conferido, entao nao isenta.
+  const avaliacoes = migrations.map(caminho =>
+    existsSync(caminho)
+      ? avaliarIsencao(caminho, readFileSync(caminho, 'utf8'))
+      : { isenta: false, motivo: `${caminho}: arquivo nao esta no disco para conferir.` }
   );
-  process.exit(1);
+  if (avaliacoes.every(a => a.isenta)) {
+    console.log(
+      `check-schema-sql-fresh: ${migrations.length} migration(s) isenta(s) da regra (1) ` +
+        `(marcador \`${MARCADOR_SEM_DDL}\` e nenhuma DDL encontrada):\n` +
+        avaliacoes.map(a => `  - ${a.motivo}`).join('\n')
+    );
+  } else {
+    console.error(
+      [
+        'check-schema-sql-fresh: FALHOU.',
+        '',
+        `Esta PR altera ${migrations.length} arquivo(s) em ${MIGRATIONS_DIR} e nao regenerou ${SCHEMA}.`,
+        '',
+        'Conferencia por arquivo:',
+        ...avaliacoes.map(a => `  - ${a.motivo}`),
+        '',
+        'Por que importa: as migrations nao replayam e nao ha PITR. O schema.sql e a unica',
+        'forma de reconstruir o banco; se ele fica para tras, a rede de seguranca e falsa.',
+        '',
+        'Como corrigir:',
+        '  SUPABASE_ACCESS_TOKEN=<token do painel> npm run schema:regen',
+        '  git add supabase/schema.sql',
+        '',
+        `Se a migration realmente nao muda estrutura (so dado, cron ou backfill), escreva a`,
+        `linha \`${MARCADOR_SEM_DDL}\` nela: o gate confere e isenta.`,
+      ].join('\n')
+    );
+    process.exit(1);
+  }
 }
 
 // ---- regra (2): schema.sql cobre as policies de producao ----
