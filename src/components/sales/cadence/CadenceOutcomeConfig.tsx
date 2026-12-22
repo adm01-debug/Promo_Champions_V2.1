@@ -38,6 +38,14 @@ const STAGES = [
   { id: 'scheduled', label: 'Agendado' },
 ];
 
+// O que fazer quando a retentativa esgota max_retries. Os valores são os que
+// public.cadencia_reagendar_tentativa executa em cadence_outcome_rules.fallback_action.
+const FALLBACK_LABELS: Record<string, string> = {
+  next_step: 'próximo passo',
+  pause: 'pausar',
+  finish: 'concluir',
+};
+
 const OUTCOMES = [
   { id: 'atendeu', label: 'Atendeu' },
   { id: 'nao_atendeu', label: 'Não Atendeu' },
@@ -52,6 +60,7 @@ interface OutcomeRuleForm {
   next_action: string;
   retry_delay_hours: number;
   max_retries: number;
+  fallback_action: string | null;
   push_template_id: string | null;
   email_template_id: string | null;
   timezone: string;
@@ -76,6 +85,7 @@ export function CadenceOutcomeConfig() {
     next_action: 'retry',
     retry_delay_hours: 4,
     max_retries: 3,
+    fallback_action: 'next_step',
     push_template_id: null,
     email_template_id: null,
     timezone: 'America/Sao_Paulo',
@@ -277,6 +287,31 @@ export function CadenceOutcomeConfig() {
                   </div>
                 </div>
 
+                {formData.next_action === 'retry' && (
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-bold uppercase">
+                      Ao esgotar as tentativas
+                    </Label>
+                    <Select
+                      value={formData.fallback_action || 'next_step'}
+                      onValueChange={v =>
+                        setFormData({ ...formData, fallback_action: v })
+                      }
+                    >
+                      <SelectTrigger className="h-8 text-xs bg-background">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="next_step">
+                          Seguir para o próximo passo
+                        </SelectItem>
+                        <SelectItem value="pause">Pausar Cadência</SelectItem>
+                        <SelectItem value="finish">Concluir Cadência</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-primary/10">
                   <div className="space-y-1.5">
                     <Label className="text-[10px] font-bold uppercase flex items-center gap-1">
@@ -377,7 +412,7 @@ export function CadenceOutcomeConfig() {
                       <Zap className="h-3 w-3 text-status-warning" />
                       <span className="text-[10px] text-muted-foreground uppercase">
                         {rule.next_action === 'retry'
-                          ? `Tentar em ${rule.retry_delay_hours}h (Max ${rule.max_retries})`
+                          ? `Tentar em ${rule.retry_delay_hours}h (Max ${rule.max_retries}) · depois ${FALLBACK_LABELS[rule.fallback_action || 'next_step'] || rule.fallback_action}`
                           : rule.next_action}
                       </span>
                     </div>
