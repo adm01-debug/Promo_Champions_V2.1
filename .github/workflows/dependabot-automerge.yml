@@ -15,6 +15,14 @@ on:
     - cron: '30 11 * * *'
   workflow_dispatch:
 
+# O Dependabot empurra varios commits seguidos na mesma PR. Habilitar auto-merge
+# e idempotente, entao a execucao anterior nao tem nada a terminar: cancelar e
+# seguro e tira da fila uma corrida por commit. `github.ref` ja separa por PR,
+# e a varredura diaria roda em `main`, em grupo proprio.
+concurrency:
+  group: dependabot-automerge-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   pull-requests: write

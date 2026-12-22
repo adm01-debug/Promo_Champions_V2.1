@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { LeadSourceMetrics } from '@/components/analytics/LeadSourceMetrics';
 import { LeadSourceTrendChart } from '@/components/analytics/LeadSourceTrendChart';
 import { LeadSourceDistribution } from '@/components/analytics/LeadSourceDistribution';
+import { LeadSourceBudgetManager } from '@/components/analytics/LeadSourceBudgetManager';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLeadSourceAnalysis, sourceLabels } from '@/hooks/useLeadSourceAnalysis';
 import { Target, TrendingUp, DollarSign, Percent } from 'lucide-react';
@@ -134,6 +135,15 @@ export default function FonteLeads() {
                 style={{ animationDelay: '400ms' }}
               >
                 <LeadSourceTrendChart />
+              </div>
+
+              {/* Orçamento por origem — produtor de lead_source_configs, que alimenta
+                  o ROI e o custo por lead desta mesma tela. */}
+              <div
+                className="opacity-0 animate-fade-in-up"
+                style={{ animationDelay: '450ms' }}
+              >
+                <LeadSourceBudgetManager />
               </div>
 
               {/* Insights */}

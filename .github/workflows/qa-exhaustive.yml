@@ -52,7 +52,15 @@ jobs:
 
       - name: Dependency graph (SVG artifact)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends graphviz
+          # packages.microsoft.com responde 403 no runner, o que faz o `apt-get update` sair com
+          # 100 e derrubar o job. Removemos apenas esse espelho de terceiro.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+                     /etc/apt/sources.list.d/microsoft-prod.sources \
+                     /etc/apt/sources.list.d/microsoft*.list \
+                     /etc/apt/sources.list.d/microsoft*.sources \
+                     /etc/apt/sources.list.d/azure-cli.list
+          sudo apt-get update -qq || echo "::warning::apt-get update falhou em espelho de terceiro; usando os indices da imagem"
+          sudo apt-get install -y --no-install-recommends graphviz
           npm run deps:graph || echo "::warning::Falha ao gerar SVG (não bloqueia)"
         continue-on-error: true
 
@@ -164,12 +172,15 @@ jobs:
 
   # Schedule semanal que falha em silêncio (auditoria 2026-10). Notifica no
   # Slack quando SLACK_CI_WEBHOOK_URL existir — mesmo padrão do pr-checks.yml.
+  # `cancelled()` entra junto de `failure()` porque job morto no teto de
+  # `timeout-minutes` sai com conclusion=cancelled, não failure: era por isso
+  # que as cinco execuções do e2e-weekly morreram sem avisar ninguém.
   notify-failure:
     name: Notify on failure
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    needs: [qa-exhaustive]
-    if: failure()
+    needs: [qa-exhaustive, e2e-weekly]
+    if: failure() || cancelled()
     steps:
       - name: Slack notification (opcional)
         env:
@@ -185,7 +196,7 @@ jobs:
             exit 0
           fi
           curl -sS -X POST -H 'Content-Type: application/json' \
-            -d "{\"text\":\"🔴 CI falhou: $GH_REPO — $GH_WORKFLOW ($GH_EVENT) — $GH_SERVER/$GH_REPO/actions/runs/$GH_RUN_ID\"}" \
+            -d "{\"text\":\"🔴 CI falhou ou foi interrompido: $GH_REPO — $GH_WORKFLOW ($GH_EVENT) — $GH_SERVER/$GH_REPO/actions/runs/$GH_RUN_ID\"}" \
             "$SLACK_CI_WEBHOOK_URL"
 
   # Etapa 040: o job `e2e` do pr-checks so rodava em workflow_dispatch, evento em
@@ -196,10 +207,32 @@ jobs:
   # Projetos: chromium-desktop, page-smoke, mobile-ios-safari e
   # mobile-android-chrome. quote-to-sale ja roda em PR por quote-to-sale-e2e.yml
   # e nao e duplicado aqui.
+  # Um unico passo rodava os quatro projetos em sequencia e nenhuma execucao
+  # terminou: as cinco do historico (09/12 a 14/12) sairam `cancelled`, quatro
+  # delas cortadas no teto de 45 min. Agora cada projeto roda em paralelo, com
+  # teto proprio, e `fail-fast: false` impede que um projeto vermelho derrube
+  # os outros tres antes do veredito.
   e2e-weekly:
+    name: E2E semanal (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Tetos dimensionados pela fatia de testes de cada projeto
+    # (`npx playwright test --project=<p> --list`): page-smoke 206 testes,
+    # chromium-desktop 85, cada movel 2. Sao ESTIMATIVAS: o tempo real por
+    # projeto so se mede na primeira execucao que terminar.
+    timeout-minutes: ${{ matrix.timeout }}
     environment: pr-preview
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium-desktop
+            timeout: 45
+          - project: page-smoke
+            timeout: 60
+          - project: mobile-ios-safari
+            timeout: 30
+          - project: mobile-android-chrome
+            timeout: 30
     env:
       HUSKY: 0
     steps:
@@ -241,7 +274,7 @@ jobs:
         if: steps.precheck.outputs.valid == 'true'
         run: npx playwright install --with-deps chromium webkit
 
-      - name: Playwright - chromium-desktop, page-smoke e mobile
+      - name: Playwright - ${{ matrix.project }}
         if: steps.precheck.outputs.valid == 'true'
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -249,13 +282,15 @@ jobs:
           VITE_SUPABASE_PROJECT_ID: ${{ steps.precheck.outputs.project_ref || 'usyxfpqlsspldubptrdl' }}
           E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
           E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: npx playwright test --project=chromium-desktop --project=page-smoke --project=mobile-ios-safari --project=mobile-android-chrome
+        run: npx playwright test --project=${{ matrix.project }}
 
+      # O nome carrega o projeto: sem isso os quatro jobs da matrix subiriam o
+      # mesmo artefato e um sobrescreveria o outro.
       - name: Upload Playwright report
         if: always() && steps.precheck.outputs.valid == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-weekly
+          name: playwright-report-weekly-${{ matrix.project }}
           path: |
             playwright-report/
             test-results/

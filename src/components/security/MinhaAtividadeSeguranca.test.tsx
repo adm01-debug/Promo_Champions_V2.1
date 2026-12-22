@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { StatusDispositivo } from '@/hooks/security/useMinhaAtividadeSeguranca';
+
 type Consulta = { data: unknown; isLoading: boolean; error: unknown };
 const ok = (data: unknown): Consulta => ({ data, isLoading: false, error: null });
 
@@ -11,9 +13,9 @@ const estado = vi.hoisted(() => ({
   acessos: { data: [], isLoading: false, error: null } as Consulta,
   mfa: { data: [], isLoading: false, error: null } as Consulta,
   senha: { data: undefined, isLoading: false, error: null } as Consulta,
-  dispositivo: { data: undefined, isLoading: false, error: null } as Consulta,
+  dispositivo: { reconhecido: true, testados: 1 } as StatusDispositivo,
   dispositivos: [] as unknown[],
-  ipsRecebidos: [] as string[][],
+  listasRecebidas: [] as unknown[][],
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -29,8 +31,8 @@ vi.mock('@/hooks/security/useMinhaAtividadeSeguranca', () => ({
   useMeusAcessosADados: () => estado.acessos,
   useMinhasTentativasMfa: () => estado.mfa,
   useMeuHistoricoDeSenha: () => estado.senha,
-  useEsteDispositivo: (_u: string, ips: string[]) => {
-    estado.ipsRecebidos.push(ips);
+  useEsteDispositivo: (lista: unknown[] | undefined) => {
+    estado.listasRecebidas.push(lista ?? []);
     return estado.dispositivo;
   },
 }));
@@ -51,9 +53,9 @@ beforeEach(() => {
   estado.acessos = ok([]);
   estado.mfa = ok([]);
   estado.senha = ok({ total: 0, ultima: null });
-  estado.dispositivo = ok({ reconhecido: true, testados: 1 });
+  estado.dispositivo = { reconhecido: true, testados: 1 };
   estado.dispositivos = [];
-  estado.ipsRecebidos = [];
+  estado.listasRecebidas = [];
 });
 
 describe('MinhaAtividadeSeguranca', () => {
@@ -135,16 +137,23 @@ describe('MinhaAtividadeSeguranca', () => {
 
   it('informa dispositivo reconhecido e histórico de senha sem expor hash', async () => {
     estado.senha = ok({ total: 2, ultima: '2026-11-01T10:00:00.000Z' });
-    estado.dispositivos = [{ ip_address: '10.0.0.9' }, { ip_address: null }];
+    estado.dispositivos = [
+      { device_fingerprint: 'fp-deste' },
+      { device_fingerprint: null },
+    ];
     renderizar();
     expect(await screen.findByText('Este dispositivo é conhecido')).toBeInTheDocument();
     expect(screen.getByText('2 trocas de senha registradas')).toBeInTheDocument();
     expect(screen.getByText(/A senha em si nunca é exibida/)).toBeInTheDocument();
-    expect(estado.ipsRecebidos.some(ips => ips.includes('10.0.0.9'))).toBe(true);
+    expect(
+      estado.listasRecebidas.some(
+        lista => lista.length === 2 && lista === estado.dispositivos
+      )
+    ).toBe(true);
   });
 
   it('informa dispositivo desconhecido e erro nos cartões', async () => {
-    estado.dispositivo = ok({ reconhecido: false, testados: 1 });
+    estado.dispositivo = { reconhecido: false, testados: 1 };
     estado.senha = { data: undefined, isLoading: false, error: new Error('x') };
     renderizar();
     expect(
