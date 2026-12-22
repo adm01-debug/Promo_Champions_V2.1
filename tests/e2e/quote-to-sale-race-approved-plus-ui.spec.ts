@@ -42,6 +42,7 @@ test.describe('Race: approved-trigger + botão UI no mesmo quote', () => {
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
 
     const total = 720;
     const { data: q, error } = await client
@@ -53,6 +54,10 @@ test.describe('Race: approved-trigger + botão UI no mesmo quote', () => {
         subtotal: total,
         status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para 'approved' morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();

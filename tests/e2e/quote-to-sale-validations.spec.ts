@@ -54,6 +54,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
   });
 
   test.afterAll(async () => {
@@ -87,6 +88,10 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         // guarda da RN-24 recusa INSERT já aprovado sem prova anexada.
         status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para aprovado morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();
