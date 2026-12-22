@@ -36,7 +36,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: mocks.from },
 }));
 
-const { useRegistrarPerda } = await import('./useRegistrarPerda');
+const { useRegistrarPerda, CHAVES_QUE_LEEM_DESFECHO } =
+  await import('./useRegistrarPerda');
 
 let client: QueryClient;
 function wrapper({ children }: { children: ReactNode }) {
@@ -123,6 +124,40 @@ describe('useRegistrarPerda', () => {
         await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Valor' });
       })
     ).rejects.toMatchObject({ message: 'boom' });
+  });
+
+  it('invalida as telas que leem deal_outcomes', async () => {
+    // O gatilho trg_registra_desfecho_da_venda corrige o motivo da linha de
+    // desfecho nesta mesma gravacao: sem invalidar, a tela mostra o motivo
+    // antigo ("Nao informado") ate um F5.
+    mocks.select.mockResolvedValue({ data: [{ id: 'venda-1' }], error: null });
+    const invalidar = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useRegistrarPerda(), { wrapper });
+
+    await act(async () => {
+      await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Valor' });
+    });
+
+    const chavesInvalidadas = invalidar.mock.calls.map(([arg]) =>
+      String((arg as { queryKey: unknown[] }).queryKey[0])
+    );
+    for (const chave of CHAVES_QUE_LEEM_DESFECHO) {
+      expect(chavesInvalidadas).toContain(chave);
+    }
+    expect(chavesInvalidadas).toContain('win-loss-analysis');
+  });
+
+  it('nao invalida nada quando a RLS barra a gravacao', async () => {
+    mocks.select.mockResolvedValue({ data: [], error: null });
+    const invalidar = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useRegistrarPerda(), { wrapper });
+
+    await expect(
+      act(async () => {
+        await result.current.mutateAsync({ dealId: 'venda-de-outro', motivo: 'Valor' });
+      })
+    ).rejects.toThrow('SEM_PERMISSAO');
+    expect(invalidar).not.toHaveBeenCalled();
   });
 
   it('nota existente nao e sobrescrita', async () => {
