@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c35614f3d4d8b336dadd9fa0575deb49e78fbf09",
+  "sha": "79261f53c9cfbebe6e18c33a1965c26f331074e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 06:25 UTC",
+  "generated_at": "2026-12-22 07:16 UTC",
   "files_total": 4888,
   "code_files": 4447,
   "code_lines": 629089
  },
  "version": "1.3.2",
- "facts_hash": "d278f784178a1430",
+ "facts_hash": "28c48b37339b80d3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -2750,6 +2750,13 @@
      {
       "name": "scheduled_at",
       "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "tentativa",
+      "type": "integer default 1 not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -28509,6 +28516,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -28611,7 +28625,7 @@
      "constraint competitors_pricing_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE"
     ],
     "src": "supabase/schema.sql",
-    "comment": "Tabela public.competitors_pricing. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, competitor_id uuid NULLABLE, price numeric(12,2) NOT NULL, source_url text NULLABLE, is_promotion boolean NULLABLE DEFAULT false, recorded_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: competitor_id → public.competitors_registry(id); product_id → public.products(id).",
+    "comment": "Historico de preco de concorrente por produto. Escrita so por admin/gestor (policy \"Admin/manager can insert competitors_pricing\"), e so INSERT: correcao vira registro novo, para nao apagar a serie que o Radar de Concorrencia compara. Cadastro pela UI em src/components/pricing/CompetitorPriceEntryDialog.tsx; leitura por supabase/functions/pricing-intelligence.",
     "origin": "migration"
    },
    "price_protection_rules": {
@@ -48017,42 +48031,6 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
-    "name": "trg_publica_status_do_pedido",
-    "when": "AFTER INSERT OR UPDATE OF STATUS",
-    "table": "orders",
-    "function": "tg_publica_status_do_pedido",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql"
-   },
-   {
-    "name": "set_updated_at_lead_source_configs",
-    "when": "BEFORE UPDATE",
-    "table": "lead_source_configs",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270242000000_orcamento_por_origem_de_lead_ganha_escrita.sql"
-   },
-   {
-    "name": "tr_sync_weekly_xp",
-    "when": "AFTER INSERT",
-    "table": "xp_history",
-    "function": "sync_weekly_xp_from_history",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql"
-   },
-   {
-    "name": "tr_mirror_activity_to_account",
-    "when": "AFTER INSERT",
-    "table": "activities",
-    "function": "mirror_activity_to_account",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql"
-   },
-   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -48638,6 +48616,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "set_updated_at_lead_source_configs",
+    "when": "BEFORE UPDATE",
+    "table": "lead_source_configs",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "set_updated_at_webhook_allowed_domains",
     "when": "BEFORE UPDATE",
     "table": "webhook_allowed_domains",
@@ -48732,6 +48719,15 @@
     "when": "BEFORE INSERT OR UPDATE",
     "table": "sales",
     "function": "manage_stock_on_sale",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "tr_mirror_activity_to_account",
+    "when": "AFTER INSERT",
+    "table": "activities",
+    "function": "mirror_activity_to_account",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -48840,6 +48836,15 @@
     "when": "AFTER INSERT",
     "table": "xp_history",
     "function": "sync_total_xp",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "tr_sync_weekly_xp",
+    "when": "AFTER INSERT",
+    "table": "xp_history",
+    "function": "sync_weekly_xp_from_history",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -49731,6 +49736,15 @@
     "when": "AFTER INSERT OR UPDATE OF STATUS",
     "table": "orders",
     "function": "tg_publica_pedido_formalizado",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_publica_status_do_pedido",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_publica_status_do_pedido",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -59162,9 +59176,9 @@
    },
    "comercial_alcada_encerrar": {
     "args": "p_id uuid, p_vigencia_fim date DEFAULT CURRENT_DATE, p_motivo text DEFAULT NULL::text",
-    "returns": "public.comercial_alcada_desconto",
+    "returns": "comercial_alcada_desconto",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_linha public.comercial_alcada_desconto; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; SELECT * INTO v_linha FROM public.comercial_alcada_desconto WHERE id = p_id; IF v_linha.id IS NULL THEN RAISE EXCEPTION 'alcada_nao_encontrada: %', p_id USING ERRCODE = 'no_data_found'; END IF; IF v_linha.vigencia_fim IS NOT NULL THEN RAISE EXCEPTION 'alcada_ja_encerrada: % (vigencia_fim = %)', p_id, v_linha.vigencia_fim USING ERRCODE = '42501'; END IF; IF p_vigencia_fim IS NULL THEN RAISE EXCEPTION 'vigencia_fim_obrigatoria' USING ER …",
@@ -59185,7 +59199,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_situacao text; v_dados jsonb; BEGIN IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN RETURN NEW; END IF; IF NEW.status IS NULL THEN RETURN NEW; END IF; v_situacao := CASE WHEN NEW.prazo_prometido IS NOT NULL AND NEW.prazo_prometido < (now() AT TIME ZONE 'America/Sao_Paulo')::date AND NEW.status NOT IN ('delivered', 'cancelled') THEN 'atrasado' ELSE 'normal' END; v_dados := jsonb_build_object( 'etapa', NEW.status, 'prazo_situacao', v_situacao, 'atualizado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') ); IF NEW.prazo_prometido IS NOT NULL THEN v_dados := v_dados || jsonb_build_object( 'previsao_entrega', to_char((NEW.prazo_prometido::time …",
@@ -59199,7 +59213,7 @@
     "args": "p_task_id uuid, p_outcome text",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_prospect_cadence_id uuid; v_cadence_step_id uuid; v_tentativa integer; v_priority text; v_task_type text; v_status_inscricao text; v_regra public.cadence_outcome_rules%ROWTYPE; v_max integer; v_proxima integer; v_quando timestamptz; v_data date; v_fallback text; BEGIN SELECT ct.prospect_cadence_id, ct.cadence_step_id, ct.tentativa, ct.priority, ct.task_type INTO v_prospect_cadence_id, v_cadence_step_id, v_tentativa, v_priority, v_task_type FROM public.cadence_tasks ct WHERE ct.id = p_task_id; IF NOT FOUND THEN RAISE EXCEPTION 'cadencia_reagendar_tentativa: tarefa % não existe', p_task_id USING ERRCODE = 'P0002'; END IF; IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(a …",
@@ -59220,7 +59234,7 @@
     "args": "",
     "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
+    "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE _janela_inicio timestamptz := now() - interval '30 days'; _features_catalogo integer; _contas_afetadas integer; BEGIN SELECT GREATEST(COUNT(DISTINCT feature_key), 1) INTO _features_catalogo FROM public.product_usage_events WHERE occurred_at >= _janela_inicio; WITH eventos AS ( SELECT account_id, lower(user_email) AS email, feature_key, event_type, occurred_at FROM public.product_usage_events WHERE occurred_at >= _janela_inicio ), por_conta AS ( SELECT account_id, COUNT(DISTINCT email) FILTER (WHERE occurred_at >= now() - interval '1 day') AS dau, COUNT(DISTINCT email) FILTER (WHERE occurred_at >= now() - interval '7 days') AS wau, COUNT(DISTINCT email) AS mau, MAX(occurred_at) FILTER …",
@@ -59241,7 +59255,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN UPDATE public.league_members SET weekly_xp = weekly_xp + NEW.xp_amount, updated_at = now() WHERE salesperson_id = NEW.salesperson_id; RETURN NEW; END;",
@@ -59254,7 +59268,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_account_id uuid; BEGIN IF NEW.deleted_at IS NOT NULL OR NEW.sale_id IS NULL THEN RETURN NEW; END IF; SELECT s.account_id INTO v_account_id FROM public.sales s WHERE s.id = NEW.sale_id; IF v_account_id IS NULL THEN RETURN NEW; END IF; INSERT INTO public.account_activities ( account_id, salesperson_id, activity_type, title, description, occurred_at, metadata ) VALUES ( v_account_id, NEW.salesperson_id, NEW.activity_type::text, CASE NEW.activity_type::text WHEN 'call' THEN 'Ligação registrada' WHEN 'email' THEN 'E-mail registrado' WHEN 'meeting' THEN 'Reunião registrada' WHEN 'linkedin' THEN 'Contato no LinkedIn' WHEN 'whatsapp' THEN 'Contato no WhatsApp' WHEN 'note' THEN 'Anotação re …",
@@ -59269,7 +59283,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_outcome text; v_reason text; v_notes text; BEGIN v_outcome := CASE NEW.deal_status WHEN 'completed' THEN 'won' WHEN 'lost' THEN 'lost' ELSE NULL END; IF v_outcome IS NULL THEN IF TG_OP = 'UPDATE' THEN DELETE FROM public.deal_outcomes WHERE sale_id = NEW.id; END IF; RETURN NEW; END IF; IF NEW.deleted_at IS NOT NULL THEN RETURN NEW; END IF; IF v_outcome = 'lost' THEN v_reason := COALESCE(NULLIF(btrim(NEW.loss_reason), ''), 'Não informado'); ELSE v_reason := 'Não classificado'; END IF; v_notes := NULLIF(btrim(COALESCE(NEW.notes, '')), ''); UPDATE public.deal_outcomes SET reason = v_reason, notes = v_notes, salesperson_id = NEW.salesperson_id WHERE sale_id = NEW.id AND outcome = v_outc …",
@@ -96639,6 +96653,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.registra_desfecho_da_venda",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.settle_performance_bets",
     "objkind": "function",
     "roles": "authenticated",
@@ -97631,6 +97653,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "cadencia_reagendar_tentativa",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cadencia_reagendar_tentativa",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "cadencias_ativas_para_gifts",
     "objkind": "function",
     "roles": "authenticated",
@@ -98128,6 +98166,22 @@
     "kind": "grant",
     "privs": "execute",
     "object": "comercial_alcada_desconto_registra",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_encerrar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_encerrar",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -101295,6 +101349,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "mirror_activity_to_account",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mirror_activity_to_account",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "next_dialer_item",
     "objkind": "function",
     "roles": "authenticated",
@@ -101816,6 +101886,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "refresh_cron_job_last_run",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "refresh_product_usage_summary",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -102416,6 +102494,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "tg_publica_pedido_formalizado",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_publica_status_do_pedido",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -103455,46 +103541,6 @@
   ],
   "raises": [
    {
-    "function": "comercial_alcada_encerrar",
-    "msg": "not_authenticated",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "not_authorized",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "alcada_nao_encontrada: %",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "alcada_ja_encerrada: % (vigencia_fim = %)",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "vigencia_fim_obrigatoria",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "vigencia_fim_antes_do_inicio: % < %",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "cadencia_reagendar_tentativa",
-    "msg": "cadencia_reagendar_tentativa: tarefa % não existe",
-    "src": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql"
-   },
-   {
-    "function": "cadencia_reagendar_tentativa",
-    "msg": "cadencia_reagendar_tentativa: sem permissão para esta inscrição",
-    "src": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql"
-   },
-   {
     "function": "guard_activity_soft_delete",
     "msg": "Somente admin ou gestor pode restaurar uma atividade excluída",
     "src": "supabase/schema.sql"
@@ -103725,6 +103771,16 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "cadencia_reagendar_tentativa",
+    "msg": "cadencia_reagendar_tentativa: tarefa % não existe",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "cadencia_reagendar_tentativa",
+    "msg": "cadencia_reagendar_tentativa: sem permissão para esta inscrição",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "calculate_deal_risk_score",
     "msg": "not_authenticated",
     "src": "supabase/schema.sql"
@@ -103827,6 +103883,36 @@
    {
     "function": "comercial_alcada_desconto_registra",
     "msg": "alcada_nao_exclui: encerre a vigencia em vez de excluir",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "alcada_nao_encontrada: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "alcada_ja_encerrada: % (vigencia_fim = %)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "vigencia_fim_obrigatoria",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "vigencia_fim_antes_do_inicio: % < %",
     "src": "supabase/schema.sql"
    },
    {
@@ -105195,7 +105281,7 @@
    "column:quotes.singu_contato_id": "Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook.",
    "column:cadence_tasks.tentativa": "Número da tentativa deste passo: 1 é o toque original, 2+ são retentativas criadas por cadencia_reagendar_tentativa.",
    "column:lead_source_configs.updated_at": "Data e hora da última alteração do orçamento da origem (trigger).",
-   "table:competitors_pricing": "Tabela public.competitors_pricing. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, competitor_id uuid NULLABLE, price numeric(12,2) NOT NULL, source_url text NULLABLE, is_promotion boolean NULLABLE DEFAULT false, recorded_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: competitor_id → public.competitors_registry(id); product_id → public.products(id).",
+   "table:competitors_pricing": "Historico de preco de concorrente por produto. Escrita so por admin/gestor (policy \"Admin/manager can insert competitors_pricing\"), e so INSERT: correcao vira registro novo, para nao apagar a serie que o Radar de Concorrencia compara. Cadastro pela UI em src/components/pricing/CompetitorPriceEntryDialog.tsx; leitura por supabase/functions/pricing-intelligence.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -151666,6 +151752,11 @@
    },
    {
     "table": "cadence_tasks",
+    "column": "tentativa",
+    "rule": "default 1"
+   },
+   {
+    "table": "cadence_tasks",
     "column": "(tabela)",
     "rule": "constraint cadence_tasks_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text])))"
    },
@@ -167447,6 +167538,11 @@
    {
     "table": "lead_source_configs",
     "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "lead_source_configs",
+    "column": "updated_at",
     "rule": "default now()"
    },
    {
@@ -225172,42 +225268,6 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
-    "name": "trg_publica_status_do_pedido",
-    "when": "AFTER INSERT OR UPDATE OF STATUS",
-    "table": "orders",
-    "function": "tg_publica_status_do_pedido",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql"
-   },
-   {
-    "name": "set_updated_at_lead_source_configs",
-    "when": "BEFORE UPDATE",
-    "table": "lead_source_configs",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270242000000_orcamento_por_origem_de_lead_ganha_escrita.sql"
-   },
-   {
-    "name": "tr_sync_weekly_xp",
-    "when": "AFTER INSERT",
-    "table": "xp_history",
-    "function": "sync_weekly_xp_from_history",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql"
-   },
-   {
-    "name": "tr_mirror_activity_to_account",
-    "when": "AFTER INSERT",
-    "table": "activities",
-    "function": "mirror_activity_to_account",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql"
-   },
-   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -225793,6 +225853,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "set_updated_at_lead_source_configs",
+    "when": "BEFORE UPDATE",
+    "table": "lead_source_configs",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "set_updated_at_webhook_allowed_domains",
     "when": "BEFORE UPDATE",
     "table": "webhook_allowed_domains",
@@ -225887,6 +225956,15 @@
     "when": "BEFORE INSERT OR UPDATE",
     "table": "sales",
     "function": "manage_stock_on_sale",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "tr_mirror_activity_to_account",
+    "when": "AFTER INSERT",
+    "table": "activities",
+    "function": "mirror_activity_to_account",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -225995,6 +226073,15 @@
     "when": "AFTER INSERT",
     "table": "xp_history",
     "function": "sync_total_xp",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "tr_sync_weekly_xp",
+    "when": "AFTER INSERT",
+    "table": "xp_history",
+    "function": "sync_weekly_xp_from_history",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -226886,6 +226973,15 @@
     "when": "AFTER INSERT OR UPDATE OF STATUS",
     "table": "orders",
     "function": "tg_publica_pedido_formalizado",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_publica_status_do_pedido",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "orders",
+    "function": "tg_publica_status_do_pedido",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -236317,9 +236413,9 @@
    },
    "comercial_alcada_encerrar": {
     "args": "p_id uuid, p_vigencia_fim date DEFAULT CURRENT_DATE, p_motivo text DEFAULT NULL::text",
-    "returns": "public.comercial_alcada_desconto",
+    "returns": "comercial_alcada_desconto",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_linha public.comercial_alcada_desconto; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; SELECT * INTO v_linha FROM public.comercial_alcada_desconto WHERE id = p_id; IF v_linha.id IS NULL THEN RAISE EXCEPTION 'alcada_nao_encontrada: %', p_id USING ERRCODE = 'no_data_found'; END IF; IF v_linha.vigencia_fim IS NOT NULL THEN RAISE EXCEPTION 'alcada_ja_encerrada: % (vigencia_fim = %)', p_id, v_linha.vigencia_fim USING ERRCODE = '42501'; END IF; IF p_vigencia_fim IS NULL THEN RAISE EXCEPTION 'vigencia_fim_obrigatoria' USING ER …",
@@ -236340,7 +236436,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_situacao text; v_dados jsonb; BEGIN IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN RETURN NEW; END IF; IF NEW.status IS NULL THEN RETURN NEW; END IF; v_situacao := CASE WHEN NEW.prazo_prometido IS NOT NULL AND NEW.prazo_prometido < (now() AT TIME ZONE 'America/Sao_Paulo')::date AND NEW.status NOT IN ('delivered', 'cancelled') THEN 'atrasado' ELSE 'normal' END; v_dados := jsonb_build_object( 'etapa', NEW.status, 'prazo_situacao', v_situacao, 'atualizado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') ); IF NEW.prazo_prometido IS NOT NULL THEN v_dados := v_dados || jsonb_build_object( 'previsao_entrega', to_char((NEW.prazo_prometido::time …",
@@ -236354,7 +236450,7 @@
     "args": "p_task_id uuid, p_outcome text",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_prospect_cadence_id uuid; v_cadence_step_id uuid; v_tentativa integer; v_priority text; v_task_type text; v_status_inscricao text; v_regra public.cadence_outcome_rules%ROWTYPE; v_max integer; v_proxima integer; v_quando timestamptz; v_data date; v_fallback text; BEGIN SELECT ct.prospect_cadence_id, ct.cadence_step_id, ct.tentativa, ct.priority, ct.task_type INTO v_prospect_cadence_id, v_cadence_step_id, v_tentativa, v_priority, v_task_type FROM public.cadence_tasks ct WHERE ct.id = p_task_id; IF NOT FOUND THEN RAISE EXCEPTION 'cadencia_reagendar_tentativa: tarefa % não existe', p_task_id USING ERRCODE = 'P0002'; END IF; IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_manager(a …",
@@ -236375,7 +236471,7 @@
     "args": "",
     "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
+    "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE _janela_inicio timestamptz := now() - interval '30 days'; _features_catalogo integer; _contas_afetadas integer; BEGIN SELECT GREATEST(COUNT(DISTINCT feature_key), 1) INTO _features_catalogo FROM public.product_usage_events WHERE occurred_at >= _janela_inicio; WITH eventos AS ( SELECT account_id, lower(user_email) AS email, feature_key, event_type, occurred_at FROM public.product_usage_events WHERE occurred_at >= _janela_inicio ), por_conta AS ( SELECT account_id, COUNT(DISTINCT email) FILTER (WHERE occurred_at >= now() - interval '1 day') AS dau, COUNT(DISTINCT email) FILTER (WHERE occurred_at >= now() - interval '7 days') AS wau, COUNT(DISTINCT email) AS mau, MAX(occurred_at) FILTER …",
@@ -236396,7 +236492,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN UPDATE public.league_members SET weekly_xp = weekly_xp + NEW.xp_amount, updated_at = now() WHERE salesperson_id = NEW.salesperson_id; RETURN NEW; END;",
@@ -236409,7 +236505,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_account_id uuid; BEGIN IF NEW.deleted_at IS NOT NULL OR NEW.sale_id IS NULL THEN RETURN NEW; END IF; SELECT s.account_id INTO v_account_id FROM public.sales s WHERE s.id = NEW.sale_id; IF v_account_id IS NULL THEN RETURN NEW; END IF; INSERT INTO public.account_activities ( account_id, salesperson_id, activity_type, title, description, occurred_at, metadata ) VALUES ( v_account_id, NEW.salesperson_id, NEW.activity_type::text, CASE NEW.activity_type::text WHEN 'call' THEN 'Ligação registrada' WHEN 'email' THEN 'E-mail registrado' WHEN 'meeting' THEN 'Reunião registrada' WHEN 'linkedin' THEN 'Contato no LinkedIn' WHEN 'whatsapp' THEN 'Contato no WhatsApp' WHEN 'note' THEN 'Anotação re …",
@@ -236424,7 +236520,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+    "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_outcome text; v_reason text; v_notes text; BEGIN v_outcome := CASE NEW.deal_status WHEN 'completed' THEN 'won' WHEN 'lost' THEN 'lost' ELSE NULL END; IF v_outcome IS NULL THEN IF TG_OP = 'UPDATE' THEN DELETE FROM public.deal_outcomes WHERE sale_id = NEW.id; END IF; RETURN NEW; END IF; IF NEW.deleted_at IS NOT NULL THEN RETURN NEW; END IF; IF v_outcome = 'lost' THEN v_reason := COALESCE(NULLIF(btrim(NEW.loss_reason), ''), 'Não informado'); ELSE v_reason := 'Não classificado'; END IF; v_notes := NULLIF(btrim(COALESCE(NEW.notes, '')), ''); UPDATE public.deal_outcomes SET reason = v_reason, notes = v_notes, salesperson_id = NEW.salesperson_id WHERE sale_id = NEW.id AND outcome = v_outc …",
@@ -236699,46 +236795,6 @@
   },
   "db_raises": [
    {
-    "function": "comercial_alcada_encerrar",
-    "msg": "not_authenticated",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "not_authorized",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "alcada_nao_encontrada: %",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "alcada_ja_encerrada: % (vigencia_fim = %)",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "vigencia_fim_obrigatoria",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "comercial_alcada_encerrar",
-    "msg": "vigencia_fim_antes_do_inicio: % < %",
-    "src": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql"
-   },
-   {
-    "function": "cadencia_reagendar_tentativa",
-    "msg": "cadencia_reagendar_tentativa: tarefa % não existe",
-    "src": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql"
-   },
-   {
-    "function": "cadencia_reagendar_tentativa",
-    "msg": "cadencia_reagendar_tentativa: sem permissão para esta inscrição",
-    "src": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql"
-   },
-   {
     "function": "guard_activity_soft_delete",
     "msg": "Somente admin ou gestor pode restaurar uma atividade excluída",
     "src": "supabase/schema.sql"
@@ -236969,6 +237025,16 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "cadencia_reagendar_tentativa",
+    "msg": "cadencia_reagendar_tentativa: tarefa % não existe",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "cadencia_reagendar_tentativa",
+    "msg": "cadencia_reagendar_tentativa: sem permissão para esta inscrição",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "calculate_deal_risk_score",
     "msg": "not_authenticated",
     "src": "supabase/schema.sql"
@@ -237071,6 +237137,36 @@
    {
     "function": "comercial_alcada_desconto_registra",
     "msg": "alcada_nao_exclui: encerre a vigencia em vez de excluir",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "not_authorized",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "alcada_nao_encontrada: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "alcada_ja_encerrada: % (vigencia_fim = %)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "vigencia_fim_obrigatoria",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "comercial_alcada_encerrar",
+    "msg": "vigencia_fim_antes_do_inicio: % < %",
     "src": "supabase/schema.sql"
    },
    {
@@ -271739,6 +271835,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.registra_desfecho_da_venda",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.settle_performance_bets",
     "objkind": "function",
     "roles": "authenticated",
@@ -272731,6 +272835,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "cadencia_reagendar_tentativa",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cadencia_reagendar_tentativa",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "cadencias_ativas_para_gifts",
     "objkind": "function",
     "roles": "authenticated",
@@ -273228,6 +273348,22 @@
     "kind": "grant",
     "privs": "execute",
     "object": "comercial_alcada_desconto_registra",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_encerrar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_alcada_encerrar",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -276395,6 +276531,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "mirror_activity_to_account",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mirror_activity_to_account",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "next_dialer_item",
     "objkind": "function",
     "roles": "authenticated",
@@ -276916,6 +277068,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "refresh_cron_job_last_run",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "refresh_product_usage_summary",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -277516,6 +277676,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "tg_publica_pedido_formalizado",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_publica_status_do_pedido",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -280039,7 +280207,8 @@
     "updated_at"
    ],
    "lead_source_configs": [
-    "created_at"
+    "created_at",
+    "updated_at"
    ],
    "lead_score_trends": [],
    "competitors_pricing": [],
@@ -375564,10 +375733,29 @@
   }
  },
  "git": {
-  "sha": "c35614f3d4d8b336dadd9fa0575deb49e78fbf09",
+  "sha": "79261f53c9cfbebe6e18c33a1965c26f331074e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "79261f5",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "chore(db): snapshot de policies acompanha o resgate de lead_source_configs e competitors_pricing (#1739)",
+    "files": [
+     "docs/estado/policies-snapshot.json"
+    ]
+   },
+   {
+    "sha": "3d9b4ae",
+    "date": "2026-12-22",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1738)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "c35614f",
     "date": "2026-12-22",
@@ -375934,29 +376122,6 @@
      "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
      "src/hooks/win-loss/useInsightTaskCreation.ts"
     ]
-   },
-   {
-    "sha": "27a783b",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(crm): filtro rápido \"Últimos 30 dias\" do Cliente 360 passa a recortar por data (#1641)",
-    "files": [
-     "src/components/clients/Client360OrdersCard.tsx",
-     "src/components/clients/Client360View.filtro30dias.test.tsx",
-     "src/components/clients/Client360View.tsx",
-     "src/components/clients/Client360ViewHelpers.ts"
-    ]
-   },
-   {
-    "sha": "87a0af9",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "refactor(services): um registro só de contratos de webhook, com aiAnalysis alcançável (#1640)",
-    "files": [
-     "supabase/functions/_shared/contracts.ts",
-     "supabase/functions/_shared/webhook-validator.ts",
-     "supabase/functions/run-retry-tests/contract_test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -375966,23 +376131,27 @@
    ],
    [
     "supabase/schema.sql",
-    4
+    5
    ],
    [
     ".github/workflows/pr-checks.yml",
     4
    ],
    [
-    ".github/workflows/qa-exhaustive.yml",
+    "src/integrations/supabase/types.ts",
     2
    ],
    [
-    "supabase/functions/_shared/webhook-validator.ts",
+    ".github/workflows/qa-exhaustive.yml",
     2
    ],
    [
     "supabase/functions/receive-quote-webhook/index.ts",
     2
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
+    1
    ],
    [
     "docs/decisions/ADR-023-increment-combo-obsoleta.md",
@@ -376034,10 +376203,6 @@
    ],
    [
     "supabase/migrations/20270249000000_cron_eventos_despachante.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
     1
    ]
   ]

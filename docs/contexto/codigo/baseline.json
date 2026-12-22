@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c35614f3d4d8b336dadd9fa0575deb49e78fbf09",
+  "commit": "79261f53c9cfbebe6e18c33a1965c26f331074e9",
   "branch": "main",
-  "data_commit": "2026-12-22T03:15:04-03:00",
+  "data_commit": "2026-12-22T03:57:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "79261f5",
+    "data": "2026-12-22",
+    "assunto": "chore(db): snapshot de policies acompanha o resgate de lead_source_configs e competitors_pricing (#1739)"
+   },
+   {
+    "sha": "3d9b4ae",
+    "data": "2026-12-22",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1738)"
+   },
    {
     "sha": "c35614f",
     "data": "2026-12-22",
@@ -121,19 +131,9 @@
     "sha": "2e1f178",
     "data": "2026-12-21",
     "assunto": "fix(ui): CEP do simulador de frete passa a usar o validador BR já testado (#1642)"
-   },
-   {
-    "sha": "6d6d1d1",
-    "data": "2026-12-21",
-    "assunto": "feat(ui): orçamento mostra a faixa de markup antes de gravar (#1663)"
-   },
-   {
-    "sha": "2f9e7ae",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): follow-up de orçamento mostra a prioridade que o servidor aplicou (#1655)"
    }
   ],
-  "arquivos_mudados_7d": 542,
+  "arquivos_mudados_7d": 531,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 39
+    "mudancas": 40
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
@@ -235,10 +235,6 @@
    },
    {
     "arquivo": "scripts/check-migrations.mjs",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 7
    },
    {
@@ -286,22 +282,26 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 5
    },
    {
     "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/GamifiedProfilePage.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 260
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 14
+    "commits": 15
    }
   ]
  },
  "contagens": {
   "arquivos_total": 4883,
   "arquivos_codigo": 3452,
-  "linhas_codigo": 563063,
+  "linhas_codigo": 563096,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29006
+   "linhas": 29039
   },
   "src/lib": {
    "arquivos": 166,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28598
+   "linhas": 28631
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
