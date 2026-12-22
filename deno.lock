@@ -17,7 +17,7 @@
     "npm:@dnd-kit/utilities@^3.2.2": "3.2.2_react@19.3.1",
     "npm:@hookform/resolvers@^7.0.12": "7.0.16_react-hook-form@7.93.0__@types+react@19.3.4__react@19.3.1_zod@4.6.7_@types+react@19.3.4",
     "npm:@lovable.dev/cloud-auth-js@^1.3.0": "1.3.0_react@19.3.1",
-    "npm:@playwright/test@^1.65.2": "1.65.2",
+    "npm:@playwright/test@^1.66.0": "1.66.1",
     "npm:@radix-ui/react-accordion@^1.3.4": "1.3.4_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:@radix-ui/react-alert-dialog@^1.2.4": "1.2.4_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:@radix-ui/react-aspect-ratio@^1.2.3": "1.2.3_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
@@ -45,7 +45,7 @@
     "npm:@radix-ui/react-toggle-group@^1.2.4": "1.2.4_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:@radix-ui/react-toggle@^1.2.4": "1.2.4_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:@radix-ui/react-tooltip@^1.4.4": "1.4.4_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
-    "npm:@sentry/react@^11.24.0": "11.27.0_react@19.3.1",
+    "npm:@sentry/react@^11.27.0": "11.28.0_react@19.3.1",
     "npm:@sentry/vite-plugin@^11.24.0": "11.27.0",
     "npm:@simplewebauthn/server@14.2.0": "14.2.0",
     "npm:@supabase/supabase-js@2.49.4": "2.49.4",
@@ -55,7 +55,7 @@
     "npm:@testing-library/dom@^10.4.2": "10.4.2",
     "npm:@testing-library/jest-dom@8": "8.0.0_@testing-library+dom@10.4.2_vitest@5.1.2_tsx@4.23.15_vite@8.4.2",
     "npm:@testing-library/react@^16.3.3": "16.3.3_@testing-library+dom@10.4.2_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
-    "npm:@testing-library/user-event@^14.6.14": "14.6.14_@testing-library+dom@10.4.2",
+    "npm:@testing-library/user-event@^14.6.15": "14.6.15_@testing-library+dom@10.4.2",
     "npm:@types/canvas-confetti@^1.9.0": "1.9.0",
     "npm:@types/leaflet.markercluster@^1.5.6": "1.5.6",
     "npm:@types/leaflet@^1.9.23": "1.9.23",
@@ -66,7 +66,7 @@
     "npm:@types/react@^19.3.4": "19.3.4",
     "npm:@vitejs/plugin-react-swc@^4.3.3": "4.3.3_vite@8.4.2_tsx@4.23.15",
     "npm:@vitest/coverage-v8@^5.1.2": "5.1.2_vitest@5.1.2_jsdom@31.0.1_vite@8.4.2",
-    "npm:@xyflow/react@^13.0.3": "13.0.3_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
+    "npm:@xyflow/react@^13.1.0": "13.1.0_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:autoprefixer@^10.7.1": "10.7.1_postcss@8.5.35",
     "npm:canvas-confetti@^1.9.4": "1.9.4",
     "npm:class-variance-authority@0.7": "0.7.1",
@@ -93,7 +93,7 @@
     "npm:leaflet.markercluster@^1.5.3": "1.5.3_leaflet@1.9.4",
     "npm:leaflet@^1.9.4": "1.9.4",
     "npm:lint-staged@^17.7.0": "17.7.0",
-    "npm:lucide-react@^1.89.0": "1.91.0_@types+react@19.3.4_react@19.3.1",
+    "npm:lucide-react@^1.92.0": "1.94.0_@types+react@19.3.4_react@19.3.1",
     "npm:next-themes@~0.4.6": "0.4.6_react@19.3.1_react-dom@19.3.1",
     "npm:papaparse@^5.7.1": "5.7.1",
     "npm:pdf-lib@1.17.1": "1.17.1",
@@ -107,9 +107,9 @@
     "npm:react-intersection-observer@^11.0.1": "11.0.1_react@19.3.1_react-dom@19.3.1",
     "npm:react-leaflet@5": "5.0.0_leaflet@1.9.4_react@19.3.1_react-dom@19.3.1",
     "npm:react-markdown@^10.1.0": "10.1.0_@types+react@19.3.4_react@19.3.1",
-    "npm:react-resizable-panels@^4.27.2": "4.27.3_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
+    "npm:react-resizable-panels@^4.27.4": "4.27.5_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:react-router-dom@^7.18.7": "7.18.7_react@19.3.1_react-dom@19.3.1_@types+react@19.3.4",
-    "npm:react-window@^2.5.5": "2.5.6_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
+    "npm:react-window@^2.5.6": "2.5.6_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:react@^19.3.1": "19.3.1",
     "npm:recharts@3.11.3": "3.11.3_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1",
     "npm:resend@2": "2.1.0",
@@ -173,8 +173,7 @@
     "@axe-core/playwright@4.14.1_playwright-core@1.65.2": {
       "integrity": "sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==",
       "dependencies": [
-        "axe-core",
-        "playwright-core"
+        "axe-core"
       ]
     },
     "@babel/code-frame@7.29.7": {
@@ -1790,8 +1789,8 @@
     "@pkgjs/parseargs@0.11.0": {
       "integrity": "sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg=="
     },
-    "@playwright/test@1.65.2": {
-      "integrity": "sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==",
+    "@playwright/test@1.66.1": {
+      "integrity": "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==",
       "dependencies": [
         "playwright"
       ],
@@ -3021,20 +3020,20 @@
         "selderee"
       ]
     },
-    "@sentry/browser-utils@11.27.0": {
-      "integrity": "sha512-xC5IEUAEQ24Zmy8WvS+uNcYmrslPKV0Euq6ow1tc1uTfu7XGBSi8SDk9AOzQ5ZuhHxJMEwMAgwK8j37JrBIXeQ==",
+    "@sentry/browser-utils@11.28.0": {
+      "integrity": "sha512-Ssl76m9cCySva3sttNfcWuQPkmHfxmoBG00TIjpcaCpak5+tGnTGy4/DPv+oEYTpf/zY+qL7gQM4GMtnu/gjxQ==",
       "dependencies": [
         "@sentry/conventions",
-        "@sentry/core",
+        "@sentry/core@11.28.0",
         "web-vitals"
       ]
     },
-    "@sentry/browser@11.27.0": {
-      "integrity": "sha512-IcijOfXOpmZ9IMiGL53mwDFwqI1fvj1J1F9tgNpN57uo8jBryvN0tuLutiS0uNJ9ZOoeE9dHX6fLwVThggpyRw==",
+    "@sentry/browser@11.28.0": {
+      "integrity": "sha512-La2/5PsuLGPXgcAqzUGnp5W1eqItLIUVLGBMQQIpiJPHa6sapbFgqjD6nnuqBcsYfD4pAEuYEy9pjs6H38ZNXw==",
       "dependencies": [
         "@sentry/browser-utils",
         "@sentry/conventions",
-        "@sentry/core",
+        "@sentry/core@11.28.0",
         "@sentry/feedback",
         "@sentry/replay",
         "@sentry/replay-canvas"
@@ -3043,7 +3042,7 @@
     "@sentry/bundler-plugins@11.27.0": {
       "integrity": "sha512-ykJeB2X5tc4o22QRuCInKmRto2GwMgBRQv50sBHiNBO/JnEwFV5fzA1Wp4FPnncAru8ZoUzylNxY/amnH1dZcQ==",
       "dependencies": [
-        "@sentry/core",
+        "@sentry/core@11.27.0",
         "glob@14.0.9",
         "magic-string@1.4.5",
         "oxc-parser",
@@ -3059,34 +3058,40 @@
         "@sentry/conventions"
       ]
     },
-    "@sentry/feedback@11.27.0": {
-      "integrity": "sha512-rVtaisEXzIt4q5xfHgCJuKBMghcyy90OpO3BfL0XqTFzd2pecAnbiOWhlwzNy1Zb2rNutn5WxAdh5waySaVhCg==",
+    "@sentry/core@11.28.0": {
+      "integrity": "sha512-IebFgw19/TPNorKvUY9GFjwTnKt5nSbgoc9qJLmsKIBMwMpQrCCN4JTjA/lG0hGCZarNPDrtRiqxBH/uxVsUUg==",
       "dependencies": [
-        "@sentry/core"
+        "@sentry/conventions"
       ]
     },
-    "@sentry/react@11.27.0_react@19.3.1": {
-      "integrity": "sha512-QPL/VzRdCST/GrjPKyl5Imcaav/8veki3DYXUkwJRMmQpJIZxNWPJpC9ciVZR/eou9/6P6bDtSwLfTW7Xd1XZQ==",
+    "@sentry/feedback@11.28.0": {
+      "integrity": "sha512-QSsFcF6zoc23aApHa+TrjW6ttMqY319IKXzbXOhx0qvFIdXAICZ6BR+EzbNQvFLcxAj7lNmhGxpU6eX7pKxLEg==",
+      "dependencies": [
+        "@sentry/core@11.28.0"
+      ]
+    },
+    "@sentry/react@11.28.0_react@19.3.1": {
+      "integrity": "sha512-r5YOYwbZZuBqkCs8/6gbB9Lm4hQXWuIiH3lDGXYfgAKlKE5w91u2SuFFBs8FjRkqet225lWsISSQyMivP8sGWw==",
       "dependencies": [
         "@sentry/browser",
         "@sentry/conventions",
-        "@sentry/core",
+        "@sentry/core@11.28.0",
         "react@19.3.1"
       ]
     },
-    "@sentry/replay-canvas@11.27.0": {
-      "integrity": "sha512-zzyljHMRKUtKM3Fy4Nt8I3A1nnl0I0EVM3oDNfRdtPIrc38nEi8g+88//KxKiYeRaXLpq/QEQLQERkzv8qxVSQ==",
+    "@sentry/replay-canvas@11.28.0": {
+      "integrity": "sha512-4TCzI3kzMJLFTt4iZ/dCLShcppqX5w4O4v7SKMzAafkIA/fDpfRYto9oraiFgdr6nFaDPgiseU0C0PmplZ/Kyg==",
       "dependencies": [
         "@sentry/browser-utils",
-        "@sentry/core",
+        "@sentry/core@11.28.0",
         "@sentry/replay"
       ]
     },
-    "@sentry/replay@11.27.0": {
-      "integrity": "sha512-g1Q08jeclI/ARLDFi4uNHoWqBimMVG1oqh1urOLSNqRafZV7/h9dXBPwLS5wedENhE+g2scWtODcAqOqf4y7Zg==",
+    "@sentry/replay@11.28.0": {
+      "integrity": "sha512-BSbLtjCdj5H1lqi95TjqeUKqnV5uus4zhiPOZPTpBV9ZPIEOn2uuuRbCQgV4DBoJnJNYxQkvZicYgfyW4S178g==",
       "dependencies": [
         "@sentry/browser-utils",
-        "@sentry/core"
+        "@sentry/core@11.28.0"
       ]
     },
     "@sentry/vite-plugin@11.27.0": {
@@ -3466,8 +3471,8 @@
         "@types/react-dom"
       ]
     },
-    "@testing-library/user-event@14.6.14_@testing-library+dom@10.4.2": {
-      "integrity": "sha512-N2IuJHrFLa4uEpVzOqMjwoFJ26PLjbEZnX+8ogaDKRcKyKGb5WviZW4IZ1zOQZJzIZGpB0ESkG4QTjJ4ViiYtA==",
+    "@testing-library/user-event@14.6.15_@testing-library+dom@10.4.2": {
+      "integrity": "sha512-f4UV7aw+F+5JjUPQ+sGeNmh6DH5N0Op2RpGkNfkJszC/sWLOIwCNaicdzR0xz5cb1GXbQwz/cWPm8XBmALkcHQ==",
       "dependencies": [
         "@testing-library/dom"
       ]
@@ -3524,8 +3529,8 @@
         "@types/d3-time"
       ]
     },
-    "@types/d3-selection@3.0.13": {
-      "integrity": "sha512-oXz0iHVpWOhurycj7P8KehdevbbwQfdOyYPd6u5TUcrk6ofXeQfY0e4Ow+0/35arZ24gs6ubpjJX0CuZHV5fdw=="
+    "@types/d3-selection@3.0.14": {
+      "integrity": "sha512-MNPlh+N6rSlRKvFXYpjof2vI5jplJcKrupkztVPbILLXHGTuP1UruCpAwEFZcfDuV4WBy86dENp6tEhQcfwSEg=="
     },
     "@types/d3-shape@3.2.0": {
       "integrity": "sha512-kVd74ta9eof3eJOvbNd1vGKS/XERRyQbT26Og63hIsvDO84cjD5gEOhsXf26w3FSoNlPVz84DOFcKv/oou+fMw==",
@@ -3819,8 +3824,8 @@
     "@vitest/spy@5.1.2": {
       "integrity": "sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA=="
     },
-    "@xyflow/react@13.0.3_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1": {
-      "integrity": "sha512-deKfJUYe1aAMd2j6g/LL+5YRbqIeebOXNfwHhdu6qk4L+h7XRY9UcBgqVSYT8WyXSX+3k6ZGr/hnfx7hLfgUtA==",
+    "@xyflow/react@13.1.0_@types+react@19.3.4_@types+react-dom@19.3.0__@types+react@19.3.4_react@19.3.1_react-dom@19.3.1": {
+      "integrity": "sha512-oghKYdtrt8SksOILgBuyxUJTG/0GRMnDvL6w/2gRk+V2MtPd598YqB3m+tP2BtLP7WpshSnfSutbuApfKigjLQ==",
       "dependencies": [
         "@types/react",
         "@types/react-dom",
@@ -3836,8 +3841,8 @@
         "@types/react-dom"
       ]
     },
-    "@xyflow/system@1.0.1": {
-      "integrity": "sha512-0vMyv9EbnV9lNe15USaIbBxJVuLF2awbzZNT+foIOd59Mpc2rw04oaozoms1TaSetTa376aHl7mJ/YNKqIoqJA==",
+    "@xyflow/system@1.0.2": {
+      "integrity": "sha512-hy/Od6wdhHF7k5zQ1emTmgzTxZtT4ub1um2SXmOa1+I281l2Hgt1fcwYIR8H5+8/5bpep2FE1P39MWlEUg7XXA==",
       "dependencies": [
         "@types/d3-drag",
         "@types/d3-interpolate",
@@ -6224,8 +6229,8 @@
         "yallist"
       ]
     },
-    "lucide-react@1.91.0_@types+react@19.3.4_react@19.3.1": {
-      "integrity": "sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug==",
+    "lucide-react@1.94.0_@types+react@19.3.4_react@19.3.1": {
+      "integrity": "sha512-24k8ZpNKUwjFWDVjNwywaE6Do7tWZNidqAk2oRWxvRd8u6xVOnmrcqUHpnwAJey76Kv3HHGZb0F/doLvuunJSQ==",
       "dependencies": [
         "@types/react",
         "react@19.3.1"
@@ -6841,12 +6846,12 @@
     "picomatch@4.0.7": {
       "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="
     },
-    "playwright-core@1.65.2": {
-      "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
+    "playwright-core@1.66.1": {
+      "integrity": "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==",
       "bin": true
     },
-    "playwright@1.65.2": {
-      "integrity": "sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==",
+    "playwright@1.66.1": {
+      "integrity": "sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==",
       "dependencies": [
         "playwright-core"
       ],
@@ -7084,8 +7089,8 @@
         "@types/react"
       ]
     },
-    "react-resizable-panels@4.27.3_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1": {
-      "integrity": "sha512-E5iTHa6Ho6eQNT9bxO5cfpYlBrKQwff/4LL+ZWSkuEaeXwCnnMWNnn0LY8vradwuF/0bV/V+NcJIBie4B44vMw==",
+    "react-resizable-panels@4.27.5_@types+react@19.3.4_react@19.3.1_react-dom@19.3.1": {
+      "integrity": "sha512-XZ0xHXUgs6DKxnRbcadH5NU8E973mOKn4GK816E3WWRWj3ldKgPJ7cWqhLzuDfVrgsj0lirhkm9S1DrbMk53Lw==",
       "dependencies": [
         "@types/react",
         "react@19.3.1",
@@ -8782,7 +8787,7 @@
         "npm:@dnd-kit/utilities@^3.2.2",
         "npm:@hookform/resolvers@^7.0.12",
         "npm:@lovable.dev/cloud-auth-js@^1.3.0",
-        "npm:@playwright/test@^1.65.2",
+        "npm:@playwright/test@^1.66.0",
         "npm:@radix-ui/react-accordion@^1.3.4",
         "npm:@radix-ui/react-alert-dialog@^1.2.4",
         "npm:@radix-ui/react-aspect-ratio@^1.2.3",
@@ -8810,7 +8815,7 @@
         "npm:@radix-ui/react-toggle-group@^1.2.4",
         "npm:@radix-ui/react-toggle@^1.2.4",
         "npm:@radix-ui/react-tooltip@^1.4.4",
-        "npm:@sentry/react@^11.24.0",
+        "npm:@sentry/react@^11.27.0",
         "npm:@sentry/vite-plugin@^11.24.0",
         "npm:@simplewebauthn/server@14.2.0",
         "npm:@supabase/supabase-js@^2.119.2",
@@ -8819,7 +8824,7 @@
         "npm:@testing-library/dom@^10.4.2",
         "npm:@testing-library/jest-dom@8",
         "npm:@testing-library/react@^16.3.3",
-        "npm:@testing-library/user-event@^14.6.14",
+        "npm:@testing-library/user-event@^14.6.15",
         "npm:@types/canvas-confetti@^1.9.0",
         "npm:@types/leaflet.markercluster@^1.5.6",
         "npm:@types/leaflet@^1.9.23",
@@ -8830,7 +8835,7 @@
         "npm:@types/react@^19.3.4",
         "npm:@vitejs/plugin-react-swc@^4.3.3",
         "npm:@vitest/coverage-v8@^5.1.2",
-        "npm:@xyflow/react@^13.0.3",
+        "npm:@xyflow/react@^13.1.0",
         "npm:autoprefixer@^10.7.1",
         "npm:canvas-confetti@^1.9.4",
         "npm:class-variance-authority@0.7",
@@ -8856,7 +8861,7 @@
         "npm:leaflet.markercluster@^1.5.3",
         "npm:leaflet@^1.9.4",
         "npm:lint-staged@^17.7.0",
-        "npm:lucide-react@^1.89.0",
+        "npm:lucide-react@^1.92.0",
         "npm:next-themes@~0.4.6",
         "npm:papaparse@^5.7.1",
         "npm:postcss@^8.5.34",
@@ -8869,9 +8874,9 @@
         "npm:react-intersection-observer@^11.0.1",
         "npm:react-leaflet@5",
         "npm:react-markdown@^10.1.0",
-        "npm:react-resizable-panels@^4.27.2",
+        "npm:react-resizable-panels@^4.27.4",
         "npm:react-router-dom@^7.18.7",
-        "npm:react-window@^2.5.5",
+        "npm:react-window@^2.5.6",
         "npm:react@^19.3.1",
         "npm:recharts@3.11.3",
         "npm:rollup-plugin-visualizer@^7.3.0",
