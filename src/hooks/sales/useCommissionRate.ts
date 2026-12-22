@@ -37,11 +37,14 @@ export const useCommissionRate = (
   });
 };
 
-/** Versao em lote, para telas que listam varios vendedores de uma vez. */
 /**
- * SEM CONSUMIDOR em 2026-12-17: variante em lote. Quem a UI usa e o
- * `useCommissionRate` (singular) acima, em `src/pages/VendedorDashboard.tsx:243`.
- * Antes de ligar uma tela nova, confira qual das duas e a certa.
+ * Versao em lote, para telas que listam varios vendedores de uma vez.
+ * Consumida em `src/hooks/dashboard/useROIDashboard.ts` (ROI por Vendedor).
+ * Tela de um vendedor so usa o `useCommissionRate` (singular) acima.
+ *
+ * O mapa so traz quem TEM regra ativa: `fn_commission_rates_for_salespeople`
+ * resolve por LEFT JOIN LATERAL e devolve `percentage` nulo para quem nao casa
+ * com nenhuma regra. Ausente no mapa = "sem regra", nunca taxa zero.
  */
 export const useCommissionRates = (ids: string[]) => {
   const ordenados = [...ids].sort();
@@ -57,8 +60,11 @@ export const useCommissionRates = (ids: string[]) => {
       const mapa = new Map<string, number>();
       for (const row of (data ?? []) as {
         salesperson_id: string;
-        percentage: number;
+        percentage: number | null;
       }[]) {
+        // `Number(null)` e 0: vendedor sem regra viraria "comissao 0%" na tela.
+        // Fica de fora do mapa para quem consome tratar como "sem regra".
+        if (row.percentage == null) continue;
         mapa.set(row.salesperson_id, Number(row.percentage));
       }
       return mapa;

@@ -49,7 +49,7 @@ const periodOptions = [
 
 const ROIDashboard = () => {
   const [period, setPeriod] = useState(3);
-  const { roiData, summary, isLoading, isError, refetch, premissas } =
+  const { roiData, summary, isLoading, isError, refetch, premissas, comissao } =
     useROIDashboard(period);
 
   const animatedROI = useCountUp(summary.overallROI, { duration: 1400, decimals: 1 });
@@ -141,6 +141,19 @@ const ROIDashboard = () => {
                 data-testid="roi-premissas"
               >
                 {descreverPremissas(premissas)}
+              </p>
+            ) : null}
+            {/* O custo do ROI inclui comissao. Quando a taxa nao veio da regra
+                vigente, o dono precisa saber antes de ler o numero como "esta e
+                a comissao que eu pago". */}
+            {comissao.falhou || comissao.semRegra > 0 ? (
+              <p
+                className="text-xs text-amber-600 dark:text-amber-500 mt-1"
+                data-testid="roi-aviso-comissao"
+              >
+                {comissao.falhou
+                  ? 'Não foi possível ler a regra de comissão vigente: o custo usa a taxa do cadastro de cada vendedor.'
+                  : `Comissão pela regra vigente em ${comissao.total - comissao.semRegra} de ${comissao.total} vendedores; ${comissao.semRegra} sem regra ativa entraram com a taxa do cadastro.`}
               </p>
             ) : null}
           </div>
