@@ -180,7 +180,7 @@ BEGIN
     WHERE id = 'winloss-reports'
       AND public IS FALSE
       AND file_size_limit = 5242880
-      -- 20270254000000: o relatorio de Win/Loss deixou de ser Markdown e passou
+      -- 20270217000000: o relatorio de Win/Loss deixou de ser Markdown e passou
       -- a ser PDF de verdade; o bucket acompanha o MIME que a function envia.
       --
       -- O MIME esperado vem do ledger, nao e fixo. Motivo: esta suite roda na PR
@@ -193,17 +193,11 @@ BEGIN
       -- Com a versao fora do ledger o certo ainda e 'text/markdown'; com ela
       -- registrada passa a ser obrigatorio 'application/pdf'. A assercao nao
       -- afrouxa em nenhum dos dois estados e se corrige sozinha no merge.
-      --
-      -- A versao e lida por sufixo, nunca pela literal: a migration nasceu como
-      -- 20270152000000 (#1619), passou por 20270217000000 e chegou a
-      -- 20270254000000 na consolidacao das PRs travadas. O nome que o ledger
-      -- guarda e o do arquivo, entao so o sufixo `winloss_reports_aceita_pdf`
-      -- sobrevive a qualquer renumeracao futura.
       AND allowed_mime_types = CASE
         WHEN EXISTS (
           SELECT 1
           FROM supabase_migrations.schema_migrations
-          WHERE name LIKE '%winloss_reports_aceita_pdf'
+          WHERE version = '20270217000000'
         ) THEN ARRAY['application/pdf']::text[]
         ELSE ARRAY['text/markdown']::text[]
       END
