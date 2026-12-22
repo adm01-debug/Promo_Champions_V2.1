@@ -29,6 +29,10 @@
 -- ---------------------------------------------------------------------------
 -- 1. Allowlist (SSOT dos nomes que trigger_internal_edge_job aceita)
 -- ---------------------------------------------------------------------------
+-- A linha da allowlist (abaixo) já está em produção desde o deploy manual do
+-- despachante. Mantida idempotente (ON CONFLICT DO NOTHING) porque é a SSOT
+-- versionada do nome aceito por trigger_internal_edge_job.
+
 INSERT INTO public.internal_edge_job_allowlist (function_name, note)
 VALUES ('eventos-despachante', 'drena public.outbox_entregas e assina o POST para cada destino ativo')
 ON CONFLICT (function_name) DO NOTHING;
