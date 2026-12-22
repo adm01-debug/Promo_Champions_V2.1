@@ -14,8 +14,9 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { toBusinessDate } from "../_shared/business-date.ts";
+import { OPEN_SALE_STATUSES_QUERY } from "../_shared/sale-statuses.ts";
 
 interface PredictBody {
   sale_id?: string;
@@ -23,7 +24,7 @@ interface PredictBody {
   limit?: number;
 }
 
-const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
 
 // service_role necessário: lê/grava previsões de velocidade de deals de toda a carteira
 const admin = getServiceClient(
@@ -88,7 +89,7 @@ async function aiRefine(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'google/gemini-2.5-flash',
+          ...AI_CHAT_DEFAULTS,
           messages: [
             {
               role: 'system',
@@ -304,7 +305,8 @@ async function batchPredict(limit: number, req: Request): Promise<Response> {
   const { data: salesData } = await admin
     .from('sales')
     .select('id, status, stage, amount, salesperson_id, created_at, updated_at')
-    .not('status', 'in', '("completed","lost")')
+    // Faltavam 'won'/'closed'/'cancelled': deal ja decidido entrava no lote.
+    .in('status', [...OPEN_SALE_STATUSES_QUERY])
     .order('updated_at', { ascending: false })
     .limit(limit);
 

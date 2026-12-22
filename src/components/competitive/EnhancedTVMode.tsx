@@ -21,6 +21,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { WON_SALE_STATUSES } from '@/constants';
 
 import { formatBRL } from '@/lib/money';
 type TVScreen = 'leaderboard' | 'latest-sales' | 'goals' | 'streaks';
@@ -76,7 +77,9 @@ function EnhancedTVModeComponent() {
         .select(
           'id, client_name, product_name, amount, status, created_at, salesperson_id'
         )
-        .eq('status', 'won')
+        // Mural da TV = vendas ganhas. 'completed' (entrada manual) e 'closed'
+        // (sync Bitrix24) também são ganho; só 'won' escondia vendas reais.
+        .in('status', [...WON_SALE_STATUSES])
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Package } from 'lucide-react';
+import { Package, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,10 @@ import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
+import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
 import { useOrder } from '@/hooks/orders/useOrder';
 import { useOrderNps } from '@/hooks/orders/useOrderNps';
+import { useOrderTrackingDetail } from '@/hooks/orders/useOrderTracking';
 import {
   formatDateTime,
   statusLabel,
@@ -23,6 +25,10 @@ export default function AcompanhamentoPedidoDetalhe() {
   const { data, isLoading, isError } = useOrder(id);
   const order = data?.order;
   const nps = useOrderNps(order?.metadata, order?.quote_id ?? null);
+  // `useOrder` lê só a tabela `orders` (select('*')), que não traz o nome do
+  // cliente. Quem chega do card de acompanhamento já viu esse nome, então o
+  // detalhe o busca pela mesma projeção da listagem, consultando por id.
+  const rastreio = useOrderTrackingDetail(id);
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-6 space-y-6">
@@ -86,6 +92,16 @@ export default function AcompanhamentoPedidoDetalhe() {
                   Pedido #{order.order_number}
                 </h1>
               </div>
+              {rastreio.isLoading ? (
+                <Skeleton className="mt-1 h-4 w-44" />
+              ) : (
+                <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5" />
+                  {rastreio.isError
+                    ? 'Cliente não carregado'
+                    : (rastreio.data?.clientName ?? 'Cliente não informado')}
+                </p>
+              )}
               <p className="text-sm text-muted-foreground mt-1">
                 Criado em {formatDateTime(order.created_at)} · Última atualização em{' '}
                 {formatDateTime(order.updated_at)}
@@ -124,6 +140,16 @@ export default function AcompanhamentoPedidoDetalhe() {
                 subtotal={Number(order.subtotal)}
                 shipping={Number(order.shipping)}
                 total={Number(order.total)}
+              />
+              <PedirExcecaoComercial
+                tipo="prazo"
+                pedidoId={order.id}
+                numeroDoPedido={order.order_number}
+              />
+              <PedirExcecaoComercial
+                tipo="frete"
+                pedidoId={order.id}
+                numeroDoPedido={order.order_number}
               />
               {order.notes && (
                 <Card>

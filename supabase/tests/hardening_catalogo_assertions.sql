@@ -60,13 +60,29 @@ DECLARE
     'hard_delete_record',
     'restore_record',
     'trigger_internal_edge_job',
-    'claim_pending_cadence_tasks'
+    'claim_pending_cadence_tasks',
+    'registrar_versao_cadencia',
+    'incrementar_versao_cadencia_por_passo',
+    'registrar_historico_excecao',
+    'tg_credit_enqueue_from_order',
+    'tg_order_marca_primeira_venda',
+    'tg_sales_outbox_from_order',
+    'tg_supply_enqueue_from_order_item',
+    'tg_webhook_outbox_from_approval',
+    'tg_webhook_outbox_from_client',
+    'tg_webhook_outbox_from_sale',
+    'tg_webhook_outbox_from_task',
+    'tg_winloss_enqueue_from_sale',
+    'channel_credentials_limpa_segredos',
+    'auto_enroll_quote_cadence',
+    'auto_pause_cadence_on_response'
   ];
   -- (4) executaveis por anon de proposito
+  -- `record_successful_login_attempt` NAO entra: ela exige auth.uid() (so roda
+  -- com sessao, depois do signIn) e desde 20260831130000 tem EXECUTE apenas
+  -- para authenticated/service_role. Cobra-la de anon acusava falso positivo.
   v_publicas text[] := ARRAY[
-    'get_login_lockout_status',
-    'record_failed_login_attempt',
-    'record_successful_login_attempt'
+    'record_failed_login_attempt'
   ];
   -- (6) idempotencia: sem estes unicos, webhook repetido duplica linha
   v_indices text[] := ARRAY[

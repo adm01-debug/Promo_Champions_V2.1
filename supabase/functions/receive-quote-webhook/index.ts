@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateWebhookPayload, WebhookContracts, createValidationErrorResponse } from "../_shared/webhook-validator.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { detectFileSignature } from "../_shared/file-signature.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import {
@@ -10,6 +11,7 @@ import {
   QUOTE_STATUS_VALIDOS,
 } from "./status-mapping.ts";
 import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
+import { vinculoSinguDoOrcamento } from "./vinculo-singu.ts";
 import { espelharInbound } from "./mirror-inbound.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -34,6 +36,8 @@ interface IncomingQuote {
   id: string;
   quote_number: string;
   client_id?: string | null;
+  singu_empresa_id?: string | null;
+  singu_contato_id?: string | null;
   client_name: string;
   client_email?: string | null;
   client_phone?: string | null;
@@ -62,7 +66,7 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
+Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("receive-quote-webhook", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -297,6 +301,22 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
       }
       console.info(`[receive-quote-webhook] synced quote ${quoteId} (sale ${saleId ?? "—"})`);
 
+      // ── Vínculo com o cadastro do Singu ───────────────────────
+      // Grava só o que veio: reenvio sem os campos não apaga o vínculo.
+      // Falha aqui não derruba o sync (o orçamento já está gravado).
+      const vinculoSingu = vinculoSinguDoOrcamento(quote);
+      if (vinculoSingu) {
+        const { error: vincErr } = await supabase
+          .from("quotes")
+          .update(vinculoSingu)
+          .eq("id", quoteId);
+        if (vincErr) {
+          console.warn(
+            `[receive-quote-webhook] vínculo Singu não gravado (quote ${quoteId}): ${vincErr.message}`,
+          );
+        }
+      }
+
       // ── Upload de PDF com limite ──────────────────────────────
       if (pdf_base64) {
         try {
@@ -414,4 +434,4 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
-}));
+})));

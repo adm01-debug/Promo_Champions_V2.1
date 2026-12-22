@@ -8,7 +8,7 @@ import {
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 // [FORECAST-SSOT] Fonte canônica por superfície:
 // - Tempo real (dashboards, Pipeline Pulse): ESTA função — lê
@@ -158,7 +158,7 @@ Deno.serve(
       let risks: string[] = [];
       let opportunities: string[] = [];
 
-      if (includeAI && Deno.env.get('OPENROUTER_API_KEY')) {
+      if (includeAI && Deno.env.get('DEEPSEEK_API_KEY')) {
         try {
           const prompt = `Você é um analista de RevOps. Gere um resumo executivo curto (≤80 palavras) em PT-BR e 3 riscos + 3 oportunidades a partir destes dados de forecast (horizonte ${horizonDays}d):
 - Pipeline aberto: R$ ${agg.total_open_pipeline.toFixed(0)}
@@ -176,11 +176,11 @@ Deno.serve(
             {
               method: 'POST',
               headers: {
-                Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY')}`,
+                Authorization: `Bearer ${Deno.env.get('DEEPSEEK_API_KEY')}`,
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({
-                model: 'google/gemini-2.0-flash',
+                ...AI_CHAT_DEFAULTS,
                 messages: [
                   { role: 'system', content: 'Responda apenas com JSON válido.' },
                   { role: 'user', content: prompt },

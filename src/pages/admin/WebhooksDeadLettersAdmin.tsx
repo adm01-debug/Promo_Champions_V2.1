@@ -19,6 +19,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { WebhookDeadLetterPanel } from '@/components/win-loss/WebhookDeadLetterPanel';
 import { ReplayStatusByIdPanel } from '@/components/win-loss/ReplayStatusByIdPanel';
 import { ReplayInvocationsPanel } from '@/components/win-loss/ReplayInvocationsPanel';
+import { BroadcastSemAssinantePanel } from '@/components/win-loss/BroadcastSemAssinantePanel';
 import { useWebhookSubscriptions } from '@/hooks/win-loss/useWebhookSubscriptions';
 import { useDeadLettersCounts } from '@/hooks/win-loss/useDeadLettersCounts';
 import { useDeadLetterErrorGroups } from '@/hooks/win-loss/useDeadLetterErrorGroups';
@@ -121,6 +122,7 @@ function WebhooksDeadLettersAdminContent() {
             <TabsTrigger value="list">Lista & filtros</TabsTrigger>
             <TabsTrigger value="by-id">Status por ID</TabsTrigger>
             <TabsTrigger value="audit">Auditoria</TabsTrigger>
+            <TabsTrigger value="sem-assinante">Sem assinante</TabsTrigger>
           </TabsList>
 
           <TabsContent value="list" className="space-y-6 mt-0">
@@ -228,6 +230,10 @@ function WebhooksDeadLettersAdminContent() {
 
           <TabsContent value="audit" className="mt-0">
             <ReplayInvocationsPanel />
+          </TabsContent>
+
+          <TabsContent value="sem-assinante" className="mt-0">
+            <BroadcastSemAssinantePanel />
           </TabsContent>
         </Tabs>
       </div>

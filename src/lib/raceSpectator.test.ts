@@ -29,4 +29,40 @@ describe('decidirEstadoEspectador', () => {
   it('autenticado sem pilotos e pista realmente vazia', () => {
     expect(decidirEstadoEspectador({ ...base, totalLinhas: 0 })).toBe('pronto');
   });
+
+  // A view perdeu o GRANT de `anon` em producao: sem sessao a consulta volta
+  // 42501 em vez de 0 linhas, e a tela passou a mostrar "nao foi possivel
+  // carregar" no lugar do convite para entrar.
+  it('visitante recusado por privilegio ve sem-acesso, nao erro', () => {
+    expect(
+      decidirEstadoEspectador({
+        ...base,
+        erro: 'permission denied for view race_spectator_view',
+        erroDePermissao: true,
+        autenticado: false,
+      })
+    ).toBe('sem-acesso');
+  });
+
+  it('recusa de privilegio COM sessao continua sendo erro', () => {
+    expect(
+      decidirEstadoEspectador({
+        ...base,
+        erro: 'permission denied for view race_spectator_view',
+        erroDePermissao: true,
+        autenticado: true,
+      })
+    ).toBe('erro');
+  });
+
+  it('falha que nao e de privilegio continua sendo erro, mesmo sem sessao', () => {
+    expect(
+      decidirEstadoEspectador({
+        ...base,
+        erro: 'network error',
+        erroDePermissao: false,
+        autenticado: false,
+      })
+    ).toBe('erro');
+  });
 });

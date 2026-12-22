@@ -1,126 +1,6 @@
 [
   {
     "schema": "public",
-    "tabela": "ai_sales_insights",
-    "nome": "ai_sales_insights_owner_select",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = ai_sales_insights.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "buying_committee",
-    "nome": "buying_committee_owner_all",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
-    "with_check": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))"
-  },
-  {
-    "schema": "public",
-    "tabela": "cadence_ab_assignments",
-    "nome": "cadence_ab_assignments_owner_insert",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "(EXISTS ( SELECT 1 FROM (prospect_cadences pc JOIN cadence_ab_tests t ON ((t.id = cadence_ab_assignments.ab_test_id))) WHERE ((pc.id = cadence_ab_assignments.prospect_cadence_id) AND (pc.salesperson_id = get_current_salesperson_id()) AND (t.status = 'running'::text) AND (((cadence_ab_assignments.variant = 'a'::text) AND (pc.cadence_id = t.variant_a_id)) OR ((cadence_ab_assignments.variant = 'b'::text) AND (pc.cadence_id = t.variant_b_id))))))"
-  },
-  {
-    "schema": "public",
-    "tabela": "call_intelligence_triggers",
-    "nome": "call_intelligence_triggers_admin_write",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
-  },
-  {
-    "schema": "public",
-    "tabela": "coaching_scorecard_config",
-    "nome": "coaching_scorecard_config_admin_write",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
-  },
-  {
-    "schema": "public",
-    "tabela": "cron_job_last_run",
-    "nome": "cron_job_last_run_admin_select",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "cron_job_last_run_cursor",
-    "nome": "cron_job_last_run_cursor_admin_select",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "experiment_assignments",
-    "nome": "experiment_assignments_self_insert",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1 FROM (experiments e JOIN experiment_variants v ON ((v.experiment_id = e.id))) WHERE ((e.id = experiment_assignments.experiment_id) AND (v.id = experiment_assignments.variant_id) AND COALESCE(e.is_active, false)))))"
-  },
-  {
-    "schema": "public",
-    "tabela": "internal_edge_job_allowlist",
-    "nome": "internal_edge_job_allowlist_admin_all",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": "is_admin_or_manager(auth.uid())"
-  },
-  {
-    "schema": "public",
-    "tabela": "internal_edge_job_allowlist",
-    "nome": "internal_edge_job_allowlist_read",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "cron",
-    "tabela": "job",
-    "nome": "cron_job_policy",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "public",
-    "using": "(username = CURRENT_USER)",
-    "with_check": ""
-  },
-  {
-    "schema": "cron",
-    "tabela": "job_run_details",
-    "nome": "cron_job_run_details_policy",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "public",
-    "using": "(username = CURRENT_USER)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "_internal_secrets",
     "nome": "Deny all access to _internal_secrets",
     "permissiva": "PERMISSIVE",
@@ -392,6 +272,16 @@
   {
     "schema": "public",
     "tabela": "activities",
+    "nome": "admin_delete_activities",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "activities",
     "nome": "Users can insert own activities",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -417,16 +307,6 @@
     "comando": "UPDATE",
     "roles": "public",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "activities",
-    "nome": "admin_delete_activities",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -562,6 +442,16 @@
   {
     "schema": "public",
     "tabela": "ai_sales_insights",
+    "nome": "ai_sales_insights_owner_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = ai_sales_insights.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "ai_sales_insights",
     "nome": "Users can view insights for their sales",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -642,12 +532,12 @@
   {
     "schema": "public",
     "tabela": "approval_requests",
-    "nome": "Users can create requests",
+    "nome": "Coordenador comercial ve a fila de aprovacao",
     "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
+    "comando": "SELECT",
     "roles": "authenticated",
-    "using": "",
-    "with_check": "(requester_id = auth.uid())"
+    "using": "pode_aprovar_comercial()",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -862,6 +752,16 @@
   {
     "schema": "public",
     "tabela": "buying_committee",
+    "nome": "buying_committee_owner_all",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
+    "with_check": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))"
+  },
+  {
+    "schema": "public",
+    "tabela": "buying_committee",
     "nome": "Users can manage committee for their sales",
     "permissiva": "PERMISSIVE",
     "comando": "ALL",
@@ -948,6 +848,16 @@
     "roles": "authenticated",
     "using": "true",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "cadence_ab_assignments",
+    "nome": "cadence_ab_assignments_owner_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "(EXISTS ( SELECT 1 FROM (prospect_cadences pc JOIN cadence_ab_tests t ON ((t.id = cadence_ab_assignments.ab_test_id))) WHERE ((pc.id = cadence_ab_assignments.prospect_cadence_id) AND (pc.salesperson_id = get_current_salesperson_id()) AND (t.status = 'running'::text) AND (((cadence_ab_assignments.variant = 'a'::text) AND (pc.cadence_id = t.variant_a_id)) OR ((cadence_ab_assignments.variant = 'b'::text) AND (pc.cadence_id = t.variant_b_id))))))"
   },
   {
     "schema": "public",
@@ -1062,36 +972,6 @@
   {
     "schema": "public",
     "tabela": "cadence_steps",
-    "nome": "Admins and managers can delete cadence_steps",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "cadence_steps",
-    "nome": "Admins and managers can insert cadence_steps",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "public",
-    "using": "",
-    "with_check": "is_admin_or_manager(auth.uid())"
-  },
-  {
-    "schema": "public",
-    "tabela": "cadence_steps",
-    "nome": "Admins and managers can update cadence_steps",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "cadence_steps",
     "nome": "Authenticated users can read cadence_steps",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -1101,13 +981,23 @@
   },
   {
     "schema": "public",
-    "tabela": "cadence_tasks",
-    "nome": "Users can delete own cadence_tasks",
+    "tabela": "cadence_steps",
+    "nome": "Quem gere cadencias atualiza passos",
     "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
+    "comando": "UPDATE",
     "roles": "authenticated",
-    "using": "((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))",
-    "with_check": ""
+    "using": "pode_gerir_cadencias(auth.uid())",
+    "with_check": "pode_gerir_cadencias(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "cadence_steps",
+    "nome": "Quem gere cadencias insere passos",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "pode_gerir_cadencias(auth.uid())"
   },
   {
     "schema": "public",
@@ -1141,32 +1031,12 @@
   },
   {
     "schema": "public",
-    "tabela": "cadences",
-    "nome": "Admins and managers can delete cadences",
+    "tabela": "cadence_versions",
+    "nome": "Admins e gestores leem o historico de cadencias",
     "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "cadences",
-    "nome": "Admins and managers can insert cadences",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "public",
-    "using": "",
-    "with_check": "is_admin_or_manager(auth.uid())"
-  },
-  {
-    "schema": "public",
-    "tabela": "cadences",
-    "nome": "Admins and managers can update cadences",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "pode_gerir_cadencias(auth.uid())",
     "with_check": ""
   },
   {
@@ -1181,13 +1051,43 @@
   },
   {
     "schema": "public",
-    "tabela": "call_coaching_scorecards",
-    "nome": "ccs_read_authenticated",
+    "tabela": "cadences",
+    "nome": "Quem gere cadencias atualiza cadences",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "pode_gerir_cadencias(auth.uid())",
+    "with_check": "pode_gerir_cadencias(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "cadences",
+    "nome": "Quem gere cadencias insere cadences",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "pode_gerir_cadencias(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "calendario_feriado",
+    "nome": "calendario_feriado_select",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "true",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "calendario_feriado",
+    "nome": "calendario_feriado_write",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
   },
   {
     "schema": "public",
@@ -1201,12 +1101,12 @@
   },
   {
     "schema": "public",
-    "tabela": "call_conversation_metrics",
-    "nome": "ccm_select_authenticated",
+    "tabela": "call_coaching_scorecards",
+    "nome": "Dono ou gestor veem scorecard de coaching da ligacao",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -1221,6 +1121,16 @@
   },
   {
     "schema": "public",
+    "tabela": "call_conversation_metrics",
+    "nome": "Dono ou gestor veem metricas de conversa da ligacao",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM call_recordings cr WHERE ((cr.id = call_conversation_metrics.recording_id) AND (cr.salesperson_id = get_current_salesperson_id())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "call_critical_moments",
     "nome": "Authenticated users can insert critical moments",
     "permissiva": "PERMISSIVE",
@@ -1228,16 +1138,6 @@
     "roles": "public",
     "using": "",
     "with_check": "(auth.uid() = owner_id)"
-  },
-  {
-    "schema": "public",
-    "tabela": "call_critical_moments",
-    "nome": "Users can view own critical moments",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))",
-    "with_check": ""
   },
   {
     "schema": "public",
@@ -1271,6 +1171,16 @@
   },
   {
     "schema": "public",
+    "tabela": "call_critical_moments",
+    "nome": "Users can view own critical moments",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "call_insights",
     "nome": "System inserts insights",
     "permissiva": "PERMISSIVE",
@@ -1298,6 +1208,16 @@
     "roles": "public",
     "using": "(auth.role() = 'authenticated'::text)",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "call_intelligence_triggers",
+    "nome": "call_intelligence_triggers_admin_write",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
   },
   {
     "schema": "public",
@@ -1872,6 +1792,16 @@
   {
     "schema": "public",
     "tabela": "client_portfolio",
+    "nome": "admin_delete_client_portfolio",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "client_portfolio",
     "nome": "Users can insert own client_portfolio",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -1901,22 +1831,22 @@
   },
   {
     "schema": "public",
-    "tabela": "client_portfolio",
-    "nome": "admin_delete_client_portfolio",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "client_renewals",
     "nome": "Client renewals scoped visibility",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "public",
     "using": "(is_admin_or_manager(auth.uid()) OR (client_id IN ( SELECT client_portfolio.client_id FROM client_portfolio WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "clients",
+    "nome": "admin_delete_clients",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -1981,16 +1911,6 @@
   },
   {
     "schema": "public",
-    "tabela": "clients",
-    "nome": "admin_delete_clients",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "coaching_actions",
     "nome": "Admin or manager delete coaching",
     "permissiva": "PERMISSIVE",
@@ -2032,22 +1952,22 @@
   {
     "schema": "public",
     "tabela": "coaching_opportunities",
-    "nome": "coaching_opp_read_authenticated",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "true",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "coaching_opportunities",
     "nome": "coaching_opp_write_admin_manager",
     "permissiva": "PERMISSIVE",
     "comando": "ALL",
     "roles": "authenticated",
     "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
     "with_check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))"
+  },
+  {
+    "schema": "public",
+    "tabela": "coaching_opportunities",
+    "nome": "Dono ou gestor veem oportunidades de coaching",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -2058,6 +1978,16 @@
     "roles": "public",
     "using": "(auth.role() = 'authenticated'::text)",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "coaching_scorecard_config",
+    "nome": "coaching_scorecard_config_admin_write",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
   },
   {
     "schema": "public",
@@ -2168,6 +2098,166 @@
     "roles": "authenticated",
     "using": "(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))",
     "with_check": "(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_alcada_desconto",
+    "nome": "Alcada vigente e legivel",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "true",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_alcada_desconto_historico",
+    "nome": "Historico da alcada so para quem aprova",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "pode_aprovar_comercial()",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_excecao",
+    "nome": "comercial_excecao_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_excecao",
+    "nome": "comercial_excecao_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_excecao",
+    "nome": "comercial_excecao_update",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_excecao_historico",
+    "nome": "comercial_excecao_historico_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1 FROM comercial_excecao e WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_periodo_pico",
+    "nome": "comercial_pico_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_periodo_pico",
+    "nome": "comercial_pico_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_periodo_pico",
+    "nome": "comercial_pico_update",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica",
+    "nome": "comercial_politica_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica",
+    "nome": "comercial_politica_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica",
+    "nome": "comercial_politica_update",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica_avaliacao",
+    "nome": "comercial_avaliacao_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica_versao",
+    "nome": "comercial_versao_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica_versao",
+    "nome": "comercial_versao_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_politica_versao",
+    "nome": "comercial_versao_update",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "pode_gerir_politica_comercial(auth.uid())",
+    "with_check": "pode_gerir_politica_comercial(auth.uid())"
   },
   {
     "schema": "public",
@@ -2412,6 +2502,16 @@
   {
     "schema": "public",
     "tabela": "competitors_pricing",
+    "nome": "Admin/manager can insert competitors_pricing",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "competitors_pricing",
     "nome": "Allow read for all authenticated users",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -2602,16 +2702,6 @@
   {
     "schema": "public",
     "tabela": "critical_moment_notifications",
-    "nome": "Users can view own critical moment notifications",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "(auth.uid() = recipient_user_id)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "critical_moment_notifications",
     "nome": "cmn_recipient_read",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -2631,8 +2721,38 @@
   },
   {
     "schema": "public",
+    "tabela": "critical_moment_notifications",
+    "nome": "Users can view own critical moment notifications",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(auth.uid() = recipient_user_id)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "cron_failure_alerts",
     "nome": "Admins can view cron failure alerts",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "cron_job_last_run",
+    "nome": "cron_job_last_run_admin_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "cron_job_last_run_cursor",
+    "nome": "cron_job_last_run_cursor_admin_select",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
@@ -2667,6 +2787,16 @@
     "comando": "SELECT",
     "roles": "public",
     "using": "(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = csat_ces_surveys.account_id) AND (a.owner_id = get_current_salesperson_id())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "csp_violation_reports",
+    "nome": "Admins leem relatorios de csp",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
     "with_check": ""
   },
   {
@@ -2942,11 +3072,11 @@
   {
     "schema": "public",
     "tabela": "deal_health_history",
-    "nome": "Users see own deal health history",
+    "nome": "deal_health_history_select_owner_or_manager",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
-    "roles": "public",
-    "using": "((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "roles": "authenticated",
+    "using": "((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -3042,11 +3172,11 @@
   {
     "schema": "public",
     "tabela": "deal_probability_scores",
-    "nome": "Authenticated read deal scores",
+    "nome": "deal_probability_scores_select_owner_or_manager",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "(is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id FROM sales s WHERE (s.salesperson_id = get_current_salesperson_id()))))",
     "with_check": ""
   },
   {
@@ -3122,11 +3252,11 @@
   {
     "schema": "public",
     "tabela": "deal_stage_transitions",
-    "nome": "auth read stage transitions",
+    "nome": "deal_stage_transitions_select_owner_or_manager",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "(is_admin_or_manager(auth.uid()) OR (sale_id IN ( SELECT s.id FROM sales s WHERE (s.salesperson_id = get_current_salesperson_id()))))",
     "with_check": ""
   },
   {
@@ -3632,11 +3762,11 @@
   {
     "schema": "public",
     "tabela": "entity_versions",
-    "nome": "Authenticated users can view versions",
+    "nome": "Admin ou gestor podem ver versoes de entidade",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -3651,22 +3781,22 @@
   },
   {
     "schema": "public",
+    "tabela": "error_log_alerts",
+    "nome": "Admins can view error log alerts",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "error_logs",
     "nome": "Admins can view error logs",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "error_logs",
-    "nome": "Only admins can view error logs",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
     "with_check": ""
   },
   {
@@ -3688,6 +3818,46 @@
     "roles": "authenticated",
     "using": "",
     "with_check": "((user_id IS NULL) OR (user_id = auth.uid()))"
+  },
+  {
+    "schema": "public",
+    "tabela": "error_logs",
+    "nome": "Only admins can view error logs",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "evento_destinos",
+    "nome": "evento_destinos_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "public",
+    "tabela": "evento_inbox",
+    "nome": "evento_inbox_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "public",
+    "tabela": "evento_publicacao_falha",
+    "nome": "evento_publicacao_falha_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
   },
   {
     "schema": "public",
@@ -3778,6 +3948,16 @@
     "roles": "public",
     "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "experiment_assignments",
+    "nome": "experiment_assignments_self_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1 FROM (experiments e JOIN experiment_variants v ON ((v.experiment_id = e.id))) WHERE ((e.id = experiment_assignments.experiment_id) AND (v.id = experiment_assignments.variant_id) AND COALESCE(e.is_active, false)))))"
   },
   {
     "schema": "public",
@@ -4042,26 +4222,6 @@
   {
     "schema": "public",
     "tabela": "forecast_accuracy",
-    "nome": "Allow read for all authenticated users",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "(auth.role() = 'authenticated'::text)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "forecast_accuracy",
-    "nome": "fa_read_auth",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "true",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "forecast_accuracy",
     "nome": "fa_write_admin_manager",
     "permissiva": "PERMISSIVE",
     "comando": "ALL",
@@ -4071,12 +4231,12 @@
   },
   {
     "schema": "public",
-    "tabela": "forecast_confidence_scores",
-    "nome": "fcs_read_auth",
+    "tabela": "forecast_accuracy",
+    "nome": "forecast_accuracy_select_owner_manager_or_aggregate",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "(is_admin_or_manager(auth.uid()) OR (snapshot_id IN ( SELECT fs.id FROM forecast_snapshots fs WHERE ((fs.owner_id IS NULL) OR (fs.owner_id = get_current_salesperson_id())))))",
     "with_check": ""
   },
   {
@@ -4088,6 +4248,16 @@
     "roles": "authenticated",
     "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
     "with_check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))"
+  },
+  {
+    "schema": "public",
+    "tabela": "forecast_confidence_scores",
+    "nome": "forecast_confidence_scores_select_owner_manager_or_aggregate",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((owner_id IS NULL) OR (owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -4122,21 +4292,11 @@
   {
     "schema": "public",
     "tabela": "forecast_snapshots",
-    "nome": "Allow read for all authenticated users",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "(auth.role() = 'authenticated'::text)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "forecast_snapshots",
-    "nome": "fs_read_auth",
+    "nome": "forecast_snapshots_select_owner_manager_or_aggregate",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "((owner_id IS NULL) OR (owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -4357,7 +4517,7 @@
     "comando": "INSERT",
     "roles": "authenticated",
     "using": "",
-    "with_check": "true"
+    "with_check": "(created_by = auth.uid())"
   },
   {
     "schema": "public",
@@ -4387,7 +4547,27 @@
     "comando": "INSERT",
     "roles": "public",
     "using": "",
-    "with_check": "(auth.uid() IS NOT NULL)"
+    "with_check": "(created_by = auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "internal_edge_job_allowlist",
+    "nome": "internal_edge_job_allowlist_admin_all",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "internal_edge_job_allowlist",
+    "nome": "internal_edge_job_allowlist_read",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -4438,6 +4618,26 @@
     "roles": "public",
     "using": "has_role(auth.uid(), 'admin'::app_role)",
     "with_check": "has_role(auth.uid(), 'admin'::app_role)"
+  },
+  {
+    "schema": "cron",
+    "tabela": "job",
+    "nome": "cron_job_policy",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "public",
+    "using": "(username = CURRENT_USER)",
+    "with_check": ""
+  },
+  {
+    "schema": "cron",
+    "tabela": "job_run_details",
+    "nome": "cron_job_run_details_policy",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "public",
+    "using": "(username = CURRENT_USER)",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -4751,6 +4951,36 @@
   },
   {
     "schema": "public",
+    "tabela": "lead_source_configs",
+    "nome": "lead_source_configs_delete_admin_gestor",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "lead_source_configs",
+    "nome": "lead_source_configs_insert_admin_gestor",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "lead_source_configs",
+    "nome": "lead_source_configs_update_admin_gestor",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
     "tabela": "league_history",
     "nome": "Users can view their own league history",
     "permissiva": "PERMISSIVE",
@@ -4792,16 +5022,6 @@
   {
     "schema": "public",
     "tabela": "leagues",
-    "nome": "Anyone can read leagues",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "true",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "leagues",
     "nome": "Admin ou gestor apaga liga vazia",
     "permissiva": "PERMISSIVE",
     "comando": "DELETE",
@@ -4828,6 +5048,16 @@
     "roles": "authenticated",
     "using": "is_admin_or_manager(auth.uid())",
     "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "leagues",
+    "nome": "Anyone can read leagues",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "true",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -4910,6 +5140,26 @@
     "with_check": ""
   },
   {
+    "schema": "realtime",
+    "tabela": "messages",
+    "nome": "Authenticated users can use realtime",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "realtime",
+    "tabela": "messages",
+    "nome": "Scoped realtime subscriptions",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))",
+    "with_check": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))"
+  },
+  {
     "schema": "public",
     "tabela": "mfa_verification_attempts",
     "nome": "Users can view own MFA attempts",
@@ -4972,22 +5222,22 @@
   {
     "schema": "public",
     "tabela": "mql_qualifications",
-    "nome": "Users can manage own qualifications",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))",
-    "with_check": "((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))"
-  },
-  {
-    "schema": "public",
-    "tabela": "mql_qualifications",
     "nome": "mql_qualifications_owner_all",
     "permissiva": "PERMISSIVE",
     "comando": "ALL",
     "roles": "authenticated",
     "using": "((qualified_by = get_current_salesperson_id()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))",
     "with_check": "((qualified_by = get_current_salesperson_id()) AND ((sale_id IS NULL) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))))"
+  },
+  {
+    "schema": "public",
+    "tabela": "mql_qualifications",
+    "nome": "Users can manage own qualifications",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))",
+    "with_check": "((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))"
   },
   {
     "schema": "public",
@@ -5052,26 +5302,6 @@
   {
     "schema": "public",
     "tabela": "notifications",
-    "nome": "Users can insert their own notifications",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "public",
-    "using": "",
-    "with_check": "(auth.uid() = user_id)"
-  },
-  {
-    "schema": "public",
-    "tabela": "notifications",
-    "nome": "Users can view their own notifications",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "(auth.uid() = user_id)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "notifications",
     "nome": "notifications_delete_own",
     "permissiva": "PERMISSIVE",
     "comando": "DELETE",
@@ -5111,32 +5341,22 @@
   },
   {
     "schema": "public",
-    "tabela": "nps_surveys",
-    "nome": "Salespeople can create their own nps surveys",
+    "tabela": "notifications",
+    "nome": "Users can insert their own notifications",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
-    "roles": "authenticated",
+    "roles": "public",
     "using": "",
-    "with_check": "(get_current_salesperson_id() = salesperson_id)"
+    "with_check": "(auth.uid() = user_id)"
   },
   {
     "schema": "public",
-    "tabela": "nps_surveys",
-    "nome": "Salespeople can delete their own nps surveys",
+    "tabela": "notifications",
+    "nome": "Users can view their own notifications",
     "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "nps_surveys",
-    "nome": "Salespeople can update their own nps surveys",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "authenticated",
-    "using": "((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))",
+    "comando": "SELECT",
+    "roles": "public",
+    "using": "(auth.uid() = user_id)",
     "with_check": ""
   },
   {
@@ -5178,6 +5398,36 @@
     "roles": "authenticated",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
+  },
+  {
+    "schema": "public",
+    "tabela": "nps_surveys",
+    "nome": "Salespeople can create their own nps surveys",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "(get_current_salesperson_id() = salesperson_id)"
+  },
+  {
+    "schema": "public",
+    "tabela": "nps_surveys",
+    "nome": "Salespeople can delete their own nps surveys",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "nps_surveys",
+    "nome": "Salespeople can update their own nps surveys",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -5237,6 +5487,166 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "true",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Authenticated users can upload their own avatar",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "owner can read own report snapshots",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text)))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Quote approval evidence: owner or management read",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1 FROM quotes q WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Quote approval evidence: owner or management upload",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1 FROM quotes q WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "report_owners_can_read_exports",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "report_owners_can_write_exports",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Salespeople delete own call audio",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Salespeople read own call audio",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Salespeople upload own call audio",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'call-recordings'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Service role can update quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "service_role",
+    "using": "(bucket_id = 'quote-pdfs'::text)",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Service role can upload quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "service_role",
+    "using": "",
+    "with_check": "(bucket_id = 'quote-pdfs'::text)"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can delete own quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can delete their own avatar",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can list their own avatars",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can read own quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can update their own avatar",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
     "with_check": ""
   },
   {
@@ -5398,6 +5808,26 @@
     "roles": "authenticated",
     "using": "((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "outbox",
+    "nome": "outbox_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "public",
+    "tabela": "outbox_entregas",
+    "nome": "outbox_entregas_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
   },
   {
     "schema": "public",
@@ -5711,16 +6141,6 @@
   },
   {
     "schema": "public",
-    "tabela": "pipeline_inspections",
-    "nome": "pipeline_inspections_owner_select",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = pipeline_inspections.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "pipeline_inspection_snapshots",
     "nome": "pis_insert_admin",
     "permissiva": "PERMISSIVE",
@@ -5748,6 +6168,16 @@
     "roles": "public",
     "using": "",
     "with_check": "(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role])))))"
+  },
+  {
+    "schema": "public",
+    "tabela": "pipeline_inspections",
+    "nome": "pipeline_inspections_owner_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = pipeline_inspections.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -6032,11 +6462,11 @@
   {
     "schema": "public",
     "tabela": "portfolio_settings",
-    "nome": "Authenticated users can read non-sensitive portfolio settings",
+    "nome": "Authenticated users can read public portfolio settings",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "((setting_key !~~* '%token%'::text) AND (setting_key !~~* '%secret%'::text) AND (setting_key !~~* '%webhook%'::text) AND (setting_key !~~* '%api_key%'::text) AND (setting_key !~~* '%password%'::text) AND (setting_key !~~* '%credential%'::text) AND (setting_key !~~* '%private%'::text))",
+    "using": "(is_public = true)",
     "with_check": ""
   },
   {
@@ -6292,6 +6722,16 @@
   {
     "schema": "public",
     "tabela": "products",
+    "nome": "admin_delete_products",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "products",
     "nome": "Admins and managers can insert products",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -6317,16 +6757,6 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "true",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "products",
-    "nome": "admin_delete_products",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -6582,11 +7012,11 @@
   {
     "schema": "public",
     "tabela": "quota_attainment_actions",
-    "nome": "Authenticated can view quota actions",
+    "nome": "Dono ou gestor veem acoes de atingimento de meta",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM quota_attainment_forecasts qaf WHERE ((qaf.id = quota_attainment_actions.forecast_id) AND (qaf.salesperson_id = get_current_salesperson_id())))))",
     "with_check": ""
   },
   {
@@ -6602,11 +7032,11 @@
   {
     "schema": "public",
     "tabela": "quota_attainment_alerts",
-    "nome": "Authenticated read alerts",
+    "nome": "Dono ou gestor veem alertas de atingimento de meta",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -6622,11 +7052,11 @@
   {
     "schema": "public",
     "tabela": "quota_attainment_forecasts",
-    "nome": "Authenticated can view quota forecasts",
+    "nome": "Dono ou gestor veem forecasts de atingimento de meta",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -6642,21 +7072,31 @@
   {
     "schema": "public",
     "tabela": "quota_attainment_predictions",
-    "nome": "Allow read for all authenticated users",
+    "nome": "Dono ou gestor veem predicoes de atingimento de meta",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
-    "roles": "public",
-    "using": "(auth.role() = 'authenticated'::text)",
+    "roles": "authenticated",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
     "schema": "public",
-    "tabela": "quota_attainment_predictions",
-    "nome": "Authenticated read predictions",
+    "tabela": "quote_client_approval_evidence",
+    "nome": "quote_approval_evidence_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((source = 'manual_upload'::text) AND (is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM quotes q WHERE ((q.id = quote_client_approval_evidence.quote_id) AND (q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id()))))))"
+  },
+  {
+    "schema": "public",
+    "tabela": "quote_client_approval_evidence",
+    "nome": "quote_approval_evidence_select",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM quotes q WHERE ((q.id = quote_client_approval_evidence.quote_id) AND (q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))",
     "with_check": ""
   },
   {
@@ -6752,6 +7192,16 @@
   {
     "schema": "public",
     "tabela": "quotes",
+    "nome": "admin_delete_quotes",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "quotes",
     "nome": "Admins and managers can view all quotes",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -6797,16 +7247,6 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((get_current_salesperson_id() IS NOT NULL) AND (created_by IS NOT NULL) AND (created_by = get_current_salesperson_id()))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "quotes",
-    "nome": "admin_delete_quotes",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -7452,6 +7892,16 @@
   {
     "schema": "public",
     "tabela": "sales",
+    "nome": "admin_delete_sales",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "sales",
     "nome": "Admins and Managers can insert sales",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -7502,16 +7952,6 @@
   {
     "schema": "public",
     "tabela": "sales",
-    "nome": "SDRs can view leads they prospected",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "(sdr_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "sales",
     "nome": "Salespeople can insert their own sales",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -7542,6 +7982,16 @@
   {
     "schema": "public",
     "tabela": "sales",
+    "nome": "SDRs can view leads they prospected",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "public",
+    "using": "(sdr_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "sales",
     "nome": "Users can enrich their own leads",
     "permissiva": "PERMISSIVE",
     "comando": "UPDATE",
@@ -7567,16 +8017,6 @@
     "comando": "SELECT",
     "roles": "public",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "sales",
-    "nome": "admin_delete_sales",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -7802,11 +8242,11 @@
   {
     "schema": "public",
     "tabela": "salesperson_coaching_aggregates",
-    "nome": "sca_read_authenticated",
+    "nome": "Dono ou gestor veem agregado de coaching",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -8402,11 +8842,11 @@
   {
     "schema": "public",
     "tabela": "skill_assessments",
-    "nome": "Authenticated read skill_assessments",
+    "nome": "Dono ou gestor veem avaliacao de skill",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "true",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -8932,6 +9372,16 @@
   {
     "schema": "public",
     "tabela": "suppliers",
+    "nome": "admin_delete_suppliers",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "suppliers",
     "nome": "Admins and managers can insert suppliers",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -8946,16 +9396,6 @@
     "permissiva": "PERMISSIVE",
     "comando": "UPDATE",
     "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "suppliers",
-    "nome": "admin_delete_suppliers",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
     "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
@@ -9092,6 +9532,16 @@
   {
     "schema": "public",
     "tabela": "tasks",
+    "nome": "admin_delete_tasks",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "tasks",
     "nome": "Users can insert own tasks",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -9117,16 +9567,6 @@
     "comando": "UPDATE",
     "roles": "public",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "tasks",
-    "nome": "admin_delete_tasks",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
@@ -9182,6 +9622,26 @@
   {
     "schema": "public",
     "tabela": "teams",
+    "nome": "Admin e gestor leem os times",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "teams",
+    "nome": "admin_delete_teams",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "teams",
     "nome": "Admins and managers can insert teams",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -9196,26 +9656,6 @@
     "permissiva": "PERMISSIVE",
     "comando": "UPDATE",
     "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "teams",
-    "nome": "Authenticated users can read teams",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "true",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "teams",
-    "nome": "admin_delete_teams",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
     "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
@@ -9681,16 +10121,6 @@
   },
   {
     "schema": "public",
-    "tabela": "webhook_dispatch_rate",
-    "nome": "webhook_dispatch_rate_admin_select",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "web_vitals_samples",
     "nome": "Admins can read web vitals",
     "permissiva": "PERMISSIVE",
@@ -9787,6 +10217,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "webhook_dispatch_rate",
+    "nome": "webhook_dispatch_rate_admin_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
     "with_check": ""
   },
   {
@@ -10358,165 +10798,5 @@
     "roles": "authenticated",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
-  },
-  {
-    "schema": "realtime",
-    "tabela": "messages",
-    "nome": "Authenticated users can use realtime",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "true",
-    "with_check": "true"
-  },
-  {
-    "schema": "realtime",
-    "tabela": "messages",
-    "nome": "Scoped realtime subscriptions",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))",
-    "with_check": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Authenticated users can upload their own avatar",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Salespeople delete own call audio",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Salespeople read own call audio",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Salespeople upload own call audio",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'call-recordings'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Service role can update quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "service_role",
-    "using": "(bucket_id = 'quote-pdfs'::text)",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Service role can upload quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "service_role",
-    "using": "",
-    "with_check": "(bucket_id = 'quote-pdfs'::text)"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can delete own quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can delete their own avatar",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can list their own avatars",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can read own quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can update their own avatar",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "owner can read own report snapshots",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text)))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "report_owners_can_read_exports",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "report_owners_can_write_exports",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
   }
 ]

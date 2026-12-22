@@ -5,6 +5,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { WON_SALE_STATUSES } from '@/constants';
 
 type RoutingStrategy = 'round-robin' | 'load-based' | 'territory' | 'expertise';
 type ServerRoutingStrategy = 'manual' | 'round_robin' | 'least_loaded' | 'top_performer';
@@ -64,6 +65,12 @@ function invalidateRoutingQueries(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ['salesperson_performance'] });
 }
 
+/**
+ * SEM CONSUMIDOR em 2026-12-17: o `AutoRouteDialog` usa os outros exports deste
+ * arquivo — `useAutoRouteToTopPerformer`, `useRoundRobinRoute`,
+ * `useRouteLeadManually` e `useSalespersonPerformance`
+ * (`src/components/portfolio/AutoRouteDialog.tsx:22-27`).
+ */
 export const useLeadRouting = (strategy: RoutingStrategy = 'round-robin') => {
   const queryClient = useQueryClient();
 
@@ -121,7 +128,7 @@ export const useSalespersonPerformance = () => {
             .from('sales')
             .select('amount')
             .eq('salesperson_id', sp.id)
-            .in('status', ['won', 'completed'])
+            .in('status', [...WON_SALE_STATUSES])
             // Etapa 063: conversao do mes = fechamento no mes.
             .gte('closed_at', startOfMonth);
 

@@ -24,6 +24,8 @@ import {
 } from '@/hooks/comercial/useComercialPoliticas';
 import { Truck, Plus, Save, Rocket, Ban, Copy } from 'lucide-react';
 import { toast } from 'sonner';
+import { FilaDeExcecoesDeFrete } from '@/components/comercial/FilaDeExcecoesDeFrete';
+import { brCepField } from '@/lib/validators/brSchemas';
 
 const SITUACAO_LABEL: Record<string, string> = {
   rascunho: 'Rascunho',
@@ -42,6 +44,13 @@ const CAMPOS_FRETE = [
   { valor: 'margem_reais', rotulo: 'Margem do pedido (R$)' },
   { valor: 'uf', rotulo: 'UF do cliente' },
 ];
+
+/**
+ * CEP do simulador: o formato vem do campo zod compartilhado (`brCepField`, 8
+ * dígitos com dígito repetido barrado), e aqui ele deixa de ser opcional porque
+ * `frete_politica_simular` precisa do CEP para resolver a UF do cliente.
+ */
+const CEP_SIMULADOR = brCepField().refine(v => v.trim() !== '', 'Informe o CEP');
 
 const QUEM_PAGA = [
   { valor: 'cliente', rotulo: 'Cliente paga o frete' },
@@ -99,9 +108,7 @@ export default function PoliticaFrete() {
 
   const removerRegra = (index: number) => {
     setRegras(
-      regrasAtuais
-        .filter((_, i) => i !== index)
-        .map((r, i) => ({ ...r, ordem: i + 1 }))
+      regrasAtuais.filter((_, i) => i !== index).map((r, i) => ({ ...r, ordem: i + 1 }))
     );
   };
 
@@ -110,35 +117,49 @@ export default function PoliticaFrete() {
     condIndex: number,
     patch: Partial<PoliticaCondicao>
   ) => {
+    const regra = regrasAtuais[regraIndex];
+    if (!regra) return;
     atualizarRegra(regraIndex, {
-      condicoes: regrasAtuais[regraIndex].condicoes.map((c, i) =>
+      condicoes: regra.condicoes.map((c, i) =>
         i === condIndex ? { ...c, ...patch } : c
       ),
     });
   };
 
   const adicionarCondicao = (regraIndex: number) => {
+    const regra = regrasAtuais[regraIndex];
+    if (!regra) return;
     atualizarRegra(regraIndex, {
       condicoes: [
-        ...regrasAtuais[regraIndex].condicoes,
+        ...regra.condicoes,
         { campo: 'valor_venda', op: 'maior_igual', valor: '' },
       ],
     });
   };
 
   const removerCondicao = (regraIndex: number, condIndex: number) => {
+    const regra = regrasAtuais[regraIndex];
+    if (!regra) return;
     atualizarRegra(regraIndex, {
-      condicoes: regrasAtuais[regraIndex].condicoes.filter((_, i) => i !== condIndex),
+      condicoes: regra.condicoes.filter((_, i) => i !== condIndex),
     });
   };
 
   const atualizarSaida = (regraIndex: number, chave: string, valor: string) => {
+    const regra = regrasAtuais[regraIndex];
+    if (!regra) return;
     atualizarRegra(regraIndex, {
-      saidas: { ...regrasAtuais[regraIndex].saidas, [chave]: valor },
+      saidas: { ...regra.saidas, [chave]: valor },
     });
   };
 
+  const cepVerificado = CEP_SIMULADOR.safeParse(cep);
+  const cepErro = cepVerificado.success
+    ? null
+    : (cepVerificado.error.issues[0]?.message ?? null);
+
   const rodarSimulacao = async () => {
+    if (cepErro) return;
     const r = await simular.mutateAsync({
       cep,
       valor_venda: Number(valorVenda),
@@ -284,7 +305,10 @@ export default function PoliticaFrete() {
                     ) : (
                       <div className="mt-2 space-y-2">
                         {regra.condicoes.map((cond, ci) => (
-                          <div key={`cond-${i}-${ci}`} className="flex items-center gap-2">
+                          <div
+                            key={`cond-${i}-${ci}`}
+                            className="flex items-center gap-2"
+                          >
                             <Select
                               value={cond.campo}
                               disabled={!editavel}
@@ -366,7 +390,11 @@ export default function PoliticaFrete() {
 
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {editavel && (
-                        <Button size="sm" variant="ghost" onClick={() => adicionarCondicao(i)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => adicionarCondicao(i)}
+                        >
                           <Plus className="mr-1 h-4 w-4" /> Condição
                         </Button>
                       )}
@@ -387,7 +415,11 @@ export default function PoliticaFrete() {
                         </SelectContent>
                       </Select>
                       <Input
-                        value={regra.saidas.teto_reais != null ? String(regra.saidas.teto_reais) : ''}
+                        value={
+                          regra.saidas.teto_reais != null
+                            ? String(regra.saidas.teto_reais)
+                            : ''
+                        }
                         disabled={!editavel}
                         onChange={e => atualizarSaida(i, 'teto_reais', e.target.value)}
                         placeholder="Teto R$"
@@ -421,7 +453,18 @@ export default function PoliticaFrete() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <Label htmlFor="cep">CEP</Label>
-                    <Input id="cep" value={cep} onChange={e => setCep(e.target.value)} />
+                    <Input
+                      id="cep"
+                      value={cep}
+                      onChange={e => setCep(e.target.value)}
+                      aria-invalid={cepErro ? true : undefined}
+                      aria-describedby={cepErro ? 'cep-erro' : undefined}
+                    />
+                    {cepErro && (
+                      <p id="cep-erro" className="mt-1 text-xs text-destructive">
+                        {cepErro}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <Label htmlFor="valor">Valor da venda (sem frete)</Label>
@@ -442,7 +485,10 @@ export default function PoliticaFrete() {
                     />
                   </div>
                 </div>
-                <Button onClick={rodarSimulacao} disabled={simular.isPending}>
+                <Button
+                  onClick={rodarSimulacao}
+                  disabled={simular.isPending || Boolean(cepErro)}
+                >
                   Simular
                 </Button>
                 {resultado && (
@@ -470,6 +516,8 @@ export default function PoliticaFrete() {
                 )}
               </CardContent>
             </Card>
+
+            <FilaDeExcecoesDeFrete />
 
             <Card>
               <CardHeader>

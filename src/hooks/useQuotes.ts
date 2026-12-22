@@ -12,6 +12,7 @@ import {
   rejeicaoValida,
 } from '@/components/quotes/rejeicaoDeOrcamento';
 import { useSolicitarDesconto } from '@/hooks/comercial/useAlcadaDesconto';
+import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
 
 export interface Quote {
   id: string;
@@ -212,9 +213,13 @@ async function abrirPedidoDeDescontoAutomatico(
     .select('discount_percent')
     .eq('id', quoteId)
     .maybeSingle();
-  const percentual = Number((data as { discount_percent?: number } | null)?.discount_percent ?? 0);
+  const percentual = Number(
+    (data as { discount_percent?: number } | null)?.discount_percent ?? 0
+  );
   if (!(percentual > 0)) {
-    toast.error('Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto.');
+    toast.error(
+      'Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto.'
+    );
     return;
   }
   solicitar.mutate({
@@ -358,7 +363,9 @@ export function useDealsForQuotes() {
         .from('sales')
         .select('id, client_name, product_name, status')
         .is('deleted_at', null)
-        .in('status', ['lead', 'qualified', 'proposal', 'negotiation'])
+        // Orçamento só nasce de deal aberto; a lista fixa escondia os que
+        // estavam em 'pending' ou 'prospecting'.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY])
         .order('created_at', { ascending: false });
 
       if (error) throw error;

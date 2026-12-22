@@ -165,11 +165,24 @@ export function useEncerrarAlcada() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { id: string; vigenciaFim: string; motivo?: string }) => {
-      const { error } = await supabase
-        .from('comercial_alcada_desconto')
-        .update({ vigencia_fim: input.vigenciaFim, motivo: input.motivo })
-        .eq('id', input.id);
+      // O UPDATE direto nesta tabela afeta 0 linhas e NAO devolve erro: a RLS
+      // so tem policy de SELECT, entao nenhuma linha e elegivel para UPDATE. O
+      // toast de sucesso mentia e a alcada continuava vigente. A RPC
+      // comercial_alcada_encerrar cobra pode_aprovar_comercial(), carimba a
+      // vigencia e deixa o gatilho gravar 'encerrada' no historico.
+      // `as never`: types.ts so conhece a RPC depois do types-sync.
+      const { data, error } = await supabase.rpc(
+        'comercial_alcada_encerrar' as never,
+        {
+          p_id: input.id,
+          p_vigencia_fim: input.vigenciaFim,
+          p_motivo: input.motivo ?? null,
+        } as never
+      );
       if (error) throw error;
+      // Sem linha de volta nao houve encerramento — o toast nao pode dizer que houve.
+      if (!data) throw new Error('alcada_nao_encerrada');
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['alcada-desconto'] });
@@ -214,10 +227,12 @@ export function useSolicitarDesconto() {
         p_valor_original: input.valorOriginal ?? undefined,
       });
       if (error) throw error;
-      return lerRespostaRpc<{
-        status: string;
-        request_id?: string;
-      } & AvaliacaoDesconto>(data);
+      return lerRespostaRpc<
+        {
+          status: string;
+          request_id?: string;
+        } & AvaliacaoDesconto
+      >(data);
     },
     onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['alcada-desconto'] });

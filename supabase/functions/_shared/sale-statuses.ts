@@ -23,6 +23,23 @@ export const OPEN_SALE_STATUSES = [
   "pending",
 ] as const;
 
+// Mesma lista de OPEN_SALE_STATUSES mais o legado "open" (fora do CHECK, mas
+// ainda presente em linhas antigas). Use em filtro `.in("status", ...)` de
+// consulta para não sumir com esses registros; para classificar um valor,
+// use isOpenSaleStatus.
+export const OPEN_SALE_STATUSES_QUERY = [
+  ...OPEN_SALE_STATUSES,
+  "open",
+] as const;
+
+// União de ganhas e perdidas: o que já foi decidido e não pertence ao
+// pipeline. Existe para que nenhuma função reescreva a lista à mão num
+// `.not("status","in",...)` e esqueça "closed" ou "cancelled".
+export const DECIDED_SALE_STATUSES = [
+  ...WON_SALE_STATUSES,
+  ...LOST_SALE_STATUSES,
+] as const;
+
 export const isWonSaleStatus = (status: string | null | undefined): boolean =>
   !!status && (WON_SALE_STATUSES as readonly string[]).includes(status);
 
@@ -31,3 +48,7 @@ export const isLostSaleStatus = (status: string | null | undefined): boolean =>
 
 export const isOpenSaleStatus = (status: string | null | undefined): boolean =>
   !!status && !isWonSaleStatus(status) && !isLostSaleStatus(status);
+
+export const isDecidedSaleStatus = (
+  status: string | null | undefined,
+): boolean => isWonSaleStatus(status) || isLostSaleStatus(status);

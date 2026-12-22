@@ -39,6 +39,10 @@ export interface EngagementLeaderboardEntry {
   salesperson_id: string | null;
 }
 
+/**
+ * SEM CONSUMIDOR em 2026-12-17: as telas usam `useEmailEngagementLeaderboard` e
+ * `useEmailEngagementScoreHistory` (`src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx:25-30`).
+ */
 export function useEmailEngagementScore(saleId?: string) {
   return useQuery({
     queryKey: ['email-engagement-score', saleId],

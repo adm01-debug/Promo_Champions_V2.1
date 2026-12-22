@@ -5,7 +5,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { withRetry, RetryError } from '../_shared/retry.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS, AI_CHAT_MODEL } from "../_shared/ai-gateway.ts";
 
 interface Factor { label: string; impact: 'positive' | 'negative' | 'neutral'; detail: string }
 interface ForecastRow {
@@ -97,7 +97,7 @@ Deno.serve(withRequestId('forecast-narrative', async (req, ctx) => {
     });
   }
 
-  const lovableApiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const lovableApiKey = Deno.env.get('DEEPSEEK_API_KEY');
   if (!lovableApiKey) {
     return new Response(JSON.stringify({ error: 'AI service not configured' }), {
       status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -165,12 +165,12 @@ ${factorsText}
 
 Gere a narrativa executiva.`;
 
-  const model = 'google/gemini-2.5-flash';
+  const model = AI_CHAT_MODEL;
   let aiRes: Response;
   try {
     aiRes = await withRetry(async (_attempt, signal) => {
       const r = await callAi({ functionName: 'forecast-narrative', apiKey: lovableApiKey, body: JSON.stringify({
-          model,
+          ...AI_CHAT_DEFAULTS,
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt },

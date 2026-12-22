@@ -23,6 +23,7 @@ import {
 } from "../_shared/validation.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS, AI_CHAT_MODEL } from "../_shared/ai-gateway.ts";
 
 
 type Mode = "briefing" | "chat" | "proactive_nudge";
@@ -332,19 +333,19 @@ Deno.serve(
         { role: "user", content: message },
       ];
 
-      const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+      const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
       if (!LOVABLE_API_KEY) {
-        return new Response(JSON.stringify({ error: "OPENROUTER_API_KEY not configured" }), {
+        return new Response(JSON.stringify({ error: "DEEPSEEK_API_KEY not configured" }), {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
-      const MODEL = "google/gemini-2.5-flash";
-      const upstream = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
+      const MODEL = AI_CHAT_MODEL;
+      const upstream = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
         method: "POST",
         headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODEL, messages, stream: true }),
+        body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages, stream: true }),
       });
 
       if (!upstream.ok) {

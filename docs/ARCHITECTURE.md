@@ -97,20 +97,18 @@ MainLayout↔lazyPages.
 
 Agrupadas por domínio: CRM/pipeline, leads/roteamento, cadências, email,
 voz/dialer (Twilio + ElevenLabs), IA/forecast, coaching, gamificação,
-alertas/monitoramento, CS, multichannel, integrações (Bitrix24, helpdesk,
-webhooks), reports/export e ops. Cron jobs monitorados pelos painéis de
+alertas/monitoramento, CS, multichannel, integrações (helpdesk, webhooks), reports/export e ops. Cron jobs monitorados pelos painéis de
 `admin/connections` (SLO, rollback rate, alert metrics).
 
 ## Integrações externas
 
-| Serviço            | Via                                                                                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Twilio             | twilio-call-status/twiml/click-to-call                                                                                                                                       |
-| ElevenLabs         | elevenlabs-stt/tts/voice                                                                                                                                                     |
-| Bitrix24           | bitrix24-oauth, bitrix24-sync                                                                                                                                                |
-| Email transacional | send-transactional-email, email-bulk-send                                                                                                                                    |
-| WhatsApp           | send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution) + whatsapp-inbound-webhook (Evolution)                                                                    |
-| Gateway MCP        | `supabase-promo-champions-v2-mcp.adm01.workers.dev` (rótulo "LOVABLE CLOUD" — aponta para `usyxfpqlsspldubptrdl`; o conector `SUPABASE_PROMO_CHAMPIONS_-_V2_MCP` está morto) |
+| Serviço                                             | Via                                                                                                                                                                          |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Twilio                                              | twilio-call-status/twiml/click-to-call                                                                                                                                       |
+| ElevenLabs                                          | elevenlabs-stt/tts/voice                                                                                                                                                     |
+| Email transacional                                  | send-transactional-email, email-bulk-send                                                                                                                                    |
+| WhatsApp                                            | send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution) + whatsapp-inbound-webhook (Evolution)                                                                    |
+| Gateway MCP                                         | `supabase-promo-champions-v2-mcp.adm01.workers.dev` (rótulo "LOVABLE CLOUD" — aponta para `usyxfpqlsspldubptrdl`; o conector `SUPABASE_PROMO_CHAMPIONS_-_V2_MCP` está morto) |
 
 ## Deploy
 

@@ -71,15 +71,15 @@ Grupos por domínio (nomes herdados do CLAUDE.md antigo; em 2026-11-07 foram rem
 
 ## 3. Integrações externas
 
-| Serviço                        | Edge function(s)                                                                                                                              |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Twilio** (voz, dialer)       | twilio-call-status, twilio-call-twiml, twilio-click-to-call                                                                                   |
-| **ElevenLabs** (STT/TTS/voice) | elevenlabs-stt, elevenlabs-tts, elevenlabs-voice                                                                                              |
-| **Bitrix24**                   | bitrix24-oauth, bitrix24-sync                                                                                                                 |
-| **Email transacional**         | send-transactional-email, email-bulk-send                                                                                                     |
-| **WhatsApp multichannel**      | send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution — provider resolvido por credencial) + whatsapp-inbound-webhook (Evolution) |
-| **Semantic/NLQ**               | semantic-search, nlq-query                                                                                                                    |
-| **WebAuthn** (passkeys)        | webauthn                                                                                                                                      |
+| Serviço                                                                                                               | Edge function(s)                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Twilio** (voz, dialer)                                                                                              | twilio-call-status, twilio-call-twiml, twilio-click-to-call                                                                                   |
+| **ElevenLabs** (STT/TTS/voice)                                                                                        | elevenlabs-stt, elevenlabs-tts, elevenlabs-voice                                                                                              |
+| ~~**Bitrix24**~~ (fora do ecossistema desde 17/12/2026; trocado pelos outros sistemas da Promo — não ligue nada nele) | bitrix24-oauth, bitrix24-sync — ainda publicadas, cron desagendado pela `20261209013000_bitrix24_sai_do_cron.sql`                             |
+| **Email transacional**                                                                                                | send-transactional-email, email-bulk-send                                                                                                     |
+| **WhatsApp multichannel**                                                                                             | send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution — provider resolvido por credencial) + whatsapp-inbound-webhook (Evolution) |
+| **Semantic/NLQ**                                                                                                      | semantic-search, nlq-query                                                                                                                    |
+| **WebAuthn** (passkeys)                                                                                               | webauthn                                                                                                                                      |
 
 ## 4. Stack completa
 

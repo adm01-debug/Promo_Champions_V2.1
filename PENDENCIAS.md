@@ -17,11 +17,33 @@ existem**; o que sobrou está separado por quem consegue resolver.
 
 ### Sobrou, e só o dono resolve (precisa criar credencial)
 
-1. **`BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET`** — **é o item nº 1
-   do sistema.** Sem eles o `bitrix24-sync` falha fechada a cada ~17 min
-   (`bitrix24-sync-hourly`, job 48 do `cron.job`), e o CRM **não recebe venda nova desde
-   06/10**. Molde pronto: `.github/workflows/provisionar-secret-*.yml` (dispatch manual
-   com confirmação `APLICAR`).
+1. ~~**`BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET`**~~ — **FORA DO
+   PLANEJAMENTO desde 17/12/2026.** O Bitrix24 sai do ecossistema e é trocado pelos outros
+   sistemas da Promo (decisão do dono, registrada em `docs/qa/06-ROTAS-FORA-DO-MENU.md:88`
+   e `docs/auditoria/auditoria-consolidada-2026-12-05/README.md:49`). Não há credencial a
+   criar. A saída já está executada na infraestrutura: a migration
+   `supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql` desagendou o
+   `bitrix24-sync-hourly` e tirou `bitrix24-sync` da allowlist de jobs internos, e
+   `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql` quebra se algum cron voltar a
+   chamá-lo — nenhum job com `bitrix` aparece entre os 68 agendados em
+   `inventario/estado/banco.json` (medido em 2026-12-07).
+   **Quem assume o lugar dele.** Nenhum documento nomeia o substituto, mas o **schema
+   nomeia**: os `CHECK` de `source`/`external_source` aceitam `gift_store`, `promogifts`,
+   `bitrix24`, `manual`, `api` e `webhook` (`supabase/schema.sql:5683`, `:5787`, `:5798`),
+   e o padrão da coluna já é `gift_store` (`:2312`, `:3625`). Na prática a entrada viva de
+   orçamento/venda é a GIFT STORE: `supabase/functions/receive-quote-webhook/index.ts:149`
+   e `:169` gravam com `source: "gift_store"`. **Essa ponta está coberta.**
+
+   **RESOLVIDO em 21/12/2026:** as edge functions `bitrix24-oauth`/`bitrix24-sync`, a aba
+   Bitrix24 de `/admin/conexoes` e a página `/bitrix24` foram removidas; o ICP passou a ser
+   calculado nativamente (`20270220000000_icp_nativo_sem_bitrix`). Histórico do item original:
+   **O que ficava realmente aberto: `icp_data`.** O `bitrix24-sync` era o
+   **único** escritor automático dela (`index.ts:407` e `:460`) e três telas vivas leem a
+   tabela — `/icp`, `/portfolio` e `/clientes`. A edição em `src/hooks/useICPData.ts:86`
+   só faz `update` de linha existente, não cria. Candidato já no repositório, a confirmar
+   com o dono: a `external-db-bridge` tem `icp_data` na allowlist de tabelas
+   (`index.ts:90`) e escreve. Sem decidir isso, as três telas param de receber dado novo.
+
 2. **`BULK_EMAIL_FROM`** e **`ALERT_FROM_EMAIL`** — sem o remetente, o
    `send-transactional-email` responde `email_provider_not_configured` (503) e **nenhum
    e-mail do sistema sai**: cadência, alerta, churn, relatório agendado. A
@@ -68,7 +90,7 @@ existem**; o que sobrou está separado por quem consegue resolver.
 
 - **PAT do Supabase (`SUPABASE_ACCESS_TOKEN`):** salvo está revogado (401) — 4 migrations da Onda 1 aguardam aplicação. Gerar em https://supabase.com/dashboard/account/tokens e salvar como secret do repo.
 - **Upgrade do plano Supabase:** 72 edge functions acima do limite sem deploy.
-- **Function secrets:** `LOVABLE_API_KEY`, `RESEND_API_KEY`, `TWILIO_*`, `ELEVENLABS_*`, `BITRIX24_*`, `SLACK_*` — envios reais respondem 503 sem eles.
+- **Function secrets:** `RESEND_API_KEY`, `TWILIO_*`, `ELEVENLABS_*`, `SLACK_*` — envios reais respondem 503 sem eles. (~~`BITRIX24_*`~~ saiu em 17/12/2026, ver item 1 acima; ~~`LOVABLE_API_KEY`~~ já estava morto — o gateway migrou para OpenRouter, ver "Resolvido" 4b.)
 - **Rotação de senha do admin** exposta anteriormente (Dashboard → Authentication → Users).
 
 ---

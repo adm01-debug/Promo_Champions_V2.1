@@ -9,6 +9,7 @@ import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { getStageProbabilities } from "../_shared/stage-probabilities.ts";
 import { toBusinessDate, toBusinessMonthStart } from "../_shared/business-date.ts";
 import { OPEN_SALE_STATUSES, WON_SALE_STATUSES } from "../_shared/sale-statuses.ts";
+import { AI_CHAT_DEFAULTS, LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
 
 
 interface OpenDeal {
@@ -49,17 +50,17 @@ async function generateAdvancedActions(supabase: SupabaseClient, params: {
   prob: number;
   risk: string;
 }): Promise<void> {
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
   if (!apiKey) return;
   const gap = Math.max(0, params.quota - params.p50);
   const sys = "Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR.";
   const usr = `Vendedor: ${params.salespersonName}\nMeta: R$ ${params.quota.toFixed(0)}\nProjeção P50: R$ ${params.p50.toFixed(0)}\nGap: R$ ${gap.toFixed(0)}\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\nRisco: ${params.risk}`;
   try {
-    const resp = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
+    const resp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        ...AI_CHAT_DEFAULTS,
         messages: [{ role: "system", content: sys }, { role: "user", content: usr }],
         tools: [{
           type: "function",

@@ -18,14 +18,23 @@ import {
   Users,
   Ticket,
   RefreshCw,
-  Zap,
   Calendar,
-  BarChart3,
 } from 'lucide-react';
+import { ProductUsageEventsPanel } from '@/components/customer-success/ProductUsageEventsPanel';
+import { useAccounts } from '@/hooks/abm/useAccounts';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-import { formatBRLCompact } from '@/lib/money';
+import { formatBRL, formatBRLCompact } from '@/lib/money';
+// Vocabulário de renovação e de ticket já usado pelo Customer Success 360
+// (src/components/customer-success/CS360Tabs.tsx). As abas abaixo leem as mesmas
+// tabelas, então reaproveitam os mesmos rótulos em vez de criar um segundo dicionário.
+import {
+  daysUntil,
+  RENEWAL_STATUS_LABEL,
+  TICKET_STATUS_LABEL,
+} from '@/components/customer-success/cs360Helpers';
+
 interface ClientHealth {
   id: string;
   name: string;
@@ -352,15 +361,26 @@ const ClientHealthScore = () => {
   );
 };
 
+// Lê public.renewals — a tabela que a renewal-automation realmente alimenta
+// (supabase/functions/renewal-automation/index.ts, rpc detect_renewal_risks) e que a
+// customer-success-360 já consome. Até aqui esta aba lia public.client_renewals, que
+// nunca teve escritor nenhum (a RLS dela só tem policy de SELECT), ou seja: estava
+// vazia por construção e continuaria vazia para sempre.
 function RenewalView() {
-  const { data: renewals, isLoading } = useQuery({
+  const {
+    data: renewals,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['cs-renewals'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('client_renewals')
-        .select('*, clients(name)')
-        .order('contract_end_date', { ascending: true });
-      if (error) throw error;
+      const { data, error: queryError } = await supabase
+        .from('renewals')
+        .select(
+          'id, renewal_date, contract_value, status, auto_renew, notice_period_days, accounts(name)'
+        )
+        .order('renewal_date', { ascending: true });
+      if (queryError) throw queryError;
       return data;
     },
   });
@@ -372,6 +392,13 @@ function RenewalView() {
           <Skeleton key={i} className="h-20 w-full" />
         ))}
       </div>
+    );
+
+  if (error)
+    return (
+      <p className="text-center text-sm text-destructive py-12 border-2 border-dashed border-destructive/30 rounded-xl">
+        Não foi possível carregar as renovações.
+      </p>
     );
 
   return (
@@ -381,75 +408,148 @@ function RenewalView() {
           Nenhuma renovação pendente.
         </p>
       )}
-      {renewals?.map(ren => (
-        <Card
-          key={ren.id}
-          className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors border-l-4 border-l-primary"
-        >
-          <div className="flex items-center gap-4">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <RefreshCw className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="font-bold text-sm">
-                {(ren.clients as { name: string } | null)?.name}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                <Calendar className="h-3.5 w-3.5" />
-                Expira em{' '}
-                {ren.contract_end_date
-                  ? format(parseISO(ren.contract_end_date), "dd 'de' MMM, yyyy", {
-                      locale: ptBR,
-                    })
-                  : 'N/A'}
+      {renewals?.map(ren => {
+        const dias = daysUntil(ren.renewal_date);
+        return (
+          <Card
+            key={ren.id}
+            className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors border-l-4 border-l-primary"
+          >
+            <div className="flex items-center gap-4">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <RefreshCw className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-bold text-sm">
+                  {(ren.accounts as { name: string } | null)?.name ?? 'Conta sem nome'}
+                </p>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Renova em{' '}
+                  {format(parseISO(ren.renewal_date), "dd 'de' MMM, yyyy", {
+                    locale: ptBR,
+                  })}
+                  {dias !== null && (
+                    <span className="font-bold">
+                      {dias < 0
+                        ? `· venceu há ${Math.abs(dias)} d`
+                        : `· faltam ${dias} d`}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <p className="text-sm font-bold">
-                R$ {ren.renewal_value?.toLocaleString()}
-              </p>
-              <Badge
-                variant={
-                  ren.risk_level === 'high'
-                    ? 'destructive'
-                    : ren.risk_level === 'medium'
-                      ? 'secondary'
-                      : 'outline'
-                }
-                className="text-[10px] h-4"
-              >
-                Risco {ren.risk_level}
-              </Badge>
-            </div>
-            <div className="w-16">
-              <p className="text-[10px] text-muted-foreground text-center mb-1 font-bold">
-                {ren.probability}% Prob.
-              </p>
-              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary"
-                  style={{ width: `${ren.probability}%` }}
-                />
+            <div className="flex items-center gap-6">
+              <div className="text-right">
+                <p className="text-sm font-bold">{formatBRL(ren.contract_value)}</p>
+                <Badge
+                  variant={
+                    ren.status === 'at_risk' ||
+                    ren.status === 'churned' ||
+                    ren.status === 'lost'
+                      ? 'destructive'
+                      : ren.status === 'renewed'
+                        ? 'outline'
+                        : 'secondary'
+                  }
+                  className="text-[10px] h-4"
+                >
+                  {RENEWAL_STATUS_LABEL[ren.status] ?? ren.status}
+                </Badge>
+              </div>
+              <div className="w-24 text-right">
+                <p className="text-[10px] text-muted-foreground font-bold uppercase leading-tight">
+                  {ren.auto_renew ? 'Renovação automática' : 'Renovação manual'}
+                </p>
+                <p className="text-[10px] text-muted-foreground leading-tight">
+                  Aviso prévio {ren.notice_period_days} d
+                </p>
               </div>
             </div>
-          </div>
-        </Card>
-      ))}
+          </Card>
+        );
+      })}
     </div>
   );
 }
 
+/**
+ * Uso de produto.
+ *
+ * POR QUE LÊ EVENTO, E NÃO `product_usage`: esta aba consultava
+ * `public.product_usage` (grão client_id + feature_name + usage_count), que
+ * NUNCA teve escritor — nem tela, nem hook, nem function, nem trigger; só
+ * CREATE TABLE (supabase/schema.sql:3354), FK, índice, RLS e grants. A aba
+ * estava permanentemente vazia, e com um agravante: só havia skeleton de
+ * carregando, nenhum estado de vazio, então parecia defeito de carregamento.
+ *
+ * O dado de uso que existe de verdade é `public.product_usage_events` (grão
+ * account_id + feature_key), gravado por `trackProductUsage`
+ * (src/hooks/customer-success/useProductUsage.ts:110, chamado de
+ * src/pages/AccountDetail.tsx:20). Mesmo assunto em duas tabelas com grãos
+ * diferentes: construir um segundo pipeline de coleta por cliente para
+ * alimentar a tabela legada seria mais caro e deixaria dois números de uso
+ * divergentes no sistema. A aba passa a mostrar o dado que existe, com o mesmo
+ * painel já usado no CS 360 (CS360Tabs.tsx:326).
+ *
+ * `product_usage` fica sem leitor nenhum depois desta mudança — a remoção da
+ * tabela é DDL e decisão do dono (AGENTS §5.8), então está em "Próximos passos",
+ * não nesta PR.
+ */
 function UsageAnalyticsView() {
-  const { data: usage, isLoading } = useQuery({
-    queryKey: ['cs-usage'],
+  const { data: contas, isLoading, isError, refetch } = useAccounts();
+
+  const nomePorConta = useMemo(
+    () => new Map((contas ?? []).map(c => [c.id, c.name] as const)),
+    [contas]
+  );
+
+  if (isLoading)
+    return (
+      <div className="space-y-2">
+        {[1, 2, 3].map(i => (
+          <Skeleton key={i} className="h-20 w-full" />
+        ))}
+      </div>
+    );
+
+  if (isError)
+    return (
+      <div role="alert" className="text-center py-8 space-y-2">
+        <p className="text-sm text-destructive">
+          Não foi possível carregar as contas para montar o uso de produto.
+        </p>
+        <button type="button" className="text-xs underline" onClick={() => refetch()}>
+          Tentar novamente
+        </button>
+      </div>
+    );
+
+  return (
+    <ProductUsageEventsPanel
+      nomeDaConta={id => nomePorConta.get(id) ?? 'Conta sem nome'}
+    />
+  );
+}
+
+// Lê public.support_tickets — a tabela que a helpdesk-sync realmente alimenta
+// (supabase/functions/helpdesk-sync/index.ts) e que a customer-success-hub usa no fator
+// "Suporte". Antes esta aba lia public.cs_tickets, o par órfão por cliente: mesmo a
+// migration de origem (20260513175936) só criou policy de SELECT, e o helpdesk nunca foi
+// ligado nela.
+function SupportTicketsView() {
+  const {
+    data: tickets,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ['cs-tickets'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('product_usage')
-        .select('*, clients(name)')
-        .order('usage_count', { ascending: false });
-      if (error) throw error;
+      const { data, error: queryError } = await supabase
+        .from('support_tickets')
+        .select('id, subject, description, status, source, created_at, accounts(name)')
+        .order('created_at', { ascending: false });
+      if (queryError) throw queryError;
       return data;
     },
   });
@@ -463,60 +563,20 @@ function UsageAnalyticsView() {
       </div>
     );
 
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {usage?.map(u => (
-        <Card key={u.id} className="p-4 space-y-4 glass border-border/40">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-amber-500" />
-              <p className="font-bold text-xs">
-                {(u.clients as { name: string } | null)?.name}
-              </p>
-            </div>
-            <Badge variant="secondary" className="text-[9px]">
-              {u.feature_name}
-            </Badge>
-          </div>
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-2xl font-black tracking-tighter">{u.usage_count}</p>
-              <p className="text-[10px] text-muted-foreground font-bold">
-                EVENTOS NO PERÍODO
-              </p>
-            </div>
-            <BarChart3 className="h-8 w-8 text-primary/20" />
-          </div>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-function SupportTicketsView() {
-  const { data: tickets, isLoading } = useQuery({
-    queryKey: ['cs-tickets'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('cs_tickets')
-        .select('*, clients(name)')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  if (isLoading)
+  if (error)
     return (
-      <div className="space-y-2">
-        {[1, 2, 3].map(i => (
-          <Skeleton key={i} className="h-20 w-full" />
-        ))}
-      </div>
+      <p className="text-center text-sm text-destructive py-12 border-2 border-dashed border-destructive/30 rounded-xl">
+        Não foi possível carregar os tickets de suporte.
+      </p>
     );
 
   return (
     <div className="grid gap-3">
+      {tickets?.length === 0 && (
+        <p className="text-center text-muted-foreground py-12 border-2 border-dashed rounded-xl">
+          Nenhum ticket de suporte registrado.
+        </p>
+      )}
       {tickets?.map(t => (
         <Card
           key={t.id}
@@ -527,7 +587,8 @@ function SupportTicketsView() {
               <Ticket className="h-5 w-5 text-muted-foreground mt-1" />
               <div>
                 <p className="text-xs font-bold text-primary">
-                  {(t.clients as { name: string } | null)?.name} · {t.source}
+                  {(t.accounts as { name: string } | null)?.name ?? 'Conta sem nome'} ·{' '}
+                  {t.source}
                 </p>
                 <h4 className="font-bold text-sm mt-0.5">{t.subject}</h4>
                 <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
@@ -539,10 +600,12 @@ function SupportTicketsView() {
               <Badge
                 className={cn(
                   'text-[10px] uppercase font-black px-2',
-                  t.status === 'open' ? 'bg-amber-500' : 'bg-emerald-500'
+                  t.status === 'open' || t.status === 'pending'
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-500'
                 )}
               >
-                {t.status}
+                {TICKET_STATUS_LABEL[t.status] ?? t.status}
               </Badge>
               <span className="text-[10px] text-muted-foreground">
                 {t.created_at ? format(parseISO(t.created_at), 'dd/MM HH:mm') : '—'}

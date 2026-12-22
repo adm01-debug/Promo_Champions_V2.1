@@ -7,6 +7,7 @@ import {
   getSuggestedAction,
   type ColdLead,
 } from '@/components/follow-up/types';
+import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
 
 export function useFollowUpSettings() {
   return useQuery({
@@ -33,7 +34,9 @@ export function useFollowUpLeads(minDaysInactive: number) {
            lead_scores (score),
            deal_probability_scores (calibrated_probability)`
         )
-        .in('status', ['lead', 'qualified', 'proposal', 'negotiation', 'open'])
+        // Mesma fonte única dos demais filtros de pipeline aberto; a lista fixa
+        // ignorava 'pending' e 'prospecting'.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY])
         .order('updated_at', { ascending: true });
       if (dealsError) throw dealsError;
 

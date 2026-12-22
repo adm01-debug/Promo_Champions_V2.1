@@ -7,7 +7,8 @@ import {
 } from '../_shared/webhook-validator.ts';
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { callAi } from '../_shared/ai-gateway.ts';
+import { callAi, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
+import { OPEN_SALE_STATUSES_QUERY } from '../_shared/sale-statuses.ts';
 
 
 Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
@@ -119,8 +120,8 @@ Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
     }
     // ────────────────────────────────────────────────────────────────
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-    if (!LOVABLE_API_KEY) throw new Error('OPENROUTER_API_KEY is not configured');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
+    if (!LOVABLE_API_KEY) throw new Error('DEEPSEEK_API_KEY is not configured');
 
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -190,7 +191,8 @@ Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
         .from('sales')
         .select('title, value, status', { count: 'exact' })
         .eq('salesperson_id', effectiveSalespersonId)
-        .in('status', ['open', 'lead', 'qualified', 'proposal', 'negotiation'])
+        // Faltavam 'pending' e 'prospecting' na contagem de deals abertos.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY])
         .order('value', { ascending: false })
         .limit(3);
 
@@ -236,7 +238,7 @@ ${context.extra ? `Contexto extra: ${context.extra}` : ''}
     }
 
     const response = await callAi({ functionName: 'ai-copilot', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: 'google/gemini-3-flash-preview',
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userMessage },

@@ -1,47 +1,23 @@
-# Runbook — Bitrix24 (bitrix24-oauth, bitrix24-sync)
+# Runbook — Bitrix24 (REMOVIDO do ecossistema)
 
-## O que faz
-
-- `bitrix24-oauth`: fluxo OAuth — troca `code` por tokens e grava em
-  `portfolio_settings` (`setting_key='bitrix24_access_token'` etc.).
-- `bitrix24-sync`: sincronização de clientes/deals entre o Bitrix24 e as
-  tabelas internas (`icp_data`/`clients`/`sales`), registrando cada execução
-  em `bitrix24_sync_logs`.
-
-## Configuração
-
-| Item                                                              | Onde                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------ |
-| `BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET` | Secrets das edge functions (Supabase)                        |
-| Token de acesso persistido                                        | `portfolio_settings` (`setting_key='bitrix24_access_token'`) |
-| UI de conexão                                                     | `/admin/conexoes`                                            |
-| Log de execuções                                                  | tabela `bitrix24_sync_logs`                                  |
-
-## Sinais de falha
-
-- Sincronizações param de aparecer em `bitrix24_sync_logs` (última execução
-  velha).
-- Erros `401`/token expirado nos logs da function `bitrix24-sync`
-  (Supabase → Edge Functions → Logs).
-- Registros novos no Bitrix24 não aparecem no CRM (e vice-versa).
-
-## Onde olhar
-
-1. `/admin/conexoes` — estado da conexão e último teste.
-2. `bitrix24_sync_logs` — última execução, contagem e erros.
-3. Logs da function no dashboard Supabase.
-4. `portfolio_settings` — se `bitrix24_access_token` existe e não expirou.
-
-## Mitigação / rollback
-
-- **Token expirado**: refazer o fluxo OAuth em `/admin/conexoes` (chama
-  `bitrix24-oauth` e regrava o token). Se `CLIENT_ID`/`CLIENT_SECRET`
-  mudaram no Bitrix, atualizar os secrets da function antes.
-- **Bitrix fora do ar / 429**: o sync falha e registra em
-  `bitrix24_sync_logs`; quando o Bitrix voltar, re-executar a
-  sincronização (re-push) — não há fila persistente além do log.
-- **Dados divergentes**: identificar a janela de falha pelo
-  `bitrix24_sync_logs` e re-sincronizar o período; em divergência de
-  cadastro, o CRM interno é a fonte de verdade para vendas.
-- **Rollback de código**: redeploy da versão anterior da function a partir
-  do git (ver `docs/DEPLOYMENT.md` §4).
+> **REMOVIDO do ecossistema em 21/12/2026.** O Bitrix24 foi trocado pelos
+> sistemas próprios da Promo (decisão do dono, 17/12/2026). O que existia:
+>
+> | Peça | Estado |
+> |---|---|
+> | Edge functions `bitrix24-oauth`, `bitrix24-sync` | **removidas do repositório** (as publicadas em produção não têm mais código e estão sem secrets) |
+> | UI `/admin/conexoes` → aba Bitrix24, página `/bitrix24`, `BitrixSyncHistory` | removidas; as rotas `/bitrix24` redirecionavam para `/admin/conexoes` e foram retiradas |
+> | Card "Bitrix24 Sync" em Admin → Sistema | removido |
+> | Alerta de falhas consecutivas em `cron-failure-alerter` | removido |
+> | Secrets `BITRIX24_*` | já não existem no projeto Supabase |
+> | Tabela `bitrix24_sync_logs` (836 linhas, todas `error`, 0 sincronizadas) | **mantida** como histórico; nenhum código lê mais |
+> | Coluna `icp_data.bitrix_id` (0 de 102 preenchidas) | **mantida** por compatibilidade de schema/tipos |
+>
+> O equivalente funcional (ICP e dados de cliente) agora é nativo:
+> `fn_calculate_icp_score()`, `fn_icp_sync_client()` e
+> `fn_icp_recalcular_por_parametros()` — ver `docs/ICP_NATIVO.md` e a migration
+> `20270220000000_icp_nativo_sem_bitrix`.
+>
+> A suíte `supabase/tests/bitrix_fora_do_ecossistema_assertions.sql` vigia que
+> nenhum cron, allowlist ou função volte a depender do Bitrix24. **Se algo
+> voltar a citar Bitrix24, a suíte fica vermelha — não reative.**

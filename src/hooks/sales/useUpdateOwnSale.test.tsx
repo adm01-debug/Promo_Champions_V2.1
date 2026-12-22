@@ -38,9 +38,37 @@ describe('textoValido', () => {
   });
 });
 
+describe('valorEmReais', () => {
+  it('lê valor pt-BR e recusa o que não é valor', async () => {
+    const { valorEmReais } = await import('./useUpdateOwnSale');
+    // Milhar com ponto não pode virar centavo: era o erro que faria o vendedor
+    // gravar R$ 12,50 no lugar de R$ 12.500.
+    expect(valorEmReais('12.500')).toBe(12500);
+    expect(valorEmReais('12.500,50')).toBe(12500.5);
+    expect(valorEmReais('R$ 1.234.567,89')).toBe(1234567.89);
+    expect(valorEmReais('2000')).toBe(2000);
+    expect(valorEmReais('12500.5')).toBe(12500.5);
+    expect(valorEmReais('1500,00')).toBe(1500);
+
+    expect(valorEmReais('')).toBeNull();
+    expect(valorEmReais('abc')).toBeNull();
+    expect(valorEmReais('0')).toBeNull();
+    expect(valorEmReais('-50')).toBeNull();
+    expect(valorEmReais('1,2,3')).toBeNull();
+  });
+});
+
 describe('mensagemDeErro', () => {
   it('traduz as exceções da RPC', async () => {
     const { mensagemDeErro } = await import('./useUpdateOwnSale');
+    expect(
+      mensagemDeErro({
+        message: 'valor_abaixo_da_alcada: queda de 40.00 por cento supera a alcada',
+      })
+    ).toContain('passa da sua alçada');
+    expect(
+      mensagemDeErro({ message: 'valor_invalido: o valor do negocio tem de ser maior' })
+    ).toContain('maior que zero');
     expect(mensagemDeErro({ message: 'Not authenticated as a salesperson' })).toContain(
       'vinculado a um vendedor'
     );
@@ -96,6 +124,22 @@ describe('useUpdateOwnSale', () => {
       p_sale_id: 'venda-2',
       p_client_name: undefined,
       p_product_name: undefined,
+    });
+  });
+
+  it('manda o valor do negócio em p_amount', async () => {
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
+    const { useUpdateOwnSale } = await import('./useUpdateOwnSale');
+    const { result } = renderHook(() => useUpdateOwnSale(), { wrapper: envoltorio() });
+
+    act(() => result.current.mutate({ saleId: 'venda-4', amount: 2500.5 }));
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.rpc).toHaveBeenCalledWith('update_own_sale', {
+      p_sale_id: 'venda-4',
+      p_client_name: undefined,
+      p_product_name: undefined,
+      p_amount: 2500.5,
     });
   });
 

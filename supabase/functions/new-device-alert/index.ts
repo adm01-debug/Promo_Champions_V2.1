@@ -158,44 +158,51 @@ const handler = withRequestId('new-device-alert', async (req, ctx): Promise<Resp
       });
     }
 
-    // Check if device is already known
-    const { data: existingDevice } = await supabase
+    // "Aparelho novo?" decidido numa operacao atomica. O upsert com
+    // ignoreDuplicates se apoia na chave unica (user_id, device_fingerprint) e
+    // devolve linha SOMENTE quando de fato inseriu. O SELECT-depois-INSERT que
+    // havia aqui abria corrida: dois logins simultaneos do mesmo aparelho liam
+    // "nao existe" antes de qualquer insert e mandavam dois e-mails.
+    const { data: inseridos, error: insertDeviceError } = await supabase
       .from("known_devices")
-      .select("id")
-      .eq("user_id", data.user_id)
-      .eq("device_fingerprint", data.device_fingerprint)
-      .maybeSingle();
+      .upsert(
+        {
+          user_id: data.user_id,
+          device_fingerprint: data.device_fingerprint,
+          device_name: `${data.browser} em ${data.os}`,
+          browser: data.browser,
+          os: data.os,
+          ip_address: data.ip_address,
+          location: data.location,
+          is_trusted: false,
+        },
+        { onConflict: "user_id,device_fingerprint", ignoreDuplicates: true },
+      )
+      .select("id");
 
-    if (existingDevice) {
-      // Update last seen
+    if (insertDeviceError) {
+      // Sem saber se gravou, nao da para decidir sobre o e-mail. Avisar de um
+      // aparelho que nao foi registrado repetiria o alerta a cada login.
+      log('error', 'device_upsert_failed', { user_id: data.user_id });
+      return new Response(
+        JSON.stringify({ error: "device_upsert_failed" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...getCorsHeaders(req) } }
+      );
+    }
+
+    // Nenhuma linha devolvida = a chave unica ja existia: aparelho conhecido.
+    if (!inseridos || inseridos.length === 0) {
       await supabase
         .from("known_devices")
         .update({ last_seen_at: new Date().toISOString() })
-        .eq("id", existingDevice.id);
+        .eq("user_id", data.user_id)
+        .eq("device_fingerprint", data.device_fingerprint);
 
       log('info', 'known_device_last_seen_updated', { user_id: data.user_id });
       return new Response(
         JSON.stringify({ message: "Known device", is_new: false }),
         { status: 200, headers: { "Content-Type": "application/json", ...getCorsHeaders(req) } }
       );
-    }
-
-    // New device detected - register it
-    const { error: insertDeviceError } = await supabase
-      .from("known_devices")
-      .insert({
-        user_id: data.user_id,
-        device_fingerprint: data.device_fingerprint,
-        device_name: `${data.browser} em ${data.os}`,
-        browser: data.browser,
-        os: data.os,
-        ip_address: data.ip_address,
-        location: data.location,
-        is_trusted: false,
-      });
-
-    if (insertDeviceError) {
-      log('error', 'device_insert_failed', { user_id: data.user_id });
     }
 
     // Create login alert

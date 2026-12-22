@@ -52,14 +52,31 @@ BEGIN
     RAISE EXCEPTION 'anon_raw_log_access_still_present';
   END IF;
 
+  -- So `record_failed_login_attempt` e pre-login de verdade (a tela de login
+  -- grava a falha antes de existir sessao). `get_login_lockout_status` TAMBEM e
+  -- chamado antes de existir sessao (useLoginRateLimiter consulta o bloqueio
+  -- logo apos o signIn falhar) e por isso precisa de anon: sem ele o front cai
+  -- em fail-open e o aviso de conta bloqueada desaparece. A enumeracao que o
+  -- 20270106000000 tentou fechar passou a ser barrada DENTRO da funcao desde o
+  -- 20270114000000 (sem auth.uid(), p_email tem de casar com o e-mail do JWT;
+  -- acima de 20 consultas por minuto devolve rate_limit_exceeded), e o GRANT
+  -- foi reaplicado pelo 20270118000000. `record_successful_login_attempt`
+  -- exige auth.uid() e so roda com sessao desde 20260831130000 — essa sim
+  -- continua negada para anon.
   IF NOT has_function_privilege(
-       'anon', 'public.get_login_lockout_status(text)', 'EXECUTE'
+       'anon', 'public.record_failed_login_attempt(text,text,text)', 'EXECUTE'
      )
      OR NOT has_function_privilege(
-       'anon', 'public.record_failed_login_attempt(text,text,text)', 'EXECUTE'
+       'anon', 'public.get_login_lockout_status(text)', 'EXECUTE'
      )
      OR has_function_privilege(
        'anon', 'public.record_successful_login_attempt(text)', 'EXECUTE'
+     )
+     OR NOT has_function_privilege(
+       'authenticated', 'public.record_successful_login_attempt(text)', 'EXECUTE'
+     )
+     OR NOT has_function_privilege(
+       'authenticated', 'public.get_login_lockout_status(text)', 'EXECUTE'
      ) THEN
     RAISE EXCEPTION 'login_rpc_acl_mismatch';
   END IF;
@@ -163,7 +180,27 @@ BEGIN
     WHERE id = 'winloss-reports'
       AND public IS FALSE
       AND file_size_limit = 5242880
-      AND allowed_mime_types = ARRAY['text/markdown']::text[]
+      -- 20270217000000: o relatorio de Win/Loss deixou de ser Markdown e passou
+      -- a ser PDF de verdade; o bucket acompanha o MIME que a function envia.
+      --
+      -- O MIME esperado vem do ledger, nao e fixo. Motivo: esta suite roda na PR
+      -- CONTRA PRODUCAO, e producao so recebe a migration depois do merge (via
+      -- auto-apply-migrations). Fixar 'application/pdf' aqui faz a assercao
+      -- recusar a propria PR que a introduz — foi o que derrubou o job em
+      -- 18/12 com storage_hardening_incomplete. O marcador `-- pre-migration:`
+      -- do runner nao serve: ele pula o ARQUIVO inteiro, e isso silenciaria as
+      -- outras ~190 assercoes canonicas por causa de um bucket.
+      -- Com a versao fora do ledger o certo ainda e 'text/markdown'; com ela
+      -- registrada passa a ser obrigatorio 'application/pdf'. A assercao nao
+      -- afrouxa em nenhum dos dois estados e se corrige sozinha no merge.
+      AND allowed_mime_types = CASE
+        WHEN EXISTS (
+          SELECT 1
+          FROM supabase_migrations.schema_migrations
+          WHERE version = '20270217000000'
+        ) THEN ARRAY['application/pdf']::text[]
+        ELSE ARRAY['text/markdown']::text[]
+      END
   ) OR NOT EXISTS (
     SELECT 1
     FROM storage.buckets

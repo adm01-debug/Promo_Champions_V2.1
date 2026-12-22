@@ -204,8 +204,17 @@ remote_checks() {
   echo "[sql-tests] remote — auto_enroll_log_assertions.sql (auto-enroll registra quando não há regra)"
   remote_suite_psql auto_enroll_log_assertions.sql --single-transaction || rc=1
 
+  # A pausa de cadencia por resposta tem de respeitar cadences.stop_on_reply: o
+  # gatilho vivo apontava para a copia private, que pausa sempre. A suite roda
+  # em transacao propria (BEGIN/ROLLBACK) e declara `-- pre-migration:`, entao
+  # pula com aviso ate a 20270121000000 estar em producao.
+  echo "[sql-tests] remote — auto_pause_cadence_on_response_assertions.sql (resposta so pausa cadencia com stop_on_reply)"
+  remote_suite_psql auto_pause_cadence_on_response_assertions.sql || rc=1
+
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
+  echo "[sql-tests] remote - icp_nativo_sem_bitrix_assertions.sql (icp_data mantido sem Bitrix24)"
+  remote_suite_psql icp_nativo_sem_bitrix_assertions.sql || rc=1
 
   # Etapa 237: quorum de aprovacao e contagem de pessoas distintas, nao de
   # cliques; prazo vencido fecha como expirada. Grava fixture em auth.users
@@ -220,13 +229,10 @@ remote_checks() {
   echo "[sql-tests] remote — rls_desempenho_por_papel_assertions.sql (RLS das tabelas de desempenho)"
   remote_suite_psql rls_desempenho_por_papel_assertions.sql --single-transaction || rc=1
 
-  # Etapa 237 (A-135): fluxo de aprovacao com quorum e prazo. Assume o papel de
-  # tres aprovadores reais e prova que 1 de 2 nao aprova, que o mesmo aprovador
-  # nao conta duas vezes, que a solicitacao vencida fecha como 'expired' e que
-  # rejeicao encerra na hora. Declara `-- pre-migration:` e fica pulada ate a
-  # migration do quorum (20261219210000) estar em producao.
-  echo "[sql-tests] remote — approval_quorum_assertions.sql (aprovacao com quorum e prazo)"
-  remote_suite_psql approval_quorum_assertions.sql --single-transaction || rc=1
+  # Etapa 237 (A-135): fluxo de aprovacao com quorum e prazo fica em
+  # quorum_aprovacao_assertions.sql (acima). approval_quorum_assertions.sql foi
+  # consolidado nele em 09d1fb98ef (caso (9), FAIL(237.23)) e removido; chamar
+  # o arquivo antigo aqui quebrava a suite inteira com "No such file".
   # Etapa 236 (A-148): escopo por papel na cadeia de dinheiro. Assume o papel de
   # verdade (SET LOCAL ROLE authenticated) e prova que um usuario sem papel nao
   # le nem escreve comissao/premio de outro. Roda sempre -- nao depende de

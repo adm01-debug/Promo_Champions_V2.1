@@ -3,7 +3,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 interface ExtractedStakeholder {
   name: string;
@@ -106,7 +106,7 @@ Deno.serve(withRequestId("extract-deal-stakeholders", async (req, _ctx) => {
 
     // Call Lovable AI with tool calling
     const aiRes = await callAi({ functionName: 'extract-deal-stakeholders', body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'system',

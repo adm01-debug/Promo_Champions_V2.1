@@ -185,6 +185,7 @@ import {
   AdminApostasPage,
   EmbeddedReportByTokenPage,
   AdminRegrasDePrecoPage,
+  AdminCalendarioFeriadosPage,
   AdminExperimentosPage,
   AdminPlatformSLOPage,
   AdminWebVitalsPage,
@@ -554,9 +555,9 @@ export function AppRoutes() {
                         <Route
                           path="/admin/supressao-emails"
                           element={
-                            <Manager>
+                            <Admin>
                               <AdminSupressaoEmails />
-                            </Manager>
+                            </Admin>
                           }
                         />
                         <Route
@@ -1004,14 +1005,6 @@ export function AppRoutes() {
                             </Manager>
                           }
                         />
-                        <Route
-                          path="/bitrix24"
-                          element={<Navigate to="/admin/conexoes" replace />}
-                        />
-                        <Route
-                          path="/bitrix24/*"
-                          element={<Navigate to="/admin/conexoes" replace />}
-                        />
 
                         {/* ─── Ferramentas & IA ──────────────────────── */}
                         <Route path="/assistente" element={<Assistente />} />
@@ -1093,6 +1086,14 @@ export function AppRoutes() {
                           element={
                             <Manager>
                               <AdminRegrasDePrecoPage />
+                            </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/calendario-feriados"
+                          element={
+                            <Manager>
+                              <AdminCalendarioFeriadosPage />
                             </Manager>
                           }
                         />

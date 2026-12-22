@@ -281,7 +281,6 @@ export const OnboardingTracking = lazyWithPrefetch(
 export const InactivityTriggers = lazyWithPrefetch(
   () => import('@/pages/InactivityTriggers')
 );
-export const Bitrix24 = lazyWithPrefetch(() => import('@/pages/Bitrix24'));
 
 // ─── Ferramentas & IA ───────────────────────────────────────────────
 export const Assistente = lazyWithPrefetch(() => import('@/pages/Assistente'));
@@ -357,6 +356,9 @@ export const AdminSaudeOperacionalPage = lazyWithPrefetch(
 );
 export const AdminRegrasDePrecoPage = lazyWithPrefetch(
   () => import('@/pages/admin/AdminRegrasDePrecoPage')
+);
+export const AdminCalendarioFeriadosPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminCalendarioFeriadosPage')
 );
 export const AdminExperimentosPage = lazyWithPrefetch(
   () => import('@/pages/admin/AdminExperimentosPage')

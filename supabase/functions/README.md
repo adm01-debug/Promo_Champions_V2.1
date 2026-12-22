@@ -201,15 +201,6 @@ acesso com `service_role`:
 |  | Meta Cloud (`X-Hub-Signature-256`) | `META_APP_SECRET`; o handshake também exige `META_WEBHOOK_VERIFY_TOKEN` |
 |  | Integrador HMAC-SHA256 (`X-Webhook-Signature`) | `MULTICHANNEL_WEBHOOK_SECRET` |
 
-### OAuth com state assinado
-
-`bitrix24-oauth` protege o fluxo authorize→callback com `state` HMAC-SHA256
-(`_shared/oauth-state.ts`): o `authorize` exige JWT de admin/manager e emite
-o state assinado; o `callback` rejeita state ausente, adulterado ou expirado
-(401) e revalida o papel do autorizador (403) antes de gravar os tokens em
-`portfolio_settings`. Requer o secret `BITRIX24_STATE_SECRET` (string
-aleatória ≥32 chars) no Supabase Dashboard → Edge Functions → Secrets.
-
 Ausência de segredo/chave retorna `503`; assinatura ausente, ambígua ou inválida
 retorna `401`. Nunca crie uma exceção de JWT sem uma dessas verificações.
 

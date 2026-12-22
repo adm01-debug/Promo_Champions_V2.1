@@ -76,15 +76,15 @@ que entrou depois de 20/11; outros três mudaram de causa.
 
 ### Continuam abertos, e por quê
 
-| #   | Por quê                                                                                                                                                                             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 10  | Repo público com PII e segredo histórico — **decisão do dono** (tornar privado).                                                                                                    |
-| A2  | Rotação da `service_role` antiga — **só o dono**.                                                                                                                                   |
-| 18  | Grants de credencial Twilio/Meta por papel — exige conferir `table_permissions` no banco.                                                                                           |
-| 25  | `SLACK_WEBHOOK_URL` é secret do dono; cobertura de teste é trabalho contínuo (ratchet em `coverage-baseline.json`).                                                                 |
-| A9  | Replay em banco efêmero — a `20260903000001` deixou de abortar o replay (ver `docs/DR_PLAN.md` e a correção de 02/12), mas o replay completo ainda não foi executado ponta a ponta. |
-| 16  | Cifrar o token do Bitrix24 em repouso.                                                                                                                                              |
-| 2   | Mapeamento de lead para `sales` no `sequence-runner` — comportamento de produto, precisa do dono.                                                                                   |
+| #      | Por quê                                                                                                                                                                                                   |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10     | Repo público com PII e segredo histórico — **decisão do dono** (tornar privado).                                                                                                                          |
+| A2     | Rotação da `service_role` antiga — **só o dono**.                                                                                                                                                         |
+| 18     | Grants de credencial Twilio/Meta por papel — exige conferir `table_permissions` no banco.                                                                                                                 |
+| 25     | `SLACK_WEBHOOK_URL` é secret do dono; cobertura de teste é trabalho contínuo (ratchet em `coverage-baseline.json`).                                                                                       |
+| A9     | Replay em banco efêmero — a `20260903000001` deixou de abortar o replay (ver `docs/DR_PLAN.md` e a correção de 02/12), mas o replay completo ainda não foi executado ponta a ponta.                       |
+| ~~16~~ | ~~Cifrar o token do Bitrix24 em repouso.~~ — **FORA DO PLANEJAMENTO (17/12/2026)**: Bitrix24 fora do ecossistema; sem integração não há token a cifrar, e cai junto a decisão de Vault que o item exigia. |
+| 2      | Mapeamento de lead para `sales` no `sequence-runner` — comportamento de produto, precisa do dono.                                                                                                         |
 
 ## Segunda rodada de 02/12/2026 — T21 e T15 medidos
 

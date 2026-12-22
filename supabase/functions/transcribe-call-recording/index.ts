@@ -9,7 +9,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { AI_AUDIO_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
 
 Deno.serve(
   withRequestId('transcribe-call-recording', async (req, _ctx) => {
@@ -137,7 +137,7 @@ Deno.serve(
 
       // Lovable AI Gateway — Gemini multimodal
       const aiResp = await fetchWithTimeout(
-        LOVABLE_AI_CHAT_COMPLETIONS_URL,
+        AI_AUDIO_COMPLETIONS_URL,
         {
           method: 'POST',
           headers: {
@@ -145,7 +145,7 @@ Deno.serve(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            model: 'google/gemini-3-flash-preview',
             messages: [
               {
                 role: 'system',

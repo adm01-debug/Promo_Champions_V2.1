@@ -8,7 +8,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 Deno.serve(
   withRequestId('salesperson-coaching', async (req, _ctx) => {
@@ -170,9 +170,9 @@ Deno.serve(
       console.info('Coaching context:', JSON.stringify(context, null, 2));
 
       // Call AI for coaching insights
-      const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+      const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
       if (!LOVABLE_API_KEY) {
-        throw new Error('OPENROUTER_API_KEY not configured');
+        throw new Error('DEEPSEEK_API_KEY not configured');
       }
 
       const systemPrompt = `Você é um coach de vendas experiente especializado em times de SDR e Closers. 
@@ -213,7 +213,7 @@ Forneça coaching estruturado com: pontos fortes, áreas de melhoria e ações r
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: userPrompt },

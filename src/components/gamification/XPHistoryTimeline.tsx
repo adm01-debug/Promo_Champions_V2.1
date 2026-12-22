@@ -207,6 +207,12 @@ export function XPHistoryTimeline({
   );
 }
 
+/**
+ * Extrato curto (5 ultimos lancamentos), sem Card proprio: quem monta fornece o
+ * card. Consumidor: a barra lateral do Perfil Gamer (`/perfil-gamer`), em
+ * `src/pages/GamifiedProfilePage.tsx`. Para o extrato completo, agrupado por
+ * dia e com rolagem, use o `XPHistoryTimeline` acima.
+ */
 export function XPHistoryCompact({ salespersonId }: { salespersonId: string }) {
   const { data: history, isLoading } = useXPHistory(salespersonId);
   if (isLoading)

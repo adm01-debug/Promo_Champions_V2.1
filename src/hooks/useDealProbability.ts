@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchStageProbabilities } from '@/lib/stageProbabilities';
+import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
 
 /** De onde veio o número: análise do servidor ou heurística local. */
 export type ProbabilitySource = 'servidor' | 'estimativa';
@@ -16,6 +17,11 @@ export interface DealProbabilityEntry {
   source: ProbabilitySource;
 }
 
+/**
+ * SEM CONSUMIDOR em 2026-12-17: o board usa o plural `useDealProbabilities`
+ * (`src/components/pipeline/PipelineBoard.tsx:30`), que busca em lote. Ligar
+ * este aqui numa lista faz uma consulta por card.
+ */
 export const useDealProbability = (saleId: string) => {
   return useQuery<DealProbabilityResult>({
     queryKey: ['deal-probability', saleId],
@@ -84,7 +90,10 @@ export const useDealProbabilities = () => {
       const { data: sales } = await supabase
         .from('sales')
         .select('id, status, amount, created_at')
-        .in('status', ['pending', 'completed']);
+        // Probabilidade de fechar só existe para deal aberto. O filtro antigo
+        // ('pending' + 'completed') misturava aberto com ganho e deixava sem
+        // nenhum número os cards de lead/qualificado/proposta/negociação.
+        .in('status', [...OPEN_SALE_STATUSES_QUERY]);
 
       if (!sales || sales.length === 0) return {};
 

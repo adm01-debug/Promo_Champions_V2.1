@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -31,6 +31,8 @@ import { CallBenchmarksCard } from './CallBenchmarksCard';
 import { CallTriggerSuggestions } from './CallTriggerSuggestions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IntentTracker, type Intent } from './IntentTracker';
+import { CallRecordingPlayer } from './CallRecordingPlayer';
+import { irParaSegundo } from './audioSeek';
 import type { ActionItem, Decision, NextStep, Objection } from './meetingSummaryHelpers';
 
 interface Props {
@@ -44,6 +46,15 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
   const { data: moments } = useCriticalMoments(rec?.id);
 
   const { data: mencoes } = useCompetitorMentions(rec?.id);
+  // O drawer passou a trazer o próprio player: sem ele os botões de timestamp
+  // dos momentos críticos, das menções a concorrente e da curva de sentimento
+  // não tinham áudio nenhum para mover.
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const onSeek = rec?.audio_url
+    ? (sec: number) => {
+        irParaSegundo(audioRef.current, sec);
+      }
+    : undefined;
 
   const derivedIntents: Intent[] = derivarIntents({
     objections: (rec?.objections_summary as Objection[]) ?? null,
@@ -72,6 +83,8 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
               <SummarizeButton recordingId={rec.id} hasSummary={!!rec.summary} />
               {rec.sale_id && <ExtractCommitteeButton recordingId={rec.id} />}
             </div>
+
+            <CallRecordingPlayer audioPath={rec.audio_url} audioRef={audioRef} />
 
             <CoachingScorecardCard recordingId={rec.id} />
 
@@ -105,6 +118,7 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
               recordingId={rec.id}
               moments={moments ?? []}
               intents={derivedIntents}
+              onSeek={onSeek}
             />
             <ConversationMetricsCard recordingId={rec.id} />
             <CallBenchmarksCard recordingId={rec.id} />
@@ -116,8 +130,8 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
             />
             <QuestionQualityCard recordingId={rec.id} />
             <ObjectionHandlingCard recordingId={rec.id} />
-            <CriticalMomentsList recordingId={rec.id} />
-            <CompetitorMentionsCard recordingId={rec.id} />
+            <CriticalMomentsList recordingId={rec.id} onSeek={onSeek} />
+            <CompetitorMentionsCard recordingId={rec.id} onSeek={onSeek} />
             <CallFeedbackForm recordingId={rec.id} clientId={rec.sale_id} />
             <CoachingActionsList recordingId={rec.id} />
           </div>

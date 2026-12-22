@@ -90,8 +90,9 @@ export function useOrderTracking() {
 }
 
 /**
- * Mantém o contrato usado por consumidores legados, consultando o pedido real
- * sem depender do limite da listagem.
+ * Mesma projeção `TrackingOrder` da listagem, mas consultada por id e sem o
+ * `limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do
+ * cliente, que `useOrder` não traz por ler só a tabela `orders`.
  */
 export function useOrderTrackingDetail(orderId: string | undefined) {
   return useQuery({

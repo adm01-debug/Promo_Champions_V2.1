@@ -52,6 +52,24 @@ export interface AvaliacaoComercial {
   created_at: string;
 }
 
+/**
+ * Linha da trilha append-only de uma exceção comercial. É escrita pelo trigger
+ * `trg_comercial_excecao_historico` (`registrar_historico_excecao()`) a cada UPDATE ou
+ * DELETE em `comercial_excecao`, e `trg_comercial_excecao_historico_append_only` recusa
+ * editar ou apagar a linha depois. `autor` é resolvido a partir de `por`
+ * (`salespeople.auth_user_id`) porque o cliente não enxerga `auth.users`.
+ */
+export interface HistoricoExcecao {
+  id: string;
+  excecao_id: string;
+  acao: 'decidida' | 'alterada' | 'excluida';
+  antes: Record<string, unknown> | null;
+  depois: Record<string, unknown> | null;
+  por: string | null;
+  em: string;
+  autor: string | null;
+}
+
 export const OPERADORES = [
   { valor: 'igual', rotulo: 'igual a' },
   { valor: 'diferente', rotulo: 'diferente de' },
@@ -317,6 +335,52 @@ export function useDecidirExcecao() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['comercial-excecoes'] });
       qc.invalidateQueries({ queryKey: ['prazo-pontualidade'] });
+    },
+  });
+}
+
+/**
+ * Trilha de uma exceção comercial, do mais recente para o mais antigo.
+ *
+ * A policy `comercial_excecao_historico_select` já libera a leitura para quem gere a
+ * política comercial e para o próprio solicitante da exceção; até esta entrega nenhuma
+ * tela consumia a tabela, então decisão e alteração ficavam registradas e invisíveis.
+ */
+export function useHistoricoDaExcecao(excecaoId: string | null) {
+  return useQuery({
+    queryKey: ['comercial-excecao-historico', excecaoId],
+    enabled: Boolean(excecaoId),
+    queryFn: async (): Promise<HistoricoExcecao[]> => {
+      const { data, error } = await supabase
+        .from('comercial_excecao_historico')
+        .select('id, excecao_id, acao, antes, depois, por, em')
+        .eq('excecao_id', excecaoId as string)
+        .order('em', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+
+      const linhas = parseRows<Omit<HistoricoExcecao, 'autor'>>(data ?? []);
+      const autores = [
+        ...new Set(linhas.map(l => l.por).filter((v): v is string => Boolean(v))),
+      ];
+      const nomePorAuthId = new Map<string, string>();
+      if (autores.length > 0) {
+        const { data: pessoas, error: erroPessoas } = await supabase
+          .from('salespeople')
+          .select('auth_user_id, name')
+          .in('auth_user_id', autores);
+        // Nome é enfeite: sem ele a trilha ainda vale, então o erro não derruba a query.
+        if (!erroPessoas) {
+          for (const pessoa of pessoas ?? []) {
+            if (pessoa.auth_user_id) nomePorAuthId.set(pessoa.auth_user_id, pessoa.name);
+          }
+        }
+      }
+
+      return linhas.map(l => ({
+        ...l,
+        autor: l.por ? (nomePorAuthId.get(l.por) ?? null) : null,
+      }));
     },
   });
 }

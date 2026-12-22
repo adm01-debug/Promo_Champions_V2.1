@@ -65,7 +65,8 @@ candidatos foram lidos um a um; o que passa daqui é ponto de partida, não vere
 
 | Arquivo | Etapa | Estado |
 |---|---|---|
-| `src/hooks/sales/useSalespersonActivityReport.ts:70` e `:177` | 162 | corrigido na PR #1343 — RPC `get_salesperson_activity_report` + `fetchAllRows` no gráfico de tendência |
+| `src/hooks/sales/useSalespersonActivityReport.ts:70` | 162 | corrigido — RPC `fn_activity_counts_by_salesperson` (PR #1481, mergeada) |
+| `src/hooks/sales/useSalespersonActivityReport.ts:219` (`useActivityTrend`) | 162 | corrigido — RPC `bi_atividades_por_dia`. **A entrada anterior creditava a PR #1343, que foi fechada SEM merge**: o `await query` sem paginação continuou na `main` por mais cinco dias, e a função de banco criada para esse fim (`bi_atividades_por_dia`, migration `20261220000600`) nunca tinha sido ligada ao front. Crédito de PR não é prova de correção — só o código é. |
 
 ## As 65 que exigem correção
 

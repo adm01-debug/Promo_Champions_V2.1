@@ -8,11 +8,15 @@ import {
   collectErrors,
   validationErrorResponse,
 } from '../_shared/validation.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { toBusinessDate, toBusinessMonthStart } from "../_shared/business-date.ts";
+import {
+  isOpenSaleStatus,
+  isWonSaleStatus,
+} from '../_shared/sale-statuses.ts';
 
 Deno.serve(withRequestId('sales-assistant-chat', async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
@@ -130,10 +134,11 @@ Deno.serve(withRequestId('sales-assistant-chat', async (req, _ctx) => {
 
       const totalSales =
         sales
-          ?.filter(s => s.status === 'completed')
+          ?.filter(s => isWonSaleStatus(s.status))
           .reduce((sum, s) => sum + Number(s.amount), 0) || 0;
       const pendingDeals =
-        sales?.filter(s => s.status !== 'completed' && s.status !== 'cancelled') || [];
+        // 'won'/'closed'/'lost' entravam como pipeline aberto no contexto.
+        sales?.filter(s => isOpenSaleStatus(s.status)) || [];
       const goalAmount = goals?.goal_amount || 0;
       const progressPercent = goalAmount
         ? Math.round((totalSales / goalAmount) * 100)
@@ -424,13 +429,13 @@ DIRETRIZES:
       },
     ];
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
     if (!LOVABLE_API_KEY) {
-      throw new Error('OPENROUTER_API_KEY is not configured');
+      throw new Error('DEEPSEEK_API_KEY is not configured');
     }
 
     const response = await callAi({ functionName: 'sales-assistant-chat', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages,
         stream: true,
       }),

@@ -2,7 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 interface CommentaryRequest {
   seasonName?: string;
@@ -83,7 +83,7 @@ Deno.serve(withRequestId("race-commentary", async (req, _ctx) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
     if (!LOVABLE_API_KEY) {
       // Return 200 + skipped flag so the UI doesn't blank-screen when AI isn't configured
       return new Response(
@@ -130,7 +130,7 @@ Deno.serve(withRequestId("race-commentary", async (req, _ctx) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash-lite",
+          ...AI_CHAT_DEFAULTS,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: userPrompt },

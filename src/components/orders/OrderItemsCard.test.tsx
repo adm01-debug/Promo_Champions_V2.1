@@ -26,7 +26,7 @@ describe('OrderItemsCard', () => {
             quantidade_personalizada: 150,
           }),
         ]}
-      />,
+      />
     );
 
     expect(screen.getByText(/Cor: AZUL CLARO/)).toBeTruthy();
