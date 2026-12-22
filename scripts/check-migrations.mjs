@@ -33,6 +33,21 @@
 //      roda neste gate, e bloquear todo PR de migration até lá travaria toda
 //      a fila de PRs abertas que já adicionam migration sem tocar schema.sql.
 //
+//   9. Migration nova não pode usar versão que uma PR ABERTA já ocupa.
+//      A regra 2 não cobre isso: ela compara só os arquivos presentes na
+//      árvore (base + este PR), então duas PRs abertas podem escolher a mesma
+//      versão sem que nenhuma veja a outra — aconteceu três vezes em
+//      2026-12-18 (#1591×#1665, #1592×#1668, #1653×#1658). O estrago não é
+//      cosmético: `apply-migration.yml` confere o ledger
+//      `supabase_migrations.schema_migrations` e não reaplica versão já
+//      registrada, então a segunda a ser mergeada é PULADA SEM ERRO — CI
+//      verde, PR mergeada, DDL nunca aplicada em produção.
+//      Precisa de GITHUB_TOKEN + GITHUB_REPOSITORY (uma consulta GraphQL
+//      paginada, não uma chamada por PR, para não estourar o limite de taxa).
+//      Sem token, ou se a consulta falhar, vira ::warning:: e o gate segue:
+//      um gate que depende de rede não pode reprovar PR por instabilidade de
+//      rede.
+//
 // Renomeações (status R no diff) só validam o novo nome — não introduzem
 // SQL novo, então as regras 4-8 não se aplicam.
 //
@@ -53,6 +68,79 @@ const FORBIDDEN_LITERALS = [
   { pattern: /eyJhbGci[A-Za-z0-9_-]*/g, label: "token JWT (prefixo 'eyJhbGci')" },
 ];
 const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
+
+// Regra 9 (parte pura, testável sem rede): dadas as versões que ESTE PR
+// adiciona e a lista de migrations de cada PR aberta, devolve uma mensagem por
+// colisão encontrada.
+//
+// `migrationsPorPr` é [{ numero, paths: [...] }] com os caminhos completos de
+// supabase/migrations/ de cada PR aberta. O próprio PR deve ser excluído pelo
+// chamador (ou vem como `numero` igual a `prAtual`, e aqui é ignorado).
+export function colisoesDeVersaoNaFila(versoesDestePr, migrationsPorPr, prAtual) {
+  const problemas = [];
+  for (const { numero, paths } of migrationsPorPr) {
+    if (prAtual !== undefined && prAtual !== null && Number(numero) === Number(prAtual)) continue;
+    for (const path of paths) {
+      if (!path.startsWith(`${MIGRATIONS_DIR}/`)) continue;
+      const nome = path.slice(MIGRATIONS_DIR.length + 1);
+      if (!NAME_PATTERN.test(nome)) continue;
+      const versao = nome.slice(0, nome.indexOf('_'));
+      const minha = versoesDestePr.get(versao);
+      if (minha === undefined) continue;
+      problemas.push(
+        `${MIGRATIONS_DIR}/${minha}: versão '${versao}' já está ocupada pela PR aberta #${numero} ` +
+          `(${nome}) — o ledger supabase_migrations.schema_migrations registra cada versão uma ` +
+          'vez só, então a segunda a ser mergeada seria PULADA EM SILÊNCIO em produção. ' +
+          'Renomeie para uma versão livre.',
+      );
+    }
+  }
+  return problemas;
+}
+
+// Regra 9 (parte de rede): lista as migrations de cada PR aberta.
+//
+// Uma consulta GraphQL paginada em vez de uma chamada REST por PR: com ~60 PRs
+// abertas seriam ~60 requisições por rodada de CI, e várias rodadas em paralelo
+// estourariam o limite de taxa. GraphQL resolve em 1 a 2 requisições.
+export async function migrationsDasPrsAbertas(repoSlug, token, fetchImpl = fetch) {
+  const [owner, name] = repoSlug.split('/');
+  const query = `query($owner:String!,$name:String!,$cursor:String){
+  repository(owner:$owner,name:$name){
+    pullRequests(states:OPEN,first:50,after:$cursor){
+      pageInfo{hasNextPage endCursor}
+      nodes{ number files(first:100){nodes{path}} }
+    }
+  }
+}`;
+  const resultado = [];
+  let cursor = null;
+  for (let pagina = 0; pagina < 10; pagina += 1) {
+    const resposta = await fetchImpl('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'User-Agent': 'check-migrations-gate',
+      },
+      body: JSON.stringify({ query, variables: { owner, name, cursor } }),
+    });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const corpo = await resposta.json();
+    if (corpo.errors) throw new Error(corpo.errors.map((e) => e.message).join('; '));
+    const pr = corpo?.data?.repository?.pullRequests;
+    if (!pr) throw new Error('resposta sem repository.pullRequests');
+    for (const no of pr.nodes ?? []) {
+      resultado.push({
+        numero: no.number,
+        paths: (no.files?.nodes ?? []).map((f) => f.path),
+      });
+    }
+    if (!pr.pageInfo?.hasNextPage) return resultado;
+    cursor = pr.pageInfo.endCursor;
+  }
+  return resultado;
+}
 
 // BOM UTF-8 (EF BB BF) na frente do arquivo: valido em texto, invalido para
 // quem faz replay de SQL - o primeiro statement chega com os bytes grudados.
@@ -211,6 +299,9 @@ if (baseRef) {
     const SCHEMA_SQL_PATTERN = /(^|\t)supabase\/schema\.sql(\t|$)/m;
     const schemaSqlTouched = SCHEMA_SQL_PATTERN.test(diff);
     let addedMigration = null;
+    // Regra 9: versão -> nome do arquivo, para todas as migrations que este PR
+    // adiciona (não só a primeira, ao contrário de addedMigration).
+    const versoesAdicionadas = new Map();
 
     for (const line of diff.split('\n')) {
       const [status, ...paths] = line.split('\t');
@@ -244,6 +335,7 @@ if (baseRef) {
       }
 
       const version = versionOf(name);
+      versoesAdicionadas.set(version, name);
       if (BigInt(version) <= maxBaseVersion) {
         fail(
           `${target}: versão '${version}' não é estritamente maior que a maior versão da base ('${maxBaseVersion}')`,
@@ -271,6 +363,51 @@ if (baseRef) {
         pattern.lastIndex = 0;
         if (pattern.test(content)) {
           fail(`${target}: contém literal proibido (${label})`);
+        }
+      }
+    }
+
+    // --- Regra 9: colisão de versão com a fila de PRs abertas ----------------
+    //
+    // Por que não basta a regra 2: ela compara só os arquivos presentes na
+    // árvore (base + este PR). Duas PRs abertas podem escolher a MESMA versão
+    // sem que nenhuma das duas veja a outra, e as duas passam. Aconteceu três
+    // vezes em 2026-12-18 (#1591×#1665, #1592×#1668, #1653×#1658).
+    //
+    // Por que é grave: `apply-migration.yml` confere o ledger
+    // `supabase_migrations.schema_migrations` e não reaplica versão já
+    // registrada. A segunda a ser mergeada é pulada SEM ERRO — CI verde, PR
+    // mergeada, e a DDL nunca chega em produção.
+    //
+    // Esta regra precisa da API do GitHub. Sem token (rodada local) ou se a
+    // consulta falhar, vira AVISO: um gate que depende de rede não pode
+    // reprovar PR por instabilidade de rede.
+    if (versoesAdicionadas.size > 0) {
+      const repoSlug = process.env.GITHUB_REPOSITORY;
+      const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+      if (!repoSlug || !token) {
+        warnings.push(
+          'regra 9 (colisão de versão com PRs abertas) não verificada: sem GITHUB_REPOSITORY/' +
+            'GITHUB_TOKEN — esperado em rodada local, mas no CI significa que o job não recebeu ' +
+            'o token e a regra está desligada.',
+        );
+      } else {
+        // refs/pull/<n>/merge -> <n>; fora de PR fica indefinido e nada é excluído.
+        const prAtual = /refs\/pull\/(\d+)\//.exec(process.env.GITHUB_REF ?? '')?.[1];
+        try {
+          const migrationsPorPr = await migrationsDasPrsAbertas(repoSlug, token);
+          for (const problema of colisoesDeVersaoNaFila(
+            versoesAdicionadas,
+            migrationsPorPr,
+            prAtual,
+          )) {
+            fail(problema);
+          }
+        } catch (erro) {
+          warnings.push(
+            `regra 9 (colisão de versão com PRs abertas) não verificada: a consulta à API do ` +
+              `GitHub falhou (${erro.message}). Não reprova por isso.`,
+          );
         }
       }
     }
