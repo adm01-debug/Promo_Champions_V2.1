@@ -2599,6 +2599,7 @@ export type Database = {
           scheduled_date: string
           status: string
           task_type: string | null
+          tentativa: number
           updated_at: string
         }
         ComputedFields: never
@@ -2615,6 +2616,7 @@ export type Database = {
           scheduled_date: string
           status?: string
           task_type?: string | null
+          tentativa?: number
           updated_at?: string
         }
         Update: {
@@ -2630,6 +2632,7 @@ export type Database = {
           scheduled_date?: string
           status?: string
           task_type?: string | null
+          tentativa?: number
           updated_at?: string
         }
         Relationships: [
@@ -4583,6 +4586,7 @@ export type Database = {
           phone: string | null
           phone_verified: boolean | null
           ramo_atividade: string | null
+          singu_empresa_id: string | null
           total_value: number
           updated_at: string
           user_id: string | null
@@ -4610,6 +4614,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
           user_id?: string | null
@@ -4636,6 +4641,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
           user_id?: string | null
@@ -11572,6 +11578,7 @@ export type Database = {
           monthly_budget: number | null
           source_name: string
           target_cpl: number | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -11581,6 +11588,7 @@ export type Database = {
           monthly_budget?: number | null
           source_name: string
           target_cpl?: number | null
+          updated_at?: string
         }
         Update: {
           created_at?: string | null
@@ -11589,6 +11597,7 @@ export type Database = {
           monthly_budget?: number | null
           source_name?: string
           target_cpl?: number | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -12757,6 +12766,8 @@ export type Database = {
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
           status: string
           subtotal: number
           total: number
@@ -12784,6 +12795,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           status?: string
           subtotal?: number
           total?: number
@@ -12810,6 +12823,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           status?: string
           subtotal?: number
           total?: number
@@ -15697,6 +15712,8 @@ export type Database = {
           sale_id: string | null
           seller_name: string | null
           sent_at: string | null
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
           source: string | null
           status: string
           subscription_type: string | null
@@ -15748,6 +15765,8 @@ export type Database = {
           sale_id?: string | null
           seller_name?: string | null
           sent_at?: string | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           source?: string | null
           status?: string
           subscription_type?: string | null
@@ -15798,6 +15817,8 @@ export type Database = {
           sale_id?: string | null
           seller_name?: string | null
           sent_at?: string | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           source?: string | null
           status?: string
           subscription_type?: string | null
@@ -25913,6 +25934,49 @@ export type Database = {
         }
         Returns: undefined
       }
+      approval_request_criar: {
+        Args: {
+          p_deal_id?: string
+          p_deal_name?: string
+          p_discount_percentage?: number
+          p_justification?: string
+          p_original_value?: number
+          p_requested_value: number
+          p_workflow_id: string
+        }
+        Returns: {
+          abaixo_de_2x_custo: boolean | null
+          alcada_origem: string | null
+          alcada_percentual: number | null
+          created_at: string
+          current_level: number
+          custo_total: number | null
+          deal_id: string | null
+          deal_name: string | null
+          discount_percentage: number | null
+          expires_at: string | null
+          id: string
+          justification: string | null
+          margem_percentual: number | null
+          margem_valor: number | null
+          original_value: number | null
+          percentual_concedido: number | null
+          percentual_pedido: number | null
+          quote_id: string | null
+          requested_value: number
+          requester_id: string
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          workflow_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "approval_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_agent_run: { Args: { _run_id: string }; Returns: undefined }
       archive_old_activities: { Args: { p_days_old?: number }; Returns: number }
       arquivar_cadencia: {
@@ -26121,6 +26185,10 @@ export type Database = {
         Args: { _motivo: string; _prospect_cadence_id: string }
         Returns: undefined
       }
+      cadencia_reagendar_tentativa: {
+        Args: { p_outcome: string; p_task_id: string }
+        Returns: Json
+      }
       cadencias_ativas_para_gifts: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -26268,6 +26336,25 @@ export type Database = {
           p_vigencia_fim?: string
           p_vigencia_inicio?: string
         }
+        Returns: {
+          criado_em: string
+          criado_por: string | null
+          id: string
+          motivo: string | null
+          percentual: number
+          salesperson_id: string | null
+          vigencia_fim: string | null
+          vigencia_inicio: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "comercial_alcada_desconto"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      comercial_alcada_encerrar: {
+        Args: { p_id: string; p_motivo?: string; p_vigencia_fim?: string }
         Returns: {
           criado_em: string
           criado_por: string | null
@@ -27868,6 +27955,10 @@ export type Database = {
         Returns: number
       }
       refresh_cron_job_last_run: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      refresh_product_usage_summary: {
         Args: Record<PropertyKey, never>
         Returns: number
       }

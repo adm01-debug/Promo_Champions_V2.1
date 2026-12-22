@@ -198,6 +198,11 @@ export const WebhookContracts = {
       discount_amount: z.number().nonnegative().optional(),
       total: z.number().nonnegative({ message: "quote.total não pode ser negativo" }),
       client_id: z.string().optional().nullable(),
+      // Dono do cadastro de cliente é o Singu: o Gifts manda a empresa e o
+      // contato escolhidos lá. Sem declarar aqui, o zod descartava os dois e o
+      // pedido nascia sem como avisar o ecossistema (contrato pedido.criado).
+      singu_empresa_id: z.string().min(1).optional().nullable(),
+      singu_contato_id: z.string().min(1).optional().nullable(),
       client_name: z.string().min(1, { message: "quote.client_name é obrigatório" }),
       client_email: z.string().email({ message: "quote.client_email inválido" }).optional().nullable(),
       client_phone: z.string().optional().nullable(),

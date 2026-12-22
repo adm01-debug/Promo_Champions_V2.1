@@ -1,6 +1,7 @@
 import { useCallback, useRef, useEffect } from 'react';
 import { useSoundSettings } from '@/hooks/useSoundSettings';
 import { useRecordAchievement } from '@/hooks/gamification/useAchievements';
+import { sendLocalPushNotification, type PushCategory } from '@/hooks/usePushPreferences';
 
 import { formatBRL } from '@/lib/money';
 export function useCelebration() {
@@ -15,17 +16,22 @@ export function useCelebration() {
     }
   }, []);
 
-  const sendPushNotification = useCallback((title: string, body: string) => {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, {
+  // Celebração é push disparado pelo navegador: passa pelo mesmo gate de
+  // categoria + horário de silêncio que a edge function aplica no envio pelo
+  // servidor. `milestones` cobre meta/level-up/ativação; quem fala de sequência
+  // passa `streaks`.
+  const sendPushNotification = useCallback(
+    (title: string, body: string, category: PushCategory = 'milestones') => {
+      sendLocalPushNotification(category, title, {
         body,
         icon: '/favicon.ico',
         badge: '/favicon.ico',
         tag: 'goal-celebration',
         requireInteraction: false,
       });
-    }
-  }, []);
+    },
+    []
+  );
 
   const triggerConfetti = useCallback(async () => {
     const confetti = (await import('canvas-confetti')).default;
@@ -209,7 +215,8 @@ export function useCelebration() {
                     triggerConfetti();
                     sendPushNotification(
                       '🏆 Novo Recorde Pessoal!',
-                      `${salespersonName || 'Vendedor'} bateu seu recorde com ${result.newRecord} dias seguidos!`
+                      `${salespersonName || 'Vendedor'} bateu seu recorde com ${result.newRecord} dias seguidos!`,
+                      'streaks'
                     );
                   },
                   result?.levelUpInfo?.leveledUp ? 2000 : 800
@@ -220,7 +227,8 @@ export function useCelebration() {
                 setTimeout(() => {
                   sendPushNotification(
                     '⚡ Quase lá!',
-                    `${salespersonName || 'Vendedor'} está a 1 dia de bater seu recorde de ${result.nearRecord!.best} dias seguidos!`
+                    `${salespersonName || 'Vendedor'} está a 1 dia de bater seu recorde de ${result.nearRecord!.best} dias seguidos!`,
+                    'streaks'
                   );
                 }, 800);
               }
@@ -234,7 +242,8 @@ export function useCelebration() {
                     triggerConfetti();
                     sendPushNotification(
                       '🔥 Sequência Incrível!',
-                      `${salespersonName || 'Vendedor'} completou ${result.streakMilestone} dias seguidos batendo meta!`
+                      `${salespersonName || 'Vendedor'} completou ${result.streakMilestone} dias seguidos batendo meta!`,
+                      'streaks'
                     );
                   },
                   result?.levelUpInfo?.leveledUp ? 3000 : 1500

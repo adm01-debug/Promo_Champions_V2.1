@@ -275,18 +275,11 @@ describe('contratos do front com o banco', () => {
    * Antes estava vazio: `decide_approval_request` (20261219210000), `expire_pending_approval_requests`
    * e `fn_sales_outbox_payload` já estão no types.ts.
    */
-  // Etapa 165: as agregacoes por vendedor e o decide_commercial_approval ja
-  // entraram no types.ts gerado, entao nada esta pendente de migration.
-  const PENDENTES_DE_MIGRATION = new Set<string>([
-    // Criada por 20270125000000_approval_request_criar.sql, nesta mesma PR. O
-    // types.ts e GERADO de producao (types-sync.yml) e producao so recebe a
-    // migration depois do merge (auto-apply-migrations), entao a funcao ainda
-    // nao esta la. Editar o types.ts a mao criaria drift com o gerador. O
-    // teste acima remove esta entrada sozinho: assim que o RPC entrar no
-    // types.ts gerado, `PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no
-    // types.ts` fica vermelho e cobra a limpeza.
-    'approval_request_criar',
-  ]);
+  // O types.ts e GERADO de producao (types-sync.yml) e producao so recebe
+  // a migration depois do merge (auto-apply-migrations). Enquanto o RPC nao
+  // entrar no types.ts gerado a entrada fica aqui; o teste acima a remove
+  // sozinho quando ele entrar.
+  const PENDENTES_DE_MIGRATION = new Set<string>([]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
     const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));
