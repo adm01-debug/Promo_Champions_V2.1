@@ -150,7 +150,7 @@
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^4.27.4",
     "react-router-dom": "^7.18.7",
-    "react-window": "^2.5.5",
+    "react-window": "^2.5.6",
     "recharts": "3.11.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
