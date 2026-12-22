@@ -20,6 +20,7 @@ import {
   SUPABASE_URL,
 } from './helpers/auth';
 import {
+  aprovarComProvaNoStatus,
   aprovarQuoteComProva,
   cleanupQuote,
   type StatusAprovado,
@@ -106,12 +107,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
 
     await aprovarQuoteComProva(client, quote.id, opts.status ?? 'approved');
     if (opts.targetStatus === 'won') {
-      const { data: won, error: wErr } = await client
-        .from('quotes')
-        .update({ status: 'won' })
-        .eq('id', quote.id)
-        .select('id');
-      if (wErr || !won?.length) throw new Error(`seed won: ${wErr?.message ?? '0 linhas'}`);
+      await aprovarComProvaNoStatus(client, quote.id, 'won');
     }
     return quote.id;
   }

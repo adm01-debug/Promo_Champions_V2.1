@@ -44,6 +44,9 @@ function semComentarios(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 }
 
+/** Remove espaços e quebras de linha: o encadeamento do supabase-js é multi-linha. */
+const semEspacos = (s: string) => s.replace(/\s+/g, '');
+
 describe('suíte quote-to-sale respeita a guarda da RN-24', () => {
   it('encontra os specs da suíte', () => {
     expect(specs.length).toBeGreaterThan(15);
@@ -60,15 +63,19 @@ describe('suíte quote-to-sale respeita a guarda da RN-24', () => {
       // `.from('quotes')` e olha só o insert/update que vem logo depois.
       const escritas: string[] = [];
       for (const m of src.matchAll(/\.from\('quotes'\)\s*\.\s*(insert|update)\(/g)) {
-        const trecho = src.slice(m.index, m.index + 600);
-        for (const s of trecho.matchAll(/status:\s*'([a-z_]+)'/g)) {
-          const status = s[1];
+        // Só o objeto da escrita. Antes o trecho ia até 600 caracteres e pegava
+        // o UPDATE para 'won' que vem DEPOIS do helper de prova (falso positivo).
+        // A prova chega pelo helper (aprovarQuoteComProva / aprovarComProvaNoStatus):
+        // o objeto da escrita não a carrega, por isso olha-se a janela antes.
+        const antes = semEspacos(src.slice(Math.max(0, m.index - 300), m.index));
+        if (/aprovar(?:Quote)?ComProva\($/.test(antes)) continue;
+        const apos = semEspacos(src.slice(m.index, m.index + 600));
+        const obj = /^\.from\('quotes'\)\.(?:insert|update)\((\{.*?\})\)/.exec(apos);
+        const corpo = obj ? obj[1] : '';
+        if (/approval_evidence_id/.test(corpo)) continue;
+        for (const st of corpo.matchAll(/status:'([a-z_]+)'/g)) {
+          const status = st[1];
           if (status === undefined || !STATUS_GUARDADOS.includes(status)) continue;
-          // Exceção legítima: a escrita leva a prova junto no mesmo objeto. A
-          // corrida de quote-to-sale-race-approved-plus-ui precisa do UPDATE
-          // cru para disparar o trigger legado em paralelo com a UI.
-          if (/approval_evidence_id/.test(trecho.slice(0, (s.index ?? 0) + 200)))
-            continue;
           escritas.push(status);
         }
       }
