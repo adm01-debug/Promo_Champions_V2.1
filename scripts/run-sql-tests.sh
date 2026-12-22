@@ -174,6 +174,10 @@ remote_checks() {
   echo "[sql-tests] remote — dedup_updated_at_e_indices_assertions.sql (gatilho/indice duplicado nao volta)"
   remote_suite_psql dedup_updated_at_e_indices_assertions.sql || rc=1
 
+  # Aviso de venda fechada: o trigger de notify_sale_completion ficou ausente de
+  # 2026-05-12 a 20270214000000; a suite trava o retorno e as guardas da funcao.
+  remote_suite_psql aviso_venda_fechada_trigger_assertions.sql --single-transaction || rc=1
+
   # Etapa 239: reabrir e refechar uma venda nao pode abortar a comissao.
   # Respeita `-- pre-migration:` e pula com aviso ate a migration ser aplicada.
   echo "[sql-tests] remote — comissao_reabertura_venda_assertions.sql (refechamento nao trava a venda)"
