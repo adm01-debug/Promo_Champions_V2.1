@@ -89,8 +89,30 @@ export interface RelatorioDoLink {
 }
 
 /**
+ * Contexto de embutimento da página, que o servidor não tem como ver: o
+ * Origin/Referer que chega à RPC é o do próprio app, nunca o do site que embute
+ * o relatório em iframe. Só o código desta página enxerga o ancestral — e quem
+ * embute não alcança esse código (same-origin policy), por isso a medida vale.
+ * A decisão de liberar ou não fica no banco (get_embedded_report_by_token).
+ */
+export function contextoDeEmbed(): { origem: string | null; emIframe: boolean } {
+  if (typeof window === 'undefined') return { origem: null, emIframe: false };
+  const emIframe = window.self !== window.top;
+  if (!emIframe) return { origem: null, emIframe: false };
+  // ancestorOrigins não existe no Firefox; lá o referrer da página embutida é a
+  // URL de quem embute.
+  const ancestrais = window.location.ancestorOrigins;
+  const origem =
+    (ancestrais && ancestrais.length > 0 ? ancestrais[0] : null) ||
+    document.referrer ||
+    null;
+  return { origem, emIframe };
+}
+
+/**
  * Resolve o token via get_embedded_report_by_token (só authenticated/service_role
  * têm EXECUTE; anon não). A função conta a visualização, então não refaz sozinha.
+ * Manda o contexto de embutimento para o banco aplicar allowed_domains.
  */
 export function useRelatorioPorToken(token: string | undefined) {
   return useQuery({
@@ -101,8 +123,11 @@ export function useRelatorioPorToken(token: string | undefined) {
     retry: false,
     refetchOnWindowFocus: false,
     queryFn: async (): Promise<RelatorioDoLink> => {
+      const ctx = contextoDeEmbed();
       const { data, error } = await supabase.rpc('get_embedded_report_by_token', {
         _token: token!,
+        _origem: ctx.origem ?? undefined,
+        _em_iframe: ctx.emIframe,
       });
       if (error) throw error;
       const linha = (data ?? [])[0] as RelatorioDoLink | undefined;

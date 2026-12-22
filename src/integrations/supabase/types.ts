@@ -2517,6 +2517,9 @@ export type Database = {
         Row: {
           action_type: string
           ancora: string
+          arquivado_em: string | null
+          arquivado_motivo: string | null
+          arquivado_por: string | null
           cadence_id: string
           created_at: string
           day_number: number
@@ -2538,6 +2541,9 @@ export type Database = {
         Insert: {
           action_type: string
           ancora?: string
+          arquivado_em?: string | null
+          arquivado_motivo?: string | null
+          arquivado_por?: string | null
           cadence_id: string
           created_at?: string
           day_number?: number
@@ -2558,6 +2564,9 @@ export type Database = {
         Update: {
           action_type?: string
           ancora?: string
+          arquivado_em?: string | null
+          arquivado_motivo?: string | null
+          arquivado_por?: string | null
           cadence_id?: string
           created_at?: string
           day_number?: number
@@ -25983,6 +25992,10 @@ export type Database = {
         Args: { _cadence_id: string; _motivo?: string }
         Returns: Json
       }
+      arquivar_passo_cadencia: {
+        Args: { _motivo?: string; _step_id: string }
+        Returns: Json
+      }
       assign_cadence_variant: { Args: { _ab_test_id: string }; Returns: string }
       assign_task_to_squad: {
         Args: {
@@ -27433,7 +27446,7 @@ export type Database = {
         }[]
       }
       get_embedded_report_by_token: {
-        Args: { _token: string }
+        Args: { _em_iframe?: boolean; _origem?: string; _token: string }
         Returns: {
           is_valid: boolean
           reason: string
@@ -27812,6 +27825,10 @@ export type Database = {
       normalize_bulk_failure_reason: {
         Args: { _error: string }
         Returns: string
+      }
+      origem_de_embed_permitida: {
+        Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
+        Returns: boolean
       }
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
@@ -28250,6 +28267,7 @@ export type Database = {
       }
       update_own_sale: {
         Args: {
+          p_amount?: number
           p_category?: string
           p_client_name?: string
           p_product_name?: string

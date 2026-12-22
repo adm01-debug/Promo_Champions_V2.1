@@ -12,8 +12,9 @@ import { substituiSeTiverConteudo } from "./substituir.ts";
 import { aggregateDeDimensoes, rotuloUtil } from "./dimensoes.ts";
 import type { AnaliseComOrigem } from "./dimensoes.ts";
 import type { Analysis } from "./analise.ts";
+import { AI_CHAT_DEFAULTS, LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
 
-const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
 
 
 function aggregate(rows: Analysis[]) {
@@ -164,7 +165,7 @@ async function generateInsights(
       .sort((a, b) => (b.frequency as number) - (a.frequency as number))
       .slice(0, 20);
     const resp = await fetchWithTimeout(
-      "https://openrouter.ai/api/v1/chat/completions",
+      LOVABLE_AI_CHAT_COMPLETIONS_URL,
       {
         method: "POST",
         headers: {
@@ -172,7 +173,7 @@ async function generateInsights(
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
+          ...AI_CHAT_DEFAULTS,
           messages: [
             {
               role: "system",

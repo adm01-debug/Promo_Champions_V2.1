@@ -5,6 +5,7 @@ import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { validateString, validationErrorResponse } from "../_shared/validation.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
+import { AI_CHAT_DEFAULTS, LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
 
 
 const MAX_CUSTOM_INSTRUCTIONS = 500;
@@ -124,10 +125,10 @@ Deno.serve(withRequestId('ai-email-composer', async (req, _ctx) => {
       );
     }
 
-    const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+    const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
     if (!apiKey) {
       return new Response(
-        JSON.stringify({ error: "OPENROUTER_API_KEY not configured" }),
+        JSON.stringify({ error: "DEEPSEEK_API_KEY not configured" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -189,14 +190,14 @@ ${body.custom_instructions ? `Instruções extras do vendedor: ${body.custom_ins
 
 Gere o e-mail agora chamando a tool emit_email.`;
 
-    const aiResp = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
+    const aiResp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },

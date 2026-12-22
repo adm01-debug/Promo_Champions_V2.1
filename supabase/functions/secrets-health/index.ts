@@ -18,7 +18,8 @@ import {
  * provedor caiu ou porque a chave sumiu do cofre?".
  */
 const SECRETS = [
-  { name: 'OPENROUTER_API_KEY', usadoPor: 'analise de call, QBR, forecast, coaching' },
+  { name: 'DEEPSEEK_API_KEY', usadoPor: 'analise de call, QBR, forecast, coaching' },
+  { name: 'OPENROUTER_API_KEY', usadoPor: 'busca semantica e transcricao de gravacao' },
   { name: 'ELEVENLABS_API_KEY', usadoPor: 'transcricao e diarizacao de gravacao' },
   { name: 'TWILIO_ACCOUNT_SID', usadoPor: 'MFA por SMS e gravacao via Twilio' },
   { name: 'TWILIO_AUTH_TOKEN', usadoPor: 'MFA por SMS e gravacao via Twilio' },

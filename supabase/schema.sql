@@ -731,7 +731,10 @@ CREATE TABLE IF NOT EXISTS public.cadence_steps (
     "encerra_cadencia" boolean default false not null,
     "ancora" text default 'depois_do_envio'::text not null,
     "dias_uteis" integer,
-    "horas_uteis" numeric
+    "horas_uteis" numeric,
+    "arquivado_em" timestamp with time zone,
+    "arquivado_por" uuid,
+    "arquivado_motivo" text
 );
 CREATE TABLE IF NOT EXISTS public.cadence_tasks (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -7570,6 +7573,7 @@ CREATE INDEX idx_cadence_outcome_rules_email_template_id ON public.cadence_outco
 CREATE INDEX idx_cadence_outcome_rules_outcome ON public.cadence_outcome_rules USING btree (outcome);
 CREATE INDEX idx_cadence_outcome_rules_push_template_id ON public.cadence_outcome_rules USING btree (push_template_id);
 CREATE INDEX idx_cadence_steps_cadence ON public.cadence_steps USING btree (cadence_id, step_order);
+CREATE INDEX idx_cadence_steps_cadence_vigentes ON public.cadence_steps USING btree (cadence_id, step_order) WHERE (arquivado_em IS NULL);
 CREATE INDEX idx_cadence_tasks_cadence_step_id ON public.cadence_tasks USING btree (cadence_step_id);
 CREATE INDEX idx_cadence_tasks_completed_at ON public.cadence_tasks USING btree (completed_at);
 CREATE INDEX idx_cadence_tasks_pendentes_sem_agenda ON public.cadence_tasks USING btree (prospect_cadence_id) WHERE ((status = 'pending'::text) AND (scheduled_at IS NULL));
@@ -9593,6 +9597,30 @@ BEGIN
   IF NEW.deleted_at IS NULL THEN
     NEW.deleted_by := NULL;
   END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.guard_follow_up_audit_log_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.sale_id IS DISTINCT FROM OLD.sale_id
+     OR NEW.user_id IS DISTINCT FROM OLD.user_id
+     OR NEW.action_type IS DISTINCT FROM OLD.action_type
+     OR NEW.details IS DISTINCT FROM OLD.details
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'Log de auditoria de follow-up: só status e retry_count podem ser alterados'
+      USING ERRCODE = '42501';
+  END IF;
+
   RETURN NEW;
 END;
 $function$;
@@ -12379,6 +12407,46 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.cadence_steps%ROWTYPE;
+BEGIN
+  IF auth.uid() IS NOT NULL AND NOT public.pode_gerir_cadencias(auth.uid()) THEN
+    RAISE EXCEPTION 'sem_permissao_para_arquivar_passo_cadencia';
+  END IF;
+
+  SELECT * INTO v_linha FROM public.cadence_steps WHERE id = _step_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'passo_de_cadencia_inexistente';
+  END IF;
+  IF v_linha.arquivado_em IS NOT NULL THEN
+    RETURN jsonb_build_object(
+      'step_id', v_linha.id,
+      'cadence_id', v_linha.cadence_id,
+      'arquivado_em', v_linha.arquivado_em,
+      'ja_arquivado', true
+    );
+  END IF;
+
+  UPDATE public.cadence_steps
+     SET arquivado_em = now(),
+         arquivado_por = auth.uid(),
+         arquivado_motivo = NULLIF(btrim(COALESCE(_motivo, '')), '')
+   WHERE id = _step_id;
+
+  RETURN jsonb_build_object(
+    'step_id', _step_id,
+    'cadence_id', v_linha.cadence_id,
+    'arquivado_em', now(),
+    'ja_arquivado', false
+  );
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.assign_cadence_variant(_ab_test_id uuid)
  RETURNS text
  LANGUAGE plpgsql
@@ -14665,6 +14733,38 @@ BEGIN
   SELECT count(*) INTO v_linhas FROM ins;
 
   RETURN v_linhas;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.carimbar_decisor_excecao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.decisao IS NOT NULL THEN
+      IF NEW.decidido_por IS NULL THEN
+        NEW.decidido_por := auth.uid();
+      END IF;
+      IF NEW.decidido_em IS NULL THEN
+        NEW.decidido_em := now();
+      END IF;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  -- UPDATE: so carimba quando a decisao em si mudou.
+  IF NEW.decisao IS DISTINCT FROM OLD.decisao AND NEW.decisao IS NOT NULL THEN
+    IF NEW.decidido_por IS NOT DISTINCT FROM OLD.decidido_por THEN
+      NEW.decidido_por := COALESCE(auth.uid(), NEW.decidido_por);
+    END IF;
+    IF NEW.decidido_em IS NOT DISTINCT FROM OLD.decidido_em THEN
+      NEW.decidido_em := now();
+    END IF;
+  END IF;
+
+  RETURN NEW;
 END;
 $function$;
 
@@ -17665,6 +17765,7 @@ BEGIN
          prioridades, encerra_cadencia, ancora, dias_uteis, horas_uteis
     FROM public.cadence_steps
    WHERE cadence_id = _cadence_id
+     AND arquivado_em IS NULL
    ORDER BY step_order;
 
   RETURN v_nova;
@@ -17948,6 +18049,7 @@ BEGIN
          NULL
   FROM public.cadence_steps cs
   WHERE cs.cadence_id = _cadence_id
+    AND cs.arquivado_em IS NULL
     AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))
   ORDER BY cs.step_order;
 
@@ -20401,6 +20503,7 @@ BEGIN
         SELECT id, day_number, title, description, template_content, task_type
         FROM public.cadence_steps
         WHERE cadence_id = NEW.cadence_id
+          AND arquivado_em IS NULL
     LOOP
         INSERT INTO public.cadence_tasks (
             prospect_cadence_id,
@@ -21082,7 +21185,7 @@ AS $function$
   FROM public.dialer_queue_items WHERE queue_id = _queue_id;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.get_embedded_report_by_token(_token uuid)
+CREATE OR REPLACE FUNCTION public.get_embedded_report_by_token(_token uuid, _origem text DEFAULT NULL::text, _em_iframe boolean DEFAULT false)
  RETURNS TABLE(report_id uuid, report_name text, report_entity text, report_config jsonb, is_valid boolean, reason text)
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -21099,6 +21202,12 @@ BEGIN
   END IF;
   IF _t.expires_at IS NOT NULL AND _t.expires_at < now() THEN
     RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Token expirado';
+    RETURN;
+  END IF;
+  -- Antes de qualquer dado do relatório e antes de contar a visualização: token
+  -- aberto em origem não autorizada não devolve nem o nome do relatório.
+  IF NOT public.origem_de_embed_permitida(_t.allowed_domains, _origem, _em_iframe) THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, NULL::JSONB, false, 'Domínio de origem não autorizado';
     RETURN;
   END IF;
   SELECT * INTO _r FROM public.custom_reports WHERE id = _t.report_id;
@@ -21380,7 +21489,9 @@ BEGIN
       current_setting('request.jwt.claims', true)::jsonb ->> 'email',
       ''
     )));
-    IF v_jwt_email = '' OR v_jwt_email <> v_email THEN
+    -- Sem claim "email" (JWT da chave publicavel) a chamada segue: e o
+    -- visitante da tela de login. Com claim, so pode consultar o proprio.
+    IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN
       RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
     END IF;
   END IF;
@@ -22351,6 +22462,7 @@ AS $function$
     WHEN 'sales-dispatch' THEN 60000
     WHEN 'winloss-webhook-drain' THEN 60000
     WHEN 'webhook-outbox-drain' THEN 60000
+    WHEN 'run-integration-autotests' THEN 60000
     ELSE 5000
   END;
 $function$;
@@ -23664,6 +23776,32 @@ BEGIN
 
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  WITH ctx AS (
+    SELECT substring(lower(COALESCE(_origem, '')) FROM '^[a-z][a-z0-9+.-]*://([^/?#:]+)') AS host
+  )
+  SELECT CASE
+    WHEN _permitidos IS NULL OR array_length(_permitidos, 1) IS NULL THEN true
+    WHEN NOT COALESCE(_em_iframe, false) THEN true
+    ELSE EXISTS (
+      SELECT 1
+        FROM ctx, unnest(_permitidos) AS d(dominio)
+       WHERE ctx.host IS NOT NULL
+         AND ctx.host <> ''
+         AND NULLIF(lower(d.dominio), '') IS NOT NULL
+         AND (
+           ctx.host = lower(d.dominio)
+           OR right(ctx.host, length(d.dominio) + 1) = '.' || lower(d.dominio)
+         )
+    )
+  END
 $function$;
 
 CREATE OR REPLACE FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text)
@@ -29049,7 +29187,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name text DEFAULT NULL::text, p_product_name text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_source text DEFAULT NULL::text)
+CREATE OR REPLACE FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name text DEFAULT NULL::text, p_product_name text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_source text DEFAULT NULL::text, p_amount numeric DEFAULT NULL::numeric)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -29057,10 +29195,47 @@ CREATE OR REPLACE FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name 
 AS $function$
 DECLARE
   v_salesperson_id uuid;
+  v_amount_atual numeric;
+  v_alcada record;
+  v_queda_pct numeric;
 BEGIN
   v_salesperson_id := get_current_salesperson_id();
   IF v_salesperson_id IS NULL THEN
     RAISE EXCEPTION 'Not authenticated as a salesperson';
+  END IF;
+
+  IF p_amount IS NOT NULL THEN
+    IF p_amount <= 0 THEN
+      RAISE EXCEPTION 'valor_invalido: o valor do negocio tem de ser maior que zero'
+        USING ERRCODE = '22023';
+    END IF;
+
+    SELECT amount INTO v_amount_atual
+    FROM public.sales
+    WHERE id = p_sale_id
+      AND salesperson_id = v_salesperson_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Sale not found or not owned by you';
+    END IF;
+
+    -- Admin/gestor corrige valor sem teto; vendedor so baixa dentro da alcada.
+    -- Valor atual <= 0 nao tem percentual que faca sentido: nada a proteger.
+    IF NOT is_admin_or_manager()
+       AND v_amount_atual > 0
+       AND p_amount < v_amount_atual
+    THEN
+      SELECT * INTO v_alcada FROM public.comercial_alcada_vigente(v_salesperson_id);
+      v_queda_pct := (v_amount_atual - p_amount) / v_amount_atual * 100;
+
+      IF v_queda_pct > v_alcada.percentual THEN
+        RAISE EXCEPTION
+          'valor_abaixo_da_alcada: queda de % por cento supera a alcada de % por cento (%)',
+          round(v_queda_pct, 2), v_alcada.percentual, v_alcada.origem
+          USING ERRCODE = '42501',
+                HINT = 'Peca a correcao ao gestor ou ao Coordenador Comercial.';
+      END IF;
+    END IF;
   END IF;
 
   -- Only allow updating own sales
@@ -29069,6 +29244,7 @@ BEGIN
     product_name = COALESCE(p_product_name, product_name),
     category = COALESCE(p_category, category),
     source = COALESCE(p_source, source),
+    amount = COALESCE(p_amount, amount),
     updated_at = now()
   WHERE id = p_sale_id
     AND salesperson_id = v_salesperson_id;
@@ -29740,6 +29916,7 @@ CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDA
 CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao();
 CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
 CREATE TRIGGER guard_activity_soft_delete BEFORE UPDATE OF deleted_at, deleted_by ON public.activities FOR EACH ROW EXECUTE FUNCTION private.guard_activity_soft_delete();
+CREATE TRIGGER guard_follow_up_audit_log_update BEFORE UPDATE ON public.follow_up_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_follow_up_audit_log_update();
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
 CREATE TRIGGER on_asset_influence_boost AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION notify_asset_influence_boost();
@@ -29858,6 +30035,7 @@ CREATE TRIGGER trg_client_churn_alerts_state_updated_at BEFORE UPDATE ON public.
 CREATE TRIGGER trg_clients_icp_sync AFTER INSERT OR UPDATE OF ramo_atividade, deleted_at ON public.clients FOR EACH ROW EXECUTE FUNCTION fn_icp_sync_client();
 CREATE TRIGGER trg_coaching_actions_updated_at BEFORE UPDATE ON public.coaching_actions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_comercial_avaliacao_append_only BEFORE DELETE OR UPDATE ON public.comercial_politica_avaliacao FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_avaliacao_comercial();
+CREATE TRIGGER trg_comercial_excecao_carimba_decisor BEFORE INSERT OR UPDATE ON public.comercial_excecao FOR EACH ROW EXECUTE FUNCTION carimbar_decisor_excecao();
 CREATE TRIGGER trg_comercial_excecao_historico AFTER DELETE OR UPDATE ON public.comercial_excecao FOR EACH ROW EXECUTE FUNCTION registrar_historico_excecao();
 CREATE TRIGGER trg_comercial_excecao_historico_append_only BEFORE DELETE OR UPDATE ON public.comercial_excecao_historico FOR EACH ROW EXECUTE FUNCTION recusar_edicao_historico_excecao();
 CREATE TRIGGER trg_comercial_pico_sem_exclusao BEFORE DELETE ON public.comercial_periodo_pico FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
@@ -30506,7 +30684,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1080)
+-- 11. POLICIES (1082)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -31795,7 +31973,9 @@ CREATE POLICY "authenticated read status transitions" ON public.status_transitio
 CREATE POLICY "Admin/manager can view stock movements" ON public.stock_movements AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can insert stock movements" ON public.stock_movements AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can view supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
+CREATE POLICY "Admins and managers can delete supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR DELETE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can insert supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));
+CREATE POLICY "Admins and managers can update supplier_order_items" ON public.supplier_order_items AS PERMISSIVE FOR UPDATE TO public USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admin/manager can view supplier_orders" ON public.supplier_orders AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can delete supplier_orders" ON public.supplier_orders AS PERMISSIVE FOR DELETE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins and managers can insert supplier_orders" ON public.supplier_orders AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));
@@ -31989,6 +32169,8 @@ CREATE POLICY "Users can update their own avatar" ON storage.objects AS PERMISSI
 CREATE POLICY "owner can read own report snapshots" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text))));
 CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid()))));
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'winloss-reports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid()))));
+CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
 -- 12. GRANTS (1862)
@@ -32372,7 +32554,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_comments TO 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_comments TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_reactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_reactions TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
+GRANT SELECT, INSERT, DELETE, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
+GRANT UPDATE (status, retry_count) ON TABLE public.follow_up_audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_logs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_view TO service_role;
@@ -33075,6 +33258,8 @@ GRANT EXECUTE ON FUNCTION public.archive_old_activities(p_days_old integer) TO a
 GRANT EXECUTE ON FUNCTION public.archive_old_activities(p_days_old integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.arquivar_cadencia(_cadence_id uuid, _motivo text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.arquivar_cadencia(_cadence_id uuid, _motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.assign_cadence_variant(_ab_test_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.assign_cadence_variant(_ab_test_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.assign_task_to_squad(_catalog_id uuid, _squad_id uuid, _due_date date, _recurrence text) TO authenticated;
@@ -33461,8 +33646,8 @@ GRANT EXECUTE ON FUNCTION public.get_deleted_records(p_table_name text, p_limit 
 GRANT EXECUTE ON FUNCTION public.get_deleted_records(p_table_name text, p_limit integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_dialer_queue_stats(_queue_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_dialer_queue_stats(_queue_id uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.get_embedded_report_by_token(_token uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_embedded_report_by_token(_token uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.get_embedded_report_by_token(_token uuid, _origem text, _em_iframe boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_embedded_report_by_token(_token uuid, _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_engagement_leaderboard(_limit integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_engagement_leaderboard(_limit integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_global_send_time_stats() TO authenticated;
@@ -33619,6 +33804,8 @@ GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO authenticated
 GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
+GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO authenticated;
@@ -33820,8 +34007,8 @@ GRANT EXECUTE ON FUNCTION public.update_lead_score(client_id uuid) TO authentica
 GRANT EXECUTE ON FUNCTION public.update_lead_score(client_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_own_profile(p_name text, p_avatar_url text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_own_profile(p_name text, p_avatar_url text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text, p_amount numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text, p_amount numeric) TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_product_stock() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_product_stock() TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_saved_filters_updated_at() TO authenticated;
@@ -34779,6 +34966,9 @@ COMMENT ON COLUMN public.cadence_outcome_rules.to_stage IS 'Coluna to_stage da t
 COMMENT ON COLUMN public.cadence_outcome_rules.updated_at IS 'Coluna updated_at da tabela public.cadence_outcome_rules. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.cadence_steps.action_type IS 'Canal ou tipo de ação: email, call, linkedin, whatsapp, meeting ou other.';
 COMMENT ON COLUMN public.cadence_steps.ancora IS 'De onde o passo conta: depois do envio do orçamento ou antes do vencimento da proposta.';
+COMMENT ON COLUMN public.cadence_steps.arquivado_em IS 'Quando o passo saiu de uso. NULL = passo vigente. Preenchido só por public.arquivar_passo_cadencia: o DELETE está revogado desde 20261230120400.';
+COMMENT ON COLUMN public.cadence_steps.arquivado_motivo IS 'Motivo opcional informado no arquivamento do passo.';
+COMMENT ON COLUMN public.cadence_steps.arquivado_por IS 'auth.uid() de quem arquivou o passo.';
 COMMENT ON COLUMN public.cadence_steps.cadence_id IS 'Cadência à qual a etapa pertence.';
 COMMENT ON COLUMN public.cadence_steps.created_at IS 'Data e hora de criação da etapa.';
 COMMENT ON COLUMN public.cadence_steps.day_number IS 'Dia relativo da cadência em que a etapa está prevista.';
@@ -38475,11 +38665,13 @@ COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
 COMMENT ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) IS 'Abre pedido de aprovacao generico pela tela /aprovacoes. Unica porta de entrada depois que a 20270105000000 revogou o INSERT direto em approval_requests; grava sempre requester_id = auth.uid().';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
+COMMENT ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) IS 'Tira um passo de uso sem apagar histórico: é o substituto do DELETE revogado em 20261230120400. Quem gere cadências (admin, gestor, Coordenador Comercial) executa; idempotente.';
 COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de auditoria: grava UPDATE/DELETE em public.audit_logs com sanitização.';
 COMMENT ON FUNCTION public.audit_scrub(p_data jsonb) IS 'Redige colunas sensíveis (senha/token/segredo/cartão) de payloads de auditoria.';
 COMMENT ON FUNCTION public.audit_trigger() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.audit_trigger_func() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.auto_pause_cadence_on_response() IS 'Regra viva de parada por resposta: pausa a inscricao e descarta as tarefas pendentes SO quando cadences.stop_on_reply e true. Ligada em trg_auto_pause_cadence_on_response (public.channel_interactions).';
+COMMENT ON FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text) IS 'Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.';
 COMMENT ON FUNCTION public.award_sale_xp(p_sale_id uuid) IS 'Credita XP de venda com amount derivado do banco (nunca do cliente). Idempotente por sale_id. Grava historico em xp_history E o agregado em salesperson_xp (UPSERT: antes era UPDATE puro e nao criava a linha do vendedor sem agregado). Caller que nao e dono/admin recebe retorno minimo; service_role chama em nome do dono.';
 COMMENT ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: atividades por dia no fuso da operacao. Substitui a leitura de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:177 (useActivityTrend), que truncava em 1000 linhas.';
 COMMENT ON FUNCTION public.bi_atividades_por_vendedor(p_desde timestamp with time zone, p_ate timestamp with time zone) IS 'Etapa 162: contagem de atividades e desfechos por vendedor na janela. Substitui o select("*") de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:70, que truncava em 1000 linhas.';
@@ -38529,7 +38721,7 @@ COMMENT ON FUNCTION public.fn_slo_burn_rate(_window interval) IS 'Taxa de falha 
 COMMENT ON FUNCTION public.get_dashboard_kpis(start_date date, end_date date) IS 'KPIs do dashboard. SECURITY INVOKER: respeita RLS de sales/daily_metrics. Admins/managers veem o agregado global; vendedores veem apenas seus proprios dados. Venda ganha e definida por deal_status = ''completed'' (cobre completed/won/closed). newClients/conversionRate ficam 0 para roles sem acesso a daily_metrics (esperado).';
 COMMENT ON FUNCTION public.get_deleted_records(p_table_name text, p_limit integer) IS 'Lista registros deletados (soft delete)';
 COMMENT ON FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer) IS 'Media por empresa das 4 metricas de benchmark no periodo, calculada de quotes/quote_items/orders/nps_surveys. Chamar com ARRAY[cliente] da o valor do proprio cliente; com os clientes do ramo, a media do setor. Metrica sem dado na janela nao e devolvida (nunca devolve constante). SECURITY DEFINER: agrega varias empresas e devolve apenas media, nunca linha.';
-COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Resumo pré-login por par e-mail/IP, com contenção agregada de 1 minuto: somente contagem e timestamps; não expõe linhas.';
+COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim "email" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa e fica sujeito ao teto de 20 consultas/minuto/IP a e-mails diferentes.';
 COMMENT ON FUNCTION public.get_salesperson_activity_report(p_start timestamp with time zone, p_end timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: contagens de atividades por vendedor/tipo no periodo, agregadas no banco. Substitui o select(*) paginado em 1000 do PostgREST.';
 COMMENT ON FUNCTION public.handle_stock_management() IS 'Complemento de manage_stock_on_sale(): estorna ao cancelar e libera stock_reduced (D004).';
 COMMENT ON FUNCTION public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid) IS 'Remove registro permanentemente (apenas admin, apenas se já soft deleted)';

@@ -3,7 +3,7 @@ import { withRequestId } from '../_shared/request-id.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 
 Deno.serve(
@@ -31,7 +31,7 @@ Deno.serve(
         });
       }
 
-      const lovableApiKey = Deno.env.get('OPENROUTER_API_KEY');
+      const lovableApiKey = Deno.env.get('DEEPSEEK_API_KEY');
 
       // Análise read-only de um deal: o client do usuário aplica RLS, então o
       // chamador só analisa deals que ele pode ver.
@@ -161,7 +161,7 @@ ${JSON.stringify(context, null, 2)}`;
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: userPrompt },

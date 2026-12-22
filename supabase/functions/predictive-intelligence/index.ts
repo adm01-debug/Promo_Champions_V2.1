@@ -14,7 +14,7 @@ import {
   OPEN_SALE_STATUSES_QUERY,
   WON_SALE_STATUSES,
 } from '../_shared/sale-statuses.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 
 
 interface PredictiveSnapshot {
@@ -280,7 +280,7 @@ Deno.serve(
 
       // AI INSIGHTS
       if (includeAI) {
-        const aiKey = Deno.env.get('OPENROUTER_API_KEY');
+        const aiKey = Deno.env.get('DEEPSEEK_API_KEY');
         if (aiKey) {
           try {
             const aiResp = await fetchWithTimeout(
@@ -292,7 +292,7 @@ Deno.serve(
                   'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                  model: 'google/gemini-2.5-flash',
+                  ...AI_CHAT_DEFAULTS,
                   messages: [
                     {
                       role: 'system',

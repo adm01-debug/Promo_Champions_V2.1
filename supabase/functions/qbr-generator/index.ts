@@ -2,7 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import {
@@ -100,10 +100,10 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     // AI narrative via Lovable AI Gateway
     let narrative = "";
     let recommendations: string[] = [];
-    const lovableKey = Deno.env.get('OPENROUTER_API_KEY');
+    const lovableKey = Deno.env.get('DEEPSEEK_API_KEY');
     if (lovableKey) {
       const aiRes = await callAi({ functionName: 'qbr-generator', apiKey: lovableKey, body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
+          ...AI_CHAT_DEFAULTS,
           messages: [
             {
               role: "system",
@@ -122,7 +122,7 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
         narrative = data.choices?.[0]?.message?.content ?? "";
 
         const recRes = await callAi({ functionName: 'qbr-generator', apiKey: lovableKey, body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
+            ...AI_CHAT_DEFAULTS,
             messages: [
               {
                 role: "system",

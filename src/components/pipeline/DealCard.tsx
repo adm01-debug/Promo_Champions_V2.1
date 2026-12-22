@@ -44,6 +44,7 @@ import { Sparkline } from './Sparkline';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 import { formatBRLCompact } from '@/lib/money';
+import { useUpdateOwnSale, valorEmReais } from '@/hooks/sales/useUpdateOwnSale';
 interface DealCardProps {
   deal: Deal;
   probability?: {
@@ -116,9 +117,36 @@ export const DealCard = ({
   const completedCount = progress?.length || 0;
   const totalCount = allPlaybookItems.length;
 
-  // Etapa 3: Inline Fast-Edit
+  // Etapa 3: Inline Fast-Edit. Grava pela RPC update_own_sale, que recusa
+  // negócio de outro vendedor e redução de valor acima da alçada.
   const [isEditing, setIsEditing] = useState(false);
   const [editedAmount, setEditedAmount] = useState(deal.amount.toString());
+  const { mutate: corrigirNegocio, isPending: salvandoValor } = useUpdateOwnSale();
+
+  const valorDigitado = valorEmReais(editedAmount);
+  const valorMudou = valorDigitado !== null && valorDigitado !== deal.amount;
+
+  const abrirEdicaoDeValor = () => {
+    setEditedAmount(deal.amount.toString());
+    setIsEditing(true);
+  };
+
+  const salvarValor = () => {
+    if (valorDigitado === null) return;
+    if (!valorMudou) {
+      setIsEditing(false);
+      return;
+    }
+    corrigirNegocio(
+      { saleId: deal.id, amount: valorDigitado },
+      {
+        onSuccess: () => setIsEditing(false),
+        // Erro já vira toast no hook; o Input volta ao valor gravado para o
+        // vendedor não ficar olhando um número que o banco recusou.
+        onError: () => setEditedAmount(deal.amount.toString()),
+      }
+    );
+  };
 
   // Etapa 2: Dynamic Health Heatmap. Sem score real (deal nem lead) fica null:
   // não inventa 50 nem mostra recomendação/alerta baseado em saúde.
@@ -292,14 +320,23 @@ export const DealCard = ({
                 <Input
                   value={editedAmount}
                   onChange={e => setEditedAmount(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') salvarValor();
+                    if (e.key === 'Escape') setIsEditing(false);
+                  }}
                   className="h-6 w-20 text-[11px] px-1 font-bold"
+                  aria-label={`Valor do negócio ${deal.client_name}`}
+                  aria-invalid={valorDigitado === null}
+                  disabled={salvandoValor}
                   autoFocus
                 />
                 <Button
                   size="icon"
                   variant="ghost"
                   className="h-6 w-6"
-                  onClick={() => setIsEditing(false)}
+                  aria-label="Salvar valor do negócio"
+                  disabled={salvandoValor || valorDigitado === null}
+                  onClick={salvarValor}
                 >
                   <Check className="h-3 w-3 text-emerald-500" />
                 </Button>
@@ -311,7 +348,9 @@ export const DealCard = ({
                 </span>
                 <Edit2
                   className="h-2.5 w-2.5 opacity-0 group-hover/edit:opacity-100 cursor-pointer transition-opacity"
-                  onClick={() => setIsEditing(true)}
+                  aria-label={`Corrigir valor do negócio ${deal.client_name}`}
+                  role="button"
+                  onClick={abrirEdicaoDeValor}
                 />
               </div>
             )}

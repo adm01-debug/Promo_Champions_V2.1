@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
-import { AiGatewayError, callAi } from "./ai-gateway.ts";
+import { AI_CHAT_DEFAULTS, AiGatewayError, callAi } from "./ai-gateway.ts";
 import { CircuitBreakerOpenError, resetEdgeCircuit } from "./circuit-breaker.ts";
 
 const OPERACAO = `ai:chat.completions`;
@@ -99,15 +99,33 @@ Deno.test("callAi abre o circuit breaker e para de chamar o provedor", async () 
 });
 
 Deno.test("callAi falha cedo quando a chave nao esta configurada", async () => {
-  const original = Deno.env.get("OPENROUTER_API_KEY");
-  Deno.env.delete("OPENROUTER_API_KEY");
+  const original = Deno.env.get("DEEPSEEK_API_KEY");
+  Deno.env.delete("DEEPSEEK_API_KEY");
   try {
     await assertRejects(
       () => callAi({ functionName: "teste-call-ai", body: "{}" }),
       AiGatewayError,
-      "OPENROUTER_API_KEY",
+      "DEEPSEEK_API_KEY",
     );
   } finally {
-    if (original) Deno.env.set("OPENROUTER_API_KEY", original);
+    if (original) Deno.env.set("DEEPSEEK_API_KEY", original);
+  }
+});
+
+Deno.test("chat vai para o DeepSeek, so no Flash e com o raciocinio desligado", async () => {
+  resetEdgeCircuit(OPERACAO);
+  const original = globalThis.fetch;
+  let url = "";
+  globalThis.fetch = ((alvo: string) => {
+    url = String(alvo);
+    return Promise.resolve(ok());
+  }) as typeof fetch;
+  try {
+    await callAi(opcoes());
+    assertEquals(url, "https://api.deepseek.com/chat/completions");
+    assertEquals(AI_CHAT_DEFAULTS, { model: "deepseek-flash", thinking: { type: "disabled" } });
+  } finally {
+    globalThis.fetch = original;
+    resetEdgeCircuit(OPERACAO);
   }
 });

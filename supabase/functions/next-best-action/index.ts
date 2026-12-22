@@ -13,11 +13,11 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { OPEN_SALE_STATUSES, WON_SALE_STATUSES } from '../_shared/sale-statuses.ts';
 import { businessMonthStartInstant } from '../_shared/business-date.ts';
 
-const lovableApiKey = Deno.env.get('OPENROUTER_API_KEY')!;
+const lovableApiKey = Deno.env.get('DEEPSEEK_API_KEY')!;
 
 const MAX_LIMIT = 10;
 
@@ -414,7 +414,7 @@ Gere ${safeLimit} próximas melhores ações usando a tool generate_next_best_ac
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            ...AI_CHAT_DEFAULTS,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: userPrompt },
