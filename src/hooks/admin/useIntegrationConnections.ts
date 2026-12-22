@@ -8,7 +8,7 @@ import {
   type TableUpdate,
 } from '@/lib/supabase/typed-payloads';
 
-type IntegrationKind = 'database' | 'bitrix24' | 'n8n' | 'mcp' | 'webhook' | 'other';
+type IntegrationKind = 'database' | 'n8n' | 'mcp' | 'webhook' | 'other';
 type IntegrationSource = 'db' | 'env' | 'secret';
 
 export interface IntegrationConnection {

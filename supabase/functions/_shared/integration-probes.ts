@@ -26,7 +26,6 @@ export function isSafeExternalUrl(value: unknown): value is string {
 
 export type IntegrationKind =
   | "database"
-  | "bitrix24"
   | "n8n"
   | "mcp"
   | "webhook"
@@ -101,17 +100,6 @@ async function probeWebhook(cfg: Record<string, unknown>) {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
 }
 
-async function probeBitrix(_cfg: Record<string, unknown>) {
-  // Reuse internal bitrix24-oauth status endpoint
-  const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/bitrix24-oauth`;
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok || !data?.connected) throw new Error("Bitrix24 not connected");
-}
-
 export interface ProbeOutcome {
   status: "success" | "failure";
   latency_ms: number;
@@ -132,7 +120,6 @@ export async function runConnectionProbe(conn: ConnectionRow): Promise<ProbeOutc
   try {
     switch (conn.kind) {
       case "database": await probeDatabase(cfg); break;
-      case "bitrix24": await probeBitrix(cfg); break;
       case "n8n": await probeN8n(cfg); break;
       case "mcp": await probeMcp(cfg); break;
       case "webhook": await probeWebhook(cfg); break;
