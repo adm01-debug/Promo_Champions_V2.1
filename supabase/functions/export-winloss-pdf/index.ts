@@ -6,6 +6,7 @@ import {
   collectErrors, validateEnum, validateArray,
   validationErrorResponse, type ValidationError,
 } from '../_shared/validation.ts';
+import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
 
 interface AnalysisRow {
   outcome: string;
@@ -13,6 +14,104 @@ interface AnalysisRow {
   competitor: string | null;
   amount: number | null;
   analyzed_at: string;
+}
+
+// As fontes padrão do PDF (Helvetica) só codificam WinAnsi. Motivo de perda e
+// nome de concorrente vêm do banco e podem trazer emoji, aspas tipográficas ou
+// travessão — pdf-lib lança em qualquer um deles. Normaliza antes de desenhar.
+function sanitizarWinAnsi(texto: string): string {
+  return texto
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[^\x20-\xFF]/g, '');
+}
+
+// Quebra a linha na largura útil da página em vez de deixar o texto vazar para
+// fora da folha (drawText não quebra sozinho).
+function quebrarLinha(
+  texto: string,
+  font: { widthOfTextAtSize(t: string, s: number): number },
+  size: number,
+  larguraMax: number,
+): string[] {
+  const palavras = texto.split(/\s+/).filter(Boolean);
+  if (!palavras.length) return [''];
+  const linhas: string[] = [];
+  let atual = palavras[0];
+  for (const palavra of palavras.slice(1)) {
+    const candidata = `${atual} ${palavra}`;
+    if (font.widthOfTextAtSize(candidata, size) <= larguraMax) {
+      atual = candidata;
+    } else {
+      linhas.push(atual);
+      atual = palavra;
+    }
+  }
+  linhas.push(atual);
+  return linhas;
+}
+
+/** Monta o relatório executivo como PDF (application/pdf) com pdf-lib. */
+async function construirPdf(
+  titulo: string,
+  subtitulo: string,
+  secoes: { titulo: string; linhas: string[] }[],
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const fonte = await doc.embedFont(StandardFonts.Helvetica);
+  const fonteNegrito = await doc.embedFont(StandardFonts.HelveticaBold);
+
+  const LARGURA = 595.28; // A4 em pontos
+  const ALTURA = 841.89;
+  const MARGEM = 56;
+  const LARGURA_UTIL = LARGURA - MARGEM * 2;
+  const cinza = rgb(0.35, 0.35, 0.35);
+  const preto = rgb(0.1, 0.1, 0.1);
+
+  let page = doc.addPage([LARGURA, ALTURA]);
+  let y = ALTURA - MARGEM;
+
+  const escrever = (
+    texto: string,
+    size: number,
+    font: typeof fonte,
+    color: typeof preto,
+    espacoDepois: number,
+  ) => {
+    for (const linha of quebrarLinha(sanitizarWinAnsi(texto), font, size, LARGURA_UTIL)) {
+      if (y - size < MARGEM) {
+        page = doc.addPage([LARGURA, ALTURA]);
+        y = ALTURA - MARGEM;
+      }
+      y -= size;
+      page.drawText(linha, { x: MARGEM, y, size, font, color });
+      y -= 4;
+    }
+    y -= espacoDepois;
+  };
+
+  escrever(titulo, 18, fonteNegrito, preto, 2);
+  escrever(subtitulo, 10, fonte, cinza, 14);
+  for (const secao of secoes) {
+    escrever(secao.titulo, 13, fonteNegrito, preto, 4);
+    for (const linha of secao.linhas) escrever(linha, 11, fonte, preto, 0);
+    y -= 12;
+  }
+
+  return await doc.save();
+}
+
+// O payload da function é JSON; o PDF do caminho de fallback viaja em base64.
+// btoa não aceita Uint8Array, e espalhar o array inteiro estoura a pilha.
+function paraBase64(bytes: Uint8Array): string {
+  const PEDACO = 0x8000;
+  let binario = '';
+  for (let i = 0; i < bytes.length; i += PEDACO) {
+    binario += String.fromCharCode(...bytes.subarray(i, i + PEDACO));
+  }
+  return btoa(binario);
 }
 
 Deno.serve(withRequestId("export-winloss-pdf", async (req, _ctx) => {
@@ -111,36 +210,56 @@ Deno.serve(withRequestId("export-winloss-pdf", async (req, _ctx) => {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5);
 
-    // SVG-based lightweight PDF (no native deps).
-    // Build a simple text-based PDF using minimal pdf-lib alternative: emit Markdown for now
-    const md = [
-      '# Win/Loss Intelligence — Relatório Executivo',
-      `_Gerado em ${new Date().toLocaleString('pt-BR')}_`,
-      '',
-      '## KPIs',
-      `- **Win rate:** ${winRate.toFixed(1)}%`,
-      `- **Volume:** ${total} análises (${wins.length} ganhos · ${losses.length} perdidos)`,
-      `- **Receita ganha:** R$ ${totalRevenue.toLocaleString('pt-BR')}`,
-      '',
-      '## Top motivos de perda',
-      ...topReasons.map(([r, c], i) => `${i + 1}. ${r} — ${c} ocorrências`),
-      '',
-      '## Concorrentes mais frequentes',
-      ...topCompetitors.map(([c, n], i) => `${i + 1}. ${c} — ${n} encontros`),
-    ].join('\n');
+    // PDF de verdade. Até 2026-12 esta function montava Markdown e gravava um
+    // .md — o botão "Exportar relatório PDF" entregava texto cru. pdf-lib roda
+    // em Deno sem dependência nativa; as seções são as mesmas (KPIs, motivos de
+    // perda, concorrentes).
+    const secoes: { titulo: string; linhas: string[] }[] = [
+      {
+        titulo: 'KPIs',
+        linhas: [
+          `Win rate: ${winRate.toFixed(1)}%`,
+          `Volume: ${total} analises (${wins.length} ganhos, ${losses.length} perdidos)`,
+          `Receita ganha: R$ ${totalRevenue.toLocaleString('pt-BR')}`,
+        ],
+      },
+      {
+        titulo: 'Top motivos de perda',
+        linhas: topReasons.length
+          ? topReasons.map(([r, c], i) => `${i + 1}. ${r} - ${c} ocorrencias`)
+          : ['Sem perdas analisadas no periodo.'],
+      },
+      {
+        titulo: 'Concorrentes mais frequentes',
+        linhas: topCompetitors.length
+          ? topCompetitors.map(([c, n], i) => `${i + 1}. ${c} - ${n} encontros`)
+          : ['Nenhum concorrente registrado no periodo.'],
+      },
+    ];
 
-    // Persist as plain text artifact in storage bucket if available; else return inline.
+    const pdfBytes = await construirPdf(
+      'Win/Loss Intelligence - Relatorio Executivo',
+      `Gerado em ${new Date().toLocaleString('pt-BR')} | ultimos ${periodDays} dias`,
+      secoes,
+    );
+
+    // Persiste o PDF no bucket privado; se o upload falhar, devolve o arquivo
+    // no próprio payload (base64) para o front baixar — ver ExportPdfButton.
     const bucket = 'winloss-reports';
-    const fileName = `winloss-report-${toBusinessDate()}-${crypto.randomUUID().slice(0, 8)}.md`;
+    // Prefixo com o id do usuário: as policies de storage.objects do bucket
+    // (migration 20270217000000) escopam leitura/escrita pela primeira pasta.
+    const fileName =
+      `${authCtx!.userId}/winloss-report-${toBusinessDate()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
 
     let signedUrl: string | null = null;
     try {
-      // Ensure bucket exists (best-effort)
-      await supabase.storage.createBucket(bucket, { public: false }).catch(() => null);
       const { error: upErr } = await supabase.storage
         .from(bucket)
-        .upload(fileName, new Blob([md], { type: 'text/markdown' }), {
-          contentType: 'text/markdown',
+        // `pdfBytes` vem de pdf-lib como Uint8Array<ArrayBufferLike>, e BlobPart
+        // exige ArrayBuffer concreto. A cópia abaixo fixa o tipo do buffer sem
+        // asserção, e o custo é um relatório de poucos KB.
+        .upload(fileName, new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' }), {
+          contentType: 'application/pdf',
           upsert: false,
         });
       if (!upErr) {
@@ -148,6 +267,8 @@ Deno.serve(withRequestId("export-winloss-pdf", async (req, _ctx) => {
           .from(bucket)
           .createSignedUrl(fileName, 60 * 60);
         signedUrl = signed?.signedUrl ?? null;
+      } else {
+        console.warn('storage upload failed, returning inline:', upErr.message);
       }
     } catch (e) {
       console.warn('storage upload failed, returning inline:', e);
@@ -156,8 +277,9 @@ Deno.serve(withRequestId("export-winloss-pdf", async (req, _ctx) => {
     return new Response(
       JSON.stringify({
         url: signedUrl,
-        format: 'markdown',
-        inline: signedUrl ? null : md,
+        format: 'pdf',
+        fileName: fileName.split('/').pop(),
+        inlineBase64: signedUrl ? null : paraBase64(pdfBytes),
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

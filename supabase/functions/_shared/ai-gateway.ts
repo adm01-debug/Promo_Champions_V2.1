@@ -1,27 +1,40 @@
 // Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis).
 //
-// Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar,
-// defina o env OPENROUTER_BASE_URL (ex.: "https://openrouter.ai/api/v1").
-// Ambos usam o env OPENROUTER_API_KEY (sk-or-...).
+// Chat (texto e imagem) usa o DeepSeek, com o env DEEPSEEK_API_KEY.
+// Embeddings e transcrição de áudio seguem no OpenRouter (OPENROUTER_API_KEY):
+// o DeepSeek não oferece embeddings nem aceita `input_audio` no chat.
 import { withRetry, RetryError } from "./retry.ts";
 import { withEdgeCircuitBreaker } from "./circuit-breaker.ts";
 
-const CHAT_BASE =
+const OPENROUTER_BASE =
   Deno.env.get('OPENROUTER_BASE_URL')?.replace(/\/+$/, '') ??
   'https://openrouter.ai/api/v1';
+
+/** Só o Flash: o modelo Pro foi vetado por custo. */
+export const AI_CHAT_MODEL = 'deepseek-flash';
+
+/**
+ * Campos que toda chamada de chat envia. O raciocínio do DeepSeek vem ligado
+ * por padrão e é cobrado como saída; aqui ele fica desligado.
+ */
+export const AI_CHAT_DEFAULTS = {
+  model: AI_CHAT_MODEL,
+  thinking: { type: 'disabled' },
+} as const;
 
 // O endpoint /embeddings do OpenRouter é válido e aceita "dimensions".
 // EMBED_DIMENSIONS precisa casar com public.semantic_index.embedding vector(768):
 // mudar a dimensão exige reindexação completa.
 const EMBED_BASE =
-  Deno.env.get('OPENROUTER_EMBEDDINGS_BASE_URL')?.replace(/\/+$/, '') ?? CHAT_BASE;
+  Deno.env.get('OPENROUTER_EMBEDDINGS_BASE_URL')?.replace(/\/+$/, '') ?? OPENROUTER_BASE;
 
 export const AI_EMBEDDING_MODEL =
   Deno.env.get('AI_EMBEDDING_MODEL') ?? 'openai/text-embedding-3-small';
 
 export const AI_EMBEDDING_DIMENSIONS = 768;
 
-export const LOVABLE_AI_CHAT_COMPLETIONS_URL = `${CHAT_BASE}/chat/completions`;
+export const LOVABLE_AI_CHAT_COMPLETIONS_URL = 'https://api.deepseek.com/chat/completions';
+export const AI_AUDIO_COMPLETIONS_URL = `${OPENROUTER_BASE}/chat/completions`;
 export const LOVABLE_AI_EMBEDDINGS_URL = `${EMBED_BASE}/embeddings`;
 
 /**
@@ -65,9 +78,9 @@ export interface CallAiOptions {
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
 
 export async function callAi(options: CallAiOptions): Promise<Response> {
-  const apiKey = options.apiKey ?? Deno.env.get("OPENROUTER_API_KEY");
+  const apiKey = options.apiKey ?? Deno.env.get("DEEPSEEK_API_KEY");
   if (!apiKey) {
-    throw new AiGatewayError("OPENROUTER_API_KEY is not configured", null);
+    throw new AiGatewayError("DEEPSEEK_API_KEY is not configured", null);
   }
   const url = options.url ?? LOVABLE_AI_CHAT_COMPLETIONS_URL;
   const operation = options.operation ?? "chat.completions";

@@ -3,11 +3,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY')!;
+const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY')!;
 
 const SUMMARY_TOOL = {
   type: "function",
@@ -169,7 +169,7 @@ Deno.serve(withRequestId("summarize-call-recording", async (req, _ctx) => {
     ];
 
     const aiRes = await callAi({ functionName: 'summarize-call-recording', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        ...AI_CHAT_DEFAULTS,
         messages,
         tools: [SUMMARY_TOOL],
         tool_choice: { type: "function", function: { name: "extract_meeting_summary" } },

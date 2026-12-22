@@ -156,6 +156,8 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, ctx) => {
         (chunk) => supabase
           .from("cadence_steps")
           .select("id, day_number, cadence_id")
+          // Passo arquivado nao entra em inscricao nova (20270153000000).
+          .is("arquivado_em", null)
           .in("cadence_id", chunk)
           .order("day_number", { ascending: true }),
         { parallel: true, label: "auto-enroll-cadence.steps" },

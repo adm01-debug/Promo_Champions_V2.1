@@ -4,7 +4,7 @@ import { withRequestId } from '../_shared/request-id.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { OPEN_SALE_STATUSES } from '../_shared/sale-statuses.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 interface Sale {
   id: string;
@@ -141,7 +141,7 @@ async function aiScore(ctx: DealContext): Promise<{
   recommended_actions: RecommendedAction[];
   recommendation: string;
 }> {
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
   const fallback = () => {
     let score = 60;
     const factors: HealthFactor[] = [];
@@ -267,7 +267,7 @@ Menções a concorrentes: ${ctx.competitorMentions}
 Próximo passo definido: ${ctx.hasNextStep ? 'sim' : 'não'}`;
 
     const resp = await callAi({ functionName: 'calculate-deal-health', apiKey: apiKey, body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'system',

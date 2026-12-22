@@ -11,8 +11,18 @@ import { Activity } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+/**
+ * Vocabulário gravado pelo job de lote (`run-integration-autotests`): a coluna
+ * guarda o termo técnico, o card mostra em PT-BR.
+ */
+const ROTULO_DO_STATUS: Record<string, string> = {
+  running: 'em andamento',
+  completed: 'concluída',
+  failed: 'falhou',
+};
+
 export function AutoTestJobStatusCard() {
-  const { data } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['integration-autotest-jobs', 'latest'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -42,7 +52,14 @@ export function AutoTestJobStatusCard() {
         <CardDescription>Resultado do job de auto-teste mais recente.</CardDescription>
       </CardHeader>
       <CardContent className="text-sm space-y-1">
-        {!data ? (
+        {isLoading ? (
+          <p className="text-muted-foreground">Carregando…</p>
+        ) : isError ? (
+          <p className="text-destructive">
+            Não foi possível ler a última execução
+            {error instanceof Error ? `: ${error.message}` : '.'}
+          </p>
+        ) : !data ? (
           <p className="text-muted-foreground">Nenhuma execução registrada.</p>
         ) : (
           <>
@@ -55,7 +72,7 @@ export function AutoTestJobStatusCard() {
             </p>
             <p>
               <span className="text-muted-foreground">Status: </span>
-              {data.status}
+              {ROTULO_DO_STATUS[data.status] ?? data.status}
             </p>
             <p>
               <span className="text-muted-foreground">Resultados: </span>

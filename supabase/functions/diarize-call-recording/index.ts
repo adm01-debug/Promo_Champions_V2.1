@@ -2,7 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 interface Turn {
   speaker: 'seller' | 'client' | 'unknown';
@@ -111,7 +111,7 @@ function computeStats(turns: Turn[]) {
 
 async function aiReclassify(transcript: string, apiKey: string): Promise<Turn[] | null> {
   const resp = await callAi({ functionName: 'diarize-call-recording', apiKey: apiKey, body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
+      ...AI_CHAT_DEFAULTS,
       messages: [
         {
           role: 'system',
@@ -171,7 +171,7 @@ Deno.serve(withRequestId("diarize-call-recording", async (req, _ctx) => {
   try {
     const caller = await getUserClient(req);
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
 
     const body = await req.json().catch(() => ({}));
     const recording_id = body?.recording_id as string | undefined;
