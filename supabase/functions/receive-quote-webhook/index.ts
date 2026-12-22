@@ -11,6 +11,7 @@ import {
   QUOTE_STATUS_VALIDOS,
 } from "./status-mapping.ts";
 import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
+import { vinculoSinguDoOrcamento } from "./vinculo-singu.ts";
 import { espelharInbound } from "./mirror-inbound.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -35,6 +36,8 @@ interface IncomingQuote {
   id: string;
   quote_number: string;
   client_id?: string | null;
+  singu_empresa_id?: string | null;
+  singu_contato_id?: string | null;
   client_name: string;
   client_email?: string | null;
   client_phone?: string | null;
@@ -297,6 +300,22 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
         );
       }
       console.info(`[receive-quote-webhook] synced quote ${quoteId} (sale ${saleId ?? "—"})`);
+
+      // ── Vínculo com o cadastro do Singu ───────────────────────
+      // Grava só o que veio: reenvio sem os campos não apaga o vínculo.
+      // Falha aqui não derruba o sync (o orçamento já está gravado).
+      const vinculoSingu = vinculoSinguDoOrcamento(quote);
+      if (vinculoSingu) {
+        const { error: vincErr } = await supabase
+          .from("quotes")
+          .update(vinculoSingu)
+          .eq("id", quoteId);
+        if (vincErr) {
+          console.warn(
+            `[receive-quote-webhook] vínculo Singu não gravado (quote ${quoteId}): ${vincErr.message}`,
+          );
+        }
+      }
 
       // ── Upload de PDF com limite ──────────────────────────────
       if (pdf_base64) {
