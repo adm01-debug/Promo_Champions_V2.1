@@ -197,7 +197,7 @@ BEGIN
         WHEN EXISTS (
           SELECT 1
           FROM supabase_migrations.schema_migrations
-          WHERE version = '20270217000000'
+          WHERE name LIKE '%winloss_reports_aceita_pdf'
         ) THEN ARRAY['application/pdf']::text[]
         ELSE ARRAY['text/markdown']::text[]
       END
