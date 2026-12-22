@@ -359,7 +359,8 @@ export async function cleanupQuote(
     .select('id');
   // Sem RLS/GRANT de DELETE a exclusão devolve erro NULO e 0 linhas — o silêncio
   // já mascarou órfão em produção. Tratar como falha.
-  if (!qErr && (qRows ?? []).length === 0) {
+  if (qErr) throw new Error(`cleanupQuote: falha ao deletar quote: ${qErr.message}`);
+  if ((qRows ?? []).length === 0) {
     const { count: aindaExiste } = await client
       .from('quotes')
       .select('*', { count: 'exact', head: true })
@@ -368,44 +369,6 @@ export async function cleanupQuote(
       throw new Error(
         'cleanupQuote: falha ao deletar quote: 0 linhas afetadas (RLS/GRANT de DELETE em quotes)'
       );
-  }
-
-  // Fallback enquanto a migration 20270261000000 não estiver em produção: as FKs
-  // para quotes ainda são RESTRICT e ninguém (nem service_role) consegue apagar a
-  // prova da RN-24 por RLS; o caminho é desvincular quote_id e limpar as cadências
-  // órfãs do orçamento. Depois do merge isso nunca executa (o CASCADE resolve).
-  if (qErr && /foreign key constraint/i.test(qErr.message)) {
-    const { error: uErr } = await client
-      .from('quote_client_approval_evidence')
-      .update({ quote_id: null })
-      .eq('quote_id', quoteId);
-    if (uErr)
-      throw new Error(
-        `cleanupQuote: falha ao deletar quote (${qErr.message}) e ao desvincular a prova: ${uErr.message}`
-      );
-    const { data: cad } = await client
-      .from('prospect_cadences')
-      .select('id')
-      .eq('quote_id', quoteId);
-    for (const c of cad ?? []) {
-      await client
-        .from('cadence_tasks')
-        .delete()
-        .eq('prospect_cadence_id', c.id as string);
-      await client
-        .from('cadence_ab_assignments')
-        .delete()
-        .eq('prospect_cadence_id', c.id as string);
-      await client.from('prospect_cadences').delete().eq('id', c.id as string);
-    }
-    const { error: retryErr } = await client
-      .from('quotes')
-      .delete()
-      .eq('id', quoteId);
-    if (retryErr)
-      throw new Error(`cleanupQuote: falha ao deletar quote: ${retryErr.message}`);
-  } else if (qErr) {
-    throw new Error(`cleanupQuote: falha ao deletar quote: ${qErr.message}`);
   }
 
   if (opts.strict) {
