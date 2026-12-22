@@ -275,7 +275,13 @@ describe('contratos do front com o banco', () => {
    * Antes estava vazio: `decide_approval_request` (20261219210000), `expire_pending_approval_requests`
    * e `fn_sales_outbox_payload` já estão no types.ts.
    */
-  const PENDENTES_DE_MIGRATION = new Set<string>([]);
+  // O types.ts e GERADO de producao (types-sync.yml) e producao so recebe
+  // a migration depois do merge (auto-apply-migrations). Enquanto o RPC nao
+  // entrar no types.ts gerado a entrada fica aqui; o teste acima a remove
+  // sozinho quando ele entrar.
+  const PENDENTES_DE_MIGRATION = new Set<string>([
+    'cadencia_reagendar_tentativa',
+  ]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
     const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));
