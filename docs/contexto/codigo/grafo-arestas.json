@@ -14506,6 +14506,7 @@
    "supabase/functions/_shared/webhook-validator.ts"
   ],
   "supabase/functions/ai-email-composer/index.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
@@ -15106,6 +15107,7 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/extract-coaching-actions/index.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
@@ -15149,6 +15151,7 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/generate-loss-coaching/index.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
@@ -15244,6 +15247,7 @@
    "supabase/functions/mine-win-loss-patterns/dimensoes.ts"
   ],
   "supabase/functions/mine-win-loss-patterns/index.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
@@ -15345,6 +15349,7 @@
    "supabase/functions/personal-assistant-stream/fallback.ts"
   ],
   "supabase/functions/personal-assistant-stream/index.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
@@ -15373,6 +15378,7 @@
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/predict-quota-attainment/index.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
@@ -15647,6 +15653,16 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/request-id.ts"
+  ],
+  "supabase/functions/run-integration-autotests/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/integration-probes.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/run-integration-autotests/agendamento.ts"
   ],
   "supabase/functions/run-retry-tests/contract_test.ts": [
    "supabase/functions/_shared/webhook-validator.ts"
@@ -15931,6 +15947,8 @@
   "supabase/functions/test-integration-connection/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/integration-probes.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/transcribe-call-recording/index.ts": [

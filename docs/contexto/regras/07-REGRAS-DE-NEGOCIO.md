@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `94a88a1199` · branch `main` · 2026-12-22 09:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7321c2453c` · branch `main` · 2026-12-22 09:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1458,6 +1458,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `deal` | compara, escreve | `src/components/molecules/GlobalSearch.tsx`<br>`supabase/functions/_shared/semantic-content.ts` |
 | `type` | `default` | compara, escreve | `src/lib/workflows/nos.ts`<br>`src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/passos.ts`<br>`supabase/functions/workflow-executor/passos_test.ts` |
 | `type` | `deprecation` | escreve | `supabase/functions/_shared/csp-report_test.ts` |
+| `type` | `disabled` | escreve | `supabase/functions/_shared/ai-gateway.ts`<br>`supabase/functions/_shared/ai-gateway_test.ts` |
 | `type` | `discount` | compara | `src/components/tasks/NextBestAction.tsx` |
 | `type` | `drs` | compara | `src/components/race/raceTrackHelpers.ts` |
 | `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>… +2 |
@@ -1652,7 +1653,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
 | `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +61 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +62 |
 | `status` | `confirmed` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
@@ -1676,7 +1677,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `expired` | compara, escreve | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`supabase/functions/check-quote-expiration/index.ts`<br>`supabase/functions/send-password-reset/index.ts` |
 | `status` | `external_quote_id_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `fail` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts` |
-| `status` | `failed` | compara, escreve | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ReportSchedulesPanel.tsx`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>… +20 |
+| `status` | `failed` | compara, escreve | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ReportSchedulesPanel.tsx`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>… +21 |
 | `status` | `falha_envio` | escreve | `supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `finished` | compara, escreve, filtra | `src/components/race/admin/SeasonsManagerTable.tsx`<br>`src/hooks/race/useChampionsHistory.ts`<br>`src/hooks/race/useGhostCar.ts`<br>`src/hooks/race/useMonthlyChampion.ts`<br>`src/hooks/race/useMyCareer.ts`<br>… +2 |
 | `status` | `fired` | compara | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
@@ -1706,8 +1707,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `medium` | compara | `src/components/sdr/PredictiveSuccessMap.tsx` |
 | `status` | `meta` | compara | `src/pages/admin/AdminPlatformSLOPage.tsx` |
 | `status` | `method_not_allowed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `missing_signature` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| … +209 linhas — lista completa em `context.json` | | | |
+| … +210 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2005,6 +2005,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | DEFAULT_ALWAYS_ALERT | "critical", "fatal" | `supabase/functions/_shared/error-log-aggregate.ts` |
 | FileSignature | wav \| mp3 \| ogg \| webm \| mp4 | `supabase/functions/_shared/file-signature.ts` |
 | ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
+| IntegrationKind | database \| bitrix24 \| n8n \| mcp \| webhook \| other | `supabase/functions/_shared/integration-probes.ts` |
 | MOTIVOS_DE_PERDA | "Valor", "Prazo", "Atendimento", "Desistiu da compra", | `supabase/functions/_shared/motivos-de-perda.ts` |
 | NOTIFICATION_CATEGORIES | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/_shared/notification-categories.ts` |
 | NOTIFICATION_PRIORITIES | "low", "medium", "high", "critical", | `supabase/functions/_shared/notification-categories.ts` |
@@ -2012,8 +2013,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | WON_SALE_STATUSES | "completed", "won", "closed" | `supabase/functions/_shared/sale-statuses.ts` |
 | LOST_SALE_STATUSES | "lost", "cancelled" | `supabase/functions/_shared/sale-statuses.ts` |
 | OPEN_SALE_STATUSES | "lead", "prospecting", "qualified", "proposal", "negotiation", "pending", | `supabase/functions/_shared/sale-statuses.ts` |
-| OPEN_SALE_STATUSES_QUERY | ...OPEN_SALE_STATUSES, "open", | `supabase/functions/_shared/sale-statuses.ts` |
-| … +38 linhas — lista completa em `context.json` | | |
+| … +40 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3201,7 +3201,7 @@ _nenhum item encontrado_
   ```
 - **generateInsights(patterns: Array<Record<string, unknown>>, totalRows: number,)** — `supabase/functions/mine-win-loss-patterns/index.ts`
   ```
-  if (!LOVABLE_API_KEY) return { insights: [], motivo: "sem_chave_de_ia" }; if (patterns.length === 0) return { insights: [], motivo: "sem_padroes" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( "https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json", }, body: JSON.stringify({ model: "goog …
+  if (!LOVABLE_API_KEY) return { insights: [], motivo: "sem_chave_de_ia" }; if (patterns.length === 0) return { insights: [], motivo: "sem_padroes" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( LOVABLE_AI_CHAT_COMPLETIONS_URL, { method: "POST", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json", }, body: JSON.stringify({ ...AI_CHAT_DEFAULTS, message …
   ```
 - **generateEmailHTML(data: NewDeviceAlertRequest)** — `supabase/functions/new-device-alert/index.ts`
   ```
@@ -3209,11 +3209,11 @@ _nenhum item encontrado_
   ```
 - **generateAdvancedActions(supabase: SupabaseClient, params: { forecastId: string; salespersonName: string; quota: number; p50: number; prob: numbe)** — `supabase/functions/predict-quota-attainment/index.ts`
   ```
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = "Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR."; const usr = `Vendedor: ${params.salespersonName}\nMeta: R$ ${params.quota.toFixed(0)}\nProjeção P50: R$ ${params.p50.toFixed(0)}\nGap: R$ ${gap.toFixed(0)}\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\nRisco: ${params.risk}`; …
+  const apiKey = Deno.env.get('DEEPSEEK_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = "Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR."; const usr = `Vendedor: ${params.salespersonName}\nMeta: R$ ${params.quota.toFixed(0)}\nProjeção P50: R$ ${params.p50.toFixed(0)}\nGap: R$ ${gap.toFixed(0)}\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\nRisco: ${params.risk}`; tr …
   ```
 - **generateNarrative(score: number, baseline: number, topDrivers: Driver[], recommendations: Recommendation[])** — `supabase/functions/predictive-scoring-explain/index.ts`
   ```
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …
+  const apiKey = Deno.env.get('DEEPSEEK_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} (${ …
   ```
 - **horaValida(hora: string | null | undefined)** — `supabase/functions/process-cadence-tasks/agendamento.ts`
   ```
@@ -3245,7 +3245,7 @@ _nenhum item encontrado_
   ```
 - **generateAnswer(query: string, results: Array<{ entity_type: string; content: string }>, apiKey: string)** — `supabase/functions/semantic-search-universal/index.ts`
   ```
-  if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join("\n"); try { const res = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: "google/gemini-2.5-flash", messages: [ { role: "system", content: "Você é um assistente de CRM. Responda em português, citando …
+  if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join("\n"); try { const res = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages: [ { role: "system", content: "Você é um assistente de CRM. Responda em português, citando as fontes [N] que embasam ca …
   ```
 - **generateAlerts(supabase: SupabaseClient, pref: NotificationPreference)** — `supabase/functions/send-alert-notifications/index.ts`
   ```
@@ -3781,6 +3781,7 @@ _nenhum item encontrado_
 | `NACIONAL` | `'__nacional__'` | `src/pages/admin/AdminCalendarioFeriadosPage.tsx` |
 | `GLOBAL` | `'__global__'` | `src/pages/admin/AdminRegrasDePrecoPage.tsx` |
 | `PADRAO_DO_DONO` | `10` | `src/pages/admin/AlcadaDesconto.tsx` |
+| `AI_CHAT_MODEL` | `'deepseek-flash'` | `supabase/functions/_shared/ai-gateway.ts` |
 | `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
 | `RECIPIENT_TTL_MS` | `5` | `supabase/functions/_shared/alert-escalation.ts` |
 | `BUSINESS_TZ` | `"America/Sao_Paulo"` | `supabase/functions/_shared/business-date.ts` |
@@ -3863,8 +3864,7 @@ _nenhum item encontrado_
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/security_test.ts` |
 | `MAX_MULTICHANNEL_STATUS_BODY_BYTES` | `256` | `supabase/functions/multichannel-status-webhook/index.ts` |
-| `MAX_LIMIT` | `10` | `supabase/functions/next-best-action/index.ts` |
-| … +96 linhas — lista completa em `context.json` | | |
+| … +101 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4170,7 +4170,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
 | `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
-| … +214 linhas — lista completa em `context.json` | |
+| … +215 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4476,7 +4476,7 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/helpdesk-sync/vinculo.ts` |
 | 1 | `supabase/functions/inbound-email-webhook/index.ts` |
 | 2 | `supabase/functions/inbound-email-webhook/index.ts` |
-| … +92 linhas — lista completa em `context.json` | |
+| … +93 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4782,7 +4782,7 @@ _nenhum item encontrado_
 | Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
 | Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
 |  className= | `src/components/security/BlockedRegionsPanel.tsx` |
-| … +922 linhas — lista completa em `context.json` | |
+| … +923 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4896,7 +4896,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4779 testes em 640 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4798 testes em 643 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5014,6 +5014,7 @@ _nenhum item encontrado_
 | `src/lib/navigationGuard.test.tsx` | 11 | navigationGuard · requestNavigation executa direto sem sujeira · requestNavigation confirma antes de sair com sujeira · requestNavigation bloqueia quando o usuário cancela … |
 | `src/lib/auth/passwordErrorMessages.test.ts` | 11 | classifyPasswordError · returns unknown for null/undefined · detects HIBP leaked password via message · detects HIBP via weak_password code even when message is empty … |
 | `src/lib/experiments/atribuicao.test.ts` | 11 | hashEstavel · é determinístico e sem sinal · escolherVariante · o mesmo usuário cai sempre na mesma variante, mesmo com a lista embaralhada … |
+| `src/lib/integracoes/autotestAgendamento.test.ts` | 11 | decidirExecucao · não roda sem linha de configuração · não roda com o auto-teste desligado na tela · roda na primeira vez, quando nunca houve execução … |
 | `src/lib/orderTracking/trackingState.test.ts` | 11 | deriveTrackingStages · sem eventos, nenhum marco é dado como concluído nem como atual · marcos de produção e financeiro são externos, nunca inventados · usa a primeira data registrada do status para expedição e entrega … |
 | `src/lib/pipeline/comiteDeCompra.test.ts` | 11 | validarMembro · aceita um membro completo · rejeita nome curto, papel, sentimento e influência inválidos · paraPayload … |
 | `src/lib/reports/coortesDeRetencao.test.ts` | 11 | validarAnalise · aceita análise válida · rejeita nome curto e janela fora do limite · payloadDaAnalise / periodosDaAnalise … |
@@ -5199,8 +5200,7 @@ _nenhum item encontrado_
 | `src/hooks/gamification/usePrizeWheel.test.ts` | 6 | acharPremioSorteado · usa o índice do servidor quando ele confere com o prêmio · se a roda mudou, acha o prêmio por rótulo, tipo e valor · índice nulo (prêmio já fora da roda do servidor) cai na busca por conteúdo … |
 | `src/hooks/pipeline/moverEmMassaComContingencia.test.ts` | 6 | moverEmMassaComContingencia · usa o caminho canônico quando a RPC existe e devolve o que ficou de fora · propaga erro real da RPC canônica (ex.: permissão) sem cair na contingência · RPC canônica ausente: filtra transições inválidas e só envia as válidas a bulk_update_deal_stages … |
 | `src/hooks/reports/useMarkupMinSamplePreference.test.tsx` | 6 | useMarkupMinSamplePreference · começa com a amostra padrão 1 e expõe as opções · lê valor válido persistido no localStorage · ignora valor inválido persistido e volta ao padrão … |
-| `src/hooks/sales/useSalesBattles.test.tsx` | 6 | useSalesBattles — editar e cancelar · atualiza somente os campos da batalha pelo id · falha quando a RLS não deixa editar (0 linhas) · cancela a batalha pelo id sem apagar a linha … |
-| … +340 linhas — lista completa em `context.json` | | |
+| … +343 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5796,4 +5796,4 @@ _nenhum item encontrado_
 | * "Executar agora": roda o relatório com a permissão de quem clicou | `src/hooks/reporting/useReportSchedules.ts` |
 | Considera apenas vendas ganhas com custo conhecido (markup_pct != null). | `src/hooks/reports/salesReportHelpers.ts` |
 | * Série temporal do markup sobre a receita (apenas vendas ganhas com custo conhecido). | `src/hooks/reports/salesReportHelpers.ts` |
-| … +622 linhas — lista completa em `context.json` | |
+| … +626 linhas — lista completa em `context.json` | |

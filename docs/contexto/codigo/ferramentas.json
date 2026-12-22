@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3368)",
-   "SQL (995)",
-   "Markdown (299)",
+   "TypeScript (3374)",
+   "SQL (996)",
+   "Markdown (301)",
    "JavaScript (97)",
    "JSON (39)",
    "YAML (36)",
@@ -1513,7 +1513,7 @@
   {
    "arquivo": "docs/SECRETS_ROTATION.md",
    "titulo": "Rotação de Secrets — Inventário e Política",
-   "linhas": 137
+   "linhas": 138
   },
   {
    "arquivo": "docs/SECURITY.md",
@@ -1611,6 +1611,11 @@
    "linhas": 36
   },
   {
+   "arquivo": "docs/triagem-branches-261222.md",
+   "titulo": "Triagem byte a byte das branches sem PR aberta (2026-12-22)",
+   "linhas": 29
+  },
+  {
    "arquivo": "sql-coverage-matrix.md",
    "titulo": "Matriz de cobertura — suites SQL × tabelas public",
    "linhas": 506
@@ -1623,7 +1628,7 @@
   },
   {
    "pasta": "docs/decisions",
-   "arquivos_md": 26
+   "arquivos_md": 27
   },
   {
    "pasta": "docs/runbooks",
@@ -1727,6 +1732,7 @@
    "CAMPAIGN_ALERT_LOOKBACK_DAYS",
    "CATALOG_SYNC_WEBHOOK_SECRET",
    "CRM_CALLBACK_API_KEY",
+   "DEEPSEEK_API_KEY",
    "DESIGN_SYNC_WEBHOOK_SECRET",
    "EDGE_BASE_URL",
    "EDGE_RETRY_ALERT_WINDOW_HOURS",
@@ -1900,10 +1906,6 @@
     "arquivos": 10
    },
    {
-    "host": "openrouter.ai",
-    "arquivos": 8
-   },
-   {
     "host": "usyxfpqlsspldubptrdl.supabase.co",
     "arquivos": 8
    },
@@ -1942,6 +1944,10 @@
    {
     "host": "x.supabase.co",
     "arquivos": 3
+   },
+   {
+    "host": "api.deepseek.com",
+    "arquivos": 2
    },
    {
     "host": "api.supabase.com",
@@ -2156,6 +2162,10 @@
     "arquivos": 1
    },
    {
+    "host": "openrouter.ai",
+    "arquivos": 1
+   },
+   {
     "host": "preview.lovable.app",
     "arquivos": 1
    },
@@ -2223,6 +2233,7 @@
   "env_de_integracao": [
    "CATALOG_SYNC_WEBHOOK_SECRET",
    "CRM_CALLBACK_API_KEY",
+   "DEEPSEEK_API_KEY",
    "DESIGN_SYNC_WEBHOOK_SECRET",
    "ELEVENLABS_API_KEY",
    "EVOLUTION_API_KEY",

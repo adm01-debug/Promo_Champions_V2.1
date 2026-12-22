@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 942,
+ "migrations": 943,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -3112,6 +3112,11 @@
    "migration": "20261014000000_gamificacao_server_side.sql"
   },
   {
+   "nome": "run-integration-autotests-5min",
+   "agenda": "*/5 * * * *",
+   "migration": "20270260000000_cron_auto_teste_de_integracoes.sql"
+  },
+  {
    "nome": "sales-dispatch-1min",
    "agenda": "* * * * *",
    "migration": "20261221020000_cron_sales_dispatch_fila_finance.sql"
@@ -3315,6 +3320,7 @@
     "qbr-scheduler",
     "recompute-stage-baselines",
     "renewal-automation",
+    "run-integration-autotests",
     "sales-dispatch",
     "scheduled-reports-runner",
     "sdr-consecutive-alerts",
@@ -25953,7 +25959,9 @@
    "fks": [],
    "criada_em": "20260425134635_3ac0d5c6-a014-4bf2-bc93-adde2f5969d8.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "run-integration-autotests"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -26023,7 +26031,9 @@
    "fks": [],
    "criada_em": "20260425134635_3ac0d5c6-a014-4bf2-bc93-adde2f5969d8.sql",
    "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "run-integration-autotests"
+   ],
    "triggers": [
     "trg_integration_autotest_settings_updated"
    ],
@@ -26128,6 +26138,7 @@
    "criada_em": "20260425134635_3ac0d5c6-a014-4bf2-bc93-adde2f5969d8.sql",
    "usada_no_front": 1,
    "usada_em_edges": [
+    "run-integration-autotests",
     "test-integration-connection"
    ],
    "triggers": [
@@ -26223,6 +26234,7 @@
    "criada_em": "20260425134635_3ac0d5c6-a014-4bf2-bc93-adde2f5969d8.sql",
    "usada_no_front": 1,
    "usada_em_edges": [
+    "run-integration-autotests",
     "test-integration-connection"
    ],
    "triggers": [],
@@ -55205,7 +55217,7 @@
   {
    "nome": "is_admin_or_manager",
    "definida": true,
-   "usada_em": 68
+   "usada_em": 69
   },
   {
    "nome": "is_country_blocked",
@@ -55383,6 +55395,11 @@
    "usada_em": 1
   },
   {
+   "nome": "release_edge_job_lock",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "restore_deleted_record",
    "definida": true,
    "usada_em": 1
@@ -55466,6 +55483,11 @@
    "nome": "transition_sale_status",
    "definida": true,
    "usada_em": 4
+  },
+  {
+   "nome": "try_edge_job_lock",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "unlock_race_item",

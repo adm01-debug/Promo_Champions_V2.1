@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (589)",
+   "co-localizado (*.test) (592)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -33,7 +33,7 @@
    "scripts/ci (4)"
   ],
   "docs": [
-   "docs (53)",
+   "docs (54)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(ia): o chat das funções passa da OpenRouter para o DeepSeek (#1712)",
+   "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)",
+   "feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)",
    "docs: registra o bloqueio real dos dependabots e do release-please (#1740)",
-   "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)",
-   "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)",
-   "feat(db): gate de DDL respeita migrations (resgate da #1616) (#1723)",
-   "feat(produto): integra o codigo dos resgates 1612 1626 1665 1675 1678 1679 1681 1682 (#1737)"
+   "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

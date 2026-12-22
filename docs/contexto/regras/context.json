@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "94a88a11991dbb501549a486db60fb789873bbd8",
+  "sha": "7321c2453c560c9c6b7497c5ebcffbfd92665b23",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 09:24 UTC",
-  "files_total": 4906,
-  "code_files": 4464,
-  "code_lines": 631784
+  "generated_at": "2026-12-22 09:30 UTC",
+  "files_total": 4915,
+  "code_files": 4471,
+  "code_lines": 632605
  },
  "version": "1.3.2",
- "facts_hash": "b25c0ce53e631de9",
+ "facts_hash": "3e09f722a5c649fc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -461,9 +461,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1773,
-   ".ts": 1594,
-   ".sql": 995,
+   ".tsx": 1774,
+   ".ts": 1599,
+   ".sql": 996,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -56572,7 +56572,7 @@
     "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'sales-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 ELSE 5000 END;",
+    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'sales-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 WHEN 'run-integration-autotests' THEN 60000 ELSE 5000 END;",
     "raises": [],
     "tables": []
    },
@@ -74790,6 +74790,12 @@
     "schedule": "* * * * *",
     "body": "SELECT public.trigger_internal_edge_job(",
     "src": "supabase/migrations/20270249000000_cron_eventos_despachante.sql"
+   },
+   {
+    "job": "run-integration-autotests-5min",
+    "schedule": "*/5 * * * *",
+    "body": "SELECT public.trigger_internal_edge_job(",
+    "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
    }
   ],
   "views": {
@@ -75905,6 +75911,7 @@
    "supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql",
    "supabase/migrations/20270249000000_cron_eventos_despachante.sql",
    "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+   "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -88473,6 +88480,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
    },
    {
     "kind": "grant",
@@ -114676,7 +114699,7 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -114708,7 +114731,7 @@
      "tasks"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -114718,7 +114741,7 @@
     "doc": "",
     "errors": [
      "AI gateway error: ${response.status}",
-     "OPENROUTER_API_KEY is not configured"
+     "DEEPSEEK_API_KEY is not configured"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -114734,10 +114757,11 @@
     "tables": [
      "account_contacts",
      "clients",
+     "edge_retry_events",
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -114763,7 +114787,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -114811,7 +114835,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -114867,7 +114891,7 @@
      "stage_probabilities"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -114913,7 +114937,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -114941,7 +114965,7 @@
      "skill_development_tracks"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -114971,7 +114995,7 @@
      "stage_conversion_metrics"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -114997,7 +115021,7 @@
      "win_loss_analyses"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -115100,14 +115124,14 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
      "AI gateway error: ${aiRes.status}",
-     "OPENROUTER_API_KEY not configured"
+     "DEEPSEEK_API_KEY not configured"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -115190,7 +115214,7 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -115434,7 +115458,7 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -115772,7 +115796,7 @@
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -115830,7 +115854,7 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -115877,7 +115901,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -115969,7 +115993,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -116192,7 +116216,7 @@
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -116470,10 +116494,11 @@
     "tables": [
      "call_insights",
      "call_recordings",
-     "coaching_actions"
+     "coaching_actions",
+     "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -116505,7 +116530,7 @@
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [
@@ -116561,7 +116586,7 @@
      "revenue_forecasts"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -116588,7 +116613,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -116613,7 +116638,7 @@
      "executive_briefings"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -116640,10 +116665,11 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "coaching_sessions",
+     "edge_retry_events",
      "win_loss_analyses"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -116671,7 +116697,7 @@
      "stage_probabilities"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -116934,10 +116960,11 @@
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
      "_internal_secrets",
+     "edge_retry_events",
      "win_loss_analyses"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -117035,7 +117062,7 @@
      "tasks"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117061,7 +117088,7 @@
      "salespeople_public"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -117214,6 +117241,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "coaching_actions",
+     "edge_retry_events",
      "personal_assistant_briefings",
      "sales",
      "sales_goals",
@@ -117221,7 +117249,7 @@
      "tasks"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117273,7 +117301,7 @@
      "stage_velocity_baselines"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117294,6 +117322,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "deal_probability_scores",
+     "edge_retry_events",
      "quota_attainment_actions",
      "quota_attainment_alerts",
      "quota_attainment_forecasts",
@@ -117304,7 +117333,7 @@
      "stage_probabilities"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117329,7 +117358,7 @@
      "stage_probabilities"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117354,7 +117383,7 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117544,7 +117573,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -117593,7 +117622,7 @@
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117641,7 +117670,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -117973,7 +118002,7 @@
      "revenue_forecast_view"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -118054,6 +118083,29 @@
     "idempotency": true
    },
    {
+    "name": "run-integration-autotests",
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "tables": [
+     "_internal_secrets",
+     "integration_autotest_jobs",
+     "integration_autotest_settings",
+     "integration_connections",
+     "integration_health_checks"
+    ],
+    "env": [],
+    "external": [],
+    "invokes": [],
+    "doc": "Job de lote do auto-teste de integrações: o PRODUTOR que faltava. CONTEXTO A tela /admin/conexoes já tinha as duas pontas erradas do fluxo: - configuração: AutoTestIntervalCard / FailureWindowCard gravam public.integration_autotest_settings (intervalo, ligado/desligado, janela de falha) desde 04/202 …",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "run-retry-tests",
     "file": "supabase/functions/run-retry-tests/index.ts",
     "methods": [
@@ -118090,7 +118142,7 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -118098,8 +118150,8 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "Failed to get AI response",
-     "OPENROUTER_API_KEY is not configured"
+     "DEEPSEEK_API_KEY is not configured",
+     "Failed to get AI response"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -118141,15 +118193,15 @@
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY"
+     "DEEPSEEK_API_KEY"
     ],
     "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
      "AI API error: ${aiResponse.status}",
-     "Invalid AI response structure",
-     "OPENROUTER_API_KEY not configured"
+     "DEEPSEEK_API_KEY not configured",
+     "Invalid AI response structure"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -118384,6 +118436,7 @@
      "edge_retry_events"
     ],
     "env": [
+     "DEEPSEEK_API_KEY",
      "OPENROUTER_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
@@ -118413,7 +118466,7 @@
      "edge_retry_events"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -118422,7 +118475,7 @@
     "doc": "",
     "errors": [
      "AI gateway error",
-     "OPENROUTER_API_KEY not configured"
+     "DEEPSEEK_API_KEY not configured"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -118862,7 +118915,7 @@
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
+     "DEEPSEEK_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -118928,30 +118981,19 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "integration_connections",
      "integration_health_checks"
     ],
     "env": [
-     "EXTERNAL_SUPABASE_ANON_KEY",
-     "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [
-     "Bitrix24 not connected",
-     "HTTP ${r.status}",
-     "HTTP ${r.status}: ${(await r.text()).slice(0, 200)}",
-     "HTTP ${r.status}: ${text.slice(0, 200)}",
-     "Missing base_url",
-     "Missing url",
-     "Missing url or anon_key",
-     "URL not allowed: must be https and not a private/local address"
-    ],
+    "errors": [],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -119076,6 +119118,7 @@
      "edge_retry_events"
     ],
     "env": [
+     "DEEPSEEK_API_KEY",
      "OPENROUTER_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -119085,7 +119128,7 @@
     "doc": "",
     "errors": [
      "AI gateway error",
-     "OPENROUTER_API_KEY not configured"
+     "DEEPSEEK_API_KEY not configured"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -121309,7 +121352,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1570,
+  "components_count": 1571,
   "hooks": [
    {
     "name": "useContacts",
@@ -126365,8 +126408,8 @@
   },
   {
    "module": "src/components",
-   "files": 1570,
-   "lines": 237186,
+   "files": 1571,
+   "lines": 237279,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126485,10 +126528,10 @@
    "docs": [
     "JsonbPiiScanPanel.tsx: JsonbPiiScanPanel — varredura de PII em campos livres (JSONB) para o fluxo LGPD do titular. Consome a RPC `anonymize_jsonb_pii`, que existia no banco sem nenhuma tela. Fluxo obrigatório: prévia (p_dry_run=true) → confirmação → aplicar (p_dry_run=false). O botão de aplicar só aparece depois de uma pr …",
     "PlatformDiagnosticsPanel.tsx: PlatformDiagnosticsPanel — tela para as cinco RPCs de diagnóstico que o banco já expunha sem nenhuma chamada no front: jobs do pg_cron, saúde de WAL e transações, exposição de funções SECURITY DEFINER, consultas mais caras e violações de CSP reportadas pelo navegador em produção. Admin-only pela pró …",
+    "AutoTestJobStatusCard.test.tsx: O card é o CONSUMIDOR de public.integration_autotest_jobs em /admin/conexoes. Até a PR do cron de auto-teste ninguém escrevia nessa tabela e o card só sabia mostrar dois dos quatro estados. Aqui ficam fixados os quatro.",
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
     "PerformanceComparison.tsx: PerformanceComparison - role-grouped performance benchmarks",
-    "RouteTracker.tsx: RouteTracker — invisible component that tracks page navigation. Placed once in the app layout. Listens to route changes and delegates to the analytics lib.",
-    "emailEngagementFunnel.ts: Funil de engajamento de e-mail a partir das metricas reais. Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses numeros lia dado. Aqui a derivacao fica em funcao pura e testada."
+    "RouteTracker.tsx: RouteTracker — invisible component that tracks page navigation. Placed once in the app layout. Listens to route changes and delegates to the analytics lib."
    ],
    "deps": [
     "@dnd-kit/core",
@@ -126610,10 +126653,10 @@
     "src/components/admin/churn/ChurnHistoryChart.tsx",
     "src/components/admin/commercial/CommercialDiffViewer.tsx",
     "src/components/admin/connections/AutoTestIntervalCard.tsx",
+    "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-    "src/components/admin/connections/CredentialsSourceContext.ts"
+    "src/components/admin/connections/ConnectionsOverviewTable.tsx"
    ]
   },
   {
@@ -127271,8 +127314,8 @@
   },
   {
    "module": "src/lib",
-   "files": 168,
-   "lines": 17975,
+   "files": 170,
+   "lines": 18128,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -127888,8 +127931,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 452,
-   "lines": 84696,
+   "files": 455,
+   "lines": 85167,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -127979,6 +128022,8 @@
     "forecast_snapshots",
     "geocode_cache",
     "inbound_reply_events",
+    "integration_autotest_jobs",
+    "integration_autotest_settings",
     "integration_connections",
     "integration_health_checks",
     "integration_secret_refs",
@@ -128100,7 +128145,7 @@
     "workflows"
    ],
    "exports": [
-    "ai-gateway.ts: AI_EMBEDDING_MODEL, AI_EMBEDDING_DIMENSIONS, LOVABLE_AI_CHAT_COMPLETIONS_URL, LOVABLE_AI_EMBEDDINGS_URL, AiGatewayError, CallAiOptions",
+    "ai-gateway.ts: AI_CHAT_MODEL, AI_CHAT_DEFAULTS, AI_EMBEDDING_MODEL, AI_EMBEDDING_DIMENSIONS, LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_AUDIO_COMPLETIONS_URL",
     "alert-escalation.ts: runbookUrl, alertFromEmail, resolveAlertRecipients, EscalationInput, EscalationResult, escalateCriticalAlert",
     "auth-client-canary.ts: nomeDaFlag, canarioLigado, usaClientDoUsuario",
     "auth-client.ts: AuthenticatedContext, UnauthorizedError, getUserClient, getServiceClient, getServiceRoleKey, requireAdmin",
@@ -128119,6 +128164,7 @@
     "file-signature.ts: FileSignature, detectFileSignature, SignatureCheck, checkFileSignature, checkAudioSignature",
     "html-escape.ts: escapeHtml",
     "http-envelope.ts: EnvelopeOptions, jsonResponse, ErrorCode, errorEnvelope",
+    "integration-probes.ts: isSafeExternalUrl, IntegrationKind, ConnectionRow, ProbeOutcome, runConnectionProbe",
     "internal-service-auth.ts: isExpectedServiceRoleAuthorization, isExpectedSharedSecret, isInternalServiceRequest",
     "metrics-exporter.ts: OperationalMetric, MetricsExportResult, exportOperationalMetrics",
     "motivos-de-perda.ts: MOTIVOS_DE_PERDA, MotivoDePerda, MAPA_MOTIVOS_ANTIGOS, ehMotivoDePerda, motivoCanonico",
@@ -128138,11 +128184,10 @@
     "secret-refs.ts: resolveSecretRefs, resolveChannelCredentials",
     "security-headers.ts: htmlSecurityHeaders",
     "semantic-content.ts: SemanticEntityType, SEMANTIC_TABLE_BY_TYPE, buildSemanticContent, sha256HexText",
-    "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep",
-    "stage-probabilities.ts: StageProbabilityClient, STAGE_PROBABILITY_FALLBACK, getStageProbabilities"
+    "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep"
    ],
    "docs": [
-    "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
+    "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat (texto e imagem) usa o DeepSeek, com o env DEEPSEEK_API_KEY. Embeddings e transcrição de áudio seguem no OpenRouter (OPENROUTER_API_KEY): o DeepSeek não oferece embeddings nem aceita `input_audio` no chat.",
     "alert-escalation.ts: ALERT-ESCAL — Escalação de alertas operacionais críticos para canais externos. Quando um alerta tem severity=critical e um canal externo está configurado, além do fluxo interno (notifications/email aos admins) o alerta vai para: • Slack via SLACK_ALERT_WEBHOOK_URL (canal dedicado de escalação — não …",
     "auth-client-canary.ts: SEC-08 - canario do USE_USER_CLIENT_${FN_NAME}. O playbook do SEC-08 manda migrar ~50 funcoes de service_role para getUserClient \"em canario\", com rollback trivial. Sem esta peca o canario nao existia: a migracao era all-or-nothing e o proprio documento pedia algo que nao estava implementado. Como f …",
     "auth-client-canary_test.ts: SEC-08 - testes do canario. Rodam no tier unit do deno-test-suite (sem rede).",
@@ -128200,6 +128245,7 @@
     "supabase/functions/_shared/gate_de_autenticacao_contract_test.ts",
     "supabase/functions/_shared/html-escape.ts",
     "supabase/functions/_shared/http-envelope.ts",
+    "supabase/functions/_shared/integration-probes.ts",
     "supabase/functions/_shared/internal-service-auth.ts",
     "supabase/functions/_shared/internal-service-auth_test.ts",
     "supabase/functions/_shared/metrics-exporter.ts",
@@ -128240,14 +128286,13 @@
     "supabase/functions/_shared/send-pacer_test.ts",
     "supabase/functions/_shared/stage-probabilities.ts",
     "supabase/functions/_shared/test-utils.ts",
-    "supabase/functions/_shared/trace.ts",
-    "supabase/functions/_shared/transactional-email-sender.ts"
+    "supabase/functions/_shared/trace.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 942,
-   "lines": 88323,
+   "files": 943,
+   "lines": 88427,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -128555,6 +128600,7 @@
      "supabase/functions/qbr-scheduler/index.ts",
      "supabase/functions/recompute-stage-baselines/index.ts",
      "supabase/functions/renewal-automation/index.ts",
+     "supabase/functions/run-integration-autotests/index.ts",
      "supabase/functions/sales-dispatch/index.ts",
      "supabase/functions/scheduled-reports-runner/index.ts",
      "supabase/functions/sdr-consecutive-alerts/index.ts",
@@ -130676,13 +130722,21 @@
    },
    "integration_autotest_jobs": {
     "select": [
-     "src/components/admin/connections/AutoTestJobStatusCard.tsx"
+     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
+     "supabase/functions/run-integration-autotests/index.ts"
+    ],
+    "insert": [
+     "supabase/functions/run-integration-autotests/index.ts"
+    ],
+    "update": [
+     "supabase/functions/run-integration-autotests/index.ts"
     ]
    },
    "integration_autotest_settings": {
     "select": [
      "src/components/admin/connections/AutoTestIntervalCard.tsx",
-     "src/components/admin/connections/FailureWindowCard.tsx"
+     "src/components/admin/connections/FailureWindowCard.tsx",
+     "supabase/functions/run-integration-autotests/index.ts"
     ],
     "update": [
      "src/components/admin/connections/AutoTestIntervalCard.tsx",
@@ -130692,6 +130746,7 @@
    "integration_connections": {
     "select": [
      "src/hooks/admin/useIntegrationConnections.ts",
+     "supabase/functions/run-integration-autotests/index.ts",
      "supabase/functions/test-integration-connection/index.ts"
     ],
     "insert": [
@@ -130709,6 +130764,7 @@
      "src/hooks/admin/useIntegrationConnections.ts"
     ],
     "insert": [
+     "supabase/functions/run-integration-autotests/index.ts",
      "supabase/functions/test-integration-connection/index.ts"
     ]
    },
@@ -134827,6 +134883,10 @@
    "inbound_reply_events": [
     "id"
    ],
+   "integration_autotest_jobs": [
+    "id",
+    "started_at"
+   ],
    "integration_autotest_settings": [
     "enabled",
     "failure_window_minutes",
@@ -134835,6 +134895,7 @@
    ],
    "integration_connections": [
     "config",
+    "enabled",
     "id",
     "kind",
     "label"
@@ -136418,6 +136479,53 @@
    "DB_URL": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
+   "DEEPSEEK_API_KEY": [
+    "supabase/functions/_shared/ai-gateway.ts",
+    "supabase/functions/_shared/ai-gateway_test.ts",
+    "supabase/functions/ai-agent-orchestrator/index.ts",
+    "supabase/functions/ai-copilot/index.ts",
+    "supabase/functions/ai-email-composer/index.ts",
+    "supabase/functions/analyze-call/index.ts",
+    "supabase/functions/analyze-conversation/index.ts",
+    "supabase/functions/analyze-pipeline-coverage/index.ts",
+    "supabase/functions/analyze-sentiment-timeline/index.ts",
+    "supabase/functions/analyze-skill-gaps/index.ts",
+    "supabase/functions/analyze-stage-conversion/index.ts",
+    "supabase/functions/analyze-win-loss/index.ts",
+    "supabase/functions/behavioral-analysis/index.ts",
+    "supabase/functions/calculate-deal-health/index.ts",
+    "supabase/functions/coaching-session-prep/index.ts",
+    "supabase/functions/detect-at-risk-deals/index.ts",
+    "supabase/functions/detect-coaching-opportunities/index.ts",
+    "supabase/functions/detect-critical-moments/index.ts",
+    "supabase/functions/diarize-call-recording/index.ts",
+    "supabase/functions/email-composer-bulk/index.ts",
+    "supabase/functions/extract-coaching-actions/index.ts",
+    "supabase/functions/extract-committee-from-call/index.ts",
+    "supabase/functions/forecast-narrative/index.ts",
+    "supabase/functions/generate-coaching-actions/index.ts",
+    "supabase/functions/generate-executive-briefing/index.ts",
+    "supabase/functions/generate-loss-coaching/index.ts",
+    "supabase/functions/generate-revenue-forecast/index.ts",
+    "supabase/functions/mine-win-loss-patterns/index.ts",
+    "supabase/functions/next-best-action/index.ts",
+    "supabase/functions/nlq-query/index.ts",
+    "supabase/functions/personal-assistant-stream/index.ts",
+    "supabase/functions/predict-deal-velocity/index.ts",
+    "supabase/functions/predict-quota-attainment/index.ts",
+    "supabase/functions/predictive-intelligence/index.ts",
+    "supabase/functions/predictive-scoring-explain/index.ts",
+    "supabase/functions/purchase-intelligence-forecast/index.ts",
+    "supabase/functions/qbr-generator/index.ts",
+    "supabase/functions/race-commentary/index.ts",
+    "supabase/functions/revenue-forecast-ai/index.ts",
+    "supabase/functions/sales-assistant-chat/index.ts",
+    "supabase/functions/salesperson-coaching/index.ts",
+    "supabase/functions/semantic-search-universal/index.ts",
+    "supabase/functions/semantic-search/index.ts",
+    "supabase/functions/summarize-call-recording/index.ts",
+    "supabase/functions/visual-search/index.ts"
+   ],
    "DENO_SUITE_LIVE_RETRY_DELAYS_MS": [
     "scripts/deno-test-suite.mjs"
    ],
@@ -136507,8 +136615,8 @@
     "supabase/functions/external-db-bridge/index.ts"
    ],
    "EXTERNAL_SUPABASE_ANON_KEY": [
-    "supabase/functions/external-db-bridge/index.ts",
-    "supabase/functions/test-integration-connection/index.ts"
+    "supabase/functions/_shared/integration-probes.ts",
+    "supabase/functions/external-db-bridge/index.ts"
    ],
    "EXTERNAL_SUPABASE_URL": [
     "supabase/functions/external-db-bridge/index.ts"
@@ -136624,52 +136732,9 @@
     "supabase/functions/detect-winloss-at-risk/_dump_scenarios.ts"
    ],
    "OPENROUTER_API_KEY": [
-    "supabase/functions/_shared/ai-gateway.ts",
-    "supabase/functions/_shared/ai-gateway_test.ts",
-    "supabase/functions/ai-agent-orchestrator/index.ts",
-    "supabase/functions/ai-copilot/index.ts",
-    "supabase/functions/ai-email-composer/index.ts",
-    "supabase/functions/analyze-call/index.ts",
-    "supabase/functions/analyze-conversation/index.ts",
-    "supabase/functions/analyze-pipeline-coverage/index.ts",
-    "supabase/functions/analyze-sentiment-timeline/index.ts",
-    "supabase/functions/analyze-skill-gaps/index.ts",
-    "supabase/functions/analyze-stage-conversion/index.ts",
-    "supabase/functions/analyze-win-loss/index.ts",
-    "supabase/functions/behavioral-analysis/index.ts",
-    "supabase/functions/calculate-deal-health/index.ts",
-    "supabase/functions/coaching-session-prep/index.ts",
-    "supabase/functions/detect-at-risk-deals/index.ts",
-    "supabase/functions/detect-coaching-opportunities/index.ts",
-    "supabase/functions/detect-critical-moments/index.ts",
-    "supabase/functions/diarize-call-recording/index.ts",
-    "supabase/functions/email-composer-bulk/index.ts",
-    "supabase/functions/extract-coaching-actions/index.ts",
-    "supabase/functions/extract-committee-from-call/index.ts",
-    "supabase/functions/forecast-narrative/index.ts",
-    "supabase/functions/generate-coaching-actions/index.ts",
-    "supabase/functions/generate-executive-briefing/index.ts",
-    "supabase/functions/generate-loss-coaching/index.ts",
-    "supabase/functions/generate-revenue-forecast/index.ts",
-    "supabase/functions/mine-win-loss-patterns/index.ts",
-    "supabase/functions/next-best-action/index.ts",
-    "supabase/functions/nlq-query/index.ts",
-    "supabase/functions/personal-assistant-stream/index.ts",
-    "supabase/functions/predict-deal-velocity/index.ts",
-    "supabase/functions/predict-quota-attainment/index.ts",
-    "supabase/functions/predictive-intelligence/index.ts",
-    "supabase/functions/predictive-scoring-explain/index.ts",
-    "supabase/functions/purchase-intelligence-forecast/index.ts",
-    "supabase/functions/qbr-generator/index.ts",
-    "supabase/functions/race-commentary/index.ts",
-    "supabase/functions/revenue-forecast-ai/index.ts",
-    "supabase/functions/sales-assistant-chat/index.ts",
-    "supabase/functions/salesperson-coaching/index.ts",
     "supabase/functions/semantic-index-entity/index.ts",
     "supabase/functions/semantic-reindex-batch/index.ts",
     "supabase/functions/semantic-search-universal/index.ts",
-    "supabase/functions/semantic-search/index.ts",
-    "supabase/functions/summarize-call-recording/index.ts",
     "supabase/functions/transcribe-call-recording/index.ts",
     "supabase/functions/visual-search/index.ts"
    ],
@@ -136836,6 +136901,7 @@
    ],
    "SUPABASE_ANON_KEY": [
     "supabase/functions/_shared/auth-client.ts",
+    "supabase/functions/_shared/integration-probes.ts",
     "supabase/functions/admin-conversion-trail/index.ts",
     "supabase/functions/ai-copilot/index.ts",
     "supabase/functions/ai-email-composer/index.ts",
@@ -136865,7 +136931,6 @@
     "supabase/functions/sequence-enroll/index.ts",
     "supabase/functions/snapshot-forecast/index.ts",
     "supabase/functions/summarize-call-recording/index.ts",
-    "supabase/functions/test-integration-connection/index.ts",
     "supabase/functions/twilio-click-to-call/index.ts",
     "supabase/functions/webauthn/index.ts",
     "supabase/functions/winloss-webhook-replay-batch/index.ts",
@@ -136995,6 +137060,7 @@
     "supabase/functions/_shared/alert-escalation.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
+    "supabase/functions/_shared/integration-probes.ts",
     "supabase/functions/_shared/rate-limit.ts",
     "supabase/functions/_shared/unsubscribe.ts",
     "supabase/functions/access-denied-alerts/index.ts",
@@ -137932,6 +137998,7 @@
     "supabase/functions/recompute-stage-baselines/index.ts",
     "supabase/functions/renewal-automation/index.ts",
     "supabase/functions/revops-hub/index.ts",
+    "supabase/functions/run-integration-autotests/index.ts",
     "supabase/functions/sales-assistant-chat/index.ts",
     "supabase/functions/salesperson-coaching/index.ts",
     "supabase/functions/scheduled-reports-runner/index.ts",
@@ -138076,6 +138143,9 @@
    "register_voice_recording_consent": [
     "src/hooks/dialer/useVoiceConsent.ts"
    ],
+   "release_edge_job_lock": [
+    "supabase/functions/run-integration-autotests/index.ts"
+   ],
    "restore_deleted_record": [
     "src/hooks/admin/useDeletedRecords.ts"
    ],
@@ -138145,6 +138215,9 @@
     "src/components/pipeline/QuickActionsMenu.tsx",
     "src/hooks/useMultiplePipelines.ts",
     "src/hooks/usePipeline.ts"
+   ],
+   "try_edge_job_lock": [
+    "supabase/functions/run-integration-autotests/index.ts"
    ],
    "unlock_race_item": [
     "src/hooks/race/useRaceUnlocks.ts"
@@ -141517,6 +141590,11 @@
     "values": "BAD_REQUEST | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | RATE_LIMITED | UPSTREAM_ERROR | INTERNAL_ERROR"
    },
    {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "name": "IntegrationKind",
+    "values": "database | bitrix24 | n8n | mcp | webhook | other"
+   },
+   {
     "file": "supabase/functions/_shared/motivos-de-perda.ts",
     "name": "MOTIVOS_DE_PERDA",
     "values": "\"Valor\", \"Prazo\", \"Atendimento\", \"Desistiu da compra\","
@@ -141710,6 +141788,11 @@
     "file": "supabase/functions/receive-quote-webhook/vendedor-gifts.ts",
     "name": "ResultadoVinculo",
     "values": "sem_dados | ja_vinculado | vinculado | vendedor_nao_encontrado | erro"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/agendamento.ts",
+    "name": "MotivoDeAdiamento",
+    "values": "configuracao_ausente | auto_teste_desligado | intervalo_nao_cumprido"
    },
    {
     "file": "supabase/functions/run-retry-tests/retry.ts",
@@ -145294,7 +145377,7 @@
    },
    {
     "file": "supabase/functions/_shared/ai-gateway.ts",
-    "msg": "OPENROUTER_API_KEY is not configured"
+    "msg": "DEEPSEEK_API_KEY is not configured"
    },
    {
     "file": "supabase/functions/_shared/ai-gateway_test.ts",
@@ -145437,6 +145520,42 @@
     "msg": "types.ts devolveu só ${contrato.size} relações — o gate não teria o que comparar"
    },
    {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "Bitrix24 not connected"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "HTTP ${r.status}"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "HTTP ${r.status}: ${(await r.text()).slice(0, 200)}"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "HTTP ${r.status}: ${text.slice(0, 200)}"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "Missing base_url"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "Missing url"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "Missing url or anon_key"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "URL not allowed: must be https and not a private/local address"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "msg": "Unsupported kind: ${conn.kind}"
+   },
+   {
     "file": "supabase/functions/_shared/notification-categories.ts",
     "msg": "Invalid notification rows:\\n${errors.join("
    },
@@ -145562,7 +145681,7 @@
    },
    {
     "file": "supabase/functions/ai-copilot/index.ts",
-    "msg": "OPENROUTER_API_KEY is not configured"
+    "msg": "DEEPSEEK_API_KEY is not configured"
    },
    {
     "file": "supabase/functions/analyze-call/index.ts",
@@ -145626,7 +145745,7 @@
    },
    {
     "file": "supabase/functions/behavioral-analysis/index.ts",
-    "msg": "OPENROUTER_API_KEY not configured"
+    "msg": "DEEPSEEK_API_KEY not configured"
    },
    {
     "file": "supabase/functions/broadcast-sale-notification/index.ts",
@@ -146062,11 +146181,11 @@
    },
    {
     "file": "supabase/functions/sales-assistant-chat/index.ts",
-    "msg": "Failed to get AI response"
+    "msg": "DEEPSEEK_API_KEY is not configured"
    },
    {
     "file": "supabase/functions/sales-assistant-chat/index.ts",
-    "msg": "OPENROUTER_API_KEY is not configured"
+    "msg": "Failed to get AI response"
    },
    {
     "file": "supabase/functions/salesperson-coaching/index.ts",
@@ -146074,11 +146193,11 @@
    },
    {
     "file": "supabase/functions/salesperson-coaching/index.ts",
-    "msg": "Invalid AI response structure"
+    "msg": "DEEPSEEK_API_KEY not configured"
    },
    {
     "file": "supabase/functions/salesperson-coaching/index.ts",
-    "msg": "OPENROUTER_API_KEY not configured"
+    "msg": "Invalid AI response structure"
    },
    {
     "file": "supabase/functions/schedule-optimal-send/index.ts",
@@ -146154,7 +146273,7 @@
    },
    {
     "file": "supabase/functions/semantic-search/index.ts",
-    "msg": "OPENROUTER_API_KEY not configured"
+    "msg": "DEEPSEEK_API_KEY not configured"
    },
    {
     "file": "supabase/functions/semantic-search-universal/index.ts",
@@ -146241,42 +146360,6 @@
     "msg": "Unauthorized"
    },
    {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "Bitrix24 not connected"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "HTTP ${r.status}"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "HTTP ${r.status}: ${(await r.text()).slice(0, 200)}"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "HTTP ${r.status}: ${text.slice(0, 200)}"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "Missing base_url"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "Missing url"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "Missing url or anon_key"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "URL not allowed: must be https and not a private/local address"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "msg": "Unsupported kind: ${c.kind}"
-   },
-   {
     "file": "supabase/functions/twilio-call-status/index.ts",
     "msg": "Missing CallSid"
    },
@@ -146290,7 +146373,7 @@
    },
    {
     "file": "supabase/functions/visual-search/index.ts",
-    "msg": "OPENROUTER_API_KEY not configured"
+    "msg": "DEEPSEEK_API_KEY not configured"
    },
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
@@ -146622,6 +146705,10 @@
    },
    {
     "file": "supabase/migrations/20261221020000_cron_sales_dispatch_fila_finance.sql",
+    "msg": " THEN 60000\n    WHEN "
+   },
+   {
+    "file": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
     "msg": " THEN 60000\n    WHEN "
    },
    {
@@ -149161,6 +149248,10 @@
     "text": "missing required page"
    },
    {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "text": "&limit=1`, {"
+   },
+   {
     "file": "supabase/functions/_shared/internal-service-auth.ts",
     "text": "service_role. Não substitui a autenticação de usuário: só deve ser usada"
    },
@@ -150241,6 +150332,22 @@
     "text": "// ['connected','scheduled','qualified'] nao e regra nova: e a definicao de"
    },
    {
+    "file": "supabase/functions/run-integration-autotests/agendamento.ts",
+    "text": "* Diz se este tick do cron deve virar uma execução do auto-teste."
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "text": "Mutex entre ticks: um lote lento não pode rodar sobreposto ao próximo"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "text": "tick de 5 min. O lease expira por TTL, então run morto não trava a fila."
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "text": "Só o detentor libera: um run que perdeu o lease por TTL não pode"
+   },
+   {
     "file": "supabase/functions/run-retry-tests/index.ts",
     "text": "antes era apenas gate visual — qualquer chamada direta executava a suíte."
    },
@@ -150419,10 +150526,6 @@
    {
     "file": "supabase/functions/supply-dispatch/index.ts",
     "text": "Corpo e opcional: o cron manda apenas `scheduled_at`. `limit` serve para"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "text": "&limit=1`, {"
    },
    {
     "file": "supabase/functions/transcribe-call-recording/index.ts",
@@ -173432,6 +173535,11 @@
    },
    {
     "file": "supabase/functions/_shared/ai-gateway.ts",
+    "name": "AI_CHAT_MODEL",
+    "value": "'deepseek-flash'"
+   },
+   {
+    "file": "supabase/functions/_shared/ai-gateway.ts",
     "name": "AI_EMBEDDING_DIMENSIONS",
     "value": "768"
    },
@@ -173871,11 +173979,6 @@
     "value": "20"
    },
    {
-    "file": "supabase/functions/personal-assistant-stream/index.ts",
-    "name": "MODEL",
-    "value": "\"google/gemini-2.5-flash\""
-   },
-   {
     "file": "supabase/functions/pricing-intelligence/index.ts",
     "name": "BUCKETS",
     "value": "8"
@@ -174019,6 +174122,31 @@
     "file": "supabase/functions/recompute-stage-baselines/janela.ts",
     "name": "MS_POR_DIA",
     "value": "86"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/agendamento.ts",
+    "name": "INTERVALO_MINIMO_MINUTOS",
+    "value": "5"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/agendamento.ts",
+    "name": "INTERVALO_MAXIMO_MINUTOS",
+    "value": "1440"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/agendamento.ts",
+    "name": "TOLERANCIA_MS",
+    "value": "30"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "name": "NOME_DO_JOB",
+    "value": "'run-integration-autotests'"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "name": "TTL_DO_LOCK_SEGUNDOS",
+    "value": "10"
    },
    {
     "file": "supabase/functions/run-retry-tests/retry.ts",
@@ -182825,6 +182953,18 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/_shared/ai-gateway.ts",
+    "field": "type",
+    "value": "disabled",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/ai-gateway_test.ts",
+    "field": "type",
+    "value": "disabled",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/_shared/auth-client.ts",
     "field": "role",
     "value": "authenticated",
@@ -182900,6 +183040,18 @@
     "file": "supabase/functions/_shared/deal-probability-calc_test.ts",
     "field": "status",
     "value": "completed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/integration-probes.ts",
+    "field": "status",
+    "value": "success",
     "kind": "escreve"
    },
    {
@@ -187145,6 +187297,36 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "field": "status",
+    "value": "running",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "field": "status",
+    "value": "completed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/run-retry-tests/contract_test.ts",
     "field": "status",
     "value": "hot",
@@ -188031,12 +188213,6 @@
     "field": "status",
     "value": "stagnant",
     "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/test-integration-connection/index.ts",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
    },
    {
     "file": "supabase/functions/test-integration-connection/index.ts",
@@ -190318,7 +190494,7 @@
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "name": "generateInsights",
     "params": "patterns: Array<Record<string, unknown>>, totalRows: number,",
-    "body": "if (!LOVABLE_API_KEY) return { insights: [], motivo: \"sem_chave_de_ia\" }; if (patterns.length === 0) return { insights: [], motivo: \"sem_padroes\" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( \"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ model: \"goog …"
+    "body": "if (!LOVABLE_API_KEY) return { insights: [], motivo: \"sem_chave_de_ia\" }; if (patterns.length === 0) return { insights: [], motivo: \"sem_padroes\" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( LOVABLE_AI_CHAT_COMPLETIONS_URL, { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ ...AI_CHAT_DEFAULTS, message …"
    },
    {
     "file": "supabase/functions/new-device-alert/index.ts",
@@ -190330,13 +190506,13 @@
     "file": "supabase/functions/predict-quota-attainment/index.ts",
     "name": "generateAdvancedActions",
     "params": "supabase: SupabaseClient, params: { forecastId: string; salespersonName: string; quota: number; p50: number; prob: numbe",
-    "body": "const apiKey = Deno.env.get('OPENROUTER_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = \"Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR.\"; const usr = `Vendedor: ${params.salespersonName}\\nMeta: R$ ${params.quota.toFixed(0)}\\nProjeção P50: R$ ${params.p50.toFixed(0)}\\nGap: R$ ${gap.toFixed(0)}\\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\\nRisco: ${params.risk}`; …"
+    "body": "const apiKey = Deno.env.get('DEEPSEEK_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = \"Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR.\"; const usr = `Vendedor: ${params.salespersonName}\\nMeta: R$ ${params.quota.toFixed(0)}\\nProjeção P50: R$ ${params.p50.toFixed(0)}\\nGap: R$ ${gap.toFixed(0)}\\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\\nRisco: ${params.risk}`; tr …"
    },
    {
     "file": "supabase/functions/predictive-scoring-explain/index.ts",
     "name": "generateNarrative",
     "params": "score: number, baseline: number, topDrivers: Driver[], recommendations: Recommendation[]",
-    "body": "const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …"
+    "body": "const apiKey = Deno.env.get('DEEPSEEK_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} (${ …"
    },
    {
     "file": "supabase/functions/process-cadence-tasks/agendamento.ts",
@@ -190384,7 +190560,7 @@
     "file": "supabase/functions/semantic-search-universal/index.ts",
     "name": "generateAnswer",
     "params": "query: string, results: Array<{ entity_type: string; content: string }>, apiKey: string",
-    "body": "if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join(\"\\n\"); try { const res = await fetchWithTimeout(\"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${apiKey}`, \"Content-Type\": \"application/json\" }, body: JSON.stringify({ model: \"google/gemini-2.5-flash\", messages: [ { role: \"system\", content: \"Você é um assistente de CRM. Responda em português, citando …"
+    "body": "if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join(\"\\n\"); try { const res = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, { method: \"POST\", headers: { Authorization: `Bearer ${apiKey}`, \"Content-Type\": \"application/json\" }, body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages: [ { role: \"system\", content: \"Você é um assistente de CRM. Responda em português, citando as fontes [N] que embasam ca …"
    },
    {
     "file": "supabase/functions/send-alert-notifications/index.ts",
@@ -192449,6 +192625,10 @@
    {
     "file": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
     "line": "_janela_inicio timestamptz := now() - interval '30 days';"
+   },
+   {
+    "file": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
+    "line": "-- WHERE checked_at > now() - interval '1 hour' GROUP BY 1;"
    }
   ],
   "percents": [
@@ -195197,6 +195377,22 @@
    {
     "file": "src/components/admin/filasTravadas.test.ts",
     "name": "fala a lingua do dono, nao o status do banco"
+   },
+   {
+    "file": "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+    "name": "AutoTestJobStatusCard"
+   },
+   {
+    "file": "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+    "name": "mostra o estado vazio enquanto nenhum job rodou"
+   },
+   {
+    "file": "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+    "name": "mostra a contagem da última execução do job de lote"
+   },
+   {
+    "file": "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+    "name": "avisa quando a leitura falha, em vez de parecer "
    },
    {
     "file": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
@@ -206525,6 +206721,66 @@
    {
     "file": "src/lib/experiments/registroDeDecisao.test.ts",
     "name": "situação: sem decisão = aberto"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "decidirExecucao"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "não roda sem linha de configuração"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "não roda com o auto-teste desligado na tela"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "roda na primeira vez, quando nunca houve execução"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "respeita o intervalo configurado: 59 min não basta para um intervalo de 60"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "roda quando o intervalo configurado se cumpre"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "tolera o jitter do agendador: tick 10 s adiantado ainda conta"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "não transforma intervalo longo em execução a cada tick"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "normalizarIntervalo"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "prende o valor na faixa aceita pelo CHECK do banco (5 a 1440)"
+   },
+   {
+    "file": "src/lib/integracoes/autotestAgendamento.test.ts",
+    "name": "trata valor ausente ou inválido como configuração ausente"
+   },
+   {
+    "file": "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+    "name": "run-integration-autotests: gate de autenticação aceita o cron"
+   },
+   {
+    "file": "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+    "name": "confere o crachá de cron antes de exigir JWT de usuário"
+   },
+   {
+    "file": "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+    "name": "lê o mesmo segredo que o agendador envia (coaching_cron_secret)"
+   },
+   {
+    "file": "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+    "name": "mantém o caminho humano fechado para quem não é admin/gestor"
    },
    {
     "file": "src/lib/log/pii.test.ts",
@@ -234533,7 +234789,7 @@
     "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'sales-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 ELSE 5000 END;",
+    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'sales-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 WHEN 'run-integration-autotests' THEN 60000 ELSE 5000 END;",
     "raises": [],
     "tables": []
    },
@@ -240674,6 +240930,10 @@
     "limit": "100"
    },
    {
+    "file": "supabase/functions/run-integration-autotests/index.ts",
+    "limit": "1"
+   },
+   {
     "file": "supabase/functions/sales-assistant-chat/index.ts",
     "limit": "10"
    },
@@ -242976,6 +243236,10 @@
       "compara:src/pages/admin/AdminComercial.tsx",
       "escreve:src/pages/admin/AdminComercial.tsx"
      ],
+     "disabled": [
+      "escreve:supabase/functions/_shared/ai-gateway.ts",
+      "escreve:supabase/functions/_shared/ai-gateway_test.ts"
+     ],
      "csp-violation": [
       "escreve:supabase/functions/_shared/csp-report.ts",
       "escreve:supabase/functions/_shared/csp-report_test.ts"
@@ -243391,6 +243655,7 @@
       "compara:src/pages/AutomationBuilder.tsx",
       "compara:src/pages/FollowUpAudit.tsx",
       "compara:src/pages/WorkflowsPage.tsx",
+      "compara:supabase/functions/run-integration-autotests/index.ts",
       "compara:supabase/functions/scheduled-reports-runner/index.ts",
       "compara:supabase/functions/test-integration-connection/index.ts",
       "escreve:src/components/admin/BackendAutomationMonitor.tsx",
@@ -243401,13 +243666,14 @@
       "escreve:src/hooks/useQueryPerformance.ts",
       "escreve:src/hooks/useWorkflows.ts",
       "escreve:src/pages/FollowUpInteligente.tsx",
+      "escreve:supabase/functions/_shared/integration-probes.ts",
       "escreve:supabase/functions/ai-agent-orchestrator/index.ts",
       "escreve:supabase/functions/broadcast-sale-notification/index.ts",
       "escreve:supabase/functions/execute-workflow/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/receive-quote-webhook/index.ts",
-      "escreve:supabase/functions/scheduled-reports-runner/entrega.ts",
-      "escreve:supabase/functions/test-integration-connection/index.ts"
+      "escreve:supabase/functions/run-integration-autotests/index.ts",
+      "escreve:supabase/functions/scheduled-reports-runner/entrega.ts"
      ],
      "error": [
       "compara:src/components/admin/QuoteSyncLogsPanel.tsx",
@@ -243536,6 +243802,7 @@
       "escreve:src/components/reporting/scheduledReportHelpers.ts",
       "escreve:src/hooks/agents/useApproveAgentRun.ts",
       "escreve:src/hooks/win-loss/useAsyncReplayQueue.ts",
+      "escreve:supabase/functions/run-integration-autotests/index.ts",
       "escreve:supabase/functions/scheduled-reports-runner/index.ts",
       "escreve:supabase/functions/workflow-executor/index.ts",
       "filtra:src/hooks/cadences/abVariante.ts"
@@ -243692,6 +243959,7 @@
       "escreve:supabase/functions/behavioral-analysis/index.ts",
       "escreve:supabase/functions/email-bulk-send/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
+      "escreve:supabase/functions/run-integration-autotests/index.ts",
       "escreve:supabase/functions/send-password-reset/index.ts",
       "escreve:supabase/functions/sequence-runner/index.ts",
       "escreve:supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
@@ -243880,6 +244148,7 @@
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/process-scheduled-sends/index.ts",
       "escreve:supabase/functions/receive-quote-webhook/index.ts",
+      "escreve:supabase/functions/run-integration-autotests/index.ts",
       "escreve:supabase/functions/run-retry-tests/index.ts",
       "escreve:supabase/functions/scheduled-reports-runner/index.ts",
       "escreve:supabase/functions/sdr-consecutive-alerts/index.ts",
@@ -251766,6 +252035,7 @@
    "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
    "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
    "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+   "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -264386,6 +264656,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
    },
    {
     "kind": "grant",
@@ -287949,9 +288235,21 @@
     "1"
    ]
   },
+  "src/components/admin/connections/AutoTestJobStatusCard.test.tsx": {
+   "path": "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+   "lines": 76,
+   "is_test": true,
+   "doc": "O card é o CONSUMIDOR de public.integration_autotest_jobs em /admin/conexoes. Até a PR do cron de auto-teste ninguém escrevia nessa tabela e o card só sabia mostrar dois dos quatro estados. Aqui ficam fixados os quatro.",
+   "tests": [
+    "AutoTestJobStatusCard",
+    "mostra o estado vazio enquanto nenhum job rodou",
+    "mostra a contagem da última execução do job de lote",
+    "avisa quando a leitura falha, em vez de parecer "
+   ]
+  },
   "src/components/admin/connections/AutoTestJobStatusCard.tsx": {
    "path": "src/components/admin/connections/AutoTestJobStatusCard.tsx",
-   "lines": 70,
+   "lines": 87,
    "exports": [
     "function AutoTestJobStatusCard"
    ],
@@ -339385,6 +339683,40 @@
     }
    ]
   },
+  "src/lib/integracoes/autotestAgendamento.test.ts": {
+   "path": "src/lib/integracoes/autotestAgendamento.test.ts",
+   "lines": 112,
+   "is_test": true,
+   "rule_comments": [
+    "Fixa a regra que faz o \"Intervalo de auto-teste\" da tela /admin/conexoes"
+   ],
+   "doc": "Fixa a regra que faz o \"Intervalo de auto-teste\" da tela /admin/conexoes valer de verdade: o pg_cron dispara de 5 em 5 minutos (supabase/migrations/20270130000000_cron_auto_teste_de_integracoes.sql) e quem decide se o tick vira execução é esta lógica.",
+   "tests": [
+    "decidirExecucao",
+    "não roda sem linha de configuração",
+    "não roda com o auto-teste desligado na tela",
+    "roda na primeira vez, quando nunca houve execução",
+    "respeita o intervalo configurado: 59 min não basta para um intervalo de 60",
+    "roda quando o intervalo configurado se cumpre",
+    "tolera o jitter do agendador: tick 10 s adiantado ainda conta",
+    "não transforma intervalo longo em execução a cada tick",
+    "normalizarIntervalo",
+    "prende o valor na faixa aceita pelo CHECK do banco (5 a 1440)",
+    "trata valor ausente ou inválido como configuração ausente"
+   ]
+  },
+  "src/lib/integracoes/autotestCronAuth.guard.test.ts": {
+   "path": "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+   "lines": 41,
+   "is_test": true,
+   "doc": "Guard-rail estático do gate de autenticação de `run-integration-autotests`. O agendador monta `Authorization: Bearer <anon key>` + `X-Cron-Secret` (public.post_internal_edge_job, supabase/schema.sql), e `getUserClient` recusa crachá de anon/service por desenho (supabase/functions/_shared/auth-client …",
+   "tests": [
+    "run-integration-autotests: gate de autenticação aceita o cron",
+    "confere o crachá de cron antes de exigir JWT de usuário",
+    "lê o mesmo segredo que o agendador envia (coaching_cron_secret)",
+    "mantém o caminho humano fechado para quem não é admin/gestor"
+   ]
+  },
   "src/lib/log/logger.ts": {
    "path": "src/lib/log/logger.ts",
    "lines": 87,
@@ -348794,11 +349126,14 @@
   },
   "supabase/functions/_shared/ai-gateway.ts": {
    "path": "supabase/functions/_shared/ai-gateway.ts",
-   "lines": 125,
+   "lines": 138,
    "exports": [
+    "const AI_CHAT_MODEL",
+    "const AI_CHAT_DEFAULTS",
     "const AI_EMBEDDING_MODEL",
     "const AI_EMBEDDING_DIMENSIONS",
     "const LOVABLE_AI_CHAT_COMPLETIONS_URL",
+    "const AI_AUDIO_COMPLETIONS_URL",
     "const LOVABLE_AI_EMBEDDINGS_URL",
     "class AiGatewayError",
     "interface CallAiOptions",
@@ -348806,30 +349141,48 @@
    ],
    "env": [
     "AI_EMBEDDING_MODEL",
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "OPENROUTER_BASE_URL",
     "OPENROUTER_EMBEDDINGS_BASE_URL"
    ],
    "errors": [
     "AI gateway respondeu ${res.status}",
-    "OPENROUTER_API_KEY is not configured"
+    "DEEPSEEK_API_KEY is not configured"
    ],
    "params": [
+    {
+     "name": "AI_CHAT_MODEL",
+     "value": "'deepseek-flash'"
+    },
     {
      "name": "AI_EMBEDDING_DIMENSIONS",
      "value": "768"
     }
    ],
-   "doc": "Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...)."
+   "status_values": [
+    {
+     "field": "type",
+     "value": "disabled",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat (texto e imagem) usa o DeepSeek, com o env DEEPSEEK_API_KEY. Embeddings e transcrição de áudio seguem no OpenRouter (OPENROUTER_API_KEY): o DeepSeek não oferece embeddings nem aceita `input_audio` no chat."
   },
   "supabase/functions/_shared/ai-gateway_test.ts": {
    "path": "supabase/functions/_shared/ai-gateway_test.ts",
-   "lines": 113,
+   "lines": 132,
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "payload ruim"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "disabled",
+     "kind": "escreve"
+    }
    ]
   },
   "supabase/functions/_shared/alert-escalation.ts": {
@@ -349568,6 +349921,55 @@
    "percents": [
     "// - Header `X-Request-Id` presente em 100% das respostas."
    ]
+  },
+  "supabase/functions/_shared/integration-probes.ts": {
+   "path": "supabase/functions/_shared/integration-probes.ts",
+   "lines": 148,
+   "exports": [
+    "function isSafeExternalUrl",
+    "type IntegrationKind",
+    "interface ConnectionRow",
+    "interface ProbeOutcome",
+    "function runConnectionProbe"
+   ],
+   "env": [
+    "EXTERNAL_SUPABASE_ANON_KEY",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
+   "errors": [
+    "Bitrix24 not connected",
+    "HTTP ${r.status}",
+    "HTTP ${r.status}: ${(await r.text()).slice(0, 200)}",
+    "HTTP ${r.status}: ${text.slice(0, 200)}",
+    "Missing base_url",
+    "Missing url",
+    "Missing url or anon_key",
+    "URL not allowed: must be https and not a private/local address",
+    "Unsupported kind: ${conn.kind}"
+   ],
+   "enums": [
+    {
+     "name": "IntegrationKind",
+     "values": "database | bitrix24 | n8n | mcp | webhook | other"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "&limit=1`, {"
+   ],
+   "doc": "Sondas de conexão de integração, extraídas de `test-integration-connection` para que o teste manual (um clique, uma conexão) e o job de lote (`run-integration-autotests`) usem exatamente o mesmo caminho de prova. Nada aqui mudou de comportamento na extração: as cinco sondas e a guarda de URL são as …"
   },
   "supabase/functions/_shared/internal-service-auth.ts": {
    "path": "supabase/functions/_shared/internal-service-auth.ts",
@@ -352008,7 +352410,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -352265,14 +352667,14 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "errors": [
     "AI gateway error: ${response.status}",
-    "OPENROUTER_API_KEY is not configured"
+    "DEEPSEEK_API_KEY is not configured"
    ],
    "status_values": [
     {
@@ -352298,7 +352700,7 @@
   },
   "supabase/functions/ai-email-composer/index.ts": {
    "path": "supabase/functions/ai-email-composer/index.ts",
-   "lines": 293,
+   "lines": 294,
    "tables": [
     {
      "table": "clients",
@@ -352336,7 +352738,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -352450,7 +352852,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -352507,7 +352909,7 @@
     }
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -352675,7 +353077,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -352813,7 +353215,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "AI error: ${aiRes.status} ${txt}",
@@ -352929,7 +353331,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -353049,7 +353451,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -353182,7 +353584,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -353519,11 +353921,11 @@
     }
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "AI gateway error: ${aiRes.status}",
-    "OPENROUTER_API_KEY not configured"
+    "DEEPSEEK_API_KEY not configured"
    ],
    "status_values": [
     {
@@ -353785,7 +354187,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -354519,7 +354921,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -355642,7 +356044,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "AI API error: ${aiResponse.status}",
@@ -355850,7 +356252,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -355970,7 +356372,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "LOVABLE_API_KEY ausente"
@@ -356654,7 +357056,7 @@
     "update_call_recording_diarization"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -357213,7 +357615,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -358010,7 +358412,7 @@
   },
   "supabase/functions/extract-coaching-actions/index.ts": {
    "path": "supabase/functions/extract-coaching-actions/index.ts",
-   "lines": 259,
+   "lines": 260,
    "tables": [
     {
      "table": "call_recordings",
@@ -358051,7 +358453,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "AI gateway: ${aiResp.status} ${t}",
@@ -358182,7 +358584,7 @@
     "calculate-committee-coverage"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -358491,7 +358893,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -358562,7 +358964,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -358623,7 +359025,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -358751,7 +359153,7 @@
   },
   "supabase/functions/generate-loss-coaching/index.ts": {
    "path": "supabase/functions/generate-loss-coaching/index.ts",
-   "lines": 169,
+   "lines": 170,
    "tables": [
     {
      "table": "win_loss_analyses",
@@ -358778,7 +359180,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -358877,7 +359279,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -359568,7 +359970,7 @@
   },
   "supabase/functions/mine-win-loss-patterns/index.ts": {
    "path": "supabase/functions/mine-win-loss-patterns/index.ts",
-   "lines": 435,
+   "lines": 436,
    "exports": [
     "interface AdminSecretReader",
     "function decideCaller"
@@ -359603,7 +360005,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -359675,7 +360077,7 @@
     {
      "name": "generateInsights",
      "params": "patterns: Array<Record<string, unknown>>, totalRows: number,",
-     "body": "if (!LOVABLE_API_KEY) return { insights: [], motivo: \"sem_chave_de_ia\" }; if (patterns.length === 0) return { insights: [], motivo: \"sem_padroes\" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( \"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ model: \"goog …"
+     "body": "if (!LOVABLE_API_KEY) return { insights: [], motivo: \"sem_chave_de_ia\" }; if (patterns.length === 0) return { insights: [], motivo: \"sem_padroes\" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( LOVABLE_AI_CHAT_COMPLETIONS_URL, { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ ...AI_CHAT_DEFAULTS, message …"
     }
    ],
    "pagination": [
@@ -359982,7 +360384,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "AI request failed: ${aiResponse.status}"
@@ -360131,7 +360533,7 @@
    "path": "supabase/functions/nlq-query/index.ts",
    "lines": 348,
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -360730,7 +361132,7 @@
   },
   "supabase/functions/personal-assistant-stream/index.ts": {
    "path": "supabase/functions/personal-assistant-stream/index.ts",
-   "lines": 433,
+   "lines": 434,
    "tables": [
     {
      "table": "salespeople",
@@ -360808,13 +361210,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
-   ],
-   "params": [
-    {
-     "name": "MODEL",
-     "value": "\"google/gemini-2.5-flash\""
-    }
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -361085,7 +361481,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "Sale not found"
@@ -361182,7 +361578,7 @@
   },
   "supabase/functions/predict-quota-attainment/index.ts": {
    "path": "supabase/functions/predict-quota-attainment/index.ts",
-   "lines": 410,
+   "lines": 411,
    "tables": [
     {
      "table": "quota_attainment_actions",
@@ -361268,7 +361664,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -361339,7 +361735,7 @@
     {
      "name": "generateAdvancedActions",
      "params": "supabase: SupabaseClient, params: { forecastId: string; salespersonName: string; quota: number; p50: number; prob: numbe",
-     "body": "const apiKey = Deno.env.get('OPENROUTER_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = \"Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR.\"; const usr = `Vendedor: ${params.salespersonName}\\nMeta: R$ ${params.quota.toFixed(0)}\\nProjeção P50: R$ ${params.p50.toFixed(0)}\\nGap: R$ ${gap.toFixed(0)}\\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\\nRisco: ${params.risk}`; …"
+     "body": "const apiKey = Deno.env.get('DEEPSEEK_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = \"Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR.\"; const usr = `Vendedor: ${params.salespersonName}\\nMeta: R$ ${params.quota.toFixed(0)}\\nProjeção P50: R$ ${params.p50.toFixed(0)}\\nGap: R$ ${gap.toFixed(0)}\\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\\nRisco: ${params.risk}`; tr …"
     }
    ],
    "percents": [
@@ -361397,7 +361793,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -361510,7 +361906,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -361531,7 +361927,7 @@
     {
      "name": "generateNarrative",
      "params": "score: number, baseline: number, topDrivers: Driver[], recommendations: Recommendation[]",
-     "body": "const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …"
+     "body": "const apiKey = Deno.env.get('DEEPSEEK_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} (${ …"
     }
    ],
    "pagination": [
@@ -362342,7 +362738,7 @@
     "get_purchase_intelligence_summary"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -362485,7 +362881,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -362628,7 +363024,7 @@
    "path": "supabase/functions/race-commentary/index.ts",
    "lines": 196,
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "params": [
     {
@@ -364143,7 +364539,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "status_values": [
     {
@@ -364351,6 +364747,153 @@
    },
    "pagination": [
     "100"
+   ]
+  },
+  "supabase/functions/run-integration-autotests/agendamento.ts": {
+   "path": "supabase/functions/run-integration-autotests/agendamento.ts",
+   "lines": 86,
+   "exports": [
+    "const INTERVALO_MINIMO_MINUTOS",
+    "const INTERVALO_MAXIMO_MINUTOS",
+    "interface EstadoDoAgendamento",
+    "type MotivoDeAdiamento",
+    "type DecisaoDoAgendamento",
+    "function normalizarIntervalo",
+    "function decidirExecucao"
+   ],
+   "enums": [
+    {
+     "name": "MotivoDeAdiamento",
+     "values": "configuracao_ausente | auto_teste_desligado | intervalo_nao_cumprido"
+    }
+   ],
+   "params": [
+    {
+     "name": "INTERVALO_MINIMO_MINUTOS",
+     "value": "5"
+    },
+    {
+     "name": "INTERVALO_MAXIMO_MINUTOS",
+     "value": "1440"
+    },
+    {
+     "name": "TOLERANCIA_MS",
+     "value": "30"
+    }
+   ],
+   "rule_comments": [
+    "* Diz se este tick do cron deve virar uma execução do auto-teste."
+   ],
+   "doc": "Decisão de \"está na hora de rodar?\" — lógica pura, sem rede e sem banco, para poder ser testada no Vitest (src/lib/integracoes/autotestAgendamento.test.ts), no mesmo estilo de supabase/functions/schedule-optimal-send/owner-guard.ts. POR QUE EXISTE O pg_cron tem um intervalo fixo, mas o dono configur …"
+  },
+  "supabase/functions/run-integration-autotests/index.ts": {
+   "path": "supabase/functions/run-integration-autotests/index.ts",
+   "lines": 315,
+   "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
+    {
+     "table": "integration_autotest_settings",
+     "op": "select"
+    },
+    {
+     "table": "integration_autotest_jobs",
+     "op": "select"
+    },
+    {
+     "table": "integration_connections",
+     "op": "select"
+    },
+    {
+     "table": "integration_autotest_jobs",
+     "op": "insert,select"
+    },
+    {
+     "table": "integration_health_checks",
+     "op": "insert"
+    },
+    {
+     "table": "integration_autotest_jobs",
+     "op": "update"
+    },
+    {
+     "table": "integration_autotest_jobs",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
+    "integration_autotest_settings": [
+     "enabled",
+     "interval_minutes"
+    ],
+    "integration_autotest_jobs": [
+     "id",
+     "started_at"
+    ],
+    "integration_connections": [
+     "config",
+     "enabled",
+     "id",
+     "kind",
+     "label"
+    ]
+   },
+   "rpc": [
+    "is_admin_or_manager",
+    "release_edge_job_lock",
+    "try_edge_job_lock"
+   ],
+   "params": [
+    {
+     "name": "NOME_DO_JOB",
+     "value": "'run-integration-autotests'"
+    },
+    {
+     "name": "TTL_DO_LOCK_SEGUNDOS",
+     "value": "10"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "running",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "Mutex entre ticks: um lote lento não pode rodar sobreposto ao próximo",
+    "tick de 5 min. O lease expira por TTL, então run morto não trava a fila.",
+    "Só o detentor libera: um run que perdeu o lease por TTL não pode"
+   ],
+   "doc": "Job de lote do auto-teste de integrações: o PRODUTOR que faltava. CONTEXTO A tela /admin/conexoes já tinha as duas pontas erradas do fluxo: - configuração: AutoTestIntervalCard / FailureWindowCard gravam public.integration_autotest_settings (intervalo, ligado/desligado, janela de falha) desde 04/202 …",
+   "pagination": [
+    "1"
    ]
   },
   "supabase/functions/run-retry-tests/contract_test.ts": {
@@ -364613,13 +365156,13 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "errors": [
-    "Failed to get AI response",
-    "OPENROUTER_API_KEY is not configured"
+    "DEEPSEEK_API_KEY is not configured",
+    "Failed to get AI response"
    ],
    "status_values": [
     {
@@ -364787,12 +365330,12 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "errors": [
     "AI API error: ${aiResponse.status}",
-    "Invalid AI response structure",
-    "OPENROUTER_API_KEY not configured"
+    "DEEPSEEK_API_KEY not configured",
+    "Invalid AI response structure"
    ],
    "status_values": [
     {
@@ -365370,7 +365913,7 @@
   },
   "supabase/functions/secrets-health/index.ts": {
    "path": "supabase/functions/secrets-health/index.ts",
-   "lines": 80,
+   "lines": 81,
    "rule_comments": [
     "* O `health` publico nao pode fazer isso: ele responde sem auth e um"
    ]
@@ -365570,13 +366113,13 @@
     "search_products_semantic"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "errors": [
     "AI gateway error",
-    "OPENROUTER_API_KEY not configured"
+    "DEEPSEEK_API_KEY not configured"
    ],
    "params": [
     {
@@ -365641,11 +366184,12 @@
   },
   "supabase/functions/semantic-search-universal/index.ts": {
    "path": "supabase/functions/semantic-search-universal/index.ts",
-   "lines": 170,
+   "lines": 172,
    "rpc": [
     "match_semantic"
    ],
    "env": [
+    "DEEPSEEK_API_KEY",
     "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
@@ -365691,7 +366235,7 @@
     {
      "name": "generateAnswer",
      "params": "query: string, results: Array<{ entity_type: string; content: string }>, apiKey: string",
-     "body": "if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join(\"\\n\"); try { const res = await fetchWithTimeout(\"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${apiKey}`, \"Content-Type\": \"application/json\" }, body: JSON.stringify({ model: \"google/gemini-2.5-flash\", messages: [ { role: \"system\", content: \"Você é um assistente de CRM. Responda em português, citando …"
+     "body": "if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join(\"\\n\"); try { const res = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, { method: \"POST\", headers: { Authorization: `Bearer ${apiKey}`, \"Content-Type\": \"application/json\" }, body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages: [ { role: \"system\", content: \"Você é um assistente de CRM. Responda em português, citando as fontes [N] que embasam ca …"
     }
    ],
    "temporal": [
@@ -366944,7 +367488,7 @@
     "update_call_recording_summary"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -367307,7 +367851,7 @@
   },
   "supabase/functions/test-integration-connection/index.ts": {
    "path": "supabase/functions/test-integration-connection/index.ts",
-   "lines": 211,
+   "lines": 91,
    "tables": [
     {
      "table": "integration_connections",
@@ -367330,36 +367874,15 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "EXTERNAL_SUPABASE_ANON_KEY",
-    "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
-   ],
-   "errors": [
-    "Bitrix24 not connected",
-    "HTTP ${r.status}",
-    "HTTP ${r.status}: ${(await r.text()).slice(0, 200)}",
-    "HTTP ${r.status}: ${text.slice(0, 200)}",
-    "Missing base_url",
-    "Missing url",
-    "Missing url or anon_key",
-    "URL not allowed: must be https and not a private/local address",
-    "Unsupported kind: ${c.kind}"
    ],
    "status_values": [
     {
      "field": "status",
      "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
      "kind": "compara"
     }
-   ],
-   "rule_comments": [
-    "&limit=1`, {"
    ],
    "uses_service_role": true
   },
@@ -367647,19 +368170,20 @@
   },
   "supabase/functions/visual-search/index.ts": {
    "path": "supabase/functions/visual-search/index.ts",
-   "lines": 322,
+   "lines": 323,
    "rpc": [
     "search_products_semantic",
     "search_products_vector"
    ],
    "env": [
+    "DEEPSEEK_API_KEY",
     "OPENROUTER_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "errors": [
     "AI gateway error",
-    "OPENROUTER_API_KEY not configured"
+    "DEEPSEEK_API_KEY not configured"
    ],
    "status_values": [
     {
@@ -374478,6 +375002,17 @@
    "lines": 138,
    "uses_service_role": true
   },
+  "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql": {
+   "path": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
+   "lines": 104,
+   "errors": [
+    " THEN 60000\n    WHEN "
+   ],
+   "temporal": [
+    "-- WHERE checked_at > now() - interval '1 hour' GROUP BY 1;"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -376897,10 +377432,97 @@
   }
  },
  "git": {
-  "sha": "94a88a11991dbb501549a486db60fb789873bbd8",
+  "sha": "7321c2453c560c9c6b7497c5ebcffbfd92665b23",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7321c24",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(ia): o chat das funções passa da OpenRouter para o DeepSeek (#1712)",
+    "files": [
+     ".env.example",
+     "docs/SECRETS_ROTATION.md",
+     "supabase/functions/_shared/ai-gateway.ts",
+     "supabase/functions/_shared/ai-gateway_test.ts",
+     "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
+     "supabase/functions/ai-agent-orchestrator/index.ts",
+     "supabase/functions/ai-copilot/index.ts",
+     "supabase/functions/ai-email-composer/index.ts",
+     "supabase/functions/analyze-call/index.ts",
+     "supabase/functions/analyze-conversation/index.ts",
+     "supabase/functions/analyze-pipeline-coverage/index.ts",
+     "supabase/functions/analyze-sentiment-timeline/index.ts",
+     "supabase/functions/analyze-skill-gaps/index.ts",
+     "supabase/functions/analyze-stage-conversion/index.ts",
+     "supabase/functions/analyze-win-loss/index.ts",
+     "supabase/functions/behavioral-analysis/index.ts",
+     "supabase/functions/calculate-deal-health/index.ts",
+     "supabase/functions/coaching-session-prep/index.ts",
+     "supabase/functions/detect-at-risk-deals/index.ts",
+     "supabase/functions/detect-coaching-opportunities/index.ts",
+     "supabase/functions/detect-critical-moments/index.ts",
+     "supabase/functions/diarize-call-recording/index.ts",
+     "supabase/functions/email-composer-bulk/index.ts",
+     "supabase/functions/extract-coaching-actions/index.ts",
+     "supabase/functions/extract-committee-from-call/index.ts",
+     "supabase/functions/extract-deal-stakeholders/index.ts",
+     "supabase/functions/forecast-narrative/index.ts",
+     "supabase/functions/generate-coaching-actions/index.ts",
+     "supabase/functions/generate-executive-briefing/index.ts",
+     "supabase/functions/generate-loss-coaching/index.ts",
+     "supabase/functions/generate-revenue-forecast/index.ts",
+     "supabase/functions/mine-win-loss-patterns/index.ts",
+     "supabase/functions/next-best-action/index.ts",
+     "supabase/functions/nlq-query/index.ts",
+     "supabase/functions/personal-assistant-stream/index.ts",
+     "supabase/functions/predict-deal-velocity/index.ts",
+     "supabase/functions/predict-quota-attainment/index.ts",
+     "supabase/functions/predictive-intelligence/index.ts",
+     "supabase/functions/predictive-scoring-explain/index.ts",
+     "supabase/functions/purchase-intelligence-forecast/index.ts",
+     "supabase/functions/qbr-generator/index.ts",
+     "supabase/functions/race-commentary/index.ts",
+     "supabase/functions/revenue-forecast-ai/index.ts",
+     "supabase/functions/sales-assistant-chat/index.ts",
+     "supabase/functions/salesperson-coaching/index.ts",
+     "supabase/functions/secrets-health/index.ts",
+     "supabase/functions/semantic-search-universal/index.ts",
+     "supabase/functions/semantic-search/index.ts",
+     "supabase/functions/summarize-call-recording/index.ts",
+     "supabase/functions/transcribe-call-recording/index.ts",
+     "supabase/functions/visual-search/index.ts"
+    ]
+   },
+   {
+    "sha": "fb3b0dc",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)",
+    "files": [
+     "docs/triagem-branches-261222.md"
+    ]
+   },
+   {
+    "sha": "18de8e7",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)",
+    "files": [
+     "docs/decisions/ADR-022-maintenance-log-sem-tela-por-desenho.md",
+     "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
+     "src/lib/integracoes/autotestAgendamento.test.ts",
+     "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+     "supabase/functions/_shared/integration-probes.ts",
+     "supabase/functions/run-integration-autotests/agendamento.ts",
+     "supabase/functions/run-integration-autotests/index.ts",
+     "supabase/functions/test-integration-connection/index.ts",
+     "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "94a88a1",
     "date": "2026-12-22",
@@ -377279,38 +377901,6 @@
      "src/hooks/useWhatsApp.ts",
      "src/hooks/useWhatsAppConversations.ts"
     ]
-   },
-   {
-    "sha": "d0aaffd",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): template de cadência avisa quando a variável não existe (#1649)",
-    "files": [
-     "src/components/cadences/MergeTagPicker.test.tsx",
-     "src/components/cadences/MergeTagPicker.tsx",
-     "src/lib/mergeTags.test.ts",
-     "src/lib/mergeTags.ts"
-    ]
-   },
-   {
-    "sha": "fded1a2",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): some o botão \"Filtros\" do BI quando não há filtro avançado para mostrar (#1646)",
-    "files": [
-     "src/components/bi/BIFilterBar.test.tsx",
-     "src/components/bi/BIFilterBar.tsx"
-    ]
-   },
-   {
-    "sha": "2e1f178",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): CEP do simulador de frete passa a usar o validador BR já testado (#1642)",
-    "files": [
-     "src/pages/PoliticaFrete.test.tsx",
-     "src/pages/PoliticaFrete.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -377319,11 +377909,11 @@
     12
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    5
+    "supabase/schema.sql",
+    6
    ],
    [
-    "supabase/schema.sql",
+    ".github/workflows/pr-checks.yml",
     5
    ],
    [
@@ -377347,51 +377937,51 @@
     2
    ],
    [
-    "docs/dependabots-pendentes.md",
+    ".env.example",
     1
    ],
    [
-    "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+    "docs/SECRETS_ROTATION.md",
     1
    ],
    [
-    "src/hooks/dashboard/useROIDashboard.ts",
+    "supabase/functions/_shared/ai-gateway.ts",
     1
    ],
    [
-    "src/hooks/sales/useCommissionRate.ts",
+    "supabase/functions/_shared/ai-gateway_test.ts",
     1
    ],
    [
-    "src/pages/ROIDashboard.test.tsx",
+    "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
     1
    ],
    [
-    "src/pages/ROIDashboard.tsx",
+    "supabase/functions/ai-agent-orchestrator/index.ts",
     1
    ],
    [
-    "src/components/security/KnownDevices.tsx",
+    "supabase/functions/ai-copilot/index.ts",
     1
    ],
    [
-    "src/components/security/MinhaAtividadeSeguranca.test.tsx",
+    "supabase/functions/ai-email-composer/index.ts",
     1
    ],
    [
-    "src/components/security/MinhaAtividadeSeguranca.tsx",
+    "supabase/functions/analyze-call/index.ts",
     1
    ],
    [
-    "src/contexts/AuthContext.dispositivo.test.tsx",
+    "supabase/functions/analyze-conversation/index.ts",
     1
    ],
    [
-    "src/contexts/AuthContext.tsx",
+    "supabase/functions/analyze-pipeline-coverage/index.ts",
     1
    ],
    [
-    "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
+    "supabase/functions/analyze-sentiment-timeline/index.ts",
     1
    ]
   ]

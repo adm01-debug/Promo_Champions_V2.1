@@ -260,8 +260,8 @@
   {
    "modulo": "components/admin",
    "arquivos": 86,
-   "testes": 21,
-   "linhas": 13129,
+   "testes": 22,
+   "linhas": 13146,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20390,6 +20390,34 @@
     "hooks/experiments",
     "pages/admin"
    ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/integracoes",
+   "arquivos": 0,
+   "testes": 2,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
    "depende_de_modulos": [],
    "pacotes_externos": []
   },

@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "94a88a11991dbb501549a486db60fb789873bbd8",
+  "commit": "7321c2453c560c9c6b7497c5ebcffbfd92665b23",
   "branch": "main",
-  "data_commit": "2026-12-22T05:27:05-03:00",
+  "data_commit": "2026-12-22T09:22:32Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "7321c24",
+    "data": "2026-12-22",
+    "assunto": "feat(ia): o chat das funções passa da OpenRouter para o DeepSeek (#1712)"
+   },
+   {
+    "sha": "fb3b0dc",
+    "data": "2026-12-22",
+    "assunto": "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)"
+   },
+   {
+    "sha": "18de8e7",
+    "data": "2026-12-22",
+    "assunto": "feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)"
+   },
    {
     "sha": "94a88a1",
     "data": "2026-12-22",
@@ -116,32 +131,17 @@
     "sha": "44b2fa4",
     "data": "2026-12-21",
     "assunto": "Taxa de aceite das sugestões do assistente aparece em Meu Assistente (#1659)"
-   },
-   {
-    "sha": "7be1f23",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): botão de timestamp da Inteligência Conversacional passa a mover o áudio (#1652)"
-   },
-   {
-    "sha": "4e7ddef",
-    "data": "2026-12-21",
-    "assunto": "feat(coaching): mostra na tela a régua do time que a edge já calculava (#1647)"
-   },
-   {
-    "sha": "72cb0cf",
-    "data": "2026-12-21",
-    "assunto": "fix: grava a entrada de webhook que o painel de saúde já lia (#1676)"
    }
   ],
-  "arquivos_mudados_7d": 559,
+  "arquivos_mudados_7d": 611,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 129
+    "mudancas": 133
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 121
+    "mudancas": 123
    },
    {
     "pasta": "src/components/race",
@@ -198,11 +198,11 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 40
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 41
    },
    {
-    "arquivo": "supabase/schema.sql",
+    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 40
    },
    {
@@ -254,10 +254,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 6
-   },
-   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 6
    },
@@ -272,6 +268,10 @@
    {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 5
    },
    {
     "arquivo": "docs/DEAD_TABLES.md",
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4901,
-  "arquivos_codigo": 3469,
-  "linhas_codigo": 565791,
+  "arquivos_total": 4910,
+  "arquivos_codigo": 3475,
+  "linhas_codigo": 566508,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
-  "modulos": 205,
+  "modulos": 206,
   "componentes": 1432,
   "hooks": 587,
-  "edge_functions": 189,
+  "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 942,
-  "cron_jobs": 73,
-  "testes": 721,
+  "migrations": 943,
+  "cron_jobs": 74,
+  "testes": 724,
   "workflows": 34,
   "scripts": 89,
-  "docs_md": 299
+  "docs_md": 301
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1570,
-   "linhas": 237187
+   "arquivos": 1571,
+   "linhas": 237280
   },
   "src/config": {
    "arquivos": 7,
@@ -675,8 +675,8 @@
    "linhas": 29043
   },
   "src/lib": {
-   "arquivos": 168,
-   "linhas": 17975
+   "arquivos": 170,
+   "linhas": 18128
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 452,
-   "linhas": 84696
+   "arquivos": 455,
+   "linhas": 85167
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -952,6 +952,7 @@
    "notify-critical-pattern",
    "process-scheduled-sends",
    "recompute-stage-baselines",
+   "run-integration-autotests",
    "run-retry-tests",
    "sales-dispatch",
    "semantic-coverage",

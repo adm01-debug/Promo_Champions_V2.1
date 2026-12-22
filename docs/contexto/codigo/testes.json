@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 721,
+ "total": 724,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 607
+  "unit": 610
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 589
+   "arquivos": 592
   },
   {
    "padrao": "tests/",
@@ -415,6 +415,15 @@
    "linhas": 85,
    "testa": [
     "src/components/admin/BloqueiosWebhookOrcamentos.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 76,
+   "testa": [
+    "src/components/admin/connections/AutoTestJobStatusCard.tsx"
    ],
    "casos": 3
   },
@@ -4088,6 +4097,22 @@
    "casos": 8
   },
   {
+   "arquivo": "src/lib/integracoes/autotestAgendamento.test.ts",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "supabase/functions/run-integration-autotests/agendamento.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/lib/integracoes/autotestCronAuth.guard.test.ts",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "src/lib/log/pii.test.ts",
    "tipo": "unit",
    "linhas": 54,
@@ -6138,6 +6163,7 @@
   "src/components/admin/QuoteToSaleInvariantsCard.tsx": 1,
   "src/components/admin/SellerMapPanel.tsx": 1,
   "src/components/admin/bloqueiosWebhook.ts": 1,
+  "src/components/admin/connections/AutoTestJobStatusCard.tsx": 1,
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": 1,
   "src/components/admin/connections/WebhooksTab.tsx": 1,
   "src/components/admin/filasTravadas.ts": 1,
@@ -6708,6 +6734,7 @@
   "supabase/functions/receive-quote-webhook/status-mapping.ts": 2,
   "supabase/functions/receive-quote-webhook/vendedor-gifts.ts": 1,
   "supabase/functions/receive-quote-webhook/vinculo-singu.ts": 1,
+  "supabase/functions/run-integration-autotests/agendamento.ts": 1,
   "supabase/functions/schedule-optimal-send/owner-guard.ts": 1,
   "supabase/functions/semantic-index-entity/resolve-client-owner.ts": 1,
   "supabase/functions/send-quote-to-client/assunto.ts": 1,
@@ -7394,6 +7421,7 @@
    "revenue-intelligence",
    "revops-hub",
    "rotate-daily-challenges",
+   "run-integration-autotests",
    "run-retry-tests",
    "sales-assistant-chat",
    "sales-dispatch",

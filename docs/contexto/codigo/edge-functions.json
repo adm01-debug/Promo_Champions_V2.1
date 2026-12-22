@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 189,
+ "total": 190,
  "verify_jwt_false": [
   "access-denied-alerts",
   "account-engagement-aggregator",
@@ -150,6 +150,7 @@
   "supabase/functions/_shared/gate_de_autenticacao_contract_test.ts",
   "supabase/functions/_shared/html-escape.ts",
   "supabase/functions/_shared/http-envelope.ts",
+  "supabase/functions/_shared/integration-probes.ts",
   "supabase/functions/_shared/internal-service-auth.ts",
   "supabase/functions/_shared/internal-service-auth_test.ts",
   "supabase/functions/_shared/metrics-exporter.ts",
@@ -486,7 +487,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -525,7 +526,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -555,7 +556,7 @@
    "nome": "ai-email-composer",
    "entrada": "supabase/functions/ai-email-composer/index.ts",
    "arquivos": 1,
-   "linhas": 293,
+   "linhas": 294,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -567,16 +568,15 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
+    "ai-gateway.ts",
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
@@ -610,7 +610,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -647,7 +647,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -756,7 +756,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -828,7 +828,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -869,7 +869,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -912,7 +912,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -955,7 +955,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -1112,7 +1112,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -1234,7 +1234,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1581,7 +1581,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -2105,7 +2105,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -2189,7 +2189,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -2263,7 +2263,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -2412,7 +2412,7 @@
     "update_call_recording_diarization"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -2758,7 +2758,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -3174,7 +3174,7 @@
    "nome": "extract-coaching-actions",
    "entrada": "supabase/functions/extract-coaching-actions/index.ts",
    "arquivos": 1,
-   "linhas": 259,
+   "linhas": 260,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3186,14 +3186,13 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
+    "ai-gateway.ts",
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
@@ -3226,7 +3225,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [
@@ -3305,7 +3304,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -3345,7 +3344,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -3383,7 +3382,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -3413,7 +3412,7 @@
    "nome": "generate-loss-coaching",
    "entrada": "supabase/functions/generate-loss-coaching/index.ts",
    "arquivos": 1,
-   "linhas": 169,
+   "linhas": 170,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3426,16 +3425,15 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
+    "ai-gateway.ts",
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
@@ -3469,7 +3467,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -3857,7 +3855,7 @@
    "nome": "mine-win-loss-patterns",
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
    "arquivos": 6,
-   "linhas": 698,
+   "linhas": 699,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3870,16 +3868,15 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
+    "ai-gateway.ts",
     "auth-client.ts",
     "cors.ts",
     "cron-request-auth.ts",
@@ -4006,7 +4003,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -4047,7 +4044,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -4264,7 +4261,7 @@
    "nome": "personal-assistant-stream",
    "entrada": "supabase/functions/personal-assistant-stream/index.ts",
    "arquivos": 4,
-   "linhas": 630,
+   "linhas": 631,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4279,14 +4276,13 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
+    "ai-gateway.ts",
     "auth-client.ts",
     "business-date.ts",
     "cors.ts",
@@ -4364,7 +4360,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -4393,7 +4389,7 @@
    "nome": "predict-quota-attainment",
    "entrada": "supabase/functions/predict-quota-attainment/index.ts",
    "arquivos": 1,
-   "linhas": 410,
+   "linhas": 411,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4412,14 +4408,13 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
+    "ai-gateway.ts",
     "auth-client.ts",
     "business-date.ts",
     "chunked-in.ts",
@@ -4455,7 +4450,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -4498,7 +4493,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -4781,7 +4776,7 @@
     "get_purchase_intelligence_summary"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -4853,7 +4848,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -4930,7 +4925,7 @@
    "tabelas": [],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -5428,7 +5423,7 @@
    ],
    "rpcs": [],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -5565,6 +5560,46 @@
    "testes": 0
   },
   {
+   "nome": "run-integration-autotests",
+   "entrada": "supabase/functions/run-integration-autotests/index.ts",
+   "arquivos": 2,
+   "linhas": 401,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "_internal_secrets",
+    "integration_autotest_jobs",
+    "integration_autotest_settings",
+    "integration_connections",
+    "integration_health_checks"
+   ],
+   "rpcs": [
+    "is_admin_or_manager",
+    "release_edge_job_lock",
+    "try_edge_job_lock"
+   ],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "cron-request-auth.ts",
+    "http-envelope.ts",
+    "integration-probes.ts",
+    "request-id.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 0
+  },
+  {
    "nome": "run-retry-tests",
    "entrada": "supabase/functions/run-retry-tests/index.ts",
    "arquivos": 6,
@@ -5622,7 +5657,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -5704,7 +5739,7 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "OPENROUTER_API_KEY"
+    "DEEPSEEK_API_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -5898,7 +5933,7 @@
    "nome": "secrets-health",
    "entrada": "supabase/functions/secrets-health/index.ts",
    "arquivos": 1,
-   "linhas": 80,
+   "linhas": 81,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -6049,7 +6084,7 @@
     "search_products_semantic"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -6077,7 +6112,7 @@
    "nome": "semantic-search-universal",
    "entrada": "supabase/functions/semantic-search-universal/index.ts",
    "arquivos": 1,
-   "linhas": 170,
+   "linhas": 172,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -6087,15 +6122,14 @@
     "match_semantic"
    ],
    "env": [
+    "DEEPSEEK_API_KEY",
     "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "ai-gateway.ts",
     "auth-client.ts",
@@ -6772,7 +6806,7 @@
     "update_call_recording_summary"
    ],
    "env": [
-    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -6880,7 +6914,7 @@
    "nome": "test-integration-connection",
    "entrada": "supabase/functions/test-integration-connection/index.ts",
    "arquivos": 1,
-   "linhas": 211,
+   "linhas": 91,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6893,19 +6927,17 @@
     "is_admin_or_manager"
    ],
    "env": [
-    "EXTERNAL_SUPABASE_ANON_KEY",
-    "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
-   "chama_edges": [
-    "bitrix24-oauth"
-   ],
+   "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
+    "integration-probes.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -7085,7 +7117,7 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 322,
+   "linhas": 323,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -7096,6 +7128,7 @@
     "search_products_vector"
    ],
    "env": [
+    "DEEPSEEK_API_KEY",
     "OPENROUTER_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
