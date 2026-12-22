@@ -14,6 +14,7 @@ import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import { useToast } from '@/hooks/use-toast';
 import { useCheckIPStatus } from '@/hooks/useSecurityMonitoring';
 import { MENSAGEM_IP_BLOQUEADO } from '@/lib/security/ipGate';
+import { knownDeviceService } from '@/services/knownDeviceService';
 
 interface Salesperson {
   id: string;
@@ -48,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [salesperson, setSalesperson] = useState<Salesperson | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const fetchedRef = useRef<string | null>(null);
+  /** Último usuário cujo dispositivo já foi registrado nesta montagem. */
+  const dispositivoRegistradoRef = useRef<string | null>(null);
 
   const fetchSalesperson = useCallback(async (authUserId: string, force = false) => {
     if (!force && fetchedRef.current === authUserId) return;
@@ -109,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
 
       setSession(session);
@@ -118,7 +121,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (session?.user) {
         void fetchSalesperson(session.user.id);
+        // Só no login de verdade. TOKEN_REFRESHED/INITIAL_SESSION/USER_UPDATED
+        // reaproveitam uma sessão existente e não são acesso novo.
+        if (
+          event === 'SIGNED_IN' &&
+          dispositivoRegistradoRef.current !== session.user.id
+        ) {
+          dispositivoRegistradoRef.current = session.user.id;
+          // Fora do caminho que abre a sessão: `registrarAcessoAtual` nunca
+          // lança, e nada aqui espera por ela. Se o registro ou o e-mail de
+          // alerta falhar, o usuário entra do mesmo jeito.
+          void knownDeviceService.registrarAcessoAtual();
+        }
       } else {
+        dispositivoRegistradoRef.current = null;
         setSalesperson(null);
         fetchedRef.current = null;
       }
