@@ -731,7 +731,10 @@ CREATE TABLE IF NOT EXISTS public.cadence_steps (
     "encerra_cadencia" boolean default false not null,
     "ancora" text default 'depois_do_envio'::text not null,
     "dias_uteis" integer,
-    "horas_uteis" numeric
+    "horas_uteis" numeric,
+    "arquivado_em" timestamp with time zone,
+    "arquivado_por" uuid,
+    "arquivado_motivo" text
 );
 CREATE TABLE IF NOT EXISTS public.cadence_tasks (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -7570,6 +7573,7 @@ CREATE INDEX idx_cadence_outcome_rules_email_template_id ON public.cadence_outco
 CREATE INDEX idx_cadence_outcome_rules_outcome ON public.cadence_outcome_rules USING btree (outcome);
 CREATE INDEX idx_cadence_outcome_rules_push_template_id ON public.cadence_outcome_rules USING btree (push_template_id);
 CREATE INDEX idx_cadence_steps_cadence ON public.cadence_steps USING btree (cadence_id, step_order);
+CREATE INDEX idx_cadence_steps_cadence_vigentes ON public.cadence_steps USING btree (cadence_id, step_order) WHERE (arquivado_em IS NULL);
 CREATE INDEX idx_cadence_tasks_cadence_step_id ON public.cadence_tasks USING btree (cadence_step_id);
 CREATE INDEX idx_cadence_tasks_completed_at ON public.cadence_tasks USING btree (completed_at);
 CREATE INDEX idx_cadence_tasks_pendentes_sem_agenda ON public.cadence_tasks USING btree (prospect_cadence_id) WHERE ((status = 'pending'::text) AND (scheduled_at IS NULL));
@@ -12376,6 +12380,46 @@ BEGIN
    WHERE id = _cadence_id;
 
   RETURN jsonb_build_object('cadence_id', _cadence_id, 'arquivada_em', now(), 'ja_arquivada', false);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_linha public.cadence_steps%ROWTYPE;
+BEGIN
+  IF auth.uid() IS NOT NULL AND NOT public.pode_gerir_cadencias(auth.uid()) THEN
+    RAISE EXCEPTION 'sem_permissao_para_arquivar_passo_cadencia';
+  END IF;
+
+  SELECT * INTO v_linha FROM public.cadence_steps WHERE id = _step_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'passo_de_cadencia_inexistente';
+  END IF;
+  IF v_linha.arquivado_em IS NOT NULL THEN
+    RETURN jsonb_build_object(
+      'step_id', v_linha.id,
+      'cadence_id', v_linha.cadence_id,
+      'arquivado_em', v_linha.arquivado_em,
+      'ja_arquivado', true
+    );
+  END IF;
+
+  UPDATE public.cadence_steps
+     SET arquivado_em = now(),
+         arquivado_por = auth.uid(),
+         arquivado_motivo = NULLIF(btrim(COALESCE(_motivo, '')), '')
+   WHERE id = _step_id;
+
+  RETURN jsonb_build_object(
+    'step_id', _step_id,
+    'cadence_id', v_linha.cadence_id,
+    'arquivado_em', now(),
+    'ja_arquivado', false
+  );
 END;
 $function$;
 
@@ -17697,6 +17741,7 @@ BEGIN
          prioridades, encerra_cadencia, ancora, dias_uteis, horas_uteis
     FROM public.cadence_steps
    WHERE cadence_id = _cadence_id
+     AND arquivado_em IS NULL
    ORDER BY step_order;
 
   RETURN v_nova;
@@ -17980,6 +18025,7 @@ BEGIN
          NULL
   FROM public.cadence_steps cs
   WHERE cs.cadence_id = _cadence_id
+    AND cs.arquivado_em IS NULL
     AND (cs.prioridades IS NULL OR v_prioridade = ANY (cs.prioridades))
   ORDER BY cs.step_order;
 
@@ -20433,6 +20479,7 @@ BEGIN
         SELECT id, day_number, title, description, template_content, task_type
         FROM public.cadence_steps
         WHERE cadence_id = NEW.cadence_id
+          AND arquivado_em IS NULL
     LOOP
         INSERT INTO public.cadence_tasks (
             prospect_cadence_id,
@@ -33115,6 +33162,8 @@ GRANT EXECUTE ON FUNCTION public.archive_old_activities(p_days_old integer) TO a
 GRANT EXECUTE ON FUNCTION public.archive_old_activities(p_days_old integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.arquivar_cadencia(_cadence_id uuid, _motivo text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.arquivar_cadencia(_cadence_id uuid, _motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.assign_cadence_variant(_ab_test_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.assign_cadence_variant(_ab_test_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.assign_task_to_squad(_catalog_id uuid, _squad_id uuid, _due_date date, _recurrence text) TO authenticated;
@@ -34819,6 +34868,9 @@ COMMENT ON COLUMN public.cadence_outcome_rules.to_stage IS 'Coluna to_stage da t
 COMMENT ON COLUMN public.cadence_outcome_rules.updated_at IS 'Coluna updated_at da tabela public.cadence_outcome_rules. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.cadence_steps.action_type IS 'Canal ou tipo de ação: email, call, linkedin, whatsapp, meeting ou other.';
 COMMENT ON COLUMN public.cadence_steps.ancora IS 'De onde o passo conta: depois do envio do orçamento ou antes do vencimento da proposta.';
+COMMENT ON COLUMN public.cadence_steps.arquivado_em IS 'Quando o passo saiu de uso. NULL = passo vigente. Preenchido só por public.arquivar_passo_cadencia: o DELETE está revogado desde 20261230120400.';
+COMMENT ON COLUMN public.cadence_steps.arquivado_motivo IS 'Motivo opcional informado no arquivamento do passo.';
+COMMENT ON COLUMN public.cadence_steps.arquivado_por IS 'auth.uid() de quem arquivou o passo.';
 COMMENT ON COLUMN public.cadence_steps.cadence_id IS 'Cadência à qual a etapa pertence.';
 COMMENT ON COLUMN public.cadence_steps.created_at IS 'Data e hora de criação da etapa.';
 COMMENT ON COLUMN public.cadence_steps.day_number IS 'Dia relativo da cadência em que a etapa está prevista.';
@@ -38515,6 +38567,7 @@ COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
 COMMENT ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) IS 'Abre pedido de aprovacao generico pela tela /aprovacoes. Unica porta de entrada depois que a 20270105000000 revogou o INSERT direto em approval_requests; grava sempre requester_id = auth.uid().';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
+COMMENT ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) IS 'Tira um passo de uso sem apagar histórico: é o substituto do DELETE revogado em 20261230120400. Quem gere cadências (admin, gestor, Coordenador Comercial) executa; idempotente.';
 COMMENT ON FUNCTION public.audit_log_row_change() IS 'Trigger canônico de auditoria: grava UPDATE/DELETE em public.audit_logs com sanitização.';
 COMMENT ON FUNCTION public.audit_scrub(p_data jsonb) IS 'Redige colunas sensíveis (senha/token/segredo/cartão) de payloads de auditoria.';
 COMMENT ON FUNCTION public.audit_trigger() IS 'superseded por public.audit_log_row_change() (20261001193100)';

@@ -13,7 +13,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import {
-  Trash2,
+  Archive,
   Pencil,
   Save,
   GripVertical,
@@ -329,12 +329,12 @@ export const CadenceStepRow = React.memo(function CadenceStepRow({
           </Button>
           <Button
             size="icon"
-            aria-label="Excluir"
+            aria-label="Arquivar etapa"
             variant="ghost"
             className="h-6 w-6 text-destructive hover:bg-destructive/10"
             onClick={() => onDelete(step.id)}
           >
-            <Trash2 className="h-3 w-3" />
+            <Archive className="h-3 w-3" />
           </Button>
         </div>
       </div>

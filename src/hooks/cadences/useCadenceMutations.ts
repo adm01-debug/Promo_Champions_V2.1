@@ -209,22 +209,31 @@ export function useUpdateCadenceStep() {
   });
 }
 
-export function useDeleteCadenceStep() {
+/**
+ * Tira a etapa da cadência pela RPC de arquivamento.
+ *
+ * O DELETE direto foi revogado em 20261230120400 (sem GRANT, o clique voltava
+ * 42501): passo de cadência não se exclui, arquiva-se, para o histórico das
+ * tarefas já geradas continuar de pé.
+ */
+export function useArchiveCadenceStep() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({ stepId, cadenceId }: { stepId: string; cadenceId: string }) => {
-      const { error } = await supabase.from('cadence_steps').delete().eq('id', stepId);
+      const { error } = await supabase.rpc('arquivar_passo_cadencia', {
+        _step_id: stepId,
+      });
 
       if (error) throw error;
       return cadenceId;
     },
     onSuccess: cadenceId => {
       queryClient.invalidateQueries({ queryKey: ['cadence-steps', cadenceId] });
-      toast.success('Etapa removida!');
+      toast.success('Etapa arquivada!');
     },
     onError: error => {
-      toast.error('Erro ao remover etapa');
+      toast.error('Erro ao arquivar etapa');
       if (import.meta.env.DEV) {
         console.error(error);
       }
