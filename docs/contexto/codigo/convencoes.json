@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)",
    "infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)",
    "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)",
    "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)",
-   "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)",
-   "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)"
+   "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

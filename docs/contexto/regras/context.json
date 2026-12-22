@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "30d848ec25221966a580f6cef62525cdbc87dbb7",
+  "sha": "62fcd1684eac3a8a8a095ebfd253f17848ce8c86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 11:50 UTC",
+  "generated_at": "2026-12-22 16:28 UTC",
   "files_total": 4934,
   "code_files": 4489,
   "code_lines": 635565
@@ -378793,10 +378793,20 @@
   }
  },
  "git": {
-  "sha": "30d848ec25221966a580f6cef62525cdbc87dbb7",
+  "sha": "62fcd1684eac3a8a8a095ebfd253f17848ce8c86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "62fcd16",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)",
+    "files": [
+     "docs/estado/policies-snapshot.json",
+     "supabase/tests/canonical_post_migration_assertions.sql"
+    ]
+   },
    {
     "sha": "30d848e",
     "date": "2026-12-22",
@@ -379232,16 +379242,6 @@
      "supabase/migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "314a3cc",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "chore: regera grafo do Graphify (graphifyy 0.9.115) (#1716)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -379260,6 +379260,14 @@
    [
     ".github/workflows/pr-checks.yml",
     5
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
+    2
+   ],
+   [
+    "supabase/tests/canonical_post_migration_assertions.sql",
+    2
    ],
    [
     "scripts/automation.config.json",
@@ -379315,14 +379323,6 @@
    ],
    [
     "supabase/tests/origem_de_embed_permitida_assertions.sql",
-    1
-   ],
-   [
-    "src/test/security/follow-up-audit-logs-immutability.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
     1
    ]
   ]

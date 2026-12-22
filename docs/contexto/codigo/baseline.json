@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "30d848ec25221966a580f6cef62525cdbc87dbb7",
+  "commit": "62fcd1684eac3a8a8a095ebfd253f17848ce8c86",
   "branch": "main",
-  "data_commit": "2026-12-22T06:43:40-03:00",
+  "data_commit": "2026-12-22T13:25:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "62fcd16",
+    "data": "2026-12-22",
+    "assunto": "fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)"
+   },
    {
     "sha": "30d848e",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "e59e621",
     "data": "2026-12-21",
     "assunto": "ci: nao aborta o apt quando o espelho da Microsoft responde 403 (#1604)"
-   },
-   {
-    "sha": "4b2ce9b",
-    "data": "2026-12-21",
-    "assunto": "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)"
    }
   ],
-  "arquivos_mudados_7d": 639,
+  "arquivos_mudados_7d": 564,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
@@ -250,6 +250,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 6
    },
@@ -267,10 +271,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 5
    },
    {

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `30d848ec25221966a580f6cef62525cdbc87dbb7` (2026-12-22T06:43:40-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `62fcd1684eac3a8a8a095ebfd253f17848ce8c86` (2026-12-22T13:25:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -671,7 +671,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34727 nós · 98239 arestas · 1652 comunidades · grafo do commit `30d848ec`
+- 34727 nós · 98239 arestas · 1652 comunidades · grafo do commit `62fcd168`
 - comunidades maiores: Button (827), react (802), CardContent (612), schema.sql (589), Parcial (501) (496), Badge (433), Card (418), getCorsHeaders (372), @tanstack/react-query (365), public (364), Parcial (325) (323), Clientes.tsx (271)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -682,7 +682,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (28)
 - package-lock.json (26)
 - src/integrations/supabase/types.ts (22)
-- docs/qa/05-PROGRESSO.md (21)
+- docs/qa/05-PROGRESSO.md (20)
 - deno.lock (19)
 - .github/workflows/pr-checks.yml (10)
 - scripts/automation.config.json (7)
@@ -690,8 +690,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/config.toml (7)
 - .github/workflows/deploy.yml (6)
 - docs/FUNCIONALIDADES_SEM_UI.md (6)
+- docs/estado/policies-snapshot.json (6)
 - src/integrations/supabase/contracts.test.ts (6)
-- src/pages/ImportExport.tsx (6)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -878,6 +878,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-22 `62fcd16` fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)
 - 2026-12-22 `30d848e` infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)
 - 2026-12-22 `74e62ad` fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)
 - 2026-12-22 `931b021` fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)
@@ -892,7 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `fb3b0dc` docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)
 - 2026-12-22 `18de8e7` feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)
 - 2026-12-22 `94a88a1` docs: registra o bloqueio real dos dependabots e do release-please (#1740)
-- 2026-12-22 `97cd6fc` fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
