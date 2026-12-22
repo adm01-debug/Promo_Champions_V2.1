@@ -99,6 +99,22 @@ export async function aprovarQuoteComProva(
 }
 
 /**
+ * Mesma transição de aprovarQuoteComProva ('approved' com a prova), mas com o
+ * status vindo de uma variável em vez de literal. Existe para os seeds que
+ * precisam escolher o status em tempo de execução (ex.: ir direto para 'won'):
+ * assim a escrita crítica fica concentrada nos helpers, onde a guarda da RN-24
+ * é aplicada e o teste estático de contrato (src/test/quote-to-sale-seed-rn24)
+ * enxerga a auditoria num lugar só.
+ */
+export async function aprovarComProvaNoStatus(
+  client: SupabaseClient,
+  quoteId: string,
+  status: StatusAprovado
+): Promise<string> {
+  return aprovarQuoteComProva(client, quoteId, status);
+}
+
+/**
  * Semeia um quote + 1 quote_item e, quando o status dispara o trigger legado,
  * retorna a order pré-existente para asserts de reuso.
  */

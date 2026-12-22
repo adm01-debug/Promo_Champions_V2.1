@@ -21,7 +21,11 @@ import {
   SUPABASE_URL,
   skipReason,
 } from './helpers/auth';
-import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
+import {
+  aprovarComProvaNoStatus,
+  aprovarQuoteComProva,
+  cleanupQuote,
+} from './helpers/quote-to-sale-helpers';
 
 test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
   test.skip(!HAS_AUTH, `Sessão E2E ausente: ${skipReason()}`);
@@ -71,14 +75,10 @@ test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
     // pula approved sem items).
     await aprovarQuoteComProva(client, quoteId, 'approved');
 
-    // Vai para 'won' para exercitar o path que emite ORC-*: em 'approved' o
-    // trigger legado trg_convert_quote_to_order ja cria PED-* e a RPC reusa.
-    const { data: won, error: wErr } = await client
-      .from('quotes')
-      .update({ status: 'won' })
-      .eq('id', quoteId)
-      .select('id');
-    if (wErr || !won?.length) throw new Error(`seed won: ${wErr?.message ?? '0 linhas'}`);
+    // Vai para 'won' (com prova, via helper) para exercitar o path que emite
+    // ORC-*: em 'approved' o trigger legado trg_convert_quote_to_order já cria
+    // PED-* e a RPC reusa essa order.
+    await aprovarComProvaNoStatus(client, quoteId, 'won');
   });
 
   test.afterAll(async () => {
