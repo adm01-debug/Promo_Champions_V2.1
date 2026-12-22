@@ -35,7 +35,6 @@ import {
 
 const KIND_ICON = {
   database: Database,
-  bitrix24: Plug,
   n8n: Workflow,
   mcp: Bot,
   webhook: Webhook,
@@ -44,7 +43,6 @@ const KIND_ICON = {
 
 const KIND_LABEL: Record<IntegrationConnection['kind'], string> = {
   database: 'Banco',
-  bitrix24: 'Bitrix24',
   n8n: 'n8n',
   mcp: 'MCP',
   webhook: 'Webhook',
