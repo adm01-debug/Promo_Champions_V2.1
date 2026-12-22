@@ -73,6 +73,17 @@ export async function anexarProvaDeAprovacao(
     }
   }
 
+  // uniq_quote_approval_evidence_sha é (quote_id, file_sha256): numa retentativa
+  // do mesmo cenário (ou re-run da suíte) a prova do arquivo fixo já existe.
+  // Reaproveita em vez de tentar inserir de novo.
+  const { data: existente } = await client
+    .from('quote_client_approval_evidence')
+    .select('id')
+    .eq('quote_id', quoteId)
+    .eq('file_sha256', 'a'.repeat(64))
+    .maybeSingle();
+  if (existente?.id) return existente.id as string;
+
   const { data: evidence, error } = await client
     .from('quote_client_approval_evidence')
     .insert({
