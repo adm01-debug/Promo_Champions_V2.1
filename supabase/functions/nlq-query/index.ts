@@ -13,7 +13,7 @@ import {
   type ResolverArgs,
 } from './queryResolvers.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 
 const MAX_QUESTION_LENGTH = 1000;
@@ -190,7 +190,7 @@ Deno.serve(withRequestId('nlq-query', async (req: Request, _ctx) => {
     ]);
     if (errs.length) return validationErrorResponse(errs, corsHeaders);
 
-    const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+    const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
     if (!apiKey) throw new Error('LOVABLE_API_KEY não configurada');
 
     const recentConversation: ChatMessage[] = Array.isArray(conversation)
@@ -213,7 +213,7 @@ Deno.serve(withRequestId('nlq-query', async (req: Request, _ctx) => {
 
     // First call: model decides which tool to invoke
     const firstRes = await callAi({ functionName: 'nlq-query', apiKey: apiKey, body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: baseMessages,
         tools: TOOLS,
         tool_choice: 'auto',
@@ -307,7 +307,7 @@ Deno.serve(withRequestId('nlq-query', async (req: Request, _ctx) => {
 
     // Second call: model writes the final natural-language answer
     const secondRes = await callAi({ functionName: 'nlq-query', apiKey: apiKey, body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: [...baseMessages, choice, ...resolvedToolMessages],
       }),
     });

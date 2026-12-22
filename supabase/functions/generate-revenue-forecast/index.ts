@@ -4,7 +4,7 @@ import { chunkedIn } from '../_shared/chunked-in.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 
 // [FORECAST-SSOT] Fonte canônica por superfície:
@@ -177,11 +177,11 @@ Deno.serve(withRequestId("generate-revenue-forecast", async (req, _ctx) => {
     // AI summary via Lovable AI
     let ai_summary: string | null = null;
     let factors: unknown[] = [];
-    const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+    const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
     if (apiKey && dealList.length > 0) {
       try {
         const aiResp = await callAi({ functionName: 'generate-revenue-forecast', apiKey: apiKey, body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
+            ...AI_CHAT_DEFAULTS,
             messages: [
               {
                 role: "system",

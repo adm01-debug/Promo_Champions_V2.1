@@ -3,7 +3,7 @@ import { withRequestId } from '../_shared/request-id.ts';
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 
 
@@ -97,7 +97,7 @@ Deno.serve(withRequestId('analyze-sentiment-timeline', async (req, _ctx) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
     const userPrompt = `Analise o sentimento de cada janela da transcrição abaixo. Para cada janela retorne sentiment (very_negative|negative|neutral|positive|very_positive), score (-1.0 a 1.0), confidence (0-1) e excerpt (trecho mais representativo, máx 140 chars).\n\nJanelas:\n${windows
@@ -116,7 +116,7 @@ Deno.serve(withRequestId('analyze-sentiment-timeline', async (req, _ctx) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash-lite",
+          ...AI_CHAT_DEFAULTS,
           messages: [
             {
               role: "system",

@@ -29,7 +29,7 @@ Deno.test("handlers reparados são parseáveis e usam contrato HTTP explícito",
   // O nlq-query passou a falar com o gateway por `callAi` (que encapsula
   // timeout e retry) em vez de chamar `fetchWithTimeout` direto. O contrato
   // que importa — a função não monta `fetch` cru para a IA — segue guardado.
-  assertMatch(nlq, /import\s*\{\s*callAi\s*\}/);
+  assertMatch(nlq, /import\s*\{[^}]*\bcallAi\b[^}]*\}/);
   assertNotMatch(nlq, /await\s+fetch\(/);
 });
 

@@ -5,11 +5,11 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { validateUUID, collectErrors, validationErrorResponse } from "../_shared/validation.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY')!;
+const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY')!;
 
 Deno.serve(withRequestId("purchase-intelligence-forecast", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
@@ -80,7 +80,7 @@ Deno.serve(withRequestId("purchase-intelligence-forecast", async (req, _ctx) => 
     };
 
     const aiResp = await callAi({ functionName: 'purchase-intelligence-forecast', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: "system",

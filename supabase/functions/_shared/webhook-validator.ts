@@ -147,7 +147,26 @@ export const WebhookContracts = {
   leadUpdate: z.object({
     lead_id: z.string().min(1, { message: "ID do lead é obrigatório" }),
     status: z.string().min(1, { message: "Status é obrigatório" }),
+    // Faixa 0-100: veio do registro paralelo `_shared/contracts.ts`, que foi
+    // consolidado aqui. Pontuação fora da faixa é erro do emissor, não lead
+    // "muito quente" — recusar aqui evita gravar score impossível.
+    score: z.number().min(0).max(100).optional(),
     metadata: z.record(z.unknown()).optional(),
+  }),
+
+  // Pedido de análise por IA. Estava só no registro paralelo, então
+  // `stress-test-contracts` (que procura o contrato pelo NOME dentro deste
+  // objeto) nunca conseguia fuzzá-lo; aqui ele passa a ser alcançável.
+  aiAnalysis: z.object({
+    entity_id: z.string().min(1, { message: "entity_id é obrigatório" }),
+    entity_type: z.enum(["deal", "call", "lead", "salesperson"], {
+      errorMap: () => ({ message: "entity_type inválido" }),
+    }),
+    analysis_type: z.string().min(1, { message: "analysis_type é obrigatório" }),
+    options: z.object({
+      temperature: z.number().min(0).max(1).optional(),
+      model: z.string().optional(),
+    }).optional(),
   }),
 
   inboundEmail: z.object({
@@ -179,6 +198,11 @@ export const WebhookContracts = {
       discount_amount: z.number().nonnegative().optional(),
       total: z.number().nonnegative({ message: "quote.total não pode ser negativo" }),
       client_id: z.string().optional().nullable(),
+      // Dono do cadastro de cliente é o Singu: o Gifts manda a empresa e o
+      // contato escolhidos lá. Sem declarar aqui, o zod descartava os dois e o
+      // pedido nascia sem como avisar o ecossistema (contrato pedido.criado).
+      singu_empresa_id: z.string().min(1).optional().nullable(),
+      singu_contato_id: z.string().min(1).optional().nullable(),
       client_name: z.string().min(1, { message: "quote.client_name é obrigatório" }),
       client_email: z.string().email({ message: "quote.client_email inválido" }).optional().nullable(),
       client_phone: z.string().optional().nullable(),
