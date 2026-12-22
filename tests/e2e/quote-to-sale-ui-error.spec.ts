@@ -35,6 +35,7 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
 
     const { data: q, error } = await client
       .from('quotes')
@@ -46,6 +47,10 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
         // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
         status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para 'approved' morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();

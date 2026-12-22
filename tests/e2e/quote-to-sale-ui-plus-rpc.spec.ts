@@ -38,6 +38,7 @@ test.describe('Concorrência: UI + RPC direta no mesmo quote', () => {
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
 
     const total = 480;
     const { data: q, error } = await client
@@ -50,6 +51,10 @@ test.describe('Concorrência: UI + RPC direta no mesmo quote', () => {
         // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
         status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para 'approved' morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();
