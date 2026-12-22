@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "980102463ea9dab5bd9be9a1eae60a980b98a4e1",
+  "commit": "c35614f3d4d8b336dadd9fa0575deb49e78fbf09",
   "branch": "main",
-  "data_commit": "2026-12-21T20:41:42-03:00",
+  "data_commit": "2026-12-22T03:15:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c35614f",
+    "data": "2026-12-22",
+    "assunto": "feat(db): aplica as 11 migrations resgatadas das PRs travadas na fila do CI (#1736)"
+   },
+   {
+    "sha": "2095800",
+    "data": "2026-12-21",
+    "assunto": "chore(types): sincroniza types.ts, schema.sql e rotas.json com o banco oficial (#1722)"
+   },
    {
     "sha": "9801024",
     "data": "2026-12-21",
@@ -121,19 +131,9 @@
     "sha": "2f9e7ae",
     "data": "2026-12-21",
     "assunto": "fix(ui): follow-up de orçamento mostra a prioridade que o servidor aplicou (#1655)"
-   },
-   {
-    "sha": "8628de8",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): handoff mostra o BANT inteiro gravado pelo SDR, não só a dor (#1651)"
-   },
-   {
-    "sha": "946a687",
-    "data": "2026-12-21",
-    "assunto": "feat(ui): comitê de compra mostra o histórico de extrações por IA (#1644)"
    }
   ],
-  "arquivos_mudados_7d": 530,
+  "arquivos_mudados_7d": 542,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 37
+    "mudancas": 39
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -218,12 +218,12 @@
     "mudancas": 27
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 19
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 20
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 19
+    "arquivo": "deno.lock",
+    "mudancas": 18
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -266,6 +266,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/integrations/supabase/contracts.test.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 6
    },
@@ -290,10 +294,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/integrations/supabase/contracts.test.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/pages/GamifiedProfilePage.tsx",
     "mudancas": 5
    }
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4867,
+  "arquivos_total": 4883,
   "arquivos_codigo": 3452,
-  "linhas_codigo": 563016,
+  "linhas_codigo": 563063,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,12 +326,12 @@
   "hooks": 585,
   "edge_functions": 188,
   "tabelas": 446,
-  "migrations": 931,
-  "cron_jobs": 71,
-  "testes": 708,
+  "migrations": 942,
+  "cron_jobs": 73,
+  "testes": 711,
   "workflows": 34,
   "scripts": 88,
-  "docs_md": 296
+  "docs_md": 298
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 28959
+   "linhas": 29006
   },
   "src/lib": {
    "arquivos": 166,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28540
+   "linhas": 28598
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 931,
+ "migrations": 942,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -299,6 +299,7 @@
   "bump_row_version",
   "cadencia_motivo_de_parada",
   "cadencia_parar_por_motivo",
+  "cadencia_reagendar_tentativa",
   "cadencias_ativas_para_gifts",
   "calculate_account_score",
   "calculate_asset_efficiency",
@@ -339,6 +340,7 @@
   "comercial_alcada_definir",
   "comercial_alcada_desconto_checa_sobreposicao",
   "comercial_alcada_desconto_registra",
+  "comercial_alcada_encerrar",
   "comercial_alcada_historico",
   "comercial_alcada_listar",
   "comercial_alcada_vigente",
@@ -575,6 +577,7 @@
   "match_whatsapp_reply_to_enrollment",
   "merge_clients",
   "mfa_sms_status",
+  "mirror_activity_to_account",
   "next_dialer_item",
   "normalize_bulk_failure_reason",
   "notify_asset_ai_status",
@@ -622,6 +625,7 @@
   "refresh_competitive_ranking",
   "refresh_cron_job_last_run",
   "refresh_monthly_sales_summary",
+  "refresh_product_usage_summary",
   "refresh_session",
   "regenerate_backup_codes",
   "register_quote_client_approval",
@@ -675,6 +679,7 @@
   "tg_orders_copia_vinculo_singu",
   "tg_provisao_comissao_na_formalizacao",
   "tg_publica_pedido_formalizado",
+  "tg_publica_status_do_pedido",
   "tg_quote_approval_evidence_before_insert",
   "tg_quote_items_sku_gifts",
   "tg_quotes_guard_client_approval",
@@ -804,6 +809,13 @@
    "evento": "insert",
    "tabela": "activities",
    "funcao": "maintain_sales_streaks"
+  },
+  {
+   "nome": "tr_mirror_activity_to_account",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "activities",
+   "funcao": "mirror_activity_to_account"
   },
   {
    "nome": "tr_performance_update_activities",
@@ -1695,6 +1707,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "set_updated_at_lead_source_configs",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "lead_source_configs",
+   "funcao": "update_updated_at_column"
+  },
+  {
    "nome": "update_message_templates_updated_at",
    "quando": "before",
    "evento": "update",
@@ -1798,6 +1817,13 @@
    "evento": "insert or update of status",
    "tabela": "orders",
    "funcao": "tg_publica_pedido_formalizado"
+  },
+  {
+   "nome": "trg_publica_status_do_pedido",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "orders",
+   "funcao": "tg_publica_status_do_pedido"
   },
   {
    "nome": "trg_outbound_messages_updated_at",
@@ -2797,6 +2823,13 @@
    "nome": "tr_sync_weekly_xp",
    "quando": "after",
    "evento": "insert",
+   "tabela": "xp_history",
+   "funcao": "private"
+  },
+  {
+   "nome": "tr_sync_weekly_xp",
+   "quando": "after",
+   "evento": "insert",
    "tabela": "xp_logs",
    "funcao": "sync_weekly_xp"
   }
@@ -2959,6 +2992,11 @@
    "migration": "20261220002400_despachante_de_cron_espera_curta.sql"
   },
   {
+   "nome": "eventos-despachante-1min",
+   "agenda": "* * * * *",
+   "migration": "20270249000000_cron_eventos_despachante.sql"
+  },
+  {
    "nome": "expansion-detector-daily",
    "agenda": "0 6 * * *",
    "migration": "20261208300000_agenda_crons_orfaos.sql"
@@ -3047,6 +3085,11 @@
    "nome": "refresh-cadence-advanced-stats-daily",
    "agenda": "55 2 * * *",
    "migration": "20261216100000_produtores_telemetria_e_stats_de_cadencia.sql"
+  },
+  {
+   "nome": "refresh-product-usage-summary-daily",
+   "agenda": "37 5 * * *",
+   "migration": "20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql"
   },
   {
    "nome": "renewal-automation-daily",
@@ -4853,6 +4896,7 @@
     "audit_activities_trigger",
     "audit_business_changes",
     "tr_maintain_streaks",
+    "tr_mirror_activity_to_account",
     "tr_performance_update_activities",
     "tr_sync_battle_score_activities",
     "tr_sync_bets_activities",
@@ -8779,6 +8823,13 @@
      "nn": false,
      "pk": false,
      "default": "'manual'",
+     "ref": null
+    },
+    "tentativa": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
      "ref": null
     },
     "updated_at": {
@@ -16242,6 +16293,12 @@
    },
    "rls": true,
    "policies": [
+    {
+     "nome": "Admin/manager can insert competitors_pricing",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
     {
      "nome": "Allow read for all authenticated users",
      "comando": "select",
@@ -27876,6 +27933,13 @@
      "pk": false,
      "default": "0",
      "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
     }
    },
    "rls": true,
@@ -27885,6 +27949,24 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "lead_source_configs_delete_admin_gestor",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "lead_source_configs_insert_admin_gestor",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "lead_source_configs_update_admin_gestor",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -27892,7 +27974,9 @@
    "criada_em": "20260511191111_91594c2a-9d38-44bd-b643-27866aa1433e.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "set_updated_at_lead_source_configs"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -30671,7 +30755,8 @@
     "trg_log_order_status_change",
     "trg_order_marca_primeira_venda",
     "trg_provisao_comissao_na_formalizacao",
-    "trg_publica_pedido_formalizado"
+    "trg_publica_pedido_formalizado",
+    "trg_publica_status_do_pedido"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -54246,7 +54331,8 @@
    "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
-    "tr_sync_total_xp"
+    "tr_sync_total_xp",
+    "tr_sync_weekly_xp"
    ],
    "sem_rls": false,
    "nao_usada": false

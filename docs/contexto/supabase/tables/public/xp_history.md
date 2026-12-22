@@ -61,6 +61,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_sync_total_xp | AFTER | INSERT | ROW | enabled | public.sync_total_xp |
+| tr_sync_weekly_xp | AFTER | INSERT | ROW | enabled | private.sync_weekly_xp_from_history |
 
 
 ## Grants

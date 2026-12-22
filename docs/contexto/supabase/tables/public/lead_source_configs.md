@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -24,6 +24,7 @@
 | 4 | `target_cpl` | `numeric(12,2)` | sim | `0` |  | Custo-alvo por lead para a origem, em BRL. |
 | 5 | `is_active` | `boolean` | sim | `true` |  | Indica se a configuração da origem está ativa. |
 | 6 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Data e hora de criação da configuração. |
+| 7 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última alteração do orçamento da origem (trigger). |
 
 
 ## Constraints
@@ -54,10 +55,42 @@
 | USING | `(auth.role() = 'authenticated'::text)` |
 | WITH CHECK |  |
 
+### `lead_source_configs_delete_admin_gestor`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
+### `lead_source_configs_insert_admin_gestor`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `lead_source_configs_update_admin_gestor`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| set_updated_at_lead_source_configs | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
 ## Grants

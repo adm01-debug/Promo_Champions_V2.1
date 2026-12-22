@@ -125,6 +125,7 @@
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | guard_activity_soft_delete | BEFORE | UPDATE | ROW | enabled | private.guard_activity_soft_delete |
 | tr_maintain_streaks | AFTER | INSERT | ROW | enabled | public.maintain_sales_streaks |
+| tr_mirror_activity_to_account | AFTER | INSERT | ROW | enabled | public.mirror_activity_to_account |
 | tr_performance_update_activities | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_performance_update |
 | tr_sync_battle_score_activities | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_battle_score |
 | tr_sync_bets_activities | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_performance_bets |

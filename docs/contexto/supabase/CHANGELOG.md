@@ -2,6 +2,18 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 06:26 UTC
+
+- **colunas** adicionado (2): `public.cadence_tasks.tentativa`, `public.lead_source_configs.updated_at`
+- **cron jobs** adicionado (2): `309:refresh-product-usage-summary-daily`, `310:eventos-despachante-1min`
+- **functions** adicionado (7): `private.registra_desfecho_da_venda()`, `private.sync_weekly_xp_from_history()`, `public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text)`, `public.comercial_alcada_encerrar(p_id uuid, p_vigencia_fim date, p_motivo text)`, `public.mirror_activity_to_account()`, `public.refresh_product_usage_summary()`, `public.tg_publica_status_do_pedido()`
+- **functions** alterado (19): `private.compute_customer_health_v2(_account_id uuid)`, `private.sync_weekly_xp()`, `public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer)`, `public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text)`, `public.calculate_account_score(p_account_id uuid)`, `public.calculate_source_roi(_source text, _days integer)`, `public.check_price_threats()`, `public.comercial_alcada_desconto_registra()`, `public.compute_customer_health_v2(_account_id uuid)`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.get_current_salesperson_id()`, `public.increment_combo(p_salesperson_id uuid)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.notify_sale_completion()`, `public.pode_aprovar_comercial()`, `public.sync_combo_on_activity()`, `public.trigger_internal_edge_job(p_function_name text)`, `public.update_updated_at_column()`
+- **lints** adicionado (4): `policy_auth_fn_not_wrapped:public.competitors_pricing.Admin/manager can insert competitors_pricing`, `policy_auth_fn_not_wrapped:public.lead_source_configs.lead_source_configs_delete_admin_gestor`, `policy_auth_fn_not_wrapped:public.lead_source_configs.lead_source_configs_insert_admin_gestor`, `policy_auth_fn_not_wrapped:public.lead_source_configs.lead_source_configs_update_admin_gestor`
+- **migrations** adicionado (11): `20270229000000_comercial_alcada_encerrar`, `20270230000000_produtor_status_do_pedido_no_barramento`, `20270235000000_cadencia_reagendar_tentativa`, `20270242000000_orcamento_por_origem_de_lead_ganha_escrita`, `20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo`, `20270244000000_liga_semanal_ganha_alimentador`, `20270246000000_espelha_atividade_na_conta`, `20270247000000_preco_de_concorrente_ganha_quem_escreve`, `20270248000000_religa_aviso_de_venda_fechada`, `20270249000000_cron_eventos_despachante`, `20270250000000_registra_desfecho_da_venda`
+- **policies (RLS)** adicionado (4): `public.competitors_pricing.Admin/manager can insert competitors_pricing`, `public.lead_source_configs.lead_source_configs_delete_admin_gestor`, `public.lead_source_configs.lead_source_configs_insert_admin_gestor`, `public.lead_source_configs.lead_source_configs_update_admin_gestor`
+- **tabelas** alterado (1): `public.competitors_pricing`
+- **triggers** adicionado (6): `public.activities.tr_mirror_activity_to_account`, `public.lead_source_configs.set_updated_at_lead_source_configs`, `public.orders.trg_publica_status_do_pedido`, `public.sales.tr_notify_sale_completion`, `public.sales.trg_registra_desfecho_da_venda`, `public.xp_history.tr_sync_weekly_xp`
+
 ## 2026-12-22 02:16 UTC
 
 - **colunas** adicionado (5): `public.clients.singu_empresa_id`, `public.orders.singu_contato_id`, `public.orders.singu_empresa_id`, `public.quotes.singu_contato_id`, `public.quotes.singu_empresa_id`

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): aplica as 11 migrations resgatadas das PRs travadas na fila do CI (#1736)",
+   "chore(types): sincroniza types.ts, schema.sql e rotas.json com o banco oficial (#1722)",
    "ci: cancela runs redundantes de CodeQL e Dependabot auto-merge (#1595)",
    "ci: nao aborta o apt quando o espelho da Microsoft responde 403 (#1604)",
-   "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)",
-   "ci: liga as quatro suites de teste que nenhum runner executava (#1633)",
-   "docs(ci): comentários do job e2e param de prometer cobertura que não existe (#1636)"
+   "ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

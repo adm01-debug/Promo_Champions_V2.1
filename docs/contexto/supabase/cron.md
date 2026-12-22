@@ -80,3 +80,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 302 | sales-dispatch-outbox-5min | `4-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
 | 305 | sales-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
 | 306 | comissao_provisoria_vira_firme | `10 8 * * *` | sim | postgres | postgres | `SELECT private.fn_confirma_comissoes_maduras();` |
+| 309 | refresh-product-usage-summary-daily | `37 5 * * *` | sim | postgres | postgres | `SELECT public.refresh_product_usage_summary();` |
+| 310 | eventos-despachante-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('eventos-despachante');` |

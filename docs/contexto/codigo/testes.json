@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 708,
+ "total": 711,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
@@ -3859,7 +3859,7 @@
   {
    "arquivo": "src/integrations/supabase/contracts.test.ts",
    "tipo": "contrato",
-   "linhas": 350,
+   "linhas": 339,
    "testa": [],
    "casos": 11
   },
@@ -5961,6 +5961,7 @@
   "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
   "supabase/tests/auto_enroll_log_assertions.sql",
   "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
+  "supabase/tests/aviso_venda_fechada_trigger_assertions.sql",
   "supabase/tests/award_bonus_if_eligible_assertions.sql",
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
   "supabase/tests/cadence_tasks_status_check_assertions.sql",
@@ -5976,6 +5977,7 @@
   "supabase/tests/dados_de_teste_diagnostics.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
   "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
+  "supabase/tests/desfecho_da_venda_assertions.sql",
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
   "supabase/tests/grant_anon_views_telemetria_assertions.sql",
   "supabase/tests/hardening_catalogo_assertions.sql",
@@ -6000,6 +6002,7 @@
   "supabase/tests/supply_outbox_estado.sql",
   "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
   "supabase/tests/sync_quote_status_oficial_assertions.sql",
+  "supabase/tests/sync_weekly_xp_assertions.sql",
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql"
  ],
  "cobertura_por_arquivo": {

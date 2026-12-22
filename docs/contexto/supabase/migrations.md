@@ -935,3 +935,14 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270220000000 | [icp_nativo_sem_bitrix](migrations/20270220000000_icp_nativo_sem_bitrix.sql) | 20 |
 | 20270221000000 | [pedido_formalizado_no_barramento](migrations/20270221000000_pedido_formalizado_no_barramento.sql) | 19 |
 | 20270228000000 | [orcamento_guarda_empresa_e_contato_do_singu](migrations/20270228000000_orcamento_guarda_empresa_e_contato_do_singu.sql) | 5 |
+| 20270229000000 | [comercial_alcada_encerrar](migrations/20270229000000_comercial_alcada_encerrar.sql) | 5 |
+| 20270230000000 | [produtor_status_do_pedido_no_barramento](migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql) | 5 |
+| 20270235000000 | [cadencia_reagendar_tentativa](migrations/20270235000000_cadencia_reagendar_tentativa.sql) | 9 |
+| 20270242000000 | [orcamento_por_origem_de_lead_ganha_escrita](migrations/20270242000000_orcamento_por_origem_de_lead_ganha_escrita.sql) | 10 |
+| 20270243000000 | [agregador_de_uso_de_produto_alimenta_o_resumo](migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql) | 5 |
+| 20270244000000 | [liga_semanal_ganha_alimentador](migrations/20270244000000_liga_semanal_ganha_alimentador.sql) | 8 |
+| 20270246000000 | [espelha_atividade_na_conta](migrations/20270246000000_espelha_atividade_na_conta.sql) | 8 |
+| 20270247000000 | [preco_de_concorrente_ganha_quem_escreve](migrations/20270247000000_preco_de_concorrente_ganha_quem_escreve.sql) | 3 |
+| 20270248000000 | [religa_aviso_de_venda_fechada](migrations/20270248000000_religa_aviso_de_venda_fechada.sql) | 3 |
+| 20270249000000 | [cron_eventos_despachante](migrations/20270249000000_cron_eventos_despachante.sql) | 3 |
+| 20270250000000 | [registra_desfecho_da_venda](migrations/20270250000000_registra_desfecho_da_venda.sql) | 6 |

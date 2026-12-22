@@ -1,6 +1,6 @@
 # public.competitors_pricing
 
-> Tabela public.competitors_pricing. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, competitor_id uuid NULLABLE, price numeric(12,2) NOT NULL, source_url text NULLABLE, is_promotion boolean NULLABLE DEFAULT false, recorded_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: competitor_id → public.competitors_registry(id); product_id → public.products(id).
+> Historico de preco de concorrente por produto. Escrita so por admin/gestor (policy "Admin/manager can insert competitors_pricing"), e so INSERT: correcao vira registro novo, para nao apagar a serie que o Radar de Concorrencia compara. Cadastro pela UI em src/components/pricing/CompetitorPriceEntryDialog.tsx; leitura por supabase/functions/pricing-intelligence.
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -46,6 +46,16 @@
 
 
 ## Policies (RLS)
+
+### `Admin/manager can insert competitors_pricing`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
 
 ### `Allow read for all authenticated users`
 

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `980102463ea9dab5bd9be9a1eae60a980b98a4e1` (2026-12-21T20:41:42-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c35614f3d4d8b336dadd9fa0575deb49e78fbf09` (2026-12-22T03:15:04-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3353), SQL (981), Markdown (296), JavaScript (95), JSON (39), YAML (36), Shell (7), Python (6)
+- linguagens: TypeScript (3353), SQL (995), Markdown (298), JavaScript (95), JSON (39), YAML (36), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4867 |
+| arquivos_total | 4883 |
 | arquivos_codigo | 3452 |
-| linhas_codigo | 563016 |
+| linhas_codigo | 563063 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,12 +46,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 585 |
 | edge_functions | 188 |
 | tabelas | 446 |
-| migrations | 931 |
-| cron_jobs | 71 |
-| testes | 708 |
+| migrations | 942 |
+| cron_jobs | 73 |
+| testes | 711 |
 | workflows | 34 |
 | scripts | 88 |
-| docs_md | 296 |
+| docs_md | 298 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
@@ -593,6 +593,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `enforce-telemetry-retention-daily` 30 3 * * * (20260712213509_3b994669-1c3f-47ef-90fa-a5e71a1093b2.sql)
 - `engagement-score-recompute-daily` 40 2 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `error-log-alerter-10min` */10 * * * * (20261220002400_despachante_de_cron_espera_curta.sql)
+- `eventos-despachante-1min` * * * * * (20270249000000_cron_eventos_despachante.sql)
 - `expansion-detector-daily` 0 6 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `expire-pending-approval-requests` */15 * * * * (20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql)
 - `gc-call-recording-ingest-jobs` 15 3 * * * (20260712232346_aec818ed-0486-4b47-8528-f607bf2d2811.sql)
@@ -611,6 +612,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `qbr-scheduler-daily` 15 6 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `recompute-stage-baselines-weekly` 20 4 * * 1 (20261208300000_agenda_crons_orfaos.sql)
 - `refresh-cadence-advanced-stats-daily` 55 2 * * * (20261216100000_produtores_telemetria_e_stats_de_cadencia.sql)
+- `refresh-product-usage-summary-daily` 37 5 * * * (20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql)
 - `renewal-automation-daily` 50 6 * * * (20261209000000_agenda_crons_perdidos_das_branches.sql)
 - `reset-pg-stat-statements-weekly` 0 4 * * 1 (20260712212750_1c79fa22-b782-498b-a765-b4766cd0a61a.sql)
 - `retry-pending-internal-edge-jobs-2min` */2 * * * * (20261124130000_reconcilia_retry_edge_jobs.sql)
@@ -664,19 +666,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34389 nós · 97257 arestas · 1605 comunidades · grafo do commit `98010246`
-- comunidades maiores: schema.sql (1588), Card (1152), Button (824), public (656), Parcial (501) (495), public.clients (412), public.sales (403), Badge (400), Índice (395), PageTransition (384), race/index.ts (377), @tanstack/react-query (348)
+- 34440 nós · 97367 arestas · 1654 comunidades · grafo do commit `c35614f3`
+- comunidades maiores: Card (597), schema.sql (573), react (523), Parcial (501) (495), Button (470), Índice (395), cn (381), CardDescription (361), @tanstack/react-query (348), public (347), getCorsHeaders (347), Badge (340)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (37)
-- inventario/estado/rotas.json (36)
+- supabase/schema.sql (39)
+- inventario/estado/rotas.json (37)
 - docs/qa/05-PROGRESSO.md (29)
 - package.json (29)
 - package-lock.json (27)
-- deno.lock (19)
-- src/integrations/supabase/types.ts (19)
+- src/integrations/supabase/types.ts (20)
+- deno.lock (18)
 - .github/workflows/pr-checks.yml (10)
 - scripts/automation.config.json (7)
 - scripts/check-migrations.mjs (7)
@@ -864,10 +866,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
-- subpastas de docs/: docs/auditoria (62), docs/decisions (24), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (62), docs/decisions (26), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-22 `c35614f` feat(db): aplica as 11 migrations resgatadas das PRs travadas na fila do CI (#1736)
+- 2026-12-21 `2095800` chore(types): sincroniza types.ts, schema.sql e rotas.json com o banco oficial (#1722)
 - 2026-12-21 `9801024` ci: cancela runs redundantes de CodeQL e Dependabot auto-merge (#1595)
 - 2026-12-21 `e59e621` ci: nao aborta o apt quando o espelho da Microsoft responde 403 (#1604)
 - 2026-12-21 `4b2ce9b` ci: paraleliza e2e-weekly por projeto e liga o notificador ao job (#1632)
@@ -881,8 +885,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `e4b69ef` fix(ui): limiar de alerta do SDR passa a ser lido e comparado com a taxa real (#1657)
 - 2026-12-21 `26c6195` fix(hooks): horário de silêncio do push passa a valer para o aviso do navegador (#1650)
 - 2026-12-21 `44b2fa4` Taxa de aceite das sugestões do assistente aparece em Meu Assistente (#1659)
-- 2026-12-21 `7be1f23` fix(ui): botão de timestamp da Inteligência Conversacional passa a mover o áudio (#1652)
-- 2026-12-21 `4e7ddef` feat(coaching): mostra na tela a régua do time que a edge já calculava (#1647)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -31,6 +31,7 @@
 | 11 | `task_type` | `text` | sim | `'manual'::text` |  | Tipo de tarefa conforme utilizado pela aplicação. |
 | 12 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última atualização da tarefa. |
 | 13 | `scheduled_at` | `timestamp with time zone` | sim |  |  | RB-043: instante do passo em horas úteis, gravado pela edge process-cadence-tasks. NULL em passo em horas = aguardando agenda. |
+| 14 | `tentativa` | `integer` | não | `1` |  | Número da tentativa deste passo: 1 é o toque original, 2+ são retentativas criadas por cadencia_reagendar_tentativa. |
 
 
 ## Constraints

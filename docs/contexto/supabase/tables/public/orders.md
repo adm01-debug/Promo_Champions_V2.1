@@ -147,6 +147,7 @@
 | trg_orders_copia_vinculo_singu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_vinculo_singu |
 | trg_provisao_comissao_na_formalizacao | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_provisao_comissao_na_formalizacao |
 | trg_publica_pedido_formalizado | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_pedido_formalizado |
+| trg_publica_status_do_pedido | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_status_do_pedido |
 | trg_sales_outbox_from_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_sales_outbox_from_order |
 
 

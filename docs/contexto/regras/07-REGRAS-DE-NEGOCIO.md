@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `980102463e` · branch `main` · 2026-12-22 02:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c35614f3d4` · branch `main` · 2026-12-22 06:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
 | `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
 | `cadence_enrollment_rules` | Admins/managers can manage enrollment rules | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
-| … +851 linhas — lista completa em `context.json` | | | | | | |
+| … +855 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -634,7 +634,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| trg_publica_pedido_formalizado | AFTER INSERT OR UPDATE OF STATUS | `orders` | `tg_publica_pedido_formalizado` |  |
+| trg_publica_status_do_pedido | AFTER INSERT OR UPDATE OF STATUS | `orders` | `tg_publica_status_do_pedido` |  |
+| set_updated_at_lead_source_configs | BEFORE UPDATE | `lead_source_configs` | `update_updated_at_column` |  |
+| tr_sync_weekly_xp | AFTER INSERT | `xp_history` | `sync_weekly_xp_from_history` |  |
+| tr_mirror_activity_to_account | AFTER INSERT | `activities` | `mirror_activity_to_account` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -644,10 +647,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | audit_business_changes | AFTER DELETE OR UPDATE | `products` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `quote_client_approval_evidence` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
-| audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `suppliers` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `teams` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `user_roles` | `audit_log_row_change` |  |
+| audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `webhooks` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER INSERT OR DELETE OR UPDATE | `winloss_webhook_subscriptions` | `audit_log_row_change` |  |
 | audit_tasks_changes | AFTER UPDATE | `tasks` | `handle_audit_logging` |  |
@@ -821,6 +824,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_pricing_rules_updated_at | BEFORE UPDATE | `pricing_rules` | `update_updated_at_column` |  |
 | trg_product_stock_log_sync_stock | AFTER INSERT | `product_stock_log` | `sync_product_stock_from_log` |  |
 | trg_provisao_comissao_na_formalizacao | AFTER INSERT OR UPDATE OF STATUS | `orders` | `tg_provisao_comissao_na_formalizacao` |  |
+| trg_publica_pedido_formalizado | AFTER INSERT OR UPDATE OF STATUS | `orders` | `tg_publica_pedido_formalizado` |  |
 | trg_qbr_schedule_uat | BEFORE UPDATE | `qbr_schedule` | `update_updated_at_column` |  |
 | trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
 | trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
@@ -919,16 +923,20 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_notification_preferences_updated_at | BEFORE UPDATE | `notification_preferences` | `update_updated_at_column` |  |
 | update_objections_library_updated_at | BEFORE UPDATE | `objections_library` | `update_updated_at_column` |  |
 | update_password_reset_requests_updated_at | BEFORE UPDATE | `password_reset_requests` | `update_updated_at_column` |  |
-| update_performance_bets_updated_at | BEFORE UPDATE | `performance_bets` | `update_updated_at_column` |  |
-| update_person_intelligence_updated_at | BEFORE UPDATE | `person_intelligence` | `update_updated_at_column` |  |
-| update_playbooks_updated_at | BEFORE UPDATE | `playbooks` | `update_updated_at_column` |  |
-| update_portfolio_settings_updated_at | BEFORE UPDATE | `portfolio_settings` | `update_updated_at_column` |  |
-| … +35 linhas — lista completa em `context.json` | | | | |
+| … +39 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
+| `comercial_alcada_encerrar` | not_authenticated | `supabase/migrations/20270229000000_comercial_alcada_encerrar.sql` |
+| `comercial_alcada_encerrar` | not_authorized | `supabase/migrations/20270229000000_comercial_alcada_encerrar.sql` |
+| `comercial_alcada_encerrar` | alcada_nao_encontrada: % | `supabase/migrations/20270229000000_comercial_alcada_encerrar.sql` |
+| `comercial_alcada_encerrar` | alcada_ja_encerrada: % (vigencia_fim = %) | `supabase/migrations/20270229000000_comercial_alcada_encerrar.sql` |
+| `comercial_alcada_encerrar` | vigencia_fim_obrigatoria | `supabase/migrations/20270229000000_comercial_alcada_encerrar.sql` |
+| `comercial_alcada_encerrar` | vigencia_fim_antes_do_inicio: % < % | `supabase/migrations/20270229000000_comercial_alcada_encerrar.sql` |
+| `cadencia_reagendar_tentativa` | cadencia_reagendar_tentativa: tarefa % não existe | `supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql` |
+| `cadencia_reagendar_tentativa` | cadencia_reagendar_tentativa: sem permissão para esta inscrição | `supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
@@ -1221,15 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `update_call_recording_transcript` | Not authorized to update this recording | `supabase/schema.sql` |
 | `update_client_portfolio_status` | not_authenticated | `supabase/schema.sql` |
 | `update_client_portfolio_status` | portfolio_not_found | `supabase/schema.sql` |
-| `update_client_portfolio_status` | forbidden | `supabase/schema.sql` |
-| `update_lead_score` | Not authorized | `supabase/schema.sql` |
-| `update_lead_score` | Not authorized | `supabase/schema.sql` |
-| `update_own_sale` | Not authenticated as a salesperson | `supabase/schema.sql` |
-| `update_own_sale` | Sale not found or not owned by you | `supabase/schema.sql` |
-| `update_user_mfa_settings` | Not authenticated | `supabase/schema.sql` |
-| `update_user_mfa_settings` | Segredo TOTP e códigos de recuperação só são gerados no servidor. | `supabase/schema.sql` |
-| `update_user_mfa_settings` | Invalid preferred_method. Must be totp, sms, or none. | `supabase/schema.sql` |
-| … +4 linhas — lista completa em `context.json` | | |
+| … +12 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -4168,7 +4168,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
 | `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
-| … +211 linhas — lista completa em `context.json` | |
+| … +214 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -5486,6 +5486,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261219650000_webhook_deliveries_reenvio.sql` |
 | `notify` | `supabase/migrations/20261219731000_callback_v4_status_completos_para_o_gifts.sql` |
 | `notify` | `supabase/migrations/20261219760000_v4_callback_no_contrato_do_gifts.sql` |
+| `notify_sale_completion` | `supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -5792,4 +5793,4 @@ _nenhum item encontrado_
 | etapa 100 decide o que fazer com ela. Quem consome deve tratar esse caso como | `src/hooks/sales/useCommissionRate.ts` |
 | "sem regra", nunca como taxa zero silenciosa. | `src/hooks/sales/useCommissionRate.ts` |
 | a mesma regra que a edge function usa no envio pelo servidor. | `src/hooks/sales/useSalesRealtime.ts` |
-| … +604 linhas — lista completa em `context.json` | |
+| … +605 linhas — lista completa em `context.json` | |

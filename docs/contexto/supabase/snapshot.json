@@ -6792,6 +6792,19 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": "Número da tentativa deste passo: 1 é o toque original, 2+ são retentativas criadas por cadencia_reagendar_tentativa.",
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tentativa",
+        "nullable": false,
+        "position": 14,
+        "schema": "public",
+        "table": "cadence_tasks",
+        "type": "integer"
+      },
+      {
         "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
@@ -29667,6 +29680,19 @@
         "name": "created_at",
         "nullable": true,
         "position": 6,
+        "schema": "public",
+        "table": "lead_source_configs",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Data e hora da última alteração do orçamento da origem (trigger).",
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 7,
         "schema": "public",
         "table": "lead_source_configs",
         "type": "timestamp with time zone"
@@ -88398,6 +88424,24 @@
           "jobname": "comissao_provisoria_vira_firme",
           "schedule": "10 8 * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.refresh_product_usage_summary();",
+          "database": "postgres",
+          "jobid": 309,
+          "jobname": "refresh-product-usage-summary-daily",
+          "schedule": "37 5 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('eventos-despachante');",
+          "database": "postgres",
+          "jobid": 310,
+          "jobname": "eventos-despachante-1min",
+          "schedule": "* * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -89298,9 +89342,13 @@
             {
               "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -90429,6 +90477,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_registra_desfecho_da_venda"
+          ],
+          "views": []
+        },
+        "comment": "Registra em deal_outcomes o desfecho (won/lost) da venda a partir de sales.deal_status, cobrindo cartao unico, lote do kanban e integracoes. Dispara tambem em loss_reason porque o motivo e gravado depois da transicao.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "e55924c451158f52",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "registra_desfecho_da_venda",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "src/hooks/gamification/apostasHelpers.ts",
               "hits": 1
             },
@@ -90608,15 +90693,19 @@
             {
               "file": "supabase/migrations/20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "ÓRFÃ desde 2026-05-12: o trigger dela foi criado dentro de um IF EXISTS sobre public.xp_logs (migration 20260512143013, linhas 118-128) e essa tabela nunca existiu neste schema — tr_sync_weekly_xp jamais foi criado. Não pode ser pendurada em public.xp_history verbatim: o ramo INSERT não informa league_id (NOT NULL sem default) e levanta 23502 para vendedor sem inscrição, desfazendo a gravação de XP. Substituída por private.sync_weekly_xp_from_history() em 20270128000000.",
         "config": [
           "search_path=public"
         ],
@@ -90629,6 +90718,43 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "sync_weekly_xp",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.xp_history.tr_sync_weekly_xp"
+          ],
+          "views": []
+        },
+        "comment": "Alimenta public.league_members.weekly_xp a cada linha de public.xp_history (trigger tr_sync_weekly_xp). Só UPDATE: vendedor sem inscrição em liga é ignorado de propósito, para que o ranking nunca desfaça a gravação de XP.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "7f4ed756473b80c3",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "sync_weekly_xp_from_history",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -91182,15 +91308,19 @@
             {
               "file": "supabase/migrations/20261219680000_revoga_xp_de_liga_e_combo_do_usuario.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Caminho MANUAL de admin/gestor para creditar XP de liga (grant só para service_role). O caminho automático passou a ser o trigger tr_sync_weekly_xp em public.xp_history (20270128000000); esta função seguia sem nenhum chamador em src/ e supabase/functions/.",
         "config": [
           "search_path=public"
         ],
@@ -93514,11 +93644,17 @@
             {
               "file": "supabase/functions/process-cadence-tasks/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.cadencia_reagendar_tentativa"
+          ],
           "triggers": [],
           "views": []
         },
@@ -93537,6 +93673,36 @@
         "name": "cadencia_parar_por_motivo",
         "owner": "postgres",
         "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_task_id uuid, p_outcome text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Executa a regra de desfecho next_action=retry: cria a próxima tarefa do mesmo passo em now() + retry_delay_hours enquanto a tentativa couber em max_retries e, ao estourar, aplica fallback_action (pause, finish ou next_step). Exige ser o vendedor da inscrição ou papel admin/gestor.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "58f40c962b1c1b5f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "cadencia_reagendar_tentativa",
+        "owner": "postgres",
+        "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -93579,9 +93745,13 @@
             {
               "file": "src/hooks/abm/useAccounts.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -93807,9 +93977,13 @@
             {
               "file": "supabase/migrations/20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270242000000_orcamento_por_origem_de_lead_ganha_escrita.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94164,9 +94338,13 @@
             {
               "file": "supabase/migrations/20260513192039_fd28a7be-6453-4c57-8641-e230e85db2f5.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270247000000_preco_de_concorrente_ganha_quem_escreve.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -94885,9 +95063,13 @@
             {
               "file": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -94910,6 +95092,36 @@
         "name": "comercial_alcada_desconto_registra",
         "owner": "postgres",
         "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid, p_vigencia_fim date, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Encerra a alcada de desconto pela vigencia (nunca exclui). Cobra pode_aprovar_comercial() e deixa o gatilho gravar a acao \"encerrada\" no historico.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "046f72f92753f56a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_alcada_encerrar",
+        "owner": "postgres",
+        "returns": "comercial_alcada_desconto",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -95661,9 +95873,13 @@
             {
               "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -97136,12 +97352,17 @@
             {
               "file": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
-            "public.tg_publica_pedido_formalizado"
+            "public.tg_publica_pedido_formalizado",
+            "public.tg_publica_status_do_pedido"
           ],
           "triggers": [],
           "views": []
@@ -100527,7 +100748,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 104,
+          "code_total_files": 106,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -100537,6 +100758,7 @@
             "public.approve_agent_run",
             "public.auto_add_client_to_portfolio",
             "public.award_sale_xp",
+            "public.cadencia_reagendar_tentativa",
             "public.calculate_deal_risk_score",
             "public.claim_daily_challenge_reward",
             "public.claim_streak_achievements",
@@ -102219,7 +102441,7 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "OBSOLETA, mantida sem DROP. Quem alimenta public.combo_tracking hoje é o trigger vivo tr_sync_combo_activities -> public.sync_combo_on_activity() (migration 20261117001000). Esta função diverge do front em três pontos (escada linear até tier 10, nenhum INSERT no primeiro combo do dia, CURRENT_DATE em UTC). Ver docs/decisions/ADR-023-increment-combo-obsoleta.md.",
         "config": [
           "search_path=public"
         ],
@@ -102723,7 +102945,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 226,
+          "code_total_files": 230,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102736,6 +102958,7 @@
             "public.anonymize_jsonb_pii",
             "public.auto_assign_lead",
             "public.award_sale_xp",
+            "public.cadencia_reagendar_tentativa",
             "public.calculate_deal_risk_score",
             "public.calendario_feriado_importar",
             "public.capture_salesperson_telemetry",
@@ -102929,7 +103152,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 226,
+          "code_total_files": 230,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -102942,6 +103165,7 @@
             "public.anonymize_jsonb_pii",
             "public.auto_assign_lead",
             "public.award_sale_xp",
+            "public.cadencia_reagendar_tentativa",
             "public.calculate_deal_risk_score",
             "public.calendario_feriado_importar",
             "public.capture_salesperson_telemetry",
@@ -104323,6 +104547,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.activities.tr_mirror_activity_to_account"
+          ],
+          "views": []
+        },
+        "comment": "Espelha a atividade de public.activities em public.account_activities, resolvendo a conta por sales.account_id. Produtor único da tabela, que antes só tinha leitores (calculate_account_score e customer-success-hub).",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "e20d3d6242826e8f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "mirror_activity_to_account",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_queue_id uuid",
         "callers": {
           "code": [
@@ -104483,15 +104744,21 @@
             {
               "file": "supabase/migrations/20260512192931_a3224c81-646c-41f5-9efe-bf59c6850c9c.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
-          "triggers": [],
+          "triggers": [
+            "public.sales.tr_notify_sale_completion"
+          ],
           "views": []
         },
-        "comment": null,
+        "comment": "Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).",
         "config": [
           "search_path=public"
         ],
@@ -104659,12 +104926,17 @@
             {
               "file": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
               "hits": 9
+            },
+            {
+              "file": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.comercial_alcada_definir",
+            "public.comercial_alcada_encerrar",
             "public.comercial_alcada_historico",
             "public.comercial_desconto_decidir",
             "public.comercial_desconto_fila",
@@ -105995,6 +106267,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "309:refresh-product-usage-summary-daily"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Consolida public.product_usage_events (30 dias) em public.product_usage_summary: dau/wau/mau, top_features, last_login_at e adoption_score (60% amplitude + 40% frequencia). Roda pelo job de cron refresh-product-usage-summary-daily. Devolve quantas contas foram gravadas.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "6faf9cc2c524766c",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "refresh_product_usage_summary",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "session_id uuid",
         "callers": {
           "code": [
@@ -107296,9 +107605,13 @@
             {
               "file": "supabase/migrations/20261117001000_combo_gamificacao_trigger.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -107912,6 +108225,43 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_publica_pedido_formalizado",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_publica_status_do_pedido"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "428076b4cf337b3e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_publica_status_do_pedido",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
@@ -109268,7 +109618,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 30,
+          "code_total_files": 31,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -109319,7 +109669,8 @@
             "289:winloss-webhook-dispatcher-5min",
             "293:error-log-alerter-10min",
             "302:sales-dispatch-outbox-5min",
-            "305:sales-dispatch-1min"
+            "305:sales-dispatch-1min",
+            "310:eventos-despachante-1min"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -110038,7 +110389,7 @@
               "hits": 3
             }
           ],
-          "code_total_files": 98,
+          "code_total_files": 99,
           "cron": [],
           "db": [],
           "triggers": [
@@ -110118,6 +110469,7 @@
             "public.lead_routing_rules.trg_lead_routing_rules_updated",
             "public.lead_score_explanations.trg_lead_score_explanations_updated",
             "public.lead_scores.update_lead_scores_updated_at",
+            "public.lead_source_configs.set_updated_at_lead_source_configs",
             "public.message_templates.update_message_templates_updated_at",
             "public.notification_preferences.update_notification_preferences_updated_at",
             "public.objections_library.update_objections_library_updated_at",
@@ -139559,6 +139911,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.competitors_pricing.Admin/manager can insert competitors_pricing",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.competitors_pricing.Allow read for all authenticated users",
         "severity": "BAIXA"
       },
@@ -140796,6 +141154,24 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.lead_source_configs.Allow read for all authenticated users",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.lead_source_configs.lead_source_configs_delete_admin_gestor",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.lead_source_configs.lead_source_configs_insert_admin_gestor",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.lead_source_configs.lead_source_configs_update_admin_gestor",
         "severity": "BAIXA"
       },
       {
@@ -148766,6 +149142,72 @@
         "statements": 5,
         "statements_sha": "5a65aa7b968dc933",
         "version": "20270228000000"
+      },
+      {
+        "name": "comercial_alcada_encerrar",
+        "statements": 5,
+        "statements_sha": "cceeb661f978ba35",
+        "version": "20270229000000"
+      },
+      {
+        "name": "produtor_status_do_pedido_no_barramento",
+        "statements": 5,
+        "statements_sha": "3d92e2da6b173e14",
+        "version": "20270230000000"
+      },
+      {
+        "name": "cadencia_reagendar_tentativa",
+        "statements": 9,
+        "statements_sha": "15970d8e54c34fb4",
+        "version": "20270235000000"
+      },
+      {
+        "name": "orcamento_por_origem_de_lead_ganha_escrita",
+        "statements": 10,
+        "statements_sha": "e1633819d287cf79",
+        "version": "20270242000000"
+      },
+      {
+        "name": "agregador_de_uso_de_produto_alimenta_o_resumo",
+        "statements": 5,
+        "statements_sha": "c0a1e072a04eccde",
+        "version": "20270243000000"
+      },
+      {
+        "name": "liga_semanal_ganha_alimentador",
+        "statements": 8,
+        "statements_sha": "dd1926c67e8acf76",
+        "version": "20270244000000"
+      },
+      {
+        "name": "espelha_atividade_na_conta",
+        "statements": 8,
+        "statements_sha": "4f0a7b6bb8328508",
+        "version": "20270246000000"
+      },
+      {
+        "name": "preco_de_concorrente_ganha_quem_escreve",
+        "statements": 3,
+        "statements_sha": "2e044745c7163033",
+        "version": "20270247000000"
+      },
+      {
+        "name": "religa_aviso_de_venda_fechada",
+        "statements": 3,
+        "statements_sha": "47bb377294f80821",
+        "version": "20270248000000"
+      },
+      {
+        "name": "cron_eventos_despachante",
+        "statements": 3,
+        "statements_sha": "aa0646981264f393",
+        "version": "20270249000000"
+      },
+      {
+        "name": "registra_desfecho_da_venda",
+        "statements": 6,
+        "statements_sha": "d65bfbbfe3285d25",
+        "version": "20270250000000"
       }
     ],
     "policies": [
@@ -151771,6 +152213,18 @@
         "with_check": null
       },
       {
+        "cmd": "INSERT",
+        "name": "Admin/manager can insert competitors_pricing",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "competitors_pricing",
+        "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
         "cmd": "SELECT",
         "name": "Allow read for all authenticated users",
         "permissive": "PERMISSIVE",
@@ -154675,6 +155129,42 @@
         "table": "lead_source_configs",
         "using": "(auth.role() = 'authenticated'::text)",
         "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "lead_source_configs_delete_admin_gestor",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "lead_source_configs",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "lead_source_configs_insert_admin_gestor",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "lead_source_configs",
+        "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "lead_source_configs_update_admin_gestor",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "lead_source_configs",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": "is_admin_or_manager(auth.uid())"
       },
       {
         "cmd": "SELECT",
@@ -164049,7 +164539,7 @@
         "schema": "public"
       },
       {
-        "comment": "Tabela public.competitors_pricing. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, competitor_id uuid NULLABLE, price numeric(12,2) NOT NULL, source_url text NULLABLE, is_promotion boolean NULLABLE DEFAULT false, recorded_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: competitor_id → public.competitors_registry(id); product_id → public.products(id).",
+        "comment": "Historico de preco de concorrente por produto. Escrita so por admin/gestor (policy \"Admin/manager can insert competitors_pricing\"), e so INSERT: correcao vira registro novo, para nao apagar a serie que o Radar de Concorrencia compara. Cadastro pela UI em src/components/pricing/CompetitorPriceEntryDialog.tsx; leitura por supabase/functions/pricing-intelligence.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -169171,6 +169661,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER tr_mirror_activity_to_account AFTER INSERT ON activities FOR EACH ROW EXECUTE FUNCTION mirror_activity_to_account()",
+        "events": "INSERT",
+        "function": "public.mirror_activity_to_account",
+        "level": "ROW",
+        "name": "tr_mirror_activity_to_account",
+        "schema": "public",
+        "status": "enabled",
+        "table": "activities",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER tr_performance_update_activities AFTER INSERT OR UPDATE ON activities FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update()",
         "events": "INSERT OR UPDATE",
         "function": "private.handle_performance_update",
@@ -170733,6 +171234,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER set_updated_at_lead_source_configs BEFORE UPDATE ON lead_source_configs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "set_updated_at_lead_source_configs",
+        "schema": "public",
+        "status": "enabled",
+        "table": "lead_source_configs",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON league_members FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -170969,6 +171481,17 @@
         "function": "public.tg_publica_pedido_formalizado",
         "level": "ROW",
         "name": "trg_publica_pedido_formalizado",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_publica_status_do_pedido AFTER INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION tg_publica_status_do_pedido()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_publica_status_do_pedido",
+        "level": "ROW",
+        "name": "trg_publica_status_do_pedido",
         "schema": "public",
         "status": "enabled",
         "table": "orders",
@@ -171657,6 +172180,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER tr_notify_sale_completion AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON sales FOR EACH ROW EXECUTE FUNCTION notify_sale_completion()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.notify_sale_completion",
+        "level": "ROW",
+        "name": "tr_notify_sale_completion",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER tr_notify_sale_victory AFTER UPDATE ON sales FOR EACH ROW WHEN (new.deal_status = 'completed'::deal_status) EXECUTE FUNCTION fn_notify_victory()",
         "events": "UPDATE",
         "function": "public.fn_notify_victory",
@@ -171926,6 +172460,17 @@
         "function": "private.refresh_ranking_after_sales_change",
         "level": "STATEMENT",
         "name": "trg_refresh_ranking_apos_venda",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_registra_desfecho_da_venda AFTER INSERT OR UPDATE OF status, loss_reason ON sales FOR EACH ROW EXECUTE FUNCTION private.registra_desfecho_da_venda()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.registra_desfecho_da_venda",
+        "level": "ROW",
+        "name": "trg_registra_desfecho_da_venda",
         "schema": "public",
         "status": "enabled",
         "table": "sales",
@@ -172817,6 +173362,17 @@
         "function": "public.sync_total_xp",
         "level": "ROW",
         "name": "tr_sync_total_xp",
+        "schema": "public",
+        "status": "enabled",
+        "table": "xp_history",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER tr_sync_weekly_xp AFTER INSERT ON xp_history FOR EACH ROW EXECUTE FUNCTION private.sync_weekly_xp_from_history()",
+        "events": "INSERT",
+        "function": "private.sync_weekly_xp_from_history",
+        "level": "ROW",
+        "name": "tr_sync_weekly_xp",
         "schema": "public",
         "status": "enabled",
         "table": "xp_history",

@@ -328,6 +328,7 @@
 | tr_handle_sale_commissions | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_sale_commissions |
 | tr_handle_stock_on_sale | AFTER | UPDATE | ROW | enabled | public.handle_stock_management |
 | tr_manage_stock | BEFORE | INSERT OR UPDATE | ROW | enabled | public.manage_stock_on_sale |
+| tr_notify_sale_completion | AFTER | INSERT OR UPDATE | ROW | enabled | public.notify_sale_completion |
 | tr_notify_sale_victory | AFTER | UPDATE | ROW | enabled | public.fn_notify_victory |
 | tr_on_sale_activation | AFTER | INSERT OR UPDATE | ROW | enabled | public.handle_client_activation |
 | tr_performance_update_sales | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_performance_update |
@@ -353,6 +354,7 @@
 | trg_process_race_event_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.process_race_event_on_sale |
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
 | trg_refresh_ranking_apos_venda | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | private.refresh_ranking_after_sales_change |
+| trg_registra_desfecho_da_venda | AFTER | INSERT OR UPDATE | ROW | enabled | private.registra_desfecho_da_venda |
 | trg_sales_stamp_closed_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sales_stamp_closed_at |
 | trg_webhook_outbox_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_webhook_outbox_from_sale |
 | trg_winloss_enqueue_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_winloss_enqueue_from_sale |
