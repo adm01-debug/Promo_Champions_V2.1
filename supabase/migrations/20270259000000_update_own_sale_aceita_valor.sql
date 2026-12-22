@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- BTN-01: o editor rapido de valor no card do Pipeline nao tinha para onde
 -- gravar. A unica RPC de correcao propria, `update_own_sale`, aceitava cliente,
 -- produto, categoria e origem, mas nao o valor do negocio -- e `sales.amount`
