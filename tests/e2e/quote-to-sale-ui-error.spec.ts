@@ -115,10 +115,13 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
     expect(quoteAfter?.sale_id).toBeNull();
     expect(quoteAfter?.status).not.toBe('converted');
 
-    const { count: ordersCount } = await client
+    // A aprovação (RN-24) alimenta o trigger legado trg_convert_quote_to_order,
+    // que já cria o PED-*; o que o TOTAL_MISMATCH barra é a conversão em venda.
+    // A order pré-existente não pode ganhar sale_id.
+    const { data: ordersAfter } = await client
       .from('orders')
-      .select('*', { count: 'exact', head: true })
+      .select('sale_id')
       .eq('quote_id', quoteId);
-    expect(ordersCount).toBe(0);
+    for (const o of ordersAfter ?? []) expect(o.sale_id).toBeNull();
   });
 });
