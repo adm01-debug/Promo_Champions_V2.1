@@ -1187,7 +1187,8 @@ CREATE TABLE IF NOT EXISTS public.clients (
     "activated_at" timestamp with time zone,
     "ramo_atividade" text,
     "cnpj" text,
-    "lead_score" integer
+    "lead_score" integer,
+    "singu_empresa_id" text
 );
 CREATE TABLE IF NOT EXISTS public.coaching_actions (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -3013,7 +3014,9 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "prazo_prometido" date,
     "inicio_contagem" date,
     "prioridade_producao" text,
-    "prazo_avaliacao_id" uuid
+    "prazo_avaliacao_id" uuid,
+    "singu_empresa_id" text,
+    "singu_contato_id" text
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -3673,7 +3676,9 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "approved_by" uuid,
     "approval_channel" text,
     "approval_evidence_id" uuid,
-    "cadencia_id" uuid
+    "cadencia_id" uuid,
+    "singu_empresa_id" text,
+    "singu_contato_id" text
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -7453,7 +7458,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (928)
+-- 7.2 INDEXES (931)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -7656,6 +7661,7 @@ CREATE INDEX idx_clients_lat_lng ON public.clients USING btree (lat, lng) WHERE 
 CREATE INDEX idx_clients_name_search ON public.clients USING gin (to_tsvector('portuguese'::regconfig, name));
 CREATE INDEX idx_clients_name_trgm ON public.clients USING gin (name gin_trgm_ops);
 CREATE INDEX idx_clients_phone ON public.clients USING btree (phone);
+CREATE INDEX idx_clients_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_clients_total_value ON public.clients USING btree (total_value DESC);
 CREATE INDEX idx_clients_user_id ON public.clients USING btree (user_id);
 CREATE INDEX idx_cmn_recipient ON public.critical_moment_notifications USING btree (recipient_user_id, read_at, created_at DESC);
@@ -7914,6 +7920,7 @@ CREATE INDEX idx_order_status_events_order ON public.order_status_events USING b
 CREATE INDEX idx_orders_client_id ON public.orders USING btree (client_id);
 CREATE INDEX idx_orders_credit_status ON public.orders USING btree (credit_status) WHERE (credit_status = 'aguardando_credito'::text);
 CREATE INDEX idx_orders_salesperson_id ON public.orders USING btree (salesperson_id);
+CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, created_at DESC);
 CREATE INDEX idx_orders_user ON public.orders USING btree (user_id);
 CREATE INDEX idx_outbound_messages_enrollment ON public.outbound_messages USING btree (enrollment_id, created_at DESC);
@@ -8025,6 +8032,7 @@ CREATE INDEX idx_quotes_inbound_source_status ON public.quotes_inbound USING btr
 CREATE INDEX idx_quotes_inbound_status ON public.quotes_inbound USING btree (status);
 CREATE INDEX idx_quotes_quote_number ON public.quotes USING btree (quote_number);
 CREATE INDEX idx_quotes_sale_id ON public.quotes USING btree (sale_id);
+CREATE INDEX idx_quotes_singu_empresa_id ON public.quotes USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_quotes_source ON public.quotes USING btree (source);
 CREATE INDEX idx_quotes_status ON public.quotes USING btree (status);
 CREATE INDEX idx_quotes_sync_status ON public.quotes USING btree (sync_status);
@@ -8385,7 +8393,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (542)
+-- 8. FUNCOES (544)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -26995,6 +27003,36 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.tg_orders_copia_vinculo_singu()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_orc jsonb;
+BEGIN
+  IF NEW.quote_id IS NULL
+     OR (NEW.singu_empresa_id IS NOT NULL AND NEW.singu_contato_id IS NOT NULL) THEN
+    RETURN NEW;
+  END IF;
+  SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id;
+  IF v_orc IS NULL THEN
+    RETURN NEW;
+  END IF;
+  NEW.singu_empresa_id := coalesce(NEW.singu_empresa_id, nullif(btrim(v_orc->>'singu_empresa_id'), ''));
+  NEW.singu_contato_id := coalesce(NEW.singu_contato_id, nullif(btrim(v_orc->>'singu_contato_id'), ''));
+  IF NEW.singu_empresa_id IS NOT NULL AND NEW.client_id IS NOT NULL THEN
+    UPDATE public.clients c SET singu_empresa_id = NEW.singu_empresa_id
+     WHERE c.id = NEW.client_id AND c.singu_empresa_id IS NULL;
+  END IF;
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'vínculo com o Singu não copiado para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.tg_provisao_comissao_na_formalizacao()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27014,6 +27052,79 @@ EXCEPTION WHEN OTHERS THEN
     -- Comissão não vale derrubar o pedido; o motivo fica no log.
     RAISE WARNING 'provisao de comissao falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
     RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_publica_pedido_formalizado()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  c_formalizado constant text[] := ARRAY['confirmed', 'preparing', 'shipped', 'delivered'];
+  v_orc    jsonb;
+  v_fonte  text;
+  v_meio   text;
+  v_motivo text;
+  v_dados  jsonb;
+  v_chave  text := 'pedido:' || NEW.id::text || ':formalizado';
+BEGIN
+  -- só a ENTRADA no estado formalizado publica; andar de confirmed para shipped não repete
+  IF NEW.status IS NULL OR NOT (NEW.status = ANY (c_formalizado)) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.status = ANY (c_formalizado) THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.quote_id IS NOT NULL THEN
+    SELECT to_jsonb(q) INTO v_orc FROM public.quotes q WHERE q.id = NEW.quote_id;
+    SELECT e.source INTO v_fonte
+      FROM public.quote_client_approval_evidence e
+     WHERE e.id = nullif(v_orc->>'approval_evidence_id', '')::uuid;
+  END IF;
+  -- regra do dono (14/12/2026, DD-20): venda fechada é sempre por e-mail
+  v_meio := CASE v_fonte WHEN 'manual_upload' THEN 'email_anexado' WHEN 'fuxico' THEN 'email_resposta' END;
+
+  v_motivo := CASE
+    WHEN NEW.singu_empresa_id IS NULL THEN 'sem_empresa_do_singu'
+    WHEN NEW.singu_contato_id IS NULL THEN 'sem_contato_do_singu'
+    WHEN v_meio IS NULL THEN 'sem_prova_do_aceite'
+  END;
+  IF v_motivo IS NOT NULL THEN
+    INSERT INTO public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    VALUES ('pedido.formalizado', v_chave, 'promo_champions', v_motivo);
+    RETURN NEW;
+  END IF;
+
+  v_dados := jsonb_build_object(
+    'numero', NEW.order_number,
+    'formalizado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'meio', v_meio,
+    'valor_total', NEW.total
+  );
+  -- o contrato fecha `ids`; o orçamento de origem (id no Promo Gifts) viaja em `dados`
+  IF nullif(v_orc->>'external_quote_id', '') IS NOT NULL THEN
+    v_dados := v_dados || jsonb_build_object('gifts_orcamento_id', v_orc->>'external_quote_id');
+  END IF;
+
+  PERFORM public.eventos_publicar(
+    'pedido.formalizado',
+    'promo_champions',
+    v_dados,
+    jsonb_build_object(
+      'champions_pedido_id', NEW.id::text,
+      'singu_empresa_id', NEW.singu_empresa_id,
+      'singu_contato_id', NEW.singu_contato_id),
+    v_chave,
+    1
+  );
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  -- o barramento nunca derruba a venda (mesma decisão de tg_sales_outbox_from_order)
+  RAISE WARNING 'barramento: pedido.formalizado falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
 END;
 $function$;
 
@@ -29121,7 +29232,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (339)
+-- 9. TRIGGERS (341)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -29313,6 +29424,7 @@ CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys 
 CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
+CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
 CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -29322,6 +29434,7 @@ CREATE TRIGGER trg_pricing_rules_updated_at BEFORE UPDATE ON public.pricing_rule
 CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION process_race_event_on_sale();
 CREATE TRIGGER trg_product_stock_log_sync_stock AFTER INSERT ON public.product_stock_log FOR EACH ROW EXECUTE FUNCTION sync_product_stock_from_log();
 CREATE TRIGGER trg_provisao_comissao_na_formalizacao AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_provisao_comissao_na_formalizacao();
+CREATE TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
@@ -31386,7 +31499,7 @@ CREATE POLICY "report_owners_can_read_exports" ON storage.objects AS PERMISSIVE 
 CREATE POLICY "report_owners_can_write_exports" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1851)
+-- 12. GRANTS (1853)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -33135,7 +33248,9 @@ GRANT EXECUTE ON FUNCTION public.tg_order_items_personalizacao_gifts() TO servic
 GRANT EXECUTE ON FUNCTION public.tg_order_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_orders_copia_vinculo_singu() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_provisao_comissao_na_formalizacao() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_publica_pedido_formalizado() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO service_role;
@@ -33269,7 +33384,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4652)
+-- 14. COMENTARIOS (4657)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34542,6 +34657,7 @@ COMMENT ON COLUMN public.clients.name IS 'Nome do cliente.';
 COMMENT ON COLUMN public.clients.phone IS 'Telefone do cliente, quando informado.';
 COMMENT ON COLUMN public.clients.phone_verified IS 'Indica se o telefone foi verificado.';
 COMMENT ON COLUMN public.clients.ramo_atividade IS 'Ramo de atividade informado para o cliente.';
+COMMENT ON COLUMN public.clients.singu_empresa_id IS 'Id da empresa no Singu a que este cliente corresponde (preenchido pelo primeiro pedido que trouxer o id).';
 COMMENT ON COLUMN public.clients.total_value IS 'Valor total associado ao cliente, em BRL.';
 COMMENT ON COLUMN public.clients.updated_at IS 'Data e hora da última atualização do cadastro do cliente.';
 COMMENT ON COLUMN public.clients.user_id IS 'Usuário do Supabase Auth associado ao cadastro, quando houver.';
@@ -35899,6 +36015,8 @@ COMMENT ON COLUMN public.orders.order_number IS 'Coluna order_number da tabela p
 COMMENT ON COLUMN public.orders.quote_id IS 'Coluna quote_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.quotes(id).';
 COMMENT ON COLUMN public.orders.salesperson_id IS 'Coluna salesperson_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.salespeople(id).';
 COMMENT ON COLUMN public.orders.shipping IS 'Coluna shipping da tabela public.orders. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
+COMMENT ON COLUMN public.orders.singu_contato_id IS 'Id do contato no Singu que pediu, copiado do orçamento de origem.';
+COMMENT ON COLUMN public.orders.singu_empresa_id IS 'Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem.';
 COMMENT ON COLUMN public.orders.status IS 'Coluna status da tabela public.orders. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''pending''::text. Validação CHECK: CHECK (status = ANY (ARRAY[''pending''::text, ''confirmed''::text, ''preparing''::text, ''shipped''::text, ''delivered''::text, ''cancelled''::text])).';
 COMMENT ON COLUMN public.orders.subtotal IS 'Coluna subtotal da tabela public.orders. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.orders.total IS 'Coluna total da tabela public.orders. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0. Validação CHECK: CHECK (total IS NULL OR total >= 0::numeric) NOT VALID.';
@@ -36391,6 +36509,8 @@ COMMENT ON COLUMN public.quotes.rejection_reason IS 'Motivo informado para a rej
 COMMENT ON COLUMN public.quotes.sale_id IS 'Negócio associado ao orçamento, quando houver.';
 COMMENT ON COLUMN public.quotes.seller_name IS 'Nome do vendedor exibido no orçamento.';
 COMMENT ON COLUMN public.quotes.sent_at IS 'Data e hora em que o orçamento foi enviado.';
+COMMENT ON COLUMN public.quotes.singu_contato_id IS 'Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook.';
+COMMENT ON COLUMN public.quotes.singu_empresa_id IS 'Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento.';
 COMMENT ON COLUMN public.quotes.source IS 'Origem do orçamento, conforme utilizada pela aplicação.';
 COMMENT ON COLUMN public.quotes.status IS 'Estado atual do orçamento, conforme utilizado pela aplicação.';
 COMMENT ON COLUMN public.quotes.subscription_type IS 'Tipo de assinatura ou recorrência associado ao orçamento, quando aplicável.';

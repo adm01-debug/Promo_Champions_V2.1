@@ -4583,6 +4583,7 @@ export type Database = {
           phone: string | null
           phone_verified: boolean | null
           ramo_atividade: string | null
+          singu_empresa_id: string | null
           total_value: number
           updated_at: string
           user_id: string | null
@@ -4610,6 +4611,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
           user_id?: string | null
@@ -4636,6 +4638,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
           user_id?: string | null
@@ -12757,6 +12760,8 @@ export type Database = {
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
           status: string
           subtotal: number
           total: number
@@ -12784,6 +12789,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           status?: string
           subtotal?: number
           total?: number
@@ -12810,6 +12817,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           status?: string
           subtotal?: number
           total?: number
@@ -15697,6 +15706,8 @@ export type Database = {
           sale_id: string | null
           seller_name: string | null
           sent_at: string | null
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
           source: string | null
           status: string
           subscription_type: string | null
@@ -15748,6 +15759,8 @@ export type Database = {
           sale_id?: string | null
           seller_name?: string | null
           sent_at?: string | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           source?: string | null
           status?: string
           subscription_type?: string | null
@@ -15798,6 +15811,8 @@ export type Database = {
           sale_id?: string | null
           seller_name?: string | null
           sent_at?: string | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
           source?: string | null
           status?: string
           subscription_type?: string | null
