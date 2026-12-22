@@ -63,13 +63,14 @@ describe('suíte quote-to-sale respeita a guarda da RN-24', () => {
       // `.from('quotes')` e olha só o insert/update que vem logo depois.
       const escritas: string[] = [];
       for (const m of src.matchAll(/\.from\('quotes'\)\s*\.\s*(insert|update)\(/g)) {
+        const inicio = m.index ?? 0;
         // Só o objeto da escrita. Antes o trecho ia até 600 caracteres e pegava
         // o UPDATE para 'won' que vem DEPOIS do helper de prova (falso positivo).
         // A prova chega pelo helper (aprovarQuoteComProva / aprovarComProvaNoStatus):
         // o objeto da escrita não a carrega, por isso olha-se a janela antes.
-        const antes = semEspacos(src.slice(Math.max(0, m.index - 300), m.index));
+        const antes = semEspacos(src.slice(Math.max(0, inicio - 300), inicio));
         if (/aprovar(?:Quote)?ComProva\($/.test(antes)) continue;
-        const apos = semEspacos(src.slice(m.index, m.index + 600));
+        const apos = semEspacos(src.slice(inicio, inicio + 600));
         const obj = /^\.from\('quotes'\)\.(?:insert|update)\((\{.*?\})\)/.exec(apos);
         const corpo = obj ? obj[1] : '';
         if (/approval_evidence_id/.test(corpo)) continue;
