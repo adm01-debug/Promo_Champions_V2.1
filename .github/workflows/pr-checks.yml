@@ -192,7 +192,7 @@ jobs:
       #  - codemod-typography.test.mjs: 22 casos do codemod de tipografia.
       #  - graphify-local.unit.mjs: 26 casos do graphify local.
       - name: Testes dos guards de pin, de execução de processo e do gerador de probes
-        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs scripts/check-rls-policies-diff.test.mjs scripts/automation.unit.mjs scripts/codemod-typography.test.mjs scripts/graphify-local.unit.mjs scripts/db/migration-ddl.test.mjs
+        run: node --test scripts/lib/seguranca-processo.test.mjs scripts/ci/check-workflow-pins-resolvem.unit.mjs scripts/db-audit/gen-migration-probes.test.mjs scripts/check-migrations.test.mjs scripts/check-public-surface.test.mjs scripts/check-edge-public-surface.test.mjs scripts/check-rls-policies-diff.test.mjs scripts/automation.unit.mjs scripts/codemod-typography.test.mjs scripts/graphify-local.unit.mjs scripts/db/migration-ddl.test.mjs scripts/automation.unit.mjs
 
       # Etapa 161 (docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md): o gateway NAO e a
       # autoridade — medido em 12/12/2026, `generate-coaching-actions` (declarada
