@@ -56,6 +56,23 @@ export async function anexarProvaDeAprovacao(
   client: SupabaseClient,
   quoteId: string
 ): Promise<string> {
+  // RN-24: a policy quote_approval_evidence_insert só aceita prova em orçamento
+  // do próprio vendedor (ou de admin/gestor). Se o seed criou a quote sem
+  // created_by, adota o vendedor da sessão antes de anexar — senão o INSERT é
+  // recusado pela RLS e o UPDATE para 'approved' morre em
+  // [APPROVAL_EVIDENCE_REQUIRED].
+  const { data: quoteOwner } = await client
+    .from('quotes')
+    .select('created_by')
+    .eq('id', quoteId)
+    .maybeSingle();
+  if (quoteOwner && !quoteOwner.created_by) {
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
+    if (spId) {
+      await client.from('quotes').update({ created_by: spId }).eq('id', quoteId);
+    }
+  }
+
   const { data: evidence, error } = await client
     .from('quote_client_approval_evidence')
     .insert({
@@ -68,8 +85,7 @@ export async function anexarProvaDeAprovacao(
       file_sha256: 'a'.repeat(64),
       file_name: 'aprovacao-e2e.eml',
       mime_type: 'message/rfc822',
-    })
-    .select('id')
+    })    .select('id')
     .single();
   if (error || !evidence) {
     throw new Error(`anexarProvaDeAprovacao: falha ao anexar prova: ${error?.message}`);
