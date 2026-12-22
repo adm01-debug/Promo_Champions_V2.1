@@ -72,10 +72,10 @@ describe('suíte quote-to-sale respeita a guarda da RN-24', () => {
         if (/aprovar(?:Quote)?ComProva\($/.test(antes)) continue;
         const apos = semEspacos(src.slice(inicio, inicio + 600));
         const obj = /^\.from\('quotes'\)\.(?:insert|update)\((\{.*?\})\)/.exec(apos);
-        const corpo = obj ? obj[1] : '';
+        const corpo = obj?.[1] ?? '';
         if (/approval_evidence_id/.test(corpo)) continue;
         for (const st of corpo.matchAll(/status:'([a-z_]+)'/g)) {
-          const status = st[1];
+          const status = st[1] ?? '';
           if (status === undefined || !STATUS_GUARDADOS.includes(status)) continue;
           escritas.push(status);
         }
