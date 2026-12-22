@@ -32,7 +32,7 @@
 | cadence_ab_assignments_ab_test_id_fkey | FOREIGN KEY | `FOREIGN KEY (ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | cadence_ab_assignments_ab_test_id_prospect_cadence_id_key | UNIQUE | `UNIQUE (ab_test_id, prospect_cadence_id)` |  |  | sim |
 | cadence_ab_assignments_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| cadence_ab_assignments_prospect_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
+| cadence_ab_assignments_prospect_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | cadence_ab_assignments_variant_check | CHECK | `CHECK (variant = ANY (ARRAY['a'::text, 'b'::text]))` |  |  | sim |
 
 

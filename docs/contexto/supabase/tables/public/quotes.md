@@ -95,7 +95,7 @@
 | public.approval_requests | approval_requests_quote_id_fkey | quote_id | SET NULL |
 | public.orders | orders_quote_id_fkey | quote_id | SET NULL |
 | public.prospect_cadences | prospect_cadences_quote_id_fkey | quote_id | CASCADE |
-| public.quote_client_approval_evidence | quote_client_approval_evidence_quote_id_fkey | quote_id | RESTRICT |
+| public.quote_client_approval_evidence | quote_client_approval_evidence_quote_id_fkey | quote_id | CASCADE |
 | public.quote_items | quote_items_quote_id_fkey | quote_id | CASCADE |
 | public.v4_callback_dead_letters | v4_callback_dead_letters_quote_id_fkey | quote_id | SET NULL |
 

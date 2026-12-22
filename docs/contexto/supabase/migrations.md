@@ -956,3 +956,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270258000000 | [restricao_dominio_link_relatorio](migrations/20270258000000_restricao_dominio_link_relatorio.sql) | 12 |
 | 20270259000000 | [update_own_sale_aceita_valor](migrations/20270259000000_update_own_sale_aceita_valor.sql) | 6 |
 | 20270260000000 | [cron_auto_teste_de_integracoes](migrations/20270260000000_cron_auto_teste_de_integracoes.sql) | 6 |
+| 20270261000000 | [apagar_orcamento_leva_prova_e_cadencia](migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql) | 0 |

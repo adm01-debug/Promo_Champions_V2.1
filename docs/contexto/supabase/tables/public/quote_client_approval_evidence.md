@@ -61,7 +61,7 @@
 | quote_approval_evidence_source_check | CHECK | `CHECK (source = ANY (ARRAY['fuxico'::text, 'manual_upload'::text]))` |  |  | sim |
 | quote_client_approval_evidence_crm_contact_id_fkey | FOREIGN KEY | `FOREIGN KEY (crm_contact_id) REFERENCES account_contacts(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quote_client_approval_evidence_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| quote_client_approval_evidence_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
+| quote_client_approval_evidence_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)

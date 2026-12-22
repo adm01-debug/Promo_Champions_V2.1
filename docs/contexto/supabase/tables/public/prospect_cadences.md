@@ -59,8 +59,8 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.cadence_ab_assignments | cadence_ab_assignments_prospect_cadence_id_fkey | prospect_cadence_id | RESTRICT |
-| public.cadence_tasks | cadence_tasks_prospect_cadence_id_fkey | prospect_cadence_id | RESTRICT |
+| public.cadence_ab_assignments | cadence_ab_assignments_prospect_cadence_id_fkey | prospect_cadence_id | CASCADE |
+| public.cadence_tasks | cadence_tasks_prospect_cadence_id_fkey | prospect_cadence_id | CASCADE |
 
 
 ## Índices

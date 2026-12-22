@@ -50,7 +50,7 @@
 | public.buying_committee_members | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.buying_signals | company_id | public.enriched_company_intelligence | id | CASCADE | NO ACTION |
 | public.cadence_ab_assignments | ab_test_id | public.cadence_ab_tests | id | CASCADE | NO ACTION |
-| public.cadence_ab_assignments | prospect_cadence_id | public.prospect_cadences | id | RESTRICT | NO ACTION |
+| public.cadence_ab_assignments | prospect_cadence_id | public.prospect_cadences | id | CASCADE | NO ACTION |
 | public.cadence_ab_tests | variant_a_id | public.cadences | id | CASCADE | NO ACTION |
 | public.cadence_ab_tests | variant_b_id | public.cadences | id | CASCADE | NO ACTION |
 | public.cadence_advanced_stats | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
@@ -60,7 +60,7 @@
 | public.cadence_outcome_rules | push_template_id | public.cadence_alert_templates | id | SET NULL | NO ACTION |
 | public.cadence_steps | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
 | public.cadence_tasks | cadence_step_id | public.cadence_steps | id | RESTRICT | NO ACTION |
-| public.cadence_tasks | prospect_cadence_id | public.prospect_cadences | id | RESTRICT | NO ACTION |
+| public.cadence_tasks | prospect_cadence_id | public.prospect_cadences | id | CASCADE | NO ACTION |
 | public.cadence_versions | cadence_id | public.cadences | id | RESTRICT | NO ACTION |
 | public.cadences | origem_id | public.cadences | id | SET NULL | NO ACTION |
 | public.call_coaching_scorecards | recording_id | public.call_recordings | id | CASCADE | NO ACTION |
@@ -294,7 +294,7 @@
 | public.quota_attainment_forecasts | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.quota_attainment_predictions | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.quote_client_approval_evidence | crm_contact_id | public.account_contacts | id | SET NULL | NO ACTION |
-| public.quote_client_approval_evidence | quote_id | public.quotes | id | RESTRICT | NO ACTION |
+| public.quote_client_approval_evidence | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quote_conversion_audit | order_id | public.orders | id | SET NULL | NO ACTION |
 | public.quote_conversion_audit | sale_id | public.sales | id | SET NULL | NO ACTION |
 | public.quote_items | product_id | public.products | id | SET NULL | NO ACTION |

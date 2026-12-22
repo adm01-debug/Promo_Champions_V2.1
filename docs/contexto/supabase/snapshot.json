@@ -65430,9 +65430,9 @@
           "prospect_cadence_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT",
+        "definition": "FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE",
         "name": "cadence_ab_assignments_prospect_cadence_id_fkey",
-        "on_delete": "RESTRICT",
+        "on_delete": "CASCADE",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -65944,9 +65944,9 @@
           "prospect_cadence_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT",
+        "definition": "FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE",
         "name": "cadence_tasks_prospect_cadence_id_fkey",
-        "on_delete": "RESTRICT",
+        "on_delete": "CASCADE",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -78922,9 +78922,9 @@
           "quote_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT",
+        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE",
         "name": "quote_client_approval_evidence_quote_id_fkey",
-        "on_delete": "RESTRICT",
+        "on_delete": "CASCADE",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -149550,6 +149550,11 @@
         "statements": 6,
         "statements_sha": "3f1326eb93944ce4",
         "version": "20270260000000"
+      },
+      {
+        "name": "apagar_orcamento_leva_prova_e_cadencia",
+        "statements": null,
+        "version": "20270261000000"
       }
     ],
     "policies": [
