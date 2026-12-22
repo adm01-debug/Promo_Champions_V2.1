@@ -71,6 +71,9 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
     total: number;
     items?: Array<{ qty: number; unit: number; total: number }>;
     status?: StatusAprovado;
+    /** 'won' = so a RPC converte (produz ORC-*). 'approved' = o trigger legado
+     *  ja cria PED-* na aprovacao e a RPC reusa essa order. */
+    targetStatus?: 'approved' | 'won';
   }): Promise<string> {
     const { data: quote, error } = await client
       .from('quotes')
@@ -102,6 +105,14 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
     }
 
     await aprovarQuoteComProva(client, quote.id, opts.status ?? 'approved');
+    if (opts.targetStatus === 'won') {
+      const { data: won, error: wErr } = await client
+        .from('quotes')
+        .update({ status: 'won' })
+        .eq('id', quote.id)
+        .select('id');
+      if (wErr || !won?.length) throw new Error(`seed won: ${wErr?.message ?? '0 linhas'}`);
+    }
     return quote.id;
   }
 
@@ -150,6 +161,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         { qty: 1, unit: 33.33, total: 33.33 },
         { qty: 1, unit: 33.33, total: 33.33 },
       ],
+      targetStatus: 'won',
     });
     const { data, error } = await callRpc(qid);
     expect(error).toBeNull();
@@ -221,6 +233,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         seedQuote({
           total: 10,
           items: [{ qty: 1, unit: 10, total: 10 }],
+          targetStatus: 'won',
         })
       )
     );

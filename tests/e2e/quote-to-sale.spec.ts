@@ -70,6 +70,15 @@ test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
     // Aprova com a prova da RN-24 só depois dos itens (o guard anti-sync-race
     // pula approved sem items).
     await aprovarQuoteComProva(client, quoteId, 'approved');
+
+    // Vai para 'won' para exercitar o path que emite ORC-*: em 'approved' o
+    // trigger legado trg_convert_quote_to_order ja cria PED-* e a RPC reusa.
+    const { data: won, error: wErr } = await client
+      .from('quotes')
+      .update({ status: 'won' })
+      .eq('id', quoteId)
+      .select('id');
+    if (wErr || !won?.length) throw new Error(`seed won: ${wErr?.message ?? '0 linhas'}`);
   });
 
   test.afterAll(async () => {
