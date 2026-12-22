@@ -10210,7 +10210,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 14,
       "hooks": [
         {
           "nome": "useAccounts",
@@ -10254,15 +10254,15 @@
         "account_plans",
         "accounts",
         "blocked_ips",
-        "client_renewals",
         "clients",
-        "cs_tickets",
         "ip_whitelist",
         "login_attempts",
         "product_usage_events",
         "rate_limit_logs",
+        "renewals",
         "sales",
         "salespeople",
+        "support_tickets",
         "teams"
       ],
       "imports_quebrados": []
