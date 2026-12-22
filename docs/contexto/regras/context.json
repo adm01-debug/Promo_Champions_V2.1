@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "79261f53c9cfbebe6e18c33a1965c26f331074e9",
+  "sha": "94a88a11991dbb501549a486db60fb789873bbd8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 07:16 UTC",
-  "files_total": 4888,
-  "code_files": 4447,
-  "code_lines": 629089
+  "generated_at": "2026-12-22 09:24 UTC",
+  "files_total": 4906,
+  "code_files": 4464,
+  "code_lines": 631784
  },
  "version": "1.3.2",
- "facts_hash": "28c48b37339b80d3",
+ "facts_hash": "b25c0ce53e631de9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -461,10 +461,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1767,
-   ".ts": 1585,
+   ".tsx": 1773,
+   ".ts": 1594,
    ".sql": 995,
-   ".mjs": 89,
+   ".mjs": 91,
    ".js": 6,
    ".py": 6,
    ".cjs": 1
@@ -109760,6 +109760,7 @@
      "accounts",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "product_usage_events",
      "rate_limit_logs",
@@ -109767,7 +109768,8 @@
     ],
     "invokes_transitive": [
      "account-engagement-aggregator",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "get_account_engagement_summary",
@@ -109777,7 +109779,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 20
+    "deps_count": 21
    },
    {
     "path": "",
@@ -109824,12 +109826,14 @@
      "blocked_ips",
      "commissions",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -109838,7 +109842,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 26
+    "deps_count": 29
    },
    {
     "path": "",
@@ -109848,12 +109852,14 @@
      "blocked_ips",
      "commissions",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -109862,7 +109868,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 25
+    "deps_count": 28
    },
    {
     "path": "",
@@ -109883,6 +109889,7 @@
      "feature_flags",
      "inbound_reply_events",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "quote_sync_logs",
      "rate_limit_logs",
@@ -109902,6 +109909,7 @@
     "invokes_transitive": [
      "external-db-bridge",
      "ip-gate",
+     "registrar-dispositivo-login",
      "sdr-consecutive-alerts",
      "winloss-webhook-replay",
      "winloss-webhook-replay-batch"
@@ -109917,7 +109925,7 @@
      "toggle_workflow_active",
      "validate_session"
     ],
-    "deps_count": 74
+    "deps_count": 76
    },
    {
     "path": "",
@@ -110028,6 +110036,7 @@
      "blocked_ips",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -110041,7 +110050,8 @@
      "xp_adjustments"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "assign_task_to_squad",
@@ -110055,7 +110065,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 54
+    "deps_count": 56
    },
    {
     "path": "",
@@ -110092,6 +110102,7 @@
      "deal_outcomes",
      "deal_stage_history",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "objections_library",
      "rate_limit_logs",
@@ -110103,6 +110114,7 @@
     "invokes_transitive": [
      "ip-gate",
      "process-race-event",
+     "registrar-dispositivo-login",
      "salesperson-coaching",
      "semantic-index-entity"
     ],
@@ -110116,7 +110128,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 103
+    "deps_count": 106
    },
    {
     "path": "",
@@ -110127,6 +110139,7 @@
      "approval_workflows",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -110134,7 +110147,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "approval_request_criar",
@@ -110144,7 +110158,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 28
+    "deps_count": 31
    },
    {
     "path": "",
@@ -110155,13 +110169,15 @@
      "digital_signatures",
      "document_signers",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -110169,7 +110185,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 26
+    "deps_count": 29
    },
    {
     "path": "",
@@ -110199,6 +110215,7 @@
      "blocked_ips",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -110206,7 +110223,8 @@
     ],
     "invokes_transitive": [
      "automation-suggestions",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -110216,7 +110234,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 28
+    "deps_count": 30
    },
    {
     "path": "",
@@ -110315,12 +110333,14 @@
      "blocked_ips",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_benchmark_do_ramo",
@@ -110334,7 +110354,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 36
+    "deps_count": 39
    },
    {
     "path": "",
@@ -110396,6 +110416,7 @@
      "coaching_skill_benchmarks",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales_goals",
@@ -110411,7 +110432,8 @@
      "coaching-intelligence",
      "coaching-session-prep",
      "detect-coaching-opportunities",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_vendas_por_status",
@@ -110423,7 +110445,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 69
+    "deps_count": 71
    },
    {
     "path": "",
@@ -110434,13 +110456,15 @@
      "clients",
      "cohort_analyses",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "compute_cohort_retention",
@@ -110449,7 +110473,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "",
@@ -110530,6 +110554,7 @@
      "expansion_playbooks",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "product_usage_events",
      "rate_limit_logs",
@@ -110543,6 +110568,7 @@
      "ip-gate",
      "onboarding-launcher",
      "qbr-scheduler",
+     "registrar-dispositivo-login",
      "renewal-automation"
     ],
     "rpc_transitive": [
@@ -110554,7 +110580,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 66
+    "deps_count": 68
    },
    {
     "path": "",
@@ -110568,6 +110594,7 @@
      "clients",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "qbr_reports",
      "rate_limit_logs",
@@ -110577,7 +110604,8 @@
     ],
     "invokes_transitive": [
      "ip-gate",
-     "qbr-generator"
+     "qbr-generator",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "compute_pipeline_inspection",
@@ -110589,7 +110617,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 37
+    "deps_count": 39
    },
    {
     "path": "",
@@ -110737,12 +110765,14 @@
      "blocked_ips",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -110750,7 +110780,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 24
+    "deps_count": 27
    },
    {
     "path": "",
@@ -110776,11 +110806,12 @@
     "component": "FonteLeads",
     "tables_transitive": [
      "lead_source_configs",
-     "sales"
+     "sales",
+     "teams"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 21
+    "deps_count": 33
    },
    {
     "path": "",
@@ -110830,6 +110861,7 @@
      "blocked_ips",
      "collectible_badges",
      "ip_whitelist",
+     "known_devices",
      "kudos",
      "league_history",
      "login_attempts",
@@ -110844,7 +110876,8 @@
      "xp_history"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -110853,7 +110886,7 @@
      "record_successful_login_attempt",
      "update_own_profile"
     ],
-    "deps_count": 35
+    "deps_count": 38
    },
    {
     "path": "",
@@ -110919,6 +110952,7 @@
      "activities",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "notifications",
      "rate_limit_logs",
@@ -110927,7 +110961,8 @@
      "stage_inactivity_rules"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -110937,7 +110972,7 @@
      "record_successful_login_attempt",
      "send_notification"
     ],
-    "deps_count": 21
+    "deps_count": 24
    },
    {
     "path": "",
@@ -110948,6 +110983,7 @@
      "blocked_ips",
      "daily_metrics",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "quota_attainment_predictions",
      "ranking_notifications",
@@ -110964,6 +111000,7 @@
     "invokes_transitive": [
      "ip-gate",
      "notify-ranking-position",
+     "registrar-dispositivo-login",
      "webauthn"
     ],
     "rpc_transitive": [
@@ -110977,7 +111014,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 67
+    "deps_count": 70
    },
    {
     "path": "",
@@ -110986,6 +111023,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "lead_assignments",
      "lead_routing_rules",
      "login_attempts",
@@ -110994,7 +111032,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -111002,7 +111041,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 29
+    "deps_count": 32
    },
    {
     "path": "",
@@ -111011,6 +111050,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "quota_attainment_predictions",
      "rate_limit_logs",
@@ -111021,7 +111061,8 @@
      "xp_history"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "fn_commission_rates_for_salespeople",
@@ -111030,7 +111071,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 37
+    "deps_count": 40
    },
    {
     "path": "",
@@ -111043,6 +111084,7 @@
      "blocked_ips",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -111055,6 +111097,7 @@
     "invokes_transitive": [
      "ip-gate",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -111066,7 +111109,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 74
+    "deps_count": 75
    },
    {
     "path": "",
@@ -111235,6 +111278,7 @@
      "dialer_queue_items",
      "dialer_queues",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -111245,6 +111289,7 @@
     "invokes_transitive": [
      "dialer-queue-builder",
      "ip-gate",
+     "registrar-dispositivo-login",
      "twilio-click-to-call"
     ],
     "rpc_transitive": [
@@ -111255,7 +111300,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 33
+    "deps_count": 36
    },
    {
     "path": "",
@@ -111291,11 +111336,16 @@
     "file": "src/pages/PricingIntelligenceHub.tsx",
     "component": "PricingIntelligenceHub",
     "tables_transitive": [
+     "competitor_mentions",
+     "competitors_pricing",
+     "competitors_registry",
+     "products",
+     "sales_enablement_assets",
      "sales_with_markup"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 32
+    "deps_count": 41
    },
    {
     "path": "",
@@ -111324,6 +111374,7 @@
      "channel_interactions",
      "intent_audit_logs",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "message_templates",
      "prospect_cadences",
@@ -111336,7 +111387,8 @@
      "teams"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "enroll_quote_in_cadence",
@@ -111347,7 +111399,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "",
@@ -111368,8 +111420,11 @@
      "salespeople"
     ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 17
+    "rpc_transitive": [
+     "fn_commission_rate_for",
+     "fn_commission_rates_for_salespeople"
+    ],
+    "deps_count": 18
    },
    {
     "path": "",
@@ -111378,6 +111433,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "race_cars",
      "race_leaderboard_view",
@@ -111387,7 +111443,8 @@
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -111395,7 +111452,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 20
+    "deps_count": 23
    },
    {
     "path": "",
@@ -111404,6 +111461,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "page_analytics",
      "race_badges",
@@ -111426,6 +111484,7 @@
      "collect-race-powerup",
      "ip-gate",
      "race-commentary",
+     "registrar-dispositivo-login",
      "start-race-season"
     ],
     "rpc_transitive": [
@@ -111435,7 +111494,7 @@
      "record_successful_login_attempt",
      "register_race_daily_checkin"
     ],
-    "deps_count": 169
+    "deps_count": 170
    },
    {
     "path": "",
@@ -111444,6 +111503,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "race_cars",
      "race_leaderboard_view",
@@ -111452,7 +111512,8 @@
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -111461,7 +111522,7 @@
      "record_successful_login_attempt",
      "unlock_race_item"
     ],
-    "deps_count": 24
+    "deps_count": 27
    },
    {
     "path": "",
@@ -111474,6 +111535,7 @@
      "error_logs",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "page_analytics",
      "race_cars",
@@ -111486,7 +111548,8 @@
     ],
     "invokes_transitive": [
      "ip-gate",
-     "next-best-action"
+     "next-best-action",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "calculate_daily_challenge_streak",
@@ -111496,7 +111559,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 54
+    "deps_count": 57
    },
    {
     "path": "",
@@ -111505,6 +111568,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "page_analytics",
      "race_badges",
@@ -111527,6 +111591,7 @@
      "collect-race-powerup",
      "ip-gate",
      "race-commentary",
+     "registrar-dispositivo-login",
      "start-race-season"
     ],
     "rpc_transitive": [
@@ -111536,7 +111601,7 @@
      "record_successful_login_attempt",
      "register_race_daily_checkin"
     ],
-    "deps_count": 169
+    "deps_count": 170
    },
    {
     "path": "",
@@ -111546,6 +111611,7 @@
      "blocked_ips",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "page_analytics",
      "race_badges",
@@ -111572,6 +111638,7 @@
      "collect-race-powerup",
      "ip-gate",
      "race-commentary",
+     "registrar-dispositivo-login",
      "start-race-season"
     ],
     "rpc_transitive": [
@@ -111581,7 +111648,7 @@
      "record_successful_login_attempt",
      "register_race_daily_checkin"
     ],
-    "deps_count": 180
+    "deps_count": 183
    },
    {
     "path": "",
@@ -111724,6 +111791,7 @@
      "asset_usage_logs",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "notifications",
      "playbook_items",
@@ -111736,7 +111804,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "calculate_asset_efficiency",
@@ -111748,7 +111817,7 @@
      "record_successful_login_attempt",
      "send_notification"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "",
@@ -111776,6 +111845,7 @@
      "circuit_breaker_events",
      "geo_blocked_regions",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "rate_limit_settings",
@@ -111785,7 +111855,8 @@
     ],
     "invokes_transitive": [
      "ip-gate",
-     "mfa-sms-code"
+     "mfa-sms-code",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "disable_sms",
@@ -111804,7 +111875,7 @@
      "verify_and_enable_sms",
      "verify_mfa_code"
     ],
-    "deps_count": 42
+    "deps_count": 43
    },
    {
     "path": "",
@@ -111820,6 +111891,7 @@
      "engagement_score_leaderboard",
      "inbound_reply_events",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "outbound_messages",
      "rate_limit_logs",
@@ -111837,6 +111909,7 @@
      "ai-email-composer",
      "engagement-score-recompute",
      "ip-gate",
+     "registrar-dispositivo-login",
      "schedule-optimal-send",
      "send-multichannel-message",
      "send-time-optimizer",
@@ -111852,7 +111925,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 73
+    "deps_count": 76
    },
    {
     "path": "",
@@ -111911,6 +111984,7 @@
      "clients",
      "commission_bonuses",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "personal_assistant_nudges",
      "rate_limit_logs",
@@ -111928,7 +112002,8 @@
     ],
     "invokes_transitive": [
      "ip-gate",
-     "next-best-action"
+     "next-best-action",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "award_bonus_if_eligible",
@@ -111941,7 +112016,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 81
+    "deps_count": 84
    },
    {
     "path": "",
@@ -111951,6 +112026,7 @@
      "achievements",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "league_members",
      "leagues",
      "login_attempts",
@@ -111965,7 +112041,8 @@
     "invokes_transitive": [
      "admin-invite-user",
      "ip-gate",
-     "notify-ranking-position"
+     "notify-ranking-position",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_vendas_por_status",
@@ -111975,7 +112052,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 71
+    "deps_count": 74
    },
    {
     "path": "",
@@ -111984,6 +112061,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -111996,6 +112074,7 @@
     "invokes_transitive": [
      "dispatch-webhook",
      "ip-gate",
+     "registrar-dispositivo-login",
      "stress-test-contracts"
     ],
     "rpc_transitive": [
@@ -112005,7 +112084,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 35
+    "deps_count": 38
    },
    {
     "path": "",
@@ -112037,6 +112116,7 @@
      "deal_outcomes",
      "deal_stage_history",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -112049,7 +112129,8 @@
     ],
     "invokes_transitive": [
      "generate-loss-coaching",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -112057,7 +112138,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 42
+    "deps_count": 43
    },
    {
     "path": "",
@@ -112094,6 +112175,7 @@
      "accounts",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -112101,7 +112183,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "calculate_account_score",
@@ -112111,7 +112194,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 25
+    "deps_count": 28
    },
    {
     "path": "/acesso-negado",
@@ -112120,6 +112203,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "page_analytics",
      "rate_limit_logs",
@@ -112127,7 +112211,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -112135,7 +112220,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 15
+    "deps_count": 18
    },
    {
     "path": "/acompanhamento-pedidos",
@@ -112273,6 +112358,7 @@
      "deal_chat_history",
      "deal_stage_history",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -112283,7 +112369,8 @@
     ],
     "invokes_transitive": [
      "elevenlabs-stt",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_vendas_por_status",
@@ -112293,7 +112380,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 45
+    "deps_count": 48
    },
    {
     "path": "/atividades",
@@ -112306,6 +112393,7 @@
      "blocked_ips",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales_goals",
@@ -112316,6 +112404,7 @@
     "invokes_transitive": [
      "ip-gate",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -112327,7 +112416,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 76
+    "deps_count": 79
    },
    {
     "path": "/auth",
@@ -112336,12 +112425,14 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
      "ip-gate",
+     "registrar-dispositivo-login",
      "webauthn"
     ],
     "rpc_transitive": [
@@ -112351,7 +112442,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 25
+    "deps_count": 28
    },
    {
     "path": "/automacoes",
@@ -112360,6 +112451,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -112367,7 +112459,8 @@
      "workflow_rules"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -112375,7 +112468,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "/benchmarking",
@@ -112398,6 +112491,7 @@
      "deal_outcomes",
      "deal_stage_history",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -112405,7 +112499,8 @@
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_compras_por_fornecedor",
@@ -112417,7 +112512,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 55
+    "deps_count": 58
    },
    {
     "path": "/bi-sdr",
@@ -112429,13 +112524,15 @@
      "blocked_ips",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_compras_por_fornecedor",
@@ -112446,7 +112543,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 55
+    "deps_count": 58
    },
    {
     "path": "/bi-vendedor",
@@ -112460,6 +112557,7 @@
      "commission_bonuses",
      "conversation_analyses",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -112468,7 +112566,8 @@
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "fn_commission_rate_for",
@@ -112477,7 +112576,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 37
+    "deps_count": 40
    },
    {
     "path": "/busca",
@@ -112518,6 +112617,7 @@
      "error_logs",
      "intent_audit_logs",
      "ip_whitelist",
+     "known_devices",
      "lead_detailed_logs",
      "login_attempts",
      "message_templates",
@@ -112531,10 +112631,12 @@
     ],
     "invokes_transitive": [
      "auto-enroll-cadence",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "arquivar_cadencia",
+     "cadencia_reagendar_tentativa",
      "devolver_cadencia_ao_uso",
      "duplicar_cadencia",
      "enroll_quote_in_cadence",
@@ -112547,7 +112649,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 95
+    "deps_count": 98
    },
    {
     "path": "/calendario",
@@ -112556,13 +112658,15 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
      "tasks"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "get_current_salesperson_id",
@@ -112571,7 +112675,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 21
+    "deps_count": 24
    },
    {
     "path": "/clientes",
@@ -112617,6 +112721,7 @@
      "blocked_ips",
      "error_logs",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -112625,7 +112730,8 @@
      "xp_history"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "bi_vendas_ganhas_por_cliente",
@@ -112636,7 +112742,7 @@
      "record_successful_login_attempt",
      "transition_sale_status"
     ],
-    "deps_count": 42
+    "deps_count": 45
    },
    {
     "path": "/comissoes",
@@ -112646,12 +112752,14 @@
      "blocked_ips",
      "commissions",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -112660,7 +112768,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 25
+    "deps_count": 28
    },
    {
     "path": "/competencias",
@@ -112671,13 +112779,15 @@
      "blocked_ips",
      "deal_outcomes",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -112685,7 +112795,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 19
+    "deps_count": 22
    },
    {
     "path": "/configuracoes",
@@ -112740,6 +112850,7 @@
      "ip-gate",
      "mfa-sms-code",
      "push-subscribe",
+     "registrar-dispositivo-login",
      "send-password-reset",
      "webauthn"
     ],
@@ -112750,11 +112861,9 @@
      "disable_totp",
      "fn_commission_rates_for_salespeople",
      "generate_api_token",
-     "generate_device_fingerprint",
      "get_mfa_status",
      "is_ip_blocked",
      "is_ip_whitelisted",
-     "is_known_device",
      "mfa_sms_status",
      "record_failed_login_attempt",
      "record_successful_login_attempt",
@@ -112765,7 +112874,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 117
+    "deps_count": 119
    },
    {
     "path": "/conversational-intelligence",
@@ -112877,6 +112986,7 @@
      "blocked_ips",
      "daily_metrics",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "quota_attainment_predictions",
      "ranking_notifications",
@@ -112893,6 +113003,7 @@
     "invokes_transitive": [
      "ip-gate",
      "notify-ranking-position",
+     "registrar-dispositivo-login",
      "webauthn"
     ],
     "rpc_transitive": [
@@ -112906,7 +113017,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 69
+    "deps_count": 72
    },
    {
     "path": "/dashboard-custom",
@@ -112919,6 +113030,7 @@
      "dashboard_layouts",
      "error_logs",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "quota_attainment_predictions",
      "rate_limit_logs",
@@ -112931,6 +113043,7 @@
     "invokes_transitive": [
      "ip-gate",
      "next-best-action",
+     "registrar-dispositivo-login",
      "report-builder-execute"
     ],
     "rpc_transitive": [
@@ -112941,7 +113054,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 58
+    "deps_count": 59
    },
    {
     "path": "/deal-intelligence",
@@ -113018,6 +113131,7 @@
      "blocked_ips",
      "challenge_progress",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -113027,7 +113141,8 @@
      "xp_history"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "claim_weekly_challenge_reward",
@@ -113037,7 +113152,7 @@
      "record_successful_login_attempt",
      "sync_challenge_progress"
     ],
-    "deps_count": 35
+    "deps_count": 38
    },
    {
     "path": "/desafios-diarios",
@@ -113047,12 +113162,14 @@
      "blocked_ips",
      "daily_streak_achievements",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "calculate_daily_challenge_streak",
@@ -113064,7 +113181,7 @@
      "record_successful_login_attempt",
      "sync_challenge_progress"
     ],
-    "deps_count": 23
+    "deps_count": 26
    },
    {
     "path": "/docs",
@@ -113083,12 +113200,14 @@
      "blocked_ips",
      "email_tracking_events",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -113096,7 +113215,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "/engagement/abm",
@@ -113107,6 +113226,7 @@
      "accounts",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -113114,7 +113234,8 @@
     ],
     "invokes_transitive": [
      "account-engagement-aggregator",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "get_account_engagement_summary",
@@ -113124,7 +113245,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 21
+    "deps_count": 24
    },
    {
     "path": "/engagement/abm/:accountId",
@@ -113135,6 +113256,7 @@
      "accounts",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "product_usage_events",
      "rate_limit_logs",
@@ -113142,7 +113264,8 @@
     ],
     "invokes_transitive": [
      "account-engagement-aggregator",
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "get_account_engagement_summary",
@@ -113152,7 +113275,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 20
+    "deps_count": 23
    },
    {
     "path": "/engagement/bulk-composer",
@@ -113186,6 +113309,7 @@
      "dialer_queue_items",
      "dialer_queues",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -113196,6 +113320,7 @@
     "invokes_transitive": [
      "dialer-queue-builder",
      "ip-gate",
+     "registrar-dispositivo-login",
      "twilio-click-to-call"
     ],
     "rpc_transitive": [
@@ -113209,7 +113334,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 34
+    "deps_count": 37
    },
    {
     "path": "/engagement/email-scoring",
@@ -113235,6 +113360,7 @@
      "blocked_ips",
      "contact_best_send_window",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
@@ -113245,6 +113371,7 @@
     ],
     "invokes_transitive": [
      "ip-gate",
+     "registrar-dispositivo-login",
      "schedule-optimal-send",
      "send-time-optimizer"
     ],
@@ -113255,7 +113382,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 22
+    "deps_count": 25
    },
    {
     "path": "/follow-up",
@@ -113267,13 +113394,15 @@
      "follow_up_audit_view",
      "follow_up_settings",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -113281,7 +113410,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 45
+    "deps_count": 48
    },
    {
     "path": "/funil",
@@ -113303,13 +113432,15 @@
      "blocked_ips",
      "collectible_badges",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
      "salesperson_badges"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -113317,7 +113448,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 20
+    "deps_count": 23
    },
    {
     "path": "/health-score",
@@ -113329,6 +113460,7 @@
      "accounts",
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "product_usage_events",
      "rate_limit_logs",
@@ -113336,7 +113468,8 @@
      "teams"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "calculate_account_score",
@@ -113346,7 +113479,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 22
+    "deps_count": 24
    },
    {
     "path": "/inteligencia",
@@ -113417,6 +113550,7 @@
      "client_portfolio",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -113431,6 +113565,7 @@
      "ip-gate",
      "process-race-event",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -113444,7 +113579,7 @@
      "record_successful_login_attempt",
      "update_client_portfolio_status"
     ],
-    "deps_count": 55
+    "deps_count": 58
    },
    {
     "path": "/lead-scoring",
@@ -113492,6 +113627,7 @@
      "blocked_ips",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -113504,6 +113640,7 @@
     "invokes_transitive": [
      "ip-gate",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -113515,7 +113652,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 76
+    "deps_count": 79
    },
    {
     "path": "/metricas-categoria",
@@ -113537,6 +113674,7 @@
      "commission_bonuses",
      "feature_flags",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "personal_assistant_briefings",
      "personal_assistant_nudges",
@@ -113548,7 +113686,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -113558,7 +113697,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 40
+    "deps_count": 42
    },
    {
     "path": "/meus-pedidos/:id",
@@ -113609,6 +113748,7 @@
      "channel_credentials",
      "channel_interactions",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "message_templates",
      "outbound_messages",
@@ -113619,6 +113759,7 @@
     "invokes_transitive": [
      "ai-email-composer",
      "ip-gate",
+     "registrar-dispositivo-login",
      "send-multichannel-message",
      "send-transactional-email"
     ],
@@ -113628,7 +113769,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 45
+    "deps_count": 46
    },
    {
     "path": "/notificacoes",
@@ -113638,6 +113779,7 @@
      "blocked_ips",
      "error_logs",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "notification_preferences",
      "notifications",
@@ -113653,6 +113795,7 @@
     "invokes_transitive": [
      "ip-gate",
      "push-subscribe",
+     "registrar-dispositivo-login",
      "sdr-consecutive-alerts",
      "send-alert-notifications"
     ],
@@ -113666,7 +113809,7 @@
      "record_successful_login_attempt",
      "send_notification"
     ],
-    "deps_count": 59
+    "deps_count": 62
    },
    {
     "path": "/nps",
@@ -113712,6 +113855,7 @@
      "cadences",
      "comercial_alcada_desconto",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "price_protection_rules",
      "pricing_rules",
@@ -113729,10 +113873,12 @@
     "invokes_transitive": [
      "ip-gate",
      "notify-quote-conversion",
+     "registrar-dispositivo-login",
      "send-quote-to-client"
     ],
     "rpc_transitive": [
      "comercial_alcada_definir",
+     "comercial_alcada_encerrar",
      "comercial_alcada_historico",
      "comercial_desconto_avaliar_vendedor",
      "comercial_desconto_decidir",
@@ -113749,7 +113895,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 64
+    "deps_count": 67
    },
    {
     "path": "/perfil-gamer",
@@ -113759,6 +113905,7 @@
      "blocked_ips",
      "collectible_badges",
      "ip_whitelist",
+     "known_devices",
      "kudos",
      "league_history",
      "login_attempts",
@@ -113773,7 +113920,8 @@
      "xp_history"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -113782,7 +113930,7 @@
      "record_successful_login_attempt",
      "update_own_profile"
     ],
-    "deps_count": 34
+    "deps_count": 37
    },
    {
     "path": "/perguntar",
@@ -113856,6 +114004,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "product_stock_log",
      "products",
@@ -113866,7 +114015,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -113874,7 +114024,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 43
+    "deps_count": 44
    },
    {
     "path": "/race-arena/tv",
@@ -113967,6 +114117,7 @@
      "blocked_ips",
      "daily_metrics",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "notification_preferences",
      "rate_limit_logs",
@@ -113975,7 +114126,8 @@
      "salespeople"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "get_active_salespeople",
@@ -113984,7 +114136,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 24
+    "deps_count": 27
    },
    {
     "path": "/relatorios/vendas",
@@ -113993,6 +114145,7 @@
     "tables_transitive": [
      "blocked_ips",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "monthly_sales_summary",
      "page_analytics",
@@ -114003,7 +114156,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -114011,7 +114165,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 50
+    "deps_count": 53
    },
    {
     "path": "/reset-password",
@@ -114041,6 +114195,7 @@
      "dialer_queues",
      "error_logs",
      "ip_whitelist",
+     "known_devices",
      "lead_scores",
      "login_attempts",
      "notification_preferences",
@@ -114064,6 +114219,7 @@
      "enrich-lead",
      "ip-gate",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity",
      "twilio-click-to-call"
     ],
@@ -114082,7 +114238,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 118
+    "deps_count": 119
    },
    {
     "path": "/tarefas",
@@ -114094,6 +114250,7 @@
      "clients",
      "error_logs",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -114110,6 +114267,7 @@
      "next-best-action",
      "process-race-event",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -114122,7 +114280,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 68
+    "deps_count": 69
    },
    {
     "path": "/team-activity",
@@ -114173,6 +114331,7 @@
      "circuit_breaker_events",
      "clients",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "products",
      "prospect_cadences",
@@ -114193,6 +114352,7 @@
      "ip-gate",
      "process-race-event",
      "publish-client-to-singu",
+     "registrar-dispositivo-login",
      "semantic-index-entity",
      "send-multichannel-message",
      "send-transactional-email"
@@ -114212,7 +114372,7 @@
      "record_successful_login_attempt",
      "update_own_sale"
     ],
-    "deps_count": 99
+    "deps_count": 100
    },
    {
     "path": "/vendedor/:id",
@@ -114225,6 +114385,7 @@
      "commission_bonuses",
      "error_logs",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "personal_assistant_nudges",
      "rate_limit_logs",
@@ -114239,7 +114400,8 @@
     ],
     "invokes_transitive": [
      "ip-gate",
-     "next-best-action"
+     "next-best-action",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "award_bonus_if_eligible",
@@ -114252,7 +114414,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "/victory-feed",
@@ -114263,13 +114425,15 @@
      "feed_comments",
      "feed_reactions",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "salespeople",
      "victory_feed"
     ],
     "invokes_transitive": [
-     "ip-gate"
+     "ip-gate",
+     "registrar-dispositivo-login"
     ],
     "rpc_transitive": [
      "is_ip_blocked",
@@ -114277,7 +114441,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 26
+    "deps_count": 29
    },
    {
     "path": "/win-loss-intelligence",
@@ -114292,6 +114456,7 @@
      "deal_outcomes",
      "deal_stage_history",
      "ip_whitelist",
+     "known_devices",
      "login_attempts",
      "rate_limit_logs",
      "sales",
@@ -114319,6 +114484,7 @@
      "export-winloss-pdf",
      "ip-gate",
      "mine-win-loss-patterns",
+     "registrar-dispositivo-login",
      "winloss-webhook-replay",
      "winloss-webhook-replay-batch"
     ],
@@ -114329,7 +114495,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 179
+    "deps_count": 180
    }
   ],
   "edge_functions": [
@@ -117703,6 +117869,31 @@
     "idempotency": false
    },
    {
+    "name": "registrar-dispositivo-login",
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [],
+    "env": [
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [
+     " com a\n * service_role, no mesmo padrão de ",
+     " é função interna. O gate\n * ",
+     ",\n      {\n        method: ",
+     ",\n      },\n    );\n\n    if (!resposta.ok) {\n      const detalhe = await resposta.text().catch(() => ",
+     ": aqui não há segunda escrita em\n * "
+    ],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "renewal-automation",
     "file": "supabase/functions/renewal-automation/index.ts",
     "methods": [
@@ -121019,6 +121210,11 @@
    },
    {
     "kind": "cron (código)",
+    "detail": "x-1min * * * * *",
+    "file": "scripts/db/migration-ddl.test.mjs"
+   },
+   {
+    "kind": "cron (código)",
     "detail": "* * * * *",
     "file": "scripts/graphify/catalog-adapter.test.mjs"
    },
@@ -121113,7 +121309,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1565,
+  "components_count": 1570,
   "hooks": [
    {
     "name": "useContacts",
@@ -123364,6 +123560,14 @@
     "file": "src/hooks/playbooks/usePlaybookQueries.ts"
    },
    {
+    "name": "useCompetitorPrices",
+    "file": "src/hooks/pricing/useCompetitorsPricing.ts"
+   },
+   {
+    "name": "useRegistrarPrecoDeConcorrente",
+    "file": "src/hooks/pricing/useCompetitorsPricing.ts"
+   },
+   {
     "name": "useProdutosParaRegras",
     "file": "src/hooks/pricing/useRegrasDePreco.ts"
    },
@@ -124720,6 +124924,18 @@
     "file": "src/hooks/useLeadSourceAnalysis.ts"
    },
    {
+    "name": "useLeadSourceConfigs",
+    "file": "src/hooks/useLeadSourceConfigs.ts"
+   },
+   {
+    "name": "useSalvarLeadSourceConfig",
+    "file": "src/hooks/useLeadSourceConfigs.ts"
+   },
+   {
+    "name": "useExcluirLeadSourceConfig",
+    "file": "src/hooks/useLeadSourceConfigs.ts"
+   },
+   {
     "name": "useLoginRateLimiter",
     "file": "src/hooks/useLoginRateLimiter.ts"
    },
@@ -125895,8 +126111,8 @@
   },
   {
    "module": "scripts",
-   "files": 115,
-   "lines": 28107,
+   "files": 117,
+   "lines": 28322,
    "tables": [
     "a",
     "achievements",
@@ -125957,6 +126173,7 @@
     "inventario-rotas.unit.mjs: AppRoutes, adminOnlyItems, ACL_ALERTS_TABLE, f, handlerA, handlerB",
     "lint-ratchet.mjs: eslintCommandArguments, scopeBaseline, compareBaseline",
     "generate-schema-sql.py: q, esc",
+    "migration-ddl.mjs: MARCADOR_SEM_DDL, semComentarios, declaraDdl, pediuIsencao, avaliarIsencao",
     "gen-migration-probes.mjs: collectProbes, collectDrops, suppressKey, suppressDropped",
     "catalog-adapter.mjs: normalizeCatalog, reconcileStaticContracts",
     "docs-index.mjs: indexDocuments",
@@ -126102,12 +126319,12 @@
     "scripts/ci/types-sync.unit.mjs",
     "scripts/db/check-schema-sql-fresh.mjs",
     "scripts/db/generate-schema-sql.py",
+    "scripts/db/migration-ddl.mjs",
+    "scripts/db/migration-ddl.test.mjs",
     "scripts/db/simulate-migrations-via-mcp.ts",
     "scripts/db-audit/check-migration-drift.mjs",
     "scripts/db-audit/gen-migration-probes.mjs",
-    "scripts/db-audit/gen-migration-probes.test.mjs",
-    "scripts/graphify/catalog-adapter.mjs",
-    "scripts/graphify/catalog-adapter.test.mjs"
+    "scripts/db-audit/gen-migration-probes.test.mjs"
    ]
   },
   {
@@ -126148,8 +126365,8 @@
   },
   {
    "module": "src/components",
-   "files": 1565,
-   "lines": 236095,
+   "files": 1570,
+   "lines": 237186,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126161,6 +126378,7 @@
     "cadence_tasks",
     "call_recording_ingest_jobs",
     "client_churn_alerts_state",
+    "client_interactions",
     "client_portfolio",
     "clients",
     "deal_outcomes",
@@ -126449,8 +126667,8 @@
   },
   {
    "module": "src/contexts",
-   "files": 10,
-   "lines": 966,
+   "files": 11,
+   "lines": 1125,
    "tables": [
     "salespeople"
    ],
@@ -126475,10 +126693,12 @@
     "src/components",
     "src/hooks",
     "src/integrations",
-    "src/lib"
+    "src/lib",
+    "src/services"
    ],
    "file_list": [
     "src/contexts/AudioContext.tsx",
+    "src/contexts/AuthContext.dispositivo.test.tsx",
     "src/contexts/AuthContext.tsx",
     "src/contexts/DashboardThemeContext.test.tsx",
     "src/contexts/DashboardThemeContext.tsx",
@@ -126492,8 +126712,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 763,
-   "lines": 91041,
+   "files": 767,
+   "lines": 91588,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -126583,6 +126803,7 @@
     "competitive_chat_messages",
     "competitive_seasons",
     "competitor_mentions",
+    "competitors_pricing",
     "competitors_registry",
     "contact_best_send_window",
     "contact_engagement_score",
@@ -126896,7 +127117,7 @@
     "useCadences.ts: Re-export everything from cadences folder for backwards compatibility",
     "useFeatureFlags.ts: Feature Flags Hook Provides feature flag checking with caching and rollout support.",
     "useFeatureFlagsAdmin.ts: CRUD administrativo de feature flags (telas /admin/feature-flags e Configurações). Leitura de runtime para usuários continua em useFeatureFlags.",
-    "useObjecoesCriticas.ts: Dados reais para os cartões da lateral de /analytics/objections. Carrega as vendas perdidas (para motivo de perda e concorrente citado) e os itens da biblioteca de objeções (para uso e efetividade). Os cálculos ficam em `src/pages/objecoesCriticas.ts`, que tem teste próprio."
+    "useLeadSourceConfigs.ts: Cadastro de orçamento por origem de lead (`lead_source_configs`). A tabela já era lida por `useLeadSourceAnalysis` (tela /fonte-leads) e pela função de banco `public.calculate_source_roi`, mas nunca teve produtor: não havia tela de cadastro e a RLS só tinha policy de SELECT. Sem orçamento cadastrado …"
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -127017,7 +127238,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 408,
+   "lines": 412,
    "tables": [
     "..."
    ],
@@ -127050,8 +127271,8 @@
   },
   {
    "module": "src/lib",
-   "files": 166,
-   "lines": 17849,
+   "files": 168,
+   "lines": 17975,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -127226,7 +127447,7 @@
   {
    "module": "src/pages",
    "files": 245,
-   "lines": 57526,
+   "lines": 57651,
    "tables": [
     "achievements",
     "activities",
@@ -127234,11 +127455,9 @@
     "auto_task_queue_settings",
     "churn_alert_settings",
     "client_churn_alerts_state",
-    "client_renewals",
     "clients",
     "commercial_approval_requests",
     "competitive_seasons",
-    "cs_tickets",
     "daily_challenge_progress",
     "daily_challenges",
     "email_opt_outs",
@@ -127249,11 +127468,13 @@
     "query_telemetry",
     "race_scoring_rules",
     "race_spectator_view",
+    "renewals",
     "sales",
     "sales_goals",
     "salespeople",
     "salesperson_commission_configs",
     "stage_inactivity_rules",
+    "support_tickets",
     "tasks"
    ],
    "exports": [
@@ -127460,8 +127681,8 @@
   },
   {
    "module": "src/services",
-   "files": 10,
-   "lines": 1545,
+   "files": 11,
+   "lines": 1671,
    "tables": [
     "achievements",
     "activities",
@@ -127481,7 +127702,7 @@
     "callFeedbackService.ts: callFeedbackService",
     "clientService.ts: ClientSortKey, ClientsPageQuery, ClientsPage, ClientImportReport, clientService",
     "comboService.ts: COMBO_TIERS, comboService",
-    "knownDeviceService.ts: knownDeviceService",
+    "knownDeviceService.ts: ResultadoRegistroDeAcesso, knownDeviceService",
     "salesService.ts: SalesSortKey, SalesPageQuery, SalesListFilters, salesService"
    ],
    "docs": [
@@ -127494,6 +127715,7 @@
    "imports_modules": [
     "src/components",
     "src/constants",
+    "src/hooks",
     "src/integrations",
     "src/lib",
     "src/test",
@@ -127507,6 +127729,7 @@
     "src/services/clientService.ts",
     "src/services/comboService.test.ts",
     "src/services/comboService.ts",
+    "src/services/knownDeviceService.test.ts",
     "src/services/knownDeviceService.ts",
     "src/services/salesService.softDelete.test.ts",
     "src/services/salesService.test.ts",
@@ -127515,8 +127738,8 @@
   },
   {
    "module": "src/test",
-   "files": 27,
-   "lines": 2416,
+   "files": 28,
+   "lines": 2519,
    "tables": [
     "sales"
    ],
@@ -127560,6 +127783,7 @@
     "src/test/activities-bets-migration.test.ts",
     "src/test/activities-soft-delete-functions.test.ts",
     "src/test/arrastar-com-teclado.test.ts",
+    "src/test/avisoDispositivoNovo.guard.test.ts",
     "src/test/bi-helpers.test.ts",
     "src/test/bi-ignora-venda-excluida.test.ts",
     "src/test/botao-escrita-travado.test.ts",
@@ -127664,8 +127888,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 451,
-   "lines": 84497,
+   "files": 452,
+   "lines": 84696,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -129250,6 +129474,9 @@
     ]
    },
    "client_interactions": {
+    "ref": [
+     "src/components/clients/clientInteractionsEscritor.guard.test.ts"
+    ],
     "insert": [
      "supabase/functions/send-quote-to-client/index.ts"
     ]
@@ -129270,11 +129497,6 @@
     ],
     "ref": [
      "supabase/functions/_shared/sale_status_won_lint_test.ts"
-    ]
-   },
-   "client_renewals": {
-    "select": [
-     "src/pages/ClientHealthScore.tsx"
     ]
    },
    "clients": {
@@ -129430,9 +129652,6 @@
    "comercial_alcada_desconto": {
     "select": [
      "src/hooks/comercial/useAlcadaDesconto.ts"
-    ],
-    "update": [
-     "src/hooks/comercial/useAlcadaDesconto.ts"
     ]
    },
    "comercial_excecao": {
@@ -129585,7 +129804,11 @@
    },
    "competitors_pricing": {
     "select": [
+     "src/hooks/pricing/useCompetitorsPricing.ts",
      "supabase/functions/pricing-intelligence/index.ts"
+    ],
+    "insert": [
+     "src/hooks/pricing/useCompetitorsPricing.ts"
     ]
    },
    "competitors_registry": {
@@ -129665,11 +129888,6 @@
    "cron_job_last_run_cursor": {
     "select": [
      "src/hooks/admin/useSaudeOperacional.ts"
-    ]
-   },
-   "cs_tickets": {
-    "select": [
-     "src/pages/ClientHealthScore.tsx"
     ]
    },
    "csat_ces_surveys": {
@@ -130559,7 +130777,7 @@
     "delete": [
      "src/services/knownDeviceService.ts"
     ],
-    "insert": [
+    "upsert": [
      "supabase/functions/new-device-alert/index.ts"
     ]
    },
@@ -130651,7 +130869,17 @@
    },
    "lead_source_configs": {
     "select": [
-     "src/hooks/useLeadSourceAnalysis.ts"
+     "src/hooks/useLeadSourceAnalysis.ts",
+     "src/hooks/useLeadSourceConfigs.ts"
+    ],
+    "update": [
+     "src/hooks/useLeadSourceConfigs.ts"
+    ],
+    "insert": [
+     "src/hooks/useLeadSourceConfigs.ts"
+    ],
+    "delete": [
+     "src/hooks/useLeadSourceConfigs.ts"
     ]
    },
    "leads": {
@@ -131698,6 +131926,7 @@
    },
    "renewals": {
     "select": [
+     "src/pages/ClientHealthScore.tsx",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/renewal-automation/index.ts"
     ]
@@ -132737,6 +132966,7 @@
    },
    "support_tickets": {
     "select": [
+     "src/pages/ClientHealthScore.tsx",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/customer-success-hub/index.ts",
      "supabase/functions/helpdesk-sync/index.ts"
@@ -134131,9 +134361,13 @@
     "recording_id"
    ],
    "competitors_pricing": [
+    "competitor_id",
+    "id",
+    "is_promotion",
     "price",
     "product_id",
-    "recorded_at"
+    "recorded_at",
+    "source_url"
    ],
    "competitors_registry": [
     "aliases",
@@ -134662,6 +134896,9 @@
     "score",
     "temperature",
     "updated_at"
+   ],
+   "lead_source_configs": [
+    "id"
    ],
    "league_history": [
     "demoted",
@@ -135244,6 +135481,7 @@
     "auto_renew",
     "contract_value",
     "id",
+    "notice_period_days",
     "owner_salesperson_id",
     "renewal_date",
     "status"
@@ -135695,10 +135933,12 @@
    "support_tickets": [
     "account_id",
     "created_at",
+    "description",
     "id",
     "priority",
     "resolved_at",
     "sentiment",
+    "source",
     "status",
     "subject"
    ],
@@ -136823,6 +137063,7 @@
     "supabase/functions/receive-quote-sync/index.ts",
     "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
     "supabase/functions/receive-quote-webhook/index.ts",
+    "supabase/functions/registrar-dispositivo-login/index.ts",
     "supabase/functions/report-builder-execute/index.ts",
     "supabase/functions/report-embed-public/index.ts",
     "supabase/functions/revenue-intelligence/index.ts",
@@ -137155,6 +137396,9 @@
    "cadencia_parar_por_motivo": [
     "supabase/functions/process-cadence-tasks/index.ts"
    ],
+   "cadencia_reagendar_tentativa": [
+    "src/components/cadences/TodaysCadenceTasks.tsx"
+   ],
    "calculate_account_score": [
     "src/hooks/abm/useAccounts.ts"
    ],
@@ -137224,6 +137468,9 @@
     "src/hooks/conversational/useCoachingProgress.ts"
    ],
    "comercial_alcada_definir": [
+    "src/hooks/comercial/useAlcadaDesconto.ts"
+   ],
+   "comercial_alcada_encerrar": [
     "src/hooks/comercial/useAlcadaDesconto.ts"
    ],
    "comercial_alcada_historico": [
@@ -137464,9 +137711,6 @@
    ],
    "generate_api_token": [
     "src/hooks/useApiTokens.ts"
-   ],
-   "generate_device_fingerprint": [
-    "src/hooks/security/useMinhaAtividadeSeguranca.ts"
    ],
    "gerar_codigo_sms_mfa": [
     "supabase/functions/mfa-sms-code/index.ts"
@@ -137718,9 +137962,6 @@
    "is_ip_whitelisted": [
     "src/hooks/useSecurityMonitoring.ts",
     "supabase/functions/ip-gate/index.ts"
-   ],
-   "is_known_device": [
-    "src/hooks/security/useMinhaAtividadeSeguranca.ts"
    ],
    "is_mfa_enabled": [
     "src/hooks/security/useAdminSeguranca.ts"
@@ -138247,6 +138488,9 @@
    ],
    "race-commentary": [
     "src/hooks/race/useRaceCommentary.ts"
+   ],
+   "registrar-dispositivo-login": [
+    "src/services/knownDeviceService.ts"
    ],
    "renewal-automation": [
     "src/components/customer-success/HelpdeskConnectorPanel.tsx"
@@ -139028,9 +139272,11 @@
    "bitrix24_sync_logs",
    "buying_signals",
    "call_tracking",
+   "client_renewals",
    "comercial_alcada_desconto_historico",
    "consent_records",
    "contact_send_time_profile",
+   "cs_tickets",
    "csp_violation_reports",
    "data_retention_policies",
    "deals",
@@ -139537,6 +139783,16 @@
     "file": "src/components/admin/seguranca/FalhasDeLoginPanel.tsx",
     "field": "politica-janela",
     "rules": "type=number, min=1, max=1440"
+   },
+   {
+    "file": "src/components/analytics/LeadSourceBudgetManager.tsx",
+    "field": "orcamento-mensal",
+    "rules": "type=number, min=0, step=100"
+   },
+   {
+    "file": "src/components/analytics/LeadSourceBudgetManager.tsx",
+    "field": "orcamento-cpl",
+    "rules": "type=number, min=0, step=10"
    },
    {
     "file": "src/components/analytics/ManualForecastDialog.tsx",
@@ -140439,6 +140695,11 @@
     "file": "src/hooks/usePushPreferences.ts",
     "name": "PUSH_CATEGORIES",
     "values": "'sdr_alerts', 'security', 'milestones', 'streaks', 'urgent_tasks',"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.ts",
+    "name": "CHAVES_QUE_LEEM_DESFECHO",
+    "values": "'deal-timeline', 'competency-data', 'salesperson-coaching', 'bi-closer', 'performance-comparison', 'self-benchmark', 'icp-performance-stats',"
    },
    {
     "file": "src/hooks/useSDRActivityTrend.ts",
@@ -142408,6 +142669,10 @@
     "msg": ">\n            Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{"
    },
    {
+    "file": "src/components/pricing/CompetitorPriceEntryDialog.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/products/ProductStockHistoryDialog.tsx",
     "msg": " className="
    },
@@ -143106,6 +143371,14 @@
    {
     "file": "src/hooks/useLeadRoutingEngine.ts",
     "msg": "Erro: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useLeadSourceConfigs.ts",
+    "msg": "Não foi possível remover o orçamento: ${mensagemDeErro(erro)}"
+   },
+   {
+    "file": "src/hooks/useLeadSourceConfigs.ts",
+    "msg": "Não foi possível salvar o orçamento: ${mensagemDeErro(erro)}"
    },
    {
     "file": "src/hooks/useMFA.ts",
@@ -143940,6 +144213,10 @@
     "msg": "Resposta inesperada do servidor"
    },
    {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "msg": "alcada_nao_encerrada"
+   },
+   {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
     "msg": "Painel de pontualidade sem resposta"
    },
@@ -144366,6 +144643,10 @@
    {
     "file": "src/hooks/playbooks/usePlaybookMutations.ts",
     "msg": "Erro ao reordenar itens"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.ts",
+    "msg": "Informe concorrente, produto e um preço maior que zero."
    },
    {
     "file": "src/hooks/pricing/useRegrasDePreco.ts",
@@ -144998,6 +145279,10 @@
    {
     "file": "src/services/clientService.ts",
     "msg": "Resposta inválida da ponte de cadastro (publish-client-to-singu)"
+   },
+   {
+    "file": "src/services/knownDeviceService.ts",
+    "msg": ", que é a única dona da\n   * chave única "
    },
    {
     "file": "src/services/salesService.ts",
@@ -145742,6 +146027,26 @@
    {
     "file": "supabase/functions/ranking-api/index.ts",
     "msg": "db_error"
+   },
+   {
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "msg": " com a\n * service_role, no mesmo padrão de "
+   },
+   {
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "msg": " é função interna. O gate\n * "
+   },
+   {
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "msg": ",\n      {\n        method: "
+   },
+   {
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "msg": ",\n      },\n    );\n\n    if (!resposta.ok) {\n      const detalhe = await resposta.text().catch(() => "
+   },
+   {
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "msg": ": aqui não há segunda escrita em\n * "
    },
    {
     "file": "supabase/functions/run-retry-tests/retry_test.ts",
@@ -147724,6 +148029,10 @@
     "text": "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui."
    },
    {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "text": "Sem linha de volta nao houve encerramento — o toast nao pode dizer que houve."
+   },
+   {
     "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
     "text": "pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger"
    },
@@ -147745,11 +148054,39 @@
    },
    {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "* De onde veio a taxa acima: regra vigente no banco ou cadastro do vendedor. */"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
     "text": "Venda apagada (soft delete) NAO pode entrar no ROI: sem o filtro"
    },
    {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
     "text": "somavam negocio que o time ja excluiu. Mesmo filtro da consulta de"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "Etapa 042 (A-122): a comissao que entra no custo do ROI passa a ser a taxa"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "regra de 5): custo, ROI, CAC e payback saiam do dobro da comissao real."
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "Fora do mapa = nenhuma regra ativa casa com o vendedor. Nao e 0%:"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "Quantos vendedores entraram no ROI com a taxa do cadastro em vez da regra"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "vigente, e se a leitura da regra falhou. A tela avisa em vez de deixar o"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "dono ler como \"esta e a comissao que eu pago\"."
    },
    {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
@@ -147876,6 +148213,10 @@
     "text": "revenue-forecast-ai é somente leitura e não \"atualiza\" nada."
    },
    {
+    "file": "src/hooks/pricing/useCompetitorsPricing.ts",
+    "text": "mensagem, para a validação não depender de toast dentro do hook."
+   },
+   {
     "file": "src/hooks/pricing/useRegrasDePreco.ts",
     "text": "* Converte a linha do banco na regra do módulo puro; ignora tipo desconhecido e linha inválida. */"
    },
@@ -147958,6 +148299,22 @@
    {
     "file": "src/hooks/sales/useCommissionRate.ts",
     "text": "\"sem regra\", nunca como taxa zero silenciosa."
+   },
+   {
+    "file": "src/hooks/sales/useCommissionRate.ts",
+    "text": "* O mapa so traz quem TEM regra ativa: `fn_commission_rates_for_salespeople`"
+   },
+   {
+    "file": "src/hooks/sales/useCommissionRate.ts",
+    "text": "com nenhuma regra. Ausente no mapa = \"sem regra\", nunca taxa zero."
+   },
+   {
+    "file": "src/hooks/sales/useCommissionRate.ts",
+    "text": "`Number(null)` e 0: vendedor sem regra viraria \"comissao 0%\" na tela."
+   },
+   {
+    "file": "src/hooks/sales/useCommissionRate.ts",
+    "text": "Fica de fora do mapa para quem consome tratar como \"sem regra\"."
    },
    {
     "file": "src/hooks/sales/useSalesRealtime.ts",
@@ -148516,6 +148873,10 @@
     "text": "leria o time como prejuizo e cortaria comissao com numero nao lido."
    },
    {
+    "file": "src/pages/ROIDashboard.tsx",
+    "text": "O custo do ROI inclui comissao. Quando a taxa nao veio da regra"
+   },
+   {
     "file": "src/pages/RelatoriosExecutivos.tsx",
     "text": "Venda apagada (soft delete) NAO pode entrar no relatorio do dono:"
    },
@@ -148622,6 +148983,10 @@
    {
     "file": "src/services/biService.ts",
     "text": "digitado em `salespeople.commission_rate`. Sem regra ativa a RPC devolve"
+   },
+   {
+    "file": "src/services/knownDeviceService.ts",
+    "text": "* NUNCA lança. É chamada no caminho do login, e falhar aqui não pode"
    },
    {
     "file": "src/services/salesService.ts",
@@ -149572,6 +149937,10 @@
     "text": "Input validation"
    },
    {
+    "file": "supabase/functions/new-device-alert/index.ts",
+    "text": "devolve linha SOMENTE quando de fato inseriu. O SELECT-depois-INSERT que"
+   },
+   {
     "file": "supabase/functions/next-best-action/index.ts",
     "text": "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
    },
@@ -149838,6 +150207,10 @@
    {
     "file": "supabase/functions/recompute-stage-baselines/janela.ts",
     "text": "alerta de negócio travado (detect-stuck-deals descarta o estágio sem p75)."
+   },
+   {
+    "file": "supabase/functions/registrar-dispositivo-login/index.ts",
+    "text": "* Primeiro IP da cadeia de proxy; mesma leitura de `_shared/rate-limit.ts`. */"
    },
    {
     "file": "supabase/functions/report-embed-public/index.ts",
@@ -172023,6 +172396,11 @@
     "value": "365"
    },
    {
+    "file": "src/components/analytics/LeadSourceBudgetManager.tsx",
+    "name": "MESES_DA_ANALISE",
+    "value": "3"
+   },
+   {
     "file": "src/components/analytics/insightsDeDesempenho.ts",
     "name": "DIA",
     "value": "24"
@@ -181585,7 +181963,37 @@
    {
     "file": "src/pages/ClientHealthScore.tsx",
     "field": "status",
+    "value": "at_risk",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/ClientHealthScore.tsx",
+    "field": "status",
+    "value": "churned",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/ClientHealthScore.tsx",
+    "field": "status",
+    "value": "lost",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/ClientHealthScore.tsx",
+    "field": "status",
+    "value": "renewed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/ClientHealthScore.tsx",
+    "field": "status",
     "value": "open",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/ClientHealthScore.tsx",
+    "field": "status",
+    "value": "pending",
     "kind": "compara"
    },
    {
@@ -187205,6 +187613,18 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/send-quote-to-client/index.ts",
+    "field": "type",
+    "value": "proposal",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-quote-to-client/index.ts",
+    "field": "type",
+    "value": "proposal",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/send-time-optimizer/index.ts",
     "field": "type",
     "value": "hour",
@@ -188649,7 +189069,7 @@
    {
     "file": "src/components/cadences/TodaysCadenceTasks.tsx",
     "name": "applyOutcomeRules",
-    "params": "outcome: string, saleId: string, prospectCadenceId: string",
+    "params": "outcome: string, saleId: string, prospectCadenceId: string, taskId: string",
     "body": "try { const { data: rules } = await supabase .from('cadence_outcome_rules') .select('*') .eq('outcome', outcome); if (rules && rules.length > 0) { const rule = rules[0]; // 1. Atualizar etapa do funil if (rule.to_stage) { await updateStage.mutateAsync({ saleId, stage: rule.to_stage }); } // 2. Ações de Cadência (Próximos Passos) if (rule.next_action === 'pause') { await supabase .from('prospect_cadences') .update({ status: 'paused' }) .eq('id', prospectCadenceId); } else if (rule.next_action === …"
    },
    {
@@ -193190,6 +193610,10 @@
    },
    {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "line": "// Fora do mapa = nenhuma regra ativa casa com o vendedor. Nao e 0%:"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
     "line": "// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,"
    },
    {
@@ -194013,6 +194437,42 @@
    {
     "file": "scripts/deno-test-suite.test.mjs",
     "name": "unit: falha no tier unit não ganha nova tentativa"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "reconhece DDL de tabela, funcao, trigger, indice e policy"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "reconhece GRANT, REVOKE, COMMENT ON e RLS como DDL"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "migration so de dado, cron e backfill nao e DDL"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "DDL escondida dentro de DO/EXECUTE ainda conta"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "DDL mencionada so em comentario nao conta"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "o marcador precisa ser a linha inteira"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "isenta so quando ha marcador E nao ha DDL"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "marcador numa migration com DDL nao isenta, e explica por que"
+   },
+   {
+    "file": "scripts/db/migration-ddl.test.mjs",
+    "name": "sem marcador e sem DDL explica como pedir a isencao"
    },
    {
     "file": "scripts/db-audit/gen-migration-probes.test.mjs",
@@ -195063,6 +195523,26 @@
     "name": "mostra o SLA real quando a consulta responde"
    },
    {
+    "file": "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+    "name": "LeadSourceBudgetManager"
+   },
+   {
+    "file": "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+    "name": "mostra o estado vazio quando nenhuma origem tem orçamento"
+   },
+   {
+    "file": "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+    "name": "casa o orçamento cadastrado com o CPL e o ROI calculados pela análise"
+   },
+   {
+    "file": "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+    "name": "não cobra investimento de origem marcada como inativa"
+   },
+   {
+    "file": "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+    "name": "grava a origem nova com orçamento e custo-alvo"
+   },
+   {
     "file": "src/components/analytics/ManualForecastDialog.test.tsx",
     "name": "ManualForecastDialog"
    },
@@ -195595,6 +196075,18 @@
     "name": "detalha as tags erradas dentro do popover"
    },
    {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "TodaysCadenceTasks — regra de desfecho "
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "executa a retentativa no banco em vez de só registrar log"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "não chama a retentativa quando a regra do desfecho é outra"
+   },
+   {
     "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
     "name": "QuoteCadenceCard — prioridade do follow-up"
    },
@@ -195729,6 +196221,30 @@
    {
     "file": "src/components/clients/OrderDetailsDialog.test.tsx",
     "name": "o selo de versao so aparece quando a venda tem versao"
+   },
+   {
+    "file": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+    "name": "send-quote-to-client: registro da proposta na timeline do cliente"
+   },
+   {
+    "file": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+    "name": "grava apenas colunas que existem em client_interactions"
+   },
+   {
+    "file": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+    "name": "preenche "
+   },
+   {
+    "file": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+    "name": "não volta a usar os nomes errados que quebraram o registro"
+   },
+   {
+    "file": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+    "name": "usa um "
+   },
+   {
+    "file": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+    "name": "confere o erro do INSERT em vez de engoli-lo"
    },
    {
     "file": "src/components/closer/CloserHandoffs.test.tsx",
@@ -198895,6 +199411,14 @@
     "name": "não avisa quando a leitura responde normalmente"
    },
    {
+    "file": "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx",
+    "name": "oferece a ação alternativa (fallback_action) quando a regra é "
+   },
+   {
+    "file": "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx",
+    "name": "mostra na lista o que acontece depois de esgotar as tentativas"
+   },
+   {
     "file": "src/components/sales/cadence/CadenceReportPanel.test.tsx",
     "name": "CadenceReportPanel"
    },
@@ -199541,6 +200065,30 @@
    {
     "file": "src/config/dominio-publico.test.ts",
     "name": "robots.txt aponta o sitemap do domínio de produção"
+   },
+   {
+    "file": "src/contexts/AuthContext.dispositivo.test.tsx",
+    "name": "AuthContext — aviso de login em aparelho novo"
+   },
+   {
+    "file": "src/contexts/AuthContext.dispositivo.test.tsx",
+    "name": "login de aparelho desconhecido registra o acesso uma vez só"
+   },
+   {
+    "file": "src/contexts/AuthContext.dispositivo.test.tsx",
+    "name": "SIGNED_IN repetido do mesmo usuário não registra de novo (nem manda 2º e-mail)"
+   },
+   {
+    "file": "src/contexts/AuthContext.dispositivo.test.tsx",
+    "name": "renovação de token e sessão inicial não contam como acesso novo"
+   },
+   {
+    "file": "src/contexts/AuthContext.dispositivo.test.tsx",
+    "name": "falha no registro/aviso NÃO derruba o login"
+   },
+   {
+    "file": "src/contexts/AuthContext.dispositivo.test.tsx",
+    "name": "logout libera o registro para o próximo login"
    },
    {
     "file": "src/contexts/DashboardThemeContext.test.tsx",
@@ -200437,6 +200985,14 @@
    {
     "file": "src/hooks/useRegistrarPerda.test.ts",
     "name": "erro do banco sobe como erro, nao como sucesso"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "invalida as telas que leem deal_outcomes"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "nao invalida nada quando a RLS barra a gravacao"
    },
    {
     "file": "src/hooks/useRegistrarPerda.test.ts",
@@ -201991,6 +202547,22 @@
     "name": "deve buscar KPIs corretamente"
    },
    {
+    "file": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+    "name": "ROI por Vendedor: comissao pela regra que o banco paga (EXP-03)"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+    "name": "usa a taxa da regra vigente, nao a digitada no cadastro"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+    "name": "vendedor sem regra ativa nao vira comissao 0%: cai no cadastro e a tela avisa"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+    "name": "falha ao ler a regra nao derruba a tela, mas marca que a taxa veio do cadastro"
+   },
+   {
     "file": "src/hooks/dashboard/velocidadeDoFunil.test.ts",
     "name": "diasNaEtapa"
    },
@@ -202813,6 +203385,38 @@
    {
     "file": "src/hooks/playbooks/usePlaybookMutations.test.tsx",
     "name": "não insere se a consulta do vendedor falhar"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "montarPayloadDePreco"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "aceita preço em pt-BR com separador de milhar e vírgula decimal"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "aceita preço com ponto decimal"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "arredonda para os dois decimais que numeric(12,2) guarda"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "guarda a fonte quando informada e null quando vazia"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "marca promoção quando pedido"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "recusa preço zerado, negativo ou não numérico"
+   },
+   {
+    "file": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+    "name": "recusa quando falta concorrente ou produto"
    },
    {
     "file": "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
@@ -203916,15 +204520,19 @@
    },
    {
     "file": "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
-    "name": "reconhece o navegador quando alguma combinação com IP já visto é conhecida"
+    "name": "reconhece o navegador quando a impressão digital dele está na lista"
    },
    {
     "file": "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
-    "name": "não reconhece quando nenhuma combinação existe"
+    "name": "não reconhece quando nenhum dispositivo da lista bate"
    },
    {
     "file": "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
-    "name": "propaga erro da RPC"
+    "name": "lista ainda não carregada não reconhece e não quebra"
+   },
+   {
+    "file": "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
+    "name": "não chama nenhuma RPC: a comparação é local"
    },
    {
     "file": "src/hooks/security/useSecurityEvents.test.tsx",
@@ -206935,6 +207543,30 @@
     "name": "devolve inalterado para formato inválido"
    },
    {
+    "file": "src/lib/security/deviceFingerprint.test.ts",
+    "name": "derivarImpressaoDigital"
+   },
+   {
+    "file": "src/lib/security/deviceFingerprint.test.ts",
+    "name": "é estável: o mesmo aparelho dá a mesma impressão em chamadas diferentes"
+   },
+   {
+    "file": "src/lib/security/deviceFingerprint.test.ts",
+    "name": "tem formato fixo de 16 hexadecimais"
+   },
+   {
+    "file": "src/lib/security/deviceFingerprint.test.ts",
+    "name": "muda quando o aparelho muda (user agent diferente)"
+   },
+   {
+    "file": "src/lib/security/deviceFingerprint.test.ts",
+    "name": "muda quando a resolução de tela muda"
+   },
+   {
+    "file": "src/lib/security/deviceFingerprint.test.ts",
+    "name": "não coleta geolocalização nem canvas: só sinais já expostos pelo navegador"
+   },
+   {
     "file": "src/lib/security/ipGate.test.ts",
     "name": "ipUtilizavel"
    },
@@ -208196,6 +208828,18 @@
    },
    {
     "file": "src/pages/ROIDashboard.test.tsx",
+    "name": "nao avisa nada quando toda comissao veio da regra vigente"
+   },
+   {
+    "file": "src/pages/ROIDashboard.test.tsx",
+    "name": "avisa quais vendedores entraram com a taxa do cadastro, nao com a regra"
+   },
+   {
+    "file": "src/pages/ROIDashboard.test.tsx",
+    "name": "falha ao ler a regra de comissao avisa sem zerar a tela"
+   },
+   {
+    "file": "src/pages/ROIDashboard.test.tsx",
     "name": "mostra em que premissa o ROI se apoia"
    },
    {
@@ -208975,6 +209619,30 @@
     "name": "multiplicador só aumenta ao subir de tier"
    },
    {
+    "file": "src/services/knownDeviceService.test.ts",
+    "name": "knownDeviceService.registrarAcessoAtual"
+   },
+   {
+    "file": "src/services/knownDeviceService.test.ts",
+    "name": "manda a impressão digital, o navegador e o SO para a edge function"
+   },
+   {
+    "file": "src/services/knownDeviceService.test.ts",
+    "name": "dispositivo desconhecido: devolve is_new true (o servidor avisou)"
+   },
+   {
+    "file": "src/services/knownDeviceService.test.ts",
+    "name": "mesmo dispositivo de novo: is_new false, nenhum aviso"
+   },
+   {
+    "file": "src/services/knownDeviceService.test.ts",
+    "name": "erro da edge function não lança: devolve null e registra no console"
+   },
+   {
+    "file": "src/services/knownDeviceService.test.ts",
+    "name": "exceção de rede não lança: devolve null"
+   },
+   {
     "file": "src/services/salesService.softDelete.test.ts",
     "name": "salesService.softDeleteSale"
    },
@@ -209137,6 +209805,58 @@
    {
     "file": "src/test/arrastar-com-teclado.test.ts",
     "name": "o KeyboardSensor recebe o coordinateGetter de lista ordenável"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "new-device-alert: decide "
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "usa upsert com ignoreDuplicates na chave única (user_id, device_fingerprint)"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "não volta ao SELECT-depois-INSERT, que mandava e-mail duplicado"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "aparelho conhecido sai antes do envio: só atualiza last_seen_at"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "continua sendo função interna: 401 sem service_role"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "registrar-dispositivo-login: porta autenticada do front"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "exige JWT de usuário e responde 401 sem sessão"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "não aceita user_id nem user_email do corpo do request"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "encadeia new-device-alert com service_role pelo acesso auditável"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "usa o envelope HTTP padrão (AGENTS §7, função nova)"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "front: a promessa da tela tem um chamador de verdade"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "o serviço de dispositivos invoca a edge function"
+   },
+   {
+    "file": "src/test/avisoDispositivoNovo.guard.test.ts",
+    "name": "o AuthContext chama o registro no SIGNED_IN"
    },
    {
     "file": "src/test/bi-helpers.test.ts",
@@ -213220,6 +213940,10 @@
    },
    {
     "file": "src/services/clientService.ts",
+    "call": "invoke("
+   },
+   {
+    "file": "src/services/knownDeviceService.ts",
     "call": "invoke("
    },
    {
@@ -238766,6 +239490,10 @@
     "limit": "50"
    },
    {
+    "file": "src/hooks/useLeadSourceConfigs.ts",
+    "limit": "100"
+   },
+   {
     "file": "src/hooks/useMicroGoals.ts",
     "limit": "1"
    },
@@ -242061,7 +242789,8 @@
      ],
      "proposal": [
       "compara:src/components/tasks/NextBestAction.tsx",
-      "compara:supabase/functions/_shared/semantic-content.ts"
+      "compara:supabase/functions/_shared/semantic-content.ts",
+      "escreve:supabase/functions/send-quote-to-client/index.ts"
      ],
      "discount": [
       "compara:src/components/tasks/NextBestAction.tsx"
@@ -242733,6 +243462,7 @@
       "compara:src/pages/AdminSolicitacoesTitular.tsx",
       "compara:src/pages/ApprovalWorkflowsPage.tsx",
       "compara:src/pages/AssinaturaDigital.tsx",
+      "compara:src/pages/ClientHealthScore.tsx",
       "compara:src/pages/Comissoes.tsx",
       "compara:src/pages/MinhasPremiacoes.tsx",
       "compara:src/pages/admin/AdminComercial.tsx",
@@ -243468,7 +244198,22 @@
      ],
      "at_risk": [
       "compara:src/pages/AccountBasedSelling.tsx",
+      "compara:src/pages/ClientHealthScore.tsx",
       "compara:supabase/functions/customer-success-360/index.ts"
+     ],
+     "churned": [
+      "compara:src/pages/ClientHealthScore.tsx",
+      "compara:supabase/functions/customer-success-360/index.ts"
+     ],
+     "lost": [
+      "compara:src/pages/ClientHealthScore.tsx",
+      "compara:supabase/functions/predict-deal-velocity/index.ts",
+      "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
+      "filtra:src/services/salesService.ts",
+      "filtra:supabase/functions/pipeline-pulse-aggregator/contract_test.ts"
+     ],
+     "renewed": [
+      "compara:src/pages/ClientHealthScore.tsx"
      ],
      "open": [
       "compara:src/pages/ClientHealthScore.tsx",
@@ -243493,12 +244238,6 @@
      ],
      "abaixo": [
       "compara:src/pages/admin/AdminPlatformSLOPage.tsx"
-     ],
-     "lost": [
-      "compara:supabase/functions/predict-deal-velocity/index.ts",
-      "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
-      "filtra:src/services/salesService.ts",
-      "filtra:supabase/functions/pipeline-pulse-aggregator/contract_test.ts"
      ],
      "etapa_inexistente": [
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts"
@@ -243550,9 +244289,6 @@
       "filtra:supabase/functions/expansion-detector/index.ts"
      ],
      "proposed": [
-      "compara:supabase/functions/customer-success-360/index.ts"
-     ],
-     "churned": [
       "compara:supabase/functions/customer-success-360/index.ts"
      ],
      "bad": [
@@ -250562,13 +251298,6 @@
     ]
    },
    {
-    "table": "comercial_alcada_desconto",
-    "issue": "front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
-    "files": [
-     "src/hooks/comercial/useAlcadaDesconto.ts"
-    ]
-   },
-   {
     "table": "status_transitions",
     "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
@@ -250610,6 +251339,7 @@
    "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
    "src/lib/ops/saudeOperacional.ts",
    "src/pages/EmbeddedReportByTokenPage.tsx",
+   "src/test/avisoDispositivoNovo.guard.test.ts",
    "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts",
    "supabase/functions/_shared/alert-escalation.ts",
    "supabase/functions/_shared/alert-escalation_test.ts",
@@ -250718,6 +251448,7 @@
    "supabase/functions/receive-design-sync/index.ts",
    "supabase/functions/receive-quote-sync/index.ts",
    "supabase/functions/receive-quote-webhook/index.ts",
+   "supabase/functions/registrar-dispositivo-login/index.ts",
    "supabase/functions/renewal-automation/index.ts",
    "supabase/functions/report-embed-public/index.ts",
    "supabase/functions/revops-hub/index.ts",
@@ -281179,6 +281910,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `renewed` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClientHealthScore.tsx"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `attempted` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/pages/FollowUpInteligente.tsx"
@@ -282018,13 +282756,6 @@
     "msg": "`client_portfolio`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
     "where": [
      "src/hooks/crm/useClientPortfolio.ts"
-    ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`comercial_alcada_desconto`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
-    "where": [
-     "src/hooks/comercial/useAlcadaDesconto.ts"
     ]
    },
    {
@@ -284827,7 +285558,7 @@
   },
   "scripts/db/check-schema-sql-fresh.mjs": {
    "path": "scripts/db/check-schema-sql-fresh.mjs",
-   "lines": 172,
+   "lines": 195,
    "params": [
     {
      "name": "SCHEMA",
@@ -284845,6 +285576,8 @@
    "rule_comments": [
     "* Baseline: as policies que ja estavam faltando quando a regra (2) entrou",
     "Policies de producao que ja faltavam quando a regra (2) entrou. O gate",
+    "apenas quando TODOS os arquivos de migration da PR trazem o marcador E a",
+    "(migration apagada) nao pode ser conferido, entao nao isenta.",
     "---- regra (2): schema.sql cobre as policies de producao ----"
    ],
    "doc": "!/usr/bin/env node"
@@ -284864,6 +285597,43 @@
    ],
    "doc": "!/usr/bin/env python3",
    "uses_service_role": true
+  },
+  "scripts/db/migration-ddl.mjs": {
+   "path": "scripts/db/migration-ddl.mjs",
+   "lines": 97,
+   "exports": [
+    "const MARCADOR_SEM_DDL",
+    "function semComentarios",
+    "function declaraDdl",
+    "function pediuIsencao",
+    "function avaliarIsencao"
+   ],
+   "params": [
+    {
+     "name": "MARCADOR_SEM_DDL",
+     "value": "'-- SEM DDL: INTENCIONAL'"
+    }
+   ]
+  },
+  "scripts/db/migration-ddl.test.mjs": {
+   "path": "scripts/db/migration-ddl.test.mjs",
+   "lines": 95,
+   "is_test": true,
+   "doc": "Testes da isencao de schema.sql para migration sem DDL. Rodar: node --test scripts/db/migration-ddl.test.mjs",
+   "cron": [
+    "x-1min * * * * *"
+   ],
+   "tests": [
+    "reconhece DDL de tabela, funcao, trigger, indice e policy",
+    "reconhece GRANT, REVOKE, COMMENT ON e RLS como DDL",
+    "migration so de dado, cron e backfill nao e DDL",
+    "DDL escondida dentro de DO/EXECUTE ainda conta",
+    "DDL mencionada so em comentario nao conta",
+    "o marcador precisa ser a linha inteira",
+    "isenta so quando ha marcador E nao ha DDL",
+    "marcador numa migration com DDL nao isenta, e explica por que",
+    "sem marcador e sem DDL explica como pedir a isencao"
+   ]
   },
   "scripts/db/simulate-migrations-via-mcp.ts": {
    "path": "scripts/db/simulate-migrations-via-mcp.ts",
@@ -288921,6 +289691,41 @@
     "100"
    ]
   },
+  "src/components/analytics/LeadSourceBudgetManager.test.tsx": {
+   "path": "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+   "lines": 111,
+   "is_test": true,
+   "tests": [
+    "LeadSourceBudgetManager",
+    "mostra o estado vazio quando nenhuma origem tem orçamento",
+    "casa o orçamento cadastrado com o CPL e o ROI calculados pela análise",
+    "não cobra investimento de origem marcada como inativa",
+    "grava a origem nova com orçamento e custo-alvo"
+   ]
+  },
+  "src/components/analytics/LeadSourceBudgetManager.tsx": {
+   "path": "src/components/analytics/LeadSourceBudgetManager.tsx",
+   "lines": 376,
+   "exports": [
+    "function LeadSourceBudgetManager"
+   ],
+   "html_constraints": [
+    {
+     "field": "orcamento-mensal",
+     "rules": "type=number, min=0, step=100"
+    },
+    {
+     "field": "orcamento-cpl",
+     "rules": "type=number, min=0, step=10"
+    }
+   ],
+   "params": [
+    {
+     "name": "MESES_DA_ANALISE",
+     "value": "3"
+    }
+   ]
+  },
   "src/components/analytics/LeadSourceDistribution.tsx": {
    "path": "src/components/analytics/LeadSourceDistribution.tsx",
    "lines": 166,
@@ -289119,7 +289924,7 @@
   },
   "src/components/analytics/WeightedForecastDashboard.tsx": {
    "path": "src/components/analytics/WeightedForecastDashboard.tsx",
-   "lines": 340,
+   "lines": 381,
    "exports": [
     "function WeightedForecastDashboard"
    ],
@@ -290776,9 +291581,22 @@
     }
    ]
   },
+  "src/components/cadences/TodaysCadenceTasks.test.tsx": {
+   "path": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+   "lines": 129,
+   "is_test": true,
+   "rule_comments": [
+    "Regra configurada na tela: \"Tentar em 4h (Max 3)\"."
+   ],
+   "tests": [
+    "TodaysCadenceTasks — regra de desfecho ",
+    "executa a retentativa no banco em vez de só registrar log",
+    "não chama a retentativa quando a regra do desfecho é outra"
+   ]
+  },
   "src/components/cadences/TodaysCadenceTasks.tsx": {
    "path": "src/components/cadences/TodaysCadenceTasks.tsx",
-   "lines": 523,
+   "lines": 536,
    "exports": [
     "function TodaysCadenceTasks"
    ],
@@ -290815,6 +291633,9 @@
      "id"
     ]
    },
+   "rpc": [
+    "cadencia_reagendar_tentativa"
+   ],
    "status_values": [
     {
      "field": "status",
@@ -290830,7 +291651,7 @@
    "calc_fns": [
     {
      "name": "applyOutcomeRules",
-     "params": "outcome: string, saleId: string, prospectCadenceId: string",
+     "params": "outcome: string, saleId: string, prospectCadenceId: string, taskId: string",
      "body": "try { const { data: rules } = await supabase .from('cadence_outcome_rules') .select('*') .eq('outcome', outcome); if (rules && rules.length > 0) { const rule = rules[0]; // 1. Atualizar etapa do funil if (rule.to_stage) { await updateStage.mutateAsync({ saleId, stage: rule.to_stage }); } // 2. Ações de Cadência (Próximos Passos) if (rule.next_action === 'pause') { await supabase .from('prospect_cadences') .update({ status: 'paused' }) .eq('id', prospectCadenceId); } else if (rule.next_action === …"
     }
    ]
@@ -291375,6 +292196,30 @@
    ],
    "percents": [
     "transition={{ delay: idx * 0.05 }}"
+   ]
+  },
+  "src/components/clients/clientInteractionsEscritor.guard.test.ts": {
+   "path": "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+   "lines": 100,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "client_interactions",
+     "op": "ref"
+    },
+    {
+     "table": "client_interactions",
+     "op": "ref"
+    }
+   ],
+   "doc": "Guard-rail estático do ÚNICO escritor de public.client_interactions. Causa do bug que este teste fixa: supabase/functions/send-quote-to-client/index.ts gravava `interaction_type` e `notes`, colunas que a tabela não tem — as reais são `type` (NOT NULL) e `content` (supabase/schema.sql, CREATE TABLE c …",
+   "tests": [
+    "send-quote-to-client: registro da proposta na timeline do cliente",
+    "grava apenas colunas que existem em client_interactions",
+    "preenche ",
+    "não volta a usar os nomes errados que quebraram o registro",
+    "usa um ",
+    "confere o erro do INSERT em vez de engoli-lo"
    ]
   },
   "src/components/closer/CloserHandoffs.test.tsx": {
@@ -300602,6 +301447,16 @@
     ">\n            Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{"
    ]
   },
+  "src/components/pricing/CompetitorPriceEntryDialog.tsx": {
+   "path": "src/components/pricing/CompetitorPriceEntryDialog.tsx",
+   "lines": 234,
+   "exports": [
+    "function CompetitorPriceEntryDialog"
+   ],
+   "errors": [
+    " className="
+   ]
+  },
   "src/components/pricing/CompetitorRadarCard.test.tsx": {
    "path": "src/components/pricing/CompetitorRadarCard.test.tsx",
    "lines": 92,
@@ -300616,7 +301471,7 @@
   },
   "src/components/pricing/CompetitorRadarCard.tsx": {
    "path": "src/components/pricing/CompetitorRadarCard.tsx",
-   "lines": 150,
+   "lines": 163,
    "exports": [
     "function CompetitorRadarCard"
    ]
@@ -304570,18 +305425,20 @@
   },
   "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx": {
    "path": "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx",
-   "lines": 53,
+   "lines": 91,
    "is_test": true,
    "dyn_from": 1,
    "tests": [
     "CadenceOutcomeConfig",
     "avisa quando a leitura de templates de alerta falha, em vez de deixar os seletores vazios em silêncio",
-    "não avisa quando a leitura responde normalmente"
+    "não avisa quando a leitura responde normalmente",
+    "oferece a ação alternativa (fallback_action) quando a regra é ",
+    "mostra na lista o que acontece depois de esgotar as tentativas"
    ]
   },
   "src/components/sales/cadence/CadenceOutcomeConfig.tsx": {
    "path": "src/components/sales/cadence/CadenceOutcomeConfig.tsx",
-   "lines": 418,
+   "lines": 453,
    "exports": [
     "function CadenceOutcomeConfig"
    ],
@@ -305836,7 +306693,7 @@
   },
   "src/components/security/MinhaAtividadeSeguranca.test.tsx": {
    "path": "src/components/security/MinhaAtividadeSeguranca.test.tsx",
-   "lines": 158,
+   "lines": 167,
    "is_test": true,
    "tests": [
     "MinhaAtividadeSeguranca",
@@ -305851,7 +306708,7 @@
   },
   "src/components/security/MinhaAtividadeSeguranca.tsx": {
    "path": "src/components/security/MinhaAtividadeSeguranca.tsx",
-   "lines": 287,
+   "lines": 279,
    "exports": [
     "function MinhaAtividadeSeguranca"
    ],
@@ -309205,9 +310062,22 @@
     "useAudio"
    ]
   },
+  "src/contexts/AuthContext.dispositivo.test.tsx": {
+   "path": "src/contexts/AuthContext.dispositivo.test.tsx",
+   "lines": 143,
+   "is_test": true,
+   "tests": [
+    "AuthContext — aviso de login em aparelho novo",
+    "login de aparelho desconhecido registra o acesso uma vez só",
+    "SIGNED_IN repetido do mesmo usuário não registra de novo (nem manda 2º e-mail)",
+    "renovação de token e sessão inicial não contam como acesso novo",
+    "falha no registro/aviso NÃO derruba o login",
+    "logout libera o registro para o próximo login"
+   ]
+  },
   "src/contexts/AuthContext.tsx": {
    "path": "src/contexts/AuthContext.tsx",
-   "lines": 212,
+   "lines": 228,
    "exports": [
     "function AuthProvider",
     "function useAuth"
@@ -312377,7 +313247,7 @@
   },
   "src/hooks/useLeadSourceAnalysis.ts": {
    "path": "src/hooks/useLeadSourceAnalysis.ts",
-   "lines": 247,
+   "lines": 252,
    "exports": [
     "type LeadSource",
     "const sourceLabels",
@@ -312415,6 +313285,54 @@
    "hooks": [
     "useLeadSourceAnalysis",
     "useLeadSourceTrend"
+   ]
+  },
+  "src/hooks/useLeadSourceConfigs.ts": {
+   "path": "src/hooks/useLeadSourceConfigs.ts",
+   "lines": 106,
+   "exports": [
+    "type LeadSourceConfigRow",
+    "const LEAD_SOURCE_CONFIG_KEYS",
+    "function useLeadSourceConfigs",
+    "interface LeadSourceConfigInput",
+    "function useSalvarLeadSourceConfig",
+    "function useExcluirLeadSourceConfig"
+   ],
+   "tables": [
+    {
+     "table": "lead_source_configs",
+     "op": "select"
+    },
+    {
+     "table": "lead_source_configs",
+     "op": "update"
+    },
+    {
+     "table": "lead_source_configs",
+     "op": "insert"
+    },
+    {
+     "table": "lead_source_configs",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "lead_source_configs": [
+     "id"
+    ]
+   },
+   "errors": [
+    "Não foi possível remover o orçamento: ${mensagemDeErro(erro)}",
+    "Não foi possível salvar o orçamento: ${mensagemDeErro(erro)}"
+   ],
+   "doc": "Cadastro de orçamento por origem de lead (`lead_source_configs`). A tabela já era lida por `useLeadSourceAnalysis` (tela /fonte-leads) e pela função de banco `public.calculate_source_roi`, mas nunca teve produtor: não havia tela de cadastro e a RLS só tinha policy de SELECT. Sem orçamento cadastrado …",
+   "hooks": [
+    "useLeadSourceConfigs",
+    "useSalvarLeadSourceConfig",
+    "useExcluirLeadSourceConfig"
+   ],
+   "pagination": [
+    "100"
    ]
   },
   "src/hooks/useLoginRateLimiter.test.tsx": {
@@ -314701,7 +315619,7 @@
   },
   "src/hooks/useRegistrarPerda.test.ts": {
    "path": "src/hooks/useRegistrarPerda.test.ts",
-   "lines": 145,
+   "lines": 180,
    "is_test": true,
    "errors": [
     "update nao foi chamado"
@@ -314717,17 +315635,20 @@
     "motivo fora do vocabulario nao chega ao banco",
     "motivo da lista antiga (sem par na lista do dono) nao chega ao banco",
     "erro do banco sobe como erro, nao como sucesso",
+    "invalida as telas que leem deal_outcomes",
+    "nao invalida nada quando a RLS barra a gravacao",
     "nota existente nao e sobrescrita"
    ]
   },
   "src/hooks/useRegistrarPerda.ts": {
    "path": "src/hooks/useRegistrarPerda.ts",
-   "lines": 102,
+   "lines": 132,
    "exports": [
     "interface EntradaDoRegistro",
     "interface EntradaDoRegistroEmMassa",
     "interface ResultadoDoRegistro",
     "function registrarPerdaEm",
+    "const CHAVES_QUE_LEEM_DESFECHO",
     "function useRegistrarPerda"
    ],
    "tables": [
@@ -314744,6 +315665,12 @@
    "errors": [
     "REGISTRO_INVALIDO: ${Object.values(erros).join(",
     "SEM_PERMISSAO"
+   ],
+   "enums": [
+    {
+     "name": "CHAVES_QUE_LEEM_DESFECHO",
+     "values": "'deal-timeline', 'competency-data', 'salesperson-coaching', 'bi-closer', 'performance-comparison', 'self-benchmark', 'icp-performance-stats',"
+    }
    ],
    "rule_comments": [
     "Erro de banco sobe como veio (é falha de infraestrutura, não de permissão)."
@@ -322105,7 +323032,7 @@
   },
   "src/hooks/comercial/useAlcadaDesconto.ts": {
    "path": "src/hooks/comercial/useAlcadaDesconto.ts",
-   "lines": 298,
+   "lines": 311,
    "exports": [
     "interface AlcadaVigente",
     "interface AlcadaLinha",
@@ -322125,10 +323052,6 @@
     {
      "table": "comercial_alcada_desconto",
      "op": "select"
-    },
-    {
-     "table": "comercial_alcada_desconto",
-     "op": "update"
     }
    ],
    "table_cols": {
@@ -322145,6 +323068,7 @@
    },
    "rpc": [
     "comercial_alcada_definir",
+    "comercial_alcada_encerrar",
     "comercial_alcada_historico",
     "comercial_desconto_avaliar_vendedor",
     "comercial_desconto_decidir",
@@ -322155,7 +323079,8 @@
     "Decisao nao registrada: ${error instanceof Error ? error.message : String(error)}",
     "Nao foi possivel encerrar: ${error instanceof Error ? error.message : String(error)}",
     "Nao foi possivel pedir aprovacao: ${error instanceof Error ? error.message : String(error)}",
-    "Resposta inesperada do servidor"
+    "Resposta inesperada do servidor",
+    "alcada_nao_encerrada"
    ],
    "status_values": [
     {
@@ -322177,7 +323102,8 @@
    "rule_comments": [
     "* Alcada de desconto (TAREFA do coordenador 14/12/2026).",
     "le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do",
-    "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui."
+    "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui.",
+    "Sem linha de volta nao houve encerramento — o toast nao pode dizer que houve."
    ],
    "hooks": [
     "useAlcadasVigentes",
@@ -324625,9 +325551,26 @@
     "useIntelligenceZones"
    ]
   },
+  "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx": {
+   "path": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+   "lines": 129,
+   "is_test": true,
+   "rule_comments": [
+    "Taxa do cadastro = 10 (padrao digitado a mao), regra vigente no banco = 5."
+   ],
+   "tests": [
+    "ROI por Vendedor: comissao pela regra que o banco paga (EXP-03)",
+    "usa a taxa da regra vigente, nao a digitada no cadastro",
+    "vendedor sem regra ativa nao vira comissao 0%: cai no cadastro e a tela avisa",
+    "falha ao ler a regra nao derruba a tela, mas marca que a taxa veio do cadastro"
+   ],
+   "side_effects": [
+    ".add('fn_commission_rates_for_salespeople'"
+   ]
+  },
   "src/hooks/dashboard/useROIDashboard.ts": {
    "path": "src/hooks/dashboard/useROIDashboard.ts",
-   "lines": 239,
+   "lines": 274,
    "exports": [
     "function useROIDashboard"
    ],
@@ -324672,8 +325615,15 @@
     ]
    },
    "rule_comments": [
+    "* De onde veio a taxa acima: regra vigente no banco ou cadastro do vendedor. */",
     "Venda apagada (soft delete) NAO pode entrar no ROI: sem o filtro",
     "somavam negocio que o time ja excluiu. Mesmo filtro da consulta de",
+    "Etapa 042 (A-122): a comissao que entra no custo do ROI passa a ser a taxa",
+    "regra de 5): custo, ROI, CAC e payback saiam do dobro da comissao real.",
+    "Fora do mapa = nenhuma regra ativa casa com o vendedor. Nao e 0%:",
+    "Quantos vendedores entraram no ROI com a taxa do cadastro em vez da regra",
+    "vigente, e se a leitura da regra falhou. A tela avisa em vez de deixar o",
+    "dono ler como \"esta e a comissao que eu pago\".",
     "CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao."
    ],
    "hooks": [
@@ -324683,6 +325633,7 @@
     "staleTime: 5 * 60 * 1000,"
    ],
    "percents": [
+    "// Fora do mapa = nenhuma regra ativa casa com o vendedor. Nao e 0%:",
     "// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,"
    ]
   },
@@ -328904,6 +329855,64 @@
     "usePlaybookAdherence"
    ]
   },
+  "src/hooks/pricing/useCompetitorsPricing.test.ts": {
+   "path": "src/hooks/pricing/useCompetitorsPricing.test.ts",
+   "lines": 51,
+   "is_test": true,
+   "tests": [
+    "montarPayloadDePreco",
+    "aceita preço em pt-BR com separador de milhar e vírgula decimal",
+    "aceita preço com ponto decimal",
+    "arredonda para os dois decimais que numeric(12,2) guarda",
+    "guarda a fonte quando informada e null quando vazia",
+    "marca promoção quando pedido",
+    "recusa preço zerado, negativo ou não numérico",
+    "recusa quando falta concorrente ou produto"
+   ]
+  },
+  "src/hooks/pricing/useCompetitorsPricing.ts": {
+   "path": "src/hooks/pricing/useCompetitorsPricing.ts",
+   "lines": 145,
+   "exports": [
+    "interface PrecoDeConcorrente",
+    "interface NovoPrecoDeConcorrente",
+    "interface PayloadDePreco",
+    "function montarPayloadDePreco",
+    "function useCompetitorPrices",
+    "function useRegistrarPrecoDeConcorrente"
+   ],
+   "tables": [
+    {
+     "table": "competitors_pricing",
+     "op": "select"
+    },
+    {
+     "table": "competitors_pricing",
+     "op": "insert,select"
+    }
+   ],
+   "table_cols": {
+    "competitors_pricing": [
+     "competitor_id",
+     "id",
+     "is_promotion",
+     "price",
+     "product_id",
+     "recorded_at",
+     "source_url"
+    ]
+   },
+   "errors": [
+    "Informe concorrente, produto e um preço maior que zero."
+   ],
+   "rule_comments": [
+    "mensagem, para a validação não depender de toast dentro do hook."
+   ],
+   "hooks": [
+    "useCompetitorPrices",
+    "useRegistrarPrecoDeConcorrente"
+   ]
+  },
   "src/hooks/pricing/useRegrasDePreco.ts": {
    "path": "src/hooks/pricing/useRegrasDePreco.ts",
    "lines": 215,
@@ -332218,7 +333227,7 @@
   },
   "src/hooks/sales/useCommissionRate.ts": {
    "path": "src/hooks/sales/useCommissionRate.ts",
-   "lines": 68,
+   "lines": 74,
    "exports": [
     "const useCommissionRate",
     "const useCommissionRates"
@@ -332233,7 +333242,11 @@
     "dobro da regra vigente (padrao 5).",
     "* `null` nao e zero: significa que nenhuma regra ativa casa com a venda, e a",
     "etapa 100 decide o que fazer com ela. Quem consome deve tratar esse caso como",
-    "\"sem regra\", nunca como taxa zero silenciosa."
+    "\"sem regra\", nunca como taxa zero silenciosa.",
+    "* O mapa so traz quem TEM regra ativa: `fn_commission_rates_for_salespeople`",
+    "com nenhuma regra. Ausente no mapa = \"sem regra\", nunca taxa zero.",
+    "`Number(null)` e 0: vendedor sem regra viraria \"comissao 0%\" na tela.",
+    "Fica de fora do mapa para quem consome tratar como \"sem regra\"."
    ],
    "hooks": [
     "useCommissionRate",
@@ -333722,14 +334735,15 @@
     "nunca seleciona o hash da senha",
     "histórico vazio devolve total zero",
     "useEsteDispositivo",
-    "reconhece o navegador quando alguma combinação com IP já visto é conhecida",
-    "não reconhece quando nenhuma combinação existe",
-    "propaga erro da RPC"
+    "reconhece o navegador quando a impressão digital dele está na lista",
+    "não reconhece quando nenhum dispositivo da lista bate",
+    "lista ainda não carregada não reconhece e não quebra",
+    "não chama nenhuma RPC: a comparação é local"
    ]
   },
   "src/hooks/security/useMinhaAtividadeSeguranca.ts": {
    "path": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
-   "lines": 158,
+   "lines": 150,
    "exports": [
     "const LIMITE_ATIVIDADE",
     "interface AtividadeSessao",
@@ -333791,10 +334805,6 @@
      "user_id"
     ]
    },
-   "rpc": [
-    "generate_device_fingerprint",
-    "is_known_device"
-   ],
    "params": [
     {
      "name": "LIMITE_ATIVIDADE",
@@ -336563,7 +337573,7 @@
   },
   "src/integrations/supabase/contracts.test.ts": {
    "path": "src/integrations/supabase/contracts.test.ts",
-   "lines": 339,
+   "lines": 343,
    "is_test": true,
    "tables": [
     {
@@ -339729,6 +340739,27 @@
     "velocityDelta?: number; // ex.: -0.2 = -20% (mais lento reduz receita no horizonte)"
    ]
   },
+  "src/lib/security/deviceFingerprint.test.ts": {
+   "path": "src/lib/security/deviceFingerprint.test.ts",
+   "lines": 51,
+   "is_test": true,
+   "tests": [
+    "derivarImpressaoDigital",
+    "é estável: o mesmo aparelho dá a mesma impressão em chamadas diferentes",
+    "tem formato fixo de 16 hexadecimais",
+    "muda quando o aparelho muda (user agent diferente)",
+    "muda quando a resolução de tela muda",
+    "não coleta geolocalização nem canvas: só sinais já expostos pelo navegador"
+   ]
+  },
+  "src/lib/security/deviceFingerprint.ts": {
+   "path": "src/lib/security/deviceFingerprint.ts",
+   "lines": 75,
+   "exports": [
+    "function coletarSinaisDoDispositivo",
+    "function derivarImpressaoDigital"
+   ]
+  },
   "src/lib/security/ipGate.test.ts": {
    "path": "src/lib/security/ipGate.test.ts",
    "lines": 126,
@@ -341817,7 +342848,7 @@
   },
   "src/pages/ClientHealthScore.tsx": {
    "path": "src/pages/ClientHealthScore.tsx",
-   "lines": 566,
+   "lines": 622,
    "exports": [
     "default ClientHealthScore"
    ],
@@ -341831,11 +342862,11 @@
      "op": "select"
     },
     {
-     "table": "client_renewals",
+     "table": "renewals",
      "op": "select"
     },
     {
-     "table": "cs_tickets",
+     "table": "support_tickets",
      "op": "select"
     }
    ],
@@ -341854,6 +342885,22 @@
      "created_at",
      "id",
      "status"
+    ],
+    "renewals": [
+     "auto_renew",
+     "contract_value",
+     "id",
+     "notice_period_days",
+     "renewal_date",
+     "status"
+    ],
+    "support_tickets": [
+     "created_at",
+     "description",
+     "id",
+     "source",
+     "status",
+     "subject"
     ]
    },
    "errors": [
@@ -341862,7 +342909,32 @@
    "status_values": [
     {
      "field": "status",
+     "value": "at_risk",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "churned",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "renewed",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
      "value": "open",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pending",
      "kind": "compara"
     }
    ]
@@ -342525,7 +343597,7 @@
   },
   "src/pages/FonteLeads.tsx": {
    "path": "src/pages/FonteLeads.tsx",
-   "lines": 200,
+   "lines": 210,
    "exports": [
     "function FonteLeads"
    ]
@@ -343415,7 +344487,7 @@
   },
   "src/pages/ROIDashboard.test.tsx": {
    "path": "src/pages/ROIDashboard.test.tsx",
-   "lines": 103,
+   "lines": 149,
    "is_test": true,
    "rule_comments": [
     "O painel de numeros nao pode aparecer junto com o aviso de falha."
@@ -343424,18 +344496,22 @@
     "ROIDashboard",
     "falha de leitura avisa em vez de mostrar ROI zerado",
     "sucesso mostra o painel de ROI",
+    "nao avisa nada quando toda comissao veio da regra vigente",
+    "avisa quais vendedores entraram com a taxa do cadastro, nao com a regra",
+    "falha ao ler a regra de comissao avisa sem zerar a tela",
     "mostra em que premissa o ROI se apoia"
    ]
   },
   "src/pages/ROIDashboard.tsx": {
    "path": "src/pages/ROIDashboard.tsx",
-   "lines": 439,
+   "lines": 452,
    "exports": [
     "default ROIDashboard"
    ],
    "rule_comments": [
     "Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres",
-    "leria o time como prejuizo e cortaria comissao com numero nao lido."
+    "leria o time como prejuizo e cortaria comissao com numero nao lido.",
+    "O custo do ROI inclui comissao. Quando a taxa nao veio da regra"
    ],
    "percents": [
     "// Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres",
@@ -346779,10 +347855,27 @@
     ]
    }
   },
+  "src/services/knownDeviceService.test.ts": {
+   "path": "src/services/knownDeviceService.test.ts",
+   "lines": 80,
+   "is_test": true,
+   "tests": [
+    "knownDeviceService.registrarAcessoAtual",
+    "manda a impressão digital, o navegador e o SO para a edge function",
+    "dispositivo desconhecido: devolve is_new true (o servidor avisou)",
+    "mesmo dispositivo de novo: is_new false, nenhum aviso",
+    "erro da edge function não lança: devolve null e registra no console",
+    "exceção de rede não lança: devolve null"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "src/services/knownDeviceService.ts": {
    "path": "src/services/knownDeviceService.ts",
-   "lines": 27,
+   "lines": 73,
    "exports": [
+    "interface ResultadoRegistroDeAcesso",
     "const knownDeviceService"
    ],
    "tables": [
@@ -346804,7 +347897,19 @@
      "id",
      "user_id"
     ]
-   }
+   },
+   "invokes": [
+    "registrar-dispositivo-login"
+   ],
+   "errors": [
+    ", que é a única dona da\n   * chave única "
+   ],
+   "rule_comments": [
+    "* NUNCA lança. É chamada no caminho do login, e falhar aqui não pode"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
   },
   "src/services/salesService.softDelete.test.ts": {
    "path": "src/services/salesService.softDelete.test.ts",
@@ -346964,6 +348069,40 @@
     "toda superfície de arrastar registra KeyboardSensor",
     "o KeyboardSensor recebe o coordinateGetter de lista ordenável"
    ]
+  },
+  "src/test/avisoDispositivoNovo.guard.test.ts": {
+   "path": "src/test/avisoDispositivoNovo.guard.test.ts",
+   "lines": 103,
+   "is_test": true,
+   "params": [
+    {
+     "name": "ALERTA",
+     "value": "'supabase/functions/new-device-alert/index.ts'"
+    },
+    {
+     "name": "PORTA",
+     "value": "'supabase/functions/registrar-dispositivo-login/index.ts'"
+    }
+   ],
+   "tests": [
+    "new-device-alert: decide ",
+    "usa upsert com ignoreDuplicates na chave única (user_id, device_fingerprint)",
+    "não volta ao SELECT-depois-INSERT, que mandava e-mail duplicado",
+    "aparelho conhecido sai antes do envio: só atualiza last_seen_at",
+    "continua sendo função interna: 401 sem service_role",
+    "registrar-dispositivo-login: porta autenticada do front",
+    "exige JWT de usuário e responde 401 sem sessão",
+    "não aceita user_id nem user_email do corpo do request",
+    "encadeia new-device-alert com service_role pelo acesso auditável",
+    "usa o envelope HTTP padrão (AGENTS §7, função nova)",
+    "front: a promessa da tela tem um chamador de verdade",
+    "o serviço de dispositivos invoca a edge function",
+    "o AuthContext chama o registro no SIGNED_IN"
+   ],
+   "side_effects": [
+    "resend.emails.send"
+   ],
+   "uses_service_role": true
   },
   "src/test/bi-helpers.test.ts": {
    "path": "src/test/bi-helpers.test.ts",
@@ -358638,19 +359777,15 @@
   },
   "supabase/functions/new-device-alert/index.ts": {
    "path": "supabase/functions/new-device-alert/index.ts",
-   "lines": 341,
+   "lines": 348,
    "tables": [
     {
      "table": "known_devices",
-     "op": "select"
+     "op": "select,upsert"
     },
     {
      "table": "known_devices",
      "op": "update"
-    },
-    {
-     "table": "known_devices",
-     "op": "insert"
     },
     {
      "table": "login_alerts",
@@ -358704,7 +359839,8 @@
    ],
    "rule_comments": [
     "Gate: apenas servicos internos (service_role) podem chamar esta funcao.",
-    "Input validation"
+    "Input validation",
+    "devolve linha SOMENTE quando de fato inseriu. O SELECT-depois-INSERT que"
    ],
    "calc_fns": [
     {
@@ -362833,6 +363969,24 @@
    "path": "supabase/functions/recompute-stage-baselines/janela_test.ts",
    "lines": 45
   },
+  "supabase/functions/registrar-dispositivo-login/index.ts": {
+   "path": "supabase/functions/registrar-dispositivo-login/index.ts",
+   "lines": 170,
+   "env": [
+    "SUPABASE_URL"
+   ],
+   "errors": [
+    " com a\n * service_role, no mesmo padrão de ",
+    " é função interna. O gate\n * ",
+    ",\n      {\n        method: ",
+    ",\n      },\n    );\n\n    if (!resposta.ok) {\n      const detalhe = await resposta.text().catch(() => ",
+    ": aqui não há segunda escrita em\n * "
+   ],
+   "rule_comments": [
+    "* Primeiro IP da cadeia de proxy; mesma leitura de `_shared/rate-limit.ts`. */"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/renewal-automation/index.ts": {
    "path": "supabase/functions/renewal-automation/index.ts",
    "lines": 193,
@@ -364953,7 +366107,7 @@
   },
   "supabase/functions/send-quote-to-client/index.ts": {
    "path": "supabase/functions/send-quote-to-client/index.ts",
-   "lines": 290,
+   "lines": 312,
    "tables": [
     {
      "table": "quotes",
@@ -365019,6 +366173,16 @@
     {
      "field": "status",
      "value": "sent",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "proposal",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "proposal",
      "kind": "escreve"
     }
    ],
@@ -375733,10 +376897,99 @@
   }
  },
  "git": {
-  "sha": "79261f53c9cfbebe6e18c33a1965c26f331074e9",
+  "sha": "94a88a11991dbb501549a486db60fb789873bbd8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "94a88a1",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "docs: registra o bloqueio real dos dependabots e do release-please (#1740)",
+    "files": [
+     "docs/dependabots-pendentes.md"
+    ]
+   },
+   {
+    "sha": "97cd6fc",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
+     "src/hooks/dashboard/useROIDashboard.ts",
+     "src/hooks/sales/useCommissionRate.ts",
+     "src/pages/ROIDashboard.test.tsx",
+     "src/pages/ROIDashboard.tsx"
+    ]
+   },
+   {
+    "sha": "3d3e8a3",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/security/KnownDevices.tsx",
+     "src/components/security/MinhaAtividadeSeguranca.test.tsx",
+     "src/components/security/MinhaAtividadeSeguranca.tsx",
+     "src/contexts/AuthContext.dispositivo.test.tsx",
+     "src/contexts/AuthContext.tsx",
+     "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
+     "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+     "src/lib/security/deviceFingerprint.test.ts",
+     "src/lib/security/deviceFingerprint.ts",
+     "src/services/knownDeviceService.test.ts",
+     "src/services/knownDeviceService.ts",
+     "src/test/avisoDispositivoNovo.guard.test.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/registrar-dispositivo-login/index.ts"
+    ]
+   },
+   {
+    "sha": "dc44bf2",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(db): gate de DDL respeita migrations (resgate da #1616) (#1723)",
+    "files": [
+     ".github/workflows/pr-checks.yml",
+     "scripts/automation.config.json",
+     "scripts/db/check-schema-sql-fresh.mjs",
+     "scripts/db/migration-ddl.mjs",
+     "scripts/db/migration-ddl.test.mjs"
+    ]
+   },
+   {
+    "sha": "1b98d7c",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(produto): integra o codigo dos resgates 1612 1626 1665 1675 1678 1679 1681 1682 (#1737)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/analytics/LeadSourceBudgetManager.test.tsx",
+     "src/components/analytics/LeadSourceBudgetManager.tsx",
+     "src/components/analytics/WeightedForecastDashboard.tsx",
+     "src/components/cadences/TodaysCadenceTasks.test.tsx",
+     "src/components/cadences/TodaysCadenceTasks.tsx",
+     "src/components/clients/clientInteractionsEscritor.guard.test.ts",
+     "src/components/pricing/CompetitorPriceEntryDialog.tsx",
+     "src/components/pricing/CompetitorRadarCard.tsx",
+     "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx",
+     "src/components/sales/cadence/CadenceOutcomeConfig.tsx",
+     "src/hooks/comercial/useAlcadaDesconto.ts",
+     "src/hooks/pricing/useCompetitorsPricing.test.ts",
+     "src/hooks/pricing/useCompetitorsPricing.ts",
+     "src/hooks/useLeadSourceAnalysis.ts",
+     "src/hooks/useLeadSourceConfigs.ts",
+     "src/hooks/useRegistrarPerda.test.ts",
+     "src/hooks/useRegistrarPerda.ts",
+     "src/integrations/supabase/contracts.test.ts",
+     "src/pages/ClientHealthScore.tsx",
+     "src/pages/FonteLeads.tsx",
+     "supabase/functions/send-quote-to-client/index.ts"
+    ]
+   },
    {
     "sha": "79261f5",
     "date": "2026-12-22",
@@ -376058,70 +377311,6 @@
      "src/pages/PoliticaFrete.test.tsx",
      "src/pages/PoliticaFrete.tsx"
     ]
-   },
-   {
-    "sha": "6d6d1d1",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(ui): orçamento mostra a faixa de markup antes de gravar (#1663)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/pages/Orcamentos.test.tsx",
-     "src/pages/Orcamentos.tsx"
-    ]
-   },
-   {
-    "sha": "2f9e7ae",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): follow-up de orçamento mostra a prioridade que o servidor aplicou (#1655)",
-    "files": [
-     "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
-     "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
-     "src/components/cadences/quote/QuoteCadenceCard.tsx",
-     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
-     "src/hooks/cadences/useQuoteCadences.ts",
-     "src/lib/cadenciaHorasUteis.test.ts",
-     "src/lib/cadenciaHorasUteis.ts"
-    ]
-   },
-   {
-    "sha": "8628de8",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ui): handoff mostra o BANT inteiro gravado pelo SDR, não só a dor (#1651)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/closer/CloserHandoffs.test.tsx",
-     "src/components/closer/CloserHandoffs.tsx",
-     "src/lib/pipeline/bantDoHandoff.test.ts",
-     "src/lib/pipeline/bantDoHandoff.ts"
-    ]
-   },
-   {
-    "sha": "946a687",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(ui): comitê de compra mostra o histórico de extrações por IA (#1644)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/deal-intelligence/BuyingCommitteeCard.tsx",
-     "src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx",
-     "src/components/deal-intelligence/committee/CommitteeExtractionHistory.tsx",
-     "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
-    ]
-   },
-   {
-    "sha": "5278335",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(win-loss): grava a prioridade escolhida na tarefa do insight (#1643)",
-    "files": [
-     "src/components/win-loss/InsightCreateTaskModal.test.tsx",
-     "src/components/win-loss/InsightCreateTaskModal.tsx",
-     "src/hooks/win-loss/useInsightTaskCreation.test.tsx",
-     "src/hooks/win-loss/useInsightTaskCreation.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -376130,12 +377319,20 @@
     12
    ],
    [
+    ".github/workflows/pr-checks.yml",
+    5
+   ],
+   [
     "supabase/schema.sql",
     5
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    4
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "src/integrations/supabase/contracts.test.ts",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -376150,59 +377347,51 @@
     2
    ],
    [
-    "docs/estado/policies-snapshot.json",
+    "docs/dependabots-pendentes.md",
     1
    ],
    [
-    "docs/decisions/ADR-023-increment-combo-obsoleta.md",
+    "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
     1
    ],
    [
-    "docs/decisions/ADR-024-modelo-de-cs-por-cliente-esta-morto-vale-o-por-conta.md",
+    "src/hooks/dashboard/useROIDashboard.ts",
     1
    ],
    [
-    "docs/integracoes/outbox-kit-champions.md",
+    "src/hooks/sales/useCommissionRate.ts",
     1
    ],
    [
-    "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
+    "src/pages/ROIDashboard.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql",
+    "src/pages/ROIDashboard.tsx",
     1
    ],
    [
-    "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql",
+    "src/components/security/KnownDevices.tsx",
     1
    ],
    [
-    "supabase/migrations/20270242000000_orcamento_por_origem_de_lead_ganha_escrita.sql",
+    "src/components/security/MinhaAtividadeSeguranca.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
+    "src/components/security/MinhaAtividadeSeguranca.tsx",
     1
    ],
    [
-    "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
+    "src/contexts/AuthContext.dispositivo.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
+    "src/contexts/AuthContext.tsx",
     1
    ],
    [
-    "supabase/migrations/20270247000000_preco_de_concorrente_ganha_quem_escreve.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270249000000_cron_eventos_despachante.sql",
+    "src/hooks/security/useMinhaAtividadeSeguranca.test.tsx",
     1
    ]
   ]

@@ -88442,6 +88442,15 @@
           "jobname": "eventos-despachante-1min",
           "schedule": "* * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('run-integration-autotests');",
+          "database": "postgres",
+          "jobid": 311,
+          "jobname": "run-integration-autotests-5min",
+          "schedule": "*/5 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -93681,8 +93690,13 @@
       {
         "args": "p_task_id uuid, p_outcome text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/cadences/TodaysCadenceTasks.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95100,8 +95114,13 @@
       {
         "args": "p_id uuid, p_vigencia_fim date, p_motivo text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -100003,13 +100022,8 @@
       {
         "args": "p_user_agent text, p_ip_address text",
         "callers": {
-          "code": [
-            {
-              "file": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102805,7 +102819,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "adc153be1c6ef0c1",
+        "definition_sha": "e4bd09e4f5184130",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -103526,13 +103540,8 @@
       {
         "args": "p_user_id uuid, p_fingerprint text",
         "callers": {
-          "code": [
-            {
-              "file": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -109670,7 +109679,8 @@
             "293:error-log-alerter-10min",
             "302:sales-dispatch-outbox-5min",
             "305:sales-dispatch-1min",
-            "310:eventos-despachante-1min"
+            "310:eventos-despachante-1min",
+            "311:run-integration-autotests-5min"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -149208,6 +149218,12 @@
         "statements": 6,
         "statements_sha": "d65bfbbfe3285d25",
         "version": "20270250000000"
+      },
+      {
+        "name": "cron_auto_teste_de_integracoes",
+        "statements": 6,
+        "statements_sha": "3f1326eb93944ce4",
+        "version": "20270260000000"
       }
     ],
     "policies": [

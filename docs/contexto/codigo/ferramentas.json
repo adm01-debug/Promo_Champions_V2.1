@@ -3,10 +3,10 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3353)",
+   "TypeScript (3368)",
    "SQL (995)",
-   "Markdown (298)",
-   "JavaScript (95)",
+   "Markdown (299)",
+   "JavaScript (97)",
    "JSON (39)",
    "YAML (36)",
    "Shell (7)",
@@ -1591,6 +1591,11 @@
    "linhas": 42
   },
   {
+   "arquivo": "docs/dependabots-pendentes.md",
+   "titulo": null,
+   "linhas": 5
+  },
+  {
    "arquivo": "docs/prod-readiness.md",
    "titulo": "Prontidão para produção — Promo_Champions_V2.1",
    "linhas": 1065
@@ -1995,6 +2000,10 @@
     "arquivos": 2
    },
    {
+    "host": "x.com",
+    "arquivos": 2
+   },
+   {
     "host": "abc.supabase.co",
     "arquivos": 1
    },
@@ -2207,10 +2216,6 @@
     "arquivos": 1
    },
    {
-    "host": "x.com",
-    "arquivos": 1
-   },
-   {
     "host": "xxx.supabase.co",
     "arquivos": 1
    }
@@ -2375,7 +2380,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 49
+    "ocorrencias": 50
    },
    {
     "papel": "system",
@@ -2387,7 +2392,7 @@
    },
    {
     "papel": "closer",
-    "ocorrencias": 25
+    "ocorrencias": 26
    },
    {
     "papel": "sdr",
@@ -2675,7 +2680,6 @@
    "is_country_blocked",
    "is_ip_blocked",
    "is_ip_whitelisted",
-   "is_known_device",
    "is_mfa_enabled",
    "is_recipient_opted_out",
    "is_webhook_host_allowed",

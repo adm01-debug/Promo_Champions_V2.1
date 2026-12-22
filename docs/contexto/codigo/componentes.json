@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1430,
+ "total": 1432,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -2431,6 +2431,25 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/analytics/LeadSourceBudgetManager.tsx",
+   "exports": [
+    "LeadSourceBudgetManager"
+   ],
+   "export_default": null,
+   "linhas": 376,
+   "dominio": "components/analytics",
+   "hooks_locais": [
+    "useExcluirLeadSourceConfig",
+    "useLeadSourceAnalysis",
+    "useLeadSourceConfigs",
+    "useSalvarLeadSourceConfig"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/analytics/LeadSourceDistribution.tsx",
    "exports": [
     "LeadSourceDistribution"
@@ -2645,7 +2664,7 @@
     "WeightedForecastDashboard"
    ],
    "export_default": null,
-   "linhas": 340,
+   "linhas": 381,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useWeightedForecast"
@@ -4027,7 +4046,7 @@
     "TodaysCadenceTasks"
    ],
    "export_default": null,
-   "linhas": 523,
+   "linhas": 536,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCompleteCadenceTask",
@@ -8418,7 +8437,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -12010,12 +12029,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/pricing/CompetitorPriceEntryDialog.tsx",
+   "exports": [
+    "CompetitorPriceEntryDialog"
+   ],
+   "export_default": null,
+   "linhas": 234,
+   "dominio": "components/pricing",
+   "hooks_locais": [
+    "useCompetitorPrices",
+    "useCompetitorsRegistry",
+    "useProducts",
+    "useRegistrarPrecoDeConcorrente"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/pricing/CompetitorRadarCard.tsx",
    "exports": [
     "CompetitorRadarCard"
    ],
    "export_default": null,
-   "linhas": 150,
+   "linhas": 163,
    "dominio": "components/pricing",
    "hooks_locais": [],
    "tabelas": [],
@@ -15183,7 +15221,7 @@
     "CadenceOutcomeConfig"
    ],
    "export_default": null,
-   "linhas": 418,
+   "linhas": 453,
    "dominio": "components/sales",
    "hooks_locais": [],
    "tabelas": [
@@ -16104,7 +16142,7 @@
     "MinhaAtividadeSeguranca"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 279,
    "dominio": "components/security",
    "hooks_locais": [
     "useAuth",
@@ -17637,7 +17675,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 624,
+   "usado_por": 625,
    "orfao": false
   },
   {
@@ -17671,7 +17709,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 646,
+   "usado_por": 648,
    "orfao": false
   },
   {
@@ -17703,7 +17741,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 801,
+   "usado_por": 802,
    "orfao": false
   },
   {
@@ -17774,7 +17812,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 149,
+   "usado_por": 151,
    "orfao": false
   },
   {
@@ -17845,7 +17883,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 239,
+   "usado_por": 241,
    "orfao": false
   },
   {
@@ -17859,7 +17897,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 186,
+   "usado_por": 188,
    "orfao": false
   },
   {
@@ -17999,7 +18037,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 176,
+   "usado_por": 178,
    "orfao": false
   },
   {
@@ -18090,7 +18128,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 377,
+   "usado_por": 378,
    "orfao": false
   },
   {
@@ -18118,7 +18156,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 74,
+   "usado_por": 76,
    "orfao": false
   },
   {
@@ -18137,7 +18175,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 89,
+   "usado_por": 90,
    "orfao": false
   },
   {
@@ -19676,7 +19714,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 212,
+   "linhas": 228,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuth",
@@ -20969,16 +21007,16 @@
     "ClientHealthScore"
    ],
    "export_default": "ClientHealthScore",
-   "linhas": 566,
+   "linhas": 622,
    "dominio": "pages",
    "hooks_locais": [
     "useAccounts"
    ],
    "tabelas": [
-    "client_renewals",
     "clients",
-    "cs_tickets",
-    "sales"
+    "renewals",
+    "sales",
+    "support_tickets"
    ],
    "edges": [],
    "usado_por": 1,
@@ -21547,7 +21585,7 @@
     "FonteLeads"
    ],
    "export_default": "FonteLeads",
-   "linhas": 200,
+   "linhas": 210,
    "dominio": "pages",
    "hooks_locais": [
     "useLeadSourceAnalysis"
@@ -22607,7 +22645,7 @@
     "ROIDashboard"
    ],
    "export_default": "ROIDashboard",
-   "linhas": 439,
+   "linhas": 452,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 188,
+ "total": 189,
  "verify_jwt_false": [
   "access-denied-alerts",
   "account-engagement-aggregator",
@@ -3942,7 +3942,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 2,
-   "linhas": 370,
+   "linhas": 377,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3975,9 +3975,11 @@
     "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "registrar-dispositivo-login"
+   ],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -5269,6 +5271,41 @@
    "testes": 0
   },
   {
+   "nome": "registrar-dispositivo-login",
+   "entrada": "supabase/functions/registrar-dispositivo-login/index.ts",
+   "arquivos": 1,
+   "linhas": 170,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "new-device-alert"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "fetch-with-timeout.ts",
+    "http-envelope.ts",
+    "request-id.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/services/knownDeviceService.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "renewal-automation",
    "entrada": "supabase/functions/renewal-automation/index.ts",
    "arquivos": 1,
@@ -6299,7 +6336,7 @@
    "nome": "send-quote-to-client",
    "entrada": "supabase/functions/send-quote-to-client/index.ts",
    "arquivos": 4,
-   "linhas": 397,
+   "linhas": 419,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 585,
+ "total": 587,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -346,7 +346,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 212,
+   "linhas": 228,
    "dominio": "contexts",
    "tabelas": [
     "salespeople"
@@ -397,7 +397,7 @@
     "src/components/dashboard/widgets/MicroGoalsWidget.tsx",
     "src/components/dashboard/widgets/RecentActivitiesWidget.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/contexts/DashboardThemeContext.tsx",
@@ -2946,13 +2946,14 @@
     "useHistoricoAlcada",
     "useSolicitarDesconto"
    ],
-   "linhas": 298,
+   "linhas": 311,
    "dominio": "hooks/comercial",
    "tabelas": [
     "comercial_alcada_desconto"
    ],
    "rpcs": [
     "comercial_alcada_definir",
+    "comercial_alcada_encerrar",
     "comercial_alcada_historico",
     "comercial_desconto_avaliar_vendedor",
     "comercial_desconto_decidir",
@@ -3358,10 +3359,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/competitive/FeatureComparison.tsx",
-    "src/components/conversational/CompetitorsAdminDialog.tsx"
+    "src/components/conversational/CompetitorsAdminDialog.tsx",
+    "src/components/pricing/CompetitorPriceEntryDialog.tsx"
    ],
    "coberto_por_testes": 2
   },
@@ -4368,7 +4370,7 @@
    "hooks_exportados": [
     "useROIDashboard"
    ],
-   "linhas": 239,
+   "linhas": 274,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "activities",
@@ -4379,6 +4381,7 @@
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useCommissionRates",
     "useMemo",
     "useQuery"
    ],
@@ -4387,7 +4390,7 @@
    "usado_por_arquivos": [
     "src/pages/ROIDashboard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/deal-intelligence/useAtRiskDeals.ts",
@@ -6644,6 +6647,31 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/pricing/useCompetitorsPricing.ts",
+   "hooks_exportados": [
+    "useCompetitorPrices",
+    "useRegistrarPrecoDeConcorrente"
+   ],
+   "linhas": 145,
+   "dominio": "hooks/pricing",
+   "tabelas": [
+    "competitors_pricing"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/pricing/CompetitorPriceEntryDialog.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/pricing/useRegrasDePreco.ts",
    "hooks_exportados": [
     "useExcluirRegraEscalonamento",
@@ -8636,7 +8664,7 @@
     "useCommissionRate",
     "useCommissionRates"
    ],
-   "linhas": 68,
+   "linhas": 74,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [
@@ -8648,8 +8676,9 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/hooks/dashboard/useROIDashboard.ts",
     "src/pages/VendedorDashboard.tsx"
    ],
    "coberto_por_testes": 0
@@ -9418,7 +9447,7 @@
     "useMinhasSessoes",
     "useMinhasTentativasMfa"
    ],
-   "linhas": 158,
+   "linhas": 150,
    "dominio": "hooks/security",
    "tabelas": [
     "data_access_log",
@@ -9426,12 +9455,10 @@
     "password_history",
     "session_activity"
    ],
-   "rpcs": [
-    "generate_device_fingerprint",
-    "is_known_device"
-   ],
+   "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useMemo",
     "useQuery"
    ],
    "canais_realtime": [],
@@ -9439,7 +9466,7 @@
    "usado_por_arquivos": [
     "src/components/security/MinhaAtividadeSeguranca.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/security/useSecurityEvents.ts",
@@ -11572,7 +11599,7 @@
     "useLeadSourceAnalysis",
     "useLeadSourceTrend"
    ],
-   "linhas": 247,
+   "linhas": 252,
    "dominio": "hooks",
    "tabelas": [
     "lead_source_configs",
@@ -11584,12 +11611,41 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 6,
    "usado_por_arquivos": [
+    "src/components/analytics/LeadSourceBudgetManager.tsx",
     "src/components/analytics/LeadSourceDistribution.tsx",
     "src/components/analytics/LeadSourceMetrics.tsx",
     "src/components/analytics/LeadSourceTrendChart.tsx",
+    "src/hooks/useLeadSourceConfigs.ts",
     "src/pages/FonteLeads.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useLeadSourceConfigs.ts",
+   "hooks_exportados": [
+    "useExcluirLeadSourceConfig",
+    "useLeadSourceConfigs",
+    "useSalvarLeadSourceConfig"
+   ],
+   "linhas": 106,
+   "dominio": "hooks",
+   "tabelas": [
+    "lead_source_configs"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useInvalidarConfigs",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/analytics/LeadSourceBudgetManager.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -12406,8 +12462,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
+    "src/components/pricing/CompetitorPriceEntryDialog.tsx",
     "src/components/products/CreateProductDialog.tsx",
     "src/components/products/EditProductDialog.tsx",
     "src/components/sales/CreateSaleDialog.tsx",
@@ -12725,7 +12782,7 @@
    "hooks_exportados": [
     "useRegistrarPerda"
    ],
-   "linhas": 102,
+   "linhas": 132,
    "dominio": "hooks",
    "tabelas": [
     "sales"

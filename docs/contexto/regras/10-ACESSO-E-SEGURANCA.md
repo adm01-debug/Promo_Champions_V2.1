@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `79261f53c9` · branch `main` · 2026-12-22 07:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `94a88a1199` · branch `main` · 2026-12-22 09:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 471 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 473 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -355,6 +355,7 @@
 - `src/hooks/reporting/useLinksInternosDeRelatorio.ts`
 - `src/lib/ops/saudeOperacional.ts`
 - `src/pages/EmbeddedReportByTokenPage.tsx`
+- `src/test/avisoDispositivoNovo.guard.test.ts`
 - `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts`
 - `supabase/functions/_shared/alert-escalation.ts`
 - `supabase/functions/_shared/alert-escalation_test.ts`
@@ -463,6 +464,7 @@
 - `supabase/functions/receive-design-sync/index.ts`
 - `supabase/functions/receive-quote-sync/index.ts`
 - `supabase/functions/receive-quote-webhook/index.ts`
+- `supabase/functions/registrar-dispositivo-login/index.ts`
 - `supabase/functions/renewal-automation/index.ts`
 - `supabase/functions/report-embed-public/index.ts`
 - `supabase/functions/revops-hub/index.ts`
@@ -470,9 +472,7 @@
 - `supabase/functions/salesperson-coaching/index.ts`
 - `supabase/functions/schedule-optimal-send/index.ts`
 - `supabase/functions/scheduled-report-trigger/index.ts`
-- `supabase/functions/scheduled-reports-runner/entidade.ts`
-- `supabase/functions/scheduled-reports-runner/index.ts`
-- … +321 (lista completa em `context.json`)
+- … +323 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1103,7 +1103,6 @@ Middleware matcher (Next.js): nenhum
 | `app_config` | RLS ligado sem nenhuma política → só service_role acessa |  |
 | `cadence_steps` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/hooks/cadences/useCadenceMutations.ts` |
 | `client_portfolio` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/crm/useClientPortfolio.ts` |
-| `comercial_alcada_desconto` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | `status_transitions` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/pipeline/moverEmMassaComContingencia.ts` |
 
 ## Multi-tenancy

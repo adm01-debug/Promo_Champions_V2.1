@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `79261f53c9` · branch `main` · 2026-12-22 07:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `94a88a1199` · branch `main` · 2026-12-22 09:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `race_events` | Tabela public.race_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, event_type text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 6 colunas | migration |
 | `race_overlay_telemetry` | Tabela public.race_overlay_telemetry. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, overlay_name text NOT NULL, viewed_count integer NOT NULL DEFAULT 1, last_viewed_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
 | `race_powerups` | Tabela public.race_powerups. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, powerup_type text NOT NULL, collected_at timestamp with time zone NOT NULL DEFAULT now(), used_at timestamp with time zone NULLABLE, effect_data jsonb NOT NULL DEFAULT '{}'::jsonb. Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 7 colunas | migration |
-| … +479 linhas — lista completa em `context.json` | | | |
+| … +480 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -357,6 +357,7 @@
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |
 | status | valor `fired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | status | valor `suppressed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/win-loss/useWebhookAlertHistory.ts` |
+| status | valor `renewed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClientHealthScore.tsx` |
 | status | valor `attempted` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/FollowUpInteligente.tsx` |
 | status | valor `abandoned` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/RelatoriosExecutivos.tsx` |
 | status | valor `violated` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/SLATrackingPage.tsx` |
@@ -480,7 +481,6 @@
 | rls | `app_config`: RLS ligado sem nenhuma política → só service_role acessa |  |
 | rls | `cadence_steps`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/hooks/cadences/useCadenceMutations.ts` |
 | rls | `client_portfolio`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/crm/useClientPortfolio.ts` |
-| rls | `comercial_alcada_desconto`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | rls | `status_transitions`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/pipeline/moverEmMassaComContingencia.ts` |
 | dinheiro | `slow_query_alerts.total_exec_ms` guarda dinheiro em `double precision not null` (ponto flutuante) — arredondamento imprevisível; padrão é numeric |  |
 | edge | edge function `dashboard-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |

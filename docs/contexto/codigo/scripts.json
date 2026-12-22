@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 88,
+ "total": 89,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -353,7 +353,7 @@
   {
    "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
    "descricao": "* Etapa 037 - guarda da rede de seguranca do schema (docs/qa/04-PLANO.md).",
-   "linhas": 172,
+   "linhas": 195,
    "env": [],
    "npm_scripts": [
     "schema:fresh"
@@ -374,6 +374,15 @@
    "workflows": [
     "types-sync.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/db/migration-ddl.mjs",
+   "descricao": "* Detecta se uma migration declara DDL — isto e, se ela muda a ESTRUTURA do",
+   "linhas": 97,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {

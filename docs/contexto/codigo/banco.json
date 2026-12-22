@@ -12861,13 +12861,13 @@
     "client_id->clients"
    ],
    "criada_em": "20260513175936_7ba0ca9a-0007-4c14-89c3-01228fd1e6c9.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "update_client_renewals_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "clients": {
    "colunas": {
@@ -16312,7 +16312,7 @@
     "product_id->products"
    ],
    "criada_em": "20260511191456_bc24abbd-21b4-41a9-8be9-59725c8bd8c1.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "pricing-intelligence"
    ],
@@ -17470,13 +17470,13 @@
     "client_id->clients"
    ],
    "criada_em": "20260513175936_7ba0ca9a-0007-4c14-89c3-01228fd1e6c9.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "update_cs_tickets_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "csat_ces_surveys": {
    "colunas": {
@@ -27972,7 +27972,7 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260511191111_91594c2a-9d38-44bd-b643-27866aa1433e.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "set_updated_at_lead_source_configs"
@@ -39262,7 +39262,7 @@
     "owner_salesperson_id->salespeople"
    ],
    "criada_em": "20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "customer-success-360",
     "renewal-automation"
@@ -47258,7 +47258,7 @@
     "account_id->accounts"
    ],
    "criada_em": "20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "customer-success-360",
     "customer-success-hub",
@@ -54518,6 +54518,11 @@
    "usada_em": 1
   },
   {
+   "nome": "cadencia_reagendar_tentativa",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "calculate_account_score",
    "definida": true,
    "usada_em": 1
@@ -54629,6 +54634,11 @@
   },
   {
    "nome": "comercial_alcada_definir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "comercial_alcada_encerrar",
    "definida": true,
    "usada_em": 1
   },
@@ -54978,11 +54988,6 @@
    "usada_em": 1
   },
   {
-   "nome": "generate_device_fingerprint",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
    "nome": "gerar_codigo_sms_mfa",
    "definida": true,
    "usada_em": 1
@@ -55216,11 +55221,6 @@
    "nome": "is_ip_whitelisted",
    "definida": true,
    "usada_em": 2
-  },
-  {
-   "nome": "is_known_device",
-   "definida": true,
-   "usada_em": 1
   },
   {
    "nome": "is_mfa_enabled",

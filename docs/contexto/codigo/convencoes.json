@@ -6,22 +6,22 @@
    "src/pages (181)"
   ],
   "componentes": [
-   "src/components (1231)",
+   "src/components (1233)",
    "src/pages (190)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (564)",
+   "src/hooks (566)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (95)",
+   "src/lib (96)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (579)",
+   "co-localizado (*.test) (589)",
    "tests/ (59)",
    "outro (24)"
   ],
@@ -33,7 +33,7 @@
    "scripts/ci (4)"
   ],
   "docs": [
-   "docs (52)",
+   "docs (53)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1430)"
+  ".tsx (1432)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(db): snapshot de policies acompanha o resgate de lead_source_configs e competitors_pricing (#1739)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1738)",
-   "feat(db): aplica as 11 migrations resgatadas das PRs travadas na fila do CI (#1736)",
-   "chore(types): sincroniza types.ts, schema.sql e rotas.json com o banco oficial (#1722)",
-   "ci: cancela runs redundantes de CodeQL e Dependabot auto-merge (#1595)"
+   "docs: registra o bloqueio real dos dependabots e do release-please (#1740)",
+   "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)",
+   "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)",
+   "feat(db): gate de DDL respeita migrations (resgate da #1616) (#1723)",
+   "feat(produto): integra o codigo dos resgates 1612 1626 1665 1675 1678 1679 1681 1682 (#1737)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

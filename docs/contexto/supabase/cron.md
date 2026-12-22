@@ -82,3 +82,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 306 | comissao_provisoria_vira_firme | `10 8 * * *` | sim | postgres | postgres | `SELECT private.fn_confirma_comissoes_maduras();` |
 | 309 | refresh-product-usage-summary-daily | `37 5 * * *` | sim | postgres | postgres | `SELECT public.refresh_product_usage_summary();` |
 | 310 | eventos-despachante-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('eventos-despachante');` |
+| 311 | run-integration-autotests-5min | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('run-integration-autotests');` |

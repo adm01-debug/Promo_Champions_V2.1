@@ -946,3 +946,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270248000000 | [religa_aviso_de_venda_fechada](migrations/20270248000000_religa_aviso_de_venda_fechada.sql) | 3 |
 | 20270249000000 | [cron_eventos_despachante](migrations/20270249000000_cron_eventos_despachante.sql) | 3 |
 | 20270250000000 | [registra_desfecho_da_venda](migrations/20270250000000_registra_desfecho_da_venda.sql) | 6 |
+| 20270260000000 | [cron_auto_teste_de_integracoes](migrations/20270260000000_cron_auto_teste_de_integracoes.sql) | 6 |

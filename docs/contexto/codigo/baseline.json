@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "79261f53c9cfbebe6e18c33a1965c26f331074e9",
+  "commit": "94a88a11991dbb501549a486db60fb789873bbd8",
   "branch": "main",
-  "data_commit": "2026-12-22T03:57:03-03:00",
+  "data_commit": "2026-12-22T05:27:05-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "94a88a1",
+    "data": "2026-12-22",
+    "assunto": "docs: registra o bloqueio real dos dependabots e do release-please (#1740)"
+   },
+   {
+    "sha": "97cd6fc",
+    "data": "2026-12-22",
+    "assunto": "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)"
+   },
+   {
+    "sha": "3d3e8a3",
+    "data": "2026-12-22",
+    "assunto": "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)"
+   },
+   {
+    "sha": "dc44bf2",
+    "data": "2026-12-22",
+    "assunto": "feat(db): gate de DDL respeita migrations (resgate da #1616) (#1723)"
+   },
+   {
+    "sha": "1b98d7c",
+    "data": "2026-12-22",
+    "assunto": "feat(produto): integra o codigo dos resgates 1612 1626 1665 1675 1678 1679 1681 1682 (#1737)"
+   },
    {
     "sha": "79261f5",
     "data": "2026-12-22",
@@ -106,34 +131,9 @@
     "sha": "72cb0cf",
     "data": "2026-12-21",
     "assunto": "fix: grava a entrada de webhook que o painel de saúde já lia (#1676)"
-   },
-   {
-    "sha": "15fd784",
-    "data": "2026-12-21",
-    "assunto": "feat(ui): detalhe de pedido mostra o cliente e o próximo marco de cada trilha (#1656)"
-   },
-   {
-    "sha": "35c9de7",
-    "data": "2026-12-21",
-    "assunto": "feat(crm): mostra na venda o histórico de WhatsApp já gravado (#1654)"
-   },
-   {
-    "sha": "d0aaffd",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): template de cadência avisa quando a variável não existe (#1649)"
-   },
-   {
-    "sha": "fded1a2",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): some o botão \"Filtros\" do BI quando não há filtro avançado para mostrar (#1646)"
-   },
-   {
-    "sha": "2e1f178",
-    "data": "2026-12-21",
-    "assunto": "fix(ui): CEP do simulador de frete passa a usar o validador BR já testado (#1642)"
    }
   ],
-  "arquivos_mudados_7d": 531,
+  "arquivos_mudados_7d": 559,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -148,12 +148,12 @@
     "mudancas": 115
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 85
+    "pasta": "src/components/analytics",
+    "mudancas": 87
    },
    {
-    "pasta": "src/components/analytics",
-    "mudancas": 84
+    "pasta": "src/components/conversational",
+    "mudancas": 85
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "pasta": "src/components/pipeline",
@@ -192,22 +192,18 @@
     "mudancas": 45
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 43
+    "pasta": "src/components/cadences",
+    "mudancas": 44
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "supabase/schema.sql",
+    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 40
    },
    {
-    "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 37
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 29
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 40
    },
    {
     "arquivo": "package.json",
@@ -216,6 +212,10 @@
    {
     "arquivo": "package-lock.json",
     "mudancas": 27
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 26
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -227,14 +227,18 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "scripts/check-migrations.mjs",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 7
    },
    {
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/integrations/supabase/contracts.test.ts",
     "mudancas": 6
    },
    {
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4883,
-  "arquivos_codigo": 3452,
-  "linhas_codigo": 563096,
+  "arquivos_total": 4901,
+  "arquivos_codigo": 3469,
+  "linhas_codigo": 565791,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
   "modulos": 205,
-  "componentes": 1430,
-  "hooks": 585,
-  "edge_functions": 188,
+  "componentes": 1432,
+  "hooks": 587,
+  "edge_functions": 189,
   "tabelas": 446,
   "migrations": 942,
   "cron_jobs": 73,
-  "testes": 711,
+  "testes": 721,
   "workflows": 34,
-  "scripts": 88,
-  "docs_md": 298
+  "scripts": 89,
+  "docs_md": 299
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -479,8 +479,8 @@
    "linhas": 93
   },
   "scripts/db": {
-   "arquivos": 3,
-   "linhas": 452
+   "arquivos": 5,
+   "linhas": 667
   },
   "scripts/db-audit": {
    "arquivos": 3,
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1565,
-   "linhas": 236096
+   "arquivos": 1570,
+   "linhas": 237187
   },
   "src/config": {
    "arquivos": 7,
@@ -663,20 +663,20 @@
    "linhas": 154
   },
   "src/contexts": {
-   "arquivos": 10,
-   "linhas": 966
+   "arquivos": 11,
+   "linhas": 1125
   },
   "src/hooks": {
-   "arquivos": 763,
-   "linhas": 91041
+   "arquivos": 767,
+   "linhas": 91588
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29039
+   "linhas": 29043
   },
   "src/lib": {
-   "arquivos": 166,
-   "linhas": 17849
+   "arquivos": 168,
+   "linhas": 17975
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -684,19 +684,19 @@
   },
   "src/pages": {
    "arquivos": 245,
-   "linhas": 57526
+   "linhas": 57651
   },
   "src/routes": {
    "arquivos": 5,
    "linhas": 2158
   },
   "src/services": {
-   "arquivos": 10,
-   "linhas": 1545
+   "arquivos": 11,
+   "linhas": 1671
   },
   "src/test": {
-   "arquivos": 27,
-   "linhas": 2416
+   "arquivos": 28,
+   "linhas": 2519
   },
   "src/types": {
    "arquivos": 4,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 451,
-   "linhas": 84497
+   "arquivos": 452,
+   "linhas": 84696
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -839,7 +839,7 @@
  ],
  "qualidade": {
   "any": 11,
-  "console_log": 216,
+  "console_log": 217,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
@@ -949,7 +949,6 @@
    "customer-success-hub",
    "get-client-ip",
    "lead-scoring",
-   "new-device-alert",
    "notify-critical-pattern",
    "process-scheduled-sends",
    "recompute-stage-baselines",

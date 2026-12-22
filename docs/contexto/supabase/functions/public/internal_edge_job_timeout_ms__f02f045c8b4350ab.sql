@@ -16,6 +16,7 @@ AS $function$
     WHEN 'sales-dispatch' THEN 60000
     WHEN 'winloss-webhook-drain' THEN 60000
     WHEN 'webhook-outbox-drain' THEN 60000
+    WHEN 'run-integration-autotests' THEN 60000
     ELSE 5000
   END;
 $function$

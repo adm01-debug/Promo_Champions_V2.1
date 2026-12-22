@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 09:23 UTC
+
+- **cron jobs** adicionado (1): `311:run-integration-autotests-5min`
+- **functions** alterado (6): `public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text)`, `public.comercial_alcada_encerrar(p_id uuid, p_vigencia_fim date, p_motivo text)`, `public.generate_device_fingerprint(p_user_agent text, p_ip_address text)`, `public.internal_edge_job_timeout_ms(p_function_name text)`, `public.is_known_device(p_user_id uuid, p_fingerprint text)`, `public.trigger_internal_edge_job(p_function_name text)`
+- **migrations** adicionado (1): `20270260000000_cron_auto_teste_de_integracoes`
+
 ## 2026-12-22 06:26 UTC
 
 - **colunas** adicionado (2): `public.cadence_tasks.tentativa`, `public.lead_source_configs.updated_at`

@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 117,
+ "total": 118,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 95,
+  "lib": 96,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 641,
+   "usado_por": 643,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -1568,14 +1568,15 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_modulos": [
     "components/clients",
     "components/customer-success",
     "components/deal-workspace",
     "components/reporting",
     "components/reports",
-    "components/winloss"
+    "components/winloss",
+    "hooks"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1624,7 +1625,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 202,
+   "usado_por": 203,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -2633,6 +2634,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/security/deviceFingerprint.ts",
+   "camada": "lib",
+   "exports": [
+    "coletarSinaisDoDispositivo",
+    "derivarImpressaoDigital"
+   ],
+   "export_default": null,
+   "linhas": 75,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "hooks/security",
+    "services"
+   ],
+   "coberto_por_testes": 3,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/security/ipGate.ts",
    "camada": "lib",
    "exports": [
@@ -3017,7 +3043,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 27,
+   "usado_por": 28,
    "usado_por_modulos": [
     "components/admin",
     "hooks",
@@ -3770,25 +3796,29 @@
    "arquivo": "src/services/knownDeviceService.ts",
    "camada": "services",
    "exports": [
+    "ResultadoRegistroDeAcesso",
     "knownDeviceService"
    ],
    "export_default": null,
-   "linhas": 27,
+   "linhas": 73,
    "tabelas": [
     "known_devices"
    ],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "registrar-dispositivo-login"
+   ],
    "env": [],
    "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "components/security"
+    "components/security",
+    "contexts"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
