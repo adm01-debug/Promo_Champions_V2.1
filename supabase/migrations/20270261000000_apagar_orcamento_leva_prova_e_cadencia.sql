@@ -103,3 +103,10 @@ ALTER TABLE public.cadence_ab_assignments
 ALTER TABLE public.cadence_ab_assignments
   ADD CONSTRAINT cadence_ab_assignments_prospect_cadence_id_fkey
   FOREIGN KEY (prospect_cadence_id) REFERENCES public.prospect_cadences(id) ON DELETE CASCADE;
+
+-- ============================================================================
+-- 3. Prova viva: a cadeia de CASCADE tem que existir em producao
+-- ============================================================================
+-- A suite supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql
+-- confere as tres FKs (ON DELETE CASCADE). Ela se declara `-- pre-migration:`
+-- e fica PULADA pelo runner ate esta migration ser aplicada.
