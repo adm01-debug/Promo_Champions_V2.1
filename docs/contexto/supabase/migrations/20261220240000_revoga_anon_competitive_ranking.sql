@@ -1,0 +1,16 @@
+-- competitive_ranking é view security_invoker sobre a materialized view
+-- mv_competitive_ranking. Matviews não suportam RLS no Postgres, então o
+-- security_invoker não filtra nada aqui — qualquer GRANT na view expõe o
+-- conteúdo integral da MV a quem foi concedido.
+--
+-- A view tinha GRANT (SELECT + CRUD) também para `anon`, sem nenhum
+-- consumidor público: os únicos usos (src/hooks/useCompetitiveRanking.ts,
+-- src/hooks/useEligibleBonuses.ts) ficam atrás de <ProtectedRoute> em
+-- /ranking e /arena. Resultado: qualquer requisição anônima ao PostgREST
+-- lia nome, cargo, total de vendas, negócios e leads de todos os
+-- vendedores. Diferente de race_leaderboard_view, que tem rota pública
+-- deliberada (/race-arena/spectator/:seasonId), esta não tem.
+--
+-- Revoga apenas de `anon`; mantém os grants de `authenticated`, que já
+-- vêm do hardening original (20260831130000).
+revoke all on public.competitive_ranking from anon

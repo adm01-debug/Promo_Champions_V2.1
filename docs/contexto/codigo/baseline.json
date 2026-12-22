@@ -1,0 +1,1032 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "8daab2d45290d477cb1794070b2dd710981e9f29",
+  "branch": "main",
+  "data_commit": "2026-12-22T20:47:03Z",
+  "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
+  "ultimos_commits": [
+   {
+    "sha": "8daab2d",
+    "data": "2026-12-22",
+    "assunto": "chore(deps-dev): bump the testing group with 2 updates (#1692)"
+   },
+   {
+    "sha": "ab11584",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)"
+   },
+   {
+    "sha": "8715deb",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): bump lucide-react from 1.89.0 to 1.92.0 (#1702)"
+   },
+   {
+    "sha": "6f87293",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): bump @xyflow/react from 13.0.3 to 13.1.0 (#1699)"
+   },
+   {
+    "sha": "16e926a",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): bump react-resizable-panels from 4.27.2 to 4.27.4 (#1700)"
+   },
+   {
+    "sha": "135d332",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): bump es-toolkit from 1.49.0 to 1.54.0 (#1744)"
+   },
+   {
+    "sha": "4b59909",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): bump @sentry/react from 11.24.0 to 11.27.0 (#1704)"
+   },
+   {
+    "sha": "62fcd16",
+    "data": "2026-12-22",
+    "assunto": "fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)"
+   },
+   {
+    "sha": "30d848e",
+    "data": "2026-12-22",
+    "assunto": "infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)"
+   },
+   {
+    "sha": "74e62ad",
+    "data": "2026-12-22",
+    "assunto": "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)"
+   },
+   {
+    "sha": "931b021",
+    "data": "2026-12-22",
+    "assunto": "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)"
+   },
+   {
+    "sha": "5af6e94",
+    "data": "2026-12-22",
+    "assunto": "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)"
+   },
+   {
+    "sha": "d15339e",
+    "data": "2026-12-22",
+    "assunto": "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)"
+   },
+   {
+    "sha": "61ebda2",
+    "data": "2026-12-22",
+    "assunto": "fix(db): exceção comercial passa a registrar quem decidiu (#1614)"
+   },
+   {
+    "sha": "1ee4aac",
+    "data": "2026-12-22",
+    "assunto": "fix: destrava o aviso de conta bloqueada na tela de login (#1592)"
+   },
+   {
+    "sha": "da1d2b0",
+    "data": "2026-12-22",
+    "assunto": "fix(db): reaplica a guarda de papel do import de feriado, que ficou só no repo (#1591)"
+   },
+   {
+    "sha": "f17b97e",
+    "data": "2026-12-22",
+    "assunto": "fix(db): botão PDF do Win/Loss passa a entregar PDF de verdade (#1619)"
+   },
+   {
+    "sha": "4d7fd19",
+    "data": "2026-12-22",
+    "assunto": "feat(ui): cadastro de pedido de compra, o escritor que faltava aos painéis de fornecedor (#1625)"
+   },
+   {
+    "sha": "7321c24",
+    "data": "2026-12-22",
+    "assunto": "feat(ia): o chat das funções passa da OpenRouter para o DeepSeek (#1712)"
+   },
+   {
+    "sha": "fb3b0dc",
+    "data": "2026-12-22",
+    "assunto": "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)"
+   },
+   {
+    "sha": "18de8e7",
+    "data": "2026-12-22",
+    "assunto": "feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)"
+   },
+   {
+    "sha": "94a88a1",
+    "data": "2026-12-22",
+    "assunto": "docs: registra o bloqueio real dos dependabots e do release-please (#1740)"
+   },
+   {
+    "sha": "97cd6fc",
+    "data": "2026-12-22",
+    "assunto": "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)"
+   },
+   {
+    "sha": "3d3e8a3",
+    "data": "2026-12-22",
+    "assunto": "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)"
+   },
+   {
+    "sha": "dc44bf2",
+    "data": "2026-12-22",
+    "assunto": "feat(db): gate de DDL respeita migrations (resgate da #1616) (#1723)"
+   }
+  ],
+  "arquivos_mudados_7d": 525,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 131
+   },
+   {
+    "pasta": "src/components/admin",
+    "mudancas": 123
+   },
+   {
+    "pasta": "src/components/race",
+    "mudancas": 115
+   },
+   {
+    "pasta": "src/components/analytics",
+    "mudancas": 87
+   },
+   {
+    "pasta": "src/components/conversational",
+    "mudancas": 85
+   },
+   {
+    "pasta": "src/components/win-loss",
+    "mudancas": 68
+   },
+   {
+    "pasta": "src/hooks/win-loss",
+    "mudancas": 68
+   },
+   {
+    "pasta": "src/components/competitive",
+    "mudancas": 67
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 64
+   },
+   {
+    "pasta": "src/hooks/race",
+    "mudancas": 58
+   },
+   {
+    "pasta": "src/hooks/sales",
+    "mudancas": 54
+   },
+   {
+    "pasta": "src/components/deal-intelligence",
+    "mudancas": 53
+   },
+   {
+    "pasta": "supabase/schema.sql",
+    "mudancas": 49
+   },
+   {
+    "pasta": "src/components/pipeline",
+    "mudancas": 47
+   },
+   {
+    "pasta": "src/components/cadences",
+    "mudancas": 46
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "supabase/schema.sql",
+    "mudancas": 49
+   },
+   {
+    "arquivo": "inventario/estado/rotas.json",
+    "mudancas": 43
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 33
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 32
+   },
+   {
+    "arquivo": "deno.lock",
+    "mudancas": 25
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 21
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 17
+   },
+   {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/routes/AppRoutes.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "scripts/check-migrations.mjs",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/integrations/supabase/contracts.test.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/GamifiedProfilePage.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/ImportExport.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/PoliticaFrete.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/RaceSpectator.tsx",
+    "mudancas": 5
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 255
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 32
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 13
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 4929,
+  "arquivos_codigo": 3483,
+  "linhas_codigo": 568430,
+  "rotas": 186,
+  "rotas_http_backend": 12,
+  "vistas_por_id": 0,
+  "itens_menu": 182,
+  "modulos": 206,
+  "componentes": 1433,
+  "hooks": 588,
+  "edge_functions": 190,
+  "tabelas": 446,
+  "migrations": 952,
+  "cron_jobs": 74,
+  "testes": 731,
+  "workflows": 35,
+  "scripts": 89,
+  "docs_md": 301
+ },
+ "por_pasta": {
+  "commitlint.config.js": {
+   "arquivos": 1,
+   "linhas": 30
+  },
+  "docs/graphify": {
+   "arquivos": 1,
+   "linhas": 83
+  },
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 91
+  },
+  "playwright.a11y.config.ts": {
+   "arquivos": 1,
+   "linhas": 32
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 99
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 6
+  },
+  "public/register-sw.js": {
+   "arquivos": 1,
+   "linhas": 22
+  },
+  "public/sw.js": {
+   "arquivos": 1,
+   "linhas": 58
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1458
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 1046
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 629
+  },
+  "scripts/bundle-edge-functions.ts": {
+   "arquivos": 1,
+   "linhas": 238
+  },
+  "scripts/check-a11y-ratchet.mjs": {
+   "arquivos": 1,
+   "linhas": 122
+  },
+  "scripts/check-bundle-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 112
+  },
+  "scripts/check-coverage-ladder.mjs": {
+   "arquivos": 1,
+   "linhas": 90
+  },
+  "scripts/check-coverage-ratchet.mjs": {
+   "arquivos": 1,
+   "linhas": 70
+  },
+  "scripts/check-data-layer.mjs": {
+   "arquivos": 1,
+   "linhas": 107
+  },
+  "scripts/check-deno-types.mjs": {
+   "arquivos": 1,
+   "linhas": 158
+  },
+  "scripts/check-domain-boundaries.mjs": {
+   "arquivos": 1,
+   "linhas": 164
+  },
+  "scripts/check-edge-public-surface.mjs": {
+   "arquivos": 1,
+   "linhas": 213
+  },
+  "scripts/check-edge-public-surface.test.mjs": {
+   "arquivos": 1,
+   "linhas": 95
+  },
+  "scripts/check-edge-surface.mjs": {
+   "arquivos": 1,
+   "linhas": 187
+  },
+  "scripts/check-edge-surface.test.mjs": {
+   "arquivos": 1,
+   "linhas": 94
+  },
+  "scripts/check-migrations.mjs": {
+   "arquivos": 1,
+   "linhas": 448
+  },
+  "scripts/check-migrations.test.mjs": {
+   "arquivos": 1,
+   "linhas": 206
+  },
+  "scripts/check-public-surface.mjs": {
+   "arquivos": 1,
+   "linhas": 249
+  },
+  "scripts/check-public-surface.test.mjs": {
+   "arquivos": 1,
+   "linhas": 159
+  },
+  "scripts/check-rls-policies-diff.mjs": {
+   "arquivos": 1,
+   "linhas": 210
+  },
+  "scripts/check-rls-policies-diff.test.mjs": {
+   "arquivos": 1,
+   "linhas": 86
+  },
+  "scripts/check-service-role-usage.mjs": {
+   "arquivos": 1,
+   "linhas": 138
+  },
+  "scripts/check-test-spec-patterns.ts": {
+   "arquivos": 1,
+   "linhas": 223
+  },
+  "scripts/check-typecheck-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 103
+  },
+  "scripts/ci": {
+   "arquivos": 14,
+   "linhas": 1688
+  },
+  "scripts/codemod-money.mjs": {
+   "arquivos": 1,
+   "linhas": 325
+  },
+  "scripts/codemod-typography.mjs": {
+   "arquivos": 1,
+   "linhas": 148
+  },
+  "scripts/codemod-typography.test.mjs": {
+   "arquivos": 1,
+   "linhas": 93
+  },
+  "scripts/db": {
+   "arquivos": 5,
+   "linhas": 667
+  },
+  "scripts/db-audit": {
+   "arquivos": 3,
+   "linhas": 813
+  },
+  "scripts/debt-report.mjs": {
+   "arquivos": 1,
+   "linhas": 251
+  },
+  "scripts/deno-test-suite.mjs": {
+   "arquivos": 1,
+   "linhas": 334
+  },
+  "scripts/deno-test-suite.test.mjs": {
+   "arquivos": 1,
+   "linhas": 165
+  },
+  "scripts/e2e-precheck.mjs": {
+   "arquivos": 1,
+   "linhas": 84
+  },
+  "scripts/flaky-report.mjs": {
+   "arquivos": 1,
+   "linhas": 151
+  },
+  "scripts/gen-api-catalog.mjs": {
+   "arquivos": 1,
+   "linhas": 324
+  },
+  "scripts/gen-data-dict.mjs": {
+   "arquivos": 1,
+   "linhas": 275
+  },
+  "scripts/generate-role-permissions-seed.d.mts": {
+   "arquivos": 1,
+   "linhas": 3
+  },
+  "scripts/generate-role-permissions-seed.mjs": {
+   "arquivos": 1,
+   "linhas": 85
+  },
+  "scripts/gerar-rls-matriz.mjs": {
+   "arquivos": 1,
+   "linhas": 199
+  },
+  "scripts/graphify": {
+   "arquivos": 15,
+   "linhas": 1813
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1145
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 501
+  },
+  "scripts/inventario": {
+   "arquivos": 4,
+   "linhas": 1094
+  },
+  "scripts/lib": {
+   "arquivos": 3,
+   "linhas": 306
+  },
+  "scripts/lint-input-validation.ts": {
+   "arquivos": 1,
+   "linhas": 133
+  },
+  "scripts/lint-request-id.ts": {
+   "arquivos": 1,
+   "linhas": 118
+  },
+  "scripts/load": {
+   "arquivos": 1,
+   "linhas": 81
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 2706
+  },
+  "scripts/pack-quote-to-sale-artifacts.ts": {
+   "arquivos": 1,
+   "linhas": 57
+  },
+  "scripts/prod-health-check.ts": {
+   "arquivos": 1,
+   "linhas": 35
+  },
+  "scripts/qa": {
+   "arquivos": 2,
+   "linhas": 546
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 3,
+   "linhas": 2553
+  },
+  "scripts/run-win-loss-analysis.ts": {
+   "arquivos": 1,
+   "linhas": 193
+  },
+  "scripts/security": {
+   "arquivos": 1,
+   "linhas": 171
+  },
+  "scripts/seed-august-sales.ts": {
+   "arquivos": 1,
+   "linhas": 149
+  },
+  "scripts/seed-deal-outcomes.ts": {
+   "arquivos": 1,
+   "linhas": 57
+  },
+  "scripts/seed-fake-data.ts": {
+   "arquivos": 1,
+   "linhas": 387
+  },
+  "scripts/seed-probe.ts": {
+   "arquivos": 1,
+   "linhas": 38
+  },
+  "scripts/seed-race-cars.ts": {
+   "arquivos": 1,
+   "linhas": 96
+  },
+  "scripts/seed-real-people.ts": {
+   "arquivos": 1,
+   "linhas": 107
+  },
+  "scripts/smoke-target-backend.ts": {
+   "arquivos": 1,
+   "linhas": 246
+  },
+  "scripts/smokeTargetHelpers.ts": {
+   "arquivos": 1,
+   "linhas": 82
+  },
+  "scripts/sql-coverage-matrix.mjs": {
+   "arquivos": 1,
+   "linhas": 122
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 2,
+   "linhas": 2762
+  },
+  "scripts/types-sync": {
+   "arquivos": 1,
+   "linhas": 84
+  },
+  "scripts/update-a11y-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 58
+  },
+  "scripts/update-coverage-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 100
+  },
+  "scripts/update-typecheck-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/verify-quote-to-sale-invariants.ts": {
+   "arquivos": 1,
+   "linhas": 163
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 173
+  },
+  "src/components": {
+   "arquivos": 1574,
+   "linhas": 238037
+  },
+  "src/config": {
+   "arquivos": 7,
+   "linhas": 285
+  },
+  "src/constants": {
+   "arquivos": 1,
+   "linhas": 154
+  },
+  "src/contexts": {
+   "arquivos": 11,
+   "linhas": 1125
+  },
+  "src/hooks": {
+   "arquivos": 771,
+   "linhas": 92434
+  },
+  "src/integrations": {
+   "arquivos": 5,
+   "linhas": 29061
+  },
+  "src/lib": {
+   "arquivos": 170,
+   "linhas": 18128
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 52
+  },
+  "src/pages": {
+   "arquivos": 245,
+   "linhas": 57654
+  },
+  "src/routes": {
+   "arquivos": 5,
+   "linhas": 2158
+  },
+  "src/services": {
+   "arquivos": 11,
+   "linhas": 1671
+  },
+  "src/test": {
+   "arquivos": 29,
+   "linhas": 2693
+  },
+  "src/types": {
+   "arquivos": 4,
+   "linhas": 404
+  },
+  "src/utils": {
+   "arquivos": 6,
+   "linhas": 891
+  },
+  "supabase/functions": {
+   "arquivos": 455,
+   "linhas": 85291
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 507
+  },
+  "tests/a11y": {
+   "arquivos": 2,
+   "linhas": 250
+  },
+  "tests/e2e": {
+   "arquivos": 54,
+   "linhas": 7776
+  },
+  "tests/migrations": {
+   "arquivos": 3,
+   "linhas": 701
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 327
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 83
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 28649
+  },
+  {
+   "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
+   "linhas": 2282
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2144
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1843
+  },
+  {
+   "arquivo": "src/components/race/track/TrackScenery.tsx",
+   "linhas": 1398
+  },
+  {
+   "arquivo": "src/routes/AppRoutes.tsx",
+   "linhas": 1308
+  },
+  {
+   "arquivo": "src/lib/winloss/atRiskFixtures.ts",
+   "linhas": 1215
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1145
+  },
+  {
+   "arquivo": "supabase/functions/run-retry-tests/retry_test.ts",
+   "linhas": 1054
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1046
+  },
+  {
+   "arquivo": "supabase/functions/sequence-runner/index.ts",
+   "linhas": 949
+  },
+  {
+   "arquivo": "src/components/race/RaceCar.tsx",
+   "linhas": 940
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 924
+  },
+  {
+   "arquivo": "src/pages/Orcamentos.tsx",
+   "linhas": 861
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 859
+  },
+  {
+   "arquivo": "src/pages/AccountBasedSelling.tsx",
+   "linhas": 857
+  },
+  {
+   "arquivo": "src/pages/AutomationBuilder.tsx",
+   "linhas": 851
+  },
+  {
+   "arquivo": "src/pages/Estoque.tsx",
+   "linhas": 847
+  },
+  {
+   "arquivo": "src/pages/admin/AdminComercial.tsx",
+   "linhas": 825
+  },
+  {
+   "arquivo": "supabase/functions/winloss-webhook-health-monitor/index.ts",
+   "linhas": 818
+  },
+  {
+   "arquivo": "src/components/dashboard/Speedometer.tsx",
+   "linhas": 805
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 792
+  },
+  {
+   "arquivo": "src/components/activities/ActivityLogForm.tsx",
+   "linhas": 787
+  },
+  {
+   "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
+   "linhas": 786
+  },
+  {
+   "arquivo": "src/components/win-loss/ScenarioForecastChart.tsx",
+   "linhas": 756
+  }
+ ],
+ "qualidade": {
+  "any": 11,
+  "console_log": 217,
+  "ts_ignore": 0,
+  "eslint_disable": 9,
+  "todos": 10,
+  "arquivos_acima_500_linhas": 93
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 188,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 222,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/check-data-layer.mjs",
+   "linha": 14,
+   "tipo": "TODO",
+   "texto": "no PR)."
+  },
+  {
+   "arquivo": "scripts/check-migrations.mjs",
+   "linha": 4,
+   "tipo": "TODO",
+   "texto": "PR (scan do diretório):"
+  },
+  {
+   "arquivo": "src/App.tsx",
+   "linha": 117,
+   "tipo": "TODO",
+   "texto": "componente motion respeitar o"
+  },
+  {
+   "arquivo": "src/hooks/useMFA.ts",
+   "linha": 53,
+   "tipo": "TODO",
+   "texto": "estado sensível — códigos de recuperação e"
+  },
+  {
+   "arquivo": "src/test/activities-bets-migration.test.ts",
+   "linha": 5,
+   "tipo": "TODO",
+   "texto": "INSERT em sales falhava (`record \"new\" has no field \"value\"`,"
+  },
+  {
+   "arquivo": "supabase/functions/helpdesk-sync/index.ts",
+   "linha": 203,
+   "tipo": "TODO",
+   "texto": "ticket para a primeira conta do"
+  },
+  {
+   "arquivo": "supabase/functions/process-cadence-tasks/agendamento.ts",
+   "linha": 4,
+   "tipo": "TODO",
+   "texto": "passo com `scheduled_at` NULL e só uma data"
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linha": 570,
+   "tipo": "TODO",
+   "texto": "\", \"http\", \"import\")) and \"://\" not in c:"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [
+   "/contas/:id"
+  ],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "Análises -> /dashboard/analises",
+   "Colete um power-up -> powerup",
+   "Competição -> /dashboard/competicao",
+   "Engajamento -> /dashboard/engajamento",
+   "Experimente os modos de visualização -> view-mode",
+   "Home -> /",
+   "Inteligência -> /dashboard/inteligencia",
+   "Menu -> #menu",
+   "Meu Dashboard -> /dashboard-custom",
+   "Neural Dashboard -> /sdr",
+   "Neural Dashboard -> /closer",
+   "Performance -> /dashboard/performance",
+   "Personalize seu carro -> car",
+   "Pular para a busca -> #search",
+   "Pular para a navegação -> #main-navigation",
+   "Pular para o conteúdo principal -> #main-content",
+   "Pular para o Dashboard -> #nav-item-dashboard",
+   "Pular para o Pipeline -> #nav-item-pipeline",
+   "Veja o leaderboard -> leaderboard",
+   "Vendas -> /vendas",
+   "Visão Geral -> /dashboard/visao-geral",
+   "Visite o Pit Stop -> pitstop"
+  ],
+  "edges_orfas": [
+   "activity-goal-alerts",
+   "admin-conversion-trail",
+   "ai-agent-orchestrator",
+   "ai-copilot",
+   "auto-reassign-inactive",
+   "challenge-expiration-alerts",
+   "check-lead-sla",
+   "check-quote-expiration",
+   "customer-success-360",
+   "customer-success-hub",
+   "get-client-ip",
+   "lead-scoring",
+   "notify-critical-pattern",
+   "process-scheduled-sends",
+   "recompute-stage-baselines",
+   "run-integration-autotests",
+   "run-retry-tests",
+   "sales-dispatch",
+   "semantic-coverage",
+   "semantic-index-entity",
+   "semantic-reindex-batch",
+   "sequence-record-reply",
+   "simulate-load",
+   "webvitals-regression-alert",
+   "winloss-webhook-timeline"
+  ],
+  "edges_chamadas_sem_pasta": [
+   "bitrix24-oauth",
+   "calendario-api",
+   "credito-solicitacao",
+   "receber-venda-aprovada",
+   "receive-os-sync"
+  ],
+  "tabelas_sem_rls": [
+   "ab_tests",
+   "experiment_variants",
+   "experiments",
+   "migration_log",
+   "security_events"
+  ],
+  "tabelas_usadas_sem_definicao": [
+   "table"
+  ],
+  "tabelas_com_drift_migration_vs_types": [],
+  "rpcs_sem_definicao": [
+   "bi_vendas_ganhas_por_cliente",
+   "bi_vendas_por_status"
+  ],
+  "componentes_orfaos": [],
+  "componentes_com_nome_duplicado": [
+   "ActivityHeatmap",
+   "BIProductCard",
+   "BuyingCommitteeCard",
+   "ChurnPrediction",
+   "ClientSelector",
+   "CommissionCalculator",
+   "CompactGamificationCard",
+   "EstadoConsulta",
+   "FeatureFlagsAdmin",
+   "PageHeaderSkeleton",
+   "PerformanceMonitor",
+   "PlaybookCard",
+   "RevenueForecast",
+   "SDRDashboard",
+   "SalesChart",
+   "Skeleton",
+   "SkeletonCard",
+   "StatCard",
+   "StreakMilestoneOverlay",
+   "TableSkeleton",
+   "TeamActivityFeed",
+   "WebhooksTab"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "DEV",
+   "MODE",
+   "VITE_APP_URL",
+   "VITE_CANONICAL_URL",
+   "VITE_HELLO_URL",
+   "VITE_SENTRY_DSN",
+   "VITE_SUPABASE_ANON_KEY",
+   "VITE_SUPABASE_TEST_MODE",
+   "VITE_ZAPP_URL"
+  ],
+  "ciclos_de_import": 2,
+  "possiveis_segredos_no_codigo": [
+   "scripts/ai-context/cenarios.mjs:102",
+   "scripts/ci/inventario-banco.unit.mjs:180"
+  ]
+ },
+ "erros_do_gerador": []
+}
