@@ -5023,6 +5023,7 @@
       ],
       "rpcs": [
         "arquivar_cadencia",
+        "cadencia_reagendar_tentativa",
         "devolver_cadencia_ao_uso",
         "duplicar_cadencia",
         "enroll_quote_in_cadence",

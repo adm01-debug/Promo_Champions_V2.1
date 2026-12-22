@@ -746,7 +746,8 @@ CREATE TABLE IF NOT EXISTS public.cadence_tasks (
     "priority" text default 'normal'::text,
     "task_type" text default 'manual'::text,
     "updated_at" timestamp with time zone default now() not null,
-    "scheduled_at" timestamp with time zone
+    "scheduled_at" timestamp with time zone,
+    "tentativa" integer default 1 not null
 );
 CREATE TABLE IF NOT EXISTS public.cadence_versions (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -13997,6 +13998,128 @@ BEGIN
          notes = trim(coalesce(notes, '') || ' Cadência encerrada: ' || coalesce(nullif(_motivo, ''), 'concluida') || '.')
    WHERE prospect_cadence_id = _prospect_cadence_id
      AND status IN ('pending', 'scheduled');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_prospect_cadence_id uuid;
+  v_cadence_step_id uuid;
+  v_tentativa integer;
+  v_priority text;
+  v_task_type text;
+  v_status_inscricao text;
+  v_regra public.cadence_outcome_rules%ROWTYPE;
+  v_max integer;
+  v_proxima integer;
+  v_quando timestamptz;
+  v_data date;
+  v_fallback text;
+BEGIN
+  SELECT ct.prospect_cadence_id, ct.cadence_step_id, ct.tentativa, ct.priority, ct.task_type
+    INTO v_prospect_cadence_id, v_cadence_step_id, v_tentativa, v_priority, v_task_type
+    FROM public.cadence_tasks ct
+   WHERE ct.id = p_task_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'cadencia_reagendar_tentativa: tarefa % não existe', p_task_id
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  IF auth.uid() IS NOT NULL
+     AND NOT public.is_admin_or_manager(auth.uid())
+     AND NOT EXISTS (
+       SELECT 1 FROM public.prospect_cadences pc
+        WHERE pc.id = v_prospect_cadence_id
+          AND pc.salesperson_id = public.get_current_salesperson_id()
+     ) THEN
+    RAISE EXCEPTION 'cadencia_reagendar_tentativa: sem permissão para esta inscrição'
+      USING ERRCODE = '42501';
+  END IF;
+
+  SELECT * INTO v_regra
+    FROM public.cadence_outcome_rules r
+   WHERE r.outcome = p_outcome
+   ORDER BY r.created_at
+   LIMIT 1;
+
+  IF NOT FOUND OR coalesce(v_regra.next_action, '') <> 'retry' THEN
+    RETURN jsonb_build_object('acao', 'nenhuma', 'motivo', 'desfecho sem regra de retentativa');
+  END IF;
+
+  SELECT pc.status INTO v_status_inscricao
+    FROM public.prospect_cadences pc
+   WHERE pc.id = v_prospect_cadence_id;
+
+  IF coalesce(v_status_inscricao, '') <> 'active' THEN
+    RETURN jsonb_build_object('acao', 'nenhuma', 'motivo', 'inscrição não está ativa');
+  END IF;
+
+  v_max := greatest(coalesce(v_regra.max_retries, 1), 1);
+  v_proxima := coalesce(v_tentativa, 1) + 1;
+
+  IF v_proxima <= v_max THEN
+    v_quando := now() + (greatest(coalesce(v_regra.retry_delay_hours, 0), 0) || ' hours')::interval;
+    v_data := (v_quando AT TIME ZONE coalesce(nullif(v_regra.timezone, ''), 'America/Sao_Paulo'))::date;
+
+    IF EXISTS (
+      SELECT 1 FROM public.cadence_tasks ct
+       WHERE ct.prospect_cadence_id = v_prospect_cadence_id
+         AND ct.cadence_step_id = v_cadence_step_id
+         AND ct.tentativa = v_proxima
+         AND ct.status = 'pending'
+    ) THEN
+      RETURN jsonb_build_object('acao', 'ja_reagendada', 'tentativa', v_proxima);
+    END IF;
+
+    INSERT INTO public.cadence_tasks (
+      prospect_cadence_id, cadence_step_id, scheduled_date, scheduled_at,
+      status, priority, task_type, tentativa
+    ) VALUES (
+      v_prospect_cadence_id, v_cadence_step_id, v_data, v_quando,
+      'pending', v_priority, coalesce(v_task_type, 'manual'), v_proxima
+    );
+
+    UPDATE public.prospect_cadences
+       SET next_action_date = least(coalesce(next_action_date, v_data), v_data),
+           updated_at = now()
+     WHERE id = v_prospect_cadence_id;
+
+    RETURN jsonb_build_object(
+      'acao', 'reagendada',
+      'tentativa', v_proxima,
+      'de', v_max,
+      'agendada_para', v_quando
+    );
+  END IF;
+
+  v_fallback := lower(coalesce(nullif(btrim(v_regra.fallback_action), ''), 'next_step'));
+
+  IF v_fallback = 'pause' THEN
+    UPDATE public.prospect_cadences
+       SET status = 'paused',
+           paused_at = now(),
+           paused_reason = 'Máximo de ' || v_max || ' tentativas para o desfecho "' || p_outcome || '"',
+           updated_at = now()
+     WHERE id = v_prospect_cadence_id
+       AND status = 'active';
+  ELSIF v_fallback = 'finish' THEN
+    PERFORM public.cadencia_parar_por_motivo(
+      v_prospect_cadence_id,
+      'Máximo de ' || v_max || ' tentativas para o desfecho "' || p_outcome || '"'
+    );
+  END IF;
+
+  RETURN jsonb_build_object(
+    'acao', 'limite_atingido',
+    'tentativas', v_max,
+    'fallback', v_fallback
+  );
 END;
 $function$;
 
@@ -32652,6 +32775,8 @@ GRANT EXECUTE ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id 
 GRANT EXECUTE ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.cadencias_ativas_para_gifts() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cadencias_ativas_para_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.calculate_account_score(p_account_id uuid) TO authenticated;
@@ -34306,6 +34431,7 @@ COMMENT ON COLUMN public.cadence_tasks.scheduled_at IS 'RB-043: instante do pass
 COMMENT ON COLUMN public.cadence_tasks.scheduled_date IS 'Data prevista para executar a tarefa.';
 COMMENT ON COLUMN public.cadence_tasks.status IS 'Estado da tarefa: pending, completed ou skipped.';
 COMMENT ON COLUMN public.cadence_tasks.task_type IS 'Tipo de tarefa conforme utilizado pela aplicação.';
+COMMENT ON COLUMN public.cadence_tasks.tentativa IS 'Número da tentativa deste passo: 1 é o toque original, 2+ são retentativas criadas por cadencia_reagendar_tentativa.';
 COMMENT ON COLUMN public.cadence_tasks.updated_at IS 'Data e hora da última atualização da tarefa.';
 COMMENT ON COLUMN public.cadences.allowed_weekdays IS 'Dias permitidos para envio: 1 = segunda ... 7 = domingo (ISO).';
 COMMENT ON COLUMN public.cadences.arquivada_em IS 'Quando a cadência foi arquivada. Cadência não é excluída: sai de uso e o histórico fica.';
@@ -37990,6 +38116,7 @@ COMMENT ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stag
 COMMENT ON FUNCTION public.bump_row_version() IS 'Incrementa a coluna version a cada UPDATE (optimistic locking).';
 COMMENT ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) IS 'Motivo para o motor não enviar o próximo toque de uma inscrição (status da cadência, ganhou, perdeu, descadastrou). NULL = pode enviar. A decisão de parar é do dono da cadência, campo a campo (stop_on_*).';
 COMMENT ON FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text) IS 'Encerra a inscrição com o motivo do desfecho (ganhou, perdeu, descadastrou, pediu_para_parar) e descarta os toques pendentes. Idempotente: só age em inscrição ativa.';
+COMMENT ON FUNCTION public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text) IS 'Executa a regra de desfecho next_action=retry: cria a próxima tarefa do mesmo passo em now() + retry_delay_hours enquanto a tentativa couber em max_retries e, ao estourar, aplica fallback_action (pause, finish ou next_step). Exige ser o vendedor da inscrição ou papel admin/gestor.';
 COMMENT ON FUNCTION public.calculate_deal_risk_score(p_sale_id uuid) IS 'Wrapper público de private.calculate_deal_risk_score: valida que o chamador é dono/closer da venda ou admin/manager e devolve {score, level, signals, positive_indicators, updated_at}.';
 COMMENT ON FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text) IS 'Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.';
 COMMENT ON FUNCTION public.capture_salesperson_telemetry() IS 'Captura a telemetria diária (ligações, e-mails, reuniões, WhatsApp das últimas 24h) por vendedor. Idempotente no dia.';
