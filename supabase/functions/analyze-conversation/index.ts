@@ -2,7 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from '../_shared/request-id.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS, AI_CHAT_MODEL } from "../_shared/ai-gateway.ts";
 
 interface Payload {
   sale_id?: string;
@@ -22,7 +22,7 @@ Deno.serve(withRequestId('analyze-conversation', async (req, _ctx) => {
     if (rl) return rl;
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -56,7 +56,7 @@ Deno.serve(withRequestId('analyze-conversation', async (req, _ctx) => {
     }
 
     const ai = await callAi({ functionName: 'analyze-conversation', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: "system",
@@ -121,7 +121,7 @@ ${body.transcript.slice(0, 14000)}`,
       buying_signals: Array.isArray(parsed.buying_signals) ? parsed.buying_signals : [],
       risk_signals: Array.isArray(parsed.risk_signals) ? parsed.risk_signals : [],
       decision_makers: Array.isArray(parsed.decision_makers) ? parsed.decision_makers : [],
-      ai_model: "google/gemini-2.5-flash",
+      ai_model: AI_CHAT_MODEL,
       analyzed_by: userData.user.id,
     };
 

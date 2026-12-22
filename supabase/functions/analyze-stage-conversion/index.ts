@@ -5,7 +5,7 @@ import { withRequestId } from '../_shared/request-id.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { toBusinessDate } from "../_shared/business-date.ts";
 
 const admin = createClient(
@@ -55,7 +55,7 @@ async function callAi(
   rate: number,
   lossReasons: { reason: string; count: number }[]
 ) {
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
   if (!apiKey) return null;
   const tools = [
     {
@@ -98,7 +98,7 @@ async function callAi(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'google/gemini-2.5-flash',
+          ...AI_CHAT_DEFAULTS,
           messages: [
             {
               role: 'system',

@@ -5,7 +5,7 @@ import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { motivoCanonico } from '../_shared/motivos-de-perda.ts';
 import {
   isLostSaleStatus,
@@ -28,7 +28,7 @@ interface SaleRow {
   closed_at: string | null;
 }
 
-const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
 
 async function classifyWithAI(
   notes: string,
@@ -51,7 +51,7 @@ async function classifyWithAI(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'google/gemini-2.5-flash',
+          ...AI_CHAT_DEFAULTS,
           messages: [
             {
               role: 'system',
@@ -214,7 +214,7 @@ Deno.serve(
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({
-                model: 'google/gemini-2.5-flash',
+                ...AI_CHAT_DEFAULTS,
                 messages: [
                   {
                     role: 'system',

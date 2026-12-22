@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { validateString, validateUUID, collectErrors, validationErrorResponse } from "../_shared/validation.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
-import { callAi } from "../_shared/ai-gateway.ts";
+import { callAi, AI_CHAT_DEFAULTS } from "../_shared/ai-gateway.ts";
 
 const MAX_TRANSCRIPT_LENGTH = 20_000;
 
@@ -34,7 +34,7 @@ Deno.serve(withRequestId('analyze-call', async (req, _ctx) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -68,7 +68,7 @@ Deno.serve(withRequestId('analyze-call', async (req, _ctx) => {
 
     // Análise via Lovable AI
     const aiRes = await callAi({ functionName: 'analyze-call', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: "system",
