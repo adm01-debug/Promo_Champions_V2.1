@@ -110,8 +110,18 @@ test.describe('UI alternativa: TOTAL_MISMATCH via ação do card', () => {
     // existe mais (o antigo era recusado pela guarda do banco).
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
+    // O botão "Confirmar" só nasce depois que a prova está anexada: o fluxo
+    // real é escolher o arquivo, informar o remetente e clicar "Anexar prova".
+    await dialog.getByLabel(/Arquivo \(\.eml, \.msg ou PDF do e-mail\)/i).setInputFiles({
+      name: 'aprovacao-cliente.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nE2E approval proof\n%%EOF\n'),
+    });
     await dialog.getByLabel(/E-mail de quem aprovou/i).fill('compras@cliente-corporativo.com.br');
-    await dialog.getByRole('button', { name: /Confirmar: este e-mail é a aprovação/i }).click();
+    await dialog.getByRole('button', { name: /^Anexar prova$/i }).click();
+    await dialog.getByRole('button', { name: /Confirmar: este e-mail é a aprovação/i }).click({
+      timeout: 20_000,
+    });
     await expect(dialog).toBeHidden({ timeout: 15_000 });
     // Aguarda a transição de status concluir (botão some do card).
     await expect(card.getByRole('button', { name: /Registrar aprovação/i })).toHaveCount(0, {

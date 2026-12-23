@@ -77,6 +77,10 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
      *  ja cria PED-* na aprovacao e a RPC reusa essa order. */
     targetStatus?: 'approved' | 'won';
   }): Promise<string> {
+    // A policy quote_approval_evidence_insert (RN-24) exige orçamento do próprio
+    // vendedor; sem created_by o UPDATE para aprovado morre em
+    // [APPROVAL_EVIDENCE_REQUIRED].
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
     const { data: quote, error } = await client
       .from('quotes')
       .insert({
