@@ -24,7 +24,7 @@ export interface Quote {
   status: string;
   external_reference: string | null;
   valid_until: string | null;
-  data_evento: string | null;
+  data_evento?: string | null;
   sent_at: string | null;
   approved_at: string | null;
   rejected_at: string | null;
