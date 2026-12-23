@@ -24,6 +24,7 @@ export interface Quote {
   status: string;
   external_reference: string | null;
   valid_until: string | null;
+  data_evento: string | null;
   sent_at: string | null;
   approved_at: string | null;
   rejected_at: string | null;
@@ -156,6 +157,7 @@ interface CreateQuoteInput {
   sale_id?: string;
   external_reference?: string;
   valid_until?: string;
+  data_evento?: string;
   notes?: string;
   created_by?: string;
   subtotal?: number;
