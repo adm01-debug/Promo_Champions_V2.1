@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d7c6c20776224af1873809119e207a75d704a918",
+  "commit": "425e9920e1d017bd8ba2534b22f70577b2bf910b",
   "branch": "main",
-  "data_commit": "2026-12-23T17:43:33-03:00",
+  "data_commit": "2026-12-23T18:56:36-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "425e992",
+    "data": "2026-12-23",
+    "assunto": "feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)"
+   },
    {
     "sha": "d7c6c20",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "30d848e",
     "data": "2026-12-22",
     "assunto": "infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)"
-   },
-   {
-    "sha": "74e62ad",
-    "data": "2026-12-22",
-    "assunto": "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)"
    }
   ],
-  "arquivos_mudados_7d": 567,
+  "arquivos_mudados_7d": 570,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "pasta": "src/components/pipeline",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -250,10 +250,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 6
    },
@@ -263,6 +259,10 @@
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 5
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4940,
+  "arquivos_total": 4943,
   "arquivos_codigo": 3485,
-  "linhas_codigo": 569386,
+  "linhas_codigo": 569665,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,13 +325,13 @@
   "componentes": 1433,
   "hooks": 588,
   "edge_functions": 190,
-  "tabelas": 446,
-  "migrations": 954,
+  "tabelas": 447,
+  "migrations": 955,
   "cron_jobs": 74,
-  "testes": 735,
+  "testes": 736,
   "workflows": 35,
   "scripts": 89,
-  "docs_md": 306
+  "docs_md": 307
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29061
+   "linhas": 29340
   },
   "src/lib": {
    "arquivos": 170,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28649
+   "linhas": 28928
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

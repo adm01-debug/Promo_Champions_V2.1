@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d7c6c20776224af1873809119e207a75d704a918",
+  "sha": "425e9920e1d017bd8ba2534b22f70577b2bf910b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 21:35 UTC",
-  "files_total": 4945,
-  "code_files": 4495,
-  "code_lines": 636808
+  "generated_at": "2026-12-23 22:02 UTC",
+  "files_total": 4948,
+  "code_files": 4497,
+  "code_lines": 637069
  },
  "version": "1.3.2",
- "facts_hash": "967f1c0d2c002fe2",
+ "facts_hash": "310725a550b6584f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1603,
-   ".sql": 1010,
+   ".sql": 1012,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -3218,6 +3218,13 @@
      {
       "name": "singu_empresa_id",
       "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "eh_teste",
+      "type": "boolean default false not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -8801,6 +8808,20 @@
      {
       "name": "singu_contato_id",
       "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "data_evento",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "eh_teste",
+      "type": "boolean default false not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -26192,6 +26213,20 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "data_evento",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "eh_teste",
+      "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -36331,6 +36366,65 @@
     "constraints": [],
     "src": "supabase/schema.sql",
     "comment": "",
+    "origin": "migration"
+   },
+   "indicadores_360_chaves": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "nome",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "empresa_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "chave_hash",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "ativo",
+      "type": "boolean default true not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "expira_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "criado_em",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint indicadores_360_chaves_chave_hash_key UNIQUE (chave_hash)"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "Chaves de leitura da porta indicadores-360 (Q70). Uma por consumidor; guarda so o hash sha256.",
     "origin": "migration"
    },
    "ids": {
@@ -49747,6 +49841,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_orders_herda_marca_de_teste",
+    "when": "BEFORE INSERT OR UPDATE OF CLIENT_ID",
+    "table": "orders",
+    "function": "tg_orders_herda_marca_de_teste",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_outbound_messages_updated_at",
     "when": "BEFORE UPDATE",
     "table": "outbound_messages",
@@ -49873,6 +49976,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_quotes_herda_marca_de_teste",
+    "when": "BEFORE INSERT OR UPDATE OF CLIENT_ID",
+    "table": "quotes",
+    "function": "tg_quotes_herda_marca_de_teste",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_quotes_inbound_ordering_guard",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "quotes_inbound",
@@ -49886,6 +49998,15 @@
     "when": "BEFORE UPDATE",
     "table": "quotes_inbound",
     "function": "set_quotes_inbound_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_quotes_propaga_data_evento",
+    "when": "AFTER UPDATE OF DATA_EVENTO",
+    "table": "quotes",
+    "function": "tg_quotes_propaga_data_evento",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -59467,6 +59588,29 @@
      "v_empresa"
     ]
    },
+   "indicadores_360_champions": {
+    "args": "p_chave text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico numeric; v_rec record; BEGIN SELECT c.nome, c.empresa_id INTO v_nome, v_empresa FROM public.indicadores_360_chaves c WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex') AND c.ativo AND …",
+    "raises": [
+     "chave invalida para indicadores-360"
+    ],
+    "tables": [
+     "commissions",
+     "indicadores_360_chaves",
+     "quotes",
+     "sales_goals",
+     "v_meta",
+     "v_n_pedidos",
+     "v_nome",
+     "v_ticket_tipico",
+     "vw_pedidos_reais"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -59512,6 +59656,77 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
+    ]
+   },
+   "fn_marcar_dados_de_teste_existentes": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.clients SET eh_teste = true WHERE eh_teste = false AND (email ILIKE '%@empresademo%' OR email ILIKE '%@test.com' OR email ILIKE '%@probe.test'); UPDATE public.orders o SET eh_teste = true WHERE o.eh_teste = false AND ( EXISTS (SELECT 1 FROM public.clients c WHERE c.id = o.client_id AND c.eh_teste) OR o.metadata->>'client_email' ILIKE '%empresademo%' OR o.metadata->>'client_email' ILIKE '%@test.com' OR o.metadata->>'client_email' ILIKE '%@probe.test' OR o.order_number ILIKE 'TESTE-%' ); UPDATE public.quotes q SET eh_teste = true WHERE q.eh_teste = false AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste); END;",
+    "raises": [],
+    "tables": [
+     "clients",
+     "orders",
+     "quotes"
+    ]
+   },
+   "tg_orders_copia_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN SELECT q.data_evento INTO NEW.data_evento FROM public.quotes q WHERE q.id = NEW.quote_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "quotes"
+    ]
+   },
+   "tg_orders_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
+   "tg_quotes_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
+   "tg_quotes_propaga_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS DISTINCT FROM OLD.data_evento AND NEW.data_evento IS NOT NULL THEN UPDATE public.orders o SET data_evento = NEW.data_evento WHERE o.quote_id = NEW.id AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "orders"
     ]
    },
    "como": {
@@ -70821,6 +71036,22 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "idx_orders_data_evento",
+    "table": "orders",
+    "columns": "data_evento",
+    "unique": false,
+    "where": "WHERE (data_evento IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_orders_eh_teste",
+    "table": "orders",
+    "columns": "eh_teste",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "idx_orders_salesperson_id",
     "table": "orders",
     "columns": "salesperson_id",
@@ -71634,6 +71865,14 @@
     "columns": "deleted_at",
     "unique": false,
     "where": "WHERE (deleted_at IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_quotes_eh_teste",
+    "table": "quotes",
+    "columns": "eh_teste",
+    "unique": false,
+    "where": "",
     "src": "supabase/schema.sql"
    },
    {
@@ -75157,6 +75396,10 @@
    "evento_fila_saude": {
     "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE (f.motivo = 'sem_destino'::text)) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60.0), 2), (0)::numeric) AS idade_mi …",
     "src": "supabase/schema.sql"
+   },
+   "vw_pedidos_reais": {
+    "body": "SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, prioridade_producao, prazo_avaliacao_id, singu_empresa_id, singu_contato_id, data_evento, eh_teste FROM orders o WHERE (eh_teste = false)",
+    "src": "supabase/schema.sql"
    }
   },
   "sources": [
@@ -76114,6 +76357,7 @@
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
    "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
+   "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -76148,6 +76392,7 @@
    "supabase/tests/origem_de_embed_permitida_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
+   "supabase/tests/porta_indicadores_360_assertions.sql",
    "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
    "supabase/tests/quorum_aprovacao_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
@@ -76606,6 +76851,7 @@
    "outbox_entregas": "enabled",
    "evento_inbox": "enabled",
    "evento_publicacao_falha": "enabled",
+   "indicadores_360_chaves": "enabled",
    "ab_tests": "enabled",
    "experiment_variants": "enabled",
    "experiments": "enabled",
@@ -88887,6 +89133,30 @@
     "src": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_chaves",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -92138,6 +92408,14 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "inbound_reply_events",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "indicadores_360_chaves",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -95866,6 +96144,22 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "victory_feed",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, maintain",
+    "object": "vw_pedidos_reais",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "vw_pedidos_reais",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -100065,6 +100359,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "fn_marcar_dados_de_teste_existentes",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_marcar_dados_de_teste_existentes",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "fn_normalize_quotes_inbound",
     "objkind": "function",
     "roles": "service_role",
@@ -101234,6 +101544,30 @@
     "kind": "grant",
     "privs": "execute",
     "object": "incrementar_versao_cadencia_por_passo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -102937,7 +103271,39 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "tg_orders_copia_data_evento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_orders_copia_data_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "tg_orders_copia_vinculo_singu",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_orders_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_orders_herda_marca_de_teste",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -102986,6 +103352,38 @@
     "kind": "grant",
     "privs": "execute",
     "object": "tg_quotes_guard_client_approval",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_propaga_data_evento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_propaga_data_evento",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -103945,6 +104343,14 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "fn_marcar_dados_de_teste_existentes",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "is_country_blocked",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -103986,6 +104392,38 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "normalize_bulk_failure_reason",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_orders_copia_data_evento",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_orders_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_quotes_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_quotes_propaga_data_evento",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -104984,6 +105422,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "indicadores_360_champions",
+    "msg": "chave invalida para indicadores-360",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "initialize_totp",
     "msg": "Not authenticated",
     "src": "supabase/schema.sql"
@@ -105783,6 +106226,7 @@
    "column:cadence_steps.arquivado_em": "Quando o passo saiu de uso. NULL = passo vigente. Preenchido só por public.arquivar_passo_cadencia: o DELETE está revogado desde 20261230120400.",
    "column:cadence_steps.arquivado_por": "auth.uid() de quem arquivou o passo.",
    "column:cadence_steps.arquivado_motivo": "Motivo opcional informado no arquivamento do passo.",
+   "table:indicadores_360_chaves": "Chaves de leitura da porta indicadores-360 (Q70). Uma por consumidor; guarda so o hash sha256.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -106972,6 +107416,7 @@
    "column:clients.activated_at": "Data e hora da ativação do cliente.",
    "column:clients.company": "Empresa associada ao cliente, quando informada.",
    "column:clients.created_at": "Data e hora de criação do cadastro do cliente.",
+   "column:clients.eh_teste": "Cliente de teste/demonstracao (massa de dados, sondas de integracao).",
    "column:clients.email": "Endereço de e-mail do cliente, quando informado.",
    "column:clients.email_verified": "Indica se o endereço de e-mail foi verificado.",
    "column:clients.id": "Identificador único do cliente.",
@@ -108308,6 +108753,8 @@
    "column:orders.cancellation_reason": "Coluna cancellation_reason da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.",
    "column:orders.client_id": "Coluna client_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.clients(id).",
    "column:orders.created_at": "Coluna created_at da tabela public.orders. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
+   "column:orders.data_evento": "Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.",
+   "column:orders.eh_teste": "Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.",
    "column:orders.id": "Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
    "column:orders.metadata": "Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: '{}'::jsonb.",
    "column:orders.notes": "Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.",
@@ -108780,12 +109227,14 @@
    "column:quotes.created_at": "Data e hora de criação do orçamento.",
    "column:quotes.created_by": "Vendedor que criou o orçamento, quando informado.",
    "column:quotes.currency": "Código da moeda do orçamento; o padrão informado no projeto é BRL.",
+   "column:quotes.data_evento": "Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo.",
    "column:quotes.delete_reason": "Motivo informado para marcar o orçamento como excluído.",
    "column:quotes.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:quotes.deleted_by": "Coluna deleted_by da tabela public.quotes. Tipo PostgreSQL: uuid. Aceita NULL.",
    "column:quotes.description": "Descrição do orçamento.",
    "column:quotes.discount_amount": "Valor monetário do desconto, em BRL.",
    "column:quotes.discount_percent": "Percentual de desconto informado no orçamento; a escala não é fixada por constraint.",
+   "column:quotes.eh_teste": "Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio.",
    "column:quotes.exchange_rate": "Taxa de câmbio associada ao orçamento, conforme definida pela integração ou aplicação.",
    "column:quotes.external_quote_id": "Identificador do orçamento no sistema externo, quando disponível.",
    "column:quotes.external_reference": "Referência do orçamento em sistema externo, quando disponível.",
@@ -128796,8 +129245,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 954,
-   "lines": 89577,
+   "files": 955,
+   "lines": 89783,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -128897,8 +129346,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 50,
-   "lines": 5993,
+   "files": 51,
+   "lines": 6048,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -128937,6 +129386,7 @@
     "supabase/tests/origem_de_embed_permitida_assertions.sql",
     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
+    "supabase/tests/porta_indicadores_360_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
     "supabase/tests/quorum_aprovacao_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
@@ -139914,6 +140364,7 @@
    "evento_publicacao_falha",
    "follow_up_notifications",
    "ids",
+   "indicadores_360_chaves",
    "integration_logs",
    "lead_score_trends",
    "maintenance_log",
@@ -153052,6 +153503,11 @@
    },
    {
     "table": "clients",
+    "column": "eh_teste",
+    "rule": "default false"
+   },
+   {
+    "table": "clients",
     "column": "(tabela)",
     "rule": "constraint clients_deleted_by_fkey FOREIGN KEY (deleted_by) REFERENCES auth.users(id)"
    },
@@ -156204,6 +156660,11 @@
     "table": "quotes",
     "column": "cadencia_id",
     "rule": "FK → cadences.id ON DELETE SET NULL"
+   },
+   {
+    "table": "quotes",
+    "column": "eh_teste",
+    "rule": "default false"
    },
    {
     "table": "quotes",
@@ -167147,6 +167608,11 @@
    },
    {
     "table": "orders",
+    "column": "eh_teste",
+    "rule": "default false"
+   },
+   {
+    "table": "orders",
     "column": "(tabela)",
     "rule": "constraint orders_credit_status_check CHECK ((credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text])))"
    },
@@ -173019,6 +173485,36 @@
     "table": "evento_publicacao_falha",
     "column": "criado_em",
     "rule": "default now()"
+   },
+   {
+    "table": "indicadores_360_chaves",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "indicadores_360_chaves",
+    "column": "nome",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "indicadores_360_chaves",
+    "column": "chave_hash",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "indicadores_360_chaves",
+    "column": "ativo",
+    "rule": "default true"
+   },
+   {
+    "table": "indicadores_360_chaves",
+    "column": "criado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "indicadores_360_chaves",
+    "column": "(tabela)",
+    "rule": "constraint indicadores_360_chaves_chave_hash_key UNIQUE (chave_hash)"
    },
    {
     "table": "ids",
@@ -228820,6 +229316,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_orders_herda_marca_de_teste",
+    "when": "BEFORE INSERT OR UPDATE OF CLIENT_ID",
+    "table": "orders",
+    "function": "tg_orders_herda_marca_de_teste",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_outbound_messages_updated_at",
     "when": "BEFORE UPDATE",
     "table": "outbound_messages",
@@ -228946,6 +229451,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_quotes_herda_marca_de_teste",
+    "when": "BEFORE INSERT OR UPDATE OF CLIENT_ID",
+    "table": "quotes",
+    "function": "tg_quotes_herda_marca_de_teste",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_quotes_inbound_ordering_guard",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "quotes_inbound",
@@ -228959,6 +229473,15 @@
     "when": "BEFORE UPDATE",
     "table": "quotes_inbound",
     "function": "set_quotes_inbound_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "trg_quotes_propaga_data_evento",
+    "when": "AFTER UPDATE OF DATA_EVENTO",
+    "table": "quotes",
+    "function": "tg_quotes_propaga_data_evento",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -238540,6 +239063,29 @@
      "v_empresa"
     ]
    },
+   "indicadores_360_champions": {
+    "args": "p_chave text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico numeric; v_rec record; BEGIN SELECT c.nome, c.empresa_id INTO v_nome, v_empresa FROM public.indicadores_360_chaves c WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex') AND c.ativo AND …",
+    "raises": [
+     "chave invalida para indicadores-360"
+    ],
+    "tables": [
+     "commissions",
+     "indicadores_360_chaves",
+     "quotes",
+     "sales_goals",
+     "v_meta",
+     "v_n_pedidos",
+     "v_nome",
+     "v_ticket_tipico",
+     "vw_pedidos_reais"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -238585,6 +239131,77 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
+    ]
+   },
+   "fn_marcar_dados_de_teste_existentes": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.clients SET eh_teste = true WHERE eh_teste = false AND (email ILIKE '%@empresademo%' OR email ILIKE '%@test.com' OR email ILIKE '%@probe.test'); UPDATE public.orders o SET eh_teste = true WHERE o.eh_teste = false AND ( EXISTS (SELECT 1 FROM public.clients c WHERE c.id = o.client_id AND c.eh_teste) OR o.metadata->>'client_email' ILIKE '%empresademo%' OR o.metadata->>'client_email' ILIKE '%@test.com' OR o.metadata->>'client_email' ILIKE '%@probe.test' OR o.order_number ILIKE 'TESTE-%' ); UPDATE public.quotes q SET eh_teste = true WHERE q.eh_teste = false AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste); END;",
+    "raises": [],
+    "tables": [
+     "clients",
+     "orders",
+     "quotes"
+    ]
+   },
+   "tg_orders_copia_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN SELECT q.data_evento INTO NEW.data_evento FROM public.quotes q WHERE q.id = NEW.quote_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "quotes"
+    ]
+   },
+   "tg_orders_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
+   "tg_quotes_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
+   "tg_quotes_propaga_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS DISTINCT FROM OLD.data_evento AND NEW.data_evento IS NOT NULL THEN UPDATE public.orders o SET data_evento = NEW.data_evento WHERE o.quote_id = NEW.id AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "orders"
     ]
    },
    "como": {
@@ -239781,6 +240398,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "indicadores_360_champions",
+    "msg": "chave invalida para indicadores-360",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "initialize_totp",
     "msg": "Not authenticated",
     "src": "supabase/schema.sql"
@@ -240570,6 +241192,10 @@
    },
    "evento_fila_saude": {
     "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE (f.motivo = 'sem_destino'::text)) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60.0), 2), (0)::numeric) AS idade_mi …",
+    "src": "supabase/schema.sql"
+   },
+   "vw_pedidos_reais": {
+    "body": "SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, prioridade_producao, prazo_avaliacao_id, singu_empresa_id, singu_contato_id, data_evento, eh_teste FROM orders o WHERE (eh_teste = false)",
     "src": "supabase/schema.sql"
    }
   },
@@ -249261,6 +249887,13 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "indicadores_360_chaves": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "integration_autotest_jobs": {
     "rls": "enabled",
     "SELECT": [
@@ -253295,6 +253928,7 @@
    "fn_icp_sync_client",
    "fn_itens_do_orcamento_para_item",
    "fn_list_cron_jobs",
+   "fn_marcar_dados_de_teste_existentes",
    "fn_notifica_admins",
    "fn_provisiona_comissao_do_pedido",
    "fn_purge_rollback_snapshots",
@@ -253366,6 +254000,7 @@
    "increment_sales_streak",
    "increment_v4_callback_metric",
    "incrementar_versao_cadencia_por_passo",
+   "indicadores_360_champions",
    "initialize_totp",
    "is_admin_or_manager",
    "is_authenticated",
@@ -253482,11 +254117,15 @@
    "tg_order_items_personalizacao_gifts",
    "tg_order_items_sku_gifts",
    "tg_order_marca_primeira_venda",
+   "tg_orders_copia_data_evento",
    "tg_orders_copia_vinculo_singu",
+   "tg_orders_herda_marca_de_teste",
    "tg_provisao_comissao_na_formalizacao",
    "tg_publica_pedido_formalizado",
    "tg_publica_status_do_pedido",
    "tg_quote_items_sku_gifts",
+   "tg_quotes_herda_marca_de_teste",
+   "tg_quotes_propaga_data_evento",
    "tg_sales_outbox_from_order",
    "tg_supply_enqueue_from_order_item",
    "tg_supply_outbox_personalizacao",
@@ -265926,6 +266565,30 @@
     "src": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_chaves",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -269177,6 +269840,14 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "inbound_reply_events",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "indicadores_360_chaves",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -272905,6 +273576,22 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "victory_feed",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, maintain",
+    "object": "vw_pedidos_reais",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "vw_pedidos_reais",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -277104,6 +277791,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "fn_marcar_dados_de_teste_existentes",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_marcar_dados_de_teste_existentes",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "fn_normalize_quotes_inbound",
     "objkind": "function",
     "roles": "service_role",
@@ -278273,6 +278976,30 @@
     "kind": "grant",
     "privs": "execute",
     "object": "incrementar_versao_cadencia_por_passo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -279976,7 +280703,39 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "tg_orders_copia_data_evento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_orders_copia_data_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "tg_orders_copia_vinculo_singu",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_orders_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_orders_herda_marca_de_teste",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -280025,6 +280784,38 @@
     "kind": "grant",
     "privs": "execute",
     "object": "tg_quotes_guard_client_approval",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_propaga_data_evento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "tg_quotes_propaga_data_evento",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -280984,6 +281775,14 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "fn_marcar_dados_de_teste_existentes",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "is_country_blocked",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -281025,6 +281824,38 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "normalize_bulk_failure_reason",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_orders_copia_data_evento",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_orders_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_quotes_herda_marca_de_teste",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tg_quotes_propaga_data_evento",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -281473,6 +282304,10 @@
    ],
    [
     "evento_destinos",
+    "ativo"
+   ],
+   [
+    "indicadores_360_chaves",
     "ativo"
    ]
   ],
@@ -282846,6 +283681,9 @@
    "outbox_entregas": [],
    "evento_inbox": [],
    "evento_publicacao_falha": [
+    "criado_em"
+   ],
+   "indicadores_360_chaves": [
     "criado_em"
    ],
    "ids": [],
@@ -284879,7 +285717,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "21/442 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "21/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -376636,6 +377474,10 @@
    "path": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
    "lines": 73
   },
+  "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql": {
+   "path": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
+   "lines": 206
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -376818,6 +377660,11 @@
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql": {
    "path": "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "lines": 117,
+   "is_test": true
+  },
+  "supabase/tests/porta_indicadores_360_assertions.sql": {
+   "path": "supabase/tests/porta_indicadores_360_assertions.sql",
+   "lines": 55,
    "is_test": true
   },
   "supabase/tests/premio_rank_top_mesma_regra_assertions.sql": {
@@ -379179,10 +380026,24 @@
   }
  },
  "git": {
-  "sha": "d7c6c20776224af1873809119e207a75d704a918",
+  "sha": "425e9920e1d017bd8ba2534b22f70577b2bf910b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "425e992",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)",
+    "files": [
+     "docs/contratos/indicadores-360-champions.md",
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
+     "supabase/schema.sql",
+     "supabase/tests/porta_indicadores_360_assertions.sql"
+    ]
+   },
    {
     "sha": "d7c6c20",
     "date": "2026-12-23",
@@ -379558,16 +380419,6 @@
      "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "1ee4aac",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix: destrava o aviso de conta bloqueada na tela de login (#1592)",
-    "files": [
-     "supabase/migrations/20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -379589,6 +380440,10 @@
    ],
    [
     "src/integrations/supabase/types.ts",
+    4
+   ],
+   [
+    "scripts/db-audit/legacy-ledger-versions.txt",
     3
    ],
    [
@@ -379612,12 +380467,20 @@
     2
    ],
    [
-    "scripts/db-audit/legacy-ledger-versions.txt",
+    "inventario/estado/rotas.json",
     2
    ],
    [
-    "inventario/estado/rotas.json",
-    2
+    "docs/contratos/indicadores-360-champions.md",
+    1
+   ],
+   [
+    "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
+    1
+   ],
+   [
+    "supabase/tests/porta_indicadores_360_assertions.sql",
+    1
    ],
    [
     "scripts/db/check-schema-sql-fresh.mjs",
@@ -379637,18 +380500,6 @@
    ],
    [
     "src/components/analytics/ObjectionsLibrary.tsx",
-    1
-   ],
-   [
-    "src/components/assistant/DealContextSelector.tsx",
-    1
-   ],
-   [
-    "src/components/bi/BIProductCard.tsx",
-    1
-   ],
-   [
-    "src/components/competitive/EnhancedTVMode.tsx",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d7c6c20776` · branch `main` · 2026-12-23 21:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `425e9920e1` · branch `main` · 2026-12-23 22:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `total_xp` | default 0 |
 | `salesperson_xp` | `current_level` | default 1 |
 | `salesperson_xp` | `xp_to_next_level` | default 100 |
-| … +4017 linhas — lista completa em `context.json` | | |
+| … +4026 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -817,6 +817,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
 | trg_order_items_sku_gifts | BEFORE INSERT | `order_items` | `tg_order_items_sku_gifts` |  |
 | trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
+| trg_orders_herda_marca_de_teste | BEFORE INSERT OR UPDATE OF CLIENT_ID | `orders` | `tg_orders_herda_marca_de_teste` |  |
 | trg_outbound_messages_updated_at | BEFORE UPDATE | `outbound_messages` | `update_updated_at_column` |  |
 | trg_pa_nudges_protect | BEFORE UPDATE | `personal_assistant_nudges` | `protect_pa_nudge_content` |  |
 | trg_pa_nudges_updated_at | BEFORE UPDATE | `personal_assistant_nudges` | `update_updated_at_column` |  |
@@ -831,8 +832,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
 | trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
 | trg_quotes_guard_client_approval | BEFORE INSERT OR UPDATE OF STATUS | `quotes` | `tg_quotes_guard_client_approval` |  |
+| trg_quotes_herda_marca_de_teste | BEFORE INSERT OR UPDATE OF CLIENT_ID | `quotes` | `tg_quotes_herda_marca_de_teste` |  |
 | trg_quotes_inbound_ordering_guard | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_quotes_inbound_ordering_guard` |  |
 | trg_quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_quotes_inbound_updated_at` |  |
+| trg_quotes_propaga_data_evento | AFTER UPDATE OF DATA_EVENTO | `quotes` | `tg_quotes_propaga_data_evento` |  |
 | trg_race_cars_guard_counters | BEFORE INSERT OR UPDATE | `race_cars` | `race_cars_guard_counters` |  |
 | trg_race_cars_updated | BEFORE UPDATE | `race_cars` | `update_updated_at_column` |  |
 | trg_race_seasons_updated | BEFORE UPDATE | `race_seasons` | `update_updated_at_column` |  |
@@ -920,10 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
 | update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
 | update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
-| update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
-| update_mfa_settings_updated_at | BEFORE UPDATE | `user_mfa_settings` | `update_updated_at_column` |  |
-| update_mql_qualifications_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
-| … +42 linhas — lista completa em `context.json` | | | | |
+| … +45 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1124,6 +1124,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `increment_goal_progress` | Invalid increment (must be 1-100) | `supabase/schema.sql` |
 | `increment_sales_streak` | Not authorized | `supabase/schema.sql` |
 | `increment_v4_callback_metric` | invalid metric column: % | `supabase/schema.sql` |
+| `indicadores_360_champions` | chave invalida para indicadores-360 | `supabase/schema.sql` |
 | `initialize_totp` | Not authenticated | `supabase/schema.sql` |
 | `initialize_totp` | Usuário já usa o MFA nativo; configure o autenticador pelo MFA nativo. | `supabase/schema.sql` |
 | `log_security_event` | not_authenticated | `supabase/schema.sql` |
@@ -1228,8 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `update_call_recording_summary` | Recording not found | `supabase/schema.sql` |
 | `update_call_recording_summary` | Not authorized | `supabase/schema.sql` |
 | `update_call_recording_summary` | Invalid sentiment value | `supabase/schema.sql` |
-| `update_call_recording_transcript` | Recording not found | `supabase/schema.sql` |
-| … +18 linhas — lista completa em `context.json` | | |
+| … +19 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -2317,6 +2317,7 @@ _nenhum item encontrado_
 | `bi_abc_vendas` | `WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'clos …` |
 | `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
 | `evento_fila_saude` | `SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELEC …` |
+| `vw_pedidos_reais` | `SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, pr …` |
 
 ### G.3 Funções de cálculo/decisão no código
 

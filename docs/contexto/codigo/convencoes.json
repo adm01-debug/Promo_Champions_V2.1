@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)",
    "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)",
    "test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)",
    "test: e2e com login real das funcionalidades ligadas pela varredura de código sem uso (#1761)",
-   "chore(main): release 1.19.0 (#1760)",
-   "chore(deps): bump @simplewebauthn/server de 14.2.0 para 14.2.1 (#1749)"
+   "chore(main): release 1.19.0 (#1760)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
