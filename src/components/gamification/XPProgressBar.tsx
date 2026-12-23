@@ -56,7 +56,7 @@ export function XPProgressBar({
                 </div>
                 <span className="font-display font-bold text-xp flex items-center gap-1 group">
                   <Zap className="h-3 w-3 group-hover:animate-pulse" />
-                  {totalXP.toLocaleString()} XP
+                  {totalXP.toLocaleString('pt-BR')} XP
                 </span>
               </div>
             )}
@@ -83,14 +83,14 @@ export function XPProgressBar({
               <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <span className="font-medium text-foreground">
-                    {xpInLevel.toLocaleString()}
+                    {xpInLevel.toLocaleString('pt-BR')}
                   </span>
                   <span>/</span>
-                  <span>{xpToNext.toLocaleString()} XP</span>
+                  <span>{xpToNext.toLocaleString('pt-BR')} XP</span>
                 </span>
                 <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium hover:bg-primary/20 transition-colors cursor-default group">
                   <ArrowUp className="h-3 w-3 group-hover:animate-bounce" />
-                  {(xpToNext - xpInLevel).toLocaleString()} para Nv.{level + 1}
+                  {(xpToNext - xpInLevel).toLocaleString('pt-BR')} para Nv.{level + 1}
                 </span>
               </div>
             )}
@@ -135,7 +135,7 @@ export function XPProgressBar({
                   XP Total
                 </span>
                 <span className="font-display font-bold text-xp">
-                  {totalXP.toLocaleString()}
+                  {totalXP.toLocaleString('pt-BR')}
                 </span>
               </div>
               {!isMaxLevel && (
@@ -146,7 +146,7 @@ export function XPProgressBar({
                       Próximo nível
                     </span>
                     <span className="font-medium text-primary">
-                      {(xpToNext - xpInLevel).toLocaleString()} XP
+                      {(xpToNext - xpInLevel).toLocaleString('pt-BR')} XP
                     </span>
                   </div>
                   <div className="pt-2 border-t border-border/20">
