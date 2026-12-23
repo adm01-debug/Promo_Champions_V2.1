@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 11:27 UTC
+
+- **functions** adicionado (1): `public.tg_supply_outbox_vinculo_singu()`
+- **migrations** adicionado (1): `20270263000000_supply_outbox_leva_empresa_do_singu`
+- **triggers** adicionado (1): `public.supply_outbox.trg_supply_outbox_vinculo_singu`
+
 ## 2026-12-23 00:30 UTC
 
 - **functions** alterado (1): `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`

@@ -108795,6 +108795,38 @@
       {
         "args": "",
         "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.supply_outbox.trg_supply_outbox_vinculo_singu"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "7c1a0a91983878dc",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_supply_outbox_vinculo_singu",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
           "code": [
             {
               "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
@@ -149560,6 +149592,11 @@
         "name": "evento_sem_destino_fica_na_outbox",
         "statements": null,
         "version": "20270262000000"
+      },
+      {
+        "name": "supply_outbox_leva_empresa_do_singu",
+        "statements": null,
+        "version": "20270263000000"
       }
     ],
     "policies": [
@@ -173388,6 +173425,17 @@
         "function": "public.tg_supply_outbox_produto_sku",
         "level": "ROW",
         "name": "trg_supply_outbox_produto_sku",
+        "schema": "public",
+        "status": "enabled",
+        "table": "supply_outbox",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_supply_outbox_vinculo_singu BEFORE INSERT ON supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_vinculo_singu()",
+        "events": "INSERT",
+        "function": "public.tg_supply_outbox_vinculo_singu",
+        "level": "ROW",
+        "name": "trg_supply_outbox_vinculo_singu",
         "schema": "public",
         "status": "enabled",
         "table": "supply_outbox",

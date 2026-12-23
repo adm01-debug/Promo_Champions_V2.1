@@ -958,3 +958,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270260000000 | [cron_auto_teste_de_integracoes](migrations/20270260000000_cron_auto_teste_de_integracoes.sql) | 6 |
 | 20270261000000 | [apagar_orcamento_leva_prova_e_cadencia](migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql) | 0 |
 | 20270262000000 | [evento_sem_destino_fica_na_outbox](migrations/20270262000000_evento_sem_destino_fica_na_outbox.sql) | 0 |
+| 20270263000000 | [supply_outbox_leva_empresa_do_singu](migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql) | 0 |

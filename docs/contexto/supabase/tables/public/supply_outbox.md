@@ -71,6 +71,7 @@
 |---|---|---|---|---|---|
 | trg_supply_outbox_personalizacao | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_personalizacao |
 | trg_supply_outbox_produto_sku | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_produto_sku |
+| trg_supply_outbox_vinculo_singu | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_vinculo_singu |
 
 
 ## Grants
