@@ -97544,7 +97544,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "e4cd98635e4c914b",
+        "definition_sha": "dc0fc96570e3b94e",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -149555,6 +149555,11 @@
         "name": "apagar_orcamento_leva_prova_e_cadencia",
         "statements": null,
         "version": "20270261000000"
+      },
+      {
+        "name": "evento_sem_destino_fica_na_outbox",
+        "statements": null,
+        "version": "20270262000000"
       }
     ],
     "policies": [
