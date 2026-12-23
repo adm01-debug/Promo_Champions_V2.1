@@ -313,20 +313,29 @@ export default function Orcamentos() {
       label: 'Total',
       value: summary?.total || 0,
       icon: FileText,
-      color: 'text-foreground',
+      iconBg: 'bg-muted',
+      iconFg: 'text-foreground',
     },
-    { label: 'Enviados', value: summary?.sent || 0, icon: Send, color: 'text-primary' },
+    {
+      label: 'Enviados',
+      value: summary?.sent || 0,
+      icon: Send,
+      iconBg: 'bg-primary/10',
+      iconFg: 'text-primary',
+    },
     {
       label: 'Aprovados',
       value: summary?.approved || 0,
       icon: CheckCircle2,
-      color: 'text-status-success',
+      iconBg: 'bg-status-success/10',
+      iconFg: 'text-status-success',
     },
     {
       label: 'Expirando',
       value: summary?.expiringSoon || 0,
       icon: AlertTriangle,
-      color: 'text-status-warning',
+      iconBg: 'bg-status-warning/10',
+      iconFg: 'text-status-warning',
     },
   ];
 
@@ -342,7 +351,7 @@ export default function Orcamentos() {
       <PageTransition>
         <div className="space-y-6">
           <motion.div
-            className="flex items-center justify-between"
+            className="flex flex-wrap items-center justify-between gap-3"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
@@ -377,7 +386,7 @@ export default function Orcamentos() {
                   </TabsList>
 
                   <TabsContent value="general" className="space-y-4 pt-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Moeda da Transação</Label>
                         <Select
@@ -460,7 +469,7 @@ export default function Orcamentos() {
                       </Select>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Validade da Proposta</Label>
                         <Input
@@ -488,8 +497,8 @@ export default function Orcamentos() {
                       <Label className="text-xs font-black uppercase text-primary tracking-widest">
                         Adicionar Linha de Produto
                       </Label>
-                      <div className="grid grid-cols-12 gap-2">
-                        <div className="col-span-6">
+                      <div className="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                        <div className="col-span-2 sm:col-span-6">
                           <Input
                             placeholder="Produto ou SKU"
                             value={newItem.product_name}
@@ -498,7 +507,7 @@ export default function Orcamentos() {
                             }
                           />
                         </div>
-                        <div className="col-span-2">
+                        <div className="col-span-1 sm:col-span-2">
                           <Input
                             type="number"
                             placeholder="Qtd"
@@ -508,7 +517,7 @@ export default function Orcamentos() {
                             }
                           />
                         </div>
-                        <div className="col-span-3">
+                        <div className="col-span-1 sm:col-span-3">
                           <Input
                             type="number"
                             placeholder="Preço"
@@ -521,7 +530,7 @@ export default function Orcamentos() {
                             }
                           />
                         </div>
-                        <div className="col-span-1">
+                        <div className="col-span-2 sm:col-span-1">
                           <Button
                             aria-label="Adicionar item ao orçamento"
                             size="icon"
@@ -551,7 +560,7 @@ export default function Orcamentos() {
                             <p className="font-bold">{item.product_name}</p>
                             <p className="text-xs text-muted-foreground">
                               {item.quantity} un. x {form.currency}{' '}
-                              {item.unit_price.toLocaleString()}
+                              {item.unit_price.toLocaleString('pt-BR')}
                             </p>
                             {avaliacao.linhas[i]?.regraEscalonamento && (
                               <p className="text-[10px] font-bold text-status-success">
@@ -564,7 +573,7 @@ export default function Orcamentos() {
                           </div>
                           <div className="flex items-center gap-4">
                             <span className="font-display font-black text-lg">
-                              {form.currency} {item.total_price.toLocaleString()}
+                              {form.currency} {item.total_price.toLocaleString('pt-BR')}
                             </span>
                             <Button
                               size="icon"
@@ -583,7 +592,7 @@ export default function Orcamentos() {
                       <div className="flex justify-between text-sm uppercase font-bold text-muted-foreground">
                         <span>Subtotal Configurador</span>
                         <span>
-                          {form.currency} {Number(form.subtotal).toLocaleString()}
+                          {form.currency} {Number(form.subtotal).toLocaleString('pt-BR')}
                         </span>
                       </div>
                       {avaliacao.descontoEscalonadoTotal > 0 && (
@@ -591,7 +600,7 @@ export default function Orcamentos() {
                           <span>Desconto por quantidade (regra)</span>
                           <span>
                             - {form.currency}{' '}
-                            {avaliacao.descontoEscalonadoTotal.toLocaleString()}
+                            {avaliacao.descontoEscalonadoTotal.toLocaleString('pt-BR')}
                           </span>
                         </div>
                       )}
@@ -622,7 +631,7 @@ export default function Orcamentos() {
                       {avaliacao.descontoCortado && (
                         <p role="status" className="text-xs text-status-warning">
                           Desconto reduzido para {form.currency}{' '}
-                          {avaliacao.descontoManualAplicado.toLocaleString()} pela
+                          {avaliacao.descontoManualAplicado.toLocaleString('pt-BR')} pela
                           proteção de margem mínima.
                         </p>
                       )}
@@ -682,7 +691,7 @@ export default function Orcamentos() {
                           <div className="flex items-center gap-2">
                             <TrendingUp className="h-5 w-5 text-status-success" />
                             <p className="text-3xl font-black text-primary tracking-tighter">
-                              {form.currency} {avaliacao.total.toLocaleString()}
+                              {form.currency} {avaliacao.total.toLocaleString('pt-BR')}
                             </p>
                           </div>
                         </div>
@@ -731,22 +740,8 @@ export default function Orcamentos() {
                     : ''
                 )}
               >
-                <div
-                  className={cn(
-                    'p-2 rounded-lg',
-                    card.color
-                      .replace('text-', 'bg-')
-                      .replace('text-foreground', 'bg-muted')
-                  )}
-                >
-                  <card.icon
-                    className={cn(
-                      'h-5 w-5',
-                      card.color.includes('status-warning')
-                        ? 'text-status-warning'
-                        : 'text-current'
-                    )}
-                  />
+                <div className={cn('p-2 rounded-lg', card.iconBg)}>
+                  <card.icon className={cn('h-5 w-5', card.iconFg)} />
                 </div>
                 <div>
                   <p className="text-metric font-bold">{card.value}</p>

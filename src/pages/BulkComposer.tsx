@@ -104,8 +104,8 @@ export default function BulkComposerPage() {
                   >
                     <div className="text-sm font-medium">{truncate(job.prompt, 96)}</div>
                     <div className="text-xs text-muted-foreground">
-                      {new Date(job.created_at).toLocaleString()} · {job.target_count}{' '}
-                      alvos · {job.tone}
+                      {new Date(job.created_at).toLocaleString('pt-BR')} ·{' '}
+                      {job.target_count} alvos · {job.tone}
                     </div>
                   </button>
                   <Badge variant={STATUS_TONE[job.status] ?? 'outline'}>

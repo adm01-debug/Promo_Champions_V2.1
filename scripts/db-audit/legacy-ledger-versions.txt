@@ -244,3 +244,11 @@
 # 20261209050000). Registrada aqui para o drift nao ficar cego; a versao mais
 # nova roda de novo e e idempotente.
 20261208540000
+
+
+# 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
+# foi aplicada em producao junto com a PR #1758 (a constraint sales_outbox_status_check
+# passou a aceitar quarentena e historico, que ja existiam na base mas so o schema.sql
+# declarava). O arquivo entra na main junto com a PR; ate la a versao ficaria orfa.
+# Remover esta linha depois do merge da #1758.
+20270264000000

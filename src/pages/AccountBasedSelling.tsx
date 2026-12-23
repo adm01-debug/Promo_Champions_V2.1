@@ -603,7 +603,7 @@ export default function AccountBasedSelling() {
                           </Label>
                           <p className="text-sm font-medium">
                             {selected.annual_revenue
-                              ? `R$ ${selected.annual_revenue.toLocaleString()}`
+                              ? `R$ ${selected.annual_revenue.toLocaleString('pt-BR')}`
                               : '—'}
                           </p>
                         </div>
