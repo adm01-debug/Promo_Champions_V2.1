@@ -251,7 +251,7 @@ export default function WebhookTimelinePage() {
                             </span>
                           )}
                           <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">
-                            {new Date(it.ts).toLocaleString()}
+                            {new Date(it.ts).toLocaleString('pt-BR')}
                           </span>
                         </div>
                         {it.message && (

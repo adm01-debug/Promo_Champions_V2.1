@@ -6,48 +6,48 @@
 
 ## Índice por onda
 
-| Onda | Etapas | Faixa | O que entrega |
-|---|---|---|---|
-| **1 Quebras de design** | 29 | E001–E029 | O que está visivelmente quebrado: estouro, corte, sobreposição, rolagem horizontal |
-| **2 Fundação** | 14 | E030–E043 | Escala e tokens no código — a base que as outras ondas consomem |
-| **3 Fontes e proporções globais** | 11 | E044–E054 | Fonte, títulos e números fora de proporção em tela de trabalho |
-| **4 Componentes base** | 22 | E055–E076 | Botão, campo, ícone, cabeçalho de página e estados do componente base |
-| **5 Telas das tarefas frequentes** | 18 | E077–E094 | As telas das tarefas mais frequentes de SDR, Closer e Gestão |
-| **6 Demais telas** | 12 | E095–E106 | Demais telas: proporção, vazios e alinhamento |
-| **7 Estados e retorno** | 15 | E107–E121 | Carregando, vazio, erro, sucesso e confirmação destrutiva |
-| **8 Navegação e acessibilidade** | 16 | E122–E137 | Onde estou, voltar, foco, teclado e leitor de tela |
-| **9 Responsivo, textos e formatos** | 9 | E138–E146 | 375 px, textos de interface e formatos pt-BR |
-| **10 Blindagem** | 4 | E147–E150 | Regra de lint que barra o retrocesso + página de referência do design system |
-| **Total** | **150** | E001–E150 | |
+| Onda                                | Etapas  | Faixa     | O que entrega                                                                      |
+| ----------------------------------- | ------- | --------- | ---------------------------------------------------------------------------------- |
+| **1 Quebras de design**             | 29      | E001–E029 | O que está visivelmente quebrado: estouro, corte, sobreposição, rolagem horizontal |
+| **2 Fundação**                      | 14      | E030–E043 | Escala e tokens no código — a base que as outras ondas consomem                    |
+| **3 Fontes e proporções globais**   | 11      | E044–E054 | Fonte, títulos e números fora de proporção em tela de trabalho                     |
+| **4 Componentes base**              | 22      | E055–E076 | Botão, campo, ícone, cabeçalho de página e estados do componente base              |
+| **5 Telas das tarefas frequentes**  | 18      | E077–E094 | As telas das tarefas mais frequentes de SDR, Closer e Gestão                       |
+| **6 Demais telas**                  | 12      | E095–E106 | Demais telas: proporção, vazios e alinhamento                                      |
+| **7 Estados e retorno**             | 15      | E107–E121 | Carregando, vazio, erro, sucesso e confirmação destrutiva                          |
+| **8 Navegação e acessibilidade**    | 16      | E122–E137 | Onde estou, voltar, foco, teclado e leitor de tela                                 |
+| **9 Responsivo, textos e formatos** | 9       | E138–E146 | 375 px, textos de interface e formatos pt-BR                                       |
+| **10 Blindagem**                    | 4       | E147–E150 | Regra de lint que barra o retrocesso + página de referência do design system       |
+| **Total**                           | **150** | E001–E150 |                                                                                    |
 
 ## As 15 primeiras, se só der para fazer 15
 
 Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 
-| # | Etapa | Onda | O que muda para quem usa |
-|---|---|---|---|
-| 1 | **E001** — Trocar o fundo dos ícones dos cartões de resumo | 1 | Os quatro quadradinhos coloridos no topo da tela voltam a mostrar o desenho dentro deles, em vez de blocos de co |
-| 2 | **E002** — Empilhar o formulário em uma coluna no celular | 1 | No celular os campos deixam de ficar espremidos lado a lado e o botão de adicionar item para de vazar para fora  |
-| 3 | **E003** — Permitir que a linha de ações quebre em telas estreitas | 1 | No celular os botões do cartão passam a quebrar em duas linhas em vez de vazar para fora da caixa, e no notebook |
-| 4 | **E004** — Remover o cartao de saude duplicado do pipeline | 1 | O mesmo painel de saude do funil aparece duas vezes, uma embaixo da outra, e empurra os cards para fora da tela. |
-| 5 | **E005** — Dar rolagem ao diálogo Novo evento da Agenda | 1 | No celular, com o teclado aberto, a pessoa consegue rolar o formulário e chegar no botão Salvar - hoje o botão f |
-| 6 | **E007** — Elevar ao piso de 12px todo texto menor que isso | 1 | Os rotulos de coluna, os contadores e as etiquetas de status ficam legiveis a um palmo da tela, sem precisar apr |
-| 7 | **E008** — Dar rolagem horizontal às faixas de abas no celular | 1 | No celular a pessoa desliza a faixa de abas para o lado em vez de a página inteira escorregar; nenhuma aba fica  |
-| 8 | **E031** — Reduzir a escala de espacamento de 24 para 9 valores | 2 | O almoxarife le a tela em portugues e entende na hora o que cada coluna e cada botao fazem, em vez de adivinhar  |
-| 9 | **E032** — Padronizar o respiro lateral das seis telas do cluster | 2 | Tarefas e Follow-up deixam de ter os cartões colados na borda da tela, e as seis telas da rotina passam a ter a  |
-| 10 | **E046** — Remover fontes >= 36px das telas de trabalho | 3 | Números e títulos gigantes param de ocupar meia tela e sobra espaço para a lista de verdade. |
-| 11 | **E055** — Passar locale pt-BR nos toLocaleString sem argumento | 4 | Os valores voltam a aparecer no formato brasileiro (1.234 e não 1,234), em qualquer navegador. |
-| 12 | **E056** — Adicionar estado pressed ao botao base | 4 | Todo botão passa a reagir ao toque, dando a certeza de que o clique foi registrado. |
-| 13 | **E057** — Criar PageHeader compartilhado e remover a faixa de cabecalho reimplementada em 70 paginas | 4 | Toda página ganha o mesmo cabeçalho, com título, explicação e botão de ação sempre no mesmo lugar. |
-| 14 | **E058** — Alinhar o titulo da pagina ao nome que aparece no menu | 4 | Ao clicar em Metas, o titulo da pagina diz Metas — a pessoa confirma que chegou onde queria. |
-| 15 | **E059** — Corrigir o alvo clicavel de 10px no card de negocio | 4 | Todo negocio diz que o responsavel esta com 85% de carga e as iniciais do avatar sao sempre as mesmas, mesmo tro |
+| #   | Etapa                                                                                                 | Onda | O que muda para quem usa                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | **E001** — Trocar o fundo dos ícones dos cartões de resumo                                            | 1    | Os quatro quadradinhos coloridos no topo da tela voltam a mostrar o desenho dentro deles, em vez de blocos de co |
+| 2   | **E002** — Empilhar o formulário em uma coluna no celular                                             | 1    | No celular os campos deixam de ficar espremidos lado a lado e o botão de adicionar item para de vazar para fora  |
+| 3   | **E003** — Permitir que a linha de ações quebre em telas estreitas                                    | 1    | No celular os botões do cartão passam a quebrar em duas linhas em vez de vazar para fora da caixa, e no notebook |
+| 4   | **E004** — Remover o cartao de saude duplicado do pipeline                                            | 1    | O mesmo painel de saude do funil aparece duas vezes, uma embaixo da outra, e empurra os cards para fora da tela. |
+| 5   | **E005** — Dar rolagem ao diálogo Novo evento da Agenda                                               | 1    | No celular, com o teclado aberto, a pessoa consegue rolar o formulário e chegar no botão Salvar - hoje o botão f |
+| 6   | **E007** — Elevar ao piso de 12px todo texto menor que isso                                           | 1    | Os rotulos de coluna, os contadores e as etiquetas de status ficam legiveis a um palmo da tela, sem precisar apr |
+| 7   | **E008** — Dar rolagem horizontal às faixas de abas no celular                                        | 1    | No celular a pessoa desliza a faixa de abas para o lado em vez de a página inteira escorregar; nenhuma aba fica  |
+| 8   | **E031** — Reduzir a escala de espacamento de 24 para 9 valores                                       | 2    | O almoxarife le a tela em portugues e entende na hora o que cada coluna e cada botao fazem, em vez de adivinhar  |
+| 9   | **E032** — Padronizar o respiro lateral das seis telas do cluster                                     | 2    | Tarefas e Follow-up deixam de ter os cartões colados na borda da tela, e as seis telas da rotina passam a ter a  |
+| 10  | **E046** — Remover fontes >= 36px das telas de trabalho                                               | 3    | Números e títulos gigantes param de ocupar meia tela e sobra espaço para a lista de verdade.                     |
+| 11  | **E055** — Passar locale pt-BR nos toLocaleString sem argumento                                       | 4    | Os valores voltam a aparecer no formato brasileiro (1.234 e não 1,234), em qualquer navegador.                   |
+| 12  | **E056** — Adicionar estado pressed ao botao base                                                     | 4    | Todo botão passa a reagir ao toque, dando a certeza de que o clique foi registrado.                              |
+| 13  | **E057** — Criar PageHeader compartilhado e remover a faixa de cabecalho reimplementada em 70 paginas | 4    | Toda página ganha o mesmo cabeçalho, com título, explicação e botão de ação sempre no mesmo lugar.               |
+| 14  | **E058** — Alinhar o titulo da pagina ao nome que aparece no menu                                     | 4    | Ao clicar em Metas, o titulo da pagina diz Metas — a pessoa confirma que chegou onde queria.                     |
+| 15  | **E059** — Corrigir o alvo clicavel de 10px no card de negocio                                        | 4    | Todo negocio diz que o responsavel esta com 85% de carga e as iniciais do avatar sao sempre as mesmas, mesmo tro |
 
 ---
-
 
 ## Onda 1 Quebras de design — 29 etapas
 
 ### E001 — Trocar o fundo dos ícones dos cartões de resumo
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O fundo do círculo do ícone é derivado da cor do próprio ícone por troca de texto: `card.color.replace('text-','bg-')`. O segundo `.replace('text-foreground','bg-muted')` nunca casa (a string já virou `bg-foreground`), então o cartão Total fica com ícone cor-de-texto sobre fundo cor-de-texto. No cartão Expirando o ícone é forçado a `text-status-warning` sobre `bg-status-warning` — mesma cor em cima de mesma cor. Em Aprovados e Enviados o ícone herda `text-current` sobre fundo sólido primary/success.
@@ -58,9 +58,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Nos 4 cartões de resumo o ícone tem contraste visível contra o próprio fundo; nenhum par fundo/ícone usa o mesmo token de cor.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E002 — Empilhar o formulário em uma coluna no celular
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O diálogo usa `grid grid-cols-2` sem nenhum breakpoint em dois blocos e `grid-cols-12` na linha de produto. Em 375px o diálogo tem 327px úteis (`w-full` + `p-6`): cada coluna fica com ~155px para opções como 'Venda Única (One-time)' e 'SaaS / Recorrente (MRR)'; na linha de 12 colunas cada coluna vale ~20px, então a célula `col-span-1` do botão de adicionar (40x40px) estoura o grid em 20px. A convenção correta já existe no mesmo cluster (RegistrarAprovacaoDialog.tsx:334 usa `sm:grid-cols-2`).
@@ -71,9 +72,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Em 375px os blocos de 2 colunas aparecem empilhados e nenhum controle da linha de produto ultrapassa a borda do diálogo.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E003 — Permitir que a linha de ações quebre em telas estreitas
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** Três linhas de cabeçalho/ações usam `flex items-center justify-between` sem `flex-wrap`, e no cartão a coluna de botões ainda é `shrink-0`. No cartão de um orçamento enviado há 5 ações (Detalhes, Iniciar Follow-up, 'Registrar aprovação (e-mail do cliente)', Rejeitar, excluir) que somam ~647px de largura mínima; em 375px o cartão tem ~311px úteis, então a linha estoura a borda. Em 1366 ela já consome ~60% da largura do cartão e espreme o nome do cliente. O resto do cluster usa `flex-wrap` (QuoteCadencesPage.tsx:148, QuoteCadenceFilters.tsx:53, RegistrarAprovacaoDialog.tsx:94).
@@ -84,9 +86,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Em 375px nenhuma linha de ações ultrapassa a borda do cartão ou do diálogo; os botões quebram para a linha seguinte.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E004 — Remover o cartao de saude duplicado do pipeline
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** PipelineHealthScore e renderizado duas vezes na mesma tela: uma vez pela pagina (src/pages/Pipeline.tsx:59) e outra vez dentro do proprio board (src/components/pipeline/PipelineBoard.tsx:166). O componente tem CardContent p-4 + mb-6 (PipelineHealthScore.tsx:30,34), ~120px cada, entao a tela gasta ~240px repetindo o mesmo bloco antes do primeiro card.
@@ -97,9 +100,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Em /pipeline o bloco 'Pipeline Health' aparece uma unica vez; ~120px a menos antes da primeira coluna.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E005 — Dar rolagem ao diálogo Novo evento da Agenda
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O DialogContent base é 'fixed ... grid w-full max-w-lg ... p-6' sem max-height nem overflow (src/components/ui/dialog.tsx:37). O formulário de novo evento tem 7 campos mais rodapé e soma ~548px de altura estimada. Em 375x812 com o teclado aberto (~336px), a janela visual cai para ~476px e o botão Salvar fica fora da tela sem nenhum jeito de rolar até ele.
@@ -110,9 +114,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Em 375x812 com o teclado aberto é possível rolar o diálogo até o botão Salvar; em 1366 nada muda.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E006 — Estreitar a coluna do funil para caber mais etapas em 1366
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Ajuste
 - **Problema:** Cada coluna tem min-w-[300px] (PipelineColumn.tsx:80) e sao 7 etapas (usePipeline.ts:22-63). Com o menu lateral de 16rem (sidebar.tsx:22) e o painel lateral de 340px + botao + gap (Pipeline.tsx:74-97), sobram ~714px de 1366 para o board, enquanto 7 colunas pedem 7*300 + 6*16 = 2196px. Cabem ~2,3 colunas; as outras 5 ficam em rolagem horizontal.
@@ -126,6 +131,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E007 — Elevar ao piso de 12px todo texto menor que isso
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Padronizacao
 - **Problema:** O cluster usa 81 vezes tamanhos abaixo do piso de 12px: text-[10px] (64x), text-[9px] (10x), text-[8px] (2x), text-[11px] (1x). Sao rotulos de coluna de tabela (Estoque.tsx:457), contadores do cabecalho (Clientes.tsx:148), rotulos de campo do dialogo (Estoque.tsx:213), rotulos de valor do card de venda (SaleHUDCard.tsx:90) e badges (RankingGridItem.tsx:149). Em uso continuo o dia todo em notebook 1366x768, 8 a 10px e ilegivel.
@@ -136,9 +142,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** `grep -rn 'text-\[\(8\|9\|10\|11\)px\]' src/pages/Clientes.tsx src/pages/Vendas.tsx src/pages/Produtos.tsx src/pages/Estoque.tsx src/components/sales/SaleHUDCard.tsx src/components/vendedores/RankingGridItem.tsx` retorna 0 linhas.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E008 — Dar rolagem horizontal às faixas de abas no celular
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O TabsList base é inline-flex h-10 p-1 sem overflow (src/components/ui/tabs.tsx:15) e cada TabsTrigger é whitespace-nowrap. Em /cadencias são 6 abas com ícone e rótulo ('Monitoramento', 'Elite Analytics', 'Estratégia e Regras', 'Templates SINGU', 'Auditoria por Lead', 'Auditoria de Regras'), estimadas em ~965px; em /atividades são 4 abas com px-6, ~600px. Em 375x812 a largura útil é ~343px, então a faixa empurra a página e gera rolagem horizontal do documento.
@@ -149,9 +156,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Em 375x812 o document.scrollWidth é igual ao clientWidth nas duas telas e todas as abas são alcançáveis deslizando a própria faixa.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E009 — Unificar os quatro avisos de risco empilhados no mesmo card
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Ajuste
 - **Problema:** Um negocio parado e frio dispara quatro blocos ao mesmo tempo no mesmo card: nudge de acao (health<60, DealCard.tsx:372), alerta de churn (health<30, DealCard.tsx:405), selo 'Risco de Churn' (health<30 ou 10+ dias, DealCard.tsx:501) e StagnantDealAlert (7+ dias, DealCard.tsx:536). Somados passam de 100px de altura dizendo a mesma coisa.
@@ -165,6 +173,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E010 — Empilhar as colunas do Kanban de Clientes no celular
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Ajuste
 - **Problema:** O quadro usa grid-cols-2 md:grid-cols-3 lg:grid-cols-5 (ClientKanban.tsx:100). Em 375px, com o padding da pagina (px-3, KanbanClientes.tsx:40) e o gap-3, cada coluna fica em ~165px e precisa caber nome do cliente em text-sm uppercase truncado (:165), empresa (:169) e valor (:178). O overflow-x-auto no proprio grid nao ajuda: a grade encolhe em vez de rolar.
@@ -178,6 +187,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E011 — Quebrar a grade de 7 tipos de atividade quando o cartão é estreito
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** A grade de tipo usa lg:grid-cols-7, mas o lg do Tailwind responde à largura da janela (>=1024px), não à do cartão: em /atividades o formulário vive na primeira de três colunas (grid-cols-1 lg:grid-cols-3 em Atividades.tsx:98). Em 1366 a área útil é ~1030px, cada coluna fica com ~327px e o conteúdo do cartão com ~279px - a grade de 7 colunas dá ~33px por botão para caber ícone de 16px mais rótulos como 'WhatsApp' (~58px a 12px). A grade de desfechos tem o mesmo problema: lg:grid-cols-3 dá ~89px para 'Sem Interesse' e 'Momento Ruim'.
@@ -191,6 +201,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E012 — Caber o valor em reais nos KPIs de 6 colunas do BI
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** Os dois paineis de BI usam grade de 6 colunas em telas grandes e imprimem o valor em reais em 18px negrito sem corte nem reticencias. Em 1366px com a barra lateral de 288px, cada card fica com cerca de 158px de largura e cerca de 126px uteis depois do padding de 16px; 'R$ 1.234.567,89' em 18px nao cabe e quebra em duas linhas ou vaza, desalinhando a altura dos seis cards. O rotulo acima ja tem truncate, o valor nao.
@@ -204,6 +215,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E013 — Fazer a grade de colunas seguir o numero real de etapas
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O container do board fixa 2xl:grid-cols-7 (PipelineBoard.tsx:358), mas o numero de etapas e dinamico: currentStages vem de dynamicStages quando o pipeline nao e o padrao (useBoardDeals.ts:45-58). Com 4 etapas sobram 3 colunas de grade vazias; com 8 ou mais a oitava quebra para uma segunda linha dentro de um quadro que deveria ser uma faixa unica. Em 1920 com o painel aberto cada coluna fica em ~167px ((1268-96)/7), menos que a largura minima do proprio card.
@@ -217,6 +229,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E014 — Parar de cobrir o nome do cliente com a camada de acoes rapidas
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O overlay de acoes rapidas e absolute inset-0 com bg-background/80 backdrop-blur e opacity-0 group-hover:opacity-100 dentro do mesmo bloco que contem nome do cliente, produto, score e playbook (DealCard.tsx:222 cobrindo 267-308). Como o gatilho e o hover do card inteiro (group em DealCard.tsx:186), passar o mouse apaga a identificacao do negocio. No celular nao existe hover, entao WhatsApp e Tarefas ficam inalcancaveis.
@@ -230,6 +243,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E015 — Deixar a barra de filtros de Tarefas quebrar linha
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** A barra de filtros da fila de tarefas é um 'flex items-center gap-4' sem flex-wrap contendo um Select de 220px fixos mais os botões Churn, Atrasadas e Lista/Colunas - cerca de 598px. O contêiner pai só vira coluna abaixo de sm, o grupo interno continua sendo uma linha única. Em 375x812 a largura útil é ~343px, sobrando ~255px de transbordo horizontal.
@@ -243,6 +257,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E016 — Tornar a lista de propostas responsiva e caber mais linhas
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Ajuste
 - **Problema:** A lista é uma VirtualizedList de altura fixa 560px com `itemHeight` 132px. Somando o que vem antes em 1366x768 (barra superior 56px + cabeçalho ~56 + espaço 24 + cartões de resumo ~72 + espaço 24 + filtros 36 + espaço 24 = ~292px), sobram ~476px de tela para uma caixa de 560px: o fim da lista nasce fora da dobra e o usuário fica com duas rolagens (a da página e a da lista), vendo cerca de 3,6 linhas onde o piso pede 8. Além disso o QuoteCard mede ~134px (p-4 32 + título 28 + linha de dados 20 + descrição 20 + 'Criado em' 20 + borda 2) mais `pb-3` do invólucro, dentro de uma célula posicionada em absoluto com `height: 132px` (virtualized-list.tsx:38-42) — a última linha do cartão é cortada.
@@ -256,6 +271,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E017 — Limitar a altura dos modais a viewport
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O DialogContent base nao tem altura maxima nem rolagem. Dos 165 usos de DialogContent no app, apenas 26 passam max-h por conta propria: os outros 139 podem crescer alem dos 768px e, por estarem centrados com translate -50%, o topo (onde fica o titulo e o X) sai para fora da tela sem nenhuma barra de rolagem.
@@ -269,6 +285,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E018 — Aplicar tabular-nums em todo valor monetario e numerico
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Padronizacao
 - **Problema:** Nenhum valor de dinheiro do cluster usa tabular-nums. As 3 unicas ocorrencias no cluster estao em datas (Estoque.tsx:569, 797) e na media de markup (Vendas.tsx:194). Ficam com largura de digito variavel: o Volume Bruto de cada venda (SaleHUDCard.tsx:137), o LTV de cada cliente (Clientes.tsx:61), o preco de cada produto (Produtos.tsx:304), os 4 KPIs de Estoque (314/336/358/380), a quantidade de cada movimentacao (Estoque.tsx:825) e os 4 KPIs de Fornecedores (251/262/275/288). Em lista vertical os centavos nao alinham entre linhas.
@@ -282,6 +299,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E019 — Deixar visíveis as bolinhas de cor dos filtros de situação
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Padronizacao
 - **Problema:** A bolinha de cada botão de filtro é montada pegando a primeira classe da cor do selo: `s.color.split(' ')[0]`. Para 4 das 5 situações isso devolve uma cor a 20% de opacidade (`bg-blue-500/20`, `bg-green-500/20`, `bg-destructive/20`, `bg-yellow-500/20`) — um ponto de 8x8px quase apagado. A legenda logo ao lado, para os mesmos conceitos, usa cor cheia (`bg-status-success`, `bg-status-warning`, `bg-destructive`), então a mesma situação aparece em dois tons diferentes na mesma linha.
@@ -295,6 +313,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E020 — Alinhar valores monetarios a direita nas listas financeiras
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Padronizacao
 - **Problema:** A linha da fila de desconto mostra orcamento, valor com desconto, custo e margem em um grid de quatro colunas com texto alinhado a esquerda; o card de aprovacao mostra valor solicitado e original em linha, tambem a esquerda; o ranking de ROI centraliza CAC, LTV e payback. Comparar valores entre linhas obriga a varrer a largura toda.
@@ -308,6 +327,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E021 — Fazer caber o rotulo dos tres botoes de modo de visao
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** Tres botoes dividem a largura util da sidebar: sobram ~71px por botao e, descontados padding (16px), icone (14px) e gap (6px), restam ~35px para o rotulo em 10px caixa alta com tracking-tighter. 'SDR / Prospect', 'Closer / Vendas' e 'Gestão / Admin' truncam os tres. O gestor que precisa trocar de visao le reticencias.
@@ -321,6 +341,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E022 — Corrigir a classe quebrada do titulo do Kanban de Clientes
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O h1 traz className="text-page-title text-xl sm:" (KanbanClientes.tsx:46): o variante 'sm:' esta truncado, sem utilitario, e o text-xl sobrescreve o text-page-title (24px, definido em src/index.css:2503-2505), deixando o titulo em 20px. Nenhum outro titulo de pagina do sistema faz isso.
@@ -334,6 +355,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E023 — Deixar o cabeçalho de Cadências quebrar linha em 1366
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O grupo de ações do cabeçalho é um 'flex items-center gap-3' sem flex-wrap com seis itens: selo Automação (~110px), Simulação, 'Regras automáticas' (~165px), 'Regras de Contato' (~160px), 'A/B Tests' (~110px) e 'Nova Cadência' (~150px) - ~915px. Com o bloco de título e subtítulo à esquerda (~370px pelo subtítulo 'Crie sequências automáticas de contato para seus prospects' a 14px), o cabeçalho pede ~1285px contra ~1030px de área útil em 1366. A linha das abas tem o mesmo problema: 6 abas (~965px) mais um 'Nova Cadência' no mesmo flex justify-between.
@@ -347,6 +369,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E024 — Tirar o esqueleto de carregamento de dentro da fileira de colunas
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** BoardSkeleton e renderizado como primeiro filho do container flex das colunas (PipelineBoard.tsx:358-359), e ele proprio contem uma barra de abas, uma barra de stats e cinco colunas falsas (useBoardSkeleton.tsx:5-27) com min-w-[280px], diferente dos 300px reais. Enquanto carrega, o esqueleto aparece lado a lado com as colunas de verdade.
@@ -360,6 +383,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E025 — Aumentar a reserva de espaco dos botoes no card de produto
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O bloco de conteudo do card de produto reserva pr-24 = 96px a direita (Produtos.tsx:265), mas os 3 botoes de acao ocupam 116px: 3x32px (size icon h-8 w-8, Produtos.tsx:240/249/258) + 2x4px de gap-1 + 12px de right-3 (Produtos.tsx:235). Sobram 20px de sobreposicao sobre a area do titulo e dos badges.
@@ -373,6 +397,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E026 — Fazer o bloco de marca caber na sidebar recolhida
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** Ao recolher, o trilho fica com 48px de largura, mas o bloco de marca continua com px-4 (32px de padding) e logo de 40px, somando 72px. Sobram 24px de conteudo para um quadrado de 40px: a marca corta na borda.
@@ -386,6 +411,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E027 — Remover a classe de animação que não existe
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O cartão 'Expirando' recebe `animate-pulse-subtle` quando há orçamento vencendo, mas essa classe não está definida em lugar nenhum: nem keyframes `pulse-subtle` em src/index.css (76 blocos de keyframes), nem entrada no mapa `animation` de tailwind.config.ts. O destaque de urgência simplesmente não acontece; o cartão fica indistinguível dos outros exceto pela borda a 50% de opacidade.
@@ -399,6 +425,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E028 — Truncar o nome do produto no card
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Correcao
 - **Problema:** O titulo do card de produto nao tem truncate nem line-clamp (Produtos.tsx:280-282), diferente do card de cliente, que trunca (Clientes.tsx:262). Nome longo quebra em 2 ou 3 linhas e, numa grade de ate 5 colunas (Produtos.tsx:227), cada card da fileira fica com altura diferente: a linha de preco, que e o dado procurado, desalinha entre os cards vizinhos.
@@ -412,6 +439,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E029 — Fixar o cabecalho das tabelas ao rolar
+
 - **Onda:** 1 Quebras de design
 - **Tipo:** Ajuste
 - **Problema:** As 3 tabelas do cluster rolam com o cabecalho junto: as duas de Estoque sao <table> cru dentro de um overflow-x-auto sem thead sticky (Estoque.tsx:454 e 771) e a de Fornecedores usa o TableHeader padrao, que tambem nao tem sticky (src/components/ui/table.tsx:19-25). Em 1366x768 so cabem ~3 linhas de inventario e ~5 de fornecedores na dobra, entao a rolagem e constante e o nome da coluna some.
@@ -424,10 +452,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 2 Fundação — 14 etapas
 
 ### E030 — Apagar tailwind.config.ts, que nao e lido pelo build
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** O projeto usa Tailwind v4 com configuracao em CSS (@import 'tailwindcss' sem @config), entao as 506 linhas de tailwind.config.ts com cores, raios, sombras, spacing e duracoes nao afetam nada — e duplicam, com valores divergentes, o bloco @theme de src/index.css.
@@ -441,10 +469,11 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E031 — Reduzir a escala de espacamento de 24 para 9 valores
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** 24 valores distintos de padding/margin/gap convivem em 20.421 usos, sem nenhum arquivo que declare qual e a escala oficial.
-- **Usuário percebe:** O almoxarife le a tela em portugues e entende na hora o que cada coluna e cada botao fazem, em vez de adivinhar se 'Release' tira ou poe produto no estoque.
+- **Usuário percebe:** O espaço entre cartões, campos e botões passa a ser sempre o mesmo, em vez de variar de tela para tela.
 - **Evidência:** src/components/conversational/ConversationalIntelligenceHub.tsx (51 tokens distintos no mesmo arquivo), src/components/intelligence/IntelligenceCockpit.tsx (41), src/pages/MetasAtividades.tsx (38), src/pages/Estoque.tsx (36), src/components/purchase-intelligence/PurchasePredictionCard.tsx (35) (+20421 ocorrências)
 - **Mudança:** escala permitida 0,1,2,3,4,6,8,12,16 (0/4/8/12/16/24/32/48/64px); mapear 5->4 ou 6, 7->6 ou 8, 9/10/11->8 ou 12, 14->12 ou 16, 20/24->16 ou 24, 32->24
 - **Arquivos:** src/**/*.tsx
@@ -454,6 +483,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E032 — Padronizar o respiro lateral das seis telas do cluster
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** As seis telas usam quatro receitas diferentes de contêiner: /agenda com 'container max-w-6xl py-6' (padding 2rem do tailwind.config.ts:15), /atividades e /cadencias com 'max-w-[1600px] mx-auto p-6 lg:p-8', /calendario com 'p-4 lg:p-8' e /tarefas e /follow-up com apenas 'space-y-6' - zero padding horizontal. Nem MainLayout (src/components/templates/MainLayout.tsx:200) nem PageTransition (src/components/transitions/PageTransition.tsx:224) acrescentam padding, então em /tarefas e /follow-up os cartões encostam na borda da janela e na divisa da barra lateral.
@@ -464,9 +494,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** Nas seis rotas o conteúdo tem a mesma margem lateral em 375, 1366 e 1920, e nenhum cartão toca a borda da janela.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E031
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E033 — Definir uma escala unica de tamanho de icone e eliminar os 19 valores em uso
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** Os 4.821 icones lucide do app usam 19 valores de tamanho distintos, de 6px a 192px, sem nenhum token de escala em tailwind.config.ts ou src/index.css.
@@ -474,12 +505,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/index.css:1011 (unico utilitario de tamanho de icone, empty-state-icon), tailwind.config.ts (zero entrada de icone), src/components/pipeline/DealCard.tsx:349 (h-2.5), src/components/purchase-intelligence/EmptyStateGuide.tsx:13 (h-40), src/components/conversational/NeuralSentimentTimeline.tsx:52 (h-48) (+4821 ocorrências)
 - **Mudança:** 19 valores soltos (h-1.5 h-2 h-2.5 h-3 h-3.5 h-4 h-5 h-6 h-7 h-8 h-9 h-10 h-12 h-16 h-20 h-24 h-32 h-40 h-48) -> 4 degraus nomeados em src/index.css (icon-sm 16px / icon-md 20px / icon-lg 24px / icon-empty 48px) + 1 degrau decorativo
 - **Arquivos:** src/index.css, tailwind.config.ts, src/**/*.tsx (1158 arquivos com import lucide)
-- **Aceite:** grep -roE 'className="[^"]*\bh-(1\.5|2|2\.5|7|9|16|20|32|40|48)\b' src --include=*.tsx | wc -l retorna 0
+- **Aceite:** grep -roE 'className="[^"]_\bh-(1\.5|2|2\.5|7|9|16|20|32|40|48)\b' src --include=_.tsx | wc -l retorna 0
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E030
 - **Status:** [ ]
 
 ### E034 — Substituir 1828 usos de paleta crua do Tailwind por tokens semanticos
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** As telas pintam estado direto com emerald/amber/rose/blue, ignorando os tokens success/warning/destructive/info, de modo que trocar a cor de 'sucesso' no tema nao muda nada nessas telas.
@@ -493,6 +525,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E035 — Eliminar os 1126 literais hex/rgba/hsl das telas e hooks
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** 413 hex (127 valores distintos em 77 arquivos), 347 rgba e 366 hsl numericos estao embutidos em componentes e hooks, fora de qualquer tema.
@@ -500,12 +533,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/race/raceColors.ts:34-44 (primary: '#0a0a0a', secondary: '#ff0033', accent: '#ff0033'), src/components/dashboard/widgets/PipelineFunnelWidget.tsx:14 (color: 'bg-[#0EA5E9]', gradient: 'from-[#0EA5E9] to-[#38BDF8]'), src/components/dashboard/widgets/PipelineFunnelWidget.tsx:22 (color: 'bg-[#6366F1]'), src/components/reports/ReportCharts.tsx:76-81 (stopColor="hsl(24, 100%, 55%)", "hsl(280, 80%, 60%)") (+1126 ocorrências)
 - **Mudança:** '#0EA5E9' -> 'hsl(var(--info))'; 'hsl(24, 100%, 55%)' -> 'hsl(var(--streak))'; tabelas de cor de grafico -> chart-1..chart-5
 - **Arquivos:** src/components/race/raceColors.ts (77 hex), src/components/race/RaceCar.tsx (25 hex + 40 hsl), src/components/race/track/TrackScenery.tsx (72 hsl), src/components/reports/ReportCharts.tsx (18 hsl), src/components/dashboard/widgets/PipelineFunnelWidget.tsx (11 hex)
-- **Aceite:** grep -roE '#[0-9a-fA-F]{3,8}\b|rgba?\([0-9]|hsla?\([0-9]' src --include='*.tsx' --include='*.ts' | wc -l deve retornar 0
+- **Aceite:** grep -roE '#[0-9a-fA-F]{3,8}\b|rgba?\([0-9]|hsla?\([0-9]' src --include='_.tsx' --include='_.ts' | wc -l deve retornar 0
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E034
 - **Status:** [ ]
 
 ### E036 — Padronizar a largura maxima de conteudo nas telas do cluster
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** Cada tela do cluster limita o conteudo numa largura diferente: 1024px em /acompanhamento-pedidos/:id (`max-w-5xl`, src/pages/AcompanhamentoPedidoDetalhe.tsx:34), 1400px no detalhe da conta (`container`, com 2xl em 1400px no tailwind.config.ts:17, em src/pages/AccountDetail.tsx:55), 1400px no painel do vendedor (src/pages/VendedorDashboard.tsx:237) e 1280px na lista de origem (`max-w-7xl`, src/pages/AcompanhamentoPedidos.tsx:50). Em 1920x1080, com a barra lateral de 288px, sobram cerca de 1632px uteis: a tela do pedido deixa aproximadamente 600px de area morta nas laterais e o conteudo salta de largura a cada navegacao dentro do mesmo fluxo.
@@ -519,6 +553,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E037 — Trocar os fundos pretos fixos por token de tema
+
 - **Onda:** 2 Fundação
 - **Tipo:** Correcao
 - **Problema:** Ha 68 usos de bg-black/40, bg-black/60 e bg-black/90 escritos direto nos componentes dos paineis, sem checar o tema. O aplicativo tem modo claro (regras .dark no src/index.css) e um botao de tema claro/escuro na barra superior; o StatCard chega a tratar isso certo (StatCard.tsx:52, troca bg-black/40 por bg-card fora do modo cyber), mas o medidor do SDR, o funil, o cabecalho do dashboard e os seletores nao tratam. No modo claro esses cards ficam pretos no meio de uma tela clara, com texto muted-foreground claro sobre preto.
@@ -532,19 +567,21 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E038 — Fixar o padding de CardContent em 16 ou 24px
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** CardContent recebe 12 valores diferentes de padding uniforme em 367 usos; 147 (40%) ficam fora da faixa 16-24px, indo de 0 a 64px.
 - **Usuário percebe:** Os quadros param de ter espaços tortos: o conteúdo não cola na borda nem fica perdido no meio do vazio.
 - **Evidência:** src/components/roi/ROIRankingList.tsx:37, src/components/follow-up/FollowUpEmptyState.tsx:12, src/components/competitive/Benchmarking.tsx:285, src/components/race/CareerTimeline.tsx:67, src/components/competitive/GamifiedProfile.tsx:187 (+367 ocorrências)
 - **Mudança:** p-3/p-3.5 -> p-4; p-5/p-7/p-8 -> p-6; p-10/p-12/p-16 (estados vazios) -> p-6 com py-12 so no bloco centralizado; manter p-0 apenas quando o filho e tabela/lista full-bleed
-- **Arquivos:** src/components/**/*.tsx, src/pages/**/*.tsx (top: src/pages/ROIDashboard.tsx 10 CardContent, src/components/customer-success/CS360Tabs.tsx 10, src/pages/admin/AdminQuoteConversionsPage.tsx 8)
-- **Aceite:** grep -rohE '<CardContent[^>]*\bp-(2|3|3\.5|7|8|10|12|16)\b' src --include=*.tsx | wc -l -> 0
+- **Arquivos:** src/components/**/\*.tsx, src/pages/**/*.tsx (top: src/pages/ROIDashboard.tsx 10 CardContent, src/components/customer-success/CS360Tabs.tsx 10, src/pages/admin/AdminQuoteConversionsPage.tsx 8)
+- **Aceite:** grep -rohE '<CardContent[^>]_\bp-(2|3|3\.5|7|8|10|12|16)\b' src --include=_.tsx | wc -l -> 0
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E031
 - **Status:** [ ]
 
 ### E039 — Eliminar a familia alias status-* que duplica os tokens de estado
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** status-success, status-warning, status-error e status-info mapeiam para exatamente os mesmos var() de success, warning, destructive e info, mas somam 1265 usos, dividindo o mesmo conceito em dois nomes.
@@ -558,19 +595,21 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E040 — Substituir o padrão overline ad-hoc pelo token text-overline
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** 888 ocorrências em 306 arquivos repetem à mão a combinação text-[10px] + uppercase (+ tracking-wid* em 559 delas), que é exatamente o que o token text-overline já declara — e o token tem 1 uso.
 - **Usuário percebe:** Os titulinhos em maiúsculas acima dos blocos ficam maiores e legíveis, sem precisar chegar perto da tela.
 - **Evidência:** src/index.css:2558 (definição do token), src/pages/Estoque.tsx:185, src/components/win-loss/RiskDebugPanel.tsx:146, src/pages/admin/AdminComercial.tsx:295, src/pages/Estoque.tsx:61 (+888 ocorrências)
 - **Mudança:** text-[10px] font-black uppercase tracking-widest text-muted-foreground -> text-overline (com o token reajustado para 12px)
-- **Arquivos:** 306 arquivos em src/; concentração: src/pages/Estoque.tsx, src/pages/admin/AdminComercial.tsx, src/components/win-loss/*, src/pages/Configuracoes.tsx, src/components/dashboard/*
-- **Aceite:** grep -rlE 'text-\[10px\][^"`}]*uppercase|uppercase[^"`}]*text-\[10px\]' src --include=*.tsx | wc -l -> 0
+- **Arquivos:** 306 arquivos em src/; concentração: src/pages/Estoque.tsx, src/pages/admin/AdminComercial.tsx, src/components/win-loss/_, src/pages/Configuracoes.tsx, src/components/dashboard/_
+- **Aceite:** grep -rlE 'text-\[10px\][^"`}]*uppercase|uppercase[^"`}]_text-\[10px\]' src --include=_.tsx | wc -l -> 0
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E007
 - **Status:** [ ]
 
 ### E041 — Eliminar os meio-passos de espacamento (0.5/1.5/2.5/3.5)
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** 2.039 ocorrencias usam meio-passos de 2/6/10/14px, quebrando a grade de 4px em telas de trabalho.
@@ -578,25 +617,27 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/shared/ICPBadge.tsx:36, src/components/closer/TopClosersRanking.tsx:116, src/components/closer/TopClosersRanking.tsx:134, src/components/teams/TeamCard.tsx:41, src/components/ui/breadcrumb.tsx:18 (+2039 ocorrências)
 - **Mudança:** gap-1.5/space-y-1.5/py-1.5 -> gap-1/gap-2 (4px ou 8px); mt-0.5 -> mt-1; p-1.5/px-1.5 -> p-1/p-2; p-2.5/px-2.5 -> p-2/p-3; p-3.5 -> p-4
 - **Arquivos:** src/**/*.tsx (top: src/components/win-loss/RiskDebugPanel.tsx 30, src/components/win-loss/WebhookDeadLetterPanel.tsx 21, src/components/competitive/TournamentBrackets.tsx 17, src/components/pipeline/DealCard.tsx 16, src/components/analytics/coaching/CoachingCardGrid.tsx 14)
-- **Aceite:** grep -rnE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(0\.5|1\.5|2\.5|3\.5)\b' src --include=*.tsx --include=*.ts | grep -vE '\.test\.|__tests__' | wc -l -> 0
+- **Aceite:** grep -rnE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(0\.5|1\.5|2\.5|3\.5)\b' src --include=_.tsx --include=_.ts | grep -vE '\.test\.|**tests**' | wc -l -> 0
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E031
 - **Status:** [ ]
 
 ### E042 — Fixar o espaco vertical entre blocos de uma pagina
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** O empilhamento vertical de secoes usa 10 valores de space-y (0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12) em mais de 2.000 usos, inclusive dentro do mesmo arquivo.
 - **Usuário percebe:** Os blocos de cada página ganham respiro igual: dá para ver onde um assunto termina e o outro começa.
 - **Evidência:** src/pages/RaceArenaHub.tsx (space-y-0.5 na raiz), src/pages/ClientHealthScore.tsx (space-y-2 na raiz), src/pages/Comissoes.tsx (space-y-3 na raiz), src/pages/AccountDetail.tsx (space-y-4 na raiz), src/pages/AdminDashboard.tsx (space-y-6 na raiz) (+2000 ocorrências)
 - **Mudança:** space-y-6 entre secoes de pagina, space-y-4 entre blocos dentro de um card, space-y-2 entre linhas de um mesmo bloco; eliminar space-y-0.5/1.5/2.5 e space-y-8/12
-- **Arquivos:** src/pages/*.tsx, src/components/**/*.tsx
+- **Arquivos:** src/pages/_.tsx, src/components/\**/_.tsx
 - **Aceite:** grep -rohE '(^|[ "])space-y-(0\.5|1\.5|2\.5|8|12)([ "])' src --include=*.tsx | wc -l -> 0
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E031
 - **Status:** [ ]
 
 ### E043 — Unificar as tres definicoes globais de foco em index.css
+
 - **Onda:** 2 Fundação
 - **Tipo:** Padronizacao
 - **Problema:** src/index.css define :focus-visible tres vezes com desenhos diferentes (outline solido, box-shadow duplo, box-shadow triplo com glow), e ainda existe anel Tailwind por componente; qual aparece depende da ordem da cascata.
@@ -609,10 +650,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 3 Fontes e proporções globais — 11 etapas
 
 ### E044 — Mostrar o rotulo do filtro de periodo no celular
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** O filtro de periodo esconde o texto abaixo de 640px e deixa so tres icones de calendario da mesma familia (Calendar, CalendarDays, CalendarRange), praticamente indistinguiveis em 375px, sem aria-label e sem aria-pressed. O vendedor na rua ve tres quadradinhos iguais e tem de tentar um por um para descobrir qual e semana, mes e trimestre; leitor de tela nao anuncia nada alem do icone.
@@ -626,6 +667,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E045 — Padronizar os 42 h1 que não usam text-page-title
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Padronizacao
 - **Problema:** Dos 192 h1 do sistema, 150 usam text-page-title (24px) e 42 declaram o tamanho à mão, variando de 18px a 96px; 19 deles passam do teto de 28px e 2 não têm classe de tamanho nenhuma.
@@ -633,12 +675,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/pages/ArenaCompetitiva.tsx:199 (text-6xl sm:text-8xl), src/pages/MetasAtividades.tsx:255 (text-6xl sm:text-8xl), src/components/intelligence/IntelligenceCockpit.tsx:100 (text-5xl lg:text-7xl), src/components/win-loss/WinLossPageHeader.tsx:44 (exemplo correto com o token) (+42 ocorrências)
 - **Mudança:** <h1 className="text-2xl|3xl|4xl|5xl|6xl|7xl|8xl|xl|lg ..."> -> <h1 className="text-page-title ...">
 - **Arquivos:** 31 páginas em src/pages/ com h1 sem o token (ArenaCompetitiva, MetasAtividades, BIGestor, BISDR, BIVendedor, NotFound, OrderDetailPage, PoliticaFrete, PoliticaPrazo, RaceArenaTV e outras) + componentes de header
-- **Aceite:** grep -rhoE '<h1[^>]*className="[^"]*"' src --include=*.tsx | grep -v 'text-page-title' | wc -l -> 0
+- **Aceite:** grep -rhoE '<h1[^>]_className="[^"]_"' src --include=*.tsx | grep -v 'text-page-title' | wc -l -> 0
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E046 — Remover fontes >= 36px das telas de trabalho
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** 73 usos de texto com 36px ou mais vivem em telas de trabalho (listas, painéis, cards de KPI), onde o teto é 28px; só 2 dos 75 usos estão em rota de vitrine.
@@ -646,12 +689,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/pages/ArenaCompetitiva.tsx:199, src/pages/MetasAtividades.tsx:255, src/components/closer/CloserStatCard.tsx:123, src/components/dashboard/StatCard.tsx:175, src/components/intelligence/IntelligenceCockpit.tsx:100, src/components/lead-scoring/LeadScoreExplainCard.tsx:290, src/components/vendedores/podium/podiumConfig.ts:45 (+73 ocorrências)
 - **Mudança:** text-4xl/5xl/6xl/7xl/8xl em tela de trabalho -> text-metric-lg (30px) para número de destaque e text-page-title (24px) para título de página
 - **Arquivos:** src/**/*.tsx e src/components/vendedores/podium/podiumConfig.ts; exceto src/components/auth/AuthBrandPanel.tsx e src/components/reporting/EmbeddedReportView.tsx
-- **Aceite:** grep -rnoE '\b((sm|md|lg|xl|2xl):)?text-(4xl|5xl|6xl|7xl|8xl|9xl)\b' src --include=*.tsx --include=*.ts | grep -v 'auth/AuthBrandPanel\|reporting/EmbeddedReportView' | wc -l -> 0
+- **Aceite:** grep -rnoE '\b((sm|md|lg|xl|2xl):)?text-(4xl|5xl|6xl|7xl|8xl|9xl)\b' src --include=_.tsx --include=_.ts | grep -v 'auth/AuthBrandPanel\|reporting/EmbeddedReportView' | wc -l -> 0
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E045
 - **Status:** [ ]
 
 ### E047 — Reduzir os titulos e numeros gigantes de /metas-atividades e dos cenarios
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** Telas de trabalho usam tipos de vitrine: h1 em text-6xl sm:text-8xl (60px, 96px a partir de 640px), numeros de card em text-6xl (60px), ritmo coletivo em text-5xl (48px), valor de cenario em text-5xl e KPI do hub em text-4xl (36px). O teto definido e 28px para titulo de pagina e 32px para numero de destaque.
@@ -665,6 +709,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E048 — Limitar os números de KPI ao teto de 32px
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** 28 ocorrências de valor de métrica passam de 32px em 17 componentes de card/gauge/pódio, chegando a 96px, enquanto o token feito para isso (text-metric-lg, 30px) tem 3 usos e text-metric-sm tem 0.
@@ -678,6 +723,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E049 — Reduzir o numero heroi do painel do vendedor de 60px para o teto de 32px
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** O card heroi de Faturamento Mensal usa `text-4xl sm:text-5xl lg:text-6xl` (src/components/vendedor/StatCard.tsx:92), ou seja 36px / 48px / 60px. Em 1366x768 o breakpoint lg (1024px) ja esta ativo, entao o numero sai em 60px, quase o dobro do teto de 32px para numero de destaque em tela de trabalho, e com o prefixo 'R$' em text-2xl sm:text-3xl (24-30px, linha 97) ao lado.
@@ -691,6 +737,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E050 — Subir os quatro KPIs do vendedor para logo abaixo do cabecalho
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Ajuste
 - **Problema:** Em src/pages/VendedorDashboard.tsx os quatro numeros centrais da tela (faturamento, comissao, meta, pipeline) sao renderizados em StatCardsDoVendedor na linha 264, depois de cinco blocos auxiliares: PersonalAssistantSummaryCard (244), MyAssignedTasks (253), RunRateProjectionCard (255), EligibleBonusesCard (260) e CoachingProgressCard (262). Somando cabecalho de 56px da barra superior, p-6 do container, link de voltar, o cartao de perfil com avatar de 96px e os cards intermediarios, a estimativa a partir do codigo e de cerca de 1000px antes do primeiro KPI: em 1366x768 e preciso rolar mais de uma tela inteira para ver o faturamento.
@@ -704,19 +751,21 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E051 — Dar base de 1 coluna aos 93 grids densos
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** 93 grids declaram 3 a 12 colunas no breakpoint base (sem prefixo), entao em 375px cada coluna fica abaixo de 120px: grid-cols-3 (65x), grid-cols-4 (12x), grid-cols-5 (6x), grid-cols-7 (4x), grid-cols-12 (4x), grid-cols-6 (2x).
 - **Usuário percebe:** No celular as colunas deixam de ficar espremidas: cada informação ocupa a largura toda e volta a dar para ler.
 - **Evidência:** src/components/bi/BIVendasMacro.tsx:120 (grid-cols-6), src/components/sdr/ProspectingFunnel.tsx:120 (grid-cols-5), src/components/pipeline/DealTimeline.tsx:65 (grid-cols-4), src/components/settings/ThemeCustomizer.tsx:85 (grid-cols-4), src/components/race/RaceArenaSkeleton.tsx:45 (grid-cols-12) (+93 ocorrências)
 - **Mudança:** grid grid-cols-4 -> grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4
-- **Arquivos:** src/components/**/*.tsx, src/pages/**/*.tsx (grids com grid-cols-3 ou mais sem prefixo de breakpoint)
+- **Arquivos:** src/components/**/\*.tsx, src/pages/**/*.tsx (grids com grid-cols-3 ou mais sem prefixo de breakpoint)
 - **Aceite:** grep -rhoE '(^|[" ])grid-cols-([3-9]|1[0-9])' src --include=*.tsx | wc -l retorna 0
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E052 — Tirar o texto sub-12px de dentro das tabelas
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** 44 TableCell/TableHead declaram texto entre 6px e 11px: é o dado tabular da tela de trabalho, exatamente onde o piso de 12px/14px precisa valer.
@@ -724,12 +773,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/competitive/FeatureComparison.tsx:94, src/components/competitive/FeatureComparison.tsx:97, src/components/competitive/FeatureComparison.tsx:100 (44 ocorrencias de <TableCell|TableHead> com text-[6..11px] em 8 arquivos)
 - **Mudança:** <TableCell className="... text-[9px|10px|11px]"> -> text-xs para cabeçalho e text-sm para célula de dado
 - **Arquivos:** src/**/*.tsx em componentes de tabela (clients, pipeline, win-loss, admin)
-- **Aceite:** grep -rhoE '<(TableCell|TableHead)[^>]*text-\[(6|7|8|9|10|11)px\]' src --include=*.tsx | wc -l -> 0
+- **Aceite:** grep -rhoE '<(TableCell|TableHead)[^>]_text-\[(6|7|8|9|10|11)px\]' src --include=_.tsx | wc -l -> 0
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E007
 - **Status:** [ ]
 
 ### E053 — Eliminar os dois tamanhos extremos de 120px e 192px
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Correcao
 - **Problema:** RaceCountdown usa text-[12rem] (192px) e NotFound usa text-[120px], ambos renderizados dentro do shell autenticado — 192px é 13,7x o corpo de 14px.
@@ -737,12 +787,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/race/RaceCountdown.tsx:50, src/pages/NotFound.tsx:31, rota em src/routes/AppRoutes.tsx:1295 (path="*" dentro do layout autenticado) (+2 ocorrências)
 - **Mudança:** text-[12rem] e text-[120px] -> text-5xl (48px) no contador de corrida e text-4xl (36px) no numeral 404, ambos fora do piso de tela de trabalho mas dentro de overlay de página cheia
 - **Arquivos:** src/components/race/RaceCountdown.tsx, src/pages/NotFound.tsx
-- **Aceite:** grep -rnE 'text-\[(1[2-9][0-9]|[3-9][0-9])px\]|text-\[([3-9]|1[0-9])(\.[0-9]+)?rem\]' src --include=*.tsx --include=*.ts | wc -l -> 0
+- **Aceite:** grep -rnE 'text-\[(1[2-9][0-9]|[3-9][0-9])px\]|text-\[([3-9]|1[0-9])(\.[0-9]+)?rem\]' src --include=_.tsx --include=_.ts | wc -l -> 0
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E054 — Devolver os títulos de seção aos 18px definidos no token
+
 - **Onda:** 3 Fontes e proporções globais
 - **Tipo:** Padronizacao
 - **Problema:** O utilitário .text-section-title vale text-lg (18px) em src/index.css:2509, mas 20 cartões do cluster escrevem 'text-section-title text-sm', e o text-sm posterior rebaixa o título para 14px. O resultado é que /follow-up e /agenda têm títulos de seção a 18px e /cadencias, /atividades, /calendario e /tarefas a 14px. A Agenda ainda usa h2 com text-sm font-semibold puro nos quatro cabeçalhos de status.
@@ -755,10 +806,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** E045
 - **Status:** [ ]
 
-
 ## Onda 4 Componentes base — 22 etapas
 
 ### E055 — Passar locale pt-BR nos toLocaleString sem argumento
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** 38 chamadas de toLocaleString() nao recebem locale, entao o separador de milhar sai conforme o idioma do navegador (1,234 em en-US em vez de 1.234); 119 das 160 chamadas ja passam 'pt-BR', o que mostra que o padrao existe e foi esquecido nesses pontos.
@@ -766,12 +817,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/gamification/XPProgressBar.tsx:59, src/components/gamification/GamificationCard.tsx:193, src/components/sdr/TargetSimulator.tsx:77, src/components/bi/BIProductCard.tsx:49, src/components/ui/chart.tsx:250 (+38 ocorrências)
 - **Mudança:** valor.toLocaleString() -> valor.toLocaleString('pt-BR')
 - **Arquivos:** src/pages/Orcamentos.tsx (6), src/components/gamification/XPProgressBar.tsx (6), src/pages/RankingCompetitivo.tsx (3), src/lib/bi/dossierPdfGenerator.ts (3), src/hooks/dashboard/useBIDossierExport.ts (3)
-- **Aceite:** grep -rnoE "toLocaleString\(\)" src --include=*.ts --include=*.tsx | wc -l retorna 0
+- **Aceite:** grep -rnoE "toLocaleString\(\)" src --include=_.ts --include=_.tsx | wc -l retorna 0
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E056 — Adicionar estado pressed ao botao base
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** button.tsx nao define nenhum estado active:, entao nenhum clique no app tem retorno tatil visual vindo do primitivo.
@@ -782,9 +834,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -c 'active:' src/components/ui/button.tsx retorna >=1 e grep -rhoE 'active:(scale|opacity)-[0-9]+' src/ --include=*.tsx | sort -u | wc -l retorna 1
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E057 — Criar PageHeader compartilhado e remover a faixa de cabecalho reimplementada em 70 paginas
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** Nao existe componente de cabecalho de pagina para desktop: 136 das 190 paginas repetem h1 + subtitulo na mao e 70 delas repetem tambem a acao na mesma faixa, com titulos em text-xl, text-2xl, text-3xl e text-5xl.
@@ -798,6 +851,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E058 — Alinhar o titulo da pagina ao nome que aparece no menu
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** Quatro telas abrem com um codinome em ingles que nao existe em nenhum menu: o item 'Estoque' abre a pagina 'Logistics Command', 'Configuracoes' abre 'System Core', 'Email Tracking' abre 'Comms Intel' e 'Lead Scoring' abre 'Lead Intelligence'. O usuario clica em um nome e le outro.
@@ -805,25 +859,27 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/pages/Estoque.tsx:183, src/pages/Configuracoes.tsx:96, src/components/email/EmailTrackingDashboard.tsx:102, src/components/lead-scoring/LeadScoringHeader.tsx:33, src/components/layout/sidebar/sidebarMenuData.ts:350 (+4 ocorrências)
 - **Mudança:** <h1>Logistics Command</h1> -> <h1>Estoque</h1> (e equivalentes para System Core, Comms Intel, Lead Intelligence)
 - **Arquivos:** src/pages/Estoque.tsx, src/pages/Configuracoes.tsx, src/components/email/EmailTrackingDashboard.tsx, src/components/lead-scoring/LeadScoringHeader.tsx, src/components/lead-scoring/LeadScoringSkeleton.tsx
-- **Aceite:** grep -rnE "<h1[^>]*>(Logistics Command|System Core|Comms Intel|Lead Intelligence)<" src --include=*.tsx | wc -l retorna 0
+- **Aceite:** grep -rnE "<h1[^>]_>(Logistics Command|System Core|Comms Intel|Lead Intelligence)<" src --include=_.tsx | wc -l retorna 0
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E057
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E059 — Corrigir o alvo clicavel de 10px no card de negocio
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** O icone de editar valor do negocio no DealCard tem 10px de lado e e o proprio alvo de clique (role=button, onClick), alem de so aparecer no hover (opacity-0).
-- **Usuário percebe:** Todo negocio diz que o responsavel esta com 85% de carga e as iniciais do avatar sao sempre as mesmas, mesmo trocando de vendedor.
+- **Usuário percebe:** O ícone de corrigir o valor do negócio ganha um alvo de toque de verdade, em vez de 10 px que só o mouse acerta.
 - **Evidência:** src/components/pipeline/DealCard.tsx:349 (<Edit2 className="h-2.5 w-2.5 opacity-0 group-hover/edit:opacity-100 cursor-pointer" role="button" onClick=...>), src/components/assistant/DealContextSelector.tsx:110 (X h-3.5 clicavel), src/components/analytics/ObjectionsLibrary.tsx:364 (X h-3 clicavel) (+3 ocorrências)
 - **Mudança:** Icone clicavel de 10-14px solto -> icone h-4 dentro de Button size="icon-sm" (alvo de 32px)
 - **Arquivos:** src/components/pipeline/DealCard.tsx, src/components/assistant/DealContextSelector.tsx, src/components/analytics/ObjectionsLibrary.tsx
 - **Aceite:** Nenhum icone lucide com h- menor que 4 carrega onClick, role="button" ou cursor-pointer
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-23
 
 ### E060 — Encurtar o cabecalho de /metas-atividades para o dado aparecer sem rolar
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Ajuste
 - **Problema:** O cabecalho e um card com p-10 (40px de cada lado), h1 de 96px, barra decorativa e, na mesma faixa, a 'Arena Boss Bar' com min-w-[280px] e px-10 py-6. Somados ao topbar de 56px, ao p-6 e aos cards de resumo com CardContent p-8 e numero de 60px, o grid de desempenho individual so comeca por volta de 640px em 1366x768.
@@ -837,6 +893,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E061 — Usar o utilitario empty-state-icon ja existente nos 102 estados vazios
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** O utilitario empty-state-icon (w-12 h-12 mb-4 text-muted-foreground/50) existe no CSS e e usado em 1 lugar; os outros 102 icones de estado vazio reimplementam a mao em 4 tamanhos (h-12:54, h-10:33, h-8:14, h-16:1) e varias opacidades.
@@ -850,6 +907,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E062 — Subir para 16px os 1.736 icones menores que o piso que acompanham texto
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** 36% dos icones (1.736 de 4.821) renderizam abaixo de 16px: h-3 (12px, 1043x), h-3.5 (14px, 585x), h-2.5 (10px, 99x), h-2 (8px, 7x), h-1.5 (6px, 2x).
@@ -863,6 +921,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E063 — Elevar o contraste de secondary-foreground sobre secondary (2,31:1 claro / 1,60:1 escuro)
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** Texto branco sobre o teal de --secondary reprova WCAG AA em ambos os temas, com a maior folga negativa de toda a paleta.
@@ -876,6 +935,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E064 — Corrigir o alias de 'info' no @theme, que renderiza violeta em vez de azul
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** O utilitario bg-info/text-info resolve para --primary (violeta 262), nao para --info (azul 200), criando tres cores diferentes para o mesmo significado semantico.
@@ -889,6 +949,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E065 — Centralizar o tamanho de icone dentro do Button em vez de repetir em 1.238 chamadas
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** buttonVariants nao tem regra para svg filho, entao cada chamada define o tamanho a mao: os 1.238 icones dentro de <Button> usam 6 tamanhos (h-4:744, h-3.5:236, h-3:232, h-5:18, h-8:6, h-2.5:2).
@@ -902,6 +963,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E066 — Fixar um unico tamanho por papel: titulo de secao hoje aceita 7 tamanhos de icone
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** Icones ao lado de .text-section-title (18px) aparecem em 7 tamanhos (h-4:344, h-5:142, h-8:10, h-6:6, h-7:1, h-10:1, h-12:1) e ao lado de .text-page-title (24px) em 5 (h-6:13, h-7:9, h-8:7, h-5:1, h-10:1).
@@ -915,6 +977,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E067 — Unificar o rotulo de cada rota: sidebar, topbar e breadcrumb hoje divergem em 25 rotas
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** Ha tres mapas de rotulo por rota (sidebarMenuData 232 titulos, DesktopTopBar 30, Breadcrumbs 58) e em 25 rotas eles nomeiam a mesma tela de formas diferentes, inclusive trocando de idioma: /email-tracking e 'Email Tracking' no menu e 'Rastreamento' na trilha; /territory-optimization e 'Territory Optimization' e 'Territorios'; /conversational-intelligence e 'Inteligencia de Chamadas' e 'Conversational Intelligence'.
@@ -928,6 +991,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E068 — Encurtar o cabecalho que come 34-44% da tela em 1366x768
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Ajuste
 - **Problema:** Antes da primeira linha de dado as telas de lista gastam: /vendas 336px (44% de 768), /orcamentos 288px (37,5%), /clientes 285px (37%), /produtos 260px (34%), /pipeline 132px (17%). Em /clientes sobram 483px, o suficiente para uma unica fileira de cards; numa tela de tabela sobram 435px, ou 8 linhas de 53px.
@@ -941,19 +1005,21 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E069 — Trocar os 174 spinners manuais dentro de <Button> pela prop loading nativa
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** O <Button> ja expoe loading/loadingText (button.tsx:47-48) mas so 17 usos a utilizam; 174 instancias repetem na mao o ternario com <Loader2 className="animate-spin">.
 - **Usuário percebe:** Ao salvar ou enviar, o botão mostra sempre o mesmo sinal de que está processando, sem sumir nem trocar de texto.
 - **Evidência:** src/components/ui/button.tsx:47, src/components/auth/AuthFormCard.tsx:179, src/components/customer-success/HelpdeskConnectorPanel.tsx:203, src/components/settings/SoundSettings.tsx:162, src/components/settings/sound/CelebrationTab.tsx:191, src/components/tasks/ForgottenDealsInbox.tsx:162 (+174 ocorrências)
 - **Mudança:** {x ? <Loader2 className="h-4 w-4 animate-spin"/> : 'Texto'} dentro de <Button> -> <Button loading={x} loadingText="...">Texto</Button>
-- **Arquivos:** src/components/**/*.tsx, src/pages/**/*.tsx (174 blocos <Button>...</Button> contendo animate-spin)
+- **Arquivos:** src/components/**/\*.tsx, src/pages/**/*.tsx (174 blocos <Button>...</Button> contendo animate-spin)
 - **Aceite:** grep -rn 'animate-spin' src --include=*.tsx dentro de blocos <Button> retorna 0 ocorrencias; grep -rc 'loading={' nas mesmas telas sobe de 17 para ~191
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E070 — Adicionar size 'xs' em button.tsx e trocar os 102 h-7 soltos
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** h-7 (28px) e a altura de botao mais aplicada do app (102 ocorrencias nao-quadradas) e nao existe na escala de variantes, entao cada arquivo a reinventa em className.
@@ -961,12 +1027,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/ui/button.tsx:31,src/components/reporting/EmbedTokenManagerDialog.tsx:183,src/components/sales/cadence/CadenceAlertConfig.tsx:255,src/components/closer/CloserHandoffs.tsx:188 (+102 ocorrências)
 - **Mudança:** className="h-7 px-2 ... text-xs" solto -> nova variante size: { xs: 'h-7 rounded-md px-2 text-xs' } em button.tsx e uso de size="xs"
 - **Arquivos:** src/components/ui/button.tsx + os 102 pontos de `grep -rn 'h-7' --include=*.tsx src/ | grep Button`
-- **Aceite:** grep -rPzoe '<Button(?:[^<>]|\n)*?h-7' --include='*.tsx' src/ | grep -c h-7 retorna 0
+- **Aceite:** grep -rPzoe '<Button(?:[^<>]|\n)_?h-7' --include='_.tsx' src/ | grep -c h-7 retorna 0
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E071 — Subir o campo de busca para 16px no celular
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** O Input base e text-sm = 14px sem variante responsiva (src/components/ui/input.tsx:16). Os 12 campos do cluster herdam isso: as 3 buscas (Clientes.tsx:181, Vendas.tsx:147, Produtos.tsx:179), os 2 do dialogo de movimentacao (Estoque.tsx:270, 283) e os 7 do cadastro de fornecedor (Fornecedores.tsx:136-222). Abaixo de 16px o Safari do iPhone da zoom automatico ao focar, e o vendedor na rua perde o enquadramento da tela.
@@ -980,6 +1047,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E072 — Deixar uma unica acao primaria por tela nas 34 paginas que tem 2 ou mais
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Ajuste
 - **Problema:** 34 de 190 paginas renderizam 2 ou mais <Button> sem variant (variante default = primaria, fundo solido), o que apaga a hierarquia de acao; AccountBasedSelling tem 5 na mesma tela.
@@ -993,6 +1061,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E073 — Remover as 20 fontes arbitrarias abaixo de 12px aplicadas em campos
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** 20 campos usam text-[9px], text-[10px] ou text-[11px], abaixo do piso de 12px e muito abaixo dos 16px que o mobile exige.
@@ -1006,6 +1075,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E074 — Corrigir animate-shake, que deixa o erro de formulario invisivel
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** animate-shake e aplicado no Input e no FormMessage em estado de erro, mas nao existe token --animate-shake no tema (so a classe sem relacao .race-screen-shake): nenhum campo invalido treme, e o mesmo vale para mais 6 nomes de animacao usados 19 vezes no total.
@@ -1019,6 +1089,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E075 — Trocar os 18 <input> crus por <Input> de ui/
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Padronizacao
 - **Problema:** 18 campos de texto usam <input> cru com estilo proprio em vez do <Input> (usado 536 vezes), perdendo altura, foco e raio padronizados; um deles aplica text-[10px], abaixo do piso de 12px para texto de apoio.
@@ -1032,6 +1103,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E076 — Dar tamanho explicito aos 13 icones que caem no default de 24px do lucide
+
 - **Onda:** 4 Componentes base
 - **Tipo:** Correcao
 - **Problema:** 13 icones nao declaram nenhuma classe de tamanho e herdam o default de 24px da biblioteca, ficando 50% maiores que os icones h-4 vizinhos no mesmo bloco.
@@ -1044,10 +1116,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** E033
 - **Status:** [ ]
 
-
 ## Onda 5 Telas das tarefas frequentes — 18 etapas
 
 ### E077 — Reduzir a altura gasta antes do primeiro card do funil
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
 - **Problema:** Em 1366x768, somando barra superior (h-14 = 56px, DesktopTopBar.tsx:99), cabecalho da pagina (~72px, Pipeline.tsx:35-52), dois PipelineHealthScore (~240px), barra de filtros p-3 com slider (~88px, PipelineBoard.tsx:169-287), barra de stats p-6 com botoes h-11 (~92px, PipelineBoard.tsx:290) e cabecalho de coluna p-5 (~100px, PipelineColumn.tsx:96) mais os espacos (space-y-6/space-y-4), chegam ~720px dos 768px disponiveis. Estimativa a partir do codigo, nao de pixel renderizado.
@@ -1061,6 +1133,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E078 — Remover o botão Nova Cadência duplicado e os diálogos repetidos
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Correcao
 - **Problema:** CreateCadenceDialog é renderizado duas vezes na mesma tela: no cabeçalho (linha 152) e na linha das abas (linha 206). Como o cabeçalho fica sempre visível, aparecem dois botões 'Nova Cadência' idênticos simultaneamente. Além disso EnrollmentRulesDialog, ContactRulesDialog e ABTestDialog estão no cabeçalho (149-151) e de novo dentro da aba Estratégia e Regras (428-430) - na aba Estratégia os mesmos três botões aparecem duas vezes ao mesmo tempo.
@@ -1074,6 +1147,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E079 — Subir a lista Suas Cadências para perto do topo da aba Monitoramento
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
 - **Problema:** Na aba Monitoramento o objeto principal da tela (o cartão 'Suas Cadências', com busca, filtro e os cartões de cadência) vem depois de quatro cartões de estatística, do CadenceMetricsPanel (um bloco por cadência, src/components/cadences/CadenceMetricsPanel.tsx:59) e do CadenceFunnel. Com a barra superior (h-14 = 56px), o padding (24px), o título (~54px), as abas (40px) e os espaçamentos, a lista começa por volta de 1000px do topo em 1366x768 - mais de uma tela inteira de rolagem.
@@ -1087,19 +1161,21 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E080 — Reduzir as 10 larguras de container concorrentes para 1
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Padronizacao
 - **Problema:** Paginas equivalentes usam 10 larguras de conteudo diferentes: 1600px (18x), 7xl/1280px (13x), 5xl/1024px (10x), 1400px (8x), 6xl/1152px (8x), 4xl, 3xl, 2xl, xl, md.
 - **Usuário percebe:** Telas parecidas passam a ter a mesma largura de conteudo: a leitura nao muda de lugar a cada troca de tela.
 - **Evidência:** src/pages/Atividades.tsx:37 (max-w-[1600px]), src/pages/Clientes.tsx:136 (max-w-[1400px]), src/pages/ConversationalIntelligence.tsx:105 (max-w-7xl), src/pages/CategoryMetrics.tsx:98 (max-w-5xl), src/pages/VictoryFeedPage.tsx:60 (max-w-2xl) (+68 ocorrências)
 - **Mudança:** max-w-[1600px] | max-w-7xl | max-w-[1400px] | max-w-6xl | max-w-5xl -> um unico token de container no layout
-- **Arquivos:** src/pages/**/*.tsx (68 arquivos com 'max-w-* mx-auto')
+- **Arquivos:** src/pages/**/_.tsx (68 arquivos com 'max-w-_ mx-auto')
 - **Aceite:** grep -rhoE 'max-w-[^ \"]+ mx-auto' src/pages --include=*.tsx | sort -u | wc -l retorna 1
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E081 — Dar margem lateral as 23 paginas coladas na borda
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Correcao
 - **Problema:** 23 paginas tem como raiz um div sem nenhum padding (space-y-6 puro), entao cards e tabelas encostam na sidebar a esquerda e na borda da janela a direita.
@@ -1113,6 +1189,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E082 — Subir o ranking completo para a dobra em Vendedores
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
 - **Problema:** O conteudo que da nome a tela — a lista 'Ranking Completo' — so comeca por volta de 1240px do topo: antes dele vem podio (Vendedores.tsx:108), 3 cartoes de resumo (113), grafico de h-[300px] (SalesChart.tsx:86) e cartao de liga (134), somados a barra fixa de 56px e aos espacos de 24px. Em 1366x768 isso e mais de 1,6 tela de rolagem antes do primeiro vendedor da lista. ESTIMATIVA a partir do codigo.
@@ -1126,6 +1203,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E083 — Aproveitar a largura do monitor de 1920 na Agenda
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Padronizacao
 - **Problema:** /agenda usa 'container max-w-6xl', que trava o conteúdo em 1152px. Em 1920 a área útil ao lado da barra lateral (w-72 = 288px) é de 1632px, sobrando ~480px mortos, divididos em duas faixas de 240px. As telas vizinhas do mesmo cluster usam max-w-[1600px].
@@ -1139,6 +1217,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E084 — Fechar o buraco da fileira de pendencias do Closer
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
 - **Problema:** A secao de pendencias rapidas declara grade de 3 colunas em telas grandes e coloca um unico card dentro. Em 1366px sobram dois tercos da largura vazios (cerca de 660px de nada) logo abaixo dos KPIs, exatamente onde o closer procura o que precisa de acao.
@@ -1152,6 +1231,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E085 — Dar o padding de página a /orcamentos
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Padronizacao
 - **Problema:** A raiz da página é `<div className="space-y-6">` sem nenhum padding, e o `PageTransition` só aplica `w-full min-h-full` (PageTransition.tsx:224). O conteúdo encosta na borda direita da janela e na divisória do menu lateral, sem respiro. As telas vizinhas do mesmo fluxo têm padding: /cadencias-orcamentos usa `p-4 md:p-6` e /clientes usa `p-6 lg:p-8`.
@@ -1165,6 +1245,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E086 — Corrigir os contadores Aprovadas e Rejeitadas do topo de /aprovacoes
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Correcao
 - **Problema:** Os quatro cards de resumo contam dentro de `requests`, que ja vem filtrado pelo status selecionado. Com o filtro padrao 'pending', Aprovadas e Rejeitadas renderizam 0 sempre, e Pendentes repete o tamanho da lista logo abaixo.
@@ -1178,6 +1259,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E087 — Definir largura maxima unica no MainLayout
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Padronizacao
 - **Problema:** A area de conteudo do MainLayout nao tem largura maxima, entao 170 das 238 paginas esticam ate a borda do monitor (1664px de texto em 1920px).
@@ -1191,6 +1273,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E088 — Reduzir o peso visual das colunas Concluídos e Cancelados na Agenda
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
 - **Problema:** A agenda distribui as quatro seções (Pendentes, Em andamento, Concluídos, Cancelados) numa grade lg:grid-cols-2 de células iguais. 'Cancelados', que nunca exige ação, ocupa 25% da área - a mesma de 'Pendentes'. Quando uma seção está vazia ainda renderiza um cartão 'Nenhum evento' com p-6 (~72px), então no início do dia metade da grade são dois cartões vazios de igual destaque.
@@ -1204,6 +1287,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E089 — Remover min-h-screen das paginas internas
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Correcao
 - **Problema:** 26 paginas internas abrem com min-h-screen dentro de um main que ja esta num flex min-h-screen e abaixo de um topo fixo de 56px, o que garante 56px de rolagem vertical mesmo em tela vazia.
@@ -1217,19 +1301,21 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E090 — Corrigir as 15 sombras shadow-glow que nao existem
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Correcao
 - **Problema:** shadow-glow-gold, shadow-glow-accent, shadow-glow-xp e drop-shadow-glow-sm sao usados 15 vezes, mas o tema so define --shadow-glow-primary/secondary/success/warning/destructive/live: as 15 classes nao geram CSS e o destaque visual simplesmente nao aparece.
 - **Usuário percebe:** O brilho de destaque que hoje simplesmente nao aparece volta a marcar o item em evidencia.
 - **Evidência:** src/components/gamification/GamificationCard.tsx:45, src/components/arena/ArenaStatusBadge.tsx:28, src/components/activities/ActivityVersusDuel.tsx:35, src/components/gamification/LevelUpOverlay.tsx:67, src/components/goals/SalespersonGoalCard.tsx:259, src/index.css (tokens --shadow-glow-*) (+15 ocorrências)
 - **Mudança:** shadow-glow-gold / shadow-glow-accent / shadow-glow-xp -> adicionar --shadow-glow-gold, --shadow-glow-accent e --shadow-glow-xp ao @theme de src/index.css, ou trocar pelos tokens existentes
-- **Arquivos:** src/index.css; src/components/gamification/*, src/components/arena/*, src/components/activities/ActivityVersusDuel.tsx, src/components/achievements/*, src/pages/MetasAtividades.tsx
+- **Arquivos:** src/index.css; src/components/gamification/_, src/components/arena/_, src/components/activities/ActivityVersusDuel.tsx, src/components/achievements/*, src/pages/MetasAtividades.tsx
 - **Aceite:** grep -rn 'shadow-glow-accent\|shadow-glow-gold\|shadow-glow-xp\|drop-shadow-glow-sm' src --include=*.tsx | wc -l retorna 0 ou os tokens existem em src/index.css
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E091 — Aplicar tabular-nums nas colunas de número
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Padronizacao
 - **Problema:** Em todo o cluster há uma única ocorrência de `tabular-nums` (QuoteCadenceFilters.tsx:158), contra 11 células numéricas alinhadas à direita sem ela na tabela de itens do detalhe e na tabela comparativa, mais os blocos de subtotal/desconto/total do formulário. Sem largura fixa de dígito, as colunas de valor não alinham verticalmente e a conferência de totais fica visualmente irregular.
@@ -1243,6 +1329,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E092 — Usar um nome só por tela entre menu, cabeçalho e título da página
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Padronizacao
 - **Problema:** Três telas se apresentam com nomes diferentes dos usados na navegação: /atividades tem h1 'SDR & Prospecção' enquanto o menu e o cabeçalho dizem 'Atividades'; /tarefas tem h1 'Fila de Tarefas' contra 'Tarefas'; /cadencias tem h1 'Gestão de Cadências' contra 'Cadências'. Dentro de /cadencias ainda convivem três noções de 'regras' lado a lado: o botão 'Regras automáticas', o botão 'Regras de Contato' e a aba 'Estratégia e Regras', além da aba 'Templates SINGU', que usa um nome de produto externo.
@@ -1256,6 +1343,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E093 — Mostrar o texto completo onde a lista trunca
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
 - **Problema:** Tres lugares cortam texto sem dar como ler o resto: a coluna 'Briefing' das movimentacoes usa `max-w-[200px] truncate` sem atributo title (Estoque.tsx:829), o nome do cliente trunca no card sem tooltip (Clientes.tsx:262) e o e-mail do fornecedor vai inteiro para a celula sem truncamento nem tooltip, empurrando a largura da coluna (SupplierTable.tsx:95-100).
@@ -1269,6 +1357,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E094 — Eliminar o indicador repetido no painel do SDR
+
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Correcao
 - **Problema:** 'Prospects Ativos' aparece duas vezes na mesma tela com o mesmo valor: uma vez na fileira de 4 cards grandes e outra na fileira de 6 cards compactos, 60 linhas abaixo. Alem disso 'Taxa Conversao' e 'Taxa de Qualificacao' na fileira compacta repetem exatamente os dois medidores de 160px do topo, em numero menor.
@@ -1281,10 +1370,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 6 Demais telas — 12 etapas
 
 ### E095 — Corrigir os foregrounds de rank no tema escuro, que ficam claro sobre claro
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** No bloco .dark os tres rank-*-foreground foram levados a L95% enquanto os fundos continuam claros, derrubando o contraste para 1,49:1, 1,71:1 e 2,51:1 — pior que no tema claro.
@@ -1292,12 +1381,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/index.css:2184-2185 (--rank-gold: 45 100% 55% / --rank-gold-foreground: 45 100% 95%) = 1,49:1; src/index.css:2186-2187 (--rank-silver: 220 20% 75% / foreground 220 20% 95%) = 1,71:1; src/index.css:2188-2189 (--rank-bronze: 30 60% 55% / foreground 30 60% 95%) = 2,51:1; compare com src/index.css:1953-1958 no claro (6,68 / 6,90 / 4,49) (+6 ocorrências)
 - **Mudança:** Repetir no .dark os foregrounds escuros do :root: rank-gold-foreground 45 100% 95% -> 45 100% 12%; rank-silver 220 20% 95% -> 220 20% 18%; rank-bronze 30 60% 95% -> 30 60% 12%
 - **Arquivos:** src/index.css:2185, src/index.css:2187, src/index.css:2189
-- **Aceite:** node /tmp/claude-0/s/464369833477/scratchpad/contrast.mjs deve mostrar os tres pares rank-*-foreground/rank-* >= 4.5:1 no bloco DARK
+- **Aceite:** node /tmp/claude-0/s/464369833477/scratchpad/contrast.mjs deve mostrar os tres pares rank-_-foreground/rank-_ >= 4.5:1 no bloco DARK
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E096 — Resolver o conflito de valores da escala de raios declarada duas vezes
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** Os mesmos tokens de raio sao declarados com valores diferentes em @theme e em @layer base: --radius-sm 10px vs 6px, --radius-md 12px vs 8px, --radius-2xl 22px vs 24px — quem vence depende da ordem das layers, nao de uma decisao.
@@ -1311,6 +1401,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E097 — Traduzir o selo de situação da cadência
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** O selo de situação imprime o valor cru do banco: `{row.status}` no cartão e `{t.status}` nas duas listas de tarefas da gaveta de detalhe. O vendedor lê 'active', 'paused', 'completed', 'cancelled', 'pending' e 'skipped' numa tela cujas abas, logo acima, dizem 'Ativos / Pausados / Concluídos'.
@@ -1324,6 +1415,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E098 — Remover a lista de 1000 atividades inventadas da tela de entrada
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** O modulo da visao geral gera em laco 1000 itens ficticios ('Atividade Critica #1' a '#1000', todos com hora '2m atras' e status alternado por i % 3) e os exibe num bloco de 300px chamado 'Monitoramento de Fluxo Realtime (Virtualizado)' na primeira tela do dia de todo mundo. O proprio comentario do codigo admite ser demonstracao de virtualizacao. O titulo ainda expoe a palavra tecnica 'Virtualizado' ao usuario.
@@ -1337,6 +1429,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E099 — Trocar altura fixa por altura maxima nos 90 ScrollArea
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Padronizacao
 - **Problema:** 90 dos 126 ScrollArea travam altura em pixel (h-[400px] 21x, h-[300px] 13x, h-[280px] 10x, 19 valores distintos): com 2 itens na lista sobram 300-400px de card vazio e com muitos itens a caixa nao acompanha a tela.
@@ -1344,12 +1437,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/bi/BITopClientsSection.tsx (3 ScrollArea fixos), src/components/analytics/win-loss/WinLossDrillDown.tsx (3), src/components/analytics/CoachingResults.tsx (3), src/components/admin/AdminSecurityPanel.tsx (3), src/components/territories/TerritoriesBoard.tsx:87, src/components/closer/TopClosersRanking.tsx:59 (+192 ocorrências)
 - **Mudança:** <ScrollArea className="h-[400px]"> -> <ScrollArea className="max-h-[400px]"> (ou token de altura de lista)
 - **Arquivos:** 73 arquivos em src/components e src/pages com <ScrollArea className="...h-[Npx]"
-- **Aceite:** grep -rnE '<ScrollArea[^>]*\sclassName="[^"]*\bh-\[[0-9]+px\]' src --include=*.tsx | wc -l retorna 0
+- **Aceite:** grep -rnE '<ScrollArea[^>]_\sclassName="[^"]_\bh-\[[0-9]+px\]' src --include=*.tsx | wc -l retorna 0
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E100 — Subir a lista de cadências para dentro da primeira tela
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Ajuste
 - **Problema:** Em /cadencias-orcamentos o primeiro dado acionável (o cartão de uma cadência) só começa por volta de 824px, com a janela tendo 768px. Antes dele vêm: barra superior 56 + padding 24 + cabeçalho ~48 + 4 cartões de métrica (~100) + gráfico de conversão com 260px de área de desenho mais cabeçalho (~348) + comparativo recolhido (~52) + filtros (32) + abas (40), tudo com espaçamentos de 24px. O usuário abre a tela de trabalho e não vê nenhuma linha de trabalho.
@@ -1363,6 +1457,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E101 — Reduzir a altura da linha do inventario para caber 8 linhas na dobra
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Ajuste
 - **Problema:** A linha do inventario soma ~78px: td `p-4` (16+16) mais um conteudo de ~44px na coluna 'Stock Level' (numero text-lg ~28px + space-y-2 de 8px + barra h-2 de 8px, Estoque.tsx:493-530). Com o primeiro dado comecando em ~492px (barra 56 + padding 24 + cabecalho 77 + KPIs 104 + abas 48 + cabecalho do card 73 + thead 45 + espacos), sobram ~276px em 1366x768: ~3 linhas, contra o piso de 8. ESTIMATIVA a partir do codigo.
@@ -1376,6 +1471,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E102 — Elevar as bordas acima de 3:1 nos dois temas (hoje 1,25:1 a 1,52:1)
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** --border e --input nao atingem o minimo de 3:1 para componentes de interface em nenhum dos tres temas, deixando campos, tabelas e separadores praticamente invisiveis.
@@ -1389,6 +1485,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E103 — Mostrar o nome da conta como titulo de pagina, em h1 e 24px
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Padronizacao
 - **Problema:** O nome da conta, que e o dado-chave da tela, e renderizado em CardTitle com `text-section-title` (src/pages/AccountDetail.tsx:67), ou seja 18px, e CardTitle emite um h3 (src/components/ui/card.tsx:101). A tela nao tem nenhum h1, enquanto /acompanhamento-pedidos/:id usa h1 em 24px (src/pages/AcompanhamentoPedidoDetalhe.tsx:91) e /vendedor/:id usa h1 com text-page-title, tambem 24px.
@@ -1402,6 +1499,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E104 — Alinhar os glows rgba do StatCard com os tokens que eles acompanham
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** O cartao pinta o fundo com o token (from-primary/20) mas o brilho com rgba(14,165,233), que e sky-500 azul, enquanto --primary e violeta 262 83% 58% — o halo nao combina com a cor do cartao.
@@ -1415,6 +1513,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E105 — Corrigir ou remover os tokens de spacing auto-referenciados e sem uso
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** --spacing-card e os outros quatro tokens de spacing sao declarados como var(--spacing-card) (referencia a si mesmos) em @theme, e nenhum dos cinco e usado em src/ — p-card, gap-section e afins tem zero ocorrencias.
@@ -1428,6 +1527,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E106 — Renomear a coluna Enrolados do comparativo
+
 - **Onda:** 6 Demais telas
 - **Tipo:** Correcao
 - **Problema:** O cabeçalho da tabela de comparativo traduz literalmente o campo `total_enrolled` para 'Enrolados', que em português não quer dizer nada no contexto. A mesma ideia aparece como 'Iniciar Follow-up' no cartão do orçamento e 'em cadência' no restante do fluxo.
@@ -1440,10 +1540,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 7 Estados e retorno — 15 etapas
 
 ### E107 — Traduzir e unificar o nome do que a tela faz
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Padronizacao
 - **Problema:** A mesma coisa recebe quatro nomes na mesma tela: o menu diz 'Orçamentos' (sidebarMenuData.ts:100), o H1 diz 'Quote-to-Cash (CPQ)', o botão diz 'Novo CPQ', o diálogo diz 'Configurar Proposta (CPQ)', o estado vazio diz 'Nenhuma Proposta Ativa' e o cartão diz 'Orçamento'. Somam-se 10 trechos em inglês ou jargão na tela: 'CPQ Engine', 'bundles', 'One-time', 'MRR', 'Subtotal Configurador', 'CPQ READY'. Há ainda 'LINHA #1' em caixa alta na linha 549 e 'Linha #1' em caixa baixa na linha 635 para o mesmo conceito.
@@ -1457,6 +1557,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E108 — Tornar as acoes de card sempre visiveis
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** As acoes dos cards so aparecem no hover: 4 botoes em Clientes (`opacity-0 group-hover:opacity-100`, Clientes.tsx:217) e 3 em Produtos (Produtos.tsx:235). Em 1366x768 isso significa que a tela de clientes abre sem nenhum botao de acao a vista; no celular 375x812, onde nao existe hover, as 7 acoes ficam inalcancaveis.
@@ -1470,6 +1571,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E109 — Tirar ou ligar o campo de busca semantica do board
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** O input 'Busca Semantica IA' nao tem value, onChange, onKeyDown nem form: e um campo decorativo. Alem disso usa text-[10px] (abaixo do piso de 12px e de 16px no celular) e usa placeholder no lugar de rotulo.
@@ -1483,6 +1585,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E110 — Remover o grafico de interacoes com dados inventados
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** O Sparkline do card recebe um array fixo quando o negocio nao tem historico: deal.interaction_history || [10, 20, 15, 30, 25, 40, 35] (DealCard.tsx:363). O desenho e sempre a mesma linha ascendente, em todos os cards sem dado, ocupando h-6 w-12 (Sparkline.tsx:12).
@@ -1496,6 +1599,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E111 — Citar o pedido no dialogo de decisao da aprovacao
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** O dialogo que efetiva a aprovacao mostra apenas o titulo 'Aprovar Solicitacao'/'Rejeitar Solicitacao' e um campo de comentario. Nao repete deal, valor solicitado, valor original nem o percentual de desconto, que ficam na linha atras do modal. A decisao e irreversivel pela tela (nao ha desfazer) e e confirmada sem o item a vista.
@@ -1509,6 +1613,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E112 — Separar erro de leitura de 'voce ainda nao tem nada' no /sdr
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** O /sdr le apenas data e isLoading do hook de metricas. O hook lanca excecao em falha (useSDRMetrics.ts:205-207), entao qualquer erro de rede ou de permissao deixa metrics indefinido, hasNoData vira verdadeiro e a tela mostra o estado de boas-vindas 'Inicie sua jornada de prospeccao' com o DashboardEmptyState de onboarding. O /closer e o /dashboard ja foram corrigidos para isso, com comentario explicito no codigo (CloserDashboard.tsx:45-48; Index.tsx:152-162); o /sdr ficou de fora.
@@ -1522,6 +1627,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E113 — Nao exibir R$ 0 quando a leitura de metas falha
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** /metas usa `data?.totalGoal || 0` e `data?.totalSales || 0`; a query lanca em erro (src/hooks/dashboard/useGoalsDashboard.ts:85-88), entao falha de rede vira 'R$ 0' em Budget da Operacao e Volume Faturado, com 0/0 em atingimento. A pagina nao le isError. /metas-atividades tem o mesmo padrao e ainda exibe 'Nenhum piloto na pista'.
@@ -1535,6 +1641,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E114 — Nao transformar falha de leitura em lista vazia nas telas de aprovacao
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** Tres telas do cluster consomem apenas data/isLoading das queries e ignoram o erro: quando a consulta falha, a tela renderiza o estado vazio como se nao houvesse nada. Em /aprovacoes sai 'Nenhuma solicitacao / Nao ha solicitacoes com este filtro'; na fila de alcada sai 'Nenhum pedido pendente — nenhum vendedor passou da alcada'.
@@ -1548,6 +1655,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E115 — Mostrar na lista de aprovacoes quem pediu e quanto tempo resta
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Ajuste
 - **Problema:** O card da solicitacao mostra status, deal, valores, justificativa e um 'ha X dias'. O solicitante (requester_id) e o prazo (expires_at) vem do banco no mesmo registro e nao sao renderizados em lugar nenhum, embora a regra de negocio expire o pedido em 7 dias.
@@ -1561,6 +1669,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E116 — Dizer o que falta quando o botão de gerar está desabilitado
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** O botão 'Gerar Orçamento Inteligente' é desabilitado por três condições (`!form.client_name || !form.title || avaliacao.total <= 0`) sem nenhuma mensagem. Pior: duas das condições vivem na aba 'Geral & Cliente' e a terceira (total > 0, que depende de haver item) na aba 'Configuração de Itens', e as abas não marcam qual tem pendência.
@@ -1574,6 +1683,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E117 — Paginar as listas que renderizam tudo de uma vez
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Ajuste
 - **Problema:** 3 telas imprimem a colecao inteira sem paginacao, enquanto /clientes, /vendas e /produtos ja usam TablePagination: o inventario (Estoque.tsx:470 `inventory.map`), as movimentacoes (Estoque.tsx:788 `movements.map`), os fornecedores (SupplierTable.tsx:77 `suppliers.map`) e o ranking completo (Vendedores.tsx:211 e 241 `salespeople?.map`). Nao ha nem rodape dizendo quantos registros existem.
@@ -1587,6 +1697,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E118 — Restaurar o foco nos campos que zeram anel e sombra
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** Tres campos combinam focus-visible:ring-0 com border-none, e dois deles ainda somam shadow-none, o que apaga tambem o box-shadow global de foco: o campo fica sem nenhuma indicacao ao navegar por teclado.
@@ -1600,6 +1711,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E119 — Colocar campo de busca a vista em Estoque, Fornecedores e Vendedores
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Ajuste
 - **Problema:** Clientes, Vendas e Produtos tem campo de busca + 'Filtros' no topo (Clientes.tsx:179-192). Estoque, Fornecedores e Vendedores nao tem nenhum: para achar um SKU no inventario (Estoque.tsx:453) ou um fornecedor (SupplierTable.tsx:65) so rolando, e o ranking tambem nao tem busca por nome (Vendedores.tsx:142-171). Sao exatamente as 3 telas que tambem nao tem paginacao.
@@ -1613,6 +1725,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E120 — Exigir confirmacao citando o item ao aprovar ou recusar desconto
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** Na fila de alcada, Aprovar e Recusar chamam a mutation no clique, sem nenhuma etapa de confirmacao. 'Encerrar hoje' encerra a vigencia de uma alcada tambem no clique. Sao decisoes financeiras que entram em historico imutavel.
@@ -1626,6 +1739,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E121 — Confirmar o registro de atividade com retorno visível
+
 - **Onda:** 7 Estados e retorno
 - **Tipo:** Correcao
 - **Problema:** useCreateActivity não tem onSuccess com toast (só invalidateQueries) e não tem onError próprio; o onError global do QueryClient ignora 401/403, justamente o código que a RLS devolve no INSERT de activities (o próprio comentário em ActivityLogForm.tsx:139-140 descreve essa policy). O botão volta de 'Registrando...' para 'Registrar Atividade' e os campos notes/duração/contato são limpos tanto no sucesso quanto sem nenhum aviso de falha.
@@ -1638,10 +1752,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 8 Navegação e acessibilidade — 16 etapas
 
 ### E122 — Parar de rotular 162 rotas como 'PROMO CHAMPIONS'
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** routeInfoMap cobre 35 das 196 rotas; as outras 162 caem no fallback { title: 'PROMO CHAMPIONS' }. Isso contamina tres lugares de uma vez: a aba do navegador vira 'PROMO CHAMPIONS | Promo Champions' (a comparacao de MainLayout.tsx:105 nao pega a diferenca de caixa), o cabecalho mobile exibe a marca no lugar do nome da tela, e o leitor de tela anuncia 'Você está em PROMO CHAMPIONS' a cada troca de rota.
@@ -1655,6 +1769,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E123 — Ligar os rótulos aos campos do formulário de orçamento
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** Os 9 `<Label>` do diálogo de criação não têm `htmlFor` e nenhum `<Input>`/`<Select>` da página tem `id` (grep: 0 ocorrências de `htmlFor` e 0 de `id=` em campos, em 860 linhas). Clicar no rótulo não foca o campo e leitor de tela não anuncia o nome do campo. Os outros diálogos do mesmo cluster já seguem a convenção (RejeitarOrcamentoDialog.tsx:70-72, RegistrarAprovacaoDialog.tsx:311-312, EnrollQuoteCadenceDialog.tsx:89-96).
@@ -1668,6 +1783,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E124 — Dar um nome so a Circuito e a Feed da Equipe no menu
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Padronizacao
 - **Problema:** O mesmo destino aparece no menu com nomes diferentes. /arena e 'Circuito' no bloco principal, 'Circuito de Duelos' no grupo Comunidade e 'Circuito Competitivo' no modo gestao. /team-activity e 'Equipe (Activity)' e tambem 'Feed Equipe', ambos no mesmo menu de gestao. No modo SDR, /ranking e /arena aparecem duas vezes cada, com dois nomes.
@@ -1681,6 +1797,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E125 — Eliminar o mesmo numero exibido com dois nomes no Closer
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** metrics.current.inProposal e renderizado duas vezes na mesma tela com rotulos diferentes: 'Em Proposta / Aguardando resposta' e, dois blocos abaixo, 'Orcamentos Pendentes / Acao necessaria' em vermelho com destaque. Sao o mesmo dado, entao o closer que soma os dois conta a carteira em dobro, e quem compara acha que ha divergencia entre indicadores.
@@ -1694,6 +1811,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E126 — Tornar visivel e clicavel o lapis de corrigir valor
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** O gatilho da edicao rapida de valor e um icone de 10px (h-2.5 w-2.5) com opacity-0 ate o hover, declarado como role="button" num svg sem tabIndex nem onKeyDown (DealCard.tsx:349-354). Alvo de 10x10px contra o piso de 24x24px, invisivel em repouso e inalcancavel por teclado.
@@ -1707,6 +1825,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E127 — Corrigir o contraste do rotulo do item ativo do menu
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** O item ativo usa text-primary sobre o proprio fundo ativo (from-primary/15): no tema escuro, que e o padrao, isso da 3,56:1 — abaixo dos 4,5:1 exigidos para texto de 13px. Os itens INATIVOS ficam em 11,9:1. Ou seja, o item onde a pessoa esta e o mais apagado da lista inteira.
@@ -1720,6 +1839,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E128 — Subir o rotulo do item de menu de 13px para 14px
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Padronizacao
 - **Problema:** O rotulo de cada um dos 231 itens do menu lateral — o texto que o vendedor le o dia inteiro para se localizar — esta em 13px, fora da escala e abaixo do piso de corpo de 14px para tela de trabalho.
@@ -1733,6 +1853,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E129 — Recuperar altura util da sidebar reduzindo o cromo fixo
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Ajuste
 - **Problema:** Antes do primeiro item do menu a sidebar ja gastou 298px dos 768px de tela (39%): cabecalho de marca 64px, seletor de modo de visao 92px, padding 16px e rodape de 125px. Sobram ~470px para um menu que no modo gestao tem 53 linhas de primeiro nivel (8 itens diretos + 6 grupos + 2 de sistema + 37 de administracao), ou seja ~10 a 11 linhas visiveis de cada vez.
@@ -1746,6 +1867,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E130 — Dar nome acessivel aos botoes so-icone
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** 62 botoes cujo unico conteudo e um icone nao tem aria-label, title nem sr-only, entao leitor de tela anuncia so "botao".
@@ -1759,6 +1881,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E131 — Dar um h1 as 18 paginas que nao tem
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** 18 das 190 paginas nao expoem h1 em lugar nenhum da arvore: 5 comecam em h2/h3 no proprio arquivo e 13 delegam para componentes cujo maior titulo e h2, h3 ou h5 (2 nao tem heading nenhum).
@@ -1772,6 +1895,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E132 — Ligar <Label> ao campo com htmlFor/id
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Padronizacao
 - **Problema:** 425 de 718 <Label> nao tem htmlFor; em 311 casos existe um <Label> visivel ao lado do campo mas sem vinculo programatico, entao o texto nao vira nome acessivel nem alvo de clique.
@@ -1785,6 +1909,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E133 — Tornar operaveis por teclado os cards e linhas com onClick
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** 23 de 27 elementos nao interativos (Card, div, span, TableRow) com onClick nao tem role, tabIndex nem onKeyDown — a acao so existe para quem usa mouse.
@@ -1798,6 +1923,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E134 — Parar de ignorar color-contrast em 8 rotas do sweep
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Padronizacao
 - **Problema:** 8 das 9 rotas autenticadas do sweep listam color-contrast em ignoreRules e 4 tambem svg-img-alt, entao nenhuma violacao de contraste do app autenticado e contada.
@@ -1811,6 +1937,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E135 — Remover da paleta os cinco atalhos que nao existem
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** A paleta de comandos exibe teclas de atalho ao lado dos itens: Cmd+D, Cmd+P, Cmd+V, Cmd+C e Cmd+T. Nenhuma dessas combinacoes tem tratador no app — as unicas registradas sao Escape, ArrowLeft, k, /, n, j, \ e ?. O painel de ajuda de atalhos ainda anuncia 'Alt + ←', que o proprio codigo documenta como removido.
@@ -1824,6 +1951,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E136 — Cadastrar Agenda, Calendário e Follow-up nos mapas de título de página
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** O mapa de rotas do cabeçalho móvel (routeInfoMap) não tem /agenda, /calendario nem /follow-up, e o fallback é { title: 'PROMO CHAMPIONS' } (src/hooks/useMobileNavigation.ts:71-72). O mapa do cabeçalho de desktop (PAGE_TITLES) não tem /agenda nem /follow-up, então nessas rotas o chip de título fica sem texto. /calendario ainda não tem nenhum h1 no corpo: o único título é um CardTitle a 14px.
@@ -1837,6 +1965,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E137 — Guardar periodo e aba na URL para o voltar funcionar
+
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correcao
 - **Problema:** Nenhuma das cinco telas do cluster usa useSearchParams: periodo e filtros vivem em useState (Index.tsx:114, SDRDashboard.tsx:79-82, CloserDashboard.tsx:40) e as abas internas de inteligencia sao nao-controladas (defaultValue="cockpit"). Entao: trocar para 'trimestre', abrir um detalhe e voltar devolve 'mes'; recarregar perde tudo; e nao da para mandar um link do painel no periodo certo para o gestor.
@@ -1849,10 +1978,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 9 Responsivo, textos e formatos — 9 etapas
 
 ### E138 — Subir para 12px os textos de apoio abaixo do piso
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Padronizacao
 - **Problema:** O cluster tem 57 usos de tamanhos fixos abaixo de 12px (47 de text-[10px], 5 de text-[9px], 4 de text-[8px], 1 de text-[11px]), varios deles em informacao financeira: data e base de calculo da comissao, selos de status e de provisao, legendas de cenario e rotulos de KPI.
@@ -1866,6 +1995,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E139 — Padronizar o dinheiro do formulário para R$ 1.234,56
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Padronizacao
 - **Problema:** No diálogo de criação, seis valores monetários usam `.toLocaleString()` sem locale e sem casas decimais fixas, e o prefixo é o código da moeda (`form.currency` = 'BRL'/'USD'). O resultado é 'BRL 1.234,5' no mesmo fluxo em que o cartão e o detalhe já mostram 'R$ 1.234,56' via `formatBRL(..., {decimals: 2})`.
@@ -1879,6 +2009,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E140 — Corrigir os rotulos fixos do segundo medidor do SDR
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correcao
 - **Problema:** O /sdr usa o mesmo componente duas vezes lado a lado. O segundo recebe a taxa de qualificacao, mas os textos internos do componente sao fixos e continuam descrevendo a primeira metrica: 'SDR Operational Telemetry', 'METRIC: SCHEDULING_RATE' e o card de apoio 'Confirmed' (que na verdade mostra leads qualificados). Resultado: dois medidores visualmente identicos, com numeros diferentes, e o segundo se identifica como sendo o primeiro.
@@ -1892,6 +2023,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E141 — Traduzir os rotulos de interface que estao em ingles
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Padronizacao
 - **Problema:** As telas de entrada misturam 33 textos em ingles tecnico com o restante em pt-BR, inclusive em botoes e titulos de bloco: 'Export HUD', 'Compiling...', 'Cyber Mode', 'Standard Mode', 'Session Established', 'Performance HUD', 'Target Conversion', 'Qualification Efficiency', 'SDR Operational Telemetry', 'CORE_METRIC', 'Leads Flow', 'Confirmed', 'Efficiency Index', 'Critical/Optimal/Apex', 'SUPREME PERFORMANCE', 'CRITICAL FAILURE', 'Prospecting Funnel', 'Active Sync', 'Analyzing Funnel...', '94% CONFIDENCE', alem das frases motivacionais 'SYSTEM STATUS: PEAK PERFORMANCE REQUIRED', 'FOCUS PROTOCOL: ACTIVE', 'TARGET ACQUISITION: META STRIKE' e do nome padrao 'Operator' quando o vendedor nao tem nome cadastrado.
@@ -1905,6 +2037,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E142 — Subir os campos do formulário de atividade para 16px no celular
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correcao
 - **Problema:** O formulário de registro usa text-xs (12px) em 7 campos de texto e 2 comboboxes, e 4 deles têm altura h-8 (32px). Abaixo de 16px o iOS dá zoom automático ao focar o campo e desenquadra a tela; 32px também está abaixo do alvo de toque de 44px.
@@ -1918,6 +2051,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E143 — Alinhar o campo de desconto com os demais campos
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Padronizacao
 - **Problema:** O campo 'Desconto Estratégico' é o único fora do padrão do formulário: `h-8` (32px) contra `h-10` (40px) de todos os outros campos da primitiva Input, rótulo em `text-xs` (12px) contra os 14px dos demais `<Label>`, e um ícone `DollarSign` de 12px (abaixo dos 16-20px do piso) posicionado em `top-1.5` dentro de uma caixa de 32px — o centro do ícone cai a 12px do topo quando deveria cair a 16px, ficando 4px acima do eixo. O ícone é ainda o cifrão norte-americano num campo em reais.
@@ -1931,6 +2065,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E144 — Escolher um nome unico para negocio no modulo de pipeline
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Padronizacao
 - **Problema:** O mesmo registro aparece como 'Deal' (41 ocorrencias em texto de interface), 'Negocio' (3) e 'Oportunidade' (3), as tres dentro do modulo pipeline: o painel de risco diz 'Deals em Risco', a timeline do mesmo card diz 'Negocio ganho' e o proprio card diz 'Oportunidade:'.
@@ -1938,12 +2073,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/components/pipeline/AtRiskDealsPanel.tsx:65, src/components/pipeline/DealTimeline.tsx:197, src/components/pipeline/DealCard.tsx:391, src/components/pipeline/InactivityPanel.tsx:47, src/components/revops/RevOpsHub.tsx:202 (+47 ocorrências)
 - **Mudança:** Deal/Deals em texto visivel -> Negocio/Negocios (ou Oportunidade, mas um so), mantendo 'deal' apenas em nomes de codigo
 - **Arquivos:** src/components/pipeline/*, src/components/revops/RevOpsHub.tsx, src/components/revenue-intelligence/ForecastDealsTable.tsx, src/components/win-loss/RiskCompareModal.tsx, src/components/coaching/CoachingIntelligenceHub.tsx
-- **Aceite:** grep -rnoE ">[^<>{}]*\bDeals?\b[^<>{}]*<" src --include=*.tsx | grep -v test | wc -l retorna 0
+- **Aceite:** grep -rnoE ">[^<>{}]_\bDeals?\b[^<>{}]_<" src --include=*.tsx | grep -v test | wc -l retorna 0
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E145 — Adicionar locale ptBR aos format de mes que alimentam graficos de BI
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correcao
 - **Problema:** 4 chamadas de date-fns format com token de mes nao recebem { locale: ptBR }, entao o eixo dos graficos de receita mostra Jan/Feb/Mar em ingles; 331 das demais chamadas ja passam o locale.
@@ -1951,12 +2087,13 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Evidência:** src/utils/bi-helpers.ts:153, src/utils/bi-helpers.ts:169, src/hooks/bi/useBICloserTransformers.ts:94, src/hooks/useLeadSourceAnalysis.ts:245 (+4 ocorrências)
 - **Mudança:** format(parseISO(sale.created_at), 'MMM/yy') -> format(parseISO(sale.created_at), 'MMM/yy', { locale: ptBR })
 - **Arquivos:** src/utils/bi-helpers.ts, src/hooks/bi/useBICloserTransformers.ts, src/hooks/useLeadSourceAnalysis.ts
-- **Aceite:** grep -rnE "format\([^)]*'[^']*(MMM|EEE)[^']*'\)" src --include=*.ts --include=*.tsx | grep -v ptBR | wc -l retorna 0
+- **Aceite:** grep -rnE "format\([^)]_'[^']_(MMM|EEE)[^']_'\)" src --include=_.ts --include=*.tsx | grep -v ptBR | wc -l retorna 0
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
 - **Status:** [ ]
 
 ### E146 — Padronizar valor do negocio: precisao no card e formato no campo de edicao
+
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Padronizacao
 - **Problema:** O card mostra o valor com formatBRLCompact (DealCard.tsx:347), que arredonda para 1 casa ('R$ 12,5 mil'), enquanto o campo de edicao carrega deal.amount.toString() cru, sem mascara, num input w-20 com text-[11px] (DealCard.tsx:320-327). O total da coluna tambem usa compacto (PipelineColumn.tsx:144) e nao ha nenhum tabular-nums no cluster (0 ocorrencias), entao os valores empilhados na coluna nao alinham.
@@ -1969,10 +2106,10 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Depende de:** —
 - **Status:** [ ]
 
-
 ## Onda 10 Blindagem — 4 etapas
 
 ### E147 — Barrar cor crua e hex literal com regra de lint
+
 - **Onda:** 10 Blindagem
 - **Tipo:** Padronizacao
 - **Problema:** Nada impede hoje que uma tela nova volte a usar bg-emerald-500 ou #0ea5e9: a paleta crua reaparece a cada PR.
@@ -1986,6 +2123,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E148 — Barrar tamanho de texto fora da escala com regra de lint
+
 - **Onda:** 10 Blindagem
 - **Tipo:** Padronizacao
 - **Problema:** Nada impede que volte text-[10px] ou text-6xl numa tela de trabalho: a escala se solta de novo a cada entrega.
@@ -1999,6 +2137,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E149 — Barrar espacamento fora da grade de 4px com regra de lint
+
 - **Onda:** 10 Blindagem
 - **Tipo:** Padronizacao
 - **Problema:** Os meio-passos 0.5/1.5/2.5/3.5 voltam sozinhos: sao 2.039 usos hoje e nada impede o 2.040.
@@ -2012,6 +2151,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Status:** [ ]
 
 ### E150 — Publicar a pagina de referencia do design system em /docs
+
 - **Onda:** 10 Blindagem
 - **Tipo:** Padronizacao
 - **Problema:** Os tokens existem em src/index.css mas ninguem os ve: 10 dos 18 papeis de texto, os 9 niveis de z-index e os 5 espacamentos nomeados tem zero uso porque nao ha onde consultar.
@@ -2029,7 +2169,6 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 ## Backlog além das 150 — 211 títulos
 
 Achados reais, com evidência, que ficaram de fora por impacto menor. Entram numa próxima rodada sem precisar reauditar.
-
 
 **1 Quebras de design** (28)
 

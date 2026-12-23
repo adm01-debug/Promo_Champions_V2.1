@@ -72,7 +72,7 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex items-center gap-4 min-w-[300px]">
           <div className="flex flex-col">
-            <span className="text-[10px] font-black text-primary font-mono tracking-widest uppercase">
+            <span className="text-xs font-black text-primary font-mono tracking-widest uppercase">
               ID: {sale.id}
             </span>
             <h3 className="font-display font-black text-lg uppercase tracking-tighter truncate group-hover:text-primary transition-colors">
@@ -87,12 +87,12 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
               <ShoppingCart className="h-4 w-4 text-muted-foreground/70" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-widest">
+              <p className="text-xs font-black text-muted-foreground/50 uppercase tracking-widest">
                 Produto / SKU
               </p>
               <p className="text-sm font-bold truncate">
                 {sale.produto}{' '}
-                <span className="text-[10px] font-mono text-muted-foreground ml-2 opacity-60">
+                <span className="text-xs font-mono text-muted-foreground ml-2 opacity-60">
                   [{sale.sku || 'NO-SKU'}]
                 </span>
               </p>
@@ -102,13 +102,13 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
 
         <div className="flex items-center gap-8 min-w-[250px]">
           <div className="flex flex-col items-end">
-            <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
               Status
             </span>
             <Badge
               variant="outline"
               className={cn(
-                'px-3 py-1 text-[10px] font-black uppercase tracking-widest',
+                'px-3 py-1 text-xs font-black uppercase tracking-widest',
                 statusColors[sale.status] || statusColors.pending
               )}
             >
@@ -116,13 +116,13 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
             </Badge>
           </div>
           <div className="flex flex-col items-end min-w-[100px]">
-            <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
               Criado em
             </span>
             <span className="text-sm font-bold text-muted-foreground">{sale.data}</span>
           </div>
           <div className="flex flex-col items-end min-w-[110px]">
-            <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
               Markup %
             </span>
             <MarkupChip sale={sale} />
@@ -131,7 +131,7 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
 
         <div className="flex items-center justify-end min-w-[180px] gap-4">
           <div className="flex flex-col items-end">
-            <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-muted-foreground/50 uppercase tracking-widest mb-1">
               Volume Bruto
             </span>
             <span className="text-2xl font-display font-black tracking-tighter text-primary">
@@ -322,7 +322,7 @@ export const SaleHUDCard = memo(({ sale, index }: { sale: Sale; index: number })
               <Badge
                 variant="outline"
                 className={cn(
-                  'gap-1 px-2 py-0.5 text-[11px] font-black uppercase tracking-widest',
+                  'gap-1 px-2 py-0.5 text-xs font-black uppercase tracking-widest',
                   markupInfo.className
                 )}
               >
@@ -363,7 +363,7 @@ function MarkupChip({ sale }: { sale: Sale }) {
     <Badge
       variant="outline"
       className={cn(
-        'gap-1 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest',
+        'gap-1 px-2 py-0.5 text-xs font-black uppercase tracking-widest',
         info.className
       )}
     >
@@ -385,7 +385,7 @@ function MarkupChip({ sale }: { sale: Sale }) {
           <span className="inline-flex">{chip}</span>
         </TooltipTrigger>
         <TooltipContent side="left" className="text-xs space-y-1">
-          <div className="font-bold uppercase tracking-widest text-[10px] text-muted-foreground">
+          <div className="font-bold uppercase tracking-widest text-xs text-muted-foreground">
             Rentabilidade
           </div>
           <div>

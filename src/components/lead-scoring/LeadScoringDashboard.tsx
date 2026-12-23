@@ -143,7 +143,7 @@ export function LeadScoringDashboard() {
 
       const csvContent = [
         ['STRATEGIC LEAD RANKING REPORT'],
-        [`Generated on: ${new Date().toLocaleString()}`],
+        [`Generated on: ${new Date().toLocaleString('pt-BR')}`],
         [],
         rankingHeaders,
         ...rankingRows,

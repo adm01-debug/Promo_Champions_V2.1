@@ -222,7 +222,7 @@ const RankingCompetitivo = () => {
                       label: 'Total XP do Time',
                       value: (xpData || [])
                         .reduce((s, x) => s + (x.total_xp || 0), 0)
-                        .toLocaleString(),
+                        .toLocaleString('pt-BR'),
                       sub: 'pontos de experiência',
                       icon: Sparkles,
                       color: 'text-accent',
@@ -323,7 +323,9 @@ const RankingCompetitivo = () => {
                                 {levelInfo.emoji} {levelInfo.title}
                               </span>
                               <span>•</span>
-                              <span>{(xpRecord.total_xp || 0).toLocaleString()} XP</span>
+                              <span>
+                                {(xpRecord.total_xp || 0).toLocaleString('pt-BR')} XP
+                              </span>
                             </div>
                             <XPProgressBar
                               totalXP={xpRecord.total_xp || 0}
@@ -337,7 +339,8 @@ const RankingCompetitivo = () => {
                             </p>
                             {(xpRecord.current_level || 1) < 20 && (
                               <p className="text-xs text-muted-foreground">
-                                {(xpToNext - xpInLevel).toLocaleString()} XP para Nv.
+                                {(xpToNext - xpInLevel).toLocaleString('pt-BR')} XP para
+                                Nv.
                                 {(xpRecord.current_level || 1) + 1}
                               </p>
                             )}
