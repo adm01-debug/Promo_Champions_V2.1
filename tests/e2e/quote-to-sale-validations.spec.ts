@@ -54,7 +54,6 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
-    const { data: spId } = await client.rpc('get_current_salesperson_id');
   });
 
   test.afterAll(async () => {
