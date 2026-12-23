@@ -22519,7 +22519,11 @@ BEGIN
   -- ---- 2. P02.F3.I01 realizado contra a meta (mes corrente) ----
   SELECT count(*), COALESCE(sum(o.total), 0)
     INTO v_n_pedidos, v_faturado
+<<<<<<< HEAD
     FROM public.vw_pedidos_reais o
+=======
+    FROM public.orders o
+>>>>>>> 614da955d6 (feat(indicadores): marca venda de teste e tira do calculo de negocio)
    WHERE o.status = ANY (c_formalizado)
      AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
 
@@ -22540,7 +22544,11 @@ BEGIN
     v_ticket := round(v_faturado / v_n_pedidos, 2);
     SELECT round(percentile_cont(0.5) WITHIN GROUP (ORDER BY o.total)::numeric, 2)
       INTO v_ticket_tipico
+<<<<<<< HEAD
       FROM public.vw_pedidos_reais o
+=======
+      FROM public.orders o
+>>>>>>> 614da955d6 (feat(indicadores): marca venda de teste e tira do calculo de negocio)
      WHERE o.status = ANY (c_formalizado)
        AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
     v_itens := v_itens || jsonb_build_object(
@@ -22573,7 +22581,11 @@ BEGIN
   -- ---- 5. P01.F4.I02/I03 quantidade e valor por etapa da jornada ----
   FOR v_rec IN
     SELECT o.status AS etapa, count(*) AS qtd, sum(o.total) AS valor
+<<<<<<< HEAD
       FROM public.vw_pedidos_reais o
+=======
+      FROM public.orders o
+>>>>>>> 614da955d6 (feat(indicadores): marca venda de teste e tira do calculo de negocio)
      WHERE o.status = ANY (c_formalizado)
        AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= c_estreia
      GROUP BY 1
@@ -22602,8 +22614,12 @@ BEGIN
   SELECT count(*), COALESCE(sum(q.discount_amount), 0)
     INTO v_n_pedidos, v_faturado
     FROM public.quotes q
+<<<<<<< HEAD
    WHERE q.eh_teste = false
      AND q.deleted_at IS NULL
+=======
+   WHERE q.deleted_at IS NULL
+>>>>>>> 614da955d6 (feat(indicadores): marca venda de teste e tira do calculo de negocio)
      AND q.discount_amount IS NOT NULL AND q.discount_amount > 0
      AND (q.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
   IF v_n_pedidos > 0 THEN
