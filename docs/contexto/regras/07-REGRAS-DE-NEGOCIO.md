@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `77db8476e5` · branch `main` · 2026-12-23 18:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db194c6e27` · branch `main` · 2026-12-23 18:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4913,7 +4913,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4843 testes em 650 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4850 testes em 651 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5176,6 +5176,7 @@ _nenhum item encontrado_
 | `src/pages/admin/AdminCalendarioFeriadosPage.test.tsx` | 7 | AdminCalendarioFeriadosPage · lista os feriados do ano separando nacional de UF · avisa quando o ano não tem feriado cadastrado · importa os 13 feriados nacionais pela RPC com a origem do calendário base … |
 | `src/pages/admin/AdminCoachingConfigPage.test.tsx` | 7 | AdminCoachingConfigPage · mostra os pesos configurados e libera salvar quando somam 100 · bloqueia salvar quando a soma não fecha 100 · estado vazio dos pesos explica o que fazer … |
 | `src/pages/admin/AdminExperimentosPage.test.tsx` | 7 | AdminExperimentosPage · lista experimentos com variantes e pesos · estado vazio · estado de erro com nova tentativa … |
+| `tests/e2e/pages-ligacoes-orfaos.spec.ts` | 7 | Ligações da varredura de código sem uso · login consulta o portão de IP (#1498) · Sequências:  · Admin: card Performance Queries mede consultas reais (#1429) … |
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
 | `src/components/activities/alertasSDR.test.tsx` | 6 | limiares de alerta do SDR saem da tela e chegam no painel · a tela de alertas carrega o limiar salvo em vez do literal de fábrica · salvar atualiza a linha existente pelo id, sem duplicar a métrica · falha de leitura não mostra limiar de fábrica como se fosse o salvo … |
 | `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
@@ -5216,8 +5217,7 @@ _nenhum item encontrado_
 | `src/hooks/cadences/useCadenceChannelStats.test.ts` | 6 | fetchCadenceChannelStats · conta no banco (HEAD + count exato) filtrando o período, sem trazer linhas · usa janela de N dias incluindo hoje (N=30 → hoje e os 29 anteriores; N=1 → só hoje) · calcula taxa geral e por canal a partir das contagens reais (acima de 1000 linhas) … |
 | `src/hooks/crm/client360Ganhas.test.ts` | 6 | apenasVendasGanhas · mantém os três status de venda ganha, inclusive closed · descarta perdida, cancelada e tudo que ainda está em aberto · não soma no LTV o valor de proposta perdida nem de pedido cancelado … |
 | `src/hooks/customer-success/useFilteredCS360Data.test.ts` | 6 | buildWhitespaceAnalysis (F0083) · marca como lacuna a categoria do catalogo que a conta nunca comprou · ordena pela receita na mesa: conta sem compra fica a frente · ignora pedido sem conta e soma receita do periodo … |
-| `src/hooks/gamification/apostasHelpers.test.ts` | 6 | situacaoDaAposta · classifica como a função de banco · meta batida vence prazo vencido · xpDaLiquidacao e resumo … |
-| … +350 linhas — lista completa em `context.json` | | |
+| … +351 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

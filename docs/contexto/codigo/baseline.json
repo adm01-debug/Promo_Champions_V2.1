@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "77db8476e502dff3fa9938608b7199fe0284c6ed",
+  "commit": "db194c6e27d3cbd3ac4addc7b663db1bd085c4f4",
   "branch": "main",
-  "data_commit": "2026-12-23T17:41:06Z",
+  "data_commit": "2026-12-23T17:44:47Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "db194c6",
+    "data": "2026-12-23",
+    "assunto": "test: e2e com login real das funcionalidades ligadas pela varredura de código sem uso (#1761)"
+   },
    {
     "sha": "77db847",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "5af6e94",
     "data": "2026-12-22",
     "assunto": "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)"
-   },
-   {
-    "sha": "d15339e",
-    "data": "2026-12-22",
-    "assunto": "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)"
    }
   ],
-  "arquivos_mudados_7d": 568,
+  "arquivos_mudados_7d": 569,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -270,10 +270,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "scripts/check-migrations.mjs",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 5
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "src/pages/PoliticaFrete.tsx",
     "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/RaceSpectator.tsx",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4939,
-  "arquivos_codigo": 3484,
-  "linhas_codigo": 568812,
+  "arquivos_total": 4940,
+  "arquivos_codigo": 3485,
+  "linhas_codigo": 568966,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 446,
   "migrations": 954,
   "cron_jobs": 74,
-  "testes": 734,
+  "testes": 735,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 306
@@ -719,8 +719,8 @@
    "linhas": 250
   },
   "tests/e2e": {
-   "arquivos": 54,
-   "linhas": 8030
+   "arquivos": 55,
+   "linhas": 8184
   },
   "tests/migrations": {
    "arquivos": 3,
@@ -839,7 +839,7 @@
  ],
  "qualidade": {
   "any": 11,
-  "console_log": 217,
+  "console_log": 218,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,

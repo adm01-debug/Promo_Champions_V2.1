@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (599)",
-   "tests/ (59)",
+   "tests/ (60)",
    "outro (24)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test: e2e com login real das funcionalidades ligadas pela varredura de código sem uso (#1761)",
    "chore(main): release 1.19.0 (#1760)",
    "chore(deps): bump @simplewebauthn/server de 14.2.0 para 14.2.1 (#1749)",
    "fix: aplica as 12 primeiras etapas de refinamento de design (#1754)",
-   "feat(eventos): pedido.criado do supply_outbox leva o vinculo do Singu (#1756)",
-   "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)"
+   "feat(eventos): pedido.criado do supply_outbox leva o vinculo do Singu (#1756)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

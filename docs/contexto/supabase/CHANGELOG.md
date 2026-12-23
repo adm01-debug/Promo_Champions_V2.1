@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 18:39 UTC
+
+- **colunas** adicionado (7): `public.indicadores_360_chaves.ativo`, `public.indicadores_360_chaves.chave_hash`, `public.indicadores_360_chaves.criado_em`, `public.indicadores_360_chaves.empresa_id`, `public.indicadores_360_chaves.expira_em`, `public.indicadores_360_chaves.id`, `public.indicadores_360_chaves.nome`
+- **constraints** adicionado (2): `public.indicadores_360_chaves.indicadores_360_chaves_chave_hash_key`, `public.indicadores_360_chaves.indicadores_360_chaves_pkey`
+- **functions** adicionado (1): `public.indicadores_360_champions(p_chave text)`
+- **grants** adicionado (1): `public.indicadores_360_chaves:service_role`
+- **indexes** adicionado (2): `public.indicadores_360_chaves_chave_hash_key`, `public.indicadores_360_chaves_pkey`
+- **lints** adicionado (2): `rls_no_policies:public.indicadores_360_chaves`, `rpc_anon_executable:public.indicadores_360_champions(p_chave text)`
+- **migrations** adicionado (1): `20270265000000_porta_indicadores_360_champions`
+- **tabelas** adicionado (1): `public.indicadores_360_chaves`
+
 ## 2026-12-23 17:04 UTC
 
 - **functions** alterado (2): `public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text)`, `public.tg_supply_outbox_vinculo_singu()`

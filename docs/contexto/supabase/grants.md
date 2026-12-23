@@ -413,6 +413,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.icp_parameters | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.inbound_reply_events | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.inbound_reply_events | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.indicadores_360_chaves | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.integration_autotest_jobs | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.integration_autotest_jobs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.integration_autotest_settings | authenticated | DELETE, INSERT, SELECT, UPDATE |
