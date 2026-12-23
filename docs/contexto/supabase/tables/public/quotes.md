@@ -70,6 +70,7 @@
 | 49 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento. |
 | 50 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook. |
 | 51 | `data_evento` | `date` | sim |  |  | Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo. |
+| 52 | `eh_teste` | `boolean` | não | `false` |  | Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio. |
 
 
 ## Constraints
@@ -109,6 +110,7 @@
 | idx_quotes_client_id | btree | client_id | não | sim |  | `CREATE INDEX idx_quotes_client_id ON public.quotes USING btree (client_id)` |
 | idx_quotes_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_quotes_created_by ON public.quotes USING btree (created_by)` |
 | idx_quotes_deleted_at | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` | `CREATE INDEX idx_quotes_deleted_at ON public.quotes USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)` |
+| idx_quotes_eh_teste | btree | eh_teste | não | sim |  | `CREATE INDEX idx_quotes_eh_teste ON public.quotes USING btree (eh_teste)` |
 | idx_quotes_external_quote_id | btree | external_quote_id | não | sim |  | `CREATE INDEX idx_quotes_external_quote_id ON public.quotes USING btree (external_quote_id)` |
 | idx_quotes_external_seller_id | btree | external_seller_id | não | sim |  | `CREATE INDEX idx_quotes_external_seller_id ON public.quotes USING btree (external_seller_id)` |
 | idx_quotes_quote_number | btree | quote_number | não | sim |  | `CREATE INDEX idx_quotes_quote_number ON public.quotes USING btree (quote_number)` |
@@ -199,6 +201,7 @@
 | trg_convert_quote_to_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.convert_quote_to_order |
 | trg_enqueue_v4_callback | AFTER | UPDATE | ROW | enabled | public.enqueue_v4_callback |
 | trg_quotes_guard_client_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_guard_client_approval |
+| trg_quotes_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_herda_marca_de_teste |
 | trg_quotes_propaga_data_evento | AFTER | UPDATE | ROW | enabled | public.tg_quotes_propaga_data_evento |
 | trg_webhook_outbox_from_quote_approval | AFTER | UPDATE | ROW | enabled | public.tg_webhook_outbox_from_quote_approval |
 | update_quotes_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |

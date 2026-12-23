@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 20:17 UTC
+
+- **colunas** adicionado (31): `public.clients.eh_teste`, `public.orders.eh_teste`, `public.quotes.eh_teste`, `public.vw_pedidos_reais.cancellation_reason`, `public.vw_pedidos_reais.client_id`, `public.vw_pedidos_reais.created_at`, `public.vw_pedidos_reais.credit_decided_at`, `public.vw_pedidos_reais.credit_limit_approved`, `public.vw_pedidos_reais.credit_max_installments`, `public.vw_pedidos_reais.credit_notes`, `public.vw_pedidos_reais.credit_status`, `public.vw_pedidos_reais.data_evento`, `public.vw_pedidos_reais.eh_teste`, `public.vw_pedidos_reais.id`, `public.vw_pedidos_reais.inicio_contagem`, `public.vw_pedidos_reais.metadata`, `public.vw_pedidos_reais.notes`, `public.vw_pedidos_reais.order_number`, `public.vw_pedidos_reais.prazo_avaliacao_id`, `public.vw_pedidos_reais.prazo_prometido`, `public.vw_pedidos_reais.prioridade_producao`, `public.vw_pedidos_reais.quote_id`, `public.vw_pedidos_reais.salesperson_id`, `public.vw_pedidos_reais.shipping`, `public.vw_pedidos_reais.singu_contato_id`, `public.vw_pedidos_reais.singu_empresa_id`, `public.vw_pedidos_reais.status`, `public.vw_pedidos_reais.subtotal`, `public.vw_pedidos_reais.total`, `public.vw_pedidos_reais.updated_at`, `public.vw_pedidos_reais.user_id`
+- **functions** adicionado (3): `public.fn_marcar_dados_de_teste_existentes()`, `public.tg_orders_herda_marca_de_teste()`, `public.tg_quotes_herda_marca_de_teste()`
+- **grants** adicionado (2): `public.vw_pedidos_reais:authenticated`, `public.vw_pedidos_reais:service_role`
+- **indexes** adicionado (2): `public.idx_orders_eh_teste`, `public.idx_quotes_eh_teste`
+- **lints** adicionado (1): `rpc_anon_executable:public.fn_marcar_dados_de_teste_existentes()`
+- **migrations** adicionado (1): `20270267000000_marca_de_venda_de_teste`
+- **triggers** adicionado (2): `public.orders.trg_orders_herda_marca_de_teste`, `public.quotes.trg_quotes_herda_marca_de_teste`
+- **views** adicionado (1): `public.vw_pedidos_reais`
+
 ## 2026-12-23 19:39 UTC
 
 - **colunas** adicionado (2): `public.orders.data_evento`, `public.quotes.data_evento`

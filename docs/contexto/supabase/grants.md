@@ -870,6 +870,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_web_vitals_p75 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.victory_feed | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.victory_feed | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_pedidos_reais | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.vw_pedidos_reais | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.web_vitals_p75_last7d | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.web_vitals_p75_last7d | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.web_vitals_samples | authenticated | DELETE, INSERT, SELECT, UPDATE |

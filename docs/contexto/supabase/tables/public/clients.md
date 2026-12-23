@@ -44,6 +44,7 @@
 | 23 | `cnpj` | `text` | sim |  |  |  |
 | 24 | `lead_score` | `integer` | sim |  |  | Score de lead do cliente (10 pts por venda + 5 por atividade + 20 se houve contato nos últimos 7 dias). Calculado por public.update_lead_score. |
 | 25 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu a que este cliente corresponde (preenchido pelo primeiro pedido que trouxer o id). |
+| 26 | `eh_teste` | `boolean` | não | `false` |  | Cliente de teste/demonstracao (massa de dados, sondas de integracao). |
 
 
 ## Constraints

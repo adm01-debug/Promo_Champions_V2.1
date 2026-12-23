@@ -775,6 +775,7 @@ Uso e tamanho em `stats.md`.
 | public.orders | idx_orders_client_id | btree | client_id | não | sim |  |
 | public.orders | idx_orders_credit_status | btree | credit_status | não | sim | `(credit_status = 'aguardando_credito'::text)` |
 | public.orders | idx_orders_data_evento | btree | data_evento | não | sim | `(data_evento IS NOT NULL)` |
+| public.orders | idx_orders_eh_teste | btree | eh_teste | não | sim |  |
 | public.orders | idx_orders_salesperson_id | btree | salesperson_id | não | sim |  |
 | public.orders | idx_orders_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` |
 | public.orders | idx_orders_status_created | btree | status, created_at | não | sim |  |
@@ -949,6 +950,7 @@ Uso e tamanho em `stats.md`.
 | public.quotes | idx_quotes_client_id | btree | client_id | não | sim |  |
 | public.quotes | idx_quotes_created_by | btree | created_by | não | sim |  |
 | public.quotes | idx_quotes_deleted_at | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
+| public.quotes | idx_quotes_eh_teste | btree | eh_teste | não | sim |  |
 | public.quotes | idx_quotes_external_quote_id | btree | external_quote_id | não | sim |  |
 | public.quotes | idx_quotes_external_seller_id | btree | external_seller_id | não | sim |  |
 | public.quotes | idx_quotes_quote_number | btree | quote_number | não | sim |  |

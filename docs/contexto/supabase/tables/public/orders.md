@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.v_quote_to_sale_invariants |
+| usada por views | public.v_quote_to_sale_invariants, public.vw_pedidos_reais |
 
 
 ## Colunas
@@ -46,6 +46,7 @@
 | 25 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem. |
 | 26 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu que pediu, copiado do orçamento de origem. |
 | 27 | `data_evento` | `date` | sim |  |  | Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto. |
+| 28 | `eh_teste` | `boolean` | não | `false` |  | Pedido de teste/demonstracao. Fica fora de todo indicador de negocio. |
 
 
 ## Constraints
@@ -83,6 +84,7 @@
 | idx_orders_client_id | btree | client_id | não | sim |  | `CREATE INDEX idx_orders_client_id ON public.orders USING btree (client_id)` |
 | idx_orders_credit_status | btree | credit_status | não | sim | `(credit_status = 'aguardando_credito'::text)` | `CREATE INDEX idx_orders_credit_status ON public.orders USING btree (credit_status) WHERE (credit_status = 'aguardando_credito'::text)` |
 | idx_orders_data_evento | btree | data_evento | não | sim | `(data_evento IS NOT NULL)` | `CREATE INDEX idx_orders_data_evento ON public.orders USING btree (data_evento) WHERE (data_evento IS NOT NULL)` |
+| idx_orders_eh_teste | btree | eh_teste | não | sim |  | `CREATE INDEX idx_orders_eh_teste ON public.orders USING btree (eh_teste)` |
 | idx_orders_salesperson_id | btree | salesperson_id | não | sim |  | `CREATE INDEX idx_orders_salesperson_id ON public.orders USING btree (salesperson_id)` |
 | idx_orders_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` | `CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)` |
 | idx_orders_status_created | btree | status, created_at | não | sim |  | `CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, created_at DESC)` |
@@ -148,6 +150,7 @@
 | trg_order_marca_primeira_venda | BEFORE | INSERT | ROW | enabled | public.tg_order_marca_primeira_venda |
 | trg_orders_copia_data_evento | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_data_evento |
 | trg_orders_copia_vinculo_singu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_vinculo_singu |
+| trg_orders_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_herda_marca_de_teste |
 | trg_provisao_comissao_na_formalizacao | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_provisao_comissao_na_formalizacao |
 | trg_publica_pedido_formalizado | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_pedido_formalizado |
 | trg_publica_status_do_pedido | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_status_do_pedido |

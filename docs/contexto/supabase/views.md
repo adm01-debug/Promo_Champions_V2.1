@@ -1502,6 +1502,51 @@ SELECT date_trunc('day'::text, created_at)::date AS day,
         END), metric;
 ```
 
+## public.vw_pedidos_reais (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.orders |
+| populada | n/a |
+| comentário | Pedidos sem marca de teste. Todo indicador de negocio deve ler daqui. |
+
+
+```sql
+SELECT id,
+    user_id,
+    order_number,
+    status,
+    subtotal,
+    shipping,
+    total,
+    cancellation_reason,
+    created_at,
+    updated_at,
+    quote_id,
+    client_id,
+    salesperson_id,
+    notes,
+    metadata,
+    credit_status,
+    credit_limit_approved,
+    credit_max_installments,
+    credit_notes,
+    credit_decided_at,
+    prazo_prometido,
+    inicio_contagem,
+    prioridade_producao,
+    prazo_avaliacao_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste
+   FROM orders o
+  WHERE eh_teste = false;
+```
+
 ## public.web_vitals_p75_last7d (view)
 
 | campo | valor |
