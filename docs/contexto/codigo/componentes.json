@@ -1267,7 +1267,7 @@
     "PerformanceMonitor"
    ],
    "export_default": null,
-   "linhas": 201,
+   "linhas": 203,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -2534,7 +2534,7 @@
     "ObjectionsLibrary"
    ],
    "export_default": null,
-   "linhas": 544,
+   "linhas": 552,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useAddObjection",
@@ -2860,7 +2860,7 @@
     "DealContextSelector"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 230,
    "dominio": "components/assistant",
    "hooks_locais": [],
    "tabelas": [
@@ -9686,7 +9686,7 @@
     "GamificationCard"
    ],
    "export_default": null,
-   "linhas": 267,
+   "linhas": 268,
    "dominio": "components/gamification",
    "hooks_locais": [],
    "tabelas": [],
@@ -9775,7 +9775,7 @@
     "SalespersonLevelBadge"
    ],
    "export_default": null,
-   "linhas": 75,
+   "linhas": 77,
    "dominio": "components/gamification",
    "hooks_locais": [],
    "tabelas": [],
@@ -11421,7 +11421,7 @@
     "DealCard"
    ],
    "export_default": null,
-   "linhas": 575,
+   "linhas": 578,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useDealPlaybookProgress",
@@ -11641,7 +11641,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -21508,7 +21508,7 @@
     "Estoque"
    ],
    "export_default": "Estoque",
-   "linhas": 847,
+   "linhas": 841,
    "dominio": "pages",
    "hooks_locais": [
     "useAddStockMovement",
@@ -22092,7 +22092,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 861,
+   "linhas": 856,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22132,7 +22132,7 @@
     "Pipeline"
    ],
    "export_default": "Pipeline",
-   "linhas": 161,
+   "linhas": 152,
    "dominio": "pages",
    "hooks_locais": [
     "usePipelineDeals"
@@ -22508,7 +22508,7 @@
     "RankingCompetitivo"
    ],
    "export_default": "RankingCompetitivo",
-   "linhas": 385,
+   "linhas": 388,
    "dominio": "pages",
    "hooks_locais": [
     "useAllSalespeopleXP",

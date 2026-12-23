@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 953,
+ "migrations": 954,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -691,6 +691,7 @@
   "tg_supply_enqueue_from_order_item",
   "tg_supply_outbox_personalizacao",
   "tg_supply_outbox_produto_sku",
+  "tg_supply_outbox_vinculo_singu",
   "tg_webhook_outbox_from_approval",
   "tg_webhook_outbox_from_client",
   "tg_webhook_outbox_from_quote_approval",
@@ -2625,6 +2626,13 @@
    "evento": "insert",
    "tabela": "supply_outbox",
    "funcao": "tg_supply_outbox_produto_sku"
+  },
+  {
+   "nome": "trg_supply_outbox_vinculo_singu",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "supply_outbox",
+   "funcao": "tg_supply_outbox_vinculo_singu"
   },
   {
    "nome": "trg_support_tickets_uat",
@@ -47172,7 +47180,8 @@
    "usada_em_edges": [],
    "triggers": [
     "trg_supply_outbox_personalizacao",
-    "trg_supply_outbox_produto_sku"
+    "trg_supply_outbox_produto_sku",
+    "trg_supply_outbox_vinculo_singu"
    ],
    "sem_rls": false,
    "nao_usada": false

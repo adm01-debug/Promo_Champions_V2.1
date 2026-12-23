@@ -3580,7 +3580,9 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "arquivos_puxados": 108
   },
   {
@@ -3856,7 +3858,9 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "arquivos_puxados": 24
   },
   {

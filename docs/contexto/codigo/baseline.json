@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "390e9847cb2266eecf1a5eb2829a847ea946fe5c",
+  "commit": "901e6bb7b4c713500f261b529385c3b2612b076f",
   "branch": "main",
-  "data_commit": "2026-12-23T10:02:52-03:00",
+  "data_commit": "2026-12-23T11:12:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "901e6bb",
+    "data": "2026-12-23",
+    "assunto": "chore(deps): bump @simplewebauthn/server de 14.2.0 para 14.2.1 (#1749)"
+   },
+   {
+    "sha": "aa0d9a7",
+    "data": "2026-12-23",
+    "assunto": "fix: aplica as 12 primeiras etapas de refinamento de design (#1754)"
+   },
+   {
+    "sha": "52f06a6",
+    "data": "2026-12-23",
+    "assunto": "feat(eventos): pedido.criado do supply_outbox leva o vinculo do Singu (#1756)"
+   },
    {
     "sha": "390e984",
     "data": "2026-12-23",
@@ -116,24 +131,9 @@
     "sha": "61ebda2",
     "data": "2026-12-22",
     "assunto": "fix(db): exceção comercial passa a registrar quem decidiu (#1614)"
-   },
-   {
-    "sha": "1ee4aac",
-    "data": "2026-12-22",
-    "assunto": "fix: destrava o aviso de conta bloqueada na tela de login (#1592)"
-   },
-   {
-    "sha": "da1d2b0",
-    "data": "2026-12-22",
-    "assunto": "fix(db): reaplica a guarda de papel do import de feriado, que ficou só no repo (#1591)"
-   },
-   {
-    "sha": "f17b97e",
-    "data": "2026-12-22",
-    "assunto": "fix(db): botão PDF do Win/Loss passa a entregar PDF de verdade (#1619)"
    }
   ],
-  "arquivos_mudados_7d": 527,
+  "arquivos_mudados_7d": 568,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 125
+    "mudancas": 126
    },
    {
     "pasta": "src/components/race",
@@ -149,11 +149,15 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 87
+    "mudancas": 88
    },
    {
     "pasta": "src/components/conversational",
     "mudancas": 85
+   },
+   {
+    "pasta": "src/components/competitive",
+    "mudancas": 68
    },
    {
     "pasta": "src/components/win-loss",
@@ -164,12 +168,8 @@
     "mudancas": 68
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 67
-   },
-   {
     "pasta": "src/components/dashboard",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "pasta": "src/hooks/race",
@@ -189,11 +189,11 @@
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
-    "pasta": "src/components/cadences",
-    "mudancas": 46
+    "pasta": "src/components/ui",
+    "mudancas": 47
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,27 +207,27 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 20
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 12
-   },
-   {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 10
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4937,
+  "arquivos_total": 4939,
   "arquivos_codigo": 3484,
-  "linhas_codigo": 568805,
+  "linhas_codigo": 568812,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 953,
+  "migrations": 954,
   "cron_jobs": 74,
-  "testes": 733,
+  "testes": 734,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 306
@@ -652,7 +652,7 @@
   },
   "src/components": {
    "arquivos": 1574,
-   "linhas": 238033
+   "linhas": 238057
   },
   "src/config": {
    "arquivos": 7,
@@ -684,7 +684,7 @@
   },
   "src/pages": {
    "arquivos": 245,
-   "linhas": 57654
+   "linhas": 57637
   },
   "src/routes": {
    "arquivos": 5,
@@ -789,10 +789,6 @@
    "linhas": 924
   },
   {
-   "arquivo": "src/pages/Orcamentos.tsx",
-   "linhas": 861
-  },
-  {
    "arquivo": "scripts/maintenance/lib.mjs",
    "linhas": 859
   },
@@ -801,12 +797,16 @@
    "linhas": 857
   },
   {
+   "arquivo": "src/pages/Orcamentos.tsx",
+   "linhas": 856
+  },
+  {
    "arquivo": "src/pages/AutomationBuilder.tsx",
    "linhas": 851
   },
   {
    "arquivo": "src/pages/Estoque.tsx",
-   "linhas": 847
+   "linhas": 841
   },
   {
    "arquivo": "src/pages/admin/AdminComercial.tsx",

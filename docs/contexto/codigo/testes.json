@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 733,
+ "total": 734,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
@@ -6179,6 +6179,7 @@
   "supabase/tests/sales_trigger_profile_assertions.sql",
   "supabase/tests/supply_outbox_diagnostics.sql",
   "supabase/tests/supply_outbox_estado.sql",
+  "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
   "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
   "supabase/tests/sync_quote_status_oficial_assertions.sql",
   "supabase/tests/sync_weekly_xp_assertions.sql",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "390e9847cb2266eecf1a5eb2829a847ea946fe5c",
+  "sha": "901e6bb7b4c713500f261b529385c3b2612b076f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 14:00 UTC",
-  "files_total": 4942,
-  "code_files": 4492,
-  "code_lines": 636084
+  "generated_at": "2026-12-23 15:02 UTC",
+  "files_total": 4944,
+  "code_files": 4494,
+  "code_lines": 636234
  },
  "version": "1.3.2",
- "facts_hash": "29d40c6c0c022d4b",
+ "facts_hash": "c129b7a95c8925a9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1602,
-   ".sql": 1008,
+   ".sql": 1010,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -59453,6 +59453,20 @@
      "v_amount_atual"
     ]
    },
+   "tg_supply_outbox_vinculo_singu": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_empresa text; v_contato text; BEGIN IF NEW.order_id IS NULL THEN RETURN NEW; END IF; IF NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL OR NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_contato_id', '')), '') IS NULL THEN SELECT NULLIF(btrim(o.singu_empresa_id), ''), NULLIF(btrim(o.singu_contato_id), '') INTO v_empresa, v_contato FROM public.orders o WHERE o.id = NEW.order_id; IF v_empresa IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL THEN NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || jsonb_build_object('singu_empresa_id', v_empresa); END IF; IF v_contato IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload …",
+    "raises": [],
+    "tables": [
+     "orders",
+     "v_empresa"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -59498,20 +59512,6 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
-    ]
-   },
-   "tg_supply_outbox_vinculo_singu": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_empresa text; v_contato text; BEGIN IF NEW.order_id IS NULL THEN RETURN NEW; END IF; IF NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL OR NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_contato_id', '')), '') IS NULL THEN SELECT NULLIF(btrim(o.singu_empresa_id), ''), NULLIF(btrim(o.singu_contato_id), '') INTO v_empresa, v_contato FROM public.orders o WHERE o.id = NEW.order_id; IF v_empresa IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL THEN NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || jsonb_build_object('singu_empresa_id', v_empresa); END IF; IF v_contato IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload …",
-    "raises": [],
-    "tables": [
-     "orders",
-     "v_empresa"
     ]
    },
    "como": {
@@ -76113,6 +76113,7 @@
    "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
+   "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -76160,6 +76161,7 @@
    "supabase/tests/sales_trigger_profile_assertions.sql",
    "supabase/tests/supply_outbox_diagnostics.sql",
    "supabase/tests/supply_outbox_estado.sql",
+   "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
    "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
    "supabase/tests/sync_quote_status_oficial_assertions.sql",
    "supabase/tests/sync_weekly_xp_assertions.sql",
@@ -88875,6 +88877,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_supply_outbox_vinculo_singu",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql"
    },
    {
     "kind": "grant",
@@ -126898,7 +126908,7 @@
   {
    "module": "src/components",
    "files": 1574,
-   "lines": 238032,
+   "lines": 238056,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -127981,7 +127991,7 @@
   {
    "module": "src/pages",
    "files": 245,
-   "lines": 57654,
+   "lines": 57637,
    "tables": [
     "achievements",
     "activities",
@@ -128786,8 +128796,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 953,
-   "lines": 89504,
+   "files": 954,
+   "lines": 89577,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -128887,8 +128897,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 49,
-   "lines": 5923,
+   "files": 50,
+   "lines": 5993,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -128940,6 +128950,7 @@
     "supabase/tests/sales_trigger_profile_assertions.sql",
     "supabase/tests/supply_outbox_diagnostics.sql",
     "supabase/tests/supply_outbox_estado.sql",
+    "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
     "supabase/tests/sync_quote_status_oficial_assertions.sql",
     "supabase/tests/sync_weekly_xp_assertions.sql",
@@ -238464,6 +238475,20 @@
      "v_amount_atual"
     ]
    },
+   "tg_supply_outbox_vinculo_singu": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_empresa text; v_contato text; BEGIN IF NEW.order_id IS NULL THEN RETURN NEW; END IF; IF NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL OR NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_contato_id', '')), '') IS NULL THEN SELECT NULLIF(btrim(o.singu_empresa_id), ''), NULLIF(btrim(o.singu_contato_id), '') INTO v_empresa, v_contato FROM public.orders o WHERE o.id = NEW.order_id; IF v_empresa IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL THEN NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || jsonb_build_object('singu_empresa_id', v_empresa); END IF; IF v_contato IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload …",
+    "raises": [],
+    "tables": [
+     "orders",
+     "v_empresa"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -238509,20 +238534,6 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
-    ]
-   },
-   "tg_supply_outbox_vinculo_singu": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_empresa text; v_contato text; BEGIN IF NEW.order_id IS NULL THEN RETURN NEW; END IF; IF NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL OR NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_contato_id', '')), '') IS NULL THEN SELECT NULLIF(btrim(o.singu_empresa_id), ''), NULLIF(btrim(o.singu_contato_id), '') INTO v_empresa, v_contato FROM public.orders o WHERE o.id = NEW.order_id; IF v_empresa IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL THEN NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || jsonb_build_object('singu_empresa_id', v_empresa); END IF; IF v_contato IS NOT NULL AND NULLIF(btrim(COALESCE(NEW.payload …",
-    "raises": [],
-    "tables": [
-     "orders",
-     "v_empresa"
     ]
    },
    "como": {
@@ -265856,6 +265867,14 @@
     "src": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_supply_outbox_vinculo_singu",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -289150,7 +289169,7 @@
   },
   "src/components/admin/PerformanceMonitor.tsx": {
    "path": "src/components/admin/PerformanceMonitor.tsx",
-   "lines": 201,
+   "lines": 203,
    "exports": [
     "const PerformanceMonitor"
    ],
@@ -291311,7 +291330,7 @@
   },
   "src/components/analytics/ObjectionsLibrary.tsx": {
    "path": "src/components/analytics/ObjectionsLibrary.tsx",
-   "lines": 544,
+   "lines": 552,
    "exports": [
     "function ObjectionsLibrary"
    ],
@@ -291903,7 +291922,7 @@
   },
   "src/components/assistant/DealContextSelector.tsx": {
    "path": "src/components/assistant/DealContextSelector.tsx",
-   "lines": 222,
+   "lines": 230,
    "exports": [
     "function DealContextSelector"
    ],
@@ -300105,7 +300124,7 @@
   },
   "src/components/gamification/GamificationCard.tsx": {
    "path": "src/components/gamification/GamificationCard.tsx",
-   "lines": 267,
+   "lines": 268,
    "exports": [
     "const GamificationCard"
    ]
@@ -300177,7 +300196,7 @@
   },
   "src/components/gamification/SalespersonLevelBadge.tsx": {
    "path": "src/components/gamification/SalespersonLevelBadge.tsx",
-   "lines": 75,
+   "lines": 77,
    "exports": [
     "function SalespersonLevelBadge"
    ]
@@ -301936,7 +301955,7 @@
   },
   "src/components/pipeline/DealCard.tsx": {
    "path": "src/components/pipeline/DealCard.tsx",
-   "lines": 575,
+   "lines": 578,
    "exports": [
     "const DealCard"
    ],
@@ -345185,7 +345204,7 @@
   },
   "src/pages/Estoque.tsx": {
    "path": "src/pages/Estoque.tsx",
-   "lines": 847,
+   "lines": 841,
    "exports": [
     "function Estoque"
    ],
@@ -345993,7 +346012,7 @@
   },
   "src/pages/Orcamentos.tsx": {
    "path": "src/pages/Orcamentos.tsx",
-   "lines": 861,
+   "lines": 856,
    "exports": [
     "function Orcamentos"
    ],
@@ -346036,7 +346055,7 @@
   },
   "src/pages/Pipeline.tsx": {
    "path": "src/pages/Pipeline.tsx",
-   "lines": 161,
+   "lines": 152,
    "exports": [
     "function Pipeline"
    ]
@@ -346441,7 +346460,7 @@
   },
   "src/pages/RankingCompetitivo.tsx": {
    "path": "src/pages/RankingCompetitivo.tsx",
-   "lines": 385,
+   "lines": 388,
    "exports": [
     "default RankingCompetitivo"
    ],
@@ -376547,6 +376566,10 @@
    "path": "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
    "lines": 112
   },
+  "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql": {
+   "path": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
+   "lines": 73
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -376832,6 +376855,11 @@
     "WHEN created_at >= now() - interval '7 days' THEN '1-7d'",
     "WHERE created_at >= now() - interval '6 months'"
    ]
+  },
+  "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql": {
+   "path": "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
+   "lines": 70,
+   "is_test": true
   },
   "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql": {
    "path": "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
@@ -379040,10 +379068,85 @@
   }
  },
  "git": {
-  "sha": "390e9847cb2266eecf1a5eb2829a847ea946fe5c",
+  "sha": "901e6bb7b4c713500f261b529385c3b2612b076f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "901e6bb",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "chore(deps): bump @simplewebauthn/server de 14.2.0 para 14.2.1 (#1749)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json",
+     "supabase/functions/webauthn/index.ts"
+    ]
+   },
+   {
+    "sha": "aa0d9a7",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix: aplica as 12 primeiras etapas de refinamento de design (#1754)",
+    "files": [
+     "docs/auditoria-design/PLANO-150.md",
+     "src/components/admin/PerformanceMonitor.tsx",
+     "src/components/analytics/ObjectionsLibrary.tsx",
+     "src/components/assistant/DealContextSelector.tsx",
+     "src/components/bi/BIProductCard.tsx",
+     "src/components/competitive/EnhancedTVMode.tsx",
+     "src/components/dashboard/modules/BIProductCard.tsx",
+     "src/components/email/EmailTrackingDashboard.tsx",
+     "src/components/gamification/CompactGamificationCard.tsx",
+     "src/components/gamification/GamificationCard.tsx",
+     "src/components/gamification/SalespersonLevelBadge.tsx",
+     "src/components/gamification/XPProgressBar.tsx",
+     "src/components/lead-scoring/LeadScoringDashboard.tsx",
+     "src/components/lead-scoring/LeadScoringHeader.tsx",
+     "src/components/lead-scoring/LeadScoringSkeleton.tsx",
+     "src/components/mobile/MobilePageHeader.tsx",
+     "src/components/pipeline/DealCard.tsx",
+     "src/components/pricing/DiscountOptimizer.tsx",
+     "src/components/quotes/QuoteCard.tsx",
+     "src/components/quotes/QuoteDetailDialog.tsx",
+     "src/components/sales/SaleHUDCard.tsx",
+     "src/components/sdr/TargetSimulator.tsx",
+     "src/components/ui/button.tsx",
+     "src/components/ui/chart.tsx",
+     "src/components/vendedores/RankingGridItem.tsx",
+     "src/hooks/dashboard/useBIDossierExport.ts",
+     "src/lib/bi/dossierPdfGenerator.ts",
+     "src/pages/AccountBasedSelling.tsx",
+     "src/pages/Agenda.tsx",
+     "src/pages/Atividades.tsx",
+     "src/pages/BulkComposer.tsx",
+     "src/pages/Cadencias.tsx",
+     "src/pages/Calendario.tsx",
+     "src/pages/Clientes.tsx",
+     "src/pages/Configuracoes.tsx",
+     "src/pages/Estoque.tsx",
+     "src/pages/FollowUpInteligente.tsx",
+     "src/pages/Orcamentos.tsx",
+     "src/pages/Pipeline.tsx",
+     "src/pages/Produtos.tsx",
+     "src/pages/RankingCompetitivo.tsx",
+     "src/pages/Tarefas.tsx",
+     "src/pages/Vendas.tsx",
+     "src/pages/admin/WebhookTimelinePage.tsx"
+    ]
+   },
+   {
+    "sha": "52f06a6",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "feat(eventos): pedido.criado do supply_outbox leva o vinculo do Singu (#1756)",
+    "files": [
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
+     "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql"
+    ]
+   },
    {
     "sha": "390e984",
     "date": "2026-12-23",
@@ -379413,61 +379516,24 @@
      "supabase/functions/transcribe-call-recording/index.ts",
      "supabase/functions/visual-search/index.ts"
     ]
-   },
-   {
-    "sha": "fb3b0dc",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)",
-    "files": [
-     "docs/triagem-branches-261222.md"
-    ]
-   },
-   {
-    "sha": "18de8e7",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)",
-    "files": [
-     "docs/decisions/ADR-022-maintenance-log-sem-tela-por-desenho.md",
-     "src/components/admin/connections/AutoTestJobStatusCard.test.tsx",
-     "src/components/admin/connections/AutoTestJobStatusCard.tsx",
-     "src/lib/integracoes/autotestAgendamento.test.ts",
-     "src/lib/integracoes/autotestCronAuth.guard.test.ts",
-     "supabase/functions/_shared/integration-probes.ts",
-     "supabase/functions/run-integration-autotests/agendamento.ts",
-     "supabase/functions/run-integration-autotests/index.ts",
-     "supabase/functions/test-integration-connection/index.ts",
-     "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "94a88a1",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "docs: registra o bloqueio real dos dependabots e do release-please (#1740)",
-    "files": [
-     "docs/dependabots-pendentes.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    12
+    11
    ],
    [
     "package-lock.json",
+    9
+   ],
+   [
+    "deno.lock",
     8
    ],
    [
     "package.json",
-    7
-   ],
-   [
-    "deno.lock",
-    7
+    8
    ],
    [
     "inventario/estado/rotas.json",
@@ -379478,7 +379544,15 @@
     3
    ],
    [
-    "supabase/functions/_shared/integration-probes.ts",
+    "docs/auditoria-design/PLANO-150.md",
+    2
+   ],
+   [
+    "src/components/pipeline/DealCard.tsx",
+    2
+   ],
+   [
+    "scripts/db-audit/legacy-ledger-versions.txt",
     2
    ],
    [
@@ -379486,51 +379560,43 @@
     2
    ],
    [
-    "docs/auditoria-design/RELATORIO-SESSAO-261223.md",
+    "supabase/functions/webauthn/index.ts",
     1
    ],
    [
-    ".release-please-manifest.json",
+    "src/components/admin/PerformanceMonitor.tsx",
     1
    ],
    [
-    "CHANGELOG.md",
+    "src/components/analytics/ObjectionsLibrary.tsx",
     1
    ],
    [
-    "scripts/run-sql-tests.sh",
+    "src/components/assistant/DealContextSelector.tsx",
     1
    ],
    [
-    "src/test/quote-to-sale-seed-rn24.test.ts",
+    "src/components/bi/BIProductCard.tsx",
     1
    ],
    [
-    "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
+    "src/components/competitive/EnhancedTVMode.tsx",
     1
    ],
    [
-    "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
+    "src/components/dashboard/modules/BIProductCard.tsx",
     1
    ],
    [
-    "tests/e2e/helpers/quote-to-sale-helpers.ts",
+    "src/components/email/EmailTrackingDashboard.tsx",
     1
    ],
    [
-    "tests/e2e/quote-to-sale-api-forbidden.spec.ts",
+    "src/components/gamification/CompactGamificationCard.tsx",
     1
    ],
    [
-    "tests/e2e/quote-to-sale-error-payload-ui.spec.ts",
-    1
-   ],
-   [
-    "tests/e2e/quote-to-sale-forbidden.spec.ts",
-    1
-   ],
-   [
-    "tests/e2e/quote-to-sale-invalid-total.spec.ts",
+    "src/components/gamification/GamificationCard.tsx",
     1
    ]
   ]
