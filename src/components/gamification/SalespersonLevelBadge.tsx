@@ -63,10 +63,8 @@ export function SalespersonLevelBadge({
           <div className="pt-2 border-t border-border/30">
             <p className="text-xs text-muted-foreground flex items-center gap-1">
               <Zap className="h-3 w-3 text-xp" />
-              <span className="font-medium text-xp">
-                {totalXP.toLocaleString('pt-BR')}
-              </span>{' '}
-              XP total
+              <span className="font-medium text-xp">{totalXP.toLocaleString()}</span> XP
+              total
             </p>
           </div>
         </TooltipContent>

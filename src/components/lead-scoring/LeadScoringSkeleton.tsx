@@ -13,7 +13,7 @@ export function LeadScoringSkeleton() {
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background" />
           </div>
           <div>
-            <h1 className="text-page-title italic uppercase">Lead Scoring</h1>
+            <h1 className="text-page-title italic uppercase">Lead Intelligence</h1>
             <div className="flex items-center gap-2 mt-0.5">
               <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
