@@ -77,8 +77,8 @@ export const generateDossierPDF = async (
   doc.text('1. Visão 360° do Cliente', 20, 30);
 
   const kpis = [
-    { label: 'LTV', value: `R$ ${client.ltv.toLocaleString()}` },
-    { label: 'Ticket Médio', value: `R$ ${client.avgTicket.toLocaleString()}` },
+    { label: 'LTV', value: `R$ ${client.ltv.toLocaleString('pt-BR')}` },
+    { label: 'Ticket Médio', value: `R$ ${client.avgTicket.toLocaleString('pt-BR')}` },
     { label: 'Recência', value: `${client.recency} dias` },
     { label: 'Total Pedidos', value: client.orderCount.toString() },
   ];
@@ -100,7 +100,7 @@ export const generateDossierPDF = async (
   doc.text('Timeline de Pedidos (Últimos 5)', 20, 90);
   const orders = client.lastOrders.map(o => [
     format(new Date(o.date), 'dd/MM/yyyy'),
-    `R$ ${o.value.toLocaleString()}`,
+    `R$ ${o.value.toLocaleString('pt-BR')}`,
     o.status,
   ]);
   (doc as jsPDF & { autoTable: (opts: unknown) => void }).autoTable({
