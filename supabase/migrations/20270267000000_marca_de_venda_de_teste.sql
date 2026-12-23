@@ -60,6 +60,20 @@ BEGIN
        OR o.order_number ILIKE 'TESTE-%'
      );
 
+  -- Pedido de seed: sem cliente, sem orcamento de origem e com total zerado.
+  -- Nenhuma venda real fica nesse estado (o total vem dos itens, o cliente e
+  -- obrigatorio no fluxo e o pedido nasce de um orcamento). Medido em 23/12:
+  -- 180 pedidos assim, todos com metadata vazia, notas vazias e itens de seed
+  -- (Squeeze Aluminio, Chaveiro Metal, precos em progressao artificial) e total
+  -- 0 enquanto os itens somam centenas de reais. Contam como pedido entregue,
+  -- pendente e cancelado em todo indicador que nao filtra.
+  UPDATE public.orders o
+     SET eh_teste = true
+   WHERE o.eh_teste = false
+     AND o.client_id IS NULL
+     AND o.quote_id IS NULL
+     AND o.total = 0;
+
   UPDATE public.quotes q
      SET eh_teste = true
    WHERE q.eh_teste = false
