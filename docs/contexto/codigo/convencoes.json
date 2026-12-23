@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.18.0 (#1748)",
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)",
    "fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)",
    "chore(db): registra no ledger a versao 20270262000000 da PR 1751 (#1752)",
-   "chore: atualiza o grafo do Graphify [auto] (#1755)",
-   "docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)",
-   "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)"
+   "chore: atualiza o grafo do Graphify [auto] (#1755)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

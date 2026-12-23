@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cefdb48802` · branch `main` · 2026-12-23 11:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d645442dc7` · branch `main` · 2026-12-23 12:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -858,6 +858,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
 | trg_supply_outbox_personalizacao | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_personalizacao` |  |
 | trg_supply_outbox_produto_sku | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_produto_sku` |  |
+| trg_supply_outbox_vinculo_singu | BEFORE INSERT | `supply_outbox` | `tg_supply_outbox_vinculo_singu` |  |
 | trg_support_tickets_uat | BEFORE UPDATE | `support_tickets` | `update_updated_at_column` |  |
 | trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
 | trg_task_assignments_updated | BEFORE UPDATE | `task_assignments` | `update_updated_at_column` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
 | update_mfa_settings_updated_at | BEFORE UPDATE | `user_mfa_settings` | `update_updated_at_column` |  |
 | update_mql_qualifications_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
-| update_notification_preferences_updated_at | BEFORE UPDATE | `notification_preferences` | `update_updated_at_column` |  |
-| … +41 linhas — lista completa em `context.json` | | | | |
+| … +42 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 

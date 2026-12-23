@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cefdb48802f7bd7bafc15439d699b2b24183cc15",
+  "commit": "d645442dc79e240dce89d60cce5d69a1a7ef70b8",
   "branch": "main",
-  "data_commit": "2026-12-23T08:09:13-03:00",
+  "data_commit": "2026-12-23T09:02:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d645442",
+    "data": "2026-12-23",
+    "assunto": "chore(main): release 1.18.0 (#1748)"
+   },
+   {
+    "sha": "ac28e75",
+    "data": "2026-12-23",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)"
+   },
    {
     "sha": "cefdb48",
     "data": "2026-12-23",
@@ -121,16 +131,6 @@
     "sha": "4d7fd19",
     "data": "2026-12-22",
     "assunto": "feat(ui): cadastro de pedido de compra, o escritor que faltava aos painéis de fornecedor (#1625)"
-   },
-   {
-    "sha": "7321c24",
-    "data": "2026-12-22",
-    "assunto": "feat(ia): o chat das funções passa da OpenRouter para o DeepSeek (#1712)"
-   },
-   {
-    "sha": "fb3b0dc",
-    "data": "2026-12-22",
-    "assunto": "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)"
    }
   ],
   "arquivos_mudados_7d": 530,
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "pasta": "src/components/pipeline",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -266,6 +266,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 5
    },
@@ -292,24 +296,20 @@
    {
     "arquivo": "src/pages/PoliticaFrete.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/RaceSpectator.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 254
+    "commits": 253
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 32
+    "commits": 31
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 14
+    "commits": 16
    }
   ]
  },
