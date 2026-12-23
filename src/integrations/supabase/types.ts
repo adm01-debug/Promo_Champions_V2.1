@@ -4581,6 +4581,7 @@ export type Database = {
           delete_reason: string | null
           deleted_at: string | null
           deleted_by: string | null
+          eh_teste: boolean
           email: string | null
           email_verified: boolean | null
           id: string
@@ -4609,6 +4610,7 @@ export type Database = {
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          eh_teste?: boolean
           email?: string | null
           email_verified?: boolean | null
           id?: string
@@ -4636,6 +4638,7 @@ export type Database = {
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          eh_teste?: boolean
           email?: string | null
           email_verified?: boolean | null
           id?: string
@@ -5843,6 +5846,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "commissions_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "commissions_rule_id_fkey"
             columns: ["rule_id"]
             isOneToOne: false
@@ -6557,6 +6567,13 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credit_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
             referencedColumns: ["id"]
           },
         ]
@@ -12750,6 +12767,13 @@ export type Database = {
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
         ]
       }
       order_status_events: {
@@ -12783,6 +12807,13 @@ export type Database = {
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "order_status_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
         ]
       }
       orders: {
@@ -12795,6 +12826,8 @@ export type Database = {
           credit_max_installments: number | null
           credit_notes: string | null
           credit_status: string
+          data_evento: string | null
+          eh_teste: boolean
           id: string
           inicio_contagem: string | null
           metadata: Json | null
@@ -12824,6 +12857,8 @@ export type Database = {
           credit_max_installments?: number | null
           credit_notes?: string | null
           credit_status?: string
+          data_evento?: string | null
+          eh_teste?: boolean
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
@@ -12852,6 +12887,8 @@ export type Database = {
           credit_max_installments?: number | null
           credit_notes?: string | null
           credit_status?: string
+          data_evento?: string | null
+          eh_teste?: boolean
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
@@ -15547,6 +15584,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "quote_conversion_audit_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quote_conversion_audit_sale_id_fkey"
             columns: ["sale_id"]
             isOneToOne: false
@@ -15730,12 +15774,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string | null
+          data_evento: string | null
           delete_reason: string | null
           deleted_at: string | null
           deleted_by: string | null
           description: string | null
           discount_amount: number | null
           discount_percent: number | null
+          eh_teste: boolean
           exchange_rate: number | null
           external_quote_id: string | null
           external_reference: string | null
@@ -15783,12 +15829,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          data_evento?: string | null
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           description?: string | null
           discount_amount?: number | null
           discount_percent?: number | null
+          eh_teste?: boolean
           exchange_rate?: number | null
           external_quote_id?: string | null
           external_reference?: string | null
@@ -15835,12 +15883,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          data_evento?: string | null
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           description?: string | null
           discount_amount?: number | null
           discount_percent?: number | null
+          eh_teste?: boolean
           exchange_rate?: number | null
           external_quote_id?: string | null
           external_reference?: string | null
@@ -18274,6 +18324,13 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
             referencedColumns: ["id"]
           },
         ]
@@ -20901,6 +20958,13 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
             referencedColumns: ["id"]
           },
         ]
@@ -25737,6 +25801,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "quote_conversion_audit_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quote_conversion_audit_sale_id_fkey"
             columns: ["sale_id"]
             isOneToOne: false
@@ -25843,6 +25914,178 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: []
+      }
+      vw_pedidos_reais: {
+        Row: {
+          cancellation_reason: string | null
+          client_id: string | null
+          created_at: string | null
+          credit_decided_at: string | null
+          credit_limit_approved: number | null
+          credit_max_installments: number | null
+          credit_notes: string | null
+          credit_status: string | null
+          data_evento: string | null
+          eh_teste: boolean | null
+          id: string | null
+          inicio_contagem: string | null
+          metadata: Json | null
+          notes: string | null
+          order_number: string | null
+          prazo_avaliacao_id: string | null
+          prazo_prometido: string | null
+          prioridade_producao: string | null
+          quote_id: string | null
+          salesperson_id: string | null
+          shipping: number | null
+          singu_contato_id: string | null
+          singu_empresa_id: string | null
+          status: string | null
+          subtotal: number | null
+          total: number | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancellation_reason?: string | null
+          client_id?: string | null
+          created_at?: string | null
+          credit_decided_at?: string | null
+          credit_limit_approved?: number | null
+          credit_max_installments?: number | null
+          credit_notes?: string | null
+          credit_status?: string | null
+          data_evento?: string | null
+          eh_teste?: boolean | null
+          id?: string | null
+          inicio_contagem?: string | null
+          metadata?: Json | null
+          notes?: string | null
+          order_number?: string | null
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          prioridade_producao?: string | null
+          quote_id?: string | null
+          salesperson_id?: string | null
+          shipping?: number | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
+          status?: string | null
+          subtotal?: number | null
+          total?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          cancellation_reason?: string | null
+          client_id?: string | null
+          created_at?: string | null
+          credit_decided_at?: string | null
+          credit_limit_approved?: number | null
+          credit_max_installments?: number | null
+          credit_notes?: string | null
+          credit_status?: string | null
+          data_evento?: string | null
+          eh_teste?: boolean | null
+          id?: string | null
+          inicio_contagem?: string | null
+          metadata?: Json | null
+          notes?: string | null
+          order_number?: string | null
+          prazo_avaliacao_id?: string | null
+          prazo_prometido?: string | null
+          prioridade_producao?: string | null
+          quote_id?: string | null
+          salesperson_id?: string | null
+          shipping?: number | null
+          singu_contato_id?: string | null
+          singu_empresa_id?: string | null
+          status?: string | null
+          subtotal?: number | null
+          total?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "client_purchase_seasonality"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients_active"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_active_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_deleted_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_prazo_avaliacao_id_fkey"
+            columns: ["prazo_avaliacao_id"]
+            isOneToOne: false
+            referencedRelation: "comercial_politica_avaliacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "competitive_ranking"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "mv_competitive_ranking"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "salespeople"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "salespeople_public"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       web_vitals_p75_last7d: {
         Row: {
@@ -27181,6 +27424,10 @@ export type Database = {
           jobname: string
           schedule: string
         }[]
+      }
+      fn_marcar_dados_de_teste_existentes: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       fn_purge_rollback_snapshots: {
         Args: Record<PropertyKey, never>
