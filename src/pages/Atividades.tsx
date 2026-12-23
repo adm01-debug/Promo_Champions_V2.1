@@ -34,7 +34,7 @@ export default function Atividades() {
           duration={400}
         >
           <div className="min-h-screen bg-background">
-            <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
+            <div className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8 space-y-6">
               {/* Header */}
               <div
                 className="opacity-0 animate-fade-in-up"
@@ -67,7 +67,7 @@ export default function Atividades() {
               </div>
 
               <Tabs defaultValue="overview" className="space-y-6">
-                <TabsList className="bg-muted/30 border border-border/40 p-1">
+                <TabsList className="bg-muted/30 border border-border/40 p-1 max-w-full justify-start overflow-x-auto">
                   <TabsTrigger
                     value="overview"
                     className="text-xs font-bold uppercase tracking-wider px-6"

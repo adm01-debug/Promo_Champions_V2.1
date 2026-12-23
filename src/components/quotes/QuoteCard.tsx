@@ -112,7 +112,7 @@ export const QuoteCard = React.memo(function QuoteCard({
 
   return (
     <Card className="p-4 hover:bg-muted/20 transition-colors">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="font-semibold truncate">{quote.title}</h3>
@@ -160,7 +160,7 @@ export const QuoteCard = React.memo(function QuoteCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex flex-wrap items-center justify-end gap-1">
           <Button
             size="sm"
             variant="outline"
