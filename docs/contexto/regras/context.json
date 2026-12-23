@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "f38f74ef9f37da86135a0a164cef7d228e033ca8",
+  "sha": "7195a5e71c82b54a420c52f4cf0f44a9ee3821ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 04:15 UTC",
+  "generated_at": "2026-12-23 07:14 UTC",
   "files_total": 4938,
   "code_files": 4489,
   "code_lines": 635548
@@ -378784,10 +378784,20 @@
   }
  },
  "git": {
-  "sha": "f38f74ef9f37da86135a0a164cef7d228e033ca8",
+  "sha": "7195a5e71c82b54a420c52f4cf0f44a9ee3821ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7195a5e",
+    "date": "2026-12-23",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#1755)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "f38f74e",
     "date": "2026-12-23",
@@ -379210,22 +379220,12 @@
     "files": [
      "docs/estado/policies-snapshot.json"
     ]
-   },
-   {
-    "sha": "3d9b4ae",
-    "date": "2026-12-22",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1738)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    11
+    10
    ],
    [
     "deno.lock",
@@ -379245,7 +379245,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    4
+    3
    ],
    [
     "supabase/functions/_shared/integration-probes.ts",
@@ -379258,6 +379258,14 @@
    [
     "supabase/tests/canonical_post_migration_assertions.sql",
     2
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    1
+   ],
+   [
+    "graphify-out/manifest.json",
+    1
    ],
    [
     "docs/auditoria-design/AUDITORIA.md",
@@ -379293,14 +379301,6 @@
    ],
    [
     "src/components/pipeline/DealCard.test.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline/DealCard.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline/DealCard.valorInline.test.tsx",
     1
    ]
   ]

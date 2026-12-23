@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#1755)",
    "docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)",
    "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)",
    "chore(deps-dev): bump the testing group with 2 updates (#1692)",
-   "chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)",
-   "chore(deps): bump lucide-react from 1.89.0 to 1.92.0 (#1702)"
+   "chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

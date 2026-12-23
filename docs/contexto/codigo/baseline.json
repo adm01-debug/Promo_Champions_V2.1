@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f38f74ef9f37da86135a0a164cef7d228e033ca8",
+  "commit": "7195a5e71c82b54a420c52f4cf0f44a9ee3821ea",
   "branch": "main",
-  "data_commit": "2026-12-23T00:29:32-03:00",
+  "data_commit": "2026-12-23T06:44:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "7195a5e",
+    "data": "2026-12-23",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1755)"
+   },
    {
     "sha": "f38f74e",
     "data": "2026-12-23",
@@ -126,11 +131,6 @@
     "sha": "94a88a1",
     "data": "2026-12-22",
     "assunto": "docs: registra o bloqueio real dos dependabots e do release-please (#1740)"
-   },
-   {
-    "sha": "97cd6fc",
-    "data": "2026-12-22",
-    "assunto": "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)"
    }
   ],
   "arquivos_mudados_7d": 516,
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 255
+    "commits": 254
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 13
+    "commits": 14
    }
   ]
  },
