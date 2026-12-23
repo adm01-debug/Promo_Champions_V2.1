@@ -245,18 +245,10 @@
 # nova roda de novo e e idempotente.
 20261208540000
 
-# 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi aplicada
-# em producao junto com a PR #1751 (o barramento descartava eventos sem destino
-# ativo; o acumulado a partir de agora fica guardado na outbox). O arquivo vive na
-# branch da PR ate o dono aprovar o merge; enquanto isso esta versao ficaria
-# orfa e travava o gate em toda PR aberta. Remover esta linha quando a #1751
-# entrar na main.
-20270262000000
 
-# 23/12/2026: a 20270263000000_supply_outbox_leva_empresa_do_singu.sql foi
-# aplicada em producao junto com a PR #1756 (o pedido.criado do supply_outbox
-# passa a levar os ids do Singu). O arquivo entra na main junto com a PR; ate
-# la a versao ficaria orfa e o gate falharia. Remover esta linha depois do merge.
-20270263000000
+# 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
+# foi aplicada em producao junto com a PR #1758 (a constraint sales_outbox_status_check
+# passou a aceitar quarentena e historico, que ja existiam na base mas so o schema.sql
+# declarava). O arquivo entra na main junto com a PR; ate la a versao ficaria orfa.
+# Remover esta linha depois do merge da #1758.
 20270264000000
-20270263000000
