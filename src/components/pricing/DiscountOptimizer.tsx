@@ -154,7 +154,7 @@ export const DiscountOptimizer = ({
                 label="Margem de Contribuição"
                 value={`${(currentMargin * 100).toFixed(1)}%`}
                 icon={TrendingUp}
-                subValue={`R$ ${(dealValue * currentMargin).toLocaleString()} por deal`}
+                subValue={`R$ ${(dealValue * currentMargin).toLocaleString('pt-BR')} por deal`}
                 status={currentMargin < 0.4 ? 'critical' : 'success'}
               />
             </div>
