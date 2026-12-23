@@ -161,7 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (437)
+-- 4. TABELAS (438)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
@@ -1192,7 +1192,8 @@ CREATE TABLE IF NOT EXISTS public.clients (
     "ramo_atividade" text,
     "cnpj" text,
     "lead_score" integer,
-    "singu_empresa_id" text
+    "singu_empresa_id" text,
+    "eh_teste" boolean default false not null
 );
 CREATE TABLE IF NOT EXISTS public.coaching_actions (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -2522,6 +2523,15 @@ CREATE TABLE IF NOT EXISTS public.inbound_reply_events (
     "payload" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.indicadores_360_chaves (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "nome" text not null,
+    "empresa_id" text,
+    "chave_hash" text not null,
+    "ativo" boolean default true not null,
+    "expira_em" timestamp with time zone,
+    "criado_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.integration_autotest_jobs (
     "id" uuid default gen_random_uuid() not null primary key,
     "started_at" timestamp with time zone default now() not null,
@@ -3021,7 +3031,9 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "prioridade_producao" text,
     "prazo_avaliacao_id" uuid,
     "singu_empresa_id" text,
-    "singu_contato_id" text
+    "singu_contato_id" text,
+    "data_evento" date,
+    "eh_teste" boolean default false not null
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -3683,7 +3695,9 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "approval_evidence_id" uuid,
     "cadencia_id" uuid,
     "singu_empresa_id" text,
-    "singu_contato_id" text
+    "singu_contato_id" text,
+    "data_evento" date,
+    "eh_teste" boolean default false not null
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -5704,6 +5718,7 @@ ALTER TABLE ONLY public.forecast_deal_contributions ADD CONSTRAINT forecast_deal
 ALTER TABLE ONLY public.forecast_snapshots ADD CONSTRAINT forecast_snapshots_source_check CHECK ((source = ANY (ARRAY['manual'::text, 'weighted'::text, 'ai'::text])));
 ALTER TABLE ONLY public.geo_blocked_regions ADD CONSTRAINT geo_blocked_regions_country_code_key UNIQUE (country_code);
 ALTER TABLE ONLY public.icp_data ADD CONSTRAINT icp_data_client_id_key UNIQUE (client_id);
+ALTER TABLE ONLY public.indicadores_360_chaves ADD CONSTRAINT indicadores_360_chaves_chave_hash_key UNIQUE (chave_hash);
 ALTER TABLE ONLY public.integration_autotest_settings ADD CONSTRAINT integration_autotest_settings_failure_window_minutes_check CHECK (((failure_window_minutes >= 1) AND (failure_window_minutes <= 240)));
 ALTER TABLE ONLY public.integration_autotest_settings ADD CONSTRAINT integration_autotest_settings_interval_minutes_check CHECK (((interval_minutes >= 5) AND (interval_minutes <= 1440)));
 ALTER TABLE ONLY public.integration_autotest_settings ADD CONSTRAINT integration_autotest_settings_singleton_key UNIQUE (singleton);
@@ -6432,7 +6447,7 @@ ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_ass
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. VIEWS (38)
+-- 7. VIEWS (39)
 -- ==========================================================
 CREATE OR REPLACE VIEW public.activities_active AS
  SELECT id,
@@ -7413,6 +7428,38 @@ CREATE OR REPLACE VIEW public.v_web_vitals_p75 AS
             ELSE 'desktop'::text
         END, metric;;
 
+CREATE OR REPLACE VIEW public.vw_pedidos_reais AS
+ SELECT id,
+    user_id,
+    order_number,
+    status,
+    subtotal,
+    shipping,
+    total,
+    cancellation_reason,
+    created_at,
+    updated_at,
+    quote_id,
+    client_id,
+    salesperson_id,
+    notes,
+    metadata,
+    credit_status,
+    credit_limit_approved,
+    credit_max_installments,
+    credit_notes,
+    credit_decided_at,
+    prazo_prometido,
+    inicio_contagem,
+    prioridade_producao,
+    prazo_avaliacao_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste
+   FROM orders o
+  WHERE (eh_teste = false);;
+
 CREATE OR REPLACE VIEW public.web_vitals_p75_last7d AS
  SELECT route,
     metric,
@@ -7463,7 +7510,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (932)
+-- 7.2 INDEXES (935)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -7925,6 +7972,8 @@ CREATE INDEX idx_order_items_order ON public.order_items USING btree (order_id);
 CREATE INDEX idx_order_status_events_order ON public.order_status_events USING btree (order_id, created_at);
 CREATE INDEX idx_orders_client_id ON public.orders USING btree (client_id);
 CREATE INDEX idx_orders_credit_status ON public.orders USING btree (credit_status) WHERE (credit_status = 'aguardando_credito'::text);
+CREATE INDEX idx_orders_data_evento ON public.orders USING btree (data_evento) WHERE (data_evento IS NOT NULL);
+CREATE INDEX idx_orders_eh_teste ON public.orders USING btree (eh_teste);
 CREATE INDEX idx_orders_salesperson_id ON public.orders USING btree (salesperson_id);
 CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, created_at DESC);
@@ -8027,6 +8076,7 @@ CREATE INDEX idx_quotes_approval_evidence_id ON public.quotes USING btree (appro
 CREATE INDEX idx_quotes_client_id ON public.quotes USING btree (client_id);
 CREATE INDEX idx_quotes_created_by ON public.quotes USING btree (created_by);
 CREATE INDEX idx_quotes_deleted_at ON public.quotes USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
+CREATE INDEX idx_quotes_eh_teste ON public.quotes USING btree (eh_teste);
 CREATE INDEX idx_quotes_external_quote_id ON public.quotes USING btree (external_quote_id);
 CREATE INDEX idx_quotes_external_seller_id ON public.quotes USING btree (external_seller_id);
 CREATE INDEX idx_quotes_inbound_client_id ON public.quotes_inbound USING btree (client_id);
@@ -8399,7 +8449,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (556)
+-- 8. FUNCOES (562)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -19926,6 +19976,41 @@ AS $function$
   WHERE public.has_role(auth.uid(), 'admin'::app_role);
 $function$;
 
+CREATE OR REPLACE FUNCTION public.fn_marcar_dados_de_teste_existentes()
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  UPDATE public.clients
+     SET eh_teste = true
+   WHERE eh_teste = false
+     AND (email ILIKE '%@empresademo%'
+       OR email ILIKE '%@test.com'
+       OR email ILIKE '%@probe.test');
+
+  -- Pedido pende do cliente quando tem client_id, e do e-mail no metadata
+  -- quando veio de integracao externa sem cadastro.
+  UPDATE public.orders o
+     SET eh_teste = true
+   WHERE o.eh_teste = false
+     AND (
+       EXISTS (SELECT 1 FROM public.clients c
+                WHERE c.id = o.client_id AND c.eh_teste)
+       OR o.metadata->>'client_email' ILIKE '%empresademo%'
+       OR o.metadata->>'client_email' ILIKE '%@test.com'
+       OR o.metadata->>'client_email' ILIKE '%@probe.test'
+       OR o.order_number ILIKE 'TESTE-%'
+     );
+
+  UPDATE public.quotes q
+     SET eh_teste = true
+   WHERE q.eh_teste = false
+     AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste);
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.fn_normalize_quotes_inbound()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -22394,6 +22479,170 @@ BEGIN
     NEW.version := OLD.version + 1;
   END IF;
   RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.indicadores_360_champions(p_chave text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  -- Data de estreia (Q55): antes dela o dado nao e real e nao entra na conta.
+  c_estreia constant date := DATE '2027-01-05';
+  c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered'];
+  v_empresa   text;
+  v_nome      text;
+  v_itens     jsonb := '[]'::jsonb;
+  v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date;
+  v_fim_mes    date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date;
+  v_faturado  numeric;
+  v_n_pedidos int;
+  v_meta      numeric;
+  v_ticket    numeric;
+  v_ticket_tipico numeric;
+  v_rec       record;
+BEGIN
+  -- ---- 1. autenticacao da chave ----
+  SELECT c.nome, c.empresa_id INTO v_nome, v_empresa
+    FROM public.indicadores_360_chaves c
+   WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex')
+     AND c.ativo
+     AND (c.expira_em IS NULL OR c.expira_em > now())
+   LIMIT 1;
+
+  IF v_nome IS NULL THEN
+    RAISE EXCEPTION 'chave invalida para indicadores-360' USING ERRCODE = '42501';
+  END IF;
+
+  -- ---- 2. P02.F3.I01 realizado contra a meta (mes corrente) ----
+  SELECT count(*), COALESCE(sum(o.total), 0)
+    INTO v_n_pedidos, v_faturado
+    FROM public.vw_pedidos_reais o
+   WHERE o.status = ANY (c_formalizado)
+     AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+
+  IF v_n_pedidos > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F3.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_faturado,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/pedidos?status=formalizado'
+    );
+  END IF;
+
+  -- ---- 3. P02.F3.I03 ticket medio ----
+  IF v_n_pedidos > 0 THEN
+    v_ticket := round(v_faturado / v_n_pedidos, 2);
+    SELECT round(percentile_cont(0.5) WITHIN GROUP (ORDER BY o.total)::numeric, 2)
+      INTO v_ticket_tipico
+      FROM public.vw_pedidos_reais o
+     WHERE o.status = ANY (c_formalizado)
+       AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F3.I03',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_ticket,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/pedidos'
+    );
+  END IF;
+
+  -- ---- 4. P01.F2.I04 meta do mes ----
+  SELECT sum(g.goal_amount) INTO v_meta
+    FROM public.sales_goals g
+   WHERE g.month = v_inicio_mes;
+  IF v_meta IS NOT NULL AND v_meta > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P01.F2.I04',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', v_inicio_mes, 'fim', v_fim_mes),
+      'valor', v_meta,
+      'unidade', 'BRL',
+      'n_amostra', 1,
+      'referencia_abrir', '/metas'
+    );
+  END IF;
+
+  -- ---- 5. P01.F4.I02/I03 quantidade e valor por etapa da jornada ----
+  FOR v_rec IN
+    SELECT o.status AS etapa, count(*) AS qtd, sum(o.total) AS valor
+      FROM public.vw_pedidos_reais o
+     WHERE o.status = ANY (c_formalizado)
+       AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= c_estreia
+     GROUP BY 1
+  LOOP
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P01.F4.I02',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
+      'valor', v_rec.qtd,
+      'unidade', 'pedidos',
+      'n_amostra', v_rec.qtd,
+      'referencia_abrir', '/pedidos?status=' || v_rec.etapa
+    );
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P01.F4.I03',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
+      'valor', COALESCE(v_rec.valor, 0),
+      'unidade', 'BRL',
+      'n_amostra', v_rec.qtd,
+      'referencia_abrir', '/pedidos?status=' || v_rec.etapa
+    );
+  END LOOP;
+
+  -- ---- 6. P02.F6.I01 desconto concedido ----
+  SELECT count(*), COALESCE(sum(q.discount_amount), 0)
+    INTO v_n_pedidos, v_faturado
+    FROM public.quotes q
+   WHERE q.eh_teste = false
+     AND q.deleted_at IS NULL
+     AND q.discount_amount IS NOT NULL AND q.discount_amount > 0
+     AND (q.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+  IF v_n_pedidos > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F6.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_faturado,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/orcamentos?desconto=sim'
+    );
+  END IF;
+
+  -- ---- 7. P02.F6.I06 comissao apurada ----
+  SELECT count(*), COALESCE(sum(cm.commission_amount), 0)
+    INTO v_n_pedidos, v_faturado
+    FROM public.commissions cm
+   WHERE (cm.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+  IF v_n_pedidos > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F6.I06',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_faturado,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/comissoes'
+    );
+  END IF;
+
+  RETURN jsonb_build_object(
+    'contrato_versao', '1',
+    'fonte', 'champions',
+    'gerado_em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
+    'sinal_de_vida', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
+    'data_de_estreia', to_char(c_estreia, 'YYYY-MM-DD'),
+    'itens', v_itens
+  );
 END;
 $function$;
 
@@ -27573,6 +27822,22 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.tg_orders_copia_data_evento()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN
+    SELECT q.data_evento INTO NEW.data_evento
+    FROM public.quotes q
+    WHERE q.id = NEW.quote_id;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.tg_orders_copia_vinculo_singu()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -27599,6 +27864,21 @@ BEGIN
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'vínculo com o Singu não copiado para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_orders_herda_marca_de_teste()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN
+    SELECT c.eh_teste INTO NEW.eh_teste
+    FROM public.clients c WHERE c.id = NEW.client_id;
+  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -27824,6 +28104,39 @@ BEGIN
   NEW.approved_at := COALESCE(NEW.approved_at, now());
   IF auth.uid() IS NOT NULL THEN
     NEW.approved_by := auth.uid();
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_quotes_herda_marca_de_teste()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN
+    SELECT c.eh_teste INTO NEW.eh_teste
+    FROM public.clients c WHERE c.id = NEW.client_id;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.tg_quotes_propaga_data_evento()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NEW.data_evento IS DISTINCT FROM OLD.data_evento
+     AND NEW.data_evento IS NOT NULL THEN
+    UPDATE public.orders o
+       SET data_evento = NEW.data_evento
+     WHERE o.quote_id = NEW.id
+       AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento);
   END IF;
   RETURN NEW;
 END;
@@ -29933,7 +30246,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (350)
+-- 9. TRIGGERS (354)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30131,7 +30444,9 @@ CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys 
 CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
+CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id, data_evento ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_data_evento();
 CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
+CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
 CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -30147,8 +30462,10 @@ CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EAC
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
 CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_guard_client_approval();
+CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
+CREATE TRIGGER trg_quotes_propaga_data_evento AFTER UPDATE OF data_evento ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_propaga_data_evento();
 CREATE TRIGGER trg_race_cars_guard_counters BEFORE INSERT OR UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION race_cars_guard_counters();
 CREATE TRIGGER trg_race_cars_updated BEFORE UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_race_seasons_updated BEFORE UPDATE ON public.race_seasons FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -30482,6 +30799,7 @@ ALTER TABLE IF EXISTS public.geocode_cache ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.icp_data ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.icp_parameters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.inbound_reply_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.indicadores_360_chaves ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.integration_autotest_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.integration_autotest_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.integration_connections ENABLE ROW LEVEL SECURITY;
@@ -32217,7 +32535,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1869)
+-- 12. GRANTS (1885)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32631,6 +32949,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.icp_parameters TO
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.icp_parameters TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.inbound_reply_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.inbound_reply_events TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.indicadores_360_chaves TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_autotest_jobs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_autotest_jobs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_autotest_settings TO authenticated;
@@ -33097,6 +33416,8 @@ GRANT SELECT ON TABLE public.v_web_vitals_p75 TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.v_web_vitals_p75 TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.victory_feed TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.victory_feed TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.vw_pedidos_reais TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.vw_pedidos_reais TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.web_vitals_p75_last7d TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.web_vitals_p75_last7d TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.web_vitals_samples TO authenticated;
@@ -33621,6 +33942,8 @@ GRANT EXECUTE ON FUNCTION public.fn_icp_sync_client() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_itens_do_orcamento_para_item(p_order_id uuid, p_product_name text, p_quantity integer, p_unit_price numeric, p_gifts_item_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_list_cron_jobs() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_list_cron_jobs() TO service_role;
+GRANT EXECUTE ON FUNCTION public.fn_marcar_dados_de_teste_existentes() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_marcar_dados_de_teste_existentes() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_normalize_quotes_inbound() TO service_role;
 GRANT EXECUTE ON FUNCTION public.fn_notify_victory() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_notify_victory() TO service_role;
@@ -33768,6 +34091,9 @@ GRANT EXECUTE ON FUNCTION public.increment_v4_callback_metric(_column text, _del
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia() TO service_role;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO service_role;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO anon;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.initialize_totp(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.initialize_totp(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.internal_edge_job_timeout_ms(p_function_name text) TO service_role;
@@ -33980,13 +34306,21 @@ GRANT EXECUTE ON FUNCTION public.tg_order_items_personalizacao_gifts() TO servic
 GRANT EXECUTE ON FUNCTION public.tg_order_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_order_marca_primeira_venda() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_orders_copia_vinculo_singu() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_provisao_comissao_na_formalizacao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_publica_pedido_formalizado() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_publica_status_do_pedido() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_approval_evidence_before_insert() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quote_items_sku_gifts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_quotes_guard_client_approval() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_from_order() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_sales_outbox_touch_updated_at() TO service_role;
@@ -34090,7 +34424,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (24)
+-- 13. REVOKE EXECUTE DE PUBLIC (29)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -34110,15 +34444,20 @@ REVOKE EXECUTE ON FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo tex
 REVOKE EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fn_marcar_dados_de_teste_existentes() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4676)
+-- 14. COMENTARIOS (4683)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34312,6 +34651,7 @@ COMMENT ON TABLE public.geocode_cache IS 'Tabela public.geocode_cache. Estrutura
 COMMENT ON TABLE public.icp_data IS 'Dados de perfil de cliente ideal (ICP) associados a clientes.';
 COMMENT ON TABLE public.icp_parameters IS 'Tabela public.icp_parameters. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), target_industries text[] NULLABLE DEFAULT ''{}''::text[], min_capital numeric NULLABLE DEFAULT 0, min_employees integer NULLABLE DEFAULT 0, preferred_niches text[] NULLABLE DEFAULT ''{}''::text[], weight_industry integer NULLABLE DEFAULT 30, weight_capital integer NULLABLE DEFAULT 20, weight_employees integer NULLABLE DEFAULT 20, weight_niche integer NULLABLE DEFAULT 30, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now().';
 COMMENT ON TABLE public.inbound_reply_events IS 'Tabela public.inbound_reply_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), provider text NOT NULL, message_id text NULLABLE, from_email text NULLABLE, subject text NULLABLE, received_at timestamp with time zone NOT NULL DEFAULT now(), matched_enrollment_id uuid NULLABLE, event_type text NOT NULL DEFAULT ''reply''::text, payload jsonb NOT NULL DEFAULT ''{}''::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: matched_enrollment_id → public.sequence_enrollments(id).';
+COMMENT ON TABLE public.indicadores_360_chaves IS 'Chaves de leitura da porta indicadores-360 (Q70). Uma por consumidor; guarda so o hash sha256.';
 COMMENT ON TABLE public.integration_autotest_jobs IS 'Tabela public.integration_autotest_jobs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), started_at timestamp with time zone NOT NULL DEFAULT now(), finished_at timestamp with time zone NULLABLE, status text NOT NULL DEFAULT ''running''::text, total integer NULLABLE DEFAULT 0, succeeded integer NULLABLE DEFAULT 0, failed integer NULLABLE DEFAULT 0, results jsonb NULLABLE.';
 COMMENT ON TABLE public.integration_autotest_settings IS 'Tabela public.integration_autotest_settings. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), singleton boolean NOT NULL DEFAULT true, interval_minutes integer NOT NULL DEFAULT 60, failure_window_minutes integer NOT NULL DEFAULT 15, enabled boolean NOT NULL DEFAULT true, updated_by uuid NULLABLE, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.integration_connections IS 'Tabela public.integration_connections. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), kind integration_kind NOT NULL, label text NOT NULL, config jsonb NOT NULL DEFAULT ''{}''::jsonb, secret_refs text[] NOT NULL DEFAULT ARRAY[]::text[], source integration_source NOT NULL DEFAULT ''db''::integration_source, enabled boolean NOT NULL DEFAULT true, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34525,6 +34865,7 @@ COMMENT ON VIEW public.v_quote_to_sale_invariants IS 'Invariantes do fluxo quote
 COMMENT ON VIEW public.v_rate_limit_blocked_sellers IS 'Identificadores bloqueados pelo rate limit de sync com Champions V2 (leitura respeita RLS de rate_limit_logs — só admin/manager).';
 COMMENT ON VIEW public.v_security_definer_exposure IS 'SEC-01 audit: SECURITY DEFINER exposure per role. Query as service_role or admin via RPC wrapper.';
 COMMENT ON TABLE public.victory_feed IS 'Feed de eventos e conquistas comerciais dos vendedores.';
+COMMENT ON VIEW public.vw_pedidos_reais IS 'Pedidos sem marca de teste. Todo indicador de negocio deve ler daqui.';
 COMMENT ON TABLE public.web_vitals_samples IS 'Tabela public.web_vitals_samples. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), route text NOT NULL, metric text NOT NULL, value double precision NOT NULL, rating text NOT NULL, navigation_type text NULLABLE, user_id uuid NULLABLE, session_id text NULLABLE, user_agent text NULLABLE, viewport_width integer NULLABLE, connection_type text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.webauthn_challenges IS 'Tabela public.webauthn_challenges. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NULLABLE, user_email text NULLABLE, challenge text NOT NULL, type text NOT NULL, expires_at timestamp with time zone NOT NULL, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: user_id → auth.users(id).';
 COMMENT ON TABLE public.webauthn_credentials IS 'Credenciais WebAuthn registradas pelos usuários para autenticação.';
@@ -35381,6 +35722,7 @@ COMMENT ON COLUMN public.clients.created_at IS 'Data e hora de criação do cada
 COMMENT ON COLUMN public.clients.delete_reason IS 'Motivo informado para marcar o cliente como excluído.';
 COMMENT ON COLUMN public.clients.deleted_at IS 'Soft delete: preenchido marca o registro como excluído sem remoção física.';
 COMMENT ON COLUMN public.clients.deleted_by IS 'Usuário que marcou o cliente como excluído.';
+COMMENT ON COLUMN public.clients.eh_teste IS 'Cliente de teste/demonstracao (massa de dados, sondas de integracao).';
 COMMENT ON COLUMN public.clients.email IS 'Endereço de e-mail do cliente, quando informado.';
 COMMENT ON COLUMN public.clients.email_verified IS 'Indica se o endereço de e-mail foi verificado.';
 COMMENT ON COLUMN public.clients.id IS 'Identificador único do cliente.';
@@ -36747,6 +37089,8 @@ COMMENT ON COLUMN public.order_status_events.status IS 'Coluna status da tabela 
 COMMENT ON COLUMN public.orders.cancellation_reason IS 'Coluna cancellation_reason da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.';
 COMMENT ON COLUMN public.orders.client_id IS 'Coluna client_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.clients(id).';
 COMMENT ON COLUMN public.orders.created_at IS 'Coluna created_at da tabela public.orders. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
+COMMENT ON COLUMN public.orders.data_evento IS 'Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.';
+COMMENT ON COLUMN public.orders.eh_teste IS 'Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.';
 COMMENT ON COLUMN public.orders.id IS 'Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
 COMMENT ON COLUMN public.orders.metadata IS 'Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: ''{}''::jsonb.';
 COMMENT ON COLUMN public.orders.notes IS 'Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.';
@@ -37226,12 +37570,14 @@ COMMENT ON COLUMN public.quotes.contract_start_date IS 'Data de início do contr
 COMMENT ON COLUMN public.quotes.created_at IS 'Data e hora de criação do orçamento.';
 COMMENT ON COLUMN public.quotes.created_by IS 'Vendedor que criou o orçamento, quando informado.';
 COMMENT ON COLUMN public.quotes.currency IS 'Código da moeda do orçamento; o padrão informado no projeto é BRL.';
+COMMENT ON COLUMN public.quotes.data_evento IS 'Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo.';
 COMMENT ON COLUMN public.quotes.delete_reason IS 'Motivo informado para marcar o orçamento como excluído.';
 COMMENT ON COLUMN public.quotes.deleted_at IS 'Soft delete: preenchido marca o registro como excluído sem remoção física.';
 COMMENT ON COLUMN public.quotes.deleted_by IS 'Coluna deleted_by da tabela public.quotes. Tipo PostgreSQL: uuid. Aceita NULL.';
 COMMENT ON COLUMN public.quotes.description IS 'Descrição do orçamento.';
 COMMENT ON COLUMN public.quotes.discount_amount IS 'Valor monetário do desconto, em BRL.';
 COMMENT ON COLUMN public.quotes.discount_percent IS 'Percentual de desconto informado no orçamento; a escala não é fixada por constraint.';
+COMMENT ON COLUMN public.quotes.eh_teste IS 'Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio.';
 COMMENT ON COLUMN public.quotes.exchange_rate IS 'Taxa de câmbio associada ao orçamento, conforme definida pela integração ou aplicação.';
 COMMENT ON COLUMN public.quotes.external_quote_id IS 'Identificador do orçamento no sistema externo, quando disponível.';
 COMMENT ON COLUMN public.quotes.external_reference IS 'Referência do orçamento em sistema externo, quando disponível.';
