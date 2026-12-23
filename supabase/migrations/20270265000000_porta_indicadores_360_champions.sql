@@ -62,7 +62,7 @@ BEGIN
   -- ---- 1. autenticacao da chave ----
   SELECT c.nome, c.empresa_id INTO v_nome, v_empresa
     FROM public.indicadores_360_chaves c
-   WHERE c.chave_hash = encode(digest(p_chave, 'sha256'), 'hex')
+   WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex')
      AND c.ativo
      AND (c.expira_em IS NULL OR c.expira_em > now())
    LIMIT 1;
