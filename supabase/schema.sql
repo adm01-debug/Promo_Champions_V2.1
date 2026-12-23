@@ -161,7 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (437)
+-- 4. TABELAS (438)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
@@ -2521,6 +2521,15 @@ CREATE TABLE IF NOT EXISTS public.inbound_reply_events (
     "event_type" text default 'reply'::text not null,
     "payload" jsonb default '{}'::jsonb not null,
     "created_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.indicadores_360_chaves (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "nome" text not null,
+    "empresa_id" text,
+    "chave_hash" text not null,
+    "ativo" boolean default true not null,
+    "expira_em" timestamp with time zone,
+    "criado_em" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.integration_autotest_jobs (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -5704,6 +5713,7 @@ ALTER TABLE ONLY public.forecast_deal_contributions ADD CONSTRAINT forecast_deal
 ALTER TABLE ONLY public.forecast_snapshots ADD CONSTRAINT forecast_snapshots_source_check CHECK ((source = ANY (ARRAY['manual'::text, 'weighted'::text, 'ai'::text])));
 ALTER TABLE ONLY public.geo_blocked_regions ADD CONSTRAINT geo_blocked_regions_country_code_key UNIQUE (country_code);
 ALTER TABLE ONLY public.icp_data ADD CONSTRAINT icp_data_client_id_key UNIQUE (client_id);
+ALTER TABLE ONLY public.indicadores_360_chaves ADD CONSTRAINT indicadores_360_chaves_chave_hash_key UNIQUE (chave_hash);
 ALTER TABLE ONLY public.integration_autotest_settings ADD CONSTRAINT integration_autotest_settings_failure_window_minutes_check CHECK (((failure_window_minutes >= 1) AND (failure_window_minutes <= 240)));
 ALTER TABLE ONLY public.integration_autotest_settings ADD CONSTRAINT integration_autotest_settings_interval_minutes_check CHECK (((interval_minutes >= 5) AND (interval_minutes <= 1440)));
 ALTER TABLE ONLY public.integration_autotest_settings ADD CONSTRAINT integration_autotest_settings_singleton_key UNIQUE (singleton);
@@ -8399,7 +8409,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (556)
+-- 8. FUNCOES (557)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -22397,6 +22407,169 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.indicadores_360_champions(p_chave text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  -- Data de estreia (Q55): antes dela o dado nao e real e nao entra na conta.
+  c_estreia constant date := DATE '2027-01-05';
+  c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered'];
+  v_empresa   text;
+  v_nome      text;
+  v_itens     jsonb := '[]'::jsonb;
+  v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date;
+  v_fim_mes    date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date;
+  v_faturado  numeric;
+  v_n_pedidos int;
+  v_meta      numeric;
+  v_ticket    numeric;
+  v_ticket_tipico numeric;
+  v_rec       record;
+BEGIN
+  -- ---- 1. autenticacao da chave ----
+  SELECT c.nome, c.empresa_id INTO v_nome, v_empresa
+    FROM public.indicadores_360_chaves c
+   WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex')
+     AND c.ativo
+     AND (c.expira_em IS NULL OR c.expira_em > now())
+   LIMIT 1;
+
+  IF v_nome IS NULL THEN
+    RAISE EXCEPTION 'chave invalida para indicadores-360' USING ERRCODE = '42501';
+  END IF;
+
+  -- ---- 2. P02.F3.I01 realizado contra a meta (mes corrente) ----
+  SELECT count(*), COALESCE(sum(o.total), 0)
+    INTO v_n_pedidos, v_faturado
+    FROM public.orders o
+   WHERE o.status = ANY (c_formalizado)
+     AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+
+  IF v_n_pedidos > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F3.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_faturado,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/pedidos?status=formalizado'
+    );
+  END IF;
+
+  -- ---- 3. P02.F3.I03 ticket medio ----
+  IF v_n_pedidos > 0 THEN
+    v_ticket := round(v_faturado / v_n_pedidos, 2);
+    SELECT round(percentile_cont(0.5) WITHIN GROUP (ORDER BY o.total)::numeric, 2)
+      INTO v_ticket_tipico
+      FROM public.orders o
+     WHERE o.status = ANY (c_formalizado)
+       AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F3.I03',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_ticket,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/pedidos'
+    );
+  END IF;
+
+  -- ---- 4. P01.F2.I04 meta do mes ----
+  SELECT sum(g.goal_amount) INTO v_meta
+    FROM public.sales_goals g
+   WHERE g.month = v_inicio_mes;
+  IF v_meta IS NOT NULL AND v_meta > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P01.F2.I04',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', v_inicio_mes, 'fim', v_fim_mes),
+      'valor', v_meta,
+      'unidade', 'BRL',
+      'n_amostra', 1,
+      'referencia_abrir', '/metas'
+    );
+  END IF;
+
+  -- ---- 5. P01.F4.I02/I03 quantidade e valor por etapa da jornada ----
+  FOR v_rec IN
+    SELECT o.status AS etapa, count(*) AS qtd, sum(o.total) AS valor
+      FROM public.orders o
+     WHERE o.status = ANY (c_formalizado)
+       AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= c_estreia
+     GROUP BY 1
+  LOOP
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P01.F4.I02',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
+      'valor', v_rec.qtd,
+      'unidade', 'pedidos',
+      'n_amostra', v_rec.qtd,
+      'referencia_abrir', '/pedidos?status=' || v_rec.etapa
+    );
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P01.F4.I03',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
+      'valor', COALESCE(v_rec.valor, 0),
+      'unidade', 'BRL',
+      'n_amostra', v_rec.qtd,
+      'referencia_abrir', '/pedidos?status=' || v_rec.etapa
+    );
+  END LOOP;
+
+  -- ---- 6. P02.F6.I01 desconto concedido ----
+  SELECT count(*), COALESCE(sum(q.discount_amount), 0)
+    INTO v_n_pedidos, v_faturado
+    FROM public.quotes q
+   WHERE q.deleted_at IS NULL
+     AND q.discount_amount IS NOT NULL AND q.discount_amount > 0
+     AND (q.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+  IF v_n_pedidos > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F6.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_faturado,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/orcamentos?desconto=sim'
+    );
+  END IF;
+
+  -- ---- 7. P02.F6.I06 comissao apurada ----
+  SELECT count(*), COALESCE(sum(cm.commission_amount), 0)
+    INTO v_n_pedidos, v_faturado
+    FROM public.commissions cm
+   WHERE (cm.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+  IF v_n_pedidos > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P02.F6.I06',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_inicio_mes, c_estreia), 'fim', v_fim_mes),
+      'valor', v_faturado,
+      'unidade', 'BRL',
+      'n_amostra', v_n_pedidos,
+      'referencia_abrir', '/comissoes'
+    );
+  END IF;
+
+  RETURN jsonb_build_object(
+    'contrato_versao', '1',
+    'fonte', 'champions',
+    'gerado_em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
+    'sinal_de_vida', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
+    'data_de_estreia', to_char(c_estreia, 'YYYY-MM-DD'),
+    'itens', v_itens
+  );
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.initialize_totp(p_email text)
  RETURNS TABLE(qr_url text)
  LANGUAGE plpgsql
@@ -30482,6 +30655,7 @@ ALTER TABLE IF EXISTS public.geocode_cache ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.icp_data ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.icp_parameters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.inbound_reply_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.indicadores_360_chaves ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.integration_autotest_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.integration_autotest_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.integration_connections ENABLE ROW LEVEL SECURITY;
@@ -32217,7 +32391,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1869)
+-- 12. GRANTS (1873)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32631,6 +32805,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.icp_parameters TO
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.icp_parameters TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.inbound_reply_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.inbound_reply_events TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.indicadores_360_chaves TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_autotest_jobs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.integration_autotest_jobs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.integration_autotest_settings TO authenticated;
@@ -33768,6 +33943,9 @@ GRANT EXECUTE ON FUNCTION public.increment_v4_callback_metric(_column text, _del
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia() TO service_role;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO service_role;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO anon;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.initialize_totp(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.initialize_totp(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.internal_edge_job_timeout_ms(p_function_name text) TO service_role;
@@ -34118,7 +34296,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4676)
+-- 14. COMENTARIOS (4677)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34312,6 +34490,7 @@ COMMENT ON TABLE public.geocode_cache IS 'Tabela public.geocode_cache. Estrutura
 COMMENT ON TABLE public.icp_data IS 'Dados de perfil de cliente ideal (ICP) associados a clientes.';
 COMMENT ON TABLE public.icp_parameters IS 'Tabela public.icp_parameters. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), target_industries text[] NULLABLE DEFAULT ''{}''::text[], min_capital numeric NULLABLE DEFAULT 0, min_employees integer NULLABLE DEFAULT 0, preferred_niches text[] NULLABLE DEFAULT ''{}''::text[], weight_industry integer NULLABLE DEFAULT 30, weight_capital integer NULLABLE DEFAULT 20, weight_employees integer NULLABLE DEFAULT 20, weight_niche integer NULLABLE DEFAULT 30, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now().';
 COMMENT ON TABLE public.inbound_reply_events IS 'Tabela public.inbound_reply_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), provider text NOT NULL, message_id text NULLABLE, from_email text NULLABLE, subject text NULLABLE, received_at timestamp with time zone NOT NULL DEFAULT now(), matched_enrollment_id uuid NULLABLE, event_type text NOT NULL DEFAULT ''reply''::text, payload jsonb NOT NULL DEFAULT ''{}''::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: matched_enrollment_id → public.sequence_enrollments(id).';
+COMMENT ON TABLE public.indicadores_360_chaves IS 'Chaves de leitura da porta indicadores-360 (Q70). Uma por consumidor; guarda so o hash sha256.';
 COMMENT ON TABLE public.integration_autotest_jobs IS 'Tabela public.integration_autotest_jobs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), started_at timestamp with time zone NOT NULL DEFAULT now(), finished_at timestamp with time zone NULLABLE, status text NOT NULL DEFAULT ''running''::text, total integer NULLABLE DEFAULT 0, succeeded integer NULLABLE DEFAULT 0, failed integer NULLABLE DEFAULT 0, results jsonb NULLABLE.';
 COMMENT ON TABLE public.integration_autotest_settings IS 'Tabela public.integration_autotest_settings. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), singleton boolean NOT NULL DEFAULT true, interval_minutes integer NOT NULL DEFAULT 60, failure_window_minutes integer NOT NULL DEFAULT 15, enabled boolean NOT NULL DEFAULT true, updated_by uuid NULLABLE, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.integration_connections IS 'Tabela public.integration_connections. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), kind integration_kind NOT NULL, label text NOT NULL, config jsonb NOT NULL DEFAULT ''{}''::jsonb, secret_refs text[] NOT NULL DEFAULT ARRAY[]::text[], source integration_source NOT NULL DEFAULT ''db''::integration_source, enabled boolean NOT NULL DEFAULT true, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now().';
