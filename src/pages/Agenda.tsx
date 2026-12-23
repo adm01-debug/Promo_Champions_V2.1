@@ -140,7 +140,7 @@ function NewEventDialog() {
           Novo evento
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Novo evento na agenda</DialogTitle>
         </DialogHeader>
@@ -362,7 +362,7 @@ export default function Agenda() {
         />
       </Helmet>
 
-      <main className="container max-w-6xl py-6 space-y-6">
+      <main className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8 space-y-6">
         <header className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-page-title flex items-center gap-2">

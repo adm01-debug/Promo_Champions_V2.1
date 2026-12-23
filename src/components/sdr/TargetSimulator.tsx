@@ -74,7 +74,7 @@ export function TargetSimulator() {
               Comissão Extra
             </p>
             <p className="text-xl font-bold text-primary">
-              R$ {extraCommission.toLocaleString()}
+              R$ {extraCommission.toLocaleString('pt-BR')}
             </p>
             <p className="text-[10px] text-primary/70 font-medium">Bônus estimado</p>
           </div>
