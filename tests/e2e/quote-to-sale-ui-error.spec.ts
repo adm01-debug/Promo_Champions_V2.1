@@ -9,7 +9,7 @@ import {
   skipReason,
 } from './helpers/auth';
 import { CONVERT_QUOTE_ERROR_MESSAGES } from '../../src/hooks/quoteErrorMessages';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 /**
  * E2E: Frontend deve renderizar EXATAMENTE a mensagem PT-BR mapeada para
@@ -35,6 +35,7 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
 
     const { data: q, error } = await client
       .from('quotes')
@@ -43,8 +44,13 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
         title: 'E2E UI Total Mismatch',
         total_value: 100,
         subtotal: 100,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para 'approved' morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();
@@ -58,6 +64,10 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
       unit_price: 500,
       total_price: 500, // 500 vs total 100 → TOTAL_MISMATCH
     });
+
+    // Aprova com a prova exigida pela RN-24, só depois dos itens (o guard
+    // anti-sync-race pula approved sem items).
+    await aprovarQuoteComProva(client, quoteId, 'approved');
   });
 
   test.afterAll(async () => {
@@ -110,10 +120,13 @@ test.describe('UI: mensagem padronizada para [TOTAL_MISMATCH]', () => {
     expect(quoteAfter?.sale_id).toBeNull();
     expect(quoteAfter?.status).not.toBe('converted');
 
-    const { count: ordersCount } = await client
+    // A aprovação (RN-24) alimenta o trigger legado trg_convert_quote_to_order,
+    // que já cria o PED-*; o que o TOTAL_MISMATCH barra é a conversão em venda.
+    // A order pré-existente não pode ganhar sale_id.
+    const { data: ordersAfter } = await client
       .from('orders')
-      .select('*', { count: 'exact', head: true })
+      .select('sale_id')
       .eq('quote_id', quoteId);
-    expect(ordersCount).toBe(0);
+    for (const o of ordersAfter ?? []) expect(o.sale_id).toBeNull();
   });
 });

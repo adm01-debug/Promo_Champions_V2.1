@@ -169,6 +169,12 @@ remote_checks() {
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
   remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
 
+  # Apagar orcamento precisa levar junto a prova da RN-24 e a candencia (tres FKs
+  # RESTRICT -> CASCADE). Respeita `-- pre-migration:` e pula com aviso ate a
+  # migration 20270261000000 ser aplicada em producao.
+  echo "[sql-tests] remote — apagar_orcamento_leva_prova_e_cadencia_assertions.sql (cadeia de exclusao do orcamento)"
+  remote_suite_psql apagar_orcamento_leva_prova_e_cadencia_assertions.sql --single-transaction || rc=1
+
   # Etapas 199-205: nenhuma tabela com dois gatilhos de `updated_at` e nenhum
   # indice com `indexdef` identico. Respeita `-- pre-migration:`.
   echo "[sql-tests] remote — dedup_updated_at_e_indices_assertions.sql (gatilho/indice duplicado nao volta)"

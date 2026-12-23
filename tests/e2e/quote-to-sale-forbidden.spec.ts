@@ -47,7 +47,13 @@ test.describe('Validação: conversão sem permissão retorna [FORBIDDEN]', () =
         title: 'E2E Forbidden Convert',
         total_value: total,
         subtotal: total,
-        status: 'approved',
+        // Fica 'draft' de propósito: a RN-24 só deixa aprovar com prova, e a
+        // RLS de quote_client_approval_evidence exige ser dono do orçamento ou
+        // admin/gestor — este seed é justamente de um orçamento alheio. Não faz
+        // falta: fn_convert_quote_to_sale checa [FORBIDDEN] (schema.sql:
+        // "NOT v_is_admin" → created_by) ANTES de olhar o status, então o
+        // cenário continua exercitando exatamente o mesmo caminho.
+        status: 'draft',
         source: 'manual',
         created_by: FOREIGN_USER,
       })
