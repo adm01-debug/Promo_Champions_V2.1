@@ -353,7 +353,7 @@
   {
    "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
    "descricao": "* Etapa 037 - guarda da rede de seguranca do schema (docs/qa/04-PLANO.md).",
-   "linhas": 195,
+   "linhas": 375,
    "env": [],
    "npm_scripts": [
     "schema:fresh"

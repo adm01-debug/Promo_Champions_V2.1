@@ -201,11 +201,11 @@
   {
    "arquivo": "scripts/db/migration-ddl.test.mjs",
    "tipo": "unit",
-   "linhas": 95,
+   "linhas": 176,
    "testa": [
     "scripts/db/migration-ddl.mjs"
    ],
-   "casos": 9
+   "casos": 13
   },
   {
    "arquivo": "scripts/deno-test-suite.test.mjs",

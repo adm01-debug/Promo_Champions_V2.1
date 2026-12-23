@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c98ec64608fffcaa97926566d4b4866b4334aa4a",
+  "commit": "d7c6c20776224af1873809119e207a75d704a918",
   "branch": "main",
-  "data_commit": "2026-12-23T18:50:26Z",
+  "data_commit": "2026-12-23T17:43:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d7c6c20",
+    "data": "2026-12-23",
+    "assunto": "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)"
+   },
    {
     "sha": "c98ec64",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "74e62ad",
     "data": "2026-12-22",
     "assunto": "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)"
-   },
-   {
-    "sha": "931b021",
-    "data": "2026-12-22",
-    "assunto": "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)"
    }
   ],
-  "arquivos_mudados_7d": 568,
+  "arquivos_mudados_7d": 567,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -262,10 +262,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 5
-   },
-   {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 5
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "src/pages/RaceSpectator.tsx",
     "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/VendedorDashboard.tsx",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4940,
   "arquivos_codigo": 3485,
-  "linhas_codigo": 569125,
+  "linhas_codigo": 569386,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "scripts/db": {
    "arquivos": 5,
-   "linhas": 667
+   "linhas": 928
   },
   "scripts/db-audit": {
    "arquivos": 3,

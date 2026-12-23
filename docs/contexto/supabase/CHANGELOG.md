@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 21:33 UTC
+
+- **functions** alterado (1): `public.indicadores_360_champions(p_chave text)`
+
 ## 2026-12-23 20:17 UTC
 
 - **colunas** adicionado (31): `public.clients.eh_teste`, `public.orders.eh_teste`, `public.quotes.eh_teste`, `public.vw_pedidos_reais.cancellation_reason`, `public.vw_pedidos_reais.client_id`, `public.vw_pedidos_reais.created_at`, `public.vw_pedidos_reais.credit_decided_at`, `public.vw_pedidos_reais.credit_limit_approved`, `public.vw_pedidos_reais.credit_max_installments`, `public.vw_pedidos_reais.credit_notes`, `public.vw_pedidos_reais.credit_status`, `public.vw_pedidos_reais.data_evento`, `public.vw_pedidos_reais.eh_teste`, `public.vw_pedidos_reais.id`, `public.vw_pedidos_reais.inicio_contagem`, `public.vw_pedidos_reais.metadata`, `public.vw_pedidos_reais.notes`, `public.vw_pedidos_reais.order_number`, `public.vw_pedidos_reais.prazo_avaliacao_id`, `public.vw_pedidos_reais.prazo_prometido`, `public.vw_pedidos_reais.prioridade_producao`, `public.vw_pedidos_reais.quote_id`, `public.vw_pedidos_reais.salesperson_id`, `public.vw_pedidos_reais.shipping`, `public.vw_pedidos_reais.singu_contato_id`, `public.vw_pedidos_reais.singu_empresa_id`, `public.vw_pedidos_reais.status`, `public.vw_pedidos_reais.subtotal`, `public.vw_pedidos_reais.total`, `public.vw_pedidos_reais.updated_at`, `public.vw_pedidos_reais.user_id`
