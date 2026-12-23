@@ -257,3 +257,4 @@
 # aplicada em producao junto com esta PR (o barramento descartava eventos sem
 # destino ativo). Remover esta linha depois do merge.
 20270262000000
+20270263000000
