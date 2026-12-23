@@ -135,7 +135,7 @@ export const RankingGridItem = React.memo(function RankingGridItem({
             </p>
             <div className="flex items-center gap-1">
               <Zap className="h-3 w-3 text-primary animate-pulse" />
-              <span className="text-[10px] font-black text-primary">
+              <span className="text-xs font-black text-primary">
                 XP {Math.floor(totalSales / 100)}
               </span>
             </div>
@@ -146,7 +146,7 @@ export const RankingGridItem = React.memo(function RankingGridItem({
               <Badge
                 variant="outline"
                 className={cn(
-                  'text-[9px] font-black uppercase tracking-widest px-1.5 h-4 border-none',
+                  'text-xs font-black uppercase tracking-widest px-1.5 h-4 border-none',
                   role === 'sdr'
                     ? 'bg-info/10 text-info'
                     : role === 'closer'
@@ -157,7 +157,7 @@ export const RankingGridItem = React.memo(function RankingGridItem({
                 {role}
               </Badge>
             )}
-            <div className="flex items-center gap-3 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+            <div className="flex items-center gap-3 text-xs font-bold text-muted-foreground uppercase tracking-widest">
               <span className="flex items-center gap-1">
                 <Trophy className="h-2.5 w-2.5" /> {completedSales} sales
               </span>
@@ -186,7 +186,7 @@ export const RankingGridItem = React.memo(function RankingGridItem({
             </div>
             <span
               className={cn(
-                'text-[10px] font-black italic tracking-tighter shrink-0 min-w-[30px] text-right',
+                'text-xs font-black italic tracking-tighter shrink-0 min-w-[30px] text-right',
                 goalProgress >= 100
                   ? 'text-success'
                   : goalProgress >= 70
@@ -202,17 +202,17 @@ export const RankingGridItem = React.memo(function RankingGridItem({
         {/* Multiplier / Status Indicator */}
         <div className="flex flex-col items-end gap-1 shrink-0 ml-2 relative z-10">
           {goalProgress >= 100 ? (
-            <Badge className="bg-success/20 text-success border-success/30 text-[9px] font-black uppercase py-0 h-5">
+            <Badge className="bg-success/20 text-success border-success/30 text-xs font-black uppercase py-0 h-5">
               MET BATI
             </Badge>
           ) : (
-            <span className="text-[10px] font-black text-muted-foreground/60 tracking-tighter uppercase italic">
+            <span className="text-xs font-black text-muted-foreground/60 tracking-tighter uppercase italic">
               -{(remaining / 1000).toFixed(1)}k
             </span>
           )}
           <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/40 border border-white/10">
             <Zap className="h-2.5 w-2.5 text-primary" />
-            <span className="text-[9px] font-black text-primary">2.5x</span>
+            <span className="text-xs font-black text-primary">2.5x</span>
           </div>
         </div>
       </Link>

@@ -3,7 +3,6 @@ import { PipelineBoard } from '@/components/pipeline/PipelineBoard';
 import { AtRiskDealsPanel } from '@/components/pipeline/AtRiskDealsPanel';
 import { SLADashboard } from '@/components/pipeline/SLADashboard';
 import { InactivityPanel } from '@/components/pipeline/InactivityPanel';
-import { PipelineHealthScore } from '@/components/pipeline/PipelineHealthScore';
 import { Kanban, ChevronRight, Clock, AlertTriangle } from 'lucide-react';
 import { usePipelineDeals } from '@/hooks/usePipeline';
 import { PipelineLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
@@ -50,14 +49,6 @@ export default function Pipeline() {
                 </div>
               </motion.div>
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <PipelineHealthScore />
-            </motion.div>
 
             {/* Content */}
             <motion.div
