@@ -1,19 +1,15 @@
--- SEM DDL: INTENCIONAL
---
--- So reescreve o corpo de prazo_pontualidade_painel, que ja existe no
--- supabase/schema.sql. O gate confere por corpo; nao ha estrutura nova.
-
 -- Painel de pontualidade sem venda de teste.
 --
--- Medido em 23/12/2026: 95 dos 812 pedidos na janela de 180 dias eram massa de
--- teste (12%). O painel conta atraso, pedido em aberto e pedido entregue no
--- prazo; com teste dentro, a taxa de pontualidade do dono esta errada. O resto
--- do corpo e identico ao que ja estava em producao.
+-- Medido em 23/12/2026: 95 dos 812 pedidos na janela de 180 dias eram massa
+-- de teste (12%). O painel conta atraso, pedido em aberto e pedido entregue
+-- no prazo, entao com teste dentro a taxa de pontualidade do dono sai errada.
+--
+-- SEM DDL: INTENCIONAL -- o corpo novo e o antigo mais o filtro eh_teste.
 CREATE OR REPLACE FUNCTION public.prazo_pontualidade_painel(_dias integer DEFAULT 180)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO 'public', 'pg_temp'
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_resumo jsonb;
@@ -42,3 +38,46 @@ BEGIN
                 THEN public.dias_uteis_entre(prazo_prometido, entregue_em) END AS atraso_uteis
       FROM base
   )
+  SELECT jsonb_build_object(
+    'periodo_dias', GREATEST(COALESCE(_dias, 180), 1),
+    'pedidos', count(*),
+    'no_prazo', count(*) FILTER (WHERE situacao = 'no_prazo'),
+    'atrasados', count(*) FILTER (WHERE situacao = 'atrasado'),
+    'em_aberto', count(*) FILTER (WHERE situacao = 'em_aberto'),
+    'a_confirmar', count(*) FILTER (WHERE situacao = 'a_confirmar'),
+    'pct_no_prazo', round(
+      100.0 * count(*) FILTER (WHERE situacao = 'no_prazo')
+      / NULLIF(count(*) FILTER (WHERE situacao IN ('no_prazo', 'atrasado')), 0), 1),
+    'atraso_medio_uteis', round(avg(atraso_uteis) FILTER (WHERE atraso_uteis > 0), 1)
+  ) INTO v_resumo
+  FROM clas;
+
+  RETURN v_resumo || jsonb_build_object(
+    'fornecedores', COALESCE((
+      SELECT jsonb_agg(x)
+        FROM (
+          SELECT s.name AS fornecedor,
+                 count(*)::integer AS pedidos,
+                 count(*) FILTER (WHERE so.actual_delivery <= so.expected_delivery)::integer AS no_prazo,
+                 round(avg(so.actual_delivery - so.expected_delivery)::numeric, 1) AS atraso_medio
+            FROM public.supplier_orders so
+            JOIN public.suppliers s ON s.id = so.supplier_id
+           WHERE so.expected_delivery IS NOT NULL
+             AND so.actual_delivery IS NOT NULL
+             AND so.order_date >= (current_date - GREATEST(COALESCE(_dias, 180), 1))
+           GROUP BY s.name
+           ORDER BY count(*) DESC
+           LIMIT 20
+        ) x), '[]'::jsonb),
+    'excecoes', COALESCE((
+      SELECT jsonb_object_agg(COALESCE(decisao, 'pendente'), n)
+        FROM (
+          SELECT decisao, count(*)::integer AS n
+            FROM public.comercial_excecao
+           WHERE tipo = 'prazo'
+             AND created_at >= (now() - make_interval(days => GREATEST(COALESCE(_dias, 180), 1)))
+           GROUP BY decisao
+        ) y), '{}'::jsonb));
+END;
+$function$
+
