@@ -32,7 +32,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { MARCADOR_SEM_DDL, avaliarIsencao } from './migration-ddl.mjs';
+import { MARCADOR_SEM_DDL, avaliarIsencao, declaraDdl, semComentarios } from './migration-ddl.mjs';
 
 const SCHEMA = 'supabase/schema.sql';
 const MIGRATIONS_DIR = 'supabase/migrations/';
@@ -102,15 +102,24 @@ const schemaSql = readFileSync(SCHEMA, 'utf8');
  */
 function objetosDeDdl(sql) {
   const limpo = semComentarios(sql);
+  // Tira os blocos dollar-quoted (corpo das funcoes, DO $$ ... $$). O que sobra
+  // e o cabecalho da funcao e os comandos de fora; nao pode haver DDL de outro
+  // objeto ali.
   const foraDeBlocos = limpo.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
-  const objeto = /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:MATERIALIZED\s+)?(?:FOREIGN\s+)?(?:TABLE|VIEW|FUNCTION|PROCEDURE|TRIGGER|INDEX|TYPE|POLICY|SEQUENCE|SCHEMA|EXTENSION|PUBLICATION|SUBSCRIPTION|DOMAIN|RULE|AGGREGATE|OPERATOR|CAST|SERVER|ROLE|USER|DATABASE|TABLESPACE|COLLATION|STATISTICS)\b/i;
+  const objeto =
+    /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:MATERIALIZED\s+)?(?:FOREIGN\s+)?(?:TABLE|VIEW|TRIGGER|INDEX|TYPE|POLICY|SEQUENCE|SCHEMA|EXTENSION|PUBLICATION|SUBSCRIPTION|DOMAIN|RULE|AGGREGATE|OPERATOR|CAST|SERVER|ROLE|USER|DATABASE|TABLESPACE|COLLATION|STATISTICS)\b/i;
+  const funcao = /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\b/i;
   if (objeto.test(foraDeBlocos)) return null;
+  const funcoesFora = foraDeBlocos.match(funcao) ?? [];
   if (declaraDdl(sql) === false) return null;
 
   const criados = [];
   const re =
     /\bcreate\s+(?:or\s+replace\s+)?(?:function|procedure)\s+((?:"[^"]+"|[A-Za-z_][\w$]*)(?:\s*\.\s*(?:"[^"]+"|[A-Za-z_][\w$]*))?)\s*\(/gi;
   for (const m of sql.matchAll(re)) {
+    // `create function` e DDL da funcao nova. `create or replace` da mesma
+    // assinatura nao cria nada: reescreve o corpo, e o corpo tem que bater.
+    const criarNovo = !/\bor\s+replace\b/i.test(m[0]);
     const nome = m[1].replace(/"| /g, '').toLowerCase();
     const assinatura = assinaturaDaFuncao(sql, m.index + m[0].length - 1);
     const corpo = recortarObjeto(sql, m.index);
@@ -124,8 +133,12 @@ function objetosDeDdl(sql) {
       criados.push(`${nome}(${assinatura}): corpo difere do ${SCHEMA}`);
       continue;
     }
-    criados.push(`${nome}(${assinatura}): identico ao ${SCHEMA}`);
+    criados.push(
+      `${nome}(${assinatura}): ${criarNovo ? 'ja existe no' : 'identico ao'} ${SCHEMA}`
+    );
   }
+  // `alter`/`drop function` fora de bloco nao tem como ser conferido por corpo.
+  if (funcoesFora.length > criados.length) return null;
   if (criados.length === 0) return null;
   return criados;
 }
@@ -154,7 +167,13 @@ function assinaturaDaFuncao(sql, abreParenteses) {
     .filter(Boolean)
     .map(p => {
       const partes = p.split(/\s+/);
-      return partes.length > 1 ? partes.slice(1).join(' ') : partes[0];
+      const tipo = partes.length > 1 ? partes.slice(1).join(' ') : partes[0];
+      return tipo
+        .replace(/^public\./i, '')
+        .replace(/^integer$/i, 'int')
+        .replace(/^bigint$/i, 'int8')
+        .replace(/^boolean$/i, 'bool')
+        .replace(/^double precision$/i, 'float8');
     })
     .join(', ')
     .replace(/\s+/g, '')
@@ -212,7 +231,9 @@ function conferirMigration(caminho, sql) {
       motivo: `${caminho}: declara DDL fora de bloco dollar-quoted; regenere o ${SCHEMA}.`,
     };
   }
-  const faltando = objetos.filter(o => !o.includes('identico ao'));
+  const faltando = objetos.filter(
+    o => !o.includes('identico ao') && !o.includes('ja existe no')
+  );
   if (faltando.length > 0) {
     return {
       isenta: false,
