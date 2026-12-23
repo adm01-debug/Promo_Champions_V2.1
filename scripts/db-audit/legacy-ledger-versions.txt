@@ -253,12 +253,6 @@
 # entrar na main.
 20270262000000
 
-# 23/12/2026: a 20270263000000_supply_outbox_leva_empresa_do_singu.sql foi
-# aplicada em producao junto com a PR #1756 (o pedido.criado do supply_outbox
-# passa a levar os ids do Singu). O arquivo entra na main junto com a PR; ate
-# la a versao ficaria orfa e o gate falharia. Remover esta linha depois do merge.
-20270263000000
-
 # 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
 # foi aplicada em producao junto com a PR #1758 (a sales_outbox aceita os estados
 # de quarentena e historico que o despachante ja grava). O arquivo vive na branch
